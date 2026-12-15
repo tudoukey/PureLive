@@ -23,6 +23,9 @@ workspace:
   - packages/vod_douyin
   - packages/vod_bilibili
   - packages/vod_hongguo
+  - packages/vod_renren
+  - packages/vod_tvbox
+  - packages/vod_dongpian
   - tools/check_latest
   - tools/live_cli
 

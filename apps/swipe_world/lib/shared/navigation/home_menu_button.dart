@@ -145,7 +145,16 @@ enum HomeAction {
   tiktok(AppIcons.vodCatalog, 'tiktok_vod_title'),
 
   /// YouTube on-demand videos (Android only).
-  youtube(AppIcons.vodCatalog, 'youtube_vod_title');
+  youtube(AppIcons.vodCatalog, 'youtube_vod_title'),
+
+  /// Renren Video on-demand dramas (Android only).
+  renren(AppIcons.vodCatalog, 'renren_title'),
+
+  /// TVBox subscription on-demand videos (Android only).
+  tvbox(AppIcons.vodCatalog, 'tvbox_title'),
+
+  /// Dongpian on-demand videos (Android only).
+  dongpian(AppIcons.vodCatalog, 'dongpian_title');
 
   new(this.icon, this.labelKey);
 
@@ -166,12 +175,16 @@ enum HomeAction {
     HomeAction.bilibili => AppNavigator.toNamed<void>(RoutePath.kBilibili),
     HomeAction.tiktok => AppNavigator.toNamed<void>(RoutePath.kTikTok),
     HomeAction.youtube => AppNavigator.toNamed<void>(RoutePath.kYouTube),
+    HomeAction.renren => AppNavigator.toNamed<void>(RoutePath.kRenren),
+    HomeAction.tvbox => AppNavigator.toNamed<void>(RoutePath.kTvBox),
+    HomeAction.dongpian => AppNavigator.toNamed<void>(RoutePath.kDongpian),
   };
 }
 
 /// The home actions shown with [multiView] on or off. The Douyin, Hongguo,
-/// Bilibili, TikTok and YouTube on-demand pages ship on Android only, so their entries hide
-/// elsewhere; [android] overrides the platform check in tests.
+/// Bilibili, TikTok, YouTube, Renren, TVBox and Dongpian on-demand pages
+/// ship on Android only, so their entries hide elsewhere; [android]
+/// overrides the platform check in tests.
 List<HomeAction> homeActions({required bool multiView, bool? android}) => [
   for (final action in HomeAction.values)
     if ((action != HomeAction.multiview || multiView) &&
@@ -180,7 +193,10 @@ List<HomeAction> homeActions({required bool multiView, bool? android}) => [
                 action != HomeAction.hongguo &&
                 action != HomeAction.bilibili &&
                 action != HomeAction.tiktok &&
-                action != HomeAction.youtube)))
+                action != HomeAction.youtube &&
+                action != HomeAction.renren &&
+                action != HomeAction.tvbox &&
+                action != HomeAction.dongpian)))
       action,
 ];
 

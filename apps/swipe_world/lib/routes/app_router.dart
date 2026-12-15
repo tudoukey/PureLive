@@ -9,6 +9,7 @@ import 'package:swipe_world/features/area_rooms/area_rooms_page.dart';
 import 'package:swipe_world/features/areas/areas_page.dart';
 import 'package:swipe_world/features/auth/auth_page.dart';
 import 'package:swipe_world/features/bilibili/bilibili_page.dart';
+import 'package:swipe_world/features/dongpian/dongpian_page.dart';
 import 'package:swipe_world/features/douyin_feed/douyin_feed_page.dart';
 import 'package:swipe_world/features/douyu_vod/vod_page.dart';
 import 'package:swipe_world/features/favorite/favorite_page.dart';
@@ -23,6 +24,7 @@ import 'package:swipe_world/features/popular/popular_page.dart';
 import 'package:swipe_world/features/recorder/recorder_page.dart';
 import 'package:swipe_world/features/remote_receiver/remote_receiver_page.dart';
 import 'package:swipe_world/features/remote_receiver/screen_mirror_page.dart';
+import 'package:swipe_world/features/renren/renren_page.dart';
 import 'package:swipe_world/features/replay/replay_catalog_page.dart';
 import 'package:swipe_world/features/search/search_page.dart';
 import 'package:swipe_world/features/settings/danmaku_page.dart';
@@ -32,6 +34,7 @@ import 'package:swipe_world/features/splash/splash_page.dart';
 import 'package:swipe_world/features/tags/tags_page.dart';
 import 'package:swipe_world/features/tiktok/tiktok_page.dart';
 import 'package:swipe_world/features/toolbox/toolbox_page.dart';
+import 'package:swipe_world/features/tvbox/tvbox_page.dart';
 import 'package:swipe_world/features/version/version_page.dart';
 import 'package:swipe_world/features/video_catalog/video_catalog_page.dart';
 import 'package:swipe_world/features/web_dav/web_dav_page.dart';
@@ -79,6 +82,9 @@ final Map<String, PageBuilder> pageRoutes = {
   RoutePath.kBilibili: (_) => const BilibiliPage(),
   RoutePath.kTikTok: (_) => const TikTokPage(),
   RoutePath.kYouTube: (_) => const YouTubePage(),
+  RoutePath.kRenren: (_) => const RenrenPage(),
+  RoutePath.kTvBox: (_) => const TvBoxPage(),
+  RoutePath.kDongpian: (_) => const DongpianPage(),
   RoutePath.kReplayArchives: (route) {
     final args = route.arguments;
     return args is HuyaArchiveArguments

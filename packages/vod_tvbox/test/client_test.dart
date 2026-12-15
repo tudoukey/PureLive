@@ -1,0 +1,438 @@
+import 'dart:convert';
+
+import 'package:test/test.dart';
+import 'package:vod_tvbox/vod_tvbox.dart';
+
+typedef _Result = ({int status, Map<String, String> headers, String body, Uri finalUri});
+
+_Result _ok(String body, Uri uri) => (status: 200, headers: const {}, body: body, finalUri: uri);
+
+void main() {
+  group('config decoding', () {
+    test('plain JSON passes through', () {
+      expect(decodeTvBoxConfigText(' {"sites":[]} '), '{"sites":[]}');
+    });
+
+    test('** base64 wrapper', () {
+      expect(
+        decodeTvBoxConfigText(
+          'x8Ab3dEf**eyJzaXRlcyI6W3sia2V5IjoiYSIsIm5hbWUiOiJBIiwidHlwZSI6MSwiYXBpIjoiaHR0cHM6Ly9leGFtcGxlLmNvbS9hcGkifV19',
+        ),
+        '{"sites":[{"key":"a","name":"A","type":1,"api":"https://example.com/api"}]}',
+      );
+    });
+
+    test('2423 hex AES-CBC wrapper', () {
+      expect(
+        decodeTvBoxConfigText(
+          '24236b65793132332324b59fe4430ac23198af1fd2df49c807a821a1c325c989d1b5bcc731ad27f3e1dd74dde4c53b155ef71d1b5763759be9eb36b1d24c7e2f8e25f0079b87afa2e6f07ec73e4cc6879628e3a084200ff70deb69763132333435363738393031',
+        ),
+        '{"sites":[{"key":"a","name":"A","type":1,"api":"https://example.com/api"}]}',
+      );
+    });
+
+    test('JSON comments are stripped outside strings', () {
+      expect(stripTvBoxJsonComments('{"a":"http://x",// note\n"b":1}'), '{"a":"http://x",\n"b":1}');
+    });
+
+    test('relative refs resolve against the config url, js query untouched', () {
+      final fixed = fixTvBoxRelativeRefs(
+        'https://cfg.example.com/dir/config.json',
+        '{"api":"./api.php","ext":"./lib/token.json","js":"./lib/x.js?ext=./y.json"}',
+      );
+      expect(fixed, contains('"api":"https://cfg.example.com/dir/api.php"'));
+      expect(fixed, contains('"ext":"https://cfg.example.com/dir/lib/token.json"'));
+      expect(fixed, contains('"js":"https://cfg.example.com/dir/lib/x.js?ext=./y.json"'));
+    });
+
+    test(r'play routes split on $$$ # and $', () {
+      final routes = parseTvBoxRoutes(
+        r'线路1$$$m3u8',
+        r'第1集$https://cdn.example.com/1.m3u8#第2集$https://cdn.example.com/2.m3u8$$$HD$https://cdn.example.com/hd.mp4',
+      );
+      expect(routes.length, 2);
+      expect(routes.first.episodes.map((e) => e.name), ['第1集', '第2集']);
+      expect(routes.last.flag, 'm3u8');
+      expect(pickTvBoxDefaultRoute(routes), 1);
+      expect(parseTvBoxRoutes('', 'https://cdn.example.com/a.mp4').single.flag, '默认线路');
+    });
+
+    test('inline headers and safe media urls', () {
+      final split = splitTvBoxInlineHeaders(
+        'https://cdn.example.com/p.jpg@Referer=https://api.example.com/@User-Agent=Mozilla/5.0',
+      );
+      expect(split.url, 'https://cdn.example.com/p.jpg');
+      expect(split.headers['Referer'], 'https://api.example.com/');
+      expect(split.headers['User-Agent'], 'Mozilla/5.0');
+      expect(
+        safeTvBoxMediaUrl('https://cdn.example.com/HD中字/index.m3u8'),
+        'https://cdn.example.com/HD%E4%B8%AD%E5%AD%97/index.m3u8',
+      );
+      expect(isTvBoxDirectMediaUrl('https://cdn.example.com/a.m3u8?x=1'), isTrue);
+      expect(isTvBoxDirectMediaUrl('https://example.com/watch/1'), isFalse);
+    });
+
+    test('local proxy wrappers unwrap', () {
+      expect(
+        unwrapTvBoxLocalProxyUrl('http://127.0.0.1:10079/1/0/null/https://cdn.example.com/a.m3u8'),
+        'https://cdn.example.com/a.m3u8',
+      );
+    });
+  });
+
+  TvBoxClient clientWith(
+    Future<_Result> Function(String method, Uri uri, Map<String, String> headers, String? body) transport,
+  ) => TvBoxClient(transport: transport);
+
+  test('loadConfig parses sites/parses/lives, relative api, type3 kept', () async {
+    final client = clientWith((method, uri, headers, body) async {
+      expect(headers['User-Agent'], 'okhttp/3.15');
+      return _ok(
+        jsonEncode({
+          'sites': [
+            {'key': 'cms', 'name': 'CMS站', 'type': 1, 'api': './api.php/provide/vod', 'searchable': '1'},
+            {'key': 'xml', 'name': 'XML站', 'type': '0', 'api': 'https://xml.example.com/api/xml'},
+            {'key': 't4', 'name': 'T4站', 'type': 4, 'api': 'https://t4.example.com/t4/token', 'ext': 'ext-data'},
+            {'key': 'jar', 'name': '安卓站', 'type': 3, 'api': 'csp_Wogg', 'jar': './spider.jar;md5;abc'},
+            {'key': 'hidden', 'name': '隐藏站', 'type': 1, 'api': 'https://h.example.com/api', 'hide': 1},
+          ],
+          'parses': [
+            {
+              'name': '解析一',
+              'type': 1,
+              'url': 'https://jx.example.com/?url=',
+              'ext': {
+                'flag': ['m3u8'],
+                'header': {'Referer': 'https://jx.example.com/'},
+              },
+            },
+          ],
+          'lives': [
+            {'name': '直播一', 'type': 0, 'url': './live.m3u', 'ua': 'LiveUA/1.0'},
+          ],
+          'flags': ['m3u8'],
+          'spider': './all.jar',
+        }),
+        uri,
+      );
+    });
+    final config = await client.loadConfig('https://cfg.example.com/dir/config.json');
+    expect(config.sites.map((s) => s.key), ['cms', 'xml', 't4', 'jar']);
+    expect(config.sites.first.api, 'https://cfg.example.com/dir/api.php/provide/vod');
+    expect(config.sites.first.searchable, 1);
+    expect(config.sites[3].type, TvBoxSiteType.spider);
+    expect(config.sites[3].jar, 'https://cfg.example.com/dir/spider.jar;md5;abc');
+    expect(config.diag.totalSites, 5);
+    expect(config.diag.supportedSites, 3);
+    expect(config.diag.type3Sites, 1);
+    expect(config.parses.single.flags, ['m3u8']);
+    expect(config.parses.single.headers['Referer'], 'https://jx.example.com/');
+    expect(config.lives.single.url, 'https://cfg.example.com/dir/live.m3u');
+    expect(config.lives.single.headers['User-Agent'], 'LiveUA/1.0');
+    expect(client.parses.single.name, '解析一');
+
+    await expectLater(
+      client.home(config.sites[3]),
+      throwsA(isA<TvBoxException>().having((e) => e.kind, 'kind', TvBoxErrorKind.unsupportedType3)),
+    );
+    await expectLater(
+      client.play(config.sites[3], 'flag', 'id'),
+      throwsA(isA<TvBoxException>().having((e) => e.kind, 'kind', TvBoxErrorKind.unsupportedType3)),
+    );
+  });
+
+  test('multi-repo depot resolves the selected child', () async {
+    final client = clientWith((method, uri, headers, body) async {
+      if (uri.path == '/repos.json') {
+        return _ok(
+          jsonEncode({
+            'urls': [
+              {'name': '仓一', 'url': './one.json'},
+              {'name': '仓二', 'url': 'https://cfg.example.com/two.json'},
+            ],
+          }),
+          uri,
+        );
+      }
+      return _ok(
+        jsonEncode({
+          'sites': [
+            {'key': 's', 'name': uri.path, 'type': 1, 'api': 'https://api.example.com/vod'},
+          ],
+        }),
+        uri,
+      );
+    });
+    final config = await client.loadConfig(
+      'https://cfg.example.com/repos.json',
+      depotUrl: 'https://cfg.example.com/two.json',
+    );
+    expect(config.depots.length, 2);
+    expect(config.activeDepot, 'https://cfg.example.com/two.json');
+    expect(config.sites.single.name, '/two.json');
+  });
+
+  test('bare CMS endpoint becomes a single site; site lines parse', () async {
+    final client = clientWith((method, uri, headers, body) async {
+      return _ok(jsonEncode({'code': 1, 'msg': '数据列表', 'class': <Object?>[], 'list': <Object?>[]}), uri);
+    });
+    final config = await client.loadConfig('https://cms.example.com/api.php/provide/vod');
+    expect(config.sites.single.type, TvBoxSiteType.cmsJson);
+    expect(config.sites.single.name, contains('cms.example.com'));
+
+    final pasted = await client.parseTextConfig(
+      '甲站|https://a.example.com/api.php/provide/vod\n乙站,https://b.example.com/t4/tok',
+    );
+    expect(pasted.sites.map((s) => s.name), ['甲站', '乙站']);
+    expect(pasted.sites.last.type, TvBoxSiteType.t4);
+  });
+
+  const cmsSite = TvBoxSite(
+    key: 'cms',
+    name: 'CMS站',
+    type: TvBoxSiteType.cmsJson,
+    api: 'https://cms.example.com/api.php/provide/vod',
+  );
+
+  Map<String, Object?> vodJson() => {
+    'vod_id': 42,
+    'vod_name': '测试剧',
+    'vod_pic': 'https://img.example.com/p.jpg',
+    'vod_remarks': '更新至2集',
+    'vod_year': 2026,
+    'vod_score': '8.5',
+    'vod_content': '<p>简介<br>第二行</p>',
+    'vod_play_from': r'线路1$$$m3u8',
+    'vod_play_url':
+        r'第1集$https://cdn.example.com/1.m3u8#第2集$https://cdn.example.com/2.m3u8$$$HD$https://share.example.com/watch/9',
+  };
+
+  test('JSON CMS home/category/detail/search/play', () async {
+    final seen = <String>[];
+    final client = clientWith((method, uri, headers, body) async {
+      seen.add('${uri.path}?${uri.query}');
+      return _ok(
+        jsonEncode({
+          'code': 1,
+          'msg': '数据列表',
+          'page': '1',
+          'pagecount': 3,
+          'total': 60,
+          'limit': 20,
+          'class': [
+            {'type_id': 1, 'type_name': '电影'},
+            {'type_id': '2', 'type_name': '电视剧'},
+          ],
+          'filters': {
+            '1': [
+              {
+                'key': 'area',
+                'name': '地区',
+                'value': [
+                  {'n': '全部', 'v': ''},
+                  {'n': '美国', 'v': '美国'},
+                ],
+              },
+            ],
+          },
+          'list': [vodJson()],
+        }),
+        uri,
+      );
+    });
+    final home = await client.home(cmsSite);
+    expect(home.categories.map((c) => c.name), ['电影', '电视剧']);
+    expect(home.categories.first.filters.single.options.last.value, '美国');
+    expect(home.items.single.id, '42');
+    expect(home.items.single.content, '简介\n第二行');
+
+    final page = await client.category(cmsSite, '1', page: 2, filters: {'area': '美国'});
+    expect(page.pageCount, 3);
+    expect(page.hasMore, isTrue);
+    expect(seen.last, contains('ac=detail'));
+    expect(seen.last, contains('t=1'));
+    expect(seen.last, contains('pg=2'));
+
+    final detail = await client.detail(cmsSite, '42');
+    expect(detail.routes.length, 2);
+    expect(detail.routes.first.episodes.length, 2);
+
+    final search = await client.search(cmsSite, '测试');
+    expect(search.items.single.title, '测试剧');
+
+    final direct = await client.play(cmsSite, '线路1', 'https://cdn.example.com/1.m3u8');
+    expect(direct.parse, isFalse);
+    expect(direct.url, 'https://cdn.example.com/1.m3u8');
+  });
+
+  test('CMS play falls through to a type-1 JSON parse rule', () async {
+    final client = clientWith((method, uri, headers, body) async {
+      if (uri.host == 'cfg.example.com') {
+        return _ok(
+          jsonEncode({
+            'sites': [
+              {'key': 'cms', 'name': 'CMS站', 'type': 1, 'api': 'https://cms.example.com/api'},
+            ],
+            'parses': [
+              {
+                'name': '解析',
+                'type': 1,
+                'url': 'https://jx.example.com/parse?url=',
+                'ext': {
+                  'flag': ['m3u8'],
+                },
+              },
+            ],
+          }),
+          uri,
+        );
+      }
+      expect(uri.host, 'jx.example.com');
+      expect(uri.queryParameters['url'], 'https://share.example.com/watch/9');
+      return _ok(
+        jsonEncode({
+          'url': 'https://cdn.example.com/real.m3u8',
+          'header': {'Referer': 'https://share.example.com/'},
+        }),
+        uri,
+      );
+    });
+    await client.loadConfig('https://cfg.example.com/config.json');
+    final result = await client.play(cmsSite, 'm3u8', 'https://share.example.com/watch/9');
+    expect(result.url, 'https://cdn.example.com/real.m3u8');
+    expect(result.parse, isFalse);
+    expect(result.headers['Referer'], 'https://share.example.com/');
+  });
+
+  test('XML CMS home and detail with CDATA routes', () async {
+    const xmlSite = TvBoxSite(
+      key: 'xml',
+      name: 'XML站',
+      type: TvBoxSiteType.cmsXml,
+      api: 'https://xml.example.com/api/xml',
+    );
+    final client = clientWith((method, uri, headers, body) async {
+      expect(uri.queryParameters['ac'], anyOf(isNull, 'videolist'));
+      return _ok(r'''
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="5.0"><class><ty id="1">电影</ty><ty id="2">电视剧</ty></class>
+<list page="1" pagecount="2" pagesize="20" recordcount="35">
+<video><id>7</id><name><![CDATA[XML剧]]></name><type>电视剧</type><pic>https://img.example.com/x.jpg</pic><lang>国语</lang><area>大陆</area><year>2025</year><note>全2集</note><actor>甲</actor><director>乙</director><des>简介</des>
+<dl><dd flag="m3u8"><![CDATA[第1集$https://cdn.example.com/x1.m3u8#第2集$https://cdn.example.com/x2.m3u8]]></dd></dl></video>
+</list></rss>''', uri);
+    });
+    final home = await client.home(xmlSite);
+    expect(home.categories.map((c) => c.name), ['电影', '电视剧']);
+    expect(home.items.single.title, 'XML剧');
+    final detail = await client.detail(xmlSite, '7');
+    expect(detail.routes.single.flag, 'm3u8');
+    expect(detail.routes.single.episodes.length, 2);
+    final page = await client.category(xmlSite, '2');
+    expect(page.total, 35);
+    expect(page.hasMore, isTrue);
+  });
+
+  test('T4 home/category ext/play with multi-quality streams', () async {
+    const t4Site = TvBoxSite(
+      key: 't4',
+      name: 'T4站',
+      type: TvBoxSiteType.t4,
+      api: 'https://t4.example.com/t4/token',
+      ext: 'ext-data',
+    );
+    final seen = <Uri>[];
+    final client = clientWith((method, uri, headers, body) async {
+      seen.add(uri);
+      if (uri.queryParameters.containsKey('play')) {
+        return _ok(
+          jsonEncode({
+            'parse': 0,
+            'jx': 0,
+            'url': ['1080P', 'https://cdn.example.com/1080.m3u8', '720P', 'https://cdn.example.com/720.m3u8'],
+            'header': {'Referer': 'https://t4.example.com/'},
+            'subs': [
+              {'url': 'https://cdn.example.com/zh.srt', 'name': '中文', 'lang': 'zh', 'format': 'srt'},
+            ],
+            'danmaku': 'https://cdn.example.com/dm.xml',
+          }),
+          uri,
+        );
+      }
+      return _ok(
+        jsonEncode({
+          'class': [
+            {'type_id': 'movie', 'type_name': '电影'},
+          ],
+          'list': [vodJson()],
+          'page': 1,
+          'pagecount': 1,
+          'total': 1,
+          'limit': 20,
+        }),
+        uri,
+      );
+    });
+    final home = await client.home(t4Site);
+    expect(home.categories.single.id, 'movie');
+    expect(seen.first.queryParameters['filter'], 'true');
+    expect(seen.first.queryParameters['extend'], 'ext-data');
+
+    await client.category(t4Site, 'movie', filters: {'area': '美国'});
+    final ext = seen.last.queryParameters['ext']!;
+    expect(utf8.decode(base64Url.decode(base64Url.normalize(ext))), contains('美国'));
+
+    final play = await client.play(t4Site, '线路1', 'ep-id-1');
+    expect(play.url, 'https://cdn.example.com/1080.m3u8');
+    expect(play.streams.map((s) => s.label), ['1080P', '720P']);
+    expect(play.headers['Referer'], 'https://t4.example.com/');
+    expect(play.subs.single.format, 'srt');
+    expect(play.danmakuUrl, 'https://cdn.example.com/dm.xml');
+    expect(seen.last.queryParameters['flag'], '线路1');
+  });
+
+  test('live playlists: M3U groups/headers and TXT genre lines', () async {
+    final client = clientWith((method, uri, headers, body) async {
+      return _ok('''
+#EXTM3U
+#EXTINF:-1 tvg-name="CCTV1" tvg-logo="https://img.example.com/c1.png" group-title="央视",CCTV-1 综合
+https://live.example.com/cctv1.m3u8|User-Agent=LiveUA/2.0
+#EXTINF:-1 group-title="央视",CCTV-1 综合
+https://live2.example.com/cctv1.m3u8
+#EXTINF:-1 group-title="卫视",湖南卫视
+#EXTVLCOPT:http-referrer=https://live.example.com/
+https://live.example.com/hunan.m3u8
+''', uri);
+    });
+    final groups = await client.loadLive(
+      const TvBoxLiveSource(name: '直播', url: 'https://cfg.example.com/live.m3u', remote: true),
+    );
+    expect(groups.map((g) => g.name), ['央视', '卫视']);
+    expect(groups.first.channels.single.urls.length, 2);
+    expect(groups.first.channels.single.headers['User-Agent'], 'LiveUA/2.0');
+    expect(groups.last.channels.single.headers['Referer'], 'https://live.example.com/');
+
+    final txt = parseTvBoxPlaylist(
+      '央视,#genre#\nCCTV1,https://live.example.com/1.m3u8\$线路一#https://live.example.com/1b.m3u8\n',
+    );
+    expect(txt.single.group, '央视');
+    expect(txt.single.urls.length, 2);
+  });
+
+  test('aggregated search skips unsearchable and type3 sites', () async {
+    final client = clientWith((method, uri, headers, body) async {
+      return _ok(
+        jsonEncode({
+          'list': [vodJson()],
+        }),
+        uri,
+      );
+    });
+    final hits = await client.searchSites(const [
+      cmsSite,
+      TvBoxSite(key: 'jar', name: '安卓站', type: TvBoxSiteType.spider, api: 'csp_X'),
+      TvBoxSite(key: 'off', name: '禁搜站', type: TvBoxSiteType.cmsJson, api: 'https://x.example.com/api', searchable: 0),
+    ], '测试');
+    expect(hits.single.siteKey, 'cms');
+    expect(hits.single.items.single.title, '测试剧');
+  });
+}

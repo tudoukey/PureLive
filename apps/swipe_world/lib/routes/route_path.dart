@@ -113,6 +113,15 @@ abstract final class RoutePath {
   /// YouTube on-demand videos (anonymous InnerTube, Android only).
   static const kYouTube = '/youtube_vod';
 
+  /// Renren Video on-demand dramas (Android only).
+  static const kRenren = '/renren_vod';
+
+  /// TVBox subscription on-demand videos (Android only).
+  static const kTvBox = '/tvbox_vod';
+
+  /// Dongpian on-demand videos (Android only).
+  static const kDongpian = '/dongpian_vod';
+
   /// Official Douyu videos and replay sessions.
   static const kDouyuVod = '/douyu_vod';
 

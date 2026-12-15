@@ -1,0 +1,1411 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:vod_tvbox/src/flex.dart';
+import 'package:vod_tvbox/src/models.dart';
+import 'package:vod_tvbox/src/protocol.dart';
+
+/// One HTTP exchange; injectable for tests. Result [headers] are
+/// response headers with lower-cased names.
+typedef TvBoxTransport = Future<({int status, Map<String, String> headers, String body, Uri finalUri})> Function(
+  String method,
+  Uri uri,
+  Map<String, String> headers,
+  String? body,
+);
+
+/// Why a TVBox operation failed.
+enum TvBoxErrorKind {
+  /// No subscription configured.
+  emptySubscription,
+
+  /// The document is none of the subscription formats.
+  notSubscription,
+
+  /// Type 3 Android JAR/script spider: not runnable in pure Dart.
+  unsupportedType3,
+
+  /// Unsupported site type.
+  unsupportedSite,
+
+  /// No playable stream URL returned.
+  noPlayableUrl,
+
+  /// Config fetch/parse failure.
+  invalidConfig,
+
+  /// Site response could not be parsed.
+  invalidResponse,
+
+  /// Transport-level HTTP failure.
+  http,
+}
+
+/// A TVBox failure.
+final class TvBoxException implements Exception {
+  /// Creates the exception.
+  const new(this.kind, this.message, {this.status = 0});
+
+  /// Failure category.
+  final TvBoxErrorKind kind;
+
+  /// Human-readable message.
+  final String message;
+
+  /// HTTP status when relevant.
+  final int status;
+
+  @override
+  String toString() => 'TvBoxException($kind): $message';
+}
+
+final class _DepotException implements Exception {
+  const new(this.cause);
+
+  final TvBoxException cause;
+}
+
+final class _SiteResult {
+  new({
+    this.classes = const [],
+    this.filters = const {},
+    this.items = const [],
+    this.routes = const [],
+    this.pageNo = 0,
+    this.pageCount = 0,
+    this.total = 0,
+    this.limit = 0,
+  });
+
+  final List<TvBoxCategory> classes;
+  final Map<String, List<TvBoxFilter>> filters;
+  final List<TvBoxVod> items;
+  final List<List<TvBoxPlayRoute>> routes;
+  final int pageNo;
+  final int pageCount;
+  final int total;
+  final int limit;
+
+  TvBoxPageResult page(int requested) {
+    final page = pageNo > 0 ? pageNo : requested;
+    return TvBoxPageResult(
+      items: items,
+      page: page,
+      pageCount: pageCount,
+      total: total,
+      hasMore: pageCount > 0 ? page < pageCount : items.isNotEmpty && (limit == 0 || items.length >= limit),
+    );
+  }
+}
+
+/// Pure Dart TVBox protocol client: subscription configs (including the
+/// encrypted wrappers, relative references and multi-repo depots), CMS
+/// XML/JSON sites (type 0/1), T4 remote sites (type 4), JSON parse APIs
+/// and M3U/TXT live playlists. Type 3 JAR/script spiders are listed but
+/// every operation on them throws [TvBoxErrorKind.unsupportedType3].
+final class TvBoxClient {
+  /// Creates a client; transport defaults to dart:io.
+  new({TvBoxTransport? transport, String userAgent = tvBoxUserAgent})
+    : _transport = transport ?? _ioTransport,
+      _userAgent = userAgent.trim().isEmpty ? tvBoxUserAgent : userAgent.trim();
+
+  final TvBoxTransport _transport;
+  final String _userAgent;
+  List<TvBoxParseRule> _parses = const [];
+
+  /// Parse rules from the last loaded config, used by [play].
+  List<TvBoxParseRule> get parses => _parses;
+
+  // ------------------------------------------------------------- config
+
+  /// Fetches a subscription (http(s) URL or local file path), decodes
+  /// the encrypted wrappers and resolves multi-repo depots. [depotUrl]
+  /// selects a child repository; [userAgent] overrides the fetch UA.
+  Future<TvBoxLoadedConfig> loadConfig(String subscriptionUrl, {String depotUrl = '', String userAgent = ''}) async {
+    final url = subscriptionUrl.trim();
+    if (url.isEmpty) {
+      throw const TvBoxException(TvBoxErrorKind.emptySubscription, 'no subscription configured');
+    }
+    final config = await _loadConfig(url, depotUrl.trim(), userAgent.trim(), 0, allowLocal: !isTvBoxHttpUrl(url));
+    _parses = config.parses;
+    return config;
+  }
+
+  /// Parses pasted config text: a TVBox JSON config, a JSON array of
+  /// sites, an M3U/TXT live playlist, or `名称|接口地址` lines.
+  Future<TvBoxLoadedConfig> parseTextConfig(String rawText) async {
+    final text = decodeTvBoxConfigText(rawText).trim();
+    if (text.isEmpty) {
+      throw const TvBoxException(TvBoxErrorKind.emptySubscription, 'no subscription configured');
+    }
+    final config = await _parseConfig(text, '', '', '', '', 0, allowLocal: false);
+    _parses = config.parses;
+    return config;
+  }
+
+  Future<TvBoxLoadedConfig> _loadConfig(
+    String url,
+    String depotUrl,
+    String customUa,
+    int depth, {
+    required bool allowLocal,
+  }) async {
+    if (!isTvBoxHttpUrl(url) || customUa.isNotEmpty) {
+      return await _loadConfigWithHeaders(
+        url,
+        depotUrl,
+        customUa,
+        depth,
+        allowLocal: allowLocal,
+        headers: customUa.isEmpty ? const {} : {'User-Agent': customUa},
+      );
+    }
+    // Disguised shortlinks serve HTML to browser UAs and only return the
+    // real config to a TVBox okhttp UA; fall back once to the client UA.
+    try {
+      return await _loadConfigWithHeaders(
+        url,
+        depotUrl,
+        customUa,
+        depth,
+        allowLocal: allowLocal,
+        headers: const {'User-Agent': 'okhttp/3.15'},
+      );
+    } on _DepotException catch (e) {
+      throw e.cause;
+    } on Object {
+      if (_userAgent == 'okhttp/3.15') rethrow;
+      return await _loadConfigWithHeaders(url, depotUrl, customUa, depth, allowLocal: allowLocal, headers: const {});
+    }
+  }
+
+  Future<TvBoxLoadedConfig> _loadConfigWithHeaders(
+    String url,
+    String depotUrl,
+    String customUa,
+    int depth, {
+    required bool allowLocal,
+    required Map<String, String> headers,
+  }) async {
+    final fetched = await _fetchSource(url, headers, allowLocal: allowLocal);
+    var text = decodeTvBoxConfigText(fetched.body).trim();
+    if (text.isEmpty) {
+      throw TvBoxException(TvBoxErrorKind.invalidConfig, 'subscription $url is empty');
+    }
+    if (isTvBoxHttpUrl(fetched.finalUrl) && text.startsWith('{')) {
+      text = fixTvBoxRelativeRefs(fetched.finalUrl, text);
+    }
+    return await _parseConfig(
+      text,
+      url,
+      fetched.finalUrl,
+      depotUrl,
+      customUa,
+      depth,
+      allowLocal: allowLocal && !isTvBoxHttpUrl(fetched.finalUrl),
+    );
+  }
+
+  Future<TvBoxLoadedConfig> _parseConfig(
+    String text,
+    String subscriptionUrl,
+    String finalUrl,
+    String depotUrl,
+    String customUa,
+    int depth, {
+    required bool allowLocal,
+  }) async {
+    final defaultLiveHeaders = customUa.isEmpty ? const <String, String>{} : {'User-Agent': customUa};
+    if (isTvBoxLivePlaylist(text)) {
+      return TvBoxLoadedConfig(
+        sourceUrl: finalUrl,
+        lives: [
+          TvBoxLiveSource(
+            name: firstNonEmpty([_pathBase(finalUrl), '直播']),
+            url: finalUrl,
+            headers: defaultLiveHeaders,
+            channels: parseTvBoxPlaylist(text, defaults: defaultLiveHeaders, allowLocal: allowLocal),
+          ),
+        ],
+      );
+    }
+
+    var root = const <String, Object?>{};
+    var rawSites = <Object?>[];
+    if (text.startsWith('{')) {
+      final decoded = _decodeJson(stripTvBoxJsonComments(text), 'subscription is not valid TVBox JSON');
+      root = flexMap(decoded) ?? const {};
+      rawSites = flexList(root['sites']);
+    } else if (text.startsWith('[')) {
+      final decoded = _decodeJson(stripTvBoxJsonComments(text), 'site array is not valid JSON');
+      rawSites = flexList(decoded);
+      rawSites = [for (final site in rawSites) _inferSiteType(site)];
+    } else {
+      rawSites = _parseSiteLines(text);
+    }
+    if (rawSites.isEmpty && !text.startsWith('{')) {
+      throw const TvBoxException(
+        TvBoxErrorKind.notSubscription,
+        'no sites found; expected TVBox JSON, a JSON site array, an M3U/TXT playlist, or 名称|接口地址 lines',
+      );
+    }
+
+    final rawUrls = flexList(root['urls']);
+    if (rawUrls.isNotEmpty && rawSites.isEmpty) {
+      final childAllowLocal = allowLocal && !isTvBoxHttpUrl(finalUrl);
+      final depots = <TvBoxDepot>[];
+      for (final raw in rawUrls) {
+        final depot = flexMap(raw);
+        if (depot == null) continue;
+        final url = flexStr(depot['url']);
+        if (url.isEmpty) continue;
+        final resolved = resolveTvBoxRef(finalUrl, url);
+        if (isTvBoxUncPath(url) || isTvBoxUncPath(resolved)) continue;
+        if (!childAllowLocal && !isTvBoxHttpUrl(resolved)) continue;
+        depots.add(TvBoxDepot(name: flexStr(depot['name']), url: resolved));
+      }
+      if (depots.isEmpty) {
+        throw const _DepotException(
+          TvBoxException(TvBoxErrorKind.invalidConfig, 'multi-repo subscription has no depot urls'),
+        );
+      }
+      if (depth >= 3) {
+        throw const _DepotException(TvBoxException(TvBoxErrorKind.invalidConfig, 'multi-repo nesting deeper than 3'));
+      }
+      var active = depots.first.url;
+      if (depotUrl.isNotEmpty && depots.any((d) => d.url == depotUrl)) active = depotUrl;
+      final TvBoxLoadedConfig child;
+      try {
+        child = await _loadConfig(active, '', customUa, depth + 1, allowLocal: childAllowLocal);
+      } on Object catch (error) {
+        throw _DepotException(TvBoxException(TvBoxErrorKind.invalidConfig, 'load depot $active: $error'));
+      }
+      return TvBoxLoadedConfig(
+        sourceUrl: child.sourceUrl,
+        depots: depots,
+        activeDepot: active,
+        sites: child.sites,
+        lives: child.lives,
+        parses: child.parses,
+        flags: child.flags,
+        logo: child.logo,
+        notice: child.notice,
+        wallpaper: child.wallpaper,
+        diag: child.diag,
+      );
+    }
+
+    // A bare site endpoint answers with home content instead of a
+    // config; treat the subscription URL as that one site. A MacCMS API
+    // wraps its list in code+msg, which T4 has not.
+    if (rawSites.isEmpty &&
+        flexList(root['lives']).isEmpty &&
+        (root['class'] != null || root['list'] != null) &&
+        finalUrl.isNotEmpty) {
+      final isCms = root['code'] != null && root['msg'] != null;
+      final type = isCms ? TvBoxSiteType.cmsJson : TvBoxSiteType.t4;
+      return TvBoxLoadedConfig(
+        sourceUrl: finalUrl,
+        sites: [TvBoxSite(key: isCms ? 'cms' : 't4', name: _bareSiteName(type, finalUrl), type: type, api: finalUrl)],
+        diag: const TvBoxLoadDiagnostics(totalSites: 1, supportedSites: 1),
+      );
+    }
+
+    final sites = <TvBoxSite>[];
+    var type3Count = 0;
+    final skippedNames = <String>[];
+    for (final raw in rawSites) {
+      final site = flexMap(raw);
+      if (site == null) continue;
+      final type = TvBoxSiteType.fromValue(_flexIntOr(site['type'], 0));
+      final api = flexStr(site['api']);
+      if (api.isEmpty || _flexIntOr(site['hide'], 0) == 1) continue;
+      if (type == TvBoxSiteType.other) continue;
+      final resolvedApi = type == TvBoxSiteType.spider
+          ? _resolveSpiderApi(finalUrl, api)
+          : unwrapTvBoxLocalProxyUrl(resolveTvBoxRef(finalUrl, api));
+      var key = flexStr(site['key']);
+      if (key.isEmpty) key = resolvedApi;
+      var name = flexStr(site['name']);
+      if (name.isEmpty) name = key;
+      if (type == TvBoxSiteType.spider) {
+        type3Count++;
+        if (skippedNames.length < 12) skippedNames.add(name);
+      }
+      sites.add(
+        TvBoxSite(
+          key: key,
+          name: name,
+          type: type,
+          api: resolvedApi,
+          ext: resolveTvBoxRef(finalUrl, _rawText(site['ext'])),
+          jar: type == TvBoxSiteType.spider
+              ? firstNonEmpty([
+                  _resolveSpiderRef(finalUrl, flexStr(site['jar'])),
+                  _resolveSpiderRef(finalUrl, flexStr(root['spider'])),
+                ])
+              : '',
+          playUrl: resolveTvBoxRef(finalUrl, flexStr(site['playUrl'])),
+          searchable: _flexIntOr(site['searchable'], 1),
+          quickSearch: _flexIntOr(site['quickSearch'], 1),
+          filterable: _flexIntOr(site['filterable'], 1),
+          changeable: _flexIntOr(site['changeable'], 1),
+          hide: _flexIntOr(site['hide'], 0),
+          categories: cleanStrings(site['categories']),
+          headers: _siteHeaders(site),
+          timeout: _flexIntOr(site['timeout'], 0),
+        ),
+      );
+    }
+
+    final parses = <TvBoxParseRule>[];
+    for (final raw in flexList(root['parses'])) {
+      final parse = flexMap(raw);
+      if (parse == null) continue;
+      final url = flexStr(parse['url']);
+      if (url.isEmpty) continue;
+      final ext = flexMap(parse['ext']);
+      parses.add(
+        TvBoxParseRule(
+          name: flexStr(parse['name']),
+          type: _flexIntOr(parse['type'], 0),
+          url: url,
+          flags: cleanStrings(ext?['flag']),
+          headers: parseTvBoxHeaderValue(ext?['header']),
+        ),
+      );
+    }
+
+    final supported = sites.where((s) => s.type.supported).length;
+    return TvBoxLoadedConfig(
+      sourceUrl: finalUrl,
+      sites: sites,
+      lives: _parseLives(flexList(root['lives']), finalUrl, allowLocal: allowLocal, defaultHeaders: defaultLiveHeaders),
+      parses: parses,
+      flags: cleanStrings(root['flags']),
+      logo: resolveTvBoxRef(finalUrl, flexStr(root['logo'])),
+      notice: flexStr(root['notice']),
+      wallpaper: resolveTvBoxRef(finalUrl, flexStr(root['wallpaper'])),
+      diag: TvBoxLoadDiagnostics(
+        totalSites: rawSites.length,
+        supportedSites: supported,
+        type3Sites: type3Count,
+        skippedNames: skippedNames,
+        hint: type3Count == 0
+            ? ''
+            : supported == 0
+            ? '这个订阅的 $type3Count 个站点都是 type 3（安卓 JAR / 脚本爬虫），本客户端不支持，请换用 T4 / CMS 订阅。'
+            : '已跳过 $type3Count 个 type 3（安卓 JAR / 脚本爬虫）站点，本客户端不支持。',
+      ),
+    );
+  }
+
+  Object? _decodeJson(String text, String errorMessage) {
+    try {
+      return jsonDecode(text);
+    } on FormatException catch (e) {
+      throw TvBoxException(TvBoxErrorKind.invalidConfig, '$errorMessage: ${e.message}');
+    }
+  }
+
+  Map<String, Object?> _inferSiteType(Object? raw) {
+    final site = flexMap(raw);
+    if (site == null) return const {};
+    if (site['type'] != null) return site;
+    return {...site, 'type': _inferType(flexStr(site['api'])).value};
+  }
+
+  TvBoxSiteType _inferType(String api) {
+    final lower = api.toLowerCase();
+    if (lower.contains('/t4/')) return TvBoxSiteType.t4;
+    if (lower.contains('/xml')) return TvBoxSiteType.cmsXml;
+    return TvBoxSiteType.cmsJson;
+  }
+
+  List<Object?> _parseSiteLines(String text) {
+    final sites = <Object?>[];
+    final seen = <String>{};
+    for (final rawLine in text.split('\n')) {
+      final line = rawLine.trim().replaceAll('｜', '|');
+      if (line.isEmpty || line.startsWith('#') || line.startsWith('//')) continue;
+      var name = '';
+      var api = '';
+      final pipe = line.indexOf('|');
+      if (pipe >= 0) {
+        name = line.substring(0, pipe);
+        api = line.substring(pipe + 1);
+      } else {
+        final comma = line.indexOf(',');
+        if (comma < 0) continue;
+        name = line.substring(0, comma);
+        api = line.substring(comma + 1);
+        if (!isTvBoxHttpUrl(api.trim())) continue;
+      }
+      api = api.split('|').first.trim();
+      if (!isTvBoxHttpUrl(api) || !seen.add(api)) continue;
+      sites.add({
+        'name': firstNonEmpty([name, _subscriptionName(api)]),
+        'api': api,
+        'type': _inferType(api).value,
+      });
+    }
+    return sites;
+  }
+
+  String _subscriptionName(String url) {
+    final uri = Uri.tryParse(url);
+    if (uri != null && uri.host.isNotEmpty) return uri.host;
+    return firstNonEmpty([_pathBase(url), url]);
+  }
+
+  String _bareSiteName(TvBoxSiteType type, String url) {
+    final uri = Uri.tryParse(url);
+    if (uri != null && uri.host.isNotEmpty) return '${type.label} · ${uri.host}';
+    return type.label;
+  }
+
+  String _pathBase(String value) {
+    var path = value;
+    if (isTvBoxHttpUrl(value)) path = Uri.tryParse(value)?.path ?? value;
+    final base = path.split('/').last;
+    return base == '.' ? '' : base;
+  }
+
+  Map<String, String> _siteHeaders(Map<String, Object?> site) {
+    final primary = parseTvBoxHeaderValue(site['header']);
+    return primary.isNotEmpty ? primary : parseTvBoxHeaderValue(site['headers']);
+  }
+
+  String _rawText(Object? value) {
+    if (value == null) return '';
+    if (value is String) return value.trim();
+    return jsonEncode(value);
+  }
+
+  String _resolveSpiderApi(String base, String api) {
+    if (api.isEmpty || api.contains('://')) return api;
+    if (api.startsWith('./') ||
+        api.startsWith('../') ||
+        api.startsWith('/') ||
+        RegExp(r'\.(js|py|php)(\?|;|#|$)', caseSensitive: false).hasMatch(api)) {
+      return _resolveSpiderPath(base, api);
+    }
+    return api;
+  }
+
+  String _resolveSpiderRef(String base, String raw) {
+    final value = raw.trim();
+    if (value.isEmpty) return '';
+    final semi = value.indexOf(';');
+    final ref = semi >= 0 ? value.substring(0, semi) : value;
+    final suffix = semi >= 0 ? value.substring(semi) : '';
+    if (ref.contains('://')) return value;
+    return _resolveSpiderPath(base, ref) + suffix;
+  }
+
+  String _resolveSpiderPath(String base, String ref) {
+    if (base.isEmpty || ref.startsWith('./') || ref.startsWith('../')) {
+      return resolveTvBoxRef(base, ref);
+    }
+    if (isTvBoxHttpUrl(base)) {
+      final baseUri = Uri.tryParse(base);
+      if (baseUri == null) return ref;
+      return baseUri.resolve(ref).toString();
+    }
+    if (ref.startsWith('/')) return ref;
+    final dir = base.contains('/') ? base.substring(0, base.lastIndexOf('/')) : '.';
+    return '$dir/$ref';
+  }
+
+  List<TvBoxLiveSource> _parseLives(
+    List<Object?> items,
+    String base, {
+    required bool allowLocal,
+    required Map<String, String> defaultHeaders,
+  }) {
+    final out = <TvBoxLiveSource>[];
+    final inline = <TvBoxLiveChannel>[];
+    for (final raw in items) {
+      final live = flexMap(raw);
+      if (live == null) continue;
+      var entryHeaders = mergeTvBoxHeaders(
+        parseTvBoxHeaderValue(live['headers']),
+        parseTvBoxHeaderValue(live['header']),
+      );
+      final explicit = <String, String>{
+        if (firstNonEmpty([flexStr(live['ua']), flexStr(live['userAgent'])]).isNotEmpty)
+          'User-Agent': firstNonEmpty([flexStr(live['ua']), flexStr(live['userAgent'])]),
+        if (flexStr(live['referer']).isNotEmpty) 'Referer': flexStr(live['referer']),
+        if (flexStr(live['origin']).isNotEmpty) 'Origin': flexStr(live['origin']),
+      };
+      entryHeaders = mergeTvBoxHeaders(entryHeaders, explicit);
+      final headers = mergeTvBoxHeaders(defaultHeaders, entryHeaders);
+      final url = firstNonEmpty([flexStr(live['url']), flexStr(live['api'])]);
+      if (url.isNotEmpty) {
+        final resolved = unwrapTvBoxLocalProxyUrl(resolveTvBoxRef(base, url));
+        if (isTvBoxUncPath(url) || isTvBoxUncPath(resolved) || (!allowLocal && !isTvBoxHttpUrl(resolved))) {
+          continue;
+        }
+        out.add(
+          TvBoxLiveSource(
+            name: firstNonEmpty([flexStr(live['name']), flexStr(live['group']), '直播']),
+            url: resolved,
+            type: _flexIntOr(live['type'], 0),
+            epg: flexStr(live['epg']),
+            headers: headers,
+            remote: !allowLocal,
+          ),
+        );
+        continue;
+      }
+      // Legacy inline channels, possibly proxy-wrapped playlist links.
+      final group = firstNonEmpty([flexStr(live['group']), flexStr(live['name']), '直播']);
+      for (final rawChannel in flexList(live['channels'])) {
+        final channel = flexMap(rawChannel);
+        if (channel == null) continue;
+        final direct = <String>[];
+        var channelHeaders = Map<String, String>.of(headers);
+        for (final rawUrl in flexList(channel['urls'])) {
+          final channelUrl = flexStr(rawUrl);
+          final target = _legacyLiveProxyTarget(channelUrl);
+          if (target.isNotEmpty) {
+            final resolved = unwrapTvBoxLocalProxyUrl(resolveTvBoxRef(base, target));
+            if (isTvBoxUncPath(target) || isTvBoxUncPath(resolved) || (!allowLocal && !isTvBoxHttpUrl(resolved))) {
+              continue;
+            }
+            out.add(
+              TvBoxLiveSource(
+                name: firstNonEmpty([flexStr(channel['name']), group]),
+                url: resolved,
+                headers: headers,
+                remote: !allowLocal,
+              ),
+            );
+          } else if (channelUrl.isNotEmpty) {
+            final split = splitTvBoxPipeHeaders(channelUrl);
+            if (split.url.isNotEmpty && allowTvBoxLiveChannelUrl(split.url, allowLocal: allowLocal)) {
+              direct.add(safeTvBoxMediaUrl(split.url));
+              channelHeaders = mergeTvBoxHeaders(channelHeaders, split.headers);
+            }
+          }
+        }
+        if (direct.isNotEmpty) {
+          inline.add(
+            TvBoxLiveChannel(name: flexStr(channel['name']), urls: direct, group: group, headers: channelHeaders),
+          );
+        }
+      }
+    }
+    if (inline.isNotEmpty) {
+      out.add(TvBoxLiveSource(name: '内置直播', headers: defaultHeaders, channels: inline));
+    }
+    return out;
+  }
+
+  String _legacyLiveProxyTarget(String url) {
+    if (!url.startsWith('proxy://')) return '';
+    final extIndex = url.indexOf('ext=');
+    if (extIndex < 0) return '';
+    var ext = url.substring(extIndex + 4);
+    final amp = ext.indexOf('&');
+    if (amp >= 0) ext = ext.substring(0, amp);
+    if (!RegExp('%(?![0-9a-fA-F]{2})').hasMatch(ext)) {
+      try {
+        ext = Uri.decodeQueryComponent(ext);
+      } on FormatException {
+        // Keep raw.
+      }
+    }
+    final decoded = decodeBase64Loose(ext);
+    if (decoded != null) {
+      final text = utf8.decode(decoded, allowMalformed: true);
+      if (text.contains('://')) return text.trim();
+    }
+    return ext.contains('://') ? ext : '';
+  }
+
+  // -------------------------------------------------------------- sites
+
+  /// Categories, filters and recommended items for [site].
+  Future<TvBoxHomeResult> home(TvBoxSite site) async {
+    final _SiteResult result;
+    switch (site.type) {
+      case TvBoxSiteType.t4:
+        result = await _t4Result(site, {'filter': 'true'});
+      case TvBoxSiteType.cmsJson || TvBoxSiteType.cmsXml:
+        var cms = _parseResult(site, await _siteGet(site, const {}));
+        cms = _withItems(cms, await _fetchPic(site, cms.items));
+        result = cms;
+      case TvBoxSiteType.spider || TvBoxSiteType.other:
+        throw _unsupported(site);
+    }
+    var categories = result.classes;
+    if (site.categories.isNotEmpty) {
+      final byName = {for (final category in categories) category.name: category};
+      categories = [
+        for (final name in site.categories)
+          if (byName[name] case final TvBoxCategory category) category,
+      ];
+    }
+    return TvBoxHomeResult(
+      categories: [
+        for (final category in categories)
+          TvBoxCategory(id: category.id, name: category.name, filters: result.filters[category.id] ?? const []),
+      ],
+      items: result.items,
+    );
+  }
+
+  /// One page of a category, with optional [filters].
+  Future<TvBoxPageResult> category(
+    TvBoxSite site,
+    String tid, {
+    int page = 1,
+    Map<String, String> filters = const {},
+  }) async {
+    final pageNum = page < 1 ? 1 : page;
+    final _SiteResult result;
+    switch (site.type) {
+      case TvBoxSiteType.t4:
+        result = await _t4Result(site, {
+          't': tid,
+          'pg': '$pageNum',
+          'ac': 'detail',
+          if (filters.isNotEmpty) 'ext': base64Url.encode(utf8.encode(jsonEncode(filters))).replaceAll('=', ''),
+        });
+      case TvBoxSiteType.cmsJson || TvBoxSiteType.cmsXml:
+        result = await _cmsResult(site, {
+          't': tid,
+          'pg': '$pageNum',
+          'ac': _cmsListAction(site),
+          for (final entry in filters.entries)
+            if (entry.value.isNotEmpty) entry.key: entry.value,
+        });
+      case TvBoxSiteType.spider || TvBoxSiteType.other:
+        throw _unsupported(site);
+    }
+    return result.page(pageNum);
+  }
+
+  /// Full detail with playback routes for [vodId].
+  Future<TvBoxVodDetail> detail(TvBoxSite site, String vodId) async {
+    final _SiteResult result;
+    switch (site.type) {
+      case TvBoxSiteType.t4:
+        result = await _t4Result(site, {'ac': 'detail', 'ids': vodId});
+      case TvBoxSiteType.cmsJson || TvBoxSiteType.cmsXml:
+        result = await _cmsResult(site, {'ac': _cmsListAction(site), 'ids': vodId});
+      case TvBoxSiteType.spider || TvBoxSiteType.other:
+        throw _unsupported(site);
+    }
+    if (result.items.isEmpty) {
+      throw TvBoxException(TvBoxErrorKind.invalidResponse, '${site.name} returned no detail for $vodId');
+    }
+    var vod = result.items.first;
+    if (vod.id.isEmpty) {
+      vod = TvBoxVod(
+        siteKey: vod.siteKey,
+        siteName: vod.siteName,
+        id: vodId,
+        title: vod.title,
+        coverUrl: vod.coverUrl,
+        remarks: vod.remarks,
+        typeName: vod.typeName,
+        year: vod.year,
+        area: vod.area,
+        lang: vod.lang,
+        score: vod.score,
+        actor: vod.actor,
+        director: vod.director,
+        content: vod.content,
+        action: vod.action,
+        folder: vod.folder,
+      );
+    }
+    return TvBoxVodDetail(vod: vod, routes: result.routes.isEmpty ? const [] : result.routes.first);
+  }
+
+  /// Keyword search on one site, paged from 1.
+  Future<TvBoxPageResult> search(TvBoxSite site, String keyword, {int page = 1}) async {
+    final pageNum = page < 1 ? 1 : page;
+    switch (site.type) {
+      case TvBoxSiteType.t4:
+        final result = await _t4Result(site, {'wd': keyword, 'quick': 'false', if (pageNum > 1) 'pg': '$pageNum'});
+        return result.page(pageNum);
+      case TvBoxSiteType.cmsJson || TvBoxSiteType.cmsXml:
+        Object? firstError;
+        StackTrace? firstStack;
+        try {
+          final result = await _cmsResult(site, {'ac': _cmsListAction(site), 'wd': keyword, 'pg': '$pageNum'});
+          if (result.items.isNotEmpty) return result.page(pageNum);
+        } on Object catch (error, stack) {
+          firstError = error;
+          firstStack = stack;
+        }
+        try {
+          final data = await _siteGet(site, {'wd': keyword, if (pageNum > 1) 'pg': '$pageNum'});
+          var result = _parseResult(site, data);
+          result = _withItems(result, await _fetchPic(site, result.items));
+          return result.page(pageNum);
+        } on Object {
+          if (firstError != null) Error.throwWithStackTrace(firstError, firstStack!);
+          rethrow;
+        }
+      case TvBoxSiteType.spider || TvBoxSiteType.other:
+        throw _unsupported(site);
+    }
+  }
+
+  /// Searches [sites] concurrently (at most 6 at a time), calling
+  /// [onHit] as each finishes. Hits follow site order; sites that
+  /// cannot search are left out.
+  Future<List<TvBoxSearchHit>> searchSites(
+    List<TvBoxSite> sites,
+    String keyword, {
+    void Function(TvBoxSearchHit hit)? onHit,
+  }) async {
+    final searchable = [
+      for (final site in sites)
+        if (site.canSearch) site,
+    ];
+    final hits = List<TvBoxSearchHit?>.filled(searchable.length, null);
+    var next = 0;
+    Future<void> worker() async {
+      while (next < searchable.length) {
+        final index = next++;
+        final site = searchable[index];
+        final timeout = site.timeout > 0 ? Duration(seconds: site.timeout) : const Duration(seconds: 8);
+        TvBoxSearchHit hit;
+        try {
+          final result = await search(site, keyword).timeout(timeout);
+          hit = TvBoxSearchHit(siteKey: site.key, siteName: site.name, items: result.items);
+        } on Object catch (error) {
+          hit = TvBoxSearchHit(siteKey: site.key, siteName: site.name, error: '$error');
+        }
+        hits[index] = hit;
+        onHit?.call(hit);
+      }
+    }
+
+    await Future.wait([for (var i = 0; i < 6 && i < searchable.length; i++) worker()]);
+    return [for (final hit in hits) hit!];
+  }
+
+  /// Resolves one episode to a playable stream. CMS episodes play
+  /// directly when they look like media; otherwise the site's `json:`
+  /// playUrl or the first matching type-1 parse rule is tried.
+  Future<TvBoxPlayResult> play(TvBoxSite site, String flag, String episodeUrl) async {
+    var result = switch (site.type) {
+      TvBoxSiteType.t4 => _parsePlay(site, await _t4Call(site, {'play': episodeUrl, 'flag': flag})),
+      TvBoxSiteType.cmsJson || TvBoxSiteType.cmsXml => TvBoxPlayResult(
+        url: episodeUrl,
+        headers: site.headers,
+        playUrl: site.playUrl,
+        parse: !(isTvBoxDirectMediaUrl(episodeUrl) && site.playUrl.isEmpty),
+      ),
+      TvBoxSiteType.spider || TvBoxSiteType.other => throw _unsupported(site),
+    };
+    if (result.parse && result.url.isNotEmpty) {
+      result = await _jsonParse(flag, result);
+    }
+    if (result.url.isEmpty) {
+      throw TvBoxException(
+        TvBoxErrorKind.noPlayableUrl,
+        result.message.isEmpty
+            ? 'no playable stream url returned'
+            : 'no playable stream url returned: ${result.message}',
+      );
+    }
+    if (result.streams.isNotEmpty) {
+      final kept = <TvBoxPlayStream>[];
+      var headers = result.headers;
+      for (final stream in result.streams) {
+        final resolved = _resolveStreamUrl(stream.url);
+        if (resolved.headers.isNotEmpty && kept.isEmpty) {
+          headers = mergeTvBoxHeaders(headers, resolved.headers);
+        }
+        kept.add(TvBoxPlayStream(label: stream.label, url: resolved.url));
+      }
+      result = _copyPlay(result, url: kept.first.url, streams: kept, headers: headers);
+    } else {
+      final resolved = _resolveStreamUrl(result.url);
+      result = _copyPlay(result, url: resolved.url, headers: mergeTvBoxHeaders(result.headers, resolved.headers));
+    }
+    return result;
+  }
+
+  TvBoxPlayResult _copyPlay(
+    TvBoxPlayResult result, {
+    String? url,
+    List<TvBoxPlayStream>? streams,
+    Map<String, String>? headers,
+    bool? parse,
+    bool? jx,
+  }) => TvBoxPlayResult(
+    url: url ?? result.url,
+    streams: streams ?? result.streams,
+    headers: headers ?? result.headers,
+    parse: parse ?? result.parse,
+    jx: jx ?? result.jx,
+    playUrl: result.playUrl,
+    format: result.format,
+    subs: result.subs,
+    danmakuUrl: result.danmakuUrl,
+    message: result.message,
+  );
+
+  ({String url, Map<String, String> headers}) _resolveStreamUrl(String rawUrl) {
+    final unwrapped = unwrapTvBoxLocalProxyUrl(rawUrl.trim());
+    final split = splitTvBoxInlineHeaders(unwrapped);
+    return (url: safeTvBoxMediaUrl(split.url), headers: split.headers);
+  }
+
+  Future<TvBoxPlayResult> _jsonParse(String flag, TvBoxPlayResult result) async {
+    TvBoxParseRule? rule;
+    if (result.playUrl.startsWith('json:')) {
+      rule = TvBoxParseRule(name: '', type: 1, url: result.playUrl.substring('json:'.length));
+    } else {
+      for (final parse in _parses) {
+        if (parse.type == 1 && (parse.flags.isEmpty || parse.flags.contains(flag))) {
+          rule = parse;
+          break;
+        }
+      }
+    }
+    if (rule == null) return result;
+    final String body;
+    try {
+      final fetched = await _fetch(
+        'GET',
+        Uri.parse(rule.url + Uri.encodeQueryComponent(result.url)),
+        mergeTvBoxHeaders({'User-Agent': tvBoxBrowserUserAgent}, rule.headers),
+      );
+      body = fetched.body;
+    } on Object {
+      return result;
+    }
+    final decoded = _tryDecodeJson(body);
+    final payload = flexMap(decoded);
+    if (payload == null) return result;
+    var url = flexStr(payload['url']);
+    var header = payload['header'];
+    final data = flexMap(payload['data']);
+    if (url.isEmpty && data != null) {
+      url = flexStr(data['url']);
+      header = data['header'];
+    }
+    if (!isTvBoxHttpUrl(url)) return result;
+    return _copyPlay(
+      result,
+      url: url,
+      streams: const [],
+      headers: mergeTvBoxHeaders(result.headers, parseTvBoxHeaderValue(header)),
+      parse: false,
+      jx: false,
+    );
+  }
+
+  TvBoxPlayResult _parsePlay(TvBoxSite site, String data) {
+    final decoded = _tryDecodeJson(data.replaceFirst('\ufeff', '').trim());
+    final payload = flexMap(decoded);
+    if (payload == null) {
+      throw TvBoxException(TvBoxErrorKind.invalidResponse, '${site.name} play response is not JSON');
+    }
+    final urlField = _parsePlayUrlField(payload['url']);
+    return TvBoxPlayResult(
+      url: urlField.url,
+      streams: urlField.streams,
+      headers: mergeTvBoxHeaders(site.headers, parseTvBoxHeaderValue(payload['header'])),
+      parse: _flexIntOr(payload['parse'], 0) == 1,
+      jx: _flexIntOr(payload['jx'], 0) == 1,
+      playUrl: flexStr(payload['playUrl']),
+      format: flexStr(payload['format']),
+      subs: [
+        for (final raw in flexList(payload['subs']))
+          if (flexMap(raw) case final Map<String, Object?> sub)
+            if (flexStr(sub['url']).isNotEmpty)
+              TvBoxSubtitleTrack(
+                url: flexStr(sub['url']),
+                name: flexStr(sub['name']),
+                lang: flexStr(sub['lang']),
+                format: flexStr(sub['format']),
+              ),
+      ],
+      danmakuUrl: _parseDanmaku(payload['danmaku']),
+      message: flexStr(payload['msg']),
+    );
+  }
+
+  ({String url, List<TvBoxPlayStream> streams}) _parsePlayUrlField(Object? raw) {
+    if (raw == null) return (url: '', streams: const []);
+    if (raw is! List<Object?>) return (url: flexStr(raw), streams: const []);
+    final streams = <TvBoxPlayStream>[];
+    final strings = <String>[];
+    for (final element in raw) {
+      final map = flexMap(element);
+      if (map != null) {
+        if (flexStr(map['url']).isNotEmpty) {
+          streams.add(TvBoxPlayStream(label: flexStr(map['name']), url: flexStr(map['url'])));
+        }
+      } else {
+        strings.add(flexStr(element));
+      }
+    }
+    for (var i = 0; i < strings.length; i += 2) {
+      if (i + 1 >= strings.length) {
+        if (strings[i].isNotEmpty) {
+          streams.add(TvBoxPlayStream(label: '线路${streams.length + 1}', url: strings[i]));
+        }
+        break;
+      }
+      if (strings[i + 1].isNotEmpty) {
+        streams.add(TvBoxPlayStream(label: strings[i], url: strings[i + 1]));
+      }
+    }
+    if (streams.isEmpty) return (url: '', streams: const []);
+    return (url: streams.first.url, streams: streams);
+  }
+
+  String _parseDanmaku(Object? raw) {
+    if (raw is List<Object?>) {
+      for (final element in raw) {
+        final url = flexStr(flexMap(element)?['url']);
+        if (url.isNotEmpty) return url;
+      }
+      return '';
+    }
+    return flexStr(raw);
+  }
+
+  // ---------------------------------------------------------------- live
+
+  /// Grouped channels of a live source: inline channels, or the M3U/TXT
+  /// playlist at its URL.
+  Future<List<TvBoxLiveGroup>> loadLive(TvBoxLiveSource source) async {
+    var channels = source.channels;
+    if (channels.isEmpty) {
+      final url = source.url.trim();
+      if (url.isEmpty) {
+        throw TvBoxException(TvBoxErrorKind.invalidConfig, 'live source "${source.name}" has no url');
+      }
+      final allowLocal = !source.remote && !isTvBoxHttpUrl(url);
+      final fetched = await _fetchSource(url, source.headers, allowLocal: allowLocal);
+      channels = parseTvBoxPlaylist(
+        decodeTvBoxConfigText(fetched.body),
+        defaults: source.headers,
+        allowLocal: allowLocal,
+      );
+    } else {
+      channels = [
+        for (final channel in channels)
+          if (!source.remote || channel.urls.any((u) => allowTvBoxLiveChannelUrl(u, allowLocal: false)))
+            TvBoxLiveChannel(
+              name: channel.name,
+              urls: source.remote
+                  ? [
+                      for (final u in channel.urls)
+                        if (allowTvBoxLiveChannelUrl(u, allowLocal: false)) u,
+                    ]
+                  : channel.urls,
+              group: channel.group,
+              logo: channel.logo,
+              headers: mergeTvBoxHeaders(source.headers, channel.headers),
+            ),
+      ];
+    }
+    final groups = groupTvBoxChannels(channels);
+    if (groups.isEmpty) {
+      throw TvBoxException(TvBoxErrorKind.invalidResponse, 'live source "${source.name}" has no channels');
+    }
+    return groups;
+  }
+
+  // ------------------------------------------------------------- results
+
+  TvBoxException _unsupported(TvBoxSite site) => site.type == TvBoxSiteType.spider
+      ? const TvBoxException(
+          TvBoxErrorKind.unsupportedType3,
+          'type 3 Android JAR/script spiders are not supported locally',
+        )
+      : TvBoxException(TvBoxErrorKind.unsupportedSite, 'unsupported site type ${site.type.value}');
+
+  String _cmsListAction(TvBoxSite site) => site.type == TvBoxSiteType.cmsXml ? 'videolist' : 'detail';
+
+  _SiteResult _withItems(_SiteResult result, List<TvBoxVod> items) => _SiteResult(
+    classes: result.classes,
+    filters: result.filters,
+    items: items,
+    routes: result.routes,
+    pageNo: result.pageNo,
+    pageCount: result.pageCount,
+    total: result.total,
+    limit: result.limit,
+  );
+
+  Future<_SiteResult> _t4Result(TvBoxSite site, Map<String, String> params) async =>
+      _parseJsonResult(site, await _t4Call(site, params));
+
+  Future<_SiteResult> _cmsResult(TvBoxSite site, Map<String, String> params) async =>
+      _parseResult(site, await _siteGet(site, params));
+
+  _SiteResult _parseResult(TvBoxSite site, String data) =>
+      site.type == TvBoxSiteType.cmsXml ? _parseXmlResult(site, data) : _parseJsonResult(site, data);
+
+  /// Hydrates list items that lack covers with one batched detail call.
+  Future<List<TvBoxVod>> _fetchPic(TvBoxSite site, List<TvBoxVod> items) async {
+    if (items.isEmpty || items.first.coverUrl.isNotEmpty) return items;
+    final ids = [
+      for (final item in items)
+        if (item.id.isNotEmpty) item.id,
+    ].take(40).toList();
+    if (ids.isEmpty) return items;
+    final _SiteResult detailed;
+    try {
+      detailed = await _cmsResult(site, {'ac': _cmsListAction(site), 'ids': ids.join(',')});
+    } on Object {
+      return items;
+    }
+    if (detailed.items.isEmpty) return items;
+    final byId = {for (final vod in detailed.items) vod.id: vod};
+    return [
+      for (final item in items)
+        if (byId[item.id] case final TvBoxVod full) _withRemarks(full, item.remarks) else item,
+    ];
+  }
+
+  TvBoxVod _withRemarks(TvBoxVod vod, String remarks) {
+    if (vod.remarks.isNotEmpty || remarks.isEmpty) return vod;
+    return TvBoxVod(
+      siteKey: vod.siteKey,
+      siteName: vod.siteName,
+      id: vod.id,
+      title: vod.title,
+      coverUrl: vod.coverUrl,
+      remarks: remarks,
+      typeName: vod.typeName,
+      year: vod.year,
+      area: vod.area,
+      lang: vod.lang,
+      score: vod.score,
+      actor: vod.actor,
+      director: vod.director,
+      content: vod.content,
+      action: vod.action,
+      folder: vod.folder,
+    );
+  }
+
+  _SiteResult _parseJsonResult(TvBoxSite site, String data) {
+    final decoded = _tryDecodeJson(data.replaceFirst('\ufeff', '').trim());
+    final root = flexMap(decoded);
+    if (root == null) {
+      throw TvBoxException(TvBoxErrorKind.invalidResponse, '${site.name} returned invalid JSON');
+    }
+    final classes = <TvBoxCategory>[
+      for (final raw in flexList(root['class']))
+        if (flexMap(raw) case final Map<String, Object?> category)
+          if (flexStr(category['type_id']).isNotEmpty)
+            TvBoxCategory(id: flexStr(category['type_id']), name: flexStr(category['type_name'])),
+    ];
+    final filters = <String, List<TvBoxFilter>>{};
+    final rawFilters = flexMap(root['filters']);
+    if (rawFilters != null) {
+      for (final entry in rawFilters.entries) {
+        filters[entry.key] = [
+          for (final raw in flexList(entry.value))
+            if (flexMap(raw) case final Map<String, Object?> filter)
+              TvBoxFilter(
+                key: flexStr(filter['key']),
+                name: flexStr(filter['name']),
+                options: [
+                  for (final rawOption in flexList(filter['value']))
+                    if (flexMap(rawOption) case final Map<String, Object?> option)
+                      TvBoxFilterOption(name: flexStr(option['n']), value: flexStr(option['v'])),
+                ],
+              ),
+        ];
+      }
+    }
+    final items = <TvBoxVod>[];
+    final routes = <List<TvBoxPlayRoute>>[];
+    for (final raw in flexList(root['list'])) {
+      final vod = flexMap(raw);
+      if (vod == null) continue;
+      final id = flexStr(vod['vod_id']);
+      final tag = flexStr(vod['vod_tag']);
+      var action = flexStr(vod['action']);
+      if (action.isEmpty && (tag.toLowerCase() == 'action' || id.toLowerCase().startsWith('action://'))) {
+        action = id;
+      }
+      items.add(
+        TvBoxVod(
+          siteKey: site.key,
+          siteName: site.name,
+          id: id,
+          title: flexStr(vod['vod_name']),
+          coverUrl: flexStr(vod['vod_pic']),
+          remarks: flexStr(vod['vod_remarks']),
+          typeName: flexStr(vod['type_name']),
+          year: flexStr(vod['vod_year']),
+          area: flexStr(vod['vod_area']),
+          lang: flexStr(vod['vod_lang']),
+          score: firstNonEmpty([flexStr(vod['vod_score']), flexStr(vod['vod_douban_score'])]),
+          actor: flexStr(vod['vod_actor']),
+          director: flexStr(vod['vod_director']),
+          content: _stripHtmlText(flexStr(vod['vod_content'])),
+          action: action,
+          folder: tag.toLowerCase() == 'folder',
+        ),
+      );
+      routes.add(parseTvBoxRoutes(flexStr(vod['vod_play_from']), flexStr(vod['vod_play_url'])));
+    }
+    return _SiteResult(
+      classes: classes,
+      filters: filters,
+      items: items,
+      routes: routes,
+      pageNo: _flexIntOr(root['page'], 0),
+      pageCount: _flexIntOr(root['pagecount'], 0),
+      total: _flexIntOr(root['total'], 0),
+      limit: _flexIntOr(root['limit'], 0),
+    );
+  }
+
+  _SiteResult _parseXmlResult(TvBoxSite site, String data) {
+    final clean = data.replaceAll(RegExp(r'[\x00-\x08\x0b\x0c\x0e-\x1f]'), '');
+    if (!clean.contains('<rss') && !clean.contains('<list') && !clean.contains('<class')) {
+      throw TvBoxException(TvBoxErrorKind.invalidResponse, '${site.name} returned invalid XML');
+    }
+    final classes = <TvBoxCategory>[];
+    final classBlock = _xmlBlock(clean, 'class');
+    if (classBlock != null) {
+      for (final match in RegExp(r'<ty\b([^>]*)>(.*?)</ty>', dotAll: true).allMatches(classBlock)) {
+        final id = _xmlAttr(match.group(1)!, 'id').trim();
+        if (id.isEmpty) continue;
+        classes.add(TvBoxCategory(id: id, name: _xmlText(match.group(2)!).trim()));
+      }
+    }
+    final listAttrs = RegExp(r'<list\b([^>]*)>').firstMatch(clean)?.group(1) ?? '';
+    final items = <TvBoxVod>[];
+    final routes = <List<TvBoxPlayRoute>>[];
+    for (final match in RegExp(r'<video\b[^>]*>(.*?)</video>', dotAll: true).allMatches(clean)) {
+      final video = match.group(1)!;
+      String field(String tag) => _xmlText(_xmlBlock(video, tag) ?? '').trim();
+      items.add(
+        TvBoxVod(
+          siteKey: site.key,
+          siteName: site.name,
+          id: field('id'),
+          title: field('name'),
+          coverUrl: field('pic'),
+          remarks: field('note'),
+          typeName: field('type'),
+          year: field('year'),
+          area: field('area'),
+          lang: field('lang'),
+          actor: field('actor'),
+          director: field('director'),
+          content: _stripHtmlText(field('des')),
+        ),
+      );
+      final videoRoutes = <TvBoxPlayRoute>[];
+      final dl = _xmlBlock(video, 'dl') ?? '';
+      final ddMatches = RegExp(r'<dd\b([^>]*)>(.*?)</dd>', dotAll: true).allMatches(dl).toList();
+      for (var i = 0; i < ddMatches.length; i++) {
+        var flag = _xmlAttr(ddMatches[i].group(1)!, 'flag').trim();
+        if (flag.isEmpty) flag = '线路${i + 1}';
+        final episodes = parseTvBoxEpisodes(_xmlText(ddMatches[i].group(2)!));
+        if (episodes.isNotEmpty) {
+          videoRoutes.add(TvBoxPlayRoute(flag: flag, episodes: episodes));
+        }
+      }
+      routes.add(videoRoutes);
+    }
+    int attrInt(String name) => int.tryParse(_xmlAttr(listAttrs, name).trim()) ?? 0;
+    return _SiteResult(
+      classes: classes,
+      items: items,
+      routes: routes,
+      pageNo: attrInt('page'),
+      pageCount: attrInt('pagecount'),
+      total: attrInt('recordcount'),
+      limit: attrInt('pagesize'),
+    );
+  }
+
+  String? _xmlBlock(String xml, String tag) =>
+      RegExp('<$tag\\b[^>]*>(.*?)</$tag>', dotAll: true).firstMatch(xml)?.group(1);
+
+  String _xmlAttr(String attrs, String name) =>
+      RegExp('$name\\s*=\\s*"([^"]*)"').firstMatch(attrs)?.group(1) ??
+      RegExp("$name\\s*=\\s*'([^']*)'").firstMatch(attrs)?.group(1) ??
+      '';
+
+  String _xmlText(String value) {
+    final text = value.replaceAllMapped(RegExp(r'<!\[CDATA\[(.*?)\]\]>', dotAll: true), (match) => match.group(1)!);
+    return text
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll('&quot;', '"')
+        .replaceAll('&apos;', "'")
+        .replaceAll('&amp;', '&');
+  }
+
+  String _stripHtmlText(String value) {
+    var text = value.replaceAll(RegExp(r'<br\s*/?>|</p>', caseSensitive: false), '\n');
+    text = stripHtml(text).replaceAll('\u00a0', ' ');
+    return text.replaceAll(RegExp(r'\n{3,}'), '\n\n').trim();
+  }
+
+  Object? _tryDecodeJson(String text) {
+    if (text.isEmpty) return null;
+    try {
+      return jsonDecode(text);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  int _flexIntOr(Object? value, int fallback) {
+    if (value == null) return fallback;
+    if (value is bool) return value ? 1 : 0;
+    if (value is num) return value.toInt();
+    if (value is String) {
+      final trimmed = value.trim();
+      if (trimmed.isEmpty || trimmed.toLowerCase() == 'null') return fallback;
+      if (trimmed.toLowerCase() == 'true') return 1;
+      if (trimmed.toLowerCase() == 'false') return 0;
+      return double.tryParse(trimmed)?.toInt() ?? fallback;
+    }
+    return fallback;
+  }
+
+  // ------------------------------------------------------------ transport
+
+  Future<String> _siteGet(TvBoxSite site, Map<String, String> params) async {
+    final uri = _withQuery(site.api, params);
+    final fetched = await _fetch('GET', uri, mergeTvBoxHeaders({'User-Agent': _userAgent}, site.headers));
+    return fetched.body;
+  }
+
+  /// T4 call: `extend` carries site.ext; long extends switch to POST form.
+  Future<String> _t4Call(TvBoxSite site, Map<String, String> params) async {
+    final all = {...params};
+    var method = 'GET';
+    if (site.ext.isNotEmpty) {
+      all['extend'] = site.ext;
+      if (site.ext.length > 1000) method = 'POST';
+    }
+    final headers = mergeTvBoxHeaders({'User-Agent': _userAgent}, site.headers);
+    if (method == 'POST') {
+      final fetched = await _fetch(
+        method,
+        Uri.parse(site.api),
+        mergeTvBoxHeaders(headers, const {'Content-Type': 'application/x-www-form-urlencoded'}),
+        body: _formEncode(all),
+      );
+      return fetched.body;
+    }
+    final fetched = await _fetch(method, _withQuery(site.api, all), headers);
+    return fetched.body;
+  }
+
+  Uri _withQuery(String api, Map<String, String> params) {
+    final uri = Uri.parse(api);
+    if (params.isEmpty) return uri;
+    return uri.replace(queryParameters: {...uri.queryParameters, ...params});
+  }
+
+  String _formEncode(Map<String, String> params) => [
+    for (final entry in params.entries)
+      '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}',
+  ].join('&');
+
+  Future<({String body, String finalUrl})> _fetchSource(
+    String source,
+    Map<String, String> headers, {
+    required bool allowLocal,
+  }) async {
+    final value = source.trim();
+    if (isTvBoxHttpUrl(value)) {
+      final fetched = await _fetch('GET', Uri.parse(value), mergeTvBoxHeaders({'User-Agent': _userAgent}, headers));
+      return (body: fetched.body, finalUrl: fetched.finalUri.toString());
+    }
+    if (!allowLocal) {
+      throw TvBoxException(TvBoxErrorKind.invalidConfig, 'refusing to read non-http source "$value"');
+    }
+    if (isTvBoxUncPath(value)) {
+      throw TvBoxException(TvBoxErrorKind.invalidConfig, 'refusing to open UNC/network path "$value"');
+    }
+    final path = _localPath(value);
+    if (isTvBoxUncPath(path)) {
+      throw TvBoxException(TvBoxErrorKind.invalidConfig, 'refusing to open UNC/network path "$value"');
+    }
+    try {
+      return (body: await File(path).readAsString(), finalUrl: path);
+    } on FileSystemException catch (e) {
+      throw TvBoxException(TvBoxErrorKind.invalidConfig, 'open $path: ${e.message}');
+    }
+  }
+
+  String _localPath(String value) {
+    if (value.toLowerCase().startsWith('file://')) {
+      final uri = Uri.tryParse(value);
+      if (uri != null && uri.path.isNotEmpty) {
+        var path = uri.path;
+        if (path.length > 2 && path[0] == '/' && path[2] == ':') path = path.substring(1);
+        return path;
+      }
+      return value.substring('file://'.length);
+    }
+    if (value.startsWith('~/')) {
+      final home = Platform.environment['HOME'] ?? '';
+      if (home.isNotEmpty) return '$home/${value.substring(2)}';
+    }
+    return value;
+  }
+
+  Future<({int status, Map<String, String> headers, String body, Uri finalUri})> _fetch(
+    String method,
+    Uri uri,
+    Map<String, String> headers, {
+    String? body,
+  }) async {
+    final result = await _transport(method, uri, headers, body);
+    if (result.status >= 400) {
+      throw TvBoxException(TvBoxErrorKind.http, 'HTTP ${result.status} from ${uri.host}', status: result.status);
+    }
+    return result;
+  }
+
+  static Future<({int status, Map<String, String> headers, String body, Uri finalUri})> _ioTransport(
+    String method,
+    Uri uri,
+    Map<String, String> headers,
+    String? body,
+  ) async {
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
+    try {
+      final request = await client.openUrl(method, uri).timeout(const Duration(seconds: 20));
+      headers.forEach((name, value) {
+        if (name.trim().isEmpty || name.toLowerCase() == 'accept-encoding') return;
+        request.headers.set(name, value);
+      });
+      if (body != null) request.write(body);
+      final response = await request.close().timeout(const Duration(seconds: 30));
+      final text = await response.transform(const Utf8Decoder(allowMalformed: true)).join();
+      final responseHeaders = <String, String>{};
+      response.headers.forEach((name, values) {
+        responseHeaders[name.toLowerCase()] = values.join(name.toLowerCase() == 'set-cookie' ? '\n' : ', ');
+      });
+      var finalUri = uri;
+      for (final redirect in response.redirects) {
+        finalUri = finalUri.resolve(redirect.location.toString());
+      }
+      return (status: response.statusCode, headers: responseHeaders, body: text, finalUri: finalUri);
+    } finally {
+      client.close(force: true);
+    }
+  }
+}

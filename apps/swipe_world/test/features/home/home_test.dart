@@ -485,6 +485,10 @@ void main() {
         RoutePath.kLogs,
         // F02 c1: 设置 → 弹幕, the live room's danmaku settings on a page of their own.
         RoutePath.kDanmakuSettings,
+        // On-demand pages (Android only): Douyin/Hongguo/Bilibili/TikTok/
+        // YouTube, then Renren/TVBox/Dongpian.
+        RoutePath.kDouyinFeed, RoutePath.kHongguo, RoutePath.kBilibili, RoutePath.kTikTok, RoutePath.kYouTube,
+        RoutePath.kRenren, RoutePath.kTvBox, RoutePath.kDongpian,
       },
     );
   });

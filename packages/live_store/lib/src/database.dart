@@ -69,6 +69,10 @@ abstract final class StoreTables {
   /// Local TikTok/YouTube marks (collect / watch-later kept on device;
   /// both clients are anonymous). Schema 7.
   static const overseasLocalMarks = 'overseas_local_marks';
+
+  /// Local film marks (Renren/TVBox/Dongpian follow / collect / progress
+  /// and the TVBox subscription source, kept on device). Schema 8.
+  static const filmLocalMarks = 'film_local_marks';
 }
 
 const List<String> _schema = [
@@ -89,6 +93,7 @@ const List<String> _schema = [
   ..._douyinLocalMarksSchema,
   ..._hongguoLocalMarksSchema,
   ..._overseasLocalMarksSchema,
+  ..._filmLocalMarksSchema,
 ];
 
 /// Schema 2 (D08.1): the local interaction's history. `id` never comes back
@@ -133,6 +138,11 @@ const List<String> _overseasLocalMarksSchema = [
   'CREATE INDEX overseas_local_marks_kind ON overseas_local_marks (kind, platform, at)',
 ];
 
+const List<String> _filmLocalMarksSchema = [
+  'CREATE TABLE film_local_marks (kind TEXT NOT NULL, platform TEXT NOT NULL, item_id TEXT NOT NULL, payload TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (kind, platform, item_id))',
+  'CREATE INDEX film_local_marks_kind ON film_local_marks (kind, platform, at)',
+];
+
 /// The SQLite database behind `LiveStore`, written with drift's raw SQL API
 /// (no code generation): a handful of small tables, queries kept next to
 /// the store that owns them.
@@ -160,9 +170,10 @@ final class StoreDatabase extends GeneratedDatabase {
   static const Duration busyTimeout = Duration(seconds: 5);
 
   /// 1: 4.0.0; 2: local events; 3: room annotations; 4: opt-in watch journal;
-  /// 5: local Douyin marks; 6: local Hongguo marks; 7: local overseas marks.
+  /// 5: local Douyin marks; 6: local Hongguo marks; 7: local overseas marks;
+  /// 8: local film marks.
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => const [];
@@ -321,7 +332,9 @@ Future<List<_SchemaObject>> _referenceSchema() async {
       final match = RegExp('^CREATE (TABLE|INDEX) ([a-z_]+)').firstMatch(statement)!;
       final name = match[2]!;
       final row = (await read('SELECT name,type,tbl_name,sql FROM sqlite_schema WHERE name=${_literal(name)}')).single;
-      final version = _overseasLocalMarksSchema.contains(statement)
+      final version = _filmLocalMarksSchema.contains(statement)
+          ? 8
+          : _overseasLocalMarksSchema.contains(statement)
           ? 7
           : _hongguoLocalMarksSchema.contains(statement)
           ? 6

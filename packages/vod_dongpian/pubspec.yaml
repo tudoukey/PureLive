@@ -1,0 +1,16 @@
+name: vod_dongpian
+description: Dongpian on-demand client for SwipeWorld — pure Dart HMAC-signed web API client (home feed, catalog search, detail/episodes, playback line resolve, guest session, cookie import, secret rotation self-healing).
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.0
+
+resolution: workspace
+
+dependencies:
+  meta: ^1.19.0
+
+dev_dependencies:
+  test: ^1.33.0
+  very_good_analysis: ^11.0.0

@@ -130,6 +130,9 @@ void main() {
       HomeAction.bilibili,
       HomeAction.tiktok,
       HomeAction.youtube,
+      HomeAction.renren,
+      HomeAction.tvbox,
+      HomeAction.dongpian,
     ]);
     expect(homeActions(multiView: true, android: false), [
       HomeAction.search,
