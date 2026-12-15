@@ -1,4 +1,4 @@
-/// Network layer of Pure Live: HTTP and WebSocket transport for platform
+/// Network layer of SwipeWorld: HTTP and WebSocket transport for platform
 /// adapters and the app (docs/Q-网络和代理/Q01-请求和编码/Q01.1-网络/record.md).
 library;
 

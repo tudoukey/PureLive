@@ -106,7 +106,8 @@ final class MpvEngine
 
     report('create-request');
     MediaKit.ensureInitialized();
-    final player = await (createPlayer?.call() ?? Player(configuration: const PlayerConfiguration(title: 'Pure Live')));
+    final player =
+        await (createPlayer?.call() ?? Player(configuration: const PlayerConfiguration(title: 'SwipeWorld')));
     try {
       final native = player.platform;
       var capabilities = const MpvHardwareCapabilities.unknown();

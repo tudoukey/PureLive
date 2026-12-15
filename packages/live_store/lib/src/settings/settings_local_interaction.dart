@@ -21,7 +21,7 @@ abstract final class _LocalInteractionSettings {
   static const localInteractionUserName = StringSetting(
     'localInteraction.userName',
     section: 'localInteraction',
-    defaultValue: 'Pure Live',
+    defaultValue: 'SwipeWorld',
   );
 
   /// The local title's id.

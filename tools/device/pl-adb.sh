@@ -10,23 +10,23 @@
 #   of the screen (screenshot, UI tree) first checks that the focused window
 #   belongs to $PL_APP; otherwise it prints "ABORT: foreground is <package>"
 #   and sends nothing.
-# - $PL_APP defaults to the test build com.mystyle.purelive.v4dev. The user's
-#   own install com.mystyle.purelive is refused by every function.
+# - $PL_APP defaults to the test build com.tudoukey.swipeworld.dev. The user's
+#   own install com.tudoukey.swipeworld is refused by every function.
 #
 # Settings are read on every call, so `PL_APP=... pl_front` and later exports
 # take effect without sourcing again:
 #   PL_DEVICE   adb serial (falls back to $D); required
-#   PL_APP      package under test (default com.mystyle.purelive.v4dev)
+#   PL_APP      package under test (default com.tudoukey.swipeworld.dev)
 #   PL_SHOTS    screenshot directory (default ./verify)
 #   PL_BACK_XY  "x y" of the app bar back arrow used by pl_home (default "80 228",
 #               the K90 in portrait)
 #   PL_FRONT_WAIT  seconds pl_front waits after starting the app (default 2)
 
-PL_PROTECTED_APP=com.mystyle.purelive
-PL_ACTIVITY=com.mystyle.purelive.MainActivity
+PL_PROTECTED_APP=com.tudoukey.swipeworld
+PL_ACTIVITY=com.tudoukey.swipeworld.MainActivity
 PL_DEVICE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-_pl_app() { printf '%s' "${PL_APP:-com.mystyle.purelive.v4dev}"; }
+_pl_app() { printf '%s' "${PL_APP:-com.tudoukey.swipeworld.dev}"; }
 _pl_dev() { printf '%s' "${PL_DEVICE:-${D:-}}"; }
 
 # Refuses to work on the user's own install or without a device.
@@ -237,7 +237,7 @@ _pl_aapt() {
   return 1
 }
 
-# pl_install APK: install (replace) an APK whose package is a .v4dev test build.
+# pl_install APK: install (replace) an APK whose package is a .dev test build.
 pl_install() {
   [ $# -eq 1 ] || { echo "usage: pl_install APK" >&2; return 2; }
   _pl_guard || return 1
@@ -246,8 +246,8 @@ pl_install() {
   aapt="$(_pl_aapt)" || { echo "REFUSED: aapt2 or aapt not found (Android build-tools)" >&2; return 1; }
   pkg="$("$aapt" dump badging "$1" 2>/dev/null | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -n1)"
   case "$pkg" in
-    *.v4dev) ;;
-    *) echo "REFUSED: $1 is package '${pkg:-unknown}', not a .v4dev test build" >&2; return 1 ;;
+    *.dev) ;;
+    *) echo "REFUSED: $1 is package '${pkg:-unknown}', not a .dev test build" >&2; return 1 ;;
   esac
   _pl_adb install -r "$1"
 }

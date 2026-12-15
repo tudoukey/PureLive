@@ -1,6 +1,6 @@
 # Builds the Windows release and packs it as 3.x did (X01.3):
-#   PureLive-<version>-<build>-windows-x64-portable.zip  (data in UserData beside the exe)
-#   PureLive-<version>-<build>-windows-x64-setup.exe     (pinned Inno Setup, same AppId as 3.x)
+#   SwipeWorld-<version>-<build>-windows-x64-portable.zip  (data in UserData beside the exe)
+#   SwipeWorld-<version>-<build>-windows-x64-setup.exe     (pinned Inno Setup, same AppId as 3.x)
 # Run on the Windows host from the repository root: pwsh tools\release\package_windows.ps1 [outDir]
 param([string]$Out = "$PSScriptRoot\..\..\build\release", [string]$Iscc = $env:PURELIVE_ISCC)
 $ErrorActionPreference = 'Stop'
@@ -25,7 +25,7 @@ if ("$($nugetVersion.Major).$($nugetVersion.Minor).$($nugetVersion.Build)" -ne $
 if ($LASTEXITCODE -ne 0) { throw 'Inno Setup does not match toolchain.env' }
 $pubspec = Get-Content "$root\apps\pure_live\pubspec.yaml" | Select-String '^version: ([0-9.]+)\+([0-9]+)$'
 $version = $pubspec.Matches[0].Groups[1].Value; $build = $pubspec.Matches[0].Groups[2].Value
-$name = "PureLive-$version-$build-windows-x64"
+$name = "SwipeWorld-$version-$build-windows-x64"
 New-Item -ItemType Directory -Force $Out | Out-Null
 $Out = Resolve-Path $Out
 & pwsh -NoProfile -File "$root\tools\ffmpeg_kit\fetch.ps1" windows | Out-Null

@@ -93,7 +93,7 @@ Object? _encodable(Object? value) => switch (value) {
   _ => '$value',
 };
 
-/// Pure Live's storage: one SQLite database (drift, on a background isolate)
+/// SwipeWorld's storage: one SQLite database (drift, on a background isolate)
 /// with follows, history, followed areas, groups, block lists, settings,
 /// sealed secrets and WebDAV servers.
 ///

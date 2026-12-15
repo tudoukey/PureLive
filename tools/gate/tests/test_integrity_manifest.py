@@ -38,7 +38,7 @@ class IntegrityManifestTest(unittest.TestCase):
             'ios-trollstore.ipa',
             'ios-unsigned.ipa',
         ]
-        self.names = [f'PureLive-{self.version}-{self.build}-{suffix}' for suffix in suffixes]
+        self.names = [f'SwipeWorld-{self.version}-{self.build}-{suffix}' for suffix in suffixes]
         for index, name in enumerate(self.names):
             (self.artifacts / name).write_bytes(f'final fixture {index}: {name}'.encode())
         self.sums = self.artifacts / 'SHA256SUMS.txt'

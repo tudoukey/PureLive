@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// Android keeps the system back dispatch but lets an unclaimed gesture commit
 /// through the Navigator's regular pop: Flutter's gesture-owned shared element
 /// transition can keep input after its visual commit on some Android/ColorOS
-/// versions (Pure Live #852; flutter/flutter#153577).
+/// versions (SwipeWorld #852; flutter/flutter#153577).
 const PageTransitionsTheme appPageTransitionsTheme = PageTransitionsTheme(
   builders: <TargetPlatform, PageTransitionsBuilder>{
     TargetPlatform.android: SpringPageTransitionsBuilder(),

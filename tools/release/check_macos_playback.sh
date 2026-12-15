@@ -77,7 +77,7 @@ cleanup() {
 trap cleanup EXIT
 phase() { python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["stage"])' "$proof" 2>/dev/null || true; }
 for attempt in $(seq 1 90); do
-  proof="$(find "$HOME/Library/Containers/com.mystyle.pureLive" "${TMPDIR:-/tmp}" -path '*/purelive-desktop-playback-smoke/stage.json' -print -quit 2>/dev/null || true)"
+  proof="$(find "$HOME/Library/Containers/com.tudoukey.swipeworld" "${TMPDIR:-/tmp}" -path '*/purelive-desktop-playback-smoke/stage.json' -print -quit 2>/dev/null || true)"
   if [[ -n "$proof" ]]; then
     [[ "$(phase)" == cover_now ]] && break
     [[ -f "$(dirname "$proof")/result.json" ]] && break

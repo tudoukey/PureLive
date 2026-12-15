@@ -335,7 +335,7 @@ final class XiaohongshuRoomApi implements XiaohongshuPushApi {
     }
     const extra = '{"image_formats":["jpg","webp","avif"]}';
     // Catbus keeps `:` and `,` readable in extra_info; everything else is
-    // percent-encoded. cursor_score is Pure Live's paging cursor, appended
+    // percent-encoded. cursor_score is SwipeWorld's paging cursor, appended
     // after the browser's fixed fields.
     final query =
         'source=13&category=${Uri.encodeComponent(category)}&pre_source=&'

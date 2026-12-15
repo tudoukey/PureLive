@@ -31,8 +31,8 @@ FAKE_AAPT2 = r'''#!/usr/bin/env bash
 echo "package: name='$FAKE_PKG' versionCode='5001' versionName='4.0.0'"
 '''
 
-TEST_APP = 'com.mystyle.purelive.v4dev'
-USER_APP = 'com.mystyle.purelive'
+TEST_APP = 'com.tudoukey.swipeworld.dev'
+USER_APP = 'com.tudoukey.swipeworld'
 
 HAS_IMAGING = resize.Image is not None or bool(shutil.which('ffmpeg') and shutil.which('ffprobe'))
 
@@ -54,7 +54,7 @@ def image_size(path):
 
 UI_XML = (
     '<hierarchy><node index="0" text="" resource-id="" class="android.view.View" '
-    'package="com.mystyle.purelive.v4dev" content-desc="设置" checkable="false" '
+    'package="com.tudoukey.swipeworld.dev" content-desc="设置" checkable="false" '
     'bounds="[800,2200][1000,2400]" /><node index="1" text="关注" resource-id="" '
     'class="android.view.View" content-desc="" bounds="[0,2200][200,2400]" /></hierarchy>'
 )
@@ -140,16 +140,16 @@ class DeviceTest(unittest.TestCase):
         result = self.run_sh('pl_front')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(f'front: {TEST_APP}', result.stdout)
-        self.assertIn(f'-s fake-device shell am start -n {TEST_APP}/com.mystyle.purelive.MainActivity',
+        self.assertIn(f'-s fake-device shell am start -n {TEST_APP}/com.tudoukey.swipeworld.MainActivity',
                       self.calls())
 
     def test_install_refuses_other_package(self):
         apk = self.dir / 'app.apk'
         apk.write_bytes(b'PK')
-        for package in (USER_APP, 'com.mystyle.purelive.next'):
+        for package in (USER_APP, 'com.tudoukey.swipeworld.next'):
             result = self.run_sh(f'pl_install "{apk}"', FAKE_PKG=package)
             self.assertEqual(result.returncode, 1, package)
-            self.assertIn('not a .v4dev test build', result.stderr)
+            self.assertIn('not a .dev test build', result.stderr)
         self.assertEqual(self.calls(), [])
 
     def test_install_test_build(self):

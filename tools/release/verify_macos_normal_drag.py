@@ -53,7 +53,7 @@ def classified_block(reason):
     return reason in {'accessibility-not-trusted','event-post-access-not-granted','left-button-already-down','foreign-button-before-down','single-owned-display-required','no-window-server-session','insufficient-visible-window','unexpected-normal-geometry','drag-destination-insufficiently-visible','point-occluded','point-outside-proven-title-band','menu-notifications-unsupported','menu-observer-unavailable','menu-bar-items-unavailable','ambiguous-ax-windows','ambiguous-cg-windows','ax-fullscreen-not-settable'} or reason.startswith(('ax-unavailable-','ax-timeout-','window-ax-timeout-','hit-timeout-','hit-element-timeout-'))
 def execute(args):
     env=os.environ;source=env.get('GITHUB_SHA','');repo=env.get('GITHUB_REPOSITORY','')
-    need(env.get('GITHUB_ACTIONS')=='true'and repo=='wzgrx/PureLive','not-owned-job')
+    need(env.get('GITHUB_ACTIONS')=='true'and repo=='tudoukey/SwipeWorld','not-owned-job')
     need(re.fullmatch('[0-9a-f]{40}',source or '')and source!=OLD_SOURCE,'new-candidate-source-required')
     need(args.run_id>0 and args.run_id!=OLD_RUN,'old-producer-refused')
     workspace=Path(env['GITHUB_WORKSPACE']).resolve();temp=Path(env['RUNNER_TEMP']).resolve()

@@ -1,4 +1,4 @@
-/// Pure Live's theme, shared widgets and icons (3.x `common/style`,
+/// SwipeWorld's theme, shared widgets and icons (3.x `common/style`,
 /// `common/styles`, `common/widgets`).
 library;
 
