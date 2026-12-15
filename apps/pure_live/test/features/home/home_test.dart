@@ -685,8 +685,12 @@ void main() {
     expect(appMenuItems(newWindow: false), [AppMenuItem.settings, AppMenuItem.about, AppMenuItem.backup]);
     expect(appMenuItems(newWindow: true).last, AppMenuItem.newWindow);
     expect(AppMenuItem.newWindow.icon, AppIcons.newPlayerWindow);
-    expect(homeActions(multiView: true), HomeAction.values);
-    expect(homeActions(multiView: false), [HomeAction.search, HomeAction.history, HomeAction.openLink]);
+    expect(homeActions(multiView: true, android: true), HomeAction.values);
+    expect(homeActions(multiView: false, android: false), [
+      HomeAction.search,
+      HomeAction.history,
+      HomeAction.openLink,
+    ]);
   });
 
   testWidgets('phone recording tab: folder and settings stay visible, search remains in the merged menu', (
