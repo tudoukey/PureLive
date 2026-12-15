@@ -150,13 +150,6 @@ String latestAndroidPackage(String xml, String prefix, {bool revision = false}) 
   return highestStable(versions);
 }
 
-/// Selects final Xcode releases from Apple's release feed, excluding beta/RC.
-String latestStableXcode(String rss) => highestStable([
-  for (final title in XmlDocument.parse(rss).findAllElements('title'))
-    if (RegExp(r'^Xcode ([0-9.]+)(?: \([A-Za-z0-9]+\))?$').firstMatch(title.innerText.trim()) case final match?)
-      match.group(1)!,
-]);
-
 /// A failed lookup is not evidence that a pin is current.
 int findingsExitCode(Iterable<Finding> findings, {bool reportOnly = false}) {
   if (reportOnly) return 0;
@@ -258,13 +251,6 @@ Future<List<Finding>> collect({
     });
   }
   final androidRepository = http.get('https://dl.google.com/android/repository/repository2-3.xml');
-  if (env['CLANG_VERSION'] case final pinned?) {
-    await check('toolchain', 'Clang (official Linux release)', pinned, () async {
-      final data =
-          (await http.json('https://api.github.com/repos/llvm/llvm-project/releases/latest'))! as Map<String, Object?>;
-      return (data['tag_name']! as String).replaceFirst('llvmorg-', '');
-    });
-  }
   if (env['WINDOW_MANAGER_UPSTREAM_VERSION'] case final pinned?) {
     await check('fork', 'window_manager (published base)', pinned, () async {
       final data = (await http.json('https://pub.dev/api/packages/window_manager'))! as Map<String, Object?>;
@@ -300,8 +286,6 @@ Future<List<Finding>> collect({
     return latestAndroidPackage(xml, 'cmake;');
   });
   for (final (key, name, repository, prefix) in [
-    ('CMAKE_VERSION', 'CMake (standalone)', 'Kitware/CMake', 'v'),
-    ('NINJA_VERSION', 'Ninja', 'ninja-build/ninja', 'v'),
     ('INNO_SETUP_VERSION', 'Inno Setup', 'jrsoftware/issrc', 'is-'),
   ]) {
     if (env[key] case final pinned?) {
@@ -316,17 +300,6 @@ Future<List<Finding>> collect({
     await check('toolchain', 'Visual Studio (stable)', pinned, () async {
       final data = (await http.json('https://aka.ms/vs/18/stable/channel'))! as Map<String, Object?>;
       return (data['info']! as Map<String, Object?>)['productDisplayVersion']! as String;
-    });
-  }
-  if (env['XCODE_VERSION'] case final pinned?) {
-    await check('toolchain', 'Xcode', pinned, () async {
-      return latestStableXcode(await http.get('https://developer.apple.com/news/releases/rss/releases.rss'));
-    });
-  }
-  if (env['COCOAPODS_VERSION'] case final pinned?) {
-    await check('toolchain', 'CocoaPods', pinned, () async {
-      final data = (await http.json('https://rubygems.org/api/v1/gems/cocoapods.json'))! as Map<String, Object?>;
-      return data['version']! as String;
     });
   }
   if (env['PYTHON_VERSION'] case final pinned?) {

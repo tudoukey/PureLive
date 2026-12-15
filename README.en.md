@@ -8,7 +8,7 @@
 
 <p align="center">
   34 live-streaming platforms and IPTV in one cross-platform player.<br>
-  Danmaku, recording, multiview, floating windows and background play for Android, Android TV, Windows, Linux, macOS and iOS. Free, open source, no sign-up, no ads.
+  Danmaku, recording, multiview, floating windows and background play for Android, Android TV and Windows. Free, open source, no sign-up, no ads.
 </p>
 
 <p align="center">
@@ -291,9 +291,6 @@ Download packages from [Releases](https://github.com/tudoukey/SwipeWorld/release
 | **Android Phone / Tablet** | Android 8.0+ | `…-android-arm64-v8a-release.apk` (most devices), `armeabi-v7a`, `x86_64`, or `universal` |
 | **Android TV / Box** | Android 8.0+ | Same APK (auto-enters TV UI; also switchable in Settings → Appearance → UI Mode) |
 | **Windows** | Windows 10 / 11 (64-bit) | `…-windows-x64-setup.exe` or `…-windows-x64-portable.zip` |
-| **Linux** | x86_64, GTK 3, OpenGL, glibc ≥ 2.38 | `…-linux-x64.tar.gz` (extract and run `swipe_world`) |
-| **macOS** | macOS 12+ (Intel & Apple Silicon) | `…-macos-universal.dmg` (unsigned Apple CI build) |
-| **iPhone / iPad** | iOS / iPadOS 15+ | `…-ios-unsigned.ipa` or `…-ios-trollstore.ipa` |
 
 ### Upgrading from 3.x / 4.x / 5.x
 
@@ -303,11 +300,11 @@ Install directly over your existing version without uninstalling to preserve all
 
 ### Build toolchain (2026-11-25)
 
-This upgrade pins Flutter 3.50.1 / Dart 3.14, Gradle 9.9.3 / AGP 9.5.3, and JDK 27.0.1.1+4. Linux uses Clang 23.1.6; Windows uses Visual Studio 18.12.1; Apple uses Xcode 27.2. `toolchain.env` is authoritative. Explicitly prepare the semantics patch in an isolated Flutter SDK before building.
+This upgrade pins Flutter 3.50.1 / Dart 3.14, Gradle 9.9.3 / AGP 9.5.3, and JDK 27.0.1.1+4. Windows uses Visual Studio 18.12.1. `toolchain.env` is authoritative. Explicitly prepare the semantics patch in an isolated Flutter SDK before building.
 
 Direct workspace dependencies use current official versions. Six transitive packages remain at the latest versions allowed by the Flutter SDK and upstream constraints; incompatible major-version overrides are not forced. Exact resolutions are in `pubspec.lock`.
 
-You need Flutter on Linux or Windows. Toolchain versions are pinned in [`toolchain.env`](toolchain.env) (Flutter 3.50.1, Dart 3.14.0, Gradle 9.9.3, AGP 9.5.3, Kotlin 2.4.21, JDK 27, Android SDK 37.2, build-tools 37.0.0, platform-tools 37.0.3, cmdline-tools 23.0, NDK 30.0.16248370, CMake 4.1.2); upgrade them there only (the Android build reads compileSdk, build-tools, NDK and CMake from it).
+You need Flutter on Windows (the Android build also works on Linux). Toolchain versions are pinned in [`toolchain.env`](toolchain.env) (Flutter 3.50.1, Dart 3.14.0, Gradle 9.9.3, AGP 9.5.3, Kotlin 2.4.21, JDK 27, Android SDK 37.2, build-tools 37.0.0, platform-tools 37.0.3, cmdline-tools 23.0, NDK 30.0.16248370, CMake 4.1.2); upgrade them there only (the Android build reads compileSdk, build-tools, NDK and CMake from it).
 
 ```bash
 git clone https://github.com/tudoukey/SwipeWorld.git
@@ -334,7 +331,6 @@ flutter build apk --release --split-per-abi
 
 - Output goes to `apps/swipe_world/build/app/outputs/flutter-apk/`, one APK per architecture. The libmpv native packages are downloaded by the build.
 - **Windows**: with Flutter, Visual Studio (Desktop development with C++) and NuGet 8.0.0 on Windows, run `pwsh tools/release/package_windows.ps1` for the portable ZIP and the Inno Setup 7.1.1 installer.
-- **Linux**: install `clang cmake ninja-build pkg-config libgtk-3-dev` and run `bash tools/release/package_linux.sh` for `linux-x64.tar.gz`.
 - Signing keys are not in the repository: without `apps/swipe_world/android/key.properties`, release builds are signed with the debug key.
 - Debug and profile builds use the package name suffix `.dev` and the name “刷界 dev”, so they install alongside the release.
 - Run the gate before committing: `bash tools/gate/gate.sh --all` checks formatting, package dependency direction, `dart analyze` and all tests, and must print `gate: passed`. While working on one package, `bash tools/gate/gate.sh` is enough.
@@ -344,7 +340,7 @@ flutter build apk --release --split-per-abi
 The core is pure Dart packages that can be tested on their own; Flutter only appears in the player binding, UI components and the app. Dependencies only point downwards, enforced by the gate.
 
 ```text
-apps/swipe_world          Flutter app: pages, routing, Android/Windows/Linux native code and the TV interface
+apps/swipe_world          Flutter app: pages, routing, Android/Windows native code and the TV interface
 packages/live_ui        Theme, icons and shared widgets
 packages/live_player    Player binding on media_kit (mpv)
 packages/live_media     Stream pipeline, local relay, playback recovery
@@ -370,8 +366,6 @@ Plans and progress: [docs/PLAN.md](docs/PLAN.md); UI design: [docs/specs/UI.md](
 | **Android Phone / Tablet** | Pre-release (verified on Android 17 hardware) | Full v6.0 UI, 4×12 settings, Douyin Portrait-FS & in-place upgrade verified |
 | **Android TV** | Pre-release (720p / 1080p regression verified) | 5% overscan, 380dp dark remote drawers, 6 native TV settings categories |
 | **Windows x64** | Pre-release (packaged & launch-smoked) | 42px integrated titlebar, tray recording dot, 1px mini window, portable + installer |
-| **Linux x64** | Pre-release (packaged & launch-smoked) | Shared desktop chrome & `tar.gz` bundle |
-| **macOS / iOS / iPadOS** | Pre-release (GitHub Apple CI) | Built via `apple.yml`; real Apple hardware bug reports (with version + logs) welcome |
 
 ## Feedback and contributing
 

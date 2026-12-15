@@ -114,10 +114,10 @@ if [[ $stale == 1 && ${#selected[@]} -gt 0 ]]; then
 fi
 
 # The recorder's FFmpeg bundles: the app's build hook (flutter test builds
-# the Linux one) reads them from .ffmpeg_kit/ (M8.1); cached outside the
+# the Android one) reads them from .ffmpeg_kit/ (M8.1); cached outside the
 # repository, downloaded only when missing.
 if [[ " ${selected[*]} " == *" apps/swipe_world "* ]]; then
-  step "ffmpeg bundles" tools/ffmpeg_kit/fetch.sh linux
+  step "ffmpeg bundles" tools/ffmpeg_kit/fetch.sh android
 fi
 
 step "flutter sdk semantics patch" python3 tools/flutter_sdk/prepare.py --test

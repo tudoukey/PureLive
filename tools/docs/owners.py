@@ -57,9 +57,6 @@ CODE = [
     ('packages/*/lib', ('.dart',)),
     ('apps/swipe_world/android', ('.kt',)),
     ('apps/swipe_world/windows/runner', ('.cpp', '.h')),
-    ('apps/swipe_world/linux/runner', ('.cc', '.h')),
-    ('apps/swipe_world/ios/Runner', ('.swift',)),
-    ('apps/swipe_world/macos/Runner', ('.swift',)),
     ('tools', ('.py', '.sh', '.dart', '.ps1', '.js', '.mjs', '.c')),
 ]
 SKIP = {'build', 'node_modules', '__pycache__'}

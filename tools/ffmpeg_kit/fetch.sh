@@ -17,7 +17,7 @@ target="$root/.ffmpeg_kit"
 filter="${1:-}"
 mkdir -p "$cache" "$target"
 
-# sha256sum on Linux, shasum on macOS (the Apple build on GitHub's macOS runners).
+# sha256sum on Linux, shasum where sha256sum is unavailable.
 if command -v sha256sum >/dev/null; then
   sha() { sha256sum "$1" | cut -d' ' -f1; }
 else

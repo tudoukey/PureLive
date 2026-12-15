@@ -8,7 +8,7 @@
 
 <p align="center">
   一个应用看遍 34 个直播平台和网络电视（IPTV）。<br>
-  弹幕、录制、多画面、小窗与后台播放，支持 Android / TV / Windows / Linux / macOS / iOS，开源免费、无广告、无需注册。
+  弹幕、录制、多画面、小窗与后台播放，支持 Android / TV / Windows，开源免费、无广告、无需注册。
 </p>
 
 <p align="center">
@@ -318,12 +318,7 @@ Release 签名需自备：把 `key.properties` 与 keystore 放在 `apps/swipe_w
 | **Android 手机 / 平板** | Android 8.0 及以上 | `…-android-arm64-v8a-release.apk`（主流设备首选）；32 位旧设备选 `armeabi-v7a`，模拟器选 `x86_64`，全架构包为 `universal` |
 | **Android TV / 电视盒子** | Android 8.0 及以上 | 与手机共用同一 APK，电视端自动进入遥控器界面（也可在「设置 → 外观与主题 → 界面模式」手动切换） |
 | **Windows** | Windows 10 / 11（64 位） | `…-windows-x64-setup.exe`（安装版）或 `…-windows-x64-portable.zip`（便携版，数据存放在同级 `UserData`） |
-| **Linux** | x86_64，GTK 3、OpenGL；glibc ≥ 2.38 | `…-linux-x64.tar.gz`：解压后运行 `swipe_world` |
-| **macOS** | macOS 12 及以上（Intel / Apple Silicon） | `…-macos-universal.dmg`（由 Apple CI 构建，未签公证证书，首次打开请在「系统设置 → 隐私与安全性」点击仍要打开） |
-| **iPhone / iPad** | iOS / iPadOS 15 及以上 | `…-ios-unsigned.ipa`（AltStore / SideStore 自签）或 `…-ios-trollstore.ipa` |
 
-> - Linux 游客网页能力可选安装 `libwebkit2gtk-4.1-0`；文件选择依赖桌面会话 D-Bus 与 `xdg-desktop-portal`。
-> - Linux 暂无应用内网页登录，可填写 Cookie 或通过手机/Windows 端「备份与同步 → 局域网同步」同步账号。
 
 ### 从 3.x / 4.x / 5.x 升级
 
@@ -334,13 +329,13 @@ Release 签名需自备：把 `key.properties` 与 keystore 放在 `apps/swipe_w
 
 ### 构建工具链（2026-11-25）
 
-本轮升级固定Flutter 3.50.1 / Dart 3.14、Gradle 9.9.3 / AGP 9.5.3和JDK 27.0.1.1+4；Linux使用Clang 23.1.6，Windows使用Visual Studio 18.12.1，Apple固定Xcode 27.2。准确版本以`toolchain.env`为准。SDK语义补丁须在独立副本显式准备，不能直接使用未准备的共享SDK。
+本轮升级固定Flutter 3.50.1 / Dart 3.14、Gradle 9.9.3 / AGP 9.5.3和JDK 27.0.1.1+4；Windows使用Visual Studio 18.12.1。准确版本以`toolchain.env`为准。SDK语义补丁须在独立副本显式准备，不能直接使用未准备的共享SDK。
 
 本地文件选择与分享兼容补丁的上游版本、归档哈希、许可证和精确差异记录在 `third_party/cross_file_consumers.json` 及各包的 `SWIPEWORLD_PATCH.md`/`SWIPEWORLD_PATCH.diff`。最新版 cross_file 0.4 与六项依赖已统一解算；这些消费者沿用上游稳定版本号，并明确标注本地适配。
 
 工作区直接依赖已更新到当前官方版本；六项间接依赖受 Flutter SDK 或上游范围约束，保留最新可解算版本，未强行覆盖跨主版本约束。具体锁定结果见 `pubspec.lock`。
 
-需要 Linux 或 Windows 上的 Flutter 环境。工具链的版本统一写在 [`toolchain.env`](toolchain.env)（Flutter 3.50.1、Dart 3.14.0、Gradle 9.9.3、AGP 9.5.3、Kotlin 2.4.21、JDK 27、Android SDK 37.2、build-tools 37.0.0、platform-tools 37.0.3、cmdline-tools 23.0、NDK 30.0.16248370、CMake 4.1.2），升级时只改这一处（Android 构建直接读取其中的 compileSdk、build-tools、NDK、CMake；Gradle、AGP 另见 Z01）。
+需要 Windows 上的 Flutter 环境（编 Android 包也可在 Linux 上）。工具链的版本统一写在 [`toolchain.env`](toolchain.env)（Flutter 3.50.1、Dart 3.14.0、Gradle 9.9.3、AGP 9.5.3、Kotlin 2.4.21、JDK 27、Android SDK 37.2、build-tools 37.0.0、platform-tools 37.0.3、cmdline-tools 23.0、NDK 30.0.16248370、CMake 4.1.2），升级时只改这一处（Android 构建直接读取其中的 compileSdk、build-tools、NDK、CMake；Gradle、AGP 另见 Z01）。
 
 ```bash
 git clone https://github.com/tudoukey/SwipeWorld.git
@@ -367,7 +362,6 @@ flutter build apk --release --split-per-abi
 
 - 产物在 `apps/swipe_world/build/app/outputs/flutter-apk/`，每个架构一个 APK。播放用的 libmpv 原生包由构建自动下载。
 - **Windows**：在 Windows 上装好 Flutter、Visual Studio（C++ 桌面开发）和 NuGet 8.0.0，运行 `pwsh tools/release/package_windows.ps1`，得到便携 ZIP 和 Inno Setup 7.1.1 安装包。
-- **Linux**：装好 `clang cmake ninja-build pkg-config libgtk-3-dev`，运行 `bash tools/release/package_linux.sh`，得到 `linux-x64.tar.gz`。
 - 签名密钥不在仓库里：没有 `apps/swipe_world/android/key.properties` 时，release 包用调试密钥签名。
 - debug 和 profile 包的包名带 `.dev`、应用名是“刷界 dev”，和正式版互不影响，适合开发调试。
 - 提交前跑门禁：`bash tools/gate/gate.sh --all`，依次检查格式、包之间的依赖方向、`dart analyze` 和全部测试，输出 `gate: passed` 才算通过。开发中改了哪个包，只跑 `bash tools/gate/gate.sh` 即可。
@@ -377,7 +371,7 @@ flutter build apk --release --split-per-abi
 内核是纯 Dart 包，可以单独测试；Flutter 只出现在播放绑定、界面组件和应用里。依赖只能从上往下，由门禁检查。
 
 ```text
-apps/swipe_world          Flutter 应用：页面、路由，Android、Windows、Linux 的原生部分和电视界面
+apps/swipe_world          Flutter 应用：页面、路由，Android、Windows 的原生部分和电视界面
 packages/live_ui        主题、图标和通用组件
 packages/live_player    基于 media_kit（mpv）的播放器绑定
 packages/live_media     取流管线、本地中继、播放恢复
@@ -405,8 +399,6 @@ docs/                   开发计划、模块记录、界面设计和功能清�
 | **Android 手机 / 平板** | 测试版（Android 17 真机实测通过） | 全量 v6.0 UI、4×12 设置、抖音竖屏全屏与小窗已真机验证，3.x/5.x 原地升级无数据丢失 |
 | **Android TV** | 测试版（720p / 1080p 回归通过） | 5% 安全区、380dp 暗色遥控抽屉、6 大类原生 TV 设置、视频/音乐/壁纸模式 |
 | **Windows x64** | 测试版（打包与启动冒烟通过） | 42px 融合顶栏、托盘录制态、1px 迷你窗、便携 ZIP 与 Setup 安装包 |
-| **Linux x64** | 测试版（打包与启动冒烟通过） | 与 Windows 同源桌面外壳，中性圆键顶栏与 `tar.gz` 发行包 |
-| **macOS / iOS / iPadOS** | 测试版（GitHub Apple CI 自动构建） | 随 `apple.yml` 工作流构建发布，缺少苹果真机全面实测，欢迎带版本号与日志反馈 Bug |
 
 ## 反馈和参与
 

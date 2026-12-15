@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # Rebuilds the recorder's FFmpeg bundles (tools/ffmpeg_kit/bundles.txt) for
-# Android, Linux and Windows from source on this machine; iOS and macOS are
-# built by .github/workflows/ffmpeg-kit-apple.yml. Docker and the Android SDK
+# Android and Windows from source on this machine. Docker and the Android
+# SDK
 # (~/tools/swipeworld-env.sh) are needed.
 #
-#   tools/ffmpeg_kit/rebuild/build.sh <work dir> [android] [linux] [windows]
+#   tools/ffmpeg_kit/rebuild/build.sh <work dir> [android] [windows]
 #
 # - ffmpeg-kit-builders at the commit ffmpeg_kit_extended_flutter's native API
 #   comes from, patched with builders.patch: FFmpeg fixed to a tag, git
 #   retries that resolve the ref again, and the image's package mirrors.
-# - Their image (manylinux_2_28: the Linux bundle needs glibc 2.28) with
+# - Their image (manylinux_2_28) with
 #   their toolchain setup kept as a second image; both run on the host
 #   network (the containers' own network drops GitHub connections).
-# - Output: <work dir>/out with the three bundles and SHA256SUMS, after
+# - Output: <work dir>/out with the bundles and SHA256SUMS, after
 #   check.sh passed on them.
 set -euo pipefail
 
@@ -21,11 +21,11 @@ ndk=30.0.16248370
 image=swipeworld/ffmpeg-kit-builders:${builders_commit:0:7}
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-[[ $# -ge 1 ]] || { echo "usage: $0 <work dir> [android] [linux] [windows]" >&2; exit 2; }
+[[ $# -ge 1 ]] || { echo "usage: $0 <work dir> [android] [windows]" >&2; exit 2; }
 work="$(mkdir -p "$1" && cd "$1" && pwd)"
 shift
 targets=("$@")
-[[ ${#targets[@]} -gt 0 ]] || targets=(android linux windows)
+[[ ${#targets[@]} -gt 0 ]] || targets=(android windows)
 builders="$work/builders"
 
 if [[ ! -d "$builders/.git" ]]; then
@@ -91,7 +91,7 @@ mkdir -p "$out"
 for target in "${targets[@]}"; do
   case "$target" in
     android) cp "$builders/tools/android/build/outputs/aar/bundle-base-shared-lgpl-release.aar" "$out/" ;;
-    linux | windows) cp "$builders/prebuilt/$target-x86_64/releases/bundle-base-$target-x86_64-shared-lgpl.zip" "$out/" ;;
+    windows) cp "$builders/prebuilt/$target-x86_64/releases/bundle-base-$target-x86_64-shared-lgpl.zip" "$out/" ;;
   esac
 done
 "$here/check.sh" "$out"

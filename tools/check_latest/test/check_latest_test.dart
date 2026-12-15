@@ -20,19 +20,6 @@ void main() {
     expect(findingsExitCode([const Finding('toolchain', 'Gradle', '9.8.2', '9.8.2')]), 0);
   });
 
-  test('Xcode stable feed excludes newer RC and beta releases', () {
-    expect(
-      latestStableXcode('''
-<rss><channel>
-<item><title>Xcode 27.2 RC (27B48)</title></item>
-<item><title>Xcode 27.2 beta 3 (27B40)</title></item>
-<item><title>Xcode 27.1 (27A9275)</title></item>
-<item><title>Xcode 27 (27A266a)</title></item>
-</channel></rss>'''),
-      '27.1',
-    );
-  });
-
   test('readEnvFile skips comments and blank lines', () {
     final env = readEnvFile('# pinned\nFLUTTER_VERSION=3.47.5\n\n  GRADLE_VERSION = 9.8.0 \nbroken\n');
     expect(env, {'FLUTTER_VERSION': '3.47.5', 'GRADLE_VERSION': '9.8.0'});
