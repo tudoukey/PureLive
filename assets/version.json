@@ -2,7 +2,7 @@
   "version": "6.0.0",
   "build_number": 6000,
   "version_num": 600006000,
-  "version_desc": "- 刷界（SwipeWorld）自有版首版，基于上游 Pure Live v6.0.0+6000。\n- 应用名改为刷界 / SwipeWorld，包名改为 com.tudoukey.swipeworld，应用内更新源指向 tudoukey/SwipeWorld。\n- 图标暂时保留上游图标。",
+  "version_desc": "- 刷界（SwipeWorld）自有版首版，基于上游 v6.0.0+6000。\n- 应用名改为刷界 / SwipeWorld，包名改为 com.tudoukey.swipeworld，应用内更新源指向 tudoukey/SwipeWorld。\n- 图标暂时保留上游图标。",
   "prerelease": true,
   "download_url": "https://github.com/tudoukey/SwipeWorld/releases/tag/v6.0.0+6000",
   "android_abis": [
@@ -15,7 +15,7 @@
       "version": "6.0.0",
       "build_number": 6000,
       "version_num": 600006000,
-      "version_desc": "- 刷界（SwipeWorld）自有版首版，基于上游 Pure Live v6.0.0+6000。\n- 应用名改为刷界 / SwipeWorld，包名改为 com.tudoukey.swipeworld，应用内更新源指向 tudoukey/SwipeWorld。\n- 图标暂时保留上游图标。",
+      "version_desc": "- 刷界（SwipeWorld）自有版首版，基于上游 v6.0.0+6000。\n- 应用名改为刷界 / SwipeWorld，包名改为 com.tudoukey.swipeworld，应用内更新源指向 tudoukey/SwipeWorld。\n- 图标暂时保留上游图标。",
       "prerelease": true,
       "download_url": "https://github.com/tudoukey/SwipeWorld/releases/tag/v6.0.0+6000",
       "android_abis": [
@@ -28,7 +28,7 @@
       "version": "6.0.0",
       "build_number": 6000,
       "version_num": 600006000,
-      "version_desc": "- 刷界（SwipeWorld）自有版首版，基于上游 Pure Live v6.0.0+6000。\n- 应用名改为刷界 / SwipeWorld，包名改为 com.tudoukey.swipeworld，应用内更新源指向 tudoukey/SwipeWorld。\n- 图标暂时保留上游图标。",
+      "version_desc": "- 刷界（SwipeWorld）自有版首版，基于上游 v6.0.0+6000。\n- 应用名改为刷界 / SwipeWorld，包名改为 com.tudoukey.swipeworld，应用内更新源指向 tudoukey/SwipeWorld。\n- 图标暂时保留上游图标。",
       "prerelease": true,
       "download_url": "https://github.com/tudoukey/SwipeWorld/releases/tag/v6.0.0+6000",
       "windows_msix_available": false
@@ -37,7 +37,7 @@
       "version": "6.0.0",
       "build_number": 6000,
       "version_num": 600006000,
-      "version_desc": "- 刷界（SwipeWorld）自有版首版，基于上游 Pure Live v6.0.0+6000。\n- 应用名改为刷界 / SwipeWorld，包名改为 com.tudoukey.swipeworld，应用内更新源指向 tudoukey/SwipeWorld。\n- 图标暂时保留上游图标。",
+      "version_desc": "- 刷界（SwipeWorld）自有版首版，基于上游 v6.0.0+6000。\n- 应用名改为刷界 / SwipeWorld，包名改为 com.tudoukey.swipeworld，应用内更新源指向 tudoukey/SwipeWorld。\n- 图标暂时保留上游图标。",
       "prerelease": true,
       "download_url": "https://github.com/tudoukey/SwipeWorld/releases/tag/v6.0.0+6000"
     },
@@ -45,7 +45,7 @@
       "version": "6.0.0",
       "build_number": 6000,
       "version_num": 600006000,
-      "version_desc": "- 刷界（SwipeWorld）自有版首版，基于上游 Pure Live v6.0.0+6000。\n- 应用名改为刷界 / SwipeWorld，包名改为 com.tudoukey.swipeworld，应用内更新源指向 tudoukey/SwipeWorld。\n- 图标暂时保留上游图标。",
+      "version_desc": "- 刷界（SwipeWorld）自有版首版，基于上游 v6.0.0+6000。\n- 应用名改为刷界 / SwipeWorld，包名改为 com.tudoukey.swipeworld，应用内更新源指向 tudoukey/SwipeWorld。\n- 图标暂时保留上游图标。",
       "prerelease": true,
       "download_url": "https://github.com/tudoukey/SwipeWorld/releases/tag/v6.0.0+6000"
     },
@@ -53,7 +53,7 @@
       "version": "6.0.0",
       "build_number": 6000,
       "version_num": 600006000,
-      "version_desc": "- 刷界（SwipeWorld）自有版首版，基于上游 Pure Live v6.0.0+6000。\n- 应用名改为刷界 / SwipeWorld，包名改为 com.tudoukey.swipeworld，应用内更新源指向 tudoukey/SwipeWorld。\n- 图标暂时保留上游图标。",
+      "version_desc": "- 刷界（SwipeWorld）自有版首版，基于上游 v6.0.0+6000。\n- 应用名改为刷界 / SwipeWorld，包名改为 com.tudoukey.swipeworld，应用内更新源指向 tudoukey/SwipeWorld。\n- 图标暂时保留上游图标。",
       "prerelease": true,
       "download_url": "https://github.com/tudoukey/SwipeWorld/releases/tag/v6.0.0+6000"
     }

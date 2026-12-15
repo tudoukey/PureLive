@@ -150,7 +150,7 @@ v3 的问题编号见上表（P1–P7）。
 
 **实现**（详见 [record.md](record.md)；2026-10-01，和 A 的直播间部分一起合并，合并提交 `8b5f500cf`“Merge U.1 and U.2a: portrait live room on v3's layout”；登记表记的是记录提交 `a7d0e8d2a`）
 
-- 13 条改动、详情、E1～E6、四处选择全部做到（逐条见记录）；现在的代码：顶栏 `apps/pure_live/lib/features/live_play/layout/room_header.dart:24`；信息行 `layout/room_info_bar.dart:26`（开播时长后来按 A07.11 改成“2 小时 18 分”）；详情 `layout/room_details.dart:43`；控制层 `player/player_controls.dart`；画面 `player/player_view.dart:67`；标签和弹幕列表 `danmaku/chat_panel.dart:21`、`chat_list.dart:97`；关注 `buttons/follow_button.dart:32`；录制按钮 `buttons/record_button.dart:23`。
+- 13 条改动、详情、E1～E6、四处选择全部做到（逐条见记录）；现在的代码：顶栏 `apps/swipe_world/lib/features/live_play/layout/room_header.dart:24`；信息行 `layout/room_info_bar.dart:26`（开播时长后来按 A07.11 改成“2 小时 18 分”）；详情 `layout/room_details.dart:43`；控制层 `player/player_controls.dart`；画面 `player/player_view.dart:67`；标签和弹幕列表 `danmaku/chat_panel.dart:21`、`chat_list.dart:97`；关注 `buttons/follow_button.dart:32`；录制按钮 `buttons/record_button.dart:23`。
 - `packages/live_ui` 新增（只做添加）：`AppIcons`（按用途命名）、`DanmakuIcon`（v3 的弹幕 SVG）、`RecordGlyph` 和 `RecordingBadge`、`OnVideoColors` 和 `LiveSemanticColors`、`ListenableSelector`。
 - 新设置：`danmakuListStyle`（`compact` / `card`，默认紧凑，随备份）；开始使用 3.x 已有的 `portraitRoomOverrides`、`rememberPortraitRoomOverride`。
 - 偏差和没做的（记录“没做的和原因”）：弹窗保持原样交给 A07.6；E3 的次数当时在界面侧估算（`ReconnectWatch`），后来 A07.10 c4 改成照播放会话报告的恢复次数；“弹幕列表样式”当时只在直播间能改；全屏的时间电量、本地弹幕输入框、窗口内全屏属于 A07.4、A07.5；小窗按钮当时只在 Android（A07.8 后桌面也有）；飞行弹幕的透明度层属于 D03.1；外观截图测试没加。
@@ -158,6 +158,6 @@ v3 的问题编号见上表（P1–P7）。
 
 **验证**
 
-- 自动测试：`apps/pure_live/test/features/live_play/live_play_room_test.dart`（新，14 个：顶栏、竖屏上下栏、全屏上下栏、信息行、E2 占位、详情、宽屏详情、弹幕列表、弹幕操作、菜单、E3/E5、逻辑）；`packages/live_ui/test/design_system_test.dart`（新，6 个）；录制按钮三种状态在 `test/features/recorder/recorder_page_test.dart`。当时 `apps/pure_live` 258 个全部通过；改了 7 处和新设计冲突的原有断言（记录末表）。
+- 自动测试：`apps/swipe_world/test/features/live_play/live_play_room_test.dart`（新，14 个：顶栏、竖屏上下栏、全屏上下栏、信息行、E2 占位、详情、宽屏详情、弹幕列表、弹幕操作、菜单、E3/E5、逻辑）；`packages/live_ui/test/design_system_test.dart`（新，6 个）；录制按钮三种状态在 `test/features/recorder/recorder_page_test.dart`。当时 `apps/swipe_world` 258 个全部通过；改了 7 处和新设计冲突的原有断言（记录末表）。
 - 真机：[S02.2](../../../S-质量和验证/S02-真机验证/S02.2-K90冒烟/record.md)（2026-10-02，K90，构建 `288fec0ec`）：进直播间（画面、飞行弹幕带表情、信息行、清晰度和线路按钮、四个标签、系统提示）、点画面出控制层（上栏标题、纯音频、投屏、小窗；下栏暂停、刷新、弹幕开关、弹幕设置、方向、全屏）都通过。直播间详情、E4、E6 没有单独在真机上看。
 - 留下的问题和去向：录制图标的修订 → A10.3（待真机）；外观截图测试 → 没有任务（specs/UI.md 第 13 节的风险项）。

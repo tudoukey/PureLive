@@ -10,7 +10,7 @@ import 'package:live_cli/live_cli.dart';
 ///
 /// Exit codes: 0 all normal or unsupported, 1 a check failed, 64 bad usage.
 Future<void> main(List<String> arguments) async {
-  final runner = CommandRunner<int>('live_cli', 'Pure Live platform probe and patrol.')
+  final runner = CommandRunner<int>('live_cli', 'SwipeWorld platform probe and patrol.')
     ..addCommand(ProbeCommand())
     ..addCommand(PatrolCommand());
   try {

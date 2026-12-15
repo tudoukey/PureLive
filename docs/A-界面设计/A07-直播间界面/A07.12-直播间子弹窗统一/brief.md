@@ -23,14 +23,14 @@
 
 ## 现状（读代码得出，写文件:行）
 
-`apps/pure_live/lib/features/live_play/` 省略前缀：
+`apps/swipe_world/lib/features/live_play/` 省略前缀：
 
 - 面板：`layout/room_panel.dart:11`（`RoomPanelKind`）、`:84`（`showRoomPanelSheet`）；`live_play_page.dart:807`（`_panelOf`）、`:913`、`:935`、`:947`（三种位置）。
 - 定时关闭 `dialogs/room_dialogs.dart:43`（`RoomSleepTimerPanel`）；房间音量 `:275`（`RoomVolumePanel`，`DeviceControls.available` `:294`，`unmuteFallbackVolume = 0.5` `:265`）。
 - 获取直链、投屏 `dialogs/stream_dialogs.dart:50`（`RoomStreamPanel`，三页 `:41`）、`:290`（`CastDevices`）。
 - 画面比例、方向 `dialogs/player_dialogs.dart:49`、`:83`。
 - 右上角菜单 `buttons/room_menu_button.dart:316`（`AppMenuButton`）、`:308`（说明行）。
-- 取消关注 `buttons/follow_button.dart:77-95`；`apps/pure_live/lib/shared/rooms/room_menu.dart:77`（`unfollowRoom`）、`:158`（首页卡片用的 `confirmUnfollowRoom`）。
+- 取消关注 `buttons/follow_button.dart:77-95`；`apps/swipe_world/lib/shared/rooms/room_menu.dart:77`（`unfollowRoom`）、`:158`（首页卡片用的 `confirmUnfollowRoom`）。
 - 长按弹幕 `danmaku/message_panel.dart:20`、`:50`（A07.11 后屏蔽关键词是第二页 `:81-95`）。
 - 全屏提示条 `live_play_page.dart:967`（`_toastsAboveBars`）、`player/player_controls.dart:45`（`fullscreenBottomBarHeight`）。
 - 手势音量 `player/player_gestures.dart:87`（`_reading`）、`:115-135`。
@@ -65,7 +65,7 @@
 
 ## 测试
 
-- 已有（阶段 2）：`apps/pure_live/test/features/live_play/room_popups_test.dart`（12 个）、`packages/live_ui/test/menu_additions_test.dart`（4 个），和 7 个已有测试文件里随设计改的断言（见 README“验证”）。
+- 已有（阶段 2）：`apps/swipe_world/test/features/live_play/room_popups_test.dart`（12 个）、`packages/live_ui/test/menu_additions_test.dart`（4 个），和 7 个已有测试文件里随设计改的断言（见 README“验证”）。
 - 真机发现问题要修时：先写改之前会失败的测试；定时器至少 1 秒（房间音量面板每秒读一次系统音量，测试里用假的 `DeviceControls`）；不访问真实平台（投屏用假的设备列表）。
 
 ## 真机验证（维护者在 K90 上做）
@@ -90,7 +90,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 效果图（要改设计时）：`python3 docs/A-界面设计/A07-直播间界面/A07.12-直播间子弹窗统一/src/gen.py && python3 tools/ui/mock/render.py docs/A-界面设计/A07-直播间界面/A07.12-直播间子弹窗统一/src --annotate`；评审页 `python3 tools/ui/mock/page.py docs/A-界面设计/A07-直播间界面/A07.12-直播间子弹窗统一/page.json`。
 - 真机用的构建：master 上包含 `edd0da117` 的提交；在 `verify.md` 写清提交号。
 - 要改代码时：分支 `ai/A07.12` 或本机工作区；提交信息以 `[A07.12]` 开头（英文）；不推 master；提交前 format、analyze、全部测试、`python3 tools/gate/check_ui_structure.py`、`python3 tools/docs/docs.py --check`。

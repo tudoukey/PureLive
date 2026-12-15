@@ -1,6 +1,6 @@
 # V02.17 链接解析支持省略 https 的直播网址，分享文案和安全边界保持一致
 
-来源：[issue #18](https://github.com/wzgrx/PureLive/issues/18)。本轮用户要求全面分析评估并解决新增反馈。工作分支 `ai/V02.15`，基于 5.4.7 发布后的 `fb2bdb61e`。
+来源：[issue #18](https://github.com/tudoukey/SwipeWorld/issues/18)。本轮用户要求全面分析评估并解决新增反馈。工作分支 `ai/V02.15`，基于 5.4.7 发布后的 `fb2bdb61e`。
 
 ## 根因与评估
 
@@ -12,7 +12,7 @@ LinkParser.sharedHttpUrls 的提取表达式只认 scheme:// 和 www.，live.dou
 
 ## 3.x 与参考
 
-以现有 3.x 操作为基线，修复具体缺陷或补足已有功能的状态。参考本机 v3ref（当前上游 `6b9f6c318`）和 pure_live_TV；不复制上游架构，不修改版本和更新通道。
+以现有 3.x 操作为基线，修复具体缺陷或补足已有功能的状态。参考本机 v3ref（当前上游 `6b9f6c318`）和 SwipeWorld_TV；不复制上游架构，不修改版本和更新通道。
 
 ## 验证与边界
 

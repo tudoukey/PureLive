@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 14-1～14-6）记在 [record.md](record.md)；目录说明文字由 E06.1 第 6 条改写
 - 旧编号：M4.14、M4.U.14、T02b.5
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)（`audience.dart` 的人数能力表加了映客）、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；目录说明文字在 [E06.1](../../E06-平台层升级/E06.1-已批准升级的余项/README.md) 第 6 条改写；弹幕：平台匿名拿不到弹幕连接地址，D01 里没有映客的任务；HEVC 线路的播放在 G01.1，“优先 H.264”设置在 J01.1、A11.3；决定 D-001、D-017、D-018
-- 代码：`packages/live_core/lib/src/sites/inke/`（`inke_api.dart` 769 行解析，`inke_site.dart` 440 行请求编排）；样本 `fixtures/inke/`（ls 共 15 项：14 组接口录制，另有 `legacy_expected.dart` 补出 3.x 冻结输出；没有弹幕样本）；应用在 `apps/pure_live/lib/app/platforms.dart:165` 建 `InkeSite(http, preferH264: preferH264)`，弹幕登记表不登记映客（同文件 `:191-195` 的注释）
+- 代码：`packages/live_core/lib/src/sites/inke/`（`inke_api.dart` 769 行解析，`inke_site.dart` 440 行请求编排）；样本 `fixtures/inke/`（ls 共 15 项：14 组接口录制，另有 `legacy_expected.dart` 补出 3.x 冻结输出；没有弹幕样本）；应用在 `apps/swipe_world/lib/app/platforms.dart:165` 建 `InkeSite(http, preferH264: preferH264)`，弹幕登记表不登记映客（同文件 `:191-195` 的注释）
 
 ## 目标
 
@@ -54,7 +54,7 @@
 
 ## 留下的问题
 
-- 默认画质会选中 HEVC：直播间和多画面按名字匹配画质偏好（`apps/pure_live/lib/shared/rooms/play_quality.dart:7` 的 `defaultQualityIndex`，偏好默认就是“原画”，`packages/live_store/lib/src/settings/settings.dart:270`），映客的“原画”只有即构 HEVC 一条线路；“优先 H.264”只在一档之内把 `hevc` 线路排后（`packages/live_media/lib/src/source.dart:166-168`），不影响选哪一档。所以“优先 H.264”开着时，映客默认仍播 HEVC 的“原画”（record.md“设置项”给 G 的注意，没有落实）：没有任务管，建议并入 G01.2 或单开任务。
+- 默认画质会选中 HEVC：直播间和多画面按名字匹配画质偏好（`apps/swipe_world/lib/shared/rooms/play_quality.dart:7` 的 `defaultQualityIndex`，偏好默认就是“原画”，`packages/live_store/lib/src/settings/settings.dart:270`），映客的“原画”只有即构 HEVC 一条线路；“优先 H.264”只在一档之内把 `hevc` 线路排后（`packages/live_media/lib/src/source.dart:166-168`），不影响选哪一档。所以“优先 H.264”开着时，映客默认仍播 HEVC 的“原画”（record.md“设置项”给 G 的注意，没有落实）：没有任务管，建议并入 G01.2 或单开任务。
 - 超过 24 小时的直播，即构线路到期后能不能续上没核实，由播放在续期失败时按恢复处理（G02.1）。
 - 付费、私密、密码房没有找到（54 个直播的 `live_type`、`sub_live_type` 都是空串），受限类型只填 `none`。
 - 分类页“官网推荐”、类型名“映客官网精选”是平台层给的中文，英文界面仍显示中文 → [Z05.2](../../../Z-工程文档和维护/Z05-多语言/Z05.2-英文界面里平台给的中文/README.md)。

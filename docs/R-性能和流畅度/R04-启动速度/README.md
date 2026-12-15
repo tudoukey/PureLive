@@ -5,7 +5,7 @@
 ## 范围
 
 - 包括：
-  - 启动路径上的代码：`apps/pure_live/lib/main.dart`（`main`、`_launch`、`_prepare`、`_finish`）、`app/bootstrap.dart` 的 `AppBootstrap.start` 和 `wire`、`app/launch_failure.dart`（启动失败时的页面）、`app/app.dart`（`PureLiveApp`，第一帧后启动 `AppStartup`，`:96-97`）、`app/startup.dart`（`AppStartup`：第一帧之后才做的事）、`features/splash/splash_page.dart`（启动页的停留和离开条件）。
+  - 启动路径上的代码：`apps/swipe_world/lib/main.dart`（`main`、`_launch`、`_prepare`、`_finish`）、`app/bootstrap.dart` 的 `AppBootstrap.start` 和 `wire`、`app/launch_failure.dart`（启动失败时的页面）、`app/app.dart`（`SwipeWorldApp`，第一帧后启动 `AppStartup`，`:96-97`）、`app/startup.dart`（`AppStartup`：第一帧之后才做的事）、`features/splash/splash_page.dart`（启动页的停留和离开条件）。
   - Android 一侧：启动主题 `LaunchTheme`（`android/app/src/main/res/values/styles.xml:4-7`，`launch_background`）、`NormalTheme`、Android 13 起的启动画面主题（`MainActivity.kt` 的 `setSplashTheme`，`:570`）。
   - 测量方法：`am start -W`、logcat 的 `Displayed`、应用自己的打点、`reportFullyDrawn`（首页可用）。
 - 不包括（归哪里）：
@@ -20,7 +20,7 @@
   1. `main`（`main.dart:22-28`）：装错误处理和应用日志；`_launch` → `launchOrExplain(_prepare)`（失败时显示原因、“重试”“导出日志”，不卡在启动画面）。
   2. `AppBootstrap.start`（`bootstrap.dart:98-137`）：`WidgetsFlutterBinding.ensureInitialized`；按 `/proc/meminfo` 设图片缓存（`:100-103`，同步读一个小文件）；`await TvDevice.detect()`（`app/ui_mode.dart`，问一次原生“是不是电视”）；解析命令行、`resolveDataRoot`；`await LiveStore.open`（打开数据库，`packages/live_store/lib/src/live_store.dart:100`）；主窗口：`await legacyHiveFiles()` + `await LegacyMigration.importHiveFiles`（`legacy_import.dart:137`：按“路径 | 大小 | 修改时间”的指纹记账，导入过的只 `stat` 一下就跳过）、`await LegacyIptvMigration.importDatabases`；然后 `wire`（`:142-249`：HTTP 客户端、代理、Cookie、平台登记、弹幕登记、录制、`MediaOpener`；后台启动关注迁移、虎牙 UA、网络电视自动同步 3 秒后、录制）。
   3. `_finish`（`main.dart:83-114`）：`installPluginHooks`；`await AppLog.instance.attach`（打开日志文件）；`await AppStrings.load`（读语言 JSON）；`await fonts.restore`（注册用户选的应用字体和弹幕字体，可能从 3.x 的字体目录拿）；`await DesktopShell.start`（电脑上的窗口，手机上基本是空的）。
-  4. `runApp(ProviderScope(PureLiveApp))`（`main.dart:42-51`）→ 第一帧 → `addPostFrameCallback` 里 `AppStartup.start`（`app.dart:96-97`、`startup.dart:69-91`）：自动退出计时、定时刷新封面、本地网络权限、刷新显示模式、打码昵称清理一次、**关注的第一次检查**（网络）、1 秒后检查哔哩哔哩登录和 3.x 迁移提示。
+  4. `runApp(ProviderScope(SwipeWorldApp))`（`main.dart:42-51`）→ 第一帧 → `addPostFrameCallback` 里 `AppStartup.start`（`app.dart:96-97`、`startup.dart:69-91`）：自动退出计时、定时刷新封面、本地网络权限、刷新显示模式、打码昵称清理一次、**关注的第一次检查**（网络）、1 秒后检查哔哩哔哩登录和 3.x 迁移提示。
   5. 启动页（`splash_page.dart`）：停 1 秒（`:33`），离开前最多等关注的第一次检查 350 毫秒（`startup.dart:21`，`splash_page.dart:79`）；然后换成首页。
   6. 首页热门：`PopularCatalog` 的 `RoomFeed` 先做断网预检，再请求平台第一页（网络）。
 - 完成度：3.x 和 4.x 都没测过启动时间；4.x 的结构（启动前只做必要的事，第一帧后再做关注检查等）和 3.x 类似（3.x `AppInitializer.initialize` 在第一帧前做得更多：Hive、设置迁移、GetX 服务注册、FFmpeg 预热、图片缓存管理器、`DesktopManager`/`MobileManager`）。
@@ -29,23 +29,23 @@
 
 | 文件 | 职责 |
 |---|---|
-| `apps/pure_live/lib/main.dart`（114 行） | `main`（`:22`）、`_launch`（`:33`）、`_exportLog`（`:58`）、`_prepare`（`:69`）、`_finish`（`:83`，日志、语言、字体、桌面窗口） |
-| `apps/pure_live/lib/app/bootstrap.dart`（273） | `AppBootstrap.start`（`:98`：图片缓存、电视检测、数据目录、打开数据库、3.x 导入）、`wire`（`:142`：建服务、后台任务）、`iptvSyncDelay` 3 秒（`:95`）、`_warmUp`（虎牙 UA） |
-| `apps/pure_live/lib/app/launch_failure.dart` | `launchOrExplain`：第一帧前失败时显示原因、重试、导出日志 |
-| `apps/pure_live/lib/app/app.dart`（302） | `PureLiveApp`；第一帧后 `AppStartup.start`（`:96-97`）；刷新率控制器（`:66`） |
-| `apps/pure_live/lib/app/startup.dart`（131） | `splashFollowWait` 350 毫秒（`:21`）、`bilibiliCheckDelay` 1 秒（`:25`）、`AppStartup`（`:55`，`start` `:69`） |
-| `apps/pure_live/lib/features/splash/splash_page.dart`（177） | `splashInitialLocation`（`:13-17`，`showSplashPage` 决定先到启动页还是首页）、`SplashPage`（`:31`，停 1 秒 `:33`、动画 0.4 秒 `:42`、离开前等关注检查 `:79`） |
-| `apps/pure_live/lib/app/ui_mode.dart` | `TvDevice.detect`（第一帧前问一次原生） |
+| `apps/swipe_world/lib/main.dart`（114 行） | `main`（`:22`）、`_launch`（`:33`）、`_exportLog`（`:58`）、`_prepare`（`:69`）、`_finish`（`:83`，日志、语言、字体、桌面窗口） |
+| `apps/swipe_world/lib/app/bootstrap.dart`（273） | `AppBootstrap.start`（`:98`：图片缓存、电视检测、数据目录、打开数据库、3.x 导入）、`wire`（`:142`：建服务、后台任务）、`iptvSyncDelay` 3 秒（`:95`）、`_warmUp`（虎牙 UA） |
+| `apps/swipe_world/lib/app/launch_failure.dart` | `launchOrExplain`：第一帧前失败时显示原因、重试、导出日志 |
+| `apps/swipe_world/lib/app/app.dart`（302） | `SwipeWorldApp`；第一帧后 `AppStartup.start`（`:96-97`）；刷新率控制器（`:66`） |
+| `apps/swipe_world/lib/app/startup.dart`（131） | `splashFollowWait` 350 毫秒（`:21`）、`bilibiliCheckDelay` 1 秒（`:25`）、`AppStartup`（`:55`，`start` `:69`） |
+| `apps/swipe_world/lib/features/splash/splash_page.dart`（177） | `splashInitialLocation`（`:13-17`，`showSplashPage` 决定先到启动页还是首页）、`SplashPage`（`:31`，停 1 秒 `:33`、动画 0.4 秒 `:42`、离开前等关注检查 `:79`） |
+| `apps/swipe_world/lib/app/ui_mode.dart` | `TvDevice.detect`（第一帧前问一次原生） |
 | `packages/live_store/lib/src/live_store.dart:100`、`legacy/legacy_import.dart:137` | 打开数据库；3.x 导入的指纹记账 |
-| `apps/pure_live/android/app/src/main/res/values/styles.xml`、`AndroidManifest.xml:64-71`、`MainActivity.kt:570` | 启动主题、正常主题、Android 13 启动画面 |
+| `apps/swipe_world/android/app/src/main/res/values/styles.xml`、`AndroidManifest.xml:64-71`、`MainActivity.kt:570` | 启动主题、正常主题、Android 13 启动画面 |
 
-测试：`apps/pure_live/test/launch_failure_test.dart`（启动失败页）、`apps/pure_live/test/features/splash/splash_page_test.dart`（启动页停留、点击跳过、等关注检查）、`apps/pure_live/test/services_test.dart`（`wire` 建出的服务）。没有启动时间的测试或基准。
+测试：`apps/swipe_world/test/launch_failure_test.dart`（启动失败页）、`apps/swipe_world/test/features/splash/splash_page_test.dart`（启动页停留、点击跳过、等关注检查）、`apps/swipe_world/test/services_test.dart`（`wire` 建出的服务）。没有启动时间的测试或基准。
 
 ## 3.x 基线
 
 - `git show v3.2.11:lib/main.dart`（210 行，`:91` 初始化全局播放器编排器）和 `lib/common/global/initialized.dart` 的 `AppInitializer.initialize`（`:51` 起）：第一帧前依次 `ensureInitialized`、图片缓存、Windows 单实例、`AppPathManager`、`EasyLocalization`、`Hive.initFlutter`、`HivePrefUtil.init`、`SettingsUpgradeMigration.migrate`、`InitialServices.init`（注释写着这些必须在第一帧前完成）、代理配置、`CustomImageCacheManager`、Android 上 FFmpegKit 预热、`DesktopManager`/`MobileManager`。
 - 启动页：`lib/modules/splash`（停 1 秒，2 秒淡入）；路由 `app_pages.dart`。
-- 3.x 在 K90 上是用户的正式包，不能拿来测；要对比只能装改包名的 v3.2.11 构建（`com.mystyle.purelive.v3bench`，和 G03.1 共用）。
+- 3.x 在 K90 上是用户的正式包，不能拿来测；要对比只能装改包名的 v3.2.11 构建（`com.tudoukey.swipeworld.v3bench`，和 G03.1 共用）。
 
 ## 已知问题和限制
 
@@ -79,7 +79,7 @@
 
 属于 [R 性能和流畅度](../README.md)。
 
-- 代码：`apps/pure_live/lib/app/`
+- 代码：`apps/swipe_world/lib/app/`
 - 进度：`████████████████████` 100%
 
 

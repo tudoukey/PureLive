@@ -1,7 +1,7 @@
 # A02.2 弹窗组件：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.mystyle.purelive.v4dev`，提交 ……（含合并提交 `276925183` 或更新；profile 或 debug）
+- 构建：`com.tudoukey.swipeworld.v4dev`，提交 ……（含合并提交 `276925183` 或更新；profile 或 debug）
 - 日期：……；验证人：……
 - 准备：关注里有几个直播间；录制中心有一条任务；设置 → 观看记录里有记录。每次点按前确认前台是测试包；截图缩到宽 540 放在 `verify/`。
 - 步骤来自 [record.md](record.md)“要在 K90 上看的地方”和 [brief.md](brief.md) 的真机表。

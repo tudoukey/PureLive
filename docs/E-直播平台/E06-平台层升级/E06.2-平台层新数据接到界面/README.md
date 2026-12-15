@@ -41,7 +41,7 @@
 
 ## 半成品（登记表 `branch`）
 
-工作区 `/home/wzgrx/projects/pure_live/.claude/worktrees/agent-af6f5e80c4e19804f`，分支 `worktree-agent-af6f5e80c4e19804f`，HEAD `c695f45a1`（master 上已有的提交，之后 master 又前进了 47 个提交，但这几个文件只有 `room_controller.dart` 改了 1 行）。2026-10-07 逐个对照 `apps/pure_live/lib`、`apps/pure_live/test`、`packages/live_core`、`packages/live_media` 的结果：**只改了一个文件、没有提交、没有测试**：
+工作区 `/home/tudoukey/projects/swipe_world/.claude/worktrees/agent-af6f5e80c4e19804f`，分支 `worktree-agent-af6f5e80c4e19804f`，HEAD `c695f45a1`（master 上已有的提交，之后 master 又前进了 47 个提交，但这几个文件只有 `room_controller.dart` 改了 1 行）。2026-10-07 逐个对照 `apps/swipe_world/lib`、`apps/swipe_world/test`、`packages/live_core`、`packages/live_media` 的结果：**只改了一个文件、没有提交、没有测试**：
 
 - `packages/live_media/lib/src/inputs/recipes.dart`（+90 行左右）：新类 `Fc2ControlPool`（`unclaimedLifetime` 20 秒、可注入计时器、`static of(Fc2LiveSite)` 用 `Expando` 每个适配器一个池、`adopt`/`take`/`close`/`length`）；`Fc2RecipeOpener` 改成持有 `pool`，`adopt` 转给池，`open` 先 `pool.take(fc2.channelId)`，用 `Fc2LiveApi.playlistFor(control.playlists, fc2.quality)?.url ?? control.playlist` 取地址。
 - 没做：`app/platforms.dart` 传 `probeControl`；池的测试；c1～c5 一样都没动。

@@ -2,7 +2,7 @@
 
 新反馈在 5.4.12 首次提供 qualities / ApiChanged / douyuDescriptorRounds，随后同房间能播放且缓存一段时间后恢复失败。该原因码只能证明 enc_time 被本地 1..16 范围拒绝，不能据此知道实际是非正数还是超过 16，或证明所有账号故障都由此引起。
 
-[上游报告](https://github.com/liuchuancong/pure_live/issues/892#issuecomment-5863753809) 提及登录态 enc_time=1000；发帖者自称 AI 参考，未在本次账号独立采集，作为线索而非已验证平台事实。现有签名本身按 enc_time 次 MD5 迭代，并无 16 次算法限制。解析上限是独立的本地兼容限制。
+[上游报告](https://github.com/liuchuancong/swipe_world/issues/892#issuecomment-5863753809) 提及登录态 enc_time=1000；发帖者自称 AI 参考，未在本次账号独立采集，作为线索而非已验证平台事实。现有签名本身按 enc_time 次 MD5 迭代，并无 16 次算法限制。解析上限是独立的本地兼容限制。
 
 本版只将上限统一为 DouyuDescriptor.maxHashRounds=4096，覆盖较高次数并保持有限 CPU 成本；拒绝 0、负数、4097 和极大整数，保留字段、有效期、账号身份缓存、五分钟生命周期、原有最多一次重试和登录续期。没有关闭证书校验、绕过鉴权或收集账号凭据。
 
@@ -13,17 +13,17 @@
 
 ## 5.4.13 发布交付
 
-[5.4.13](https://github.com/wzgrx/PureLive/releases/tag/v5.4.13) 已公开，PR #40 合并 `83ab860fd914cc16ea38552c6fc0b6a76669a532`；构建与标签固定 `ae2be3c47a4e10cc52ec734683e1818d13c7a8b8`。完整门禁 all/14 通过，十个正式包和 SHA256SUMS 共十一项远端哈希及公开下载通过。
+[5.4.13](https://github.com/tudoukey/SwipeWorld/releases/tag/v5.4.13) 已公开，PR #40 合并 `83ab860fd914cc16ea38552c6fc0b6a76669a532`；构建与标签固定 `ae2be3c47a4e10cc52ec734683e1818d13c7a8b8`。完整门禁 all/14 通过，十个正式包和 SHA256SUMS 共十一项远端哈希及公开下载通过。
 
 有效 RED 与修正后九项重点回归分别保留：升级说明可遥控滚动并离开、操作键与跳过状态、三个尺寸设置边框实际像素、壁纸重试从旧错误切换为加载且不排队。原 #30 防裁切及全部既有升级/下载测试由完整门禁覆盖。
 
 K90 正常 5.4.13/5117 profile 与同源较旧显示版本号的非公开升级弹窗 profile 分别核验，后者只用于触发已公开更新通道；结束恢复正常 profile、原界面模式和精确旋转，数据保留。Windows 便携版、Linux、macOS 与 iPhone 模拟器首页逐张查看，安装包与运行文件哈希匹配。原 Sony 电视与遥控器、Apple 真机、Windows 安装覆盖和长期播放仍未完整验收，界面任务保留待真机；#37/#39 按修复发布回复关闭。
 
-#38 只修正确定复现的重试加载反馈，网络与原设备失焦不作已修复声明，继续开放；#33 华为缓冲继续开放。#15 较高签名轮数的本地限制已修正，独立 Python 向量及五分钟缓存重取、斗鱼解析/适配器 113 项回归通过，实际账号仍待复测并保持开放。本地完整回执保存在 outputs/purelive-5.4.13。
+#38 只修正确定复现的重试加载反馈，网络与原设备失焦不作已修复声明，继续开放；#33 华为缓冲继续开放。#15 较高签名轮数的本地限制已修正，独立 Python 向量及五分钟缓存重取、斗鱼解析/适配器 113 项回归通过，实际账号仍待复测并保持开放。本地完整回执保存在 outputs/swipeworld-5.4.13。
 
 
 ## 5.4.14 发布后受影响用户复测
 
 小米13确认5.4.13登录播放恢复；此前报告Win11和Android需反复重试的同一用户补充：5.4.13登录、退出重启、离开房间等待后返回均正常。结合已有独立签名向量、五分钟缓存回归和113项解析/适配检查，#15按该修复闭环回复关闭。用户等待时长未精确给出，不记为精确五分钟或长期全账号真机验收；5.4.14保留该修正。
 
-来源：[Win11与Android复测](https://github.com/wzgrx/PureLive/issues/15#issuecomment-6386473484)、[小米13复测](https://github.com/wzgrx/PureLive/issues/15#issuecomment-6385440034)、[关闭回复](https://github.com/wzgrx/PureLive/issues/15#issuecomment-6386793815)。
+来源：[Win11与Android复测](https://github.com/tudoukey/SwipeWorld/issues/15#issuecomment-6386473484)、[小米13复测](https://github.com/tudoukey/SwipeWorld/issues/15#issuecomment-6385440034)、[关闭回复](https://github.com/tudoukey/SwipeWorld/issues/15#issuecomment-6386793815)。

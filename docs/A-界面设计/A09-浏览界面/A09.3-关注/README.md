@@ -124,7 +124,7 @@
 |---|---|
 | Android 手机 | 竖屏三行（分组变矮）；横屏宽 840 以上状态和平台一行；未开播紧凑行 |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 状态和平台在顶栏一行；列数按公式；未开播紧凑行多列；电脑有翻页栏（照 v3） |
-| 电视 | A17.3 出图（以 pure_live_TV 为基线），同样的标签和紧凑行，电视样式 |
+| 电视 | A17.3 出图（以 SwipeWorld_TV 为基线），同样的标签和紧凑行，电视样式 |
 | 苹果平台差异 | iOS 同 Android 手机，iPad 同 Android 平板，macOS 同 Windows |
 
 ## 待选和决定
@@ -150,7 +150,7 @@
 
 ## 实现和验证
 
-- 实现：c1～c11、C1～C4 都做了，只改了 `apps/pure_live/lib/features/favorite/favorite_page.dart`（控制器和规则没改）和翻译文件（逐条见 [record.md](record.md)）。现在的代码：
+- 实现：c1～c11、C1～C4 都做了，只改了 `apps/swipe_world/lib/features/favorite/favorite_page.dart`（控制器和规则没改）和翻译文件（逐条见 [record.md](record.md)）。现在的代码：
   - `favoriteOneRowWidth` 840（`:27`，按页面自己的 `LayoutBuilder` 宽度判断，`:198`）、`favoriteLargeCardMinWidth` 300（`:31`）、`favoriteRowMinWidth` 320（`:34`）；`FavoritePage`（`:49`）：状态标签带数量（`favorite-status-tabs` `:151`，数量键 `:163`）、平台标签（`favorite-platform-tabs` `:176`）、分组行 `_TagStrip`（`:323`，48 高，键 `favorite-tag-strip` `:346`）。
   - `_FollowGrid`（`:362`）：未开播是 `RoomRow`（行高随字号，`:433-451`），行尾小标签在“正在核验 / 状态待确认”或房间有标记时出现（`_RowNote` `:592`）；“全部”传 `mixedPlatforms`（`:486`）；电脑翻页栏 `PaginationBar`（`:526`，v4 之前没有，本地分页、每页条数、跳转、← →，“刷新”刷新当前平台和分组）；骨架 `favorite-skeleton`（`:244`）；刷新进度 `favorite-refresh-progress`（`:291`）。
   - 左右的菜单按钮看 `showsHomeBarButtons`（`:197`、`:221-222`），标题在宽屏一行时不居中（`centerTitle: centredPageTitle && !oneRow`，`:219`）。
@@ -158,6 +158,6 @@
 - 没有新设置（“紧凑模式”`enableDenseFavorites` 照旧）。门禁：`favorite` 直接写的颜色和图标 7 → 0。
 - 提交：代码 `7ec029bcd`（`feat(ui): U.4c follows page`）；合并 `0e46099b2`（2026-10-01）；登记表写的是记录提交 `7daeb3805`。
 - 后来的变化：A03.1（`a048ea540`）下拉刷新用 `AppRefreshView`（D-009）；D-011（`e320e0e72`）关注（窄屏）标题居中；E06.1（`1239eb087`）卡片加“· 已播 N”。
-- 自动测试：`apps/pure_live/test/features/favorite/favorite_test.dart`（现在 16 个用例声明）；本任务新增 3 个：竖屏两行 / 宽 1000 一行（平台标签在状态标签右边、状态标签按文字宽）；“全部”标平台、单个平台不标、未开播是紧凑行；都没开播时的说明、“查看未开播”加文字按钮“刷新”、录播空时的手机说明。照实改：标签对话框原地新建；状态页按钮不再是 `TextButton`。
+- 自动测试：`apps/swipe_world/test/features/favorite/favorite_test.dart`（现在 16 个用例声明）；本任务新增 3 个：竖屏两行 / 宽 1000 一行（平台标签在状态标签右边、状态标签按文字宽）；“全部”标平台、单个平台不标、未开播是紧凑行；都没开播时的说明、“查看未开播”加文字按钮“刷新”、录播空时的手机说明。照实改：标签对话框原地新建；状态页按钮不再是 `TextButton`。
 - 真机：没有单独的 `verify.md`。S02.2 冒烟（2026-10-02，K90，`288fec0ec`）：“首页‘关注’：状态标签带数字、平台标签、新卡片（A09.1）、底部四个导航”通过；功能清点 F-FAV-01 记“K90 第一轮看过”。未开播紧凑行、宽屏一行、刷新部分失败提示没有记录，对应 [CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 4 节第 1 条。
 - 留下的问题：电视（A17.3）；旧界面任务清单的跨任务待同步（A06.1、A06.2 → A09.3）说 360 宽的手机上带数字的状态标签缩到约 0.8（右上从一个按钮变成两个），要不要调随 A09.3 定；A09.3 记录没有处理，现在没有任务管（A04.1 做字号上限和小屏时一起看）。

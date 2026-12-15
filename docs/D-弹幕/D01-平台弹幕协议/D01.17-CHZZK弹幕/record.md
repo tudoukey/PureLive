@@ -17,7 +17,7 @@
 - 参考：
   - 归档 v4（`archive/v4`，6ba709135）：`packages/live_danmaku/lib/src/sites/chzzk.dart`（`ChzzkProtocol`、`ChzzkConnector`）、`runtime/socket_connector.dart`、`test/chzzk_test.dart`；规格 `spec/sites/chzzk.md` 第 7 节；
   - 网站自己的聊天客户端（2026-09-29 下载的 `ssl.pstatic.net/static/nng/glive/resource/p/static/js/vendor-DQYi7KBW.js` 里的 NAVER 聊天 SDK 4.11.0，和驱动它的 `index-BBIPHoDO.js`）：路由、选服务器、加入、请求超时、心跳和 ping 超时、重连、要重连的拒绝码、结束会话、消息种类和状态、匿名捐赠、按用户和时间区分消息（见“协议”“连接和时序”）；
-  - pure_live_TV `e1cca224`：`lib/platforms/chzzk/chzzk_site.dart:56` 仍是 `EmptyDanmaku`，没有可参考的实现；
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/chzzk/chzzk_site.dart:56` 仍是 `EmptyDanmaku`，没有可参考的实现；
   - 2026-09-28 21:46～22:01 UTC（韩国时间 29 日清晨）的只读实测（匿名、直连、不登录、不发言），见“实测”。
 
 ## 做法

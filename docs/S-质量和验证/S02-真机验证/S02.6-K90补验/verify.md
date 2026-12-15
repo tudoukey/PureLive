@@ -1,7 +1,7 @@
 # S02.6 K90 补验：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.mystyle.purelive.v4dev`，提交 `820129343`（profile，arm64）
+- 构建：`com.tudoukey.swipeworld.v4dev`，提交 `820129343`（profile，arm64）
 - 日期：2026-10-08；验证人：Claude（adb 操作，手机和红果会话共用）
 
 ## 阶段 1：直播间

@@ -8,7 +8,7 @@
   - v3 的 LOOK 直播没有弹幕（`EmptyDanmaku`，归档规格 §7 也没做），所以没有 `danmaku` 目录。
 - 参考：
   - 归档 v4 的 LOOK 适配器和规格（`spec/sites/looklive.md`）。规格没有 REG-LOOKLIVE 条目，只有 §10“踩过的坑”两条；与本平台相关的通用条目见“回归条目的覆盖”。
-  - pure_live_TV `lib/platforms/looklive/`：与 v3 逐行相同，只改了导入路径和三处可空标注（`onlineViewers: online ?? ''`、`popularity: popularity ?? ''`、`detail.roomId` 不再判空，对照笔记 `small_diffs.txt`），没有行为修复。`sub_A.md` 的 looklive 一节对比的是 TV 和归档 v4：TV（即 v3）推荐合并视频和声音两个列表、校验媒体主机并改成 https、有按房间号和列表过滤的搜索；归档 v4 推荐只有视频列表、把 -10 当未开播。
+  - SwipeWorld_TV `lib/platforms/looklive/`：与 v3 逐行相同，只改了导入路径和三处可空标注（`onlineViewers: online ?? ''`、`popularity: popularity ?? ''`、`detail.roomId` 不再判空，对照笔记 `small_diffs.txt`），没有行为修复。`sub_A.md` 的 looklive 一节对比的是 TV 和归档 v4：TV（即 v3）推荐合并视频和声音两个列表、校验媒体主机并改成 https、有按房间号和列表过滤的搜索；归档 v4 推荐只有视频列表、把 -10 当未开播。
 
 照 E01.1 哔哩哔哩：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。用户能看到的状态、分组、画质名称、公告和列表内容都按 v3；关注刷新和列表的请求不比 v3 多。
 
@@ -138,7 +138,7 @@
 - **下一页只看 `hasMore`**（v3）。归档 v4 另要求本页非空。
 - **房间回答没有 `data` 时是结构不符**（v3 `schema`，现在 `ApiChanged`）。归档 v4 当作不存在。
 - **开播时间 `startTime` 不读**：3.x 的房间模型没有这个字段。
-- 上游 pure_live_TV 与 v3 相同，没有要采用的修复。
+- 上游 SwipeWorld_TV 与 v3 相同，没有要采用的修复。
 
 ## 后续升级候选（由用户决定）
 

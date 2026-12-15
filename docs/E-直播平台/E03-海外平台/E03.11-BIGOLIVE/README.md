@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 24-1～24-7）记在 [record.md](record.md)；聊天由 D01.21 接上
 - 旧编号：M4.24、M4.U.24、T02c.11
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)（`SiteIds.caseInsensitiveRoomIds` 加了 `bigo`）；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；聊天 [D01.21](../../../D-弹幕/D01-平台弹幕协议/D01.21-BIGOLIVE弹幕/README.md)（用 `BigoDanmakuArgs`）；按配方打开输入、分片解扰在 G 组（播放）和 H01.1（录制）；卡片标“加锁”A09.1，发现页默认隐藏 I02.1、A09.5，翻页共用列表 I02.1、I03.1；决定 D-001、D-017
-- 代码：`packages/live_core/lib/src/sites/bigo/`（`bigo_api.dart` 950 行纯解析、网页令牌和分片解扰，`bigo_site.dart` 600 行请求编排）；通用的 `packages/live_core/lib/src/aes.dart` 加了 `AesCbc`（`:166`）；应用在 `apps/pure_live/lib/app/platforms.dart:176` 建适配器；样本 `fixtures/bigo/`（9 组接口录制，另有弹幕帧 `danmaku/` 和生成 3.x 冻结输出的 `legacy_expected.dart`）
+- 代码：`packages/live_core/lib/src/sites/bigo/`（`bigo_api.dart` 950 行纯解析、网页令牌和分片解扰，`bigo_site.dart` 600 行请求编排）；通用的 `packages/live_core/lib/src/aes.dart` 加了 `AesCbc`（`:166`）；应用在 `apps/swipe_world/lib/app/platforms.dart:176` 建适配器；样本 `fixtures/bigo/`（9 组接口录制，另有弹幕帧 `danmaku/` 和生成 3.x 冻结输出的 `legacy_expected.dart`）
 
 ## 目标
 

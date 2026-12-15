@@ -1,6 +1,6 @@
 # A09.18 批量关注和跨格式导入
 
-来源：https://github.com/wzgrx/PureLive/issues/321。维护者已授权自主设计并在同一版本完成，当前仍在开发和正常客户端验收阶段。
+来源：https://github.com/tudoukey/SwipeWorld/issues/321。维护者已授权自主设计并在同一版本完成，当前仍在开发和正常客户端验收阶段。
 
 ## 设计与边界
 

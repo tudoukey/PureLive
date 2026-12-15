@@ -4,7 +4,7 @@
 - 类型：平台
 - 来源：已批准升级 23-3“聊天当作弹幕，付费留言按普通聊天显示”（[specs/UPGRADES.md](../../../specs/UPGRADES.md)）；3.x 有 YouTube 这个平台但没有聊天，这是新增功能。后续的 B-13（醒目留言、通知、撤回、在线人数、全部聊天）、B-22（进房补报置顶的 Super Chat）、B-23（新礼物）是同一升级表附录 B 的条目
 - 旧编号：M5.19、T06a.20
-- 相关：框架 [D01.1](../D01.1-弹幕框架和过滤/README.md)（`LiveMessage.replayed` 和去重闸门对醒目留言的年龄规则是本平台 B-22 时加的；本平台不用 WebSocket 运行时，同快手 [D01.6](../D01.6-快手弹幕/README.md) 直接继承 `DanmakuConnectionBase`）；平台本身、InnerTube 请求和弹幕参数 [E03.10 记录](../../../E-直播平台/E03-海外平台/E03.10-YouTube/record.md)；设置“YouTube 显示全部聊天”（`apps/pure_live/lib/features/settings/danmaku_page.dart:98～104`）；表情图片在聊天行（[C01.2](../../../C-直播间/C01-进房和房间逻辑/C01.2-直播间第二部分/README.md)、[S02.1](../../../S-质量和验证/S02-真机验证/S02.1-真机问题修复/record.md)）和飞行弹幕（[D03.2](../../D03-飞行弹幕引擎/D03.2-飞行弹幕里的表情图片/README.md)）；下播后重连 B-24 在 [C01.1](../../../C-直播间/C01-进房和房间逻辑/C01.1-直播间主要流程/README.md)；决定 D-017、D-018（新设置只加不改）；详细记录 [record.md](record.md)
+- 相关：框架 [D01.1](../D01.1-弹幕框架和过滤/README.md)（`LiveMessage.replayed` 和去重闸门对醒目留言的年龄规则是本平台 B-22 时加的；本平台不用 WebSocket 运行时，同快手 [D01.6](../D01.6-快手弹幕/README.md) 直接继承 `DanmakuConnectionBase`）；平台本身、InnerTube 请求和弹幕参数 [E03.10 记录](../../../E-直播平台/E03-海外平台/E03.10-YouTube/record.md)；设置“YouTube 显示全部聊天”（`apps/swipe_world/lib/features/settings/danmaku_page.dart:98～104`）；表情图片在聊天行（[C01.2](../../../C-直播间/C01-进房和房间逻辑/C01.2-直播间第二部分/README.md)、[S02.1](../../../S-质量和验证/S02-真机验证/S02.1-真机问题修复/record.md)）和飞行弹幕（[D03.2](../../D03-飞行弹幕引擎/D03.2-飞行弹幕里的表情图片/README.md)）；下播后重连 B-24 在 [C01.1](../../../C-直播间/C01-进房和房间逻辑/C01.1-直播间主要流程/README.md)；决定 D-017、D-018（新设置只加不改）；详细记录 [record.md](record.md)
 
 ## 目标
 
@@ -36,10 +36,10 @@ YouTube 直播间能看到实时聊天（实测延迟中位数 3.4 s）。比归
 
 | 方面 | 3.x（`~/ref/v3ref/...`） | 现在 | 要做到 |
 |---|---|---|---|
-| 聊天 | 3.x 有 YouTube 这个平台但没有聊天：`YouTubeSite.getDanmaku() => EmptyDanmaku()`（`lib/core/site/youtube/youtube_site.dart:39`），直播间只提示一次 `remote_danmaku_not_integrated`（`lib/modules/live_play/controllers/danmaku_controller.dart:146～150`）；公告 `youtube_chat_notice`“YouTube Live 远端聊天尚待接入；……”（`assets/translations/zh.json:1885`） | `YouTubeDanmakuConnection`（`youtube.dart:857`）；应用登记在 `apps/pure_live/lib/app/platforms.dart:227`，建连接时读设置 `Settings.youtubeShowAllChat`；公告 `YouTubeApi.chatNotice`（`packages/live_core/lib/src/sites/youtube/youtube_api.dart:396`）去掉了“远端聊天尚待接入”，3.x 原文留作 `legacyChatNotice`（:399）给对照测试和迁移 | 有聊天（已做） |
+| 聊天 | 3.x 有 YouTube 这个平台但没有聊天：`YouTubeSite.getDanmaku() => EmptyDanmaku()`（`lib/core/site/youtube/youtube_site.dart:39`），直播间只提示一次 `remote_danmaku_not_integrated`（`lib/modules/live_play/controllers/danmaku_controller.dart:146～150`）；公告 `youtube_chat_notice`“YouTube Live 远端聊天尚待接入；……”（`assets/translations/zh.json:1885`） | `YouTubeDanmakuConnection`（`youtube.dart:857`）；应用登记在 `apps/swipe_world/lib/app/platforms.dart:227`，建连接时读设置 `Settings.youtubeShowAllChat`；公告 `YouTubeApi.chatNotice`（`packages/live_core/lib/src/sites/youtube/youtube_api.dart:396`）去掉了“远端聊天尚待接入”，3.x 原文留作 `legacyChatNotice`（:399）给对照测试和迁移 | 有聊天（已做） |
 | 在线人数 | 卡片和详情的“N watching” | 进房后 `next` 一次、`updated_metadata` 每 30 s；`packages/live_core/lib/src/audience.dart:186～190` 仍是 `roomRealtime` | 随直播更新（已做） |
 | 设置 | 无 | `Settings.youtubeShowAllChat`（`packages/live_store/lib/src/settings/settings.dart:626`，默认关），设置 → 弹幕 → 更多（`danmaku_page.dart:98～104`，“YouTube 显示全部聊天 / 默认和网页一样只显示精选聊天；打开后显示所有消息”）；设置目录 `settings_catalog.dart:1731` | 已做 |
-| 醒目留言、通知、撤回、礼物 | 无 | 直播间 `apps/pure_live/lib/features/live_play/logic/room_controller.dart:893～910`：醒目留言栏、通知行、`chat.retract`、礼物行（受“在聊天列表显示礼物”开关控制，B-21） | 已做 |
+| 醒目留言、通知、撤回、礼物 | 无 | 直播间 `apps/swipe_world/lib/features/live_play/logic/room_controller.dart:893～910`：醒目留言栏、通知行、`chat.retract`、礼物行（受“在聊天列表显示礼物”开关控制，B-21） | 已做 |
 
 ## 结果
 
@@ -59,7 +59,7 @@ YouTube 直播间能看到实时聊天（实测延迟中位数 3.4 s）。比归
 
 - 不接推送，轮询最多 5 s 一次，延迟中位数 3.4 s、最长 7.7 s（网页靠推送更快）：推送通道没有公开，没有任务。
 - 醒目留言的 `price` 一律 0（聊天条目里没有数字金额），醒目留言栏不能按金额排序：没有任务。
-- 改了“YouTube 显示全部聊天”后，已经打开的 YouTube 直播间不会变：连接在进房时建（`apps/pure_live/lib/features/live_play/live_play_page.dart:278`），`allChat` 在建连接时读（`platforms.dart:227`），直播间只在“显示弹幕”“小窗弹幕”两个设置变时同步弹幕（`room_controller.dart:313～315`），要重新进房才生效。record.md 当时留给直播间“改设置时重连”，没有做；没有任务，建议在 C01 登记。
+- 改了“YouTube 显示全部聊天”后，已经打开的 YouTube 直播间不会变：连接在进房时建（`apps/swipe_world/lib/features/live_play/live_play_page.dart:278`），`allChat` 在建连接时读（`platforms.dart:227`），直播间只在“显示弹幕”“小窗弹幕”两个设置变时同步弹幕（`room_controller.dart:313～315`），要重新进房才生效。record.md 当时留给直播间“改设置时重连”，没有做；没有任务，建议在 C01 登记。
 - 聊天结束后跟到频道的下一场要靠直播间刷新拿到新 `videoId`：B-24 已做（C01.1：每 60 s 刷新详情，弹幕连接结束后重连）。
 - 长时间轮询是否被限流没有测到（实测最长 150 s、约 26 次请求，没有 429）；遇到时按失败重试，8 次后结束：没有任务。
 - 平台层的推荐和搜索卡片在 E03.10（23-2）后也带“N watching”，`audience.dart` 里 YouTube 严格说已经可以是 `roomList`（record.md“在线人数”），本任务没改：没有任务，归 E06 一类的平台层核对。

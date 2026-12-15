@@ -5,9 +5,9 @@ Android 以外的客户端各自要做的“专属”工作：Windows、Linux、
 ## 范围
 
 - 管什么：
-  - **Windows**（X01）：`apps/pure_live/windows/`（运行器 `runner/main.cpp`、`flutter_window.cpp`、`win32_window.cpp`）、桌面外壳的 Dart 部分 `apps/pure_live/lib/app/desktop/`（7 个文件）、`lib/app/launch_args.dart`、`lib/app/data_root.dart` 的 Windows 分支、`lib/platform/secret_cipher.dart` 的 DPAPI；键盘鼠标操作；Windows 专属功能（功能清点第 13 节 14 项）；安装包和自动更新。
-  - **Linux**（X02）：Linux 运行器（仓库 master 上**没有** `apps/pure_live/linux/`，有一份没合并的半成品，见 X02 说明）、打包。
-  - **电视**（X03）：电视外壳和焦点导航的代码 `apps/pure_live/lib/tv/`（28 个文件）、`lib/app/ui_mode.dart`、`lib/routes/tv_router.dart`、Android 清单里的 leanback 部分；以 pure_live_TV（`~/ref/pure_live_TV`，AGPL-3.0）为基线并入。
+  - **Windows**（X01）：`apps/swipe_world/windows/`（运行器 `runner/main.cpp`、`flutter_window.cpp`、`win32_window.cpp`）、桌面外壳的 Dart 部分 `apps/swipe_world/lib/app/desktop/`（7 个文件）、`lib/app/launch_args.dart`、`lib/app/data_root.dart` 的 Windows 分支、`lib/platform/secret_cipher.dart` 的 DPAPI；键盘鼠标操作；Windows 专属功能（功能清点第 13 节 14 项）；安装包和自动更新。
+  - **Linux**（X02）：Linux 运行器（仓库 master 上**没有** `apps/swipe_world/linux/`，有一份没合并的半成品，见 X02 说明）、打包。
+  - **电视**（X03）：电视外壳和焦点导航的代码 `apps/swipe_world/lib/tv/`（28 个文件）、`lib/app/ui_mode.dart`、`lib/routes/tv_router.dart`、Android 清单里的 leanback 部分；以 SwipeWorld_TV（`~/ref/SwipeWorld_TV`，AGPL-3.0）为基线并入。
   - **iOS 和 iPadOS**（X04）、**macOS**（X05）：构建、签名、平台差异（仓库里**没有** `ios/`、`macos/` 运行器）。
 - 不管什么（归哪里）：
   - 各客户端的**界面设计和界面实现** → A16（桌面）、A17（电视）、A18（苹果平台）；X 只管打包、原生、平台能力和输入方式。例如 Windows 标题栏的样子在 A16.1，标题栏背后的 `window_manager` 和运行器在 X01。
@@ -29,12 +29,12 @@ Android 以外的客户端各自要做的“专属”工作：Windows、Linux、
 
 - 客户端顺序（D-004）：Android → Windows → 电视 → Linux → 苹果平台；**当前只做 Android**。版本路线（`docs/PLAN.md` 第 5 节）：4.1 Windows、4.2 电视、4.3 Linux、以后苹果平台。
 - 做到哪：
-  - **Windows**：代码大部分在（O03.1 / M12.3 的桌面外壳：自绘标题栏、托盘、关闭询问、开机自启 `PureLiveV4`、窗口大小和位置、单实例和新窗口进程、桌面小窗；A16.1 的界面完成），但 4.x **从来没在 Windows 上构建、运行过**（O03.1 记录）。`DesktopShell.supported` 只在 Windows 为真（`lib/app/desktop/desktop_window.dart:257`）。X01.1～X01.3 都没开始。
+  - **Windows**：代码大部分在（O03.1 / M12.3 的桌面外壳：自绘标题栏、托盘、关闭询问、开机自启 `SwipeWorldV4`、窗口大小和位置、单实例和新窗口进程、桌面小窗；A16.1 的界面完成），但 4.x **从来没在 Windows 上构建、运行过**（O03.1 记录）。`DesktopShell.supported` 只在 Windows 为真（`lib/app/desktop/desktop_window.dart:257`）。X01.1～X01.3 都没开始。
   - **Linux**：master 上没有运行器；`worktree-agent-ab1a5d264e55120e5`（`0dc0df759`，2026-10-01）有一份没合并的 M12.6：Linux 运行器、平台服务（XDG 数据目录、OpenSSL 加密、iconv）、桌面外壳在 Linux 上启用、XDG 自启，36 个文件；它基于界面目录搬家（Z02.1）之前的 `lib/pages/` 结构，合并要重做路径。X02.1 没开始。
   - **电视**：X03.1 完成（2026-10-01，`781586ff7`）：电视模式判断、外壳、焦点导航、直播浏览、基本直播间，`test/tv/` 37 个测试；**但没在真电视或盒子上运行过**（记录“没验证的部分”）。之后的电视界面是 A17（A17.1 完成，其余已确认未开发）。
   - **iOS、iPadOS、macOS**：只有 A18.1、A18.2 的差异设计（已确认）；没有运行器；本机没有 Mac，不能构建。
-- 和 3.x 比：3.x 发布 Android、Windows（Inno Setup 安装包、MSIX、便携 ZIP）、Linux，iOS 有未签名 IPA（`git show v3.2.11:.github/workflows/build-ios-unsigned.yml`），macOS 有工程但不发布；电视版是另一个仓库 pure_live_TV。4.x 现在只发 Android；电视并进了同一个应用（按设备自动切到电视界面）。
-- 主要的代码：`apps/pure_live/windows/`、`apps/pure_live/lib/app/desktop/`、`apps/pure_live/lib/tv/`、`apps/pure_live/lib/app/ui_mode.dart`、`apps/pure_live/lib/routes/tv_router.dart`；平台判断在 `apps/pure_live/lib/app/platforms.dart`。
+- 和 3.x 比：3.x 发布 Android、Windows（Inno Setup 安装包、MSIX、便携 ZIP）、Linux，iOS 有未签名 IPA（`git show v3.2.11:.github/workflows/build-ios-unsigned.yml`），macOS 有工程但不发布；电视版是另一个仓库 SwipeWorld_TV。4.x 现在只发 Android；电视并进了同一个应用（按设备自动切到电视界面）。
+- 主要的代码：`apps/swipe_world/windows/`、`apps/swipe_world/lib/app/desktop/`、`apps/swipe_world/lib/tv/`、`apps/swipe_world/lib/app/ui_mode.dart`、`apps/swipe_world/lib/routes/tv_router.dart`；平台判断在 `apps/swipe_world/lib/app/platforms.dart`。
 
 ## 当前重点和顺序
 
@@ -46,7 +46,7 @@ Android 以外的客户端各自要做的“专属”工作：Windows、Linux、
 
 ## 风险和注意
 
-- **不碰用户的 3.x**：Windows 上 `D:\Soft\PureLive`、`D:\Soft\pure_live` 和开机启动项 `pure_live`（HKCU Run）都是用户每天用的 3.x，不能动（AGENTS.md、PROCESS 第 10 节）。4.x 的开机自启用自己的名字 `PureLiveV4`（`lib/app/desktop/startup_entry.dart:12`），不读不改 3.x 的。
+- **不碰用户的 3.x**：Windows 上 `D:\Soft\SwipeWorld`、`D:\Soft\swipe_world` 和开机启动项 `swipe_world`（HKCU Run）都是用户每天用的 3.x，不能动（AGENTS.md、PROCESS 第 10 节）。4.x 的开机自启用自己的名字 `SwipeWorldV4`（`lib/app/desktop/startup_entry.dart:12`），不读不改 3.x 的。
 - **Windows 上跑集成测试一律写 `--device-id=windows`**：2026-09-25 在 PowerShell 里 `-d` 被当成 `-Debug`，flutter 选中了手机，卸载了手机上的 3.x 并清掉了数据。
 - **单实例**：运行器在创建 Flutter 引擎之前用互斥量判断（`windows/runner/main.cpp:85-104`），主窗口重复启动只把已有窗口带到前面；新窗口进程带 `--instance=`，各自一个互斥量。
 - **数据目录**：Windows 默认在 exe 旁边的 `UserData`（便携），写不了时用用户的应用数据目录（`lib/app/data_root.dart:10-13`）；3.x 的 `<exe 目录>\AppData` 只在导入时读。
@@ -70,7 +70,7 @@ Android 以外的客户端各自要做的“专属”工作：Windows、Linux、
 |---|---|---|---:|
 | [X01 Windows](X01-Windows/README.md) | Windows 专属功能、键鼠、安装包和更新。 | `███████████████████░` 96% | 6 / 10 |
 | [X02 Linux](X02-Linux/README.md) | Linux 构建和打包。 | `████████████████████` 100% | 2 / 2 |
-| [X03 电视](X03-电视/README.md) | 电视外壳、焦点导航、以 pure_live_TV 为基线的并入。 | `████████████████████` 100% | 1 / 1 |
+| [X03 电视](X03-电视/README.md) | 电视外壳、焦点导航、以 SwipeWorld_TV 为基线的并入。 | `████████████████████` 100% | 1 / 1 |
 | [X04 iOS和iPadOS](X04-iOS和iPadOS/README.md) | 构建、签名、平台差异。 | `███████████████████░` 93% | 1 / 3 |
 | [X05 macOS](X05-macOS/README.md) | 构建、签名、平台差异。 | `███████████████████░` 97% | 1 / 2 |
 

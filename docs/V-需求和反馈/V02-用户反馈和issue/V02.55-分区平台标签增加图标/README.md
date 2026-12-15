@@ -1,6 +1,6 @@
 # V02.55 分区平台标签增加图标
 
-来源：[#63](https://github.com/wzgrx/PureLive/issues/63)。
+来源：[#63](https://github.com/tudoukey/SwipeWorld/issues/63)。
 
 ## 评估
 
@@ -8,8 +8,8 @@
 
 ## 代码入口
 
-- [areas_page.dart](../../../../apps/pure_live/lib/features/areas/areas_page.dart)
-- [tv_areas_pane.dart](../../../../apps/pure_live/lib/tv/pages/tv_areas_pane.dart)
+- [areas_page.dart](../../../../apps/swipe_world/lib/features/areas/areas_page.dart)
+- [tv_areas_pane.dart](../../../../apps/swipe_world/lib/tv/pages/tv_areas_pane.dart)
 
 ## 当前进度
 

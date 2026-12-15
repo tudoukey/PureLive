@@ -30,7 +30,7 @@
 
 | 方面 | 3.x（`~/ref/v3ref/lib/core/danmaku/douyin_danmaku.dart`） | 现在（`packages/live_danmaku/lib/src/sites/douyin.dart`） | 要做到 |
 |---|---|---|---|
-| 入口 | `DouyinDanmaku`（:39），`DouyinSite.getDanmaku()`（`core/site/douyin/douyin_site.dart:28`） | `DouyinDanmakuConnection`（:251）继承 `DanmakuSocketConnection`；应用登记在 `apps/pure_live/lib/app/platforms.dart:210`（注释 :209 说明参数带 `refresh`） | 一致（已做） |
+| 入口 | `DouyinDanmaku`（:39），`DouyinSite.getDanmaku()`（`core/site/douyin/douyin_site.dart:28`） | `DouyinDanmakuConnection`（:251）继承 `DanmakuSocketConnection`；应用登记在 `apps/swipe_world/lib/app/platforms.dart:210`（注释 :209 说明参数带 `refresh`） | 一致（已做） |
 | 节点和超时 | 两个节点 :70-71，`heartbeatTime = 10 * 1000`（:41），`inactivityTimeout` 45 s（:136） | `hosts`（:37）、`heartbeatInterval`（:43）、`inactivityTimeout`（:46）、`socketPolicy`（:263） | 一致；地址和 3.x 的 `buildServerUrls`（:174）、录制的握手地址逐字相同 |
 | protobuf | `package:protobuf` 6.1.0 和生成的 `core/danmaku/proto/douyin.pb.dart` | 手写读取器 `src/codec/protobuf.dart`，只读用到的十来个字段 | 正常数据结果相同 |
 | 解码 | `decodeMessage`（:201），整帧只有 `start` 里的一个 `try`（:139-140） | `decode`（:124）按方法分发（:147-148），每条消息单独 `try` | 一条坏的只丢自己（修 3.x 问题 2） |
@@ -58,7 +58,7 @@
 
 - 主播下播后重新开播的真实过程没录到，换场次只用合成帧测过：没有任务；真机上留意（直播间里等主播重新开播，看 2～3 分钟内弹幕是否接上），巡检 [E01.6](../../../E-直播平台/E01-国内五大平台/E01.6-国内五大平台巡检和修复/README.md) 遇到时补录样本。
 - 本机时钟和抖音相差 45 s 以上时，B-5 之后的聊天会被去重闸门当作过期丢掉：所有带发送时间的平台都一样，没有任务（闸门的规则在 D01.1）。
-- 握手的 User-Agent 带 `Dart/3.13 (dart:io)` 前缀：B-2 的开关（`PURE_LIVE_PLAIN_WS_UA`，`apps/pure_live/lib/app/platforms.dart:245` 的 `plainDanmakuUserAgent`）默认关，在 K90 逐平台验证后再改为默认开，去向 [Q03.1](../../../Q-网络和代理/Q03-原生HTTP和WebSocket/Q03.1-弹幕握手的UA去掉Dart前缀/README.md)。
+- 握手的 User-Agent 带 `Dart/3.13 (dart:io)` 前缀：B-2 的开关（`SWIPE_WORLD_PLAIN_WS_UA`，`apps/swipe_world/lib/app/platforms.dart:245` 的 `plainDanmakuUserAgent`）默认关，在 K90 逐平台验证后再改为默认开，去向 [Q03.1](../../../Q-网络和代理/Q03-原生HTTP和WebSocket/Q03.1-弹幕握手的UA去掉Dart前缀/README.md)。
 - 礼物：匿名网页端收不到 `WebcastGiftMessage`（E01.4 和 B-5 录的 7 个房间都没有），没做；没有任务，除非以后登录后能收到再考虑。
 - 抖音会把少数聊天约 0.6 s 后用同一个 msgId 再推一次（S13-audience 333 条里 8 条），去重闸门按 id 去掉，行为正确，不用改。
 - 真机结果还没有：等 [S03.1](../../../S-质量和验证/S03-统一验证/S03.1-统一验证/README.md) 统一验证或下一次 K90 验证时补第 2 节第 1 条。

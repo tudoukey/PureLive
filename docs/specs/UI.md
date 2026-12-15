@@ -58,11 +58,11 @@
 | 1 | Android 平板、折叠屏 | 宽屏（分栏）、竖屏平板、折叠半开、分屏、自由窗口 | 触摸、键盘鼠标 | 跟手机同一套代码 | 宽度 ≥600 起按宽屏排 |
 | 2 | Windows | 任意窗口、全屏、窗口内全屏、桌面小窗（可置顶）、多窗口 | 鼠标、键盘、触摸 | 界面已设计（A16.1），客户端以后（X01） | 自绘标题栏、托盘、关闭时的选择 |
 | 3 | Linux | 同 Windows | 同 Windows | 以后（X02） | 标题栏和托盘随桌面环境 |
-| 4 | 电视（Android TV） | 1920×1080 全屏 | 遥控器 | 设计系统（A17.1）已做，其余 8 个界面已确认没开发（A17.2～A17.9） | 以 pure_live_TV 的界面为基线；同一功能照第 3 节第 7 条对齐手机版 |
+| 4 | 电视（Android TV） | 1920×1080 全屏 | 遥控器 | 设计系统（A17.1）已做，其余 8 个界面已确认没开发（A17.2～A17.9） | 以 SwipeWorld_TV 的界面为基线；同一功能照第 3 节第 7 条对齐手机版 |
 | 5 | iOS、iPadOS | 竖屏、横屏、iPad 分屏和台前调度、画中画 | 触摸、滑动返回、iPad 键盘和指针 | 只设计，暂不构建 | 需要 Mac 和 Xcode 才能构建，本机没有；设计时考虑安全区、灵动岛、主屏指示条、滑动返回 |
 | 5 | macOS | 任意窗口、全屏空间 | 鼠标、触控板、键盘（Cmd） | 只设计，暂不构建 | 窗口按钮在左上、菜单栏、Cmd 快捷键 |
 
-- **共用**：除电视外，所有客户端是同一套 Flutter 界面代码，按尺寸和输入方式调整；电视是 `apps/pure_live/lib/tv/` 的单独外壳，逻辑复用 `features/*/logic/`。
+- **共用**：除电视外，所有客户端是同一套 Flutter 界面代码，按尺寸和输入方式调整；电视是 `apps/swipe_world/lib/tv/` 的单独外壳，逻辑复用 `features/*/logic/`。
 - **平台差异只在这几处**：窗口外观（标题栏、窗口按钮、托盘或菜单栏）、系统返回方式、快捷键修饰键（Ctrl / Cmd）、系统画中画和通知、投屏（只有 Android）、文件和分享的系统界面。这些集中在 A16.1（桌面窗口）、A14.1（系统界面）、A18（苹果平台界面）里，其他任务不写平台分支。
 - **出图顺序**：每个任务先出 Android 手机，再出宽屏（平板和 Windows 窗口共用一张），再出电视和苹果平台有差异的地方（没有差异就写“同宽屏”）。
 
@@ -117,7 +117,7 @@
 
 ### 5.5 电视
 
-以 pure_live_TV 为参考，细则：画布 960×540，左右 48、上下 28 安全边距；左侧收起的导航轨，获得焦点时展开；网格 4 列，按行列记忆焦点；焦点卡片放大 1.05 倍加 3 像素近白描边（低端盒子可选只描边）；字号比手机大一级，正文不低于 14；只有深色；直播间始终全屏，上下键换台、左键直播间列表、右键播放设置、确认键信息栏、返回键逐级退出。同一功能的面板、菜单和手机版是同一个组件的电视样式（焦点放大、字号大一级），内容和顺序一致。
+以 SwipeWorld_TV 为参考，细则：画布 960×540，左右 48、上下 28 安全边距；左侧收起的导航轨，获得焦点时展开；网格 4 列，按行列记忆焦点；焦点卡片放大 1.05 倍加 3 像素近白描边（低端盒子可选只描边）；字号比手机大一级，正文不低于 14；只有深色；直播间始终全屏，上下键换台、左键直播间列表、右键播放设置、确认键信息栏、返回键逐级退出。同一功能的面板、菜单和手机版是同一个组件的电视样式（焦点放大、字号大一级），内容和顺序一致。
 
 ### 5.6 苹果平台
 
@@ -134,7 +134,7 @@
 | 客户端 | 代码基线 | 界面文件 | 页面 | 对话框（调用处） | 底部面板 | 菜单 | 覆盖层 | 提示条（调用处） |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | 手机、平板、电脑 | v3.2.11 | 146 | 76（路由 40） | 84 | 9 | 10 | 5 | 160 |
-| 电视 | pure_live_TV | 203 | 102 | 34 | 0 | 2 | 14 | 83 |
+| 电视 | SwipeWorld_TV | 203 | 102 | 34 | 0 | 2 | 14 | 83 |
 
 - 逐项清单 373 条（页面、对话框、面板、菜单、覆盖层，各带代码位置和中文名）见 [inventory/UI.md](../inventory/UI.md)；同一个弹窗可能在组件和调用处各记一次，实际界面数以各任务清点为准。
 - 代码里没有、但用户看得到的界面也算：系统通知（播放、录制）、画中画窗口、桌面标题栏和托盘、启动图标和启动画面、分享接收、关闭时的选择，归入 A16.1、A14.1、X。
@@ -231,7 +231,7 @@
 
 - v3 的“界面刷新率”三档保留：省电（交给系统）、均衡（按下和滚动时最高，停下 1.5 秒回落）、性能（一直最高）；进后台释放，画中画保持。
 - 增强（在对应任务的对比页确认）：
-  - 直播间播放中按视频帧率声明刷新率（D-010，R02.1、R02.2 的“4.0.x 修订”）：只在 Flutter 画面上声明（Android 12 起，`FIXED_SOURCE`、只在无缝时切换；Android 8～11 保留窗口提示），不再另设窗口提示；值按“界面刷新率”档位算：省电声明视频本身的帧率、交给系统，均衡空闲时取不超过 60 的最高整数倍（30/60 帧 → 60 赫兹；设备有 50 赫兹时 25 帧 → 50），均衡操作中和性能档取最高整数倍（60 帧 → 120，不取 144）；**设备没有整数倍时取设备最高刷新率**（K90 只有 60/90/120 赫兹，25/50 帧 → 120）；只投具体数值、不投类别；暂停、进后台和离开直播间时清除（`apps/pure_live/lib/platform/display_mode.dart` 的 `playbackRefreshRate`、`features/live_play/logic/room_refresh_rate.dart`）。
+  - 直播间播放中按视频帧率声明刷新率（D-010，R02.1、R02.2 的“4.0.x 修订”）：只在 Flutter 画面上声明（Android 12 起，`FIXED_SOURCE`、只在无缝时切换；Android 8～11 保留窗口提示），不再另设窗口提示；值按“界面刷新率”档位算：省电声明视频本身的帧率、交给系统，均衡空闲时取不超过 60 的最高整数倍（30/60 帧 → 60 赫兹；设备有 50 赫兹时 25 帧 → 50），均衡操作中和性能档取最高整数倍（60 帧 → 120，不取 144）；**设备没有整数倍时取设备最高刷新率**（K90 只有 60/90/120 赫兹，25/50 帧 → 120）；只投具体数值、不投类别；暂停、进后台和离开直播间时清除（`apps/swipe_world/lib/platform/display_mode.dart` 的 `playbackRefreshRate`、`features/live_play/logic/room_refresh_rate.dart`）。
   - 系统把应用压在 60 赫兹时（例如 HyperOS），设置“界面刷新率”下面显示黄色提示（省电档不显示，D-010）。
   - 直播间里拖面板、滚列表时临时高刷，停下回到按帧率的档位。
   - 飞行弹幕速度按时间算，60/90/120/144 赫兹下一样快（D03.1）。
@@ -272,10 +272,10 @@ v3 基线（归档 v4 实测）：Windows 首页 481 MB、一个直播间 801 MB
 | `packages/live_ui/lib/src/theme/` | 颜色和字号角色、间距、圆角、动效 | `lib/common/style/` |
 | `packages/live_ui/lib/src/icons/` | `AppIcons`、`DanmakuIcon` | 散用的 `Remix.*`、`Icons.*`、`CustomIcons.*`、弹幕 SVG |
 | `packages/live_ui/lib/src/widgets/` | 通用组件、弹窗组件 | `lib/common/widgets/` |
-| `apps/pure_live/lib/features/<功能>/` | 页面，目录名和 v3 `lib/modules/<模块>` 相同；`logic/`（不引 material）、`widgets/`、`dialogs/`，大功能按 v3 再细分 | `lib/modules/<模块>/` |
-| `apps/pure_live/lib/shared/` | 跨功能、依赖应用服务的界面块 | `lib/common/utils/` 等 |
-| `apps/pure_live/lib/tv/` | 电视外壳和页面 | pure_live_TV |
-| `apps/pure_live/test/features/<功能>/` | 测试；外观截图测试放 `test/goldens/` | `test/modules/` |
+| `apps/swipe_world/lib/features/<功能>/` | 页面，目录名和 v3 `lib/modules/<模块>` 相同；`logic/`（不引 material）、`widgets/`、`dialogs/`，大功能按 v3 再细分 | `lib/modules/<模块>/` |
+| `apps/swipe_world/lib/shared/` | 跨功能、依赖应用服务的界面块 | `lib/common/utils/` 等 |
+| `apps/swipe_world/lib/tv/` | 电视外壳和页面 | SwipeWorld_TV |
+| `apps/swipe_world/test/features/<功能>/` | 测试；外观截图测试放 `test/goldens/` | `test/modules/` |
 
 门禁“ui structure”（`tools/gate/check_ui_structure.py`，基线 `tools/gate/ui_baseline.json` 只减不增）：功能目录之间不引用内部文件；`features/` 和 `tv/` 不直接写颜色和图标常量；`logic/` 不引 material。
 
@@ -347,9 +347,9 @@ v3 基线（归档 v4 实测）：Windows 首页 481 MB、一个直播间 801 MB
 - Android：[窗口尺寸分档](https://developer.android.com/develop/ui/compose/layouts/adaptive/window-size-classes)、[帧率 API](https://developer.android.com/media/optimize/performance/frame-rate)、[电视匹配内容帧率](https://developer.android.com/training/tv/playback/framerate)、[电视布局](https://developer.android.com/training/tv/playback/compose/layouts)
 - 苹果：[Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/)（布局与安全区、画中画、键盘、macOS 窗口和菜单）
 - 高刷：[flutter_displaymode](https://pub.dev/packages/flutter_displaymode)
-- 同类项目：[Simple Live](https://github.com/xiaoyaocz/dart_simple_live)、[PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus)、[Kazumi](https://github.com/Predidit/Kazumi)、[Animeko](https://github.com/open-ani/animeko)、[canvas_danmaku](https://github.com/Predidit/canvas_danmaku)、[pure_live_TV](https://github.com/liuchuancong/pure_live_TV)
+- 同类项目：[Simple Live](https://github.com/xiaoyaocz/dart_simple_live)、[PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus)、[Kazumi](https://github.com/Predidit/Kazumi)、[Animeko](https://github.com/open-ani/animeko)、[canvas_danmaku](https://github.com/Predidit/canvas_danmaku)、[SwipeWorld_TV](https://github.com/liuchuancong/SwipeWorld_TV)
 - 设计规范：[impeccable](https://github.com/pbakaus/impeccable)（操作型界面：一致的组件词汇、交互状态齐全、骨架屏、空状态给下一步、动效只表达状态、对比度、避免卡片套卡片和装饰性毛玻璃）
-- 归档 v4：[`docs/rewrite/PLAN.md`](https://github.com/wzgrx/pure_live/blob/archive/v4/docs/rewrite/PLAN.md) 第 07–10 节、`spec/design/principles.md`、`docs/rewrite/BASELINE.md`（只采用不改变 v3 布局和操作的部分）
+- 归档 v4：[`docs/rewrite/PLAN.md`](https://github.com/tudoukey/SwipeWorld/blob/archive/v4/docs/rewrite/PLAN.md) 第 07–10 节、`spec/design/principles.md`、`docs/rewrite/BASELINE.md`（只采用不改变 v3 布局和操作的部分）
 
 ## 附录 A：必须保留的旧操作习惯（回归测试清单）
 

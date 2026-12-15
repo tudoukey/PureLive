@@ -16,12 +16,12 @@
 
 ## 根因
 
-- `apps/pure_live/lib/features/live_play/player/player_view.dart` 的 `_onTap`（改前 :351）：`hit != null ? _tapMessage(hit) : _tapControls()`，只要按下时点中弹幕（`_danmakuAt`，每边放宽 4）就开面板，不看控制层显没显示。弹幕多时几乎每次单击都点中一条，控制层调不出来（V03.4-07）。3.x 一样（A08.4 c2 照搬了 3.x）；按 D-038 有意改。
+- `apps/swipe_world/lib/features/live_play/player/player_view.dart` 的 `_onTap`（改前 :351）：`hit != null ? _tapMessage(hit) : _tapControls()`，只要按下时点中弹幕（`_danmakuAt`，每边放宽 4）就开面板，不看控制层显没显示。弹幕多时几乎每次单击都点中一条，控制层调不出来（V03.4-07）。3.x 一样（A08.4 c2 照搬了 3.x）；按 D-038 有意改。
 
 ## 改了哪些文件
 
-- `apps/pure_live/lib/features/live_play/player/player_view.dart`：`_onTap` 只在 `shownBefore && !_paused` 时用命中的弹幕。
-- `apps/pure_live/assets/translations/zh.json`、`en.json`：`settings_danmaku_tap_desc`。
+- `apps/swipe_world/lib/features/live_play/player/player_view.dart`：`_onTap` 只在 `shownBefore && !_paused` 时用命中的弹幕。
+- `apps/swipe_world/assets/translations/zh.json`、`en.json`：`settings_danmaku_tap_desc`。
 - 文档：本文件、本任务 README、A08 的 README（现状和代码地图）、`docs/specs/UI.md` 附录 A 第 6 条（按 D-038 改写）、登记表。
 
 ## 新设置、翻译键、门禁基线
@@ -34,7 +34,7 @@
   - `test/features/live_play/live_play_page_test.dart`（F.2b 组）`A08.9 (D-038)`：控制层隐藏时点中飞行弹幕只调出控制层、不开面板、弹幕不停；控制层显示着再点同一条打开面板、弹幕停住。
   - 同组 `A08.9 (A07.10)`：暂停时点停着的弹幕只收起、再点只显示控制层，不开面板。
   - `test/features/settings/settings_danmaku_test.dart`：搜“点击 弹幕”，“点按弹幕”那一行的说明是新文字。
-- 整个 `apps/pure_live` 的 `flutter test`：876 个全部通过。
+- 整个 `apps/swipe_world` 的 `flutter test`：876 个全部通过。
 - 原有的 A08.4 测试（点中开面板、双击撤回面板进全屏、打码昵称、开关关时不命中、控制条范围不命中）没改，都通过：它们点的时候控制层还显示着。
 
 ## 真机上要看的

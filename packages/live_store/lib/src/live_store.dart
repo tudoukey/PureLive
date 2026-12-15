@@ -118,7 +118,7 @@ final class LiveStore {
       roomLiveOpen = RoomLiveOpenStore(database),
       roomTools = RoomToolsStore(database, now: now);
 
-  /// Opens (or creates) the store in [directory] (`<directory>/pure_live.db`)
+  /// Opens (or creates) the store in [directory] (`<directory>/swipe_world.db`)
   /// with the platform's [cipher]. Settings and secrets are loaded before
   /// this returns, so the UI can read them synchronously.
   ///
@@ -132,7 +132,27 @@ final class LiveStore {
     DateTime Function()? now,
   }) async {
     await directory.create(recursive: true);
+    await _migrateLegacyDatabaseFile(directory);
     return await _load(StoreDatabase.file(File(p.join(directory.path, fileName)), shared: shared), cipher, now: now);
+  }
+
+  /// Renames a pre-rename database (`pure_live.db`, with its WAL/journal
+  /// sidecars) to [fileName], so existing installs keep their data. Only
+  /// when the new name is absent; a failure leaves the old file in place
+  /// and the store opens fresh rather than not at all.
+  static Future<void> _migrateLegacyDatabaseFile(Directory directory) async {
+    final current = File(p.join(directory.path, fileName));
+    final legacy = File(p.join(directory.path, legacyFileName));
+    if (current.existsSync() || !legacy.existsSync()) return;
+    try {
+      await legacy.rename(current.path);
+      for (final suffix in const ['-wal', '-shm', '-journal']) {
+        final sidecar = File('${legacy.path}$suffix');
+        if (sidecar.existsSync()) await sidecar.rename('${current.path}$suffix');
+      }
+    } on FileSystemException {
+      // Locked by another process sharing the folder: it migrates there.
+    }
   }
 
   int? _dataVersion;
@@ -212,7 +232,10 @@ final class LiveStore {
   }
 
   /// The database file name.
-  static const fileName = 'pure_live.db';
+  static const fileName = 'swipe_world.db';
+
+  /// The pre-rename database file name, migrated to [fileName] on open.
+  static const legacyFileName = 'pure_live.db';
 
   /// The database.
   final StoreDatabase database;

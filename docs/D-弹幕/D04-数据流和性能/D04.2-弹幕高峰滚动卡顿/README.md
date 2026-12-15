@@ -40,7 +40,7 @@
 | 指标 | 改之前 | 目标或结果 | 怎么测 |
 |---|---|---|---|
 | 单条大帧在界面线程的解码耗时（B 站 brotli 突发帧） | 数毫秒到数十毫秒（待实测） | 移出界面线程 | 新增基准测试：固定样本帧，测解码墙钟时间 |
-| 每秒 200 条时界面线程 P90 | D04.1 在 WSL debug 下 P99 14.32、最差 74.19 毫秒；R01.2 K90 profile P90 4.59 | ≤3 毫秒（计划书 9.4） | `apps/pure_live/test/features/live_play/chat_benchmark_test.dart` + K90 profile（R01 的 FrameReport） |
+| 每秒 200 条时界面线程 P90 | D04.1 在 WSL debug 下 P99 14.32、最差 74.19 毫秒；R01.2 K90 profile P90 4.59 | ≤3 毫秒（计划书 9.4） | `apps/swipe_world/test/features/live_play/chat_benchmark_test.dart` + K90 profile（R01 的 FrameReport） |
 
 > D04.1 的数字来自 WSL，不具可比性；本任务只在本机测，不许用 WSL。
 

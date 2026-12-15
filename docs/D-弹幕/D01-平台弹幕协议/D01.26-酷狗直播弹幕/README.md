@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：平台
-- 来源：已批准升级 29-5“酷狗弹幕”（[specs/UPGRADES.md](../../../specs/UPGRADES.md)）；3.x、归档 v4、pure_live_TV 都没有酷狗（繁星）的聊天，这是新增功能，规格来自网站房间页（`fanxing.kugou.com/<房间号>`）的脚本和录下的真实帧；后来的附录 B-15（文字染色）、B-16（PK 对方房间的聊天）也在这里
+- 来源：已批准升级 29-5“酷狗弹幕”（[specs/UPGRADES.md](../../../specs/UPGRADES.md)）；3.x、归档 v4、SwipeWorld_TV 都没有酷狗（繁星）的聊天，这是新增功能，规格来自网站房间页（`fanxing.kugou.com/<房间号>`）的脚本和录下的真实帧；后来的附录 B-15（文字染色）、B-16（PK 对方房间的聊天）也在这里
 - 旧编号：M5.25、T06a.26
 - 相关：决定 D-001、D-017；框架 [D01.1](../D01.1-弹幕框架和过滤/README.md)；平台本身、`KugouLiveDanmakuArgs` 和公告 [E02.10](../../../E-直播平台/E02-其他国内平台/E02.10-酷狗直播/README.md)（弹幕参数见它的 [record.md](../../../E-直播平台/E02-其他国内平台/E02.10-酷狗直播/record.md)）；PK 对方聊天的弹幕层（B-16）[E06.1 第二份记录](../../../E-直播平台/E06-平台层升级/E06.1-已批准升级的余项/record-2.md)，聊天行的“对方”标签在 [E06.2](../../../E-直播平台/E06-平台层升级/E06.2-平台层新数据接到界面/brief.md) 第 3 阶段“酷狗 PK”；礼物显示 [C01.2](../../../C-直播间/C01-进房和房间逻辑/C01.2-直播间第二部分/README.md)（B-21）；3.x 存下的旧公告由 [J02.1](../../../J-设置和数据/J02-存储和加密/J02.1-存储和迁移/record.md) 导入时清掉；详细记录 [record.md](record.md)
 
@@ -25,7 +25,7 @@
 
 | 方面 | 3.x（`~/ref/v3ref/lib/...`） | 现在 | 要做到 |
 |---|---|---|---|
-| 聊天 | `KugouLiveSite.getDanmaku() => EmptyDanmaku()`（`core/site/kugoulive/kugou_live_site.dart:42`）；进房时弹幕区一条状态“此平台的远端弹幕尚未接入……”（`modules/live_play/controllers/danmaku_controller.dart:146～150`） | `KugouLiveDanmakuConnection`（`packages/live_danmaku/lib/src/sites/kugoulive.dart:904`）：时序（:931）、开始时的调度间隔（:938）、`target`（:946）调度、`onOpen`（:985）发登录、`onData`（:1006）回确认和上报、`_refused`（:1032）、心跳帧（:1047）；握手 `_Handshake`（:1060，`_usable` :1095、`renew` :1105）；一次运行的 `_Chat`（:1127）；应用登记在 `apps/pure_live/lib/app/platforms.dart:233` | 有聊天和人数（已做） |
+| 聊天 | `KugouLiveSite.getDanmaku() => EmptyDanmaku()`（`core/site/kugoulive/kugou_live_site.dart:42`）；进房时弹幕区一条状态“此平台的远端弹幕尚未接入……”（`modules/live_play/controllers/danmaku_controller.dart:146～150`） | `KugouLiveDanmakuConnection`（`packages/live_danmaku/lib/src/sites/kugoulive.dart:904`）：时序（:931）、开始时的调度间隔（:938）、`target`（:946）调度、`onOpen`（:985）发登录、`onData`（:1006）回确认和上报、`_refused`（:1032）、心跳帧（:1047）；握手 `_Handshake`（:1060，`_usable` :1095、`renew` :1105）；一次运行的 `_Chat`（:1127）；应用登记在 `apps/swipe_world/lib/app/platforms.dart:233` | 有聊天和人数（已做） |
 | 协议 | 无 | `KugouLiveDanmakuProtocol`（:132）：调度路径和盐（:135～138）、命令号（:159～184，含 400305 :178、622 :184）、心跳 10 s、加入超时 10 s、令牌 5 分钟、被拒上限 3（:187～198）、解压上限（:201）、`sign`（:227）、`dispatchUrl`（:235）、`grant`（:272）、`decode`（:409）、`chat`（:593）、`audience`（:642）、颜色（:666、:669）、`textColor`（:684） | 与网页读法逐帧一致 |
 | 参数和人数 | 无 | `live_core` 新加 `KugouLiveDanmakuArgs(roomId)`（`packages/live_core/lib/src/sites/kugoulive/kugoulive_api.dart:103`，直播中的进房和录制详情）；`audience.dart:239` 酷狗 `hasTotalViewers` 改为 true（仍是 `roomList`） | 进房后实时人数和本场累计 |
 | 公告 | `kugoulive_chat_notice`“酷狗远端聊天尚待接入；viewerNum/getViewerNum 按当前观看人数展示……”（`kugou_live_site.dart:93`，`assets/translations/zh.json:1937`） | `KugouLiveApi.chatNotice`（`kugoulive_api.dart:174`）只说明人数：“人数是正在观看的人数，没有时显示热度；粉丝数单独显示。” | 3.x 存下的旧公告导入时清掉（J02.1） |

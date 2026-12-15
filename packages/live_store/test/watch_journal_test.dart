@@ -173,7 +173,7 @@ void main() {
   });
 
   test('schema3 upgrade preserves existing data and creates only the new journal', () async {
-    final dir = await Directory.systemTemp.createTemp('purelive-journal-migration-');
+    final dir = await Directory.systemTemp.createTemp('swipeworld-journal-migration-');
     addTearDown(() => dir.delete(recursive: true));
     var store = await LiveStore.open(dir, cipher: const FakeCipher());
     await store.follows.add(_room('943152'));
@@ -188,7 +188,7 @@ void main() {
     final before = await retained.readAsBytes();
     store = await LiveStore.open(dir, cipher: const FakeCipher());
     addTearDown(store.close);
-    expect(store.database.schemaVersion, 6);
+    expect(store.database.schemaVersion, 7);
     expect((await store.follows.all()).single.roomId, '943152');
     expect((await store.history.all()).single.lastWatchedAt, _at.millisecondsSinceEpoch);
     expect(await store.watchJournal.list(), isEmpty);

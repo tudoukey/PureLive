@@ -1,11 +1,11 @@
 {
   "id": "A17.1",
   "short": "电视设计系统",
-  "title": "A17.1 电视设计系统和通用组件：pure_live_TV 与新设计对比",
+  "title": "A17.1 电视设计系统和通用组件：SwipeWorld_TV 与新设计对比",
   "version": 1,
   "date": "2026-10-01",
   "status": "待你确认",
-  "intro": "<p>电视上所有页面共用的样子：焦点、颜色和字号、按钮、标签、卡片、设置行、状态页，以及电视对话框一族（确认、选择、多选、输入）和用到它们的卡片长按、设置房间标签、手机推送直播间。左边照 pure_live_TV 代码还原（基线，不是 v3；尺寸按 1920×1080 设计稿减半画到 960×540），右边是新设计。新设计的颜色是手机深色主题同一套颜色角色，内容、文字和手机版（A09.1、A06.3）一致，只换成电视样式：焦点近白描边、放大 1.05、字大一级。图上的黄色“焦点”小签是标注。</p>",
+  "intro": "<p>电视上所有页面共用的样子：焦点、颜色和字号、按钮、标签、卡片、设置行、状态页，以及电视对话框一族（确认、选择、多选、输入）和用到它们的卡片长按、设置房间标签、手机推送直播间。左边照 SwipeWorld_TV 代码还原（基线，不是 v3；尺寸按 1920×1080 设计稿减半画到 960×540），右边是新设计。新设计的颜色是手机深色主题同一套颜色角色，内容、文字和手机版（A09.1、A06.3）一致，只换成电视样式：焦点近白描边、放大 1.05、字大一级。图上的黄色“焦点”小签是标注。</p>",
   "notes": [
     {
       "kind": "info",
@@ -19,7 +19,7 @@
       "figs": [
         {
           "img": "v3-parts.jpg",
-          "cap": "pure_live_TV",
+          "cap": "SwipeWorld_TV",
           "sub": "按钮四种大小、标签、导航栏图标、卡片：放大 1.01、1.04、1.08 各不相同，焦点是主色加光晕，选中也是主色",
           "frame": "land"
         },
@@ -37,7 +37,7 @@
       "figs": [
         {
           "img": "v3-cards.jpg",
-          "cap": "pure_live_TV",
+          "cap": "SwipeWorld_TV",
           "sub": "4 列时的大小：标题 9、主播名 8、角标 7；平台写英文 id；加载失败是断网图标",
           "frame": "land"
         },
@@ -55,7 +55,7 @@
       "figs": [
         {
           "img": "v3-rows.jpg",
-          "cap": "pure_live_TV",
+          "cap": "SwipeWorld_TV",
           "sub": "开关（焦点）、跳转、选择、滑块；顶栏有“返回”按钮",
           "frame": "land"
         },
@@ -73,7 +73,7 @@
       "figs": [
         {
           "img": "v3-confirm.jpg",
-          "cap": "pure_live_TV",
+          "cap": "SwipeWorld_TV",
           "sub": "确认框：按钮 7 号字，默认焦点在“取消关注”",
           "frame": "land"
         },
@@ -85,7 +85,7 @@
         },
         {
           "img": "v3-select.jpg",
-          "cap": "pure_live_TV",
+          "cap": "SwipeWorld_TV",
           "sub": "选择框：焦点移到 100 时，当前项 50 和焦点项一样蓝",
           "frame": "land"
         },
@@ -97,7 +97,7 @@
         },
         {
           "img": "v3-input.jpg",
-          "cap": "pure_live_TV",
+          "cap": "SwipeWorld_TV",
           "sub": "输入框：按钮 7 号字",
           "frame": "land"
         },
@@ -115,13 +115,13 @@
       "figs": [
         {
           "img": "v3-tags.jpg",
-          "cap": "pure_live_TV",
+          "cap": "SwipeWorld_TV",
           "sub": "有标签时：圆圈勾选，焦点整行主色",
           "frame": "land"
         },
         {
           "img": "v3-tags-empty.jpg",
-          "cap": "pure_live_TV",
+          "cap": "SwipeWorld_TV",
           "sub": "没有标签：说点右上角“+”，可是没有这个按钮",
           "frame": "land"
         },
@@ -139,7 +139,7 @@
       "figs": [
         {
           "img": "v3-status.jpg",
-          "cap": "pure_live_TV",
+          "cap": "SwipeWorld_TV",
           "sub": "加载：整页一个转圈；空",
           "frame": "land"
         },
@@ -151,7 +151,7 @@
         },
         {
           "img": "v3-status-err.jpg",
-          "cap": "pure_live_TV",
+          "cap": "SwipeWorld_TV",
           "sub": "出错：报错原文；需要登录",
           "frame": "land"
         },
@@ -169,7 +169,7 @@
       "figs": [
         {
           "img": "v3-cardmenu.jpg",
-          "cap": "pure_live_TV",
+          "cap": "SwipeWorld_TV",
           "sub": "关注页长按：两项菜单（热门等页是确认框，观看记录是另一个菜单）",
           "frame": "land"
         },
@@ -181,7 +181,7 @@
         },
         {
           "img": "v3-push.jpg",
-          "cap": "pure_live_TV",
+          "cap": "SwipeWorld_TV",
           "sub": "手机推送：只有原始链接",
           "frame": "land"
         },
@@ -364,7 +364,7 @@
         {
           "id": "c16",
           "type": "修改",
-          "text": "对话框外框不描边不发光，遮罩 60% 黑；输入框打开就能输入（照 pure_live_TV），框下写怎么输入。（修 P17）"
+          "text": "对话框外框不描边不发光，遮罩 60% 黑；输入框打开就能输入（照 SwipeWorld_TV），框下写怎么输入。（修 P17）"
         }
       ]
     },
@@ -526,7 +526,7 @@
           ],
           [
             "子页（分区房间、搜索结果、设置子页）",
-            "内容第一项（pure_live_TV 是“返回”按钮）",
+            "内容第一项（SwipeWorld_TV 是“返回”按钮）",
             "同上；返回键回上一页"
           ],
           [
@@ -592,15 +592,15 @@
           "title": "焦点样子",
           "options": [
             "近白 3 像素描边加放大 1.05，没有光晕。",
-            "照 pure_live_TV：主色描边加光晕。"
+            "照 SwipeWorld_TV：主色描边加光晕。"
           ]
         },
         {
           "id": "A2",
           "title": "颜色",
           "options": [
-            "和手机深色主题同一套颜色角色（主题色作种子），pure_live_TV 的配色预设变成主题色的预设（A17.9）。",
-            "照 pure_live_TV 自己的配色（#121212、#1F1F1F、#00A1FF），只把次要文字改成灰色。"
+            "和手机深色主题同一套颜色角色（主题色作种子），SwipeWorld_TV 的配色预设变成主题色的预设（A17.9）。",
+            "照 SwipeWorld_TV 自己的配色（#121212、#1F1F1F、#00A1FF），只把次要文字改成灰色。"
           ]
         },
         {
@@ -616,7 +616,7 @@
           "title": "删除类确认框的默认焦点",
           "options": [
             "在“取消”。",
-            "照 pure_live_TV 在主按钮（打开 0.5 秒内不响应）。"
+            "照 SwipeWorld_TV 在主按钮（打开 0.5 秒内不响应）。"
           ]
         }
       ]

@@ -1,7 +1,7 @@
 """TV mockup pieces shared by U.15d and U.15e (960x540 logical, rendered @2).
 
 Two looks:
-  p-*  pure_live_TV as its code draws it (sizes are its 1920x1080 design pixels
+  p-*  SwipeWorld_TV as its code draws it (sizes are its 1920x1080 design pixels
        halved; palette `darkTvTheme`: #121212, focus #00A1FF, card #1F1F1F)
   t-*  the new design: the phone components (U.2a/U.2c/U.2e/U.2f/U.2g) in TV
        style - one size up (body text 14 at least), 48/28 safe margins, the
@@ -32,7 +32,7 @@ html,body{background:#000}
 .fs{background:#000 center/cover}
 .syn{top:8px;font-size:9px}
 .cap{font-feature-settings:'tnum'}
-/* ================= pure_live_TV (design px / 2) ================= */
+/* ================= SwipeWorld_TV (design px / 2) ================= */
 .p{--pbg:#121212;--pfoc:#00A1FF;--pcard:#1F1F1F;--pfcard:#1E3948;color:#fff;font-family:'Noto Sans SC'}
 .p-info{position:absolute;left:0;right:0;top:0;padding:6px 10px 9px;background:linear-gradient(180deg,rgba(0,0,0,.72),transparent);z-index:8}
 .p-info .card{display:flex;align-items:center;padding:6px 8px;background:rgba(0,0,0,.42);border-radius:9px;border:.5px solid rgba(255,255,255,.1)}

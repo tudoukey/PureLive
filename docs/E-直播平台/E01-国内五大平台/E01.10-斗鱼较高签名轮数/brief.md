@@ -2,7 +2,7 @@
 
 新反馈在 5.4.12 首次提供 qualities / ApiChanged / douyuDescriptorRounds，随后同房间能播放且缓存一段时间后恢复失败。该原因码只能证明 enc_time 被本地 1..16 范围拒绝，不能据此知道实际是非正数还是超过 16，或证明所有账号故障都由此引起。
 
-[上游报告](https://github.com/liuchuancong/pure_live/issues/892#issuecomment-5863753809) 提及登录态 enc_time=1000；发帖者自称 AI 参考，未在本次账号独立采集，作为线索而非已验证平台事实。现有签名本身按 enc_time 次 MD5 迭代，并无 16 次算法限制。解析上限是独立的本地兼容限制。
+[上游报告](https://github.com/liuchuancong/swipe_world/issues/892#issuecomment-5863753809) 提及登录态 enc_time=1000；发帖者自称 AI 参考，未在本次账号独立采集，作为线索而非已验证平台事实。现有签名本身按 enc_time 次 MD5 迭代，并无 16 次算法限制。解析上限是独立的本地兼容限制。
 
 本版只将上限统一为 DouyuDescriptor.maxHashRounds=4096，覆盖较高次数并保持有限 CPU 成本；拒绝 0、负数、4097 和极大整数，保留字段、有效期、账号身份缓存、五分钟生命周期、原有最多一次重试和登录续期。没有关闭证书校验、绕过鉴权或收集账号凭据。
 

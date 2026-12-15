@@ -5,7 +5,7 @@
 - 来源：J03.1 记录“留给后续”（WebDAV 只做了 Basic）、模块重构 M13.18 任务说明第 4 项；功能点 F-BAK-04（[inventory/FEATURES.md](../../../inventory/FEATURES.md)）
 - 旧编号：F.4b、T09d.2
 - 相关：J03.1（客户端）、A12.5（WebDAV 界面，先合并）；按授权直接开发（把 3.x 的认证方式补回来，两处选择按建议 A，D-003）；记录 [record.md](record.md)
-- 涉及代码：`apps/pure_live/lib/features/web_dav/web_dav_client.dart`、`web_dav_auth.dart`（新）
+- 涉及代码：`apps/swipe_world/lib/features/web_dav/web_dav_client.dart`、`web_dav_auth.dart`（新）
 
 ## v3 的行为（`~/ref/v3ref`，v3.2.11；认证在依赖包 webdav_client 1.2.2 里）
 
@@ -51,7 +51,7 @@ v3 的 Digest 有几处不合 RFC（v4 不照搬）：`uri` 用的是相对地�
 
 ## 测试和验证（开发前的计划）
 
-- 单元测试（`apps/pure_live/test/features/web_dav/web_dav_auth_test.dart`，本地假服务器，地址 `https://dav.example.com/dav/`、账号 `user@example.com`）：
+- 单元测试（`apps/swipe_world/test/features/web_dav/web_dav_auth_test.dart`，本地假服务器，地址 `https://dav.example.com/dav/`、账号 `user@example.com`）：
   - Digest 计算和 RFC 7616 3.9.1 的 MD5 例子一致；MD5 用 RFC 1321 的例子；`WWW-Authenticate` 多个方式、引号里的逗号、多行都能读。
   - 只认 Digest 的服务器：测试连接、列目录、上传、下载都成功；只有第一个请求被 401，之后直接带 Digest，nc 递增，uri 含 `/dav/`。
   - nonce 过期（`stale=true`）重发成功；密码错只发两次就报“账号或密码错误”。
@@ -80,11 +80,11 @@ v3 的 Digest 有几处不合 RFC（v4 不照搬）：`uri` 用的是相对地�
 - c1～c4 全部做到（[record.md](record.md)“逐条对照”）：MD5 和 MD5-sess、`qop=auth` 或不带 qop、opaque 和 algorithm 带回、同一个 nonce 的 nc 递增（8 位十六进制）、`uri` 用请求行的路径和查询；第一次不带账号，401 时按 `WWW-Authenticate` 选（两种都给用 Digest），之后直接带上；`stale=true` 或旧 nonce 换新 nonce 重发，每个请求最多重发一次；401 不带 `WWW-Authenticate` 用 Basic 再试一次，只给不认识的方式不发密码。
 - 和 3.x 的差别：Digest 按 RFC 写（3.x 的 `uri`、`nc`、MD5-sess、opaque 引号有错）；401 没有 `WWW-Authenticate` 时多试一次 Basic（选择 2 的 A）。只支持 SHA-256 或 `auth-int` 的 Digest 不支持（3.x 也不支持）。
 - 没有新设置、没有新翻译；3.x 的 WebDAV 配置键名和含义不变。
-- 测试：新增 5 个（改之前其中 3 个会失败）；原有的 WebDAV 页面测试不改照旧通过；当时 `apps/pure_live` 全部测试通过。
+- 测试：新增 5 个（改之前其中 3 个会失败）；原有的 WebDAV 页面测试不改照旧通过；当时 `apps/swipe_world` 全部测试通过。
 
 ## 验证
 
-- 自动测试：`cd apps/pure_live && flutter test test/features/web_dav/`（含本机回环端口上的真实 HTTP 栈连 Digest 服务器）。
+- 自动测试：`cd apps/swipe_world && flutter test test/features/web_dav/`（含本机回环端口上的真实 HTTP 栈连 Digest 服务器）。
 - 真机：**没有 K90 结果**。要看的是坚果云照旧能用（测试连接、上传、恢复），且每个客户端只多一次 401：[S02.4](../../../S-质量和验证/S02-真机验证/S02.4-K90验证数据和其他/README.md) 第 2 条（CHECKLIST 第 5 节第 2 条）。真实的 Digest 服务器手边没有，只有单元测试。登记表按当时的口径记成“完成”。
 
 ## 留下的问题

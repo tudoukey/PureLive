@@ -11,7 +11,7 @@ A、B 都做了（维护者让按确认过的方向选最好的；B 只是保险
 
 | 编号 | 做了没有 | 偏差和原因 |
 |---|---|---|
-| c1（A）发布检查 | 做了 | `tools/release/check_version.py`：`apps/pure_live/pubspec.yaml` 对比 `origin/master` 的 `assets/version.json`（Android 块）；版本号相同（除非 `--allow-same-version`）或构建号没变大都失败。PROCESS 第 11 节第 1 条写进去 |
+| c1（A）发布检查 | 做了 | `tools/release/check_version.py`：`apps/swipe_world/pubspec.yaml` 对比 `origin/master` 的 `assets/version.json`（Android 块）；版本号相同（除非 `--allow-same-version`）或构建号没变大都失败。PROCESS 第 11 节第 1 条写进去 |
 | c2（B）比较 | 做了 | `UpdateInfo.newerThan(版本, 构建号)`：版本更新，或版本相同、构建号更大；`isNewer` 用已安装的 `appVersion`、`appBuild` |
 | c2（B）跳过 | 做了 | `skippedUpdateVersion` 存 `4.0.0+5002`（`skipToken`）；旧值只有版本号时按“这个版本的所有构建号都跳过”理解（`skippedAs`） |
 | c2（B）显示 | 做了 | 版本相同时新版本对话框标题、版本页“发现新版本”、关于页角标写“4.0.0（构建号 5002）”；新键 `version_with_build`（zh、en） |

@@ -3,9 +3,9 @@
 - 状态：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 范围：电视界面背后的背景（壁纸）：背景设置页、壁纸库 / 随机壁纸 API / 分组 / 分类列表、壁纸网格（含纯色和视频壁纸）、预览、沉浸式、清除背景，以及设好以后在各页面后面的样子；见下面的界面清点表
 - 对应：[TASKS.md](../../../TASKS.md)、[inventory/UI.md](../../../inventory/UI.md#a178)、[inventory/UI_FILES.md](../../../inventory/UI_FILES.md#a178)；依赖 A17.2（外壳）；入口在电视设置（A17.9）；字号、焦点、子页面默认焦点见 [A17.6](../A17.6-电视点播/README.md)
-- 基线：pure_live_TV（`~/ref/pure_live_TV/lib/features/wallpaper`、`services/background_config`），手机版没有这个功能；v4 电视外壳现在背景是纯色（`tv/tv_theme.dart` 的 `TvBackground`），导航轨里留了一个不显示的“壁纸”占位（`tv/home/tv_home_page.dart`）
+- 基线：SwipeWorld_TV（`~/ref/SwipeWorld_TV/lib/features/wallpaper`、`services/background_config`），手机版没有这个功能；v4 电视外壳现在背景是纯色（`tv/tv_theme.dart` 的 `TvBackground`），导航轨里留了一个不显示的“壁纸”占位（`tv/home/tv_home_page.dart`）
 - 评审页：源文件 [page.json](page.json)，效果图源文件 [src/gen.py](src/gen.py)（公共部分 [A17.6/src/tvkit.py](../A17.6-电视点播/src/tvkit.py)）
-- 图片：还原图按 pure_live_TV 代码和默认值（等比覆盖、遮罩 35% 黑、不模糊，`background_config_model.dart:12-16`）画；壁纸是示意图片，壁纸库的来源和分类名是示意（远端目录，代码里没有）
+- 图片：还原图按 SwipeWorld_TV 代码和默认值（等比覆盖、遮罩 35% 黑、不模糊，`background_config_model.dart:12-16`）画；壁纸是示意图片，壁纸库的来源和分类名是示意（远端目录，代码里没有）
 - 旧编号：U.15h、T18e.1。设计确认：2026-10-01（用户同意全部电视设计：“后续全部通过”；确认记录 `1e4b0b24e`），待选 Z1～Z3 按建议 A（D-003）。下面正文里“改动（待确认）”“待评审”等是定稿前的字样，正文没有改。还没开发，任务书见 [brief.md](brief.md)
 
 ## 界面清点表
@@ -24,7 +24,7 @@
 | — | 应用后的背景（`TvAppBackground`） | 全部页面后面 | 背景层 | 纯色、渐变、图片、视频；遮罩；模糊 |
 | 提示条 | 已设为背景、背景已清除、设置失败：{msg}、获取图片失败，请重试、视频播放失败、视频下载失败，已改用在线播放 | 各操作结果 | 底部 | 自动消失 |
 
-## pure_live_TV 的样子（按代码）
+## SwipeWorld_TV 的样子（按代码）
 
 - **背景设置**（`wallpaper_page.dart`）：TvPageScaffold “背景设置”，“返回”有开场焦点；组标题“背景来源”（t16 主色 85%），设置卡片（卡片色 5% 底、10% 边、圆角 20）里四个跳转行：纯色（`gradient_outlined`，“纯色与渐变填充”）、视频壁纸（`movie_outlined`，“动态视频背景”）、壁纸库（`photo_library_outlined`，“官方、Wallhaven、必应等图库”）、随机壁纸 API（`auto_awesome_outlined`，“每次打开随机取一张图”）；组标题“显示设置”：填充模式（`aspect_ratio_outlined`，值 + `expand_more`）、遮罩（`brightness_6_outlined`）、高斯模糊（`blur_on_outlined`）、清除背景（`layers_clear_outlined`，只有一个空选项，点了直接清除并提示“背景已清除”，`:92-99`）。行（`core/widgets/tv_settings_row.dart`）：图标 30、标题 t22 600、副标题 t16、右边值 t20 600 或 `chevron_right`；焦点时换焦点卡片色加发光；不聚焦时行没有底色。
 - **选项**（`wallpaper_display_options.dart`）：填充 7 种（拉伸填充、完整包含、等比覆盖、适配宽度、适配高度、原始大小、等比缩小），遮罩 0–100% 每 5% 一档（21 档），模糊 关闭、2、4、6、8、12、16、24、32、48。
@@ -38,14 +38,14 @@
 
 | 版 | 内容 | 用户意见 |
 |---|---|---|
-| 第 1 版 | 照 pure_live_TV 还原 6 组界面，只修 7 个具体问题 | 待评审 |
+| 第 1 版 | 照 SwipeWorld_TV 还原 6 组界面，只修 7 个具体问题 | 待评审 |
 
 ## 对比页（按章节导出）
 
 - [说明](page/01-说明.jpg)
 - [背景设置](page/02-对比-背景设置.jpg)、[清除背景先确认](page/03-清除背景先确认.jpg)、[列表页](page/04-对比-列表页-随机壁纸-API-壁纸库-分组-分类同一种.jpg)、[壁纸网格](page/05-对比-壁纸网格.jpg)
 - [预览](page/06-对比-预览.jpg)、[预览里调遮罩](page/07-预览里调遮罩.jpg)、[沉浸式](page/08-对比-沉浸式.jpg)、[设好以后的样子](page/09-设好以后的样子.jpg)
-- [没单独出图的界面](page/10-没单独出图的界面.jpg)、[问题](page/11-pure_live_TV-的问题.jpg)、[改了什么](page/12-改了什么.jpg)
+- [没单独出图的界面](page/10-没单独出图的界面.jpg)、[问题](page/11-SwipeWorld_TV-的问题.jpg)、[改了什么](page/12-改了什么.jpg)
 - 按钮用法：[背景设置](page/13-每个按钮是干什么的-怎么用-背景设置.jpg)、[预览](page/14-每个按钮是干什么的-怎么用-预览.jpg)
 - [焦点路线](page/15-焦点路线.jpg)、[各客户端](page/16-各客户端.jpg)、[需要你选的](page/17-需要你选的.jpg)、[性能要点](page/18-性能要点.jpg)
 
@@ -62,7 +62,7 @@
 | [v3-immersive.jpg](v3-immersive.jpg)、[v4-immersive.jpg](v4-immersive.jpg) | 沉浸式 |
 | [v3-applied.jpg](v3-applied.jpg)、[v4-applied.jpg](v4-applied.jpg) | 设好以后：视频首页后面的壁纸 |
 
-## pure_live_TV 的问题
+## SwipeWorld_TV 的问题
 
 | 编号 | 问题 | 位置 |
 |---|---|---|
@@ -122,7 +122,7 @@
 
 - Z1 预览里调填充、模糊、遮罩：A 只改预览，设为背景时一起保存；B 照旧直接改全局设置。
 - Z2 高斯模糊：A 设为背景时把静态图模糊一次存下来，视频壁纸不能模糊；B 照旧实时模糊。
-- Z3 壁纸从哪进：A 照 pure_live_TV 在设置 → 主题外观 → 背景设置；B 导航轨单独一项“壁纸”（v4 X03.1 的占位）。
+- Z3 壁纸从哪进：A 照 SwipeWorld_TV 在设置 → 主题外观 → 背景设置；B 导航轨单独一项“壁纸”（v4 X03.1 的占位）。
 
 ## 拿不准的地方
 
@@ -134,7 +134,7 @@
 ## 实现和验证
 
 - 实现：**还没开发**（登记表“已确认”，第三档；阶段“设计 ✓ → 开发 → 真机”只做完设计）。按 D-004 的客户端顺序，电视排在 Android、Windows 之后；开发的要求、阶段、测试和真机步骤都在 [brief.md](brief.md)，开发顺序见[子分类页](../README.md)的“路线”。
-- 现在的代码：电视背景是纯色（`apps/pure_live/lib/tv/tv_theme.dart:216` 的 `TvBackground`），`TvPane.wallpaper` 是不显示的占位；没有任何壁纸代码（旧分支 M14.5 名为“壁纸”，内容其实是网页遥控和 pure_live_TV 备份导入）。
+- 现在的代码：电视背景是纯色（`apps/swipe_world/lib/tv/tv_theme.dart:216` 的 `TvBackground`），`TvPane.wallpaper` 是不显示的占位；没有任何壁纸代码（旧分支 M14.5 名为“壁纸”，内容其实是网页遥控和 SwipeWorld_TV 备份导入）。
 - 开发前要知道的：内置随机壁纸接口里的“性感美女”分组和“黑丝”“白丝”来源要不要保留，已定去掉（D-032）。
 - 验证：没有自动测试，也没有真机结果。真机要一台 Android 电视或电视盒子（任务书“真机验证”一节）。
 - 留下的问题和去向：见[子分类页](../README.md)“已知问题”。

@@ -8,12 +8,12 @@
 ## 根因（缺口）
 
 - 平台层 28-3 以后京东房间的 `cover` 只有卡片的 `indexImage`，播放接口的模糊图放在 `JdLiveRoom.background`（`packages/live_core/lib/src/sites/jdlive/jdlive_api.dart:86-88`，`:480`），经 `getRoomDetail` 作为 `LiveRoom.data` 带进直播间（`:593`）。
-- 应用里没有任何地方读它：沉浸背景 `apps/pure_live/lib/features/live_play/player/player_view.dart:540-543`（改前）`_cover` 只看 `room.cover`、`room.avatar`；暗封面 `player_status.dart:321`（改前，恢复中、未开播等）只看 `room.cover`，`:357`（改前，纯音频、语音直播）看封面再头像。京东播放接口不给头像，所以没见过卡片的京东房间（从关注进、重启后、粘贴链接）背景只剩渐变。
+- 应用里没有任何地方读它：沉浸背景 `apps/swipe_world/lib/features/live_play/player/player_view.dart:540-543`（改前）`_cover` 只看 `room.cover`、`room.avatar`；暗封面 `player_status.dart:321`（改前，恢复中、未开播等）只看 `room.cover`，`:357`（改前，纯音频、语音直播）看封面再头像。京东播放接口不给头像，所以没见过卡片的京东房间（从关注进、重启后、粘贴链接）背景只剩渐变。
 
 ## 做了什么
 
 - 设计先定稿（README 第 1 版）：c1～c3 按建议，X1、X2 选 A（D-003）；不出图，因为样子都是已确认的 A07.2 c12、C01.2，只换图的地址。
-- `apps/pure_live/lib/features/live_play/logic/room_backdrop.dart`：`roomBackdropOf(room, {orAvatar = true})`：`room.data` 是 `JdLiveRoom` 且 `background` 不空时返回它；否则封面；封面空且 `orAvatar` 时头像。
+- `apps/swipe_world/lib/features/live_play/logic/room_backdrop.dart`：`roomBackdropOf(room, {orAvatar = true})`：`room.data` 是 `JdLiveRoom` 且 `background` 不空时返回它；否则封面；封面空且 `orAvatar` 时头像。
 - c1：`player_view.dart` 的 `_cover`（`AmbientBackdrop` 的图：竖屏全屏、横屏全屏两边、宽屏）改用 `roomBackdropOf`。
 - c2：`player_status.dart` 的 `AudioOnlyCover`（纯音频、A07.20 的语音直播）用 `roomBackdropOf`；状态层的暗封面（恢复中、未开播、没有流、受限）用 `roomBackdropOf(room, orAvatar: false)`，其他平台和以前一样只用封面。
 - c3：卡片、关注、观看历史的封面不动（只改了直播间里取图的地方）。

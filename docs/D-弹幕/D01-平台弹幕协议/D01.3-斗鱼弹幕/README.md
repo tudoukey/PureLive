@@ -34,7 +34,7 @@
 
 | 方面 | 3.x（`~/ref/v3ref/lib/core/danmaku/douyu_danmaku.dart`） | 现在（`packages/live_danmaku/lib/src/sites/douyu.dart`） | 要做到 |
 |---|---|---|---|
-| 入口 | `DouyuDanmaku`（:14），`DouyuSite.getDanmaku()`（`core/site/douyu/douyu_site.dart:70`）把设置读取函数传进去 | `DouyuDanmakuConnection`（:346）继承 `DanmakuSocketConnection`；应用登记在 `apps/pure_live/lib/app/platforms.dart:203-207`，同样传 `settings.get(Settings.filterDouyuSuspectedAutomatedMessages)` | 一致（已做） |
+| 入口 | `DouyuDanmaku`（:14），`DouyuSite.getDanmaku()`（`core/site/douyu/douyu_site.dart:70`）把设置读取函数传进去 | `DouyuDanmakuConnection`（:346）继承 `DanmakuSocketConnection`；应用登记在 `apps/swipe_world/lib/app/platforms.dart:203-207`，同样传 `settings.get(Settings.filterDouyuSuspectedAutomatedMessages)` | 一致（已做） |
 | 地址和心跳 | `serverUrl`（:45）、`heartbeatTime = 45 * 1000`（:21），`WebScoketUtils` 默认的超时和重连 | `DouyuDanmakuProtocol.endpoint`（:96）、`socketPolicy`（:357）、`heartbeatInterval`（:99） | 一致 |
 | 就绪和加入 | `onReady` 里先 `markConnected`、报就绪，再 `joinRoom`（:69-74、:92-94） | `onOpen`（:374）先 `ready`，再发 `joinPackets`（:128-131） | 一致；发出的包和 3.x、录制逐字节相同 |
 | 包长 | `serializeDouyu` 按字符串长度（UTF-16 码元，:221-222） | `packet`（:111）按 UTF-8 字节数 | 修好（3.x 问题 4；只发 ASCII，线上没影响） |
@@ -44,7 +44,7 @@
 | 语音醒目留言头像 | `_parseVoiceSuperChat`（:180），头像永远是空（:188-189，`uat` 被解析成字符串） | `_voiceSuperChat`（:271），`https://` + `uat` 第二项（:279） | 修好（3.x 问题 2） |
 | 文本帧 | `decodeMessage(List<int>)` 收到文本帧抛类型错误（:66-67） | `onData`（:381）只收二进制（:383） | 修好（3.x 问题 5） |
 | 礼物、下播 | 不处理 | `dgb` 报成礼物（`gift`，:300）；`rss` 下播时 `read`（:168）报告结束，连接以 `connectionFailed`（`broadcastEnded`，:362、:390）结束 | 礼物在聊天列表里单独一行（B-21，C01.2）；下播后不再一直重连 |
-| 过滤开关 | `SettingsService.to.danmaku.filterDouyuSuspectedAutomatedMessages`（`douyu_site.dart:71`） | 设置 `settings.dart:584`；屏蔽页开关 `apps/pure_live/lib/shared/danmaku/block_manager.dart:334-335` | 一致，改了不重连 |
+| 过滤开关 | `SettingsService.to.danmaku.filterDouyuSuspectedAutomatedMessages`（`douyu_site.dart:71`） | 设置 `settings.dart:584`；屏蔽页开关 `apps/swipe_world/lib/shared/danmaku/block_manager.dart:334-335` | 一致，改了不重连 |
 
 ## 结果
 

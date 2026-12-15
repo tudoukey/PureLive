@@ -17,10 +17,10 @@ import time
 
 def main():
     root = Path(__file__).resolve().parents[2]
-    binary = root / 'apps/pure_live/build/macos/Build/Products/Debug/PureLive.app/Contents/MacOS/PureLive'
+    binary = root / 'apps/swipe_world/build/macos/Build/Products/Debug/SwipeWorld.app/Contents/MacOS/SwipeWorld'
     if sys.platform != 'darwin' or not binary.is_file():
         raise RuntimeError('Expected the task-built disposable macOS probe')
-    if os.environ.get('PURELIVE_PUBLIC_GUEST_PROBE') != '1':
+    if os.environ.get('SWIPEWORLD_PUBLIC_GUEST_PROBE') != '1':
         raise RuntimeError('Explicit native public-probe flag required')
     out = root / 'shots/public-guest'
     out.mkdir(parents=True, exist_ok=True)

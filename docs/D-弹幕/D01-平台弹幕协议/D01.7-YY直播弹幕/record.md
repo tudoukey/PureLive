@@ -13,7 +13,7 @@
 - 参考：
   - v3：`legacy/lib/core/danmaku/yy_danmaku.dart`、`core/utils/yy/yy_protocol.dart`、`core/utils/yy/yy_web_socket_channel.dart`、`core/common/web_socket_util.dart`、`core/site/yy/yy_site.dart`（`getDanmaku`），测试 `test/yy_protocol_test.dart`（7 个用例）、`test/yy_web_socket_channel_test.dart`（4 个用例）；
   - 归档 v4（`archive/v4`，6ba709135）的 `packages/live_danmaku/lib/src/sites/yy.dart`、`runtime/exact_websocket.dart` 和规格 `spec/sites/yy.md` 第 7 节、回归条目 REG-YY-001、002、009、010；
-  - pure_live_TV `e1cca224` 的 `lib/platforms/yy/`（见“上游核对”）。
+  - SwipeWorld_TV `e1cca224` 的 `lib/platforms/yy/`（见“上游核对”）。
 
 ## 做法
 
@@ -33,7 +33,7 @@
   - 回答不在它该来的阶段就忽略；握手阶段的坏包是失败，加入之后的坏包只记一条警告；
   - 聊天：应用 31 的 `3104600`，来自用户组消息 `533080`（也可能经路由 `512011` 转来）或按 sid 推送 `28760`。频道号或子频道号与房间不同就丢（REG-YY-010）。正文去掉首尾空白，为空就丢；名字是包末尾的 UTF-8 名字，去掉首尾空白，为空时是 `YY用户`。颜色、字号、发送者 uid、附加项都读过去但不用，消息一律白色，没有用户 id、消息 id 和发送时间；
   - **XML 正文取文字**（REG-YY-009，审查问题 1）：正文以 `<?xml` 或 `<msg` 开头时，取其中所有 `txt` 元素的 `data` 属性，依次连起来并解码 XML 实体（`&amp;`、`&lt;`、`&gt;`、`&quot;`、`&apos;`、数字引用；不是合法字符的引用原样保留）；没有 `txt` 的 XML 正文不算聊天。`/{tx`、`/{mg` 这样的表情代码原样保留。别的正文不动，哪怕后面出现了 `<txt …>`；
-  - 失败和警告的文字用 pure_live_TV 翻译后的英文（v3 是中文），只作 `DanmakuReconnecting`、`DanmakuClosed` 的诊断详情，界面文字由 M13 按原因给出（D01.1 差异 1）。
+  - 失败和警告的文字用 SwipeWorld_TV 翻译后的英文（v3 是中文），只作 `DanmakuReconnecting`、`DanmakuClosed` 的诊断详情，界面文字由 M13 按原因给出（D01.1 差异 1）。
 - **uid 用 `int`**：v3 用 `BigInt` 读写 64 位 uid。Dart 的 `int` 是 64 位，读写的比特相同，见到的匿名 uid 都在 2³³ 以内。
 
 ## 保留大小写的握手（YY、SOOP 共用）
@@ -90,7 +90,7 @@ YY 和 SOOP 的聊天服务器只认浏览器那样写的握手：`dart:io` 把 
 | 1 | XML 正文显示 `txt` 的文字；没有 `txt` 的 XML 不显示 | 问题 1。多个 `txt` 依次连起来（只见过一个的，归档 v4 只取第一个；连起来不会丢字） |
 | 2 | 连续 9 次没加入就结束，不再无限重连 | 问题 2。结束的原因和详情与 socket 自己放弃时一样（`reconnectsExhausted`），界面显示 D01.1 的“重连超过最大次数”；握手超时结束时详情是 `YY danmaku handshake timed out` |
 | 3 | 升级后握手计时器不再起作用 | 问题 3 |
-| 4 | 失败和警告文字是英文，只作诊断详情 | D01.1 差异 1；措辞取 pure_live_TV 的翻译 |
+| 4 | 失败和警告文字是英文，只作诊断详情 | D01.1 差异 1；措辞取 SwipeWorld_TV 的翻译 |
 | 5 | 回调换成事件，`connect` 只接受 `YyDanmakuArgs`（其他类型抛 `ArgumentError`） | D01.1 的统一接口；v3 强制转换失败时抛类型错误 |
 | 6 | 连接器在升级完成后才返回，错误是 `dart:io` 的 `WebSocketException`；握手进行中 `close` 时，这次握手由运行时放弃，等它结束（最多两个 `connectTimeout`）再关掉 | `SocketConnector` 的接口（Q01.1）；v3 在 `close` 时立即断开未完成的握手。提示文字里的错误类型名因此不同 |
 
@@ -139,7 +139,7 @@ SiteIds.yy: YyDanmakuConnection.new,
 |---|---|
 | SOOP 改用共用的 `connectExactWebSocket`（D01.8 并行开发时先用了私有实现） | 合并后由主会话统一 |
 | 连接状态的提示文字（含 `handshakeTimeout`、`protocolError` 的文字）、弹幕列表 | M13（D01.1 的原因表） |
-| 名字为空时的 `YY用户` 做多语言（pure_live_TV 用的键是 `danmaku_anonymous_user`） | M13 |
+| 名字为空时的 `YY用户` 做多语言（SwipeWorld_TV 用的键是 `danmaku_anonymous_user`） | M13 |
 | 未开播房间什么时候连弹幕、等开播时的提示 | M13 |
 | YY 的表情代码（`/{tx`、`/{mg`）显示成图片：v3 没有 YY 的表情表，列为升级候选 | A01.1 |
 | 平台表的登记 | I01.1 |
@@ -147,7 +147,7 @@ SiteIds.yy: YyDanmakuConnection.new,
 
 ## 上游核对
 
-pure_live_TV `e1cca224` 的 `yy_protocol.dart`、`yy_web_socket_channel.dart` 与 v3 相同，只把失败和警告文字译成英文（本模块采用了这些措辞）、名字为空时的 `YY用户` 换成多语言键；`yy_danmaku.dart` 只有提示文字换成多语言键。没有行为上的修复可采用，问题 1～3 在上游也都在。
+SwipeWorld_TV `e1cca224` 的 `yy_protocol.dart`、`yy_web_socket_channel.dart` 与 v3 相同，只把失败和警告文字译成英文（本模块采用了这些措辞）、名字为空时的 `YY用户` 换成多语言键；`yy_danmaku.dart` 只有提示文字换成多语言键。没有行为上的修复可采用，问题 1～3 在上游也都在。
 
 ## 测试
 

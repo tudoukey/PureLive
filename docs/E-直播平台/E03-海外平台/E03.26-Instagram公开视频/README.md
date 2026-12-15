@@ -1,6 +1,6 @@
 # E03.26 Instagram匿名公开视频
 
-来源：[312](https://github.com/wzgrx/PureLive/issues/312)。新增官网公开Popular/Reels目录，复用普通和TV原视频目录、原播放页及PublicVideoSource进度；仅有访客后端才显示入口，不注册未验证的LiveSite。
+来源：[312](https://github.com/tudoukey/SwipeWorld/issues/312)。新增官网公开Popular/Reels目录，复用普通和TV原视频目录、原播放页及PublicVideoSource进度；仅有访客后端才显示入口，不注册未验证的LiveSite。
 
 各操作使用独立隔离访客，读取当前canonical页面中的官方typed JSON。分类取keyword和官方page_url；列表当前最多12条，展示有限一批及手动刷新说明，不伪造无限页。选中详情严格核短码、完整pk字符串及Relay id同项，仅取当前官方CDN视频并做最多1KiB MP4探测；不会把页面200或封面当可播放媒体。
 

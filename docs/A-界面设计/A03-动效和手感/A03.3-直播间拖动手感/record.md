@@ -97,12 +97,12 @@
 
 ## 改了哪些文件
 
-- `apps/pure_live/lib/features/live_play/player/room_swipe.dart`：`RoomSwipeController`（构造函数多了 `vsync`；弹簧、松手当帧换台、橡皮筋、`incoming`）、`RoomSwipeStage`（改成无状态）、`RoomSwipePreview`（封面 `contain`）
-- `apps/pure_live/lib/features/live_play/layout/portrait_panel.dart`：三档面板的状态整个重写（位置在 `AnimationController` 里，弹簧、橡皮筋、播放器缓存、起拖）
-- `apps/pure_live/lib/features/live_play/layout/room_details.dart`：把手 48 高、跟手、弹簧
-- `apps/pure_live/lib/features/live_play/player/player_gestures.dart`：每帧一次平台调用
-- `apps/pure_live/lib/features/live_play/logic/room_layout.dart`：阈值引用 `AppMotion`；新增 `releaseStop`（松手选档）、`rubberBandDrag`（橡皮筋反算，被按住时从哪接着拖）
-- `apps/pure_live/lib/features/live_play/live_play_page.dart`：页面状态加 `SingleTickerProviderStateMixin`，换台控制器在 `initState` 里建、用页面的 `vsync`
+- `apps/swipe_world/lib/features/live_play/player/room_swipe.dart`：`RoomSwipeController`（构造函数多了 `vsync`；弹簧、松手当帧换台、橡皮筋、`incoming`）、`RoomSwipeStage`（改成无状态）、`RoomSwipePreview`（封面 `contain`）
+- `apps/swipe_world/lib/features/live_play/layout/portrait_panel.dart`：三档面板的状态整个重写（位置在 `AnimationController` 里，弹簧、橡皮筋、播放器缓存、起拖）
+- `apps/swipe_world/lib/features/live_play/layout/room_details.dart`：把手 48 高、跟手、弹簧
+- `apps/swipe_world/lib/features/live_play/player/player_gestures.dart`：每帧一次平台调用
+- `apps/swipe_world/lib/features/live_play/logic/room_layout.dart`：阈值引用 `AppMotion`；新增 `releaseStop`（松手选档）、`rubberBandDrag`（橡皮筋反算，被按住时从哪接着拖）
+- `apps/swipe_world/lib/features/live_play/live_play_page.dart`：页面状态加 `SingleTickerProviderStateMixin`，换台控制器在 `initState` 里建、用页面的 `vsync`
 
 ## 新设置和翻译键
 
@@ -112,7 +112,7 @@
 
 新增 21 个测试，2 个旧测试改了时间或步子：
 
-- `apps/pure_live/test/features/live_play/room_drag_feel_test.dart`（17，新）：橡皮筋反算、松手选档（逻辑 2）；换台快甩（松手当帧换、第一帧比例、不越过、≤350 ms）、落定前空位一直是换到的房间、慢拉回位不越过、减少动态效果直接到位、动画中按住直接落定（换台 5）；封面 `contain`、1080 px（1）；没有下一个 / 上一个房间的橡皮筋（2）；三档面板快甩下一档、慢拉过半、最高档橡皮筋、拖 2 秒播放器 0 次 build、起拖每帧 ≤1 dp、拉进全屏带速度滑出后才进、减少动态效果（7）。三档面板这 7 个里有 5 个在旧代码上跑过、失败（数字见上表“实测”）。
+- `apps/swipe_world/test/features/live_play/room_drag_feel_test.dart`（17，新）：橡皮筋反算、松手选档（逻辑 2）；换台快甩（松手当帧换、第一帧比例、不越过、≤350 ms）、落定前空位一直是换到的房间、慢拉回位不越过、减少动态效果直接到位、动画中按住直接落定（换台 5）；封面 `contain`、1080 px（1）；没有下一个 / 上一个房间的橡皮筋（2）；三档面板快甩下一档、慢拉过半、最高档橡皮筋、拖 2 秒播放器 0 次 build、起拖每帧 ≤1 dp、拉进全屏带速度滑出后才进、减少动态效果（7）。三档面板这 7 个里有 5 个在旧代码上跑过、失败（数字见上表“实测”）。
 - `room_swipe_test.dart`（+1）：真实页面里松手后一帧就是新房间，封面卡片还在落定、下一帧继续走，最后只开了 6、7 两次。改了一个旧测试的等待时间（回位弹簧约 0.35 s，旧测试只等 300 ms）。
 - `live_play_layouts_test.dart`（+1）：真实页面拖三档面板 2 秒，`RoomPlayer` 的元素重建 0 次、还是同一个组件，松手后控制层移到最高档上方。旧测试“拖把手”多加了一步起拖（`start` 起拖后第一次移动不算位移）。
 - `live_play_room_test.dart`（+1）：详情把手 48 高、有点按动作、读“收起”；手指多走 30 面板多走 30、慢松手弹回、快甩第一帧比例 0.8～1.25 并关闭。
@@ -120,7 +120,7 @@
 
 跑过的检查（本地任务，没跑 `gate.sh --all`）：
 
-- `apps/pure_live`：`dart format --output=none --set-exit-if-changed .` 通过；`dart analyze --fatal-infos` 无问题；`flutter test` 全部通过（阶段 1～3 的提交 1048 个，阶段 4 之后 1051 个）。
+- `apps/swipe_world`：`dart format --output=none --set-exit-if-changed .` 通过；`dart analyze --fatal-infos` 无问题；`flutter test` 全部通过（阶段 1～3 的提交 1048 个，阶段 4 之后 1051 个）。
 - 根目录 `python3 tools/gate/check_ui_structure.py`、`python3 tools/docs/docs.py --check`、`python3 tools/docs/owners.py --check` 通过。
 - 没有改 Android 原生代码，没有编 apk，没有接真机。
 

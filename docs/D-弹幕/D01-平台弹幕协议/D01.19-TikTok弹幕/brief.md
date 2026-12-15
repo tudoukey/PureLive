@@ -36,13 +36,13 @@
 4. 签名失效（服务端又改了，拉取 403 或握手“illegal secret key”）：以 `credentialsUnavailable` 结束，只提示一次，不无限重连；直播间照常播放。
 5. `ttwid`、`msToken`、签名参数不出现在任何事件的 `detail`、日志、测试和样本里；测试和样本不带出口 IP。
 6. 公告 `TikTokApi.chatNotice`（`tiktok_api.dart:267`）去掉“TikTok 直播的评论暂时不能在这里显示。”这一句，只留人数口径。
-7. `packages/live_danmaku/test/sites/tiktok_test.dart` 覆盖拉取回答、帧、`im_enter_room`、心跳、ACK 的编解码（对照录制样本）和连接时序；`apps/pure_live/test/platforms_test.dart:47～67` 的“没有弹幕的平台”集合去掉 `SiteIds.tiktok`；门禁通过。
+7. `packages/live_danmaku/test/sites/tiktok_test.dart` 覆盖拉取回答、帧、`im_enter_room`、心跳、ACK 的编解码（对照录制样本）和连接时序；`apps/swipe_world/test/platforms_test.dart:47～67` 的“没有弹幕的平台”集合去掉 `SiteIds.tiktok`；门禁通过。
 
 ## 现状（读代码得出，写文件:行）
 
-- 平台表：`apps/pure_live/lib/app/platforms.dart:190～195` 的注释写明 LiveMe、TikTok 受阻、不登记；`buildDanmakuRegistry`（:196～239）里没有 `SiteIds.tiktok`。
+- 平台表：`apps/swipe_world/lib/app/platforms.dart:190～195` 的注释写明 LiveMe、TikTok 受阻、不登记；`buildDanmakuRegistry`（:196～239）里没有 `SiteIds.tiktok`。
 - 登记表：`packages/live_danmaku/lib/src/registry.dart`：`supports`（:75）为假，`connectionFor`（:79）给 `EmptyDanmakuConnection`（:13）。
-- 直播间：`apps/pure_live/lib/features/live_play/live_play_page.dart:279` 传 `danmaku.supports(site.id)`；`apps/pure_live/lib/features/live_play/logic/room_controller.dart:816～822`：不支持时设 `ChatConnection.unsupported`，只加一次系统行“该平台暂不支持弹幕”；聊天列表只有系统行时显示空状态（`apps/pure_live/lib/features/live_play/danmaku/chat_list.dart:414～419`），`unsupported` 是“{platform}的直播间没有弹幕”（:287～295）。
+- 直播间：`apps/swipe_world/lib/features/live_play/live_play_page.dart:279` 传 `danmaku.supports(site.id)`；`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:816～822`：不支持时设 `ChatConnection.unsupported`，只加一次系统行“该平台暂不支持弹幕”；聊天列表只有系统行时显示空状态（`apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart:414～419`），`unsupported` 是“{platform}的直播间没有弹幕”（:287～295）。
 - 平台层：`packages/live_core/lib/src/sites/tiktok/tiktok_api.dart`：`TikTokRoomData`（:80）的 `liveRoomId`（:108），公告 `chatNotice`（:267，:425 放进每个房间）；没有 `ttwid`（E03.9 不带 Cookie），没有弹幕参数类。人数 `packages/live_core/lib/src/audience.dart:177～181`（`roomRealtime`，有累计）。
 - 可复用：`packages/live_danmaku/lib/src/sites/douyin.dart`（`PushFrame`、`Response`、`Message`、ACK 的写法，字段号相同）、`packages/live_danmaku/lib/src/codec/protobuf.dart`（`ProtoMessage` :27、`ProtoWriter` :162）；签名 `douyin_sign.dart` 对 TikTok 无效，不要改它。
 - 样本：`fixtures/tiktok/` 只有 E03.9 的 S01、S02 接口样本，没有弹幕样本。
@@ -63,7 +63,7 @@
 
 ## 范围
 
-- 可以改：`packages/live_danmaku/lib/src/sites/tiktok.dart`（新建）、`packages/live_danmaku/lib/live_danmaku.dart`（导出一行）、`packages/live_danmaku/test/sites/tiktok_test.dart`（新建）、`packages/live_core/lib/src/sites/tiktok/`（只加 `TikTokDanmakuArgs`、`ttwid` 的获取、签名（按解除条件的来源）和公告文字，以及对应测试）、`fixtures/tiktok/danmaku/`（新样本）、`apps/pure_live/lib/app/platforms.dart`（登记一行、改注释）、`apps/pure_live/test/platforms_test.dart`、本文件夹。
+- 可以改：`packages/live_danmaku/lib/src/sites/tiktok.dart`（新建）、`packages/live_danmaku/lib/live_danmaku.dart`（导出一行）、`packages/live_danmaku/test/sites/tiktok_test.dart`（新建）、`packages/live_core/lib/src/sites/tiktok/`（只加 `TikTokDanmakuArgs`、`ttwid` 的获取、签名（按解除条件的来源）和公告文字，以及对应测试）、`fixtures/tiktok/danmaku/`（新样本）、`apps/swipe_world/lib/app/platforms.dart`（登记一行、改注释）、`apps/swipe_world/test/platforms_test.dart`、本文件夹。
 - 不能改：框架文件（`connection.dart`、`connection_base.dart`、`socket_connection.dart`、`registry.dart`）；抖音的签名和弹幕（`douyin_sign.dart`、`sites/douyin.dart`，要共用时先问维护者）；直播间界面和提示文字（A08、C01）；版本号、`assets/version.json`、`assets/releases.json`；签名配置；不得加入任何运行 JS 的依赖、无头浏览器或第三方签名服务。
 
 ## 方案和阶段
@@ -74,7 +74,7 @@
 | 1 | 录样本：经代理只读、匿名进一个在播直播间 3～5 分钟，录拉取回答和 WebSocket 帧；脱敏 `ttwid`、`msToken`、签名、观众名字和 id | `fixtures/tiktok/danmaku/S03-live/`（`frames.jsonl`、`meta.json`） | 门禁 `fixture privacy` 通过 |
 | 2 | 平台层：进房时取 `ttwid`（页面的 `Set-Cookie`），`TikTokDanmakuArgs(roomId, ttwid, …)` 在播时放进 `danmakuData`；签名按解除条件的方式实现 | `packages/live_core/lib/src/sites/tiktok/` | `live_core` 的 TikTok 测试通过，原有断言不变 |
 | 3 | 协议和连接：拉取（失败每 1 s 重试，有上限）→ 按回答建 WebSocket → `im_enter_room` → 带负载的 `hb`（`heartbeat_duration`，最少 10 s）→ ACK；聊天、人数按 `method` 解码，`room_id` 过滤，`room_id + msg_id` 去重 | `packages/live_danmaku/lib/src/sites/tiktok.dart`、`live_danmaku.dart` | `tiktok_test.dart` 通过（见“测试”） |
-| 4 | 登记和公告：平台表加 TikTok；公告去掉第一句 | `apps/pure_live/lib/app/platforms.dart`、`apps/pure_live/test/platforms_test.dart`、`tiktok_api.dart` | 应用全部测试通过；门禁通过 |
+| 4 | 登记和公告：平台表加 TikTok；公告去掉第一句 | `apps/swipe_world/lib/app/platforms.dart`、`apps/swipe_world/test/platforms_test.dart`、`tiktok_api.dart` | 应用全部测试通过；门禁通过 |
 
 每个阶段都要能单独合并（门禁通过、不留半截功能）；阶段 2 合并后还没有连接，界面不变。
 
@@ -82,7 +82,7 @@
 
 - `packages/live_danmaku/test/sites/tiktok_test.dart`：拉取回答（`Response` 的 `push_server`、`route_params`、`cursor`、`heartbeat_duration`）的解码；`im_enter_room`、`hb`、ACK 的编码与样本逐字节相同；样本回放的聊天和人数逐条对上；连接：拉取失败重试、握手被拒（`illegal secret key`）以 `credentialsUnavailable` 结束、断线重连重新拉取、关闭后没有事件、详情不带 `ttwid` 和签名；本地 HTTP + WebSocket 服务器端到端。
 - `live_core`：`ttwid` 的读取、`TikTokDanmakuArgs` 只在在播时给出、公告文字。
-- 应用：`apps/pure_live/test/platforms_test.dart` 的集合去掉 `SiteIds.tiktok`，`connectionFor(SiteIds.tiktok)`（现在 :64 断言是空连接）改成 `TikTokDanmakuConnection`。
+- 应用：`apps/swipe_world/test/platforms_test.dart` 的集合去掉 `SiteIds.tiktok`，`connectionFor(SiteIds.tiktok)`（现在 :64 断言是空连接）改成 `TikTokDanmakuConnection`。
 - 测试里的定时器至少 1 秒；不访问真实平台；用到样本时间的固定“现在”（D-017）。
 
 ## 真机验证（维护者在 K90 上做，开着代理）
@@ -102,9 +102,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/D01.19` 或本机工作区；提交信息以 `[D01.19]` 开头（英文）；不推 master。
-- 提交前：`packages/live_danmaku`、`packages/live_core` 跑 `dart format --output=none --set-exit-if-changed .`、`dart analyze`、`dart test`；`apps/pure_live` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`packages/live_danmaku`、`packages/live_core` 跑 `dart format --output=none --set-exit-if-changed .`、`dart analyze`、`dart test`；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

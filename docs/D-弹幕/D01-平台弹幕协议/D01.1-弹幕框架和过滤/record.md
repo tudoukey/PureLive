@@ -6,7 +6,7 @@
 - 参考：
   - v3：`legacy/lib/core/interface/live_danmaku.dart`、`core/danmaku/`（8 个平台和 `empty_danmaku.dart`）、`core/common/web_socket_util.dart`、`binary_writer.dart`、`utils/list_util.dart`、`modules/live_play/controllers/` 下的过滤和 `danmaku_controller.dart`、`danmaku_settings_controller.dart`、`core/emoji/`、`plugins/emoji_manager.dart`；
   - 归档 v4（`archive/v4`，6ba709135）的 `packages/live_danmaku` 和 `spec/modules/danmaku.md`；
-  - pure_live_TV `e1cca224`、flame_barrage `3eddae8`。
+  - SwipeWorld_TV `e1cca224`、flame_barrage `3eddae8`。
 
 ## 做法
 
@@ -50,9 +50,9 @@
 | `isConnected`、`markConnected`、`markDisconnected` | `isConnected`、`status`；平台内部用 `run.ready()`、`run.markDisconnected()` | 状态只能由平台代码通过 run 改，界面只读 |
 | `EmptyDanmaku` | `EmptyDanmakuConnection` | 见“平台表” |
 
-原因的界面文字由 M13 给出，v3 的原文如下（pure_live_TV 已换成对应的多语言键）：
+原因的界面文字由 M13 给出，v3 的原文如下（SwipeWorld_TV 已换成对应的多语言键）：
 
-| 原因 | v3 文字 | pure_live_TV 的键 |
+| 原因 | v3 文字 | SwipeWorld_TV 的键 |
 |---|---|---|
 | `DanmakuInterruption.disconnected` | 与服务器断开连接，正在尝试重连（YY：与服务器断开连接（失败详情），正在尝试重连） | `danmaku_reconnecting` |
 | `DanmakuInterruption.handshakeTimeout` | YY 弹幕协议握手超时，正在尝试重连 | `danmaku_connect_timeout` |
@@ -82,7 +82,7 @@
 |---|---|---|---|---|---|---|---|
 | 哔哩哔哩（D01.2） | WebSocket，二进制，16 字节包头（大端），zlib / brotli 压缩 | 凭据给的 `serverUrls`（为空时 `wss://broadcastlv.chat.bilibili.com/sub`）；请求头用凭据给的，否则只带 Cookie | 30 s；操作码 2、空包体 | 90 s | 默认 | 打开后发认证包（操作码 7）；收到操作码 8 且 `code == 0`、当前未连接时就绪，就绪时先发一次心跳。`joinTimeout` 8 s，超时直接重连 | 开始时没有 token：刷新凭据最多 3 次（间隔 500 ms、1000 ms），仍没有则 `credentialsUnavailable`。`code != 0`：停掉加入计时器、标为未连接、刷新凭据（每次开始最多 3 次）后 `reopen`。`p_is_ack` 的包回操作码 24 |
 | 斗鱼（D01.3） | WebSocket，二进制，STT 文本 + 小端包头 | `wss://danmuproxy.douyu.com:8506` | 45 s；`type@=mrkl/` | 135 s | 默认 | 打开即就绪，随后发 `loginreq` 和 `joingroup`（gid −9999） | 包里的 `rid` 与房间不同就丢；“疑似机器人”过滤由设置决定，默认关闭，工厂注册时把设置的读取函数传进去 |
-| 虎牙（D01.4） | WebSocket，二进制，TARS | `wss://wsapi.huya.com` | 60 s；`EWSCmdC2S_HeartBeatReq`（20） | 180 s | 默认 | 打开即就绪，随后发 `RegisterGroupReq`（16，分组 `live:uid`、`chat:uid`），紧接着发一次心跳 | 收到 2001314 时在后台拉醒目留言，重试间隔 0、600、1800、4000 ms；pure_live_TV 给这个请求加了 3 s 超时 |
+| 虎牙（D01.4） | WebSocket，二进制，TARS | `wss://wsapi.huya.com` | 60 s；`EWSCmdC2S_HeartBeatReq`（20） | 180 s | 默认 | 打开即就绪，随后发 `RegisterGroupReq`（16，分组 `live:uid`、`chat:uid`），紧接着发一次心跳 | 收到 2001314 时在后台拉醒目留言，重试间隔 0、600、1800、4000 ms；SwipeWorld_TV 给这个请求加了 3 s 超时 |
 | 抖音（D01.5） | WebSocket，二进制，protobuf `PushFrame`，gzip | `webcast100-ws-web-lq.douyin.com`、`webcast100-ws-web-hl.douyin.com` 两个地址，带签名的同一组查询参数；请求头 UA、Cookie、Origin、Referer | 10 s；`payloadType = hb` 的 `PushFrame` | 45 s | 默认 | 打开即就绪，随后发一个 `hb` 帧作为加入 | 签名在连接前本地算（X-Bogus）；`needAck` 时回 `ack` 帧；聊天的房间号不符就丢 |
 | 快手（D01.6） | HTTP 轮询（移动端 feed，`livev.m.chenzhongtech.com`，失败换 `m.gifshow.com`） | — | 无（0） | — | 失败后等 1、2、4、8、8… s，第 1 次失败提示重连，超过 8 次 `reconnectsExhausted` | 第一次拉取成功（此前未连接时）就绪 | 开始时拉取最多 3 次（间隔 600、1400 ms），都失败则抛给调用方；下次拉取的间隔取服务端的 `pullCycleSeconds`（限制在 1–10 s，缺省 3 s） |
 | SOOP（D01.8） | WebSocket，文本和二进制混合，子协议 `chat` | 平台数据给的地址；请求头为站点请求头加 UA、Origin | 20 s；`ESC\t000000000100\f` | 90 s | 默认 | 打开即就绪，随后发连接包，200 ms 后发加入包（用 `run.delay`） | 握手要保留请求头大小写，需要自带的连接器（v3 的 `connectCaseSensitiveWebSocket`，不走代理）；没有平台数据时 `connectionFailed` |
@@ -126,7 +126,7 @@
 
 设置存储时的范围（阈值 50–100、缓存 1–60 s、条数 20–1000、重复窗口 1–30 s）由 J02.1 在读写设置时限制，和 v3 的 `DanmakuSettingsController` 一样；过滤器本身只做 v3 在使用处做的限制（阈值 0–100、条数 1–1000、比较条数 1–256、重复窗口 1–30 s）。
 
-**相似度的打分**：v3 用 fuzzywuzzy 1.2.0 的 `partialRatio`。这个包是 GPL-2.0（没有写“或更高版本”），不能随 AGPL-3.0 的应用发布，归档 v4 的 ADR 0006 已决定去掉。归档 v4 和 pure_live_TV 都换成了别的打分（v4 检查所有等长窗口，TV 用单位代价的编辑距离），分数和 v3 不同。这里按公开的算法（Python fuzzywuzzy + python-Levenshtein 的 partial ratio）独立实现 `partialRatio`，目标是分数与 v3 完全相同：
+**相似度的打分**：v3 用 fuzzywuzzy 1.2.0 的 `partialRatio`。这个包是 GPL-2.0（没有写“或更高版本”），不能随 AGPL-3.0 的应用发布，归档 v4 的 ADR 0006 已决定去掉。归档 v4 和 SwipeWorld_TV 都换成了别的打分（v4 检查所有等长窗口，TV 用单位代价的编辑距离），分数和 v3 不同。这里按公开的算法（Python fuzzywuzzy + python-Levenshtein 的 partial ratio）独立实现 `partialRatio`，目标是分数与 v3 完全相同：
 
 - 按 UTF-16 码元、区分大小写比较；两者等长时第二个参数当作较短的一方；
 - 对齐位置取自较短文本到较长文本的一条编辑路径：去掉公共前缀和后缀后，在编辑距离矩阵上从末尾回溯，优先顺序是相等字符的对角线、继续当前的插入或删除、替换、新的插入、新的删除；路径上每段相等字符（和公共前缀）给出一个对齐位置，两串末尾再算一个；
@@ -185,7 +185,7 @@
 
 ## 上游核对
 
-- pure_live_TV `e1cca224`：`LiveDanmaku` 接口和 `WebSocketUtils` 与 v3 相同，只是类名改正、文字换成多语言键（上面的对照表用了这些键）。它的相似度过滤换成了分数不同的实现，没有采用。平台协议里值得带到 D01 各平台 的是虎牙醒目留言请求的 3 s 超时（D01.4）。
+- SwipeWorld_TV `e1cca224`：`LiveDanmaku` 接口和 `WebSocketUtils` 与 v3 相同，只是类名改正、文字换成多语言键（上面的对照表用了这些键）。它的相似度过滤换成了分数不同的实现，没有采用。平台协议里值得带到 D01 各平台 的是虎牙醒目留言请求的 3 s 超时（D01.4）。
 - flame_barrage `3eddae8`：只看了它期望的消息和表情模型（见上），渲染属于 A01.1。
 - 归档 v4：见“做法”最后一条。
 

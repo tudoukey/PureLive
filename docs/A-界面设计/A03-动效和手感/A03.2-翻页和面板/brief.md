@@ -21,16 +21,16 @@
 合并后的代码（2026-10-03）：
 
 - `packages/live_ui/lib/src/theme/motion.dart`：`AppMotion`（`:16`，弹簧 `:21`、`:36`、`:41`、`:64`、`:74`、`:78`；阈值 `:25`、`:31`、`:46`、`:50`、`:53`、`:57`、`:60`、`:67`、`:70`；`rubberBand` `:87`；`tolerance` `:96`）、`ReleaseSpringSimulation`（`:112`）、`animateRelease`（`:154`）。
-- `packages/live_ui/lib/src/widgets/scrolling.dart`：`PureLivePageScrollPhysics`（`:97`，`spring` `:109`、`minFlingVelocity` `:112`、`minFlingDistance` `:115`）；`PureLiveBoundedScrollPhysics`（`:64`）没改。
-- 5 个 `TabBarView`：`apps/pure_live/lib/features/popular/popular_page.dart:214`、`favorite/favorite_page.dart:264`、`areas/favorite_areas_view.dart:140`、`areas/platform_areas_view.dart:147`、`live_play/danmaku/chat_panel.dart:115`。
-- 侧面板 `apps/pure_live/lib/shared/panels/side_panel.dart`：`_closeDistance` 72（`:65`）、位移控制器（`:68`）、拖动（`:94`）、松手（`:104-120`）、减少动态效果（`:105`）。
+- `packages/live_ui/lib/src/widgets/scrolling.dart`：`SwipeWorldPageScrollPhysics`（`:97`，`spring` `:109`、`minFlingVelocity` `:112`、`minFlingDistance` `:115`）；`SwipeWorldBoundedScrollPhysics`（`:64`）没改。
+- 5 个 `TabBarView`：`apps/swipe_world/lib/features/popular/popular_page.dart:214`、`favorite/favorite_page.dart:264`、`areas/favorite_areas_view.dart:140`、`areas/platform_areas_view.dart:147`、`live_play/danmaku/chat_panel.dart:115`。
+- 侧面板 `apps/swipe_world/lib/shared/panels/side_panel.dart`：`_closeDistance` 72（`:65`）、位移控制器（`:68`）、拖动（`:94`）、松手（`:104-120`）、减少动态效果（`:105`）。
 - 还没引用 `AppMotion` 的（在 `features/live_play/`，归 A03.3）：`logic/room_layout.dart:166-170`（900 / 28）、`:178-179`（850 / 24）、`:208-215`（800 / 48）；`layout/room_details.dart:115`（600）；`player/room_swipe.dart:182`（220 毫秒）；`layout/portrait_panel.dart:207`（180 毫秒）。
 
 ## 3.x 基线
 
-- 3.x 的 `TabBarView` 也用 `PureLiveBoundedScrollPhysics`（`lib/modules/popular/popular_page.dart:38`、`modules/favorite/favorite_page.dart:152`、`modules/areas/areas_grid_view.dart:213`、`modules/areas/favorite_areas_page.dart:108`、`modules/live_play/widgets/danmaku/danmaku_tab.dart:26`、`modules/live_play/dialogs/play_other.dart:198`），翻页同样是 Flutter 默认弹簧和 50 dp/s 的阈值——这次是照 Android ViewPager 改进，不是还原 3.x。点标签 220 毫秒（`lib/common/widgets/pure_live_scroll_physics.dart:52`）保留。
+- 3.x 的 `TabBarView` 也用 `SwipeWorldBoundedScrollPhysics`（`lib/modules/popular/popular_page.dart:38`、`modules/favorite/favorite_page.dart:152`、`modules/areas/areas_grid_view.dart:213`、`modules/areas/favorite_areas_page.dart:108`、`modules/live_play/widgets/danmaku/danmaku_tab.dart:26`、`modules/live_play/dialogs/play_other.dart:198`），翻页同样是 Flutter 默认弹簧和 50 dp/s 的阈值——这次是照 Android ViewPager 改进，不是还原 3.x。点标签 220 毫秒（`lib/common/widgets/swipe_world_scroll_physics.dart:52`）保留。
 - 3.x 的面板阈值（`lib/modules/live_play/widgets/layout/portrait_fullscreen_interaction.dart:12-41`：30% 夹在 72–144、900 且 28；上滑 64 或 −850 且 24）原样进 `AppMotion`。
-- 要保留：点标签的 220 毫秒；分区页平台那一层 `NeverScrollable`（只能点标签切，照 3.x，避免两层横滑打架，`apps/pure_live/lib/features/areas/areas_page.dart:186`）；D-020。
+- 要保留：点标签的 220 毫秒；分区页平台那一层 `NeverScrollable`（只能点标签切，照 3.x，避免两层横滑打架，`apps/swipe_world/lib/features/areas/areas_page.dart:186`）；D-020。
 
 ## 先读
 
@@ -41,8 +41,8 @@
 
 ## 范围
 
-- 可以改：`packages/live_ui`；c2 列出的 6 个文件（只改 physics 一行）；`apps/pure_live/lib/shared/panels/side_panel.dart`。
-- 不能改：其他目录（直播间里的拖动归 A03.3）；`PureLiveBoundedScrollPhysics`（标签条在用）；版本号、`assets/version.json`、`assets/releases.json`。
+- 可以改：`packages/live_ui`；c2 列出的 6 个文件（只改 physics 一行）；`apps/swipe_world/lib/shared/panels/side_panel.dart`。
+- 不能改：其他目录（直播间里的拖动归 A03.3）；`SwipeWorldBoundedScrollPhysics`（标签条在用）；版本号、`assets/version.json`、`assets/releases.json`。
 
 ## 方案和阶段
 
@@ -51,12 +51,12 @@
 | 编号 | 做什么 | 改哪些文件 | 怎么算做完 |
 |---|---|---|---|
 | c1 | 新建 `packages/live_ui/lib/src/theme/motion.dart`：报告 2.3 节的弹簧和阈值常量（标签翻页 1/600/1；面板 1/500/1；小控件 0.9/1400；快滑阈值：3.x 来的保留，4.x 自己定的 600 改成 700），各处引用它 | `motion.dart`（新）、`refresh_view.dart`、`live_ui.dart` | `motion_test.dart` 的常量组通过 |
-| c2 | S3：新建 `PureLivePageScrollPhysics`（覆盖 `spring`、`minFlingVelocity=400`、`minFlingDistance=25`），给当时的 6 个 `TabBarView` 用：`popular_page.dart:211`、`favorite_page.dart:258`、`favorite_areas_view.dart:138`、`platform_areas_view.dart:176`、`chat_panel.dart:109`、`room_switcher.dart:103`（A07.13 合并后已删）；不改 `PureLiveBoundedScrollPhysics` | `scrolling.dart`、5 个页面 | 翻页测试通过 |
+| c2 | S3：新建 `SwipeWorldPageScrollPhysics`（覆盖 `spring`、`minFlingVelocity=400`、`minFlingDistance=25`），给当时的 6 个 `TabBarView` 用：`popular_page.dart:211`、`favorite_page.dart:258`、`favorite_areas_view.dart:138`、`platform_areas_view.dart:176`、`chat_panel.dart:109`、`room_switcher.dart:103`（A07.13 合并后已删）；不改 `SwipeWorldBoundedScrollPhysics` | `scrolling.dart`、5 个页面 | 翻页测试通过 |
 | c3 | S2：`side_panel.dart` 当时 `:62-71,119-124` 的下拉关闭：跟手，松手后用带速度的弹簧（`AnimationController.unbounded` + 带速度的 `SpringSimulation`）关闭或回位，不再直接跳回 | `shared/panels/side_panel.dart` | `side_panel_test.dart` 5 条通过（旧代码全失败） |
 
 ## 测试
 
-- 已有：`packages/live_ui/test/motion_test.dart`（13）、`apps/pure_live/test/shared/side_panel_test.dart`（5）；热门、关注、分区、直播间的测试加了物理断言。
+- 已有：`packages/live_ui/test/motion_test.dart`（13）、`apps/swipe_world/test/shared/side_panel_test.dart`（5）；热门、关注、分区、直播间的测试加了物理断言。
 - 300 dp/s 不翻页、600 dp/s 翻页、停稳 ≤300 ms；侧面板松手后第一帧位移和松手前最后一帧之比在 0.8～1.25，停稳 ≤350 ms。
 - 测试里逐帧推（8.33 毫秒一帧）；定时器至少 1 秒；不访问真实平台。
 
@@ -78,9 +78,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/A03.2` 或本机工作区；提交信息以 `[A03.2]` 开头（英文）；不推 master。
-- 提交前：`packages/live_ui`、`apps/pure_live` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`packages/live_ui`、`apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

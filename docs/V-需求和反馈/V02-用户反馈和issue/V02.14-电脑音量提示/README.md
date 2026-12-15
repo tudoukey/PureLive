@@ -1,6 +1,6 @@
 # V02.14 电脑音量提示（issue #12）
 
-- 来源：[issue #12](https://github.com/wzgrx/PureLive/issues/12)
+- 来源：[issue #12](https://github.com/tudoukey/SwipeWorld/issues/12)
 - 状态以 [tasks.toml](../../../tasks.toml) 为准；分支 `ai/V02.14`。
 
 ## 范围

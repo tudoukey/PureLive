@@ -2,7 +2,7 @@
 
 - 日期：2026-09-28
 - 目标包：`packages/live_core`（`sites.dart`、`links.dart`）
-- 参考仓库核对：pure_live_TV `9fb40418`
+- 参考仓库核对：SwipeWorld_TV `9fb40418`
 
 ## 对照
 
@@ -34,7 +34,7 @@ v3 的链接解析集中在一个文件里，直接调用约 20 个平台各自�
 | # | 问题 | 位置 | 根因 | 处理 |
 |---|---|---|---|---|
 | 1 | `Sites.supportSites` 是 getter，每读一次就新建全部 34 个适配器 | `core/sites.dart:217-267` | 注册表不持有实例 | `SiteRegistry` 在第一次用到时创建适配器，之后一直复用 |
-| 2 | `Sites.of(id)` 每次调用都新建适配器，平台自己的会话缓存（比如快手的会话 Cookie）每查一次就丢一次 | `core/sites.dart:269-417` | 同上 | 同上。pure_live_TV 后来也改成了缓存（`platforms/sites.dart:343,400`），说明方向一致 |
+| 2 | `Sites.of(id)` 每次调用都新建适配器，平台自己的会话缓存（比如快手的会话 Cookie）每查一次就丢一次 | `core/sites.dart:269-417` | 同上 | 同上。SwipeWorld_TV 后来也改成了缓存（`platforms/sites.dart:343,400`），说明方向一致 |
 | 3 | 分享文本里链接后面紧跟中文（如 `https://live.bilibili.com/123。快来`）时，只有小红书和微博会切掉后面的文字，其他平台带着“。快来”去匹配房间号，结果失败 | `common/utils/live_url_tool.dart:49-70` | 切中文标点的规则只对两个域名生效 | 所有域名都在第一个中文标点处截断；百分号编码的标点不受影响 |
 | 4 | 注册表通过 GetX 读取“热门平台”设置 | `core/sites.dart:419-437` | 平台层依赖设置服务 | `availableIds(saved)` 由调用方传入已保存的列表 |
 | 5 | 平台显示名在注册表里调用 `i18n()` | `core/sites.dart:217-267,439-457` | 平台层依赖界面翻译 | 适配器只提供默认名（`LiveSite.name`），界面文字由界面层给出 |
@@ -62,8 +62,8 @@ v3 的链接解析集中在一个文件里，直接调用约 20 个平台各自�
 
 ## 上游核对
 
-- pure_live_TV 的注册表同样改为缓存适配器实例。
-- pure_live_TV **重新加回了 Kick**（`platforms/kick`，约 960 行），v3 在 3.2.11 因 Cloudflare 拦截下线了它。这里仍按 v3 列为已下线；E 最后评估电视版怎么绕过 Cloudflare，再决定是否恢复。
+- SwipeWorld_TV 的注册表同样改为缓存适配器实例。
+- SwipeWorld_TV **重新加回了 Kick**（`platforms/kick`，约 960 行），v3 在 3.2.11 因 Cloudflare 拦截下线了它。这里仍按 v3 列为已下线；E 最后评估电视版怎么绕过 Cloudflare，再决定是否恢复。
 
 ## 测试
 

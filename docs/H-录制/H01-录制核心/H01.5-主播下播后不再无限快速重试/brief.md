@@ -4,7 +4,7 @@
 
 ## 背景
 
-- 来源：上游 pure_live（liuchuancong）提交 `2b9ffc7a3`，2026-10-01。提交说明原话：
+- 来源：上游 swipe_world（liuchuancong）提交 `2b9ffc7a3`，2026-10-01。提交说明原话：
   - “下播时流被服务端关闭产生 unexpectedEof，旧策略对它豁免重试上限，永远快速重试：每次都 resolve 到 404 的签名 URL，留下一堆 0 字节段”
   - “现在 EOF 快速重试也有上限(2x maxRetries)，用完转入离线轮询 —— 任务不丢，等主播开播即可，不再敲打 CDN”
   - “合并前过滤 0 字节/已消失的分段(重试风暴的残留)，有一个有效段就能合并出可播放的视频；全空才明确报错不再抛段时钟校验失败”
@@ -47,7 +47,7 @@
 - 失败之后：`_mergeAttempts`（`recorder.dart:841-885`）对失败的尝试只把 `ok` 设成 false，不移出 `pendingAttempts`；`_markMergeFailure`（`:887-894`）写英文 `'Joining the recording failed'`；`beginNewRecording`（`task.dart:418-426`）不清待合并，下一场结束时 `_mergePending`（`:821-839`）又合一次。
 - 空目录：`_run` 在开输入之前就建了尝试目录（`recorder.dart:418-428`）；`_queueCurrentAttempt`（`:809-816`）在 `SegmentMeter.hasSegments`（`metrics.dart:62-75`，有非空分段才算）为假时直接返回，目录和 0 字节文件留下。
 - 0 字节分段从哪来（根因线索）：上游在下播后的重试风暴里看到“一堆 0 字节段”。4.x 里能确定的两个来源：(1) FFmpeg 被取消（停止时 5 秒没排空就取消，`capture.dart:193-207`；或进程被杀后在 `restore` 里合并），分段封装器刚打开的下一段还没写进数据——“前面有数据、最后一段空”，正是合并失败的那种；(2) 一次尝试刚开始就断，分段文件已建、没有数据——整次都是空的，现在不记为待合并，只留空目录。日志里有没有空段那一行，取决于 FFmpeg 有没有写尾，所以 c4 两种都要处理。
-- 用户看到的文字：`apps/pure_live/lib/features/recorder/recorder_texts.dart:72-90` `recordFailureText` 只对 `ffmpeg.*`、`background`、`room` 有本地化说明，`merge` 阶段直接显示 `lastError`；“录制已停止”提醒在任务变 `failed` 且应用不在前台时发（`app/recording_notice.dart:147-161`）。
+- 用户看到的文字：`apps/swipe_world/lib/features/recorder/recorder_texts.dart:72-90` `recordFailureText` 只对 `ffmpeg.*`、`background`、`room` 有本地化说明，`merge` 阶段直接显示 `lastError`；“录制已停止”提醒在任务变 `failed` 且应用不在前台时发（`app/recording_notice.dart:147-161`）。
 
 ## 3.x 基线
 
@@ -66,12 +66,12 @@
 2. `docs/specs/ENGINEERING.md`（第 4 节分层、第 7 节代码规则）。
 3. 本文件夹的 [README.md](README.md)；[H01 子分类说明](../README.md)；[H01.1 的记录](../H01.1-录制内核/record.md)（“保留的 v3 行为”“有意差异”）。
 4. 代码：`packages/live_record/lib/src/policy.dart`；`recorder.dart` 的 `_run`（:377-537）、`_onCapture`（:562-644）、`_finalize`/`_doFinalize`（:694-769）、`_endsAfterBroadcast`/`_endSession`（:771-807）、`_queueCurrentAttempt`/`_mergePending`/`_mergeAttempts`/`_markMergeFailure`（:809-894）、`_scheduleReconnect`（:896-933）、`_canPoll`/`_schedulePoll`（:1057-1091）；`capture.dart`（:58-107、:253-330）；`merge.dart`；`segments.dart`；`metrics.dart`；`task.dart`（:418-470）。
-5. 测试：`packages/live_record/test/support/fakes.dart`、`test/recorder_test.dart`（:136-208）、`test/ffmpeg_test.dart`（:111-137）；应用 `apps/pure_live/lib/features/recorder/recorder_texts.dart`、`test/features/recorder/recording_wiring_test.dart`。
+5. 测试：`packages/live_record/test/support/fakes.dart`、`test/recorder_test.dart`（:136-208）、`test/ffmpeg_test.dart`（:111-137）；应用 `apps/swipe_world/lib/features/recorder/recorder_texts.dart`、`test/features/recorder/recording_wiring_test.dart`。
 6. `git show 2b9ffc7a3`。
 
 ## 范围
 
-- 可以改：`packages/live_record/lib/src/policy.dart`、`recorder.dart`、`merge.dart`、`segments.dart`、`metrics.dart`；`packages/live_record/test/` 下的测试和 `support/fakes.dart`（只加可选参数，默认行为不变）；`apps/pure_live/lib/features/recorder/recorder_texts.dart`；`apps/pure_live/assets/translations/zh.json`、`en.json`（加 1 个键）；`apps/pure_live/test/features/recorder/` 里和失败说明有关的测试；本文件夹的 `record.md`。
+- 可以改：`packages/live_record/lib/src/policy.dart`、`recorder.dart`、`merge.dart`、`segments.dart`、`metrics.dart`；`packages/live_record/test/` 下的测试和 `support/fakes.dart`（只加可选参数，默认行为不变）；`apps/swipe_world/lib/features/recorder/recorder_texts.dart`；`apps/swipe_world/assets/translations/zh.json`、`en.json`（加 1 个键）；`apps/swipe_world/test/features/recorder/` 里和失败说明有关的测试；本文件夹的 `record.md`。
 - 不能改：其他组的界面和逻辑；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义（D-018）。本任务特有的禁区：`RecordTask.toJson`/`fromJson` 的结构和 `RecordStatus` 的值顺序（3.x 存的是下标）；`RecordSettings` 的默认值和范围（`maxRetryCount` 默认 5、1～20，`enablePolling` 默认关，`enableBackoff` 默认关）；`SegmentClock` 对中间空段、行序、时间顺序的 fail closed；`capture.dart` 和 `ffmpeg.dart` 的失败分类；录制面板、录制中心、通知的界面（A07.6、A10.1、A14.1）；`packages/live_media`。
 
 ## 方案和阶段
@@ -90,7 +90,7 @@
 /// Whether retries are used up and the task should wait for the room
 /// again. A live EOF (or 403/404) is retried quickly, but a streamer who
 /// ended the broadcast keeps causing them: they get twice the budget
-/// (upstream pure_live 2b9ffc7a3) instead of none.
+/// (upstream swipe_world 2b9ffc7a3) instead of none.
 static bool shouldEnterPollingAfterRetryLimit({
   required int retryCount,
   required int maximumRetries,
@@ -166,8 +166,8 @@ static bool shouldEnterPollingAfterRetryLimit({
   4. `an attempt of only empty segments is empty, not a failure`：只有 000000（0 字节）→ `MergeFailure.empty`。
   5. `restore drops a pending attempt that holds only empty segments`（`Recorder.restore`，任务 JSON 状态 `running`、`pendingAttempts` 指向只有空分段的目录）→ 任务 `stopped`（不是 `failed`）、待合并为空、目录被删。
   6. `an attempt that wrote nothing leaves no folder`：`RecordSettings(autoReconnect: false)`、`captureBytes = 0`、`captureExit = 0` → 任务结束后 `Directory(task.outputDir!)` 不存在。
-- 应用：`apps/pure_live/test/features/recorder/recording_wiring_test.dart`（或录制中心测试）加一个：`lastErrorStage: 'merge'` 的任务，卡片写“分段没能合成 MP4……”，英文诊断在小字里。
-- 跑：`cd packages/live_record && dart format --output=none --set-exit-if-changed . && dart analyze && dart test`；`cd apps/pure_live && flutter analyze && flutter test`。
+- 应用：`apps/swipe_world/test/features/recorder/recording_wiring_test.dart`（或录制中心测试）加一个：`lastErrorStage: 'merge'` 的任务，卡片写“分段没能合成 MP4……”，英文诊断在小字里。
+- 跑：`cd packages/live_record && dart format --output=none --set-exit-if-changed . && dart analyze && dart test`；`cd apps/swipe_world && flutter analyze && flutter test`。
 
 ## 真机验证（维护者在 K90 上做）
 
@@ -175,7 +175,7 @@ static bool shouldEnterPollingAfterRetryLimit({
 |---|---|
 | 1. 录制设置：自动断线重连开、最大重试次数 5、开播检测关；在一个快下播的直播间点录制 → 立即录 | 卡片“录制中”，通知“正在录制 · 主播” |
 | 2. 等主播下播 | 卡片“重连中 · 第 N 次”，N 不超过 10；半分钟内变“正在整理文件 N%”，再变“等待开播”，上方有“开播检测关着”的提示；前台通知消失 |
-| 3. 看录制目录：`adb shell ls -lR /sdcard/Android/data/com.mystyle.purelive.v4dev/files/Records/<平台>/<主播>/<日期>/` | 每个时间文件夹里一个 MP4（系统播放器能放）；没有空文件夹、没有 0 字节的 `.ts`、没有 `.clock-v1.csv` |
+| 3. 看录制目录：`adb shell ls -lR /sdcard/Android/data/com.tudoukey.swipeworld.v4dev/files/Records/<平台>/<主播>/<日期>/` | 每个时间文件夹里一个 MP4（系统播放器能放）；没有空文件夹、没有 0 字节的 `.ts`、没有 `.clock-v1.csv` |
 | 4. 在直播间的录制面板关掉“开播自动录”，再录一场到下播 | 最后是“已保存”，不是“录制失败”；应用在后台时也没有“录制已停止”提醒 |
 | 5. 打开开播检测（间隔 30 秒），录到下播 | 合并后“等待开播”，之后每 30 秒检测一次；主播再开播时自动开始新的一场 |
 | 5b. 开着开播自动录和开播检测，录一个下播后平台马上显示“未开播”的直播间（例如哔哩哔哩）到下播 | 卡片先“正在整理文件 N%”，再“等待开播”；录制目录里这一场已经有 MP4，不用手动停止 |
@@ -192,9 +192,9 @@ static bool shouldEnterPollingAfterRetryLimit({
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/H01.5` 或本机工作区；提交信息以 `[H01.5]` 开头（英文），例如 `[H01.5] Cap fast reconnects after a live EOF at twice the retry limit`；不推 master。
-- 提交前：`packages/live_record` 跑 `dart format --output=none --set-exit-if-changed .`、`dart analyze`、`dart test`；`apps/pure_live` 跑 `flutter analyze` 和全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`packages/live_record` 跑 `dart format --output=none --set-exit-if-changed .`、`dart analyze`、`dart test`；`apps/swipe_world` 跑 `flutter analyze` 和全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

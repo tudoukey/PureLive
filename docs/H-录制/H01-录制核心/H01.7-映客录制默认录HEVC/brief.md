@@ -16,7 +16,7 @@
 ## 现状
 
 - `packages/live_record/lib/src/resolver.dart:296-324`（`orderQualities`）、`recorder.dart` 三处 `resolver.resolve`、`settings.dart`（`RecordSettings`）。
-- `apps/pure_live/lib/app/recording.dart:261`（`RecordSettings.of`）、`lib/shared/record/record_state.dart:94`、`lib/features/live_play/record/record_panel.dart:359`。
+- `apps/swipe_world/lib/app/recording.dart:261`（`RecordSettings.of`）、`lib/shared/record/record_state.dart:94`、`lib/features/live_play/record/record_panel.dart:359`。
 
 ## 范围
 

@@ -6,7 +6,7 @@
   "route": "direct",
   "request": {
     "method": "GET",
-    "url": "https://fx1.service.kugou.com/mfanxing-home/h5/cdn/room/index/list_v4?pid=0&kugouId=0&doubleLiveFirst=1&sysVersion=0&platform=7&device=PureLive-Web&channel=0&version=99999&longitude=0&latitude=0&appid=1010&liveTypeFilter=0&isNew=0&entranceType=0&uiMode=0&page=1&cid=7024",
+    "url": "https://fx1.service.kugou.com/mfanxing-home/h5/cdn/room/index/list_v4?pid=0&kugouId=0&doubleLiveFirst=1&sysVersion=0&platform=7&device=SwipeWorld-Web&channel=0&version=99999&longitude=0&latitude=0&appid=1010&liveTypeFilter=0&isNew=0&entranceType=0&uiMode=0&page=1&cid=7024",
     "headers": {
       "Origin": "https://fanxing.kugou.com",
       "Referer": "https://fanxing.kugou.com/",

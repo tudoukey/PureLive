@@ -13,9 +13,9 @@ Linux 使用官方正式 Clang 23.1.4；桌面登记独立 CMake 4.4.4、Ninja 1
 ## 关键兼容约束
 
 - Flutter 的已合并语义树修复仍按 [tools/flutter_sdk](../../../tools/flutter_sdk/README.md) 的版本和文件哈希核验，在独立 SDK 应用；共享旧 SDK 保留。
-- screen_retriever 0.3 改为 nativeapi，显示器句柄不能跨启动保存。应用使用即时快照和持久显示器键，旧小窗坐标按当前工作区验证后保留。最新 window_manager 0.5.2 的唯一显示器工具函数随本地 MIT 分支迁移，原生窗口实现保持上游版本；来源和完整补丁范围在 third_party/window_manager/PURELIVE_PATCH.md。
+- screen_retriever 0.3 改为 nativeapi，显示器句柄不能跨启动保存。应用使用即时快照和持久显示器键，旧小窗坐标按当前工作区验证后保留。最新 window_manager 0.5.2 的唯一显示器工具函数随本地 MIT 分支迁移，原生窗口实现保持上游版本；来源和完整补丁范围在 third_party/window_manager/SWIPEWORLD_PATCH.md。
 - 录制 FFmpeg 的 Dart/原生 ABI 配套和原有包哈希不变；不能因包名版本相同假定 ABI 相同。
-- Inno Setup 通过预处理器实际版本校验，缺失或不匹配直接失败；用 `PURELIVE_ISCC` 或打包脚本 `-Iscc` 指定独立安装。旧用户数据不进入包。
+- Inno Setup 通过预处理器实际版本校验，缺失或不匹配直接失败；用 `SWIPEWORLD_ISCC` 或打包脚本 `-Iscc` 指定独立安装。旧用户数据不进入包。
 
 ## 验证和维护
 

@@ -135,7 +135,7 @@
 
 | 编号 | 做到 | 现在的代码和说明 |
 |---|---|---|
-| c1 | ✅ | `apps/pure_live/lib/features/live_play/live_play_page.dart:1239` 的 `_wide`：横屏直播是居中的 16:9 框（`live-play-video-frame`），上下栏贴着框的上下沿；聊天栏宽 `chatColumnWidth`（`logic/room_layout.dart:254`）；鼠标移动显示控制层、静止 4 秒隐藏（`player/player_view.dart` 的 `MouseRegion`） |
+| c1 | ✅ | `apps/swipe_world/lib/features/live_play/live_play_page.dart:1239` 的 `_wide`：横屏直播是居中的 16:9 框（`live-play-video-frame`），上下栏贴着框的上下沿；聊天栏宽 `chatColumnWidth`（`logic/room_layout.dart:254`）；鼠标移动显示控制层、静止 4 秒隐藏（`player/player_view.dart` 的 `MouseRegion`） |
 | c2 | ✅ | `logic/room_layout.dart:59`（840）、`:66-71` 的 `roomPageLayout`：只看页面拿到的宽高；拖窗口跨过 840 时只换排法，播放器移动不重建 |
 | c3 | ✅ | 宽屏用的就是 A07.1 的 `RoomHeader`（`layout/room_header.dart:24`） |
 | c4 | ✅ | `RoomInfoBar` 挪进聊天栏顶上（`live_play_page.dart:1077` 的 `_chatColumn`） |
@@ -153,6 +153,6 @@
 
 **验证**
 
-- 自动测试：`apps/pure_live/test/features/live_play/live_play_layouts_test.dart` 里这个任务的：1280×800 Windows 分栏、聊天栏宽 400、信息行在聊天栏里、画面框 16:9、下栏顺序和图标、提示文字、顶栏关注；Android 平板的下栏；720×1000 用手机排法；收起聊天栏（设置写入、宽度变 0、提示变“展开聊天栏”、把手箭头、顶栏还在、面板从右侧出来宽 360、把手展开、下一个直播间仍收起）；窗口内全屏（Linux）；740×360 分栏、聊天栏 300。原有的 `live_play_page_test` 的“宽窗口把聊天放在画面旁边”照旧通过。
+- 自动测试：`apps/swipe_world/test/features/live_play/live_play_layouts_test.dart` 里这个任务的：1280×800 Windows 分栏、聊天栏宽 400、信息行在聊天栏里、画面框 16:9、下栏顺序和图标、提示文字、顶栏关注；Android 平板的下栏；720×1000 用手机排法；收起聊天栏（设置写入、宽度变 0、提示变“展开聊天栏”、把手箭头、顶栏还在、面板从右侧出来宽 360、把手展开、下一个直播间仍收起）；窗口内全屏（Linux）；740×360 分栏、聊天栏 300。原有的 `live_play_page_test` 的“宽窗口把聊天放在画面旁边”照旧通过。
 - 真机：没有在平板或 Windows 上看过（K90 竖屏是手机排法；横屏 852×393 手机属于 `landscape` 分栏，S02.2 没有在不全屏时横过来看）。
 - 留下的问题和去向：宽屏的真机验证（平板、Windows 构建）→ 和直播间其他真机一起补（子分类 README 路线第 1 条）；桌面窗口 → A16.1。

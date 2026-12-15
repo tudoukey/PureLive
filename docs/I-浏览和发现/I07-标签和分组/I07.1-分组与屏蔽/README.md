@@ -32,7 +32,7 @@
 
 ## 验证
 
-- 自动测试：现在 `apps/pure_live/test/features/tags/tags_page_test.dart` 7 个（A09.10 加了布局和对话框的用例）；`test/features/shield/shield_page_test.dart` 7 个已是 A08.3 的测试（一页四组、空说明、撤销、带 `BlockKind.user` 滚到用户）。
+- 自动测试：现在 `apps/swipe_world/test/features/tags/tags_page_test.dart` 7 个（A09.10 加了布局和对话框的用例）；`test/features/shield/shield_page_test.dart` 7 个已是 A08.3 的测试（一页四组、空说明、撤销、带 `BlockKind.user` 滚到用户）。
 - 真机：record.md 没有 K90 结果；标签管理和设标签没有真机记录（见[子分类说明](../README.md)“已知问题”）。弹幕屏蔽页的真机步骤归 A08.3。
 
 ## 留下的问题

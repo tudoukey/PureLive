@@ -10,9 +10,9 @@
 
 ## 范围
 
-- [tv_settings_catalog.dart](../../../../apps/pure_live/lib/tv/settings/tv_settings_catalog.dart)
-- [settings_page.dart](../../../../apps/pure_live/lib/features/settings/settings_page.dart)
-- [data_tools.dart](../../../../apps/pure_live/lib/features/settings/data_tools.dart)
+- [tv_settings_catalog.dart](../../../../apps/swipe_world/lib/tv/settings/tv_settings_catalog.dart)
+- [settings_page.dart](../../../../apps/swipe_world/lib/features/settings/settings_page.dart)
+- [data_tools.dart](../../../../apps/swipe_world/lib/features/settings/data_tools.dart)
 
 ## 验收
 

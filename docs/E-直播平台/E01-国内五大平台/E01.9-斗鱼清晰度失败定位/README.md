@@ -1,6 +1,6 @@
 # E01.9 接 E01.2：斗鱼清晰度阶段的登录取流失败定位
 
-来源：[issue #15](https://github.com/wzgrx/PureLive/issues/15)。基线 d94f1c934（5.4.9 发布后），分支 ai/V02.26。
+来源：[issue #15](https://github.com/tudoukey/SwipeWorld/issues/15)。基线 d94f1c934（5.4.9 发布后），分支 ai/V02.26。
 
 ## 根因与范围
 

@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)（完成，2026-09-30，提交 51ca7deda）
 - 类型：平台
-- 来源：已批准升级 24-3“聊天（弹幕）”（[specs/UPGRADES.md](../../../specs/UPGRADES.md)）；3.x 有 BIGO 这个平台但没有聊天，归档 v4、pure_live_TV 也都没有，这是新增功能，没有可对照的实现。附录 B 没有 BIGO 的后续条目
+- 来源：已批准升级 24-3“聊天（弹幕）”（[specs/UPGRADES.md](../../../specs/UPGRADES.md)）；3.x 有 BIGO 这个平台但没有聊天，归档 v4、SwipeWorld_TV 也都没有，这是新增功能，没有可对照的实现。附录 B 没有 BIGO 的后续条目
 - 旧编号：M5.20、T06a.21
 - 相关：框架 [D01.1](../D01.1-弹幕框架和过滤/README.md)；同样在握手前插请求的 [D01.22 PandaTV](../D01.22-PandaTV弹幕/README.md)；平台本身、`BigoDanmakuArgs` 和公告 [E03.11 记录](../../../E-直播平台/E03-海外平台/E03.11-BIGOLIVE/record.md)；下播后重连 B-24 在 [C01.1](../../../C-直播间/C01-进房和房间逻辑/C01.1-直播间主要流程/README.md)；握手的 User-Agent [Q03.1](../../../Q-网络和代理/Q03-原生HTTP和WebSocket/Q03.1-弹幕握手的UA去掉Dart前缀/README.md)（本平台默认用 `dart:io` 握手）；决定 D-017；详细记录 [record.md](record.md)
 
@@ -18,7 +18,7 @@ BIGO LIVE（海外秀场直播）直播间能看到评论和实时在线人数�
 |---|---|
 | 参数 | `live_core` 新加的 `BigoDanmakuArgs(siteId, ownerId, roomId)`（`packages/live_core/lib/src/sites/bigo/bigo_api.dart:257`）：照网页播放器的 `startLive`、`startWs`、`handleNeedLogin`，在播、不要求登录、不是密码房、`roomType` 不是 "1"、有房间号时由 `BigoApi.danmakuArgs`（:713）给出，进房和录制详情带上，不多发请求；连接再检查一次（`checked` :231），不合规以 `connectionFailed`（`No usable room`）结束，不请求、不握手（`target` :496） |
 | 游客账号 | 一次 `connect` 的第一次握手前（`_Handshake` :610 包住握手）`POST https://ta.bigo.tv/official_website/studio/getWebSocketLink`（`linkUrl` :102、`linkRequest` :186），表单 `deviceId=web_<32 位十六进制>_<6 位>_<毫秒>`（`deviceId` :176，用随机数生成，网页用浏览器指纹），回答的 `userId`、`uidToken`（`visitor` :201、`BigoChatVisitor` :17）；重连接着用，被拒或加入超时后丢掉，下一次握手再取；请求失败当作这次握手失败，走框架的退避 |
-| 地址 | `wss://wss.bigolive.tv/live/official/web`（`endpoint` :99）；请求头 `origin: https://www.bigo.tv`、`user-agent: Mozilla/5.0`（`socketHeaders` :107）；默认 `dart:io` 握手；按平台 `bigo` 走代理（`apps/pure_live/lib/app/platforms.dart:228`） |
+| 地址 | `wss://wss.bigolive.tv/live/official/web`（`endpoint` :99）；请求头 `origin: https://www.bigo.tv`、`user-agent: Mozilla/5.0`（`socketHeaders` :107）；默认 `dart:io` 握手；按平台 `bigo` 走代理（`apps/swipe_world/lib/app/platforms.dart:228`） |
 | 帧 | 文本：十进制事件号 + JSON 对象；事件号是网页的 `toUri("a|b") = a << 8 | b`（`uri` :126）；客户端直接相连，服务端在中间加制表符，读时取第一个 `{` 之前的部分（`decode` :301） |
 | 握手顺序 | 打开后什么都不发（`onOpen` :512），服务端先发质询 `256`（:129）→ 回答 `79108`（:132，`answer` :242：`sign = MD5("60#4#5#<秒>#1#1#1#1#" + 质询的后 8 字)`）→ 1 s 后（`loginDelay` :119）登录 `512279`（:135，`login` :251）→ 登录回答 `512535`（:138）的 `res` 为 "200" → 进房 `1304`（:141，`enter` :274，不带密码）→ 进房回答 `1560`（:144）的 `resCode` "200" 且 `sid` 不是 "0" 才就绪 → 请求观众数 `10776`（:147，`users` :279），回答 `11032`（:150） |
 | 心跳 | 登录发出以后才给 ping（`heartbeatFrame` :594）：每 10 s（`heartbeatInterval` :110）发 `791`（:159，`ping` :283），服务端一般 0.2 s 内回答；无消息 90 s 换连接；加入超时 10 s（`joinTimeout` :115，`onJoinTimeout` :583）；策略 `defaultPolicy` :479～482 |
@@ -33,7 +33,7 @@ BIGO LIVE（海外秀场直播）直播间能看到评论和实时在线人数�
 
 | 方面 | 3.x（`~/ref/v3ref/...`） | 现在 | 要做到 |
 |---|---|---|---|
-| 聊天 | 3.x 有 BIGO 这个平台但没有聊天：`BigoSite.getDanmaku() => EmptyDanmaku()`（`lib/core/site/bigo/bigo_site.dart:42`），直播间只提示一次 `remote_danmaku_not_integrated`（`lib/modules/live_play/controllers/danmaku_controller.dart:146～150`） | `BigoDanmakuConnection`（`bigo.dart:446`）继承 `DanmakuSocketConnection`；协议 `BigoDanmakuProtocol`（:96）；应用登记在 `apps/pure_live/lib/app/platforms.dart:228` | 有评论和人数（已做） |
+| 聊天 | 3.x 有 BIGO 这个平台但没有聊天：`BigoSite.getDanmaku() => EmptyDanmaku()`（`lib/core/site/bigo/bigo_site.dart:42`），直播间只提示一次 `remote_danmaku_not_integrated`（`lib/modules/live_play/controllers/danmaku_controller.dart:146～150`） | `BigoDanmakuConnection`（`bigo.dart:446`）继承 `DanmakuSocketConnection`；协议 `BigoDanmakuProtocol`（:96）；应用登记在 `apps/swipe_world/lib/app/platforms.dart:228` | 有评论和人数（已做） |
 | 公告 | `bigo_chat_notice`“Bigo Live 远端聊天尚待接入；目录 user_count 仅作为当前直播在线人数，房间详情缺值时保持未知。”（`assets/translations/zh.json:1891`） | `BigoApi.chatNotice`（`bigo_api.dart:342`）改成“列表里的人数是正在观看的人数；进入直播间后，人数随弹幕更新。”，去掉“看不到聊天” | 已做 |
 | 人数 | 列表的 `user_count`；直播间回答没有人数 | `packages/live_core/lib/src/audience.dart:196～200` 仍是 `roomList`（只补了注释）；弹幕连着时人数随 `NUMS` 更新（和列表同口径） | 已做 |
 | 参数 | 无 | `BigoDanmakuArgs`、`BigoApi.danmakuArgs`，`BigoApi.room(studio, danmaku: true)` 只在进房和录制详情带 | 已做 |

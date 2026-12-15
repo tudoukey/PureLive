@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 33-1～33-7，另按“统一原则”补了受限类型、拉流容错）记在 [record.md](record.md)；弹幕由 D01.30 接上，名字颜色和徽章（B-14）在弹幕层由 E06.1 c7 补上
 - 旧编号：M4.33、M4.U.33、T02c.15
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)（受限类型、开播时间）；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；弹幕 [D01.30](../../../D-弹幕/D01-平台弹幕协议/D01.30-17LIVE弹幕/README.md)（Ably，频道名就是房间号）；聊天行显示名字颜色和徽章在 [E06.2](../../E06-平台层升级/E06.2-平台层新数据接到界面/README.md) 阶段“名字颜色和徽章”；“优先 H.264”设置在 J01.1、A11.3，画质 id 对照给 [J02.1](../../../J-设置和数据/J02-存储和加密/J02.1-存储和迁移/record.md)；FLV codec 12 的播放在 G 组；决定 D-001、D-017、D-018
-- 代码：`packages/live_core/lib/src/sites/seventeenlive/`（`seventeenlive_api.dart` 870 行解析、链接、画质，`seventeenlive_site.dart` 309 行请求编排；平台 id 是 `17live`，Dart 文件名和类名不能以数字开头，所以叫 `seventeenlive`）；应用里在 `apps/pure_live/lib/app/platforms.dart:185` 建适配器（传入 `preferH264`）、`:237` 建弹幕连接；样本 `fixtures/17live/`（10 组，另有弹幕帧 `danmaku/` 和生成 3.x 冻结输出的 `legacy_expected.dart`）
+- 代码：`packages/live_core/lib/src/sites/seventeenlive/`（`seventeenlive_api.dart` 870 行解析、链接、画质，`seventeenlive_site.dart` 309 行请求编排；平台 id 是 `17live`，Dart 文件名和类名不能以数字开头，所以叫 `seventeenlive`）；应用里在 `apps/swipe_world/lib/app/platforms.dart:185` 建适配器（传入 `preferH264`）、`:237` 建弹幕连接；样本 `fixtures/17live/`（10 组，另有弹幕帧 `danmaku/` 和生成 3.x 冻结输出的 `legacy_expected.dart`）
 
 ## 目标
 

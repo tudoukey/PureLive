@@ -1,6 +1,6 @@
 # J02.2 降级再升级的数据迁移
 
-来源：[327](https://github.com/wzgrx/PureLive/issues/327)。
+来源：[327](https://github.com/tudoukey/SwipeWorld/issues/327)。
 
 真实SQLite重现已发布旧版noop降级回写version、保留已有表；兼容结构幂等补缺并保留所有行。
 

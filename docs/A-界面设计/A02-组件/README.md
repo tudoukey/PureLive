@@ -6,7 +6,7 @@
 
 - 包括：
   - `packages/live_ui/lib/src/widgets/` 下的组件（42 个文件，清单见“代码地图”），以及它们的状态（默认、悬停、键盘焦点、按下、禁用、进行中）和深浅主题下的样子。
-  - 应用里把组件接到页面的共用部分：`apps/pure_live/lib/shared/rooms/room_grid.dart`（列表外壳：状态页、横幅、回到顶部、翻页快捷键）、`shared/rooms/paging.dart`（电脑翻页栏）、`shared/rooms/room_menu.dart`（卡片对话框、撤销提示条）、`shared/panels/side_panel.dart`（直播间和多画面的面板 `RoomSidePanel`）、`routes/app_navigator.dart`（`AppNavigator.toast`）、`app/app.dart:70`（提示条的根 `AppToaster`）。
+  - 应用里把组件接到页面的共用部分：`apps/swipe_world/lib/shared/rooms/room_grid.dart`（列表外壳：状态页、横幅、回到顶部、翻页快捷键）、`shared/rooms/paging.dart`（电脑翻页栏）、`shared/rooms/room_menu.dart`（卡片对话框、撤销提示条）、`shared/panels/side_panel.dart`（直播间和多画面的面板 `RoomSidePanel`）、`routes/app_navigator.dart`（`AppNavigator.toast`）、`app/app.dart:70`（提示条的根 `AppToaster`）。
 - 不包括（归哪里）：
   - 颜色、字号、图标的定义 → [A01](../A01-设计系统/README.md)；滚动物理、下拉刷新、弹簧（`scrolling.dart`、`refresh_view.dart`、`motion.dart`）→ [A03](../A03-动效和手感/README.md)；尺寸分档 → [A04](../A04-尺寸和适配/README.md)；全应用的读屏、焦点、对比度检查 → [A05](../A05-无障碍/README.md)。
   - 组件在具体页面里的样子和内容：房间卡片的设计 → A09.1；直播间画面上的状态、中间按钮 → A07.7、A07.10；录制图形 → A10.3；设置页 → A11；电视样式（焦点放大、近白描边）→ A17.1。这些组件的文件在 `widgets/` 里，代码地图照列，设计由那些任务管。
@@ -21,11 +21,11 @@
   - 卡片：`LiveRoomCard`（A09.1）、卡片长按的 `CardDialog`、关注按钮 `FollowPill`。
 - 内部怎么工作：
   - 组件只依赖 Flutter 和 `live_ui` 自己；页面的数据由应用转成小的输入类型（`RoomCardData`、`RoomAudience`、`VideoStateAction`、`AppMenuEntry`、`AppDialogOption`），文字和加载样式从 `LiveUiScope` 读（`packages/live_ui/lib/src/scope.dart:289`）。
-  - 提示条：页面调 `AppNavigator.toast(…)`（`apps/pure_live/lib/routes/app_navigator.dart:33`、`:38`）→ 应用根的 `AppToaster`（`apps/pure_live/lib/app/app.dart:70`）→ 根 `ScaffoldMessenger` 上 `showAppToastOn`（`packages/live_ui/lib/src/widgets/app_toast.dart:130`，新的替换旧的，同一句显示期间不重复）；全屏时直播间把提示条抬到下栏上方（`features/live_play/live_play_page.dart` 的 `_toastsAboveBars`）。
+  - 提示条：页面调 `AppNavigator.toast(…)`（`apps/swipe_world/lib/routes/app_navigator.dart:33`、`:38`）→ 应用根的 `AppToaster`（`apps/swipe_world/lib/app/app.dart:70`）→ 根 `ScaffoldMessenger` 上 `showAppToastOn`（`packages/live_ui/lib/src/widgets/app_toast.dart:130`，新的替换旧的，同一句显示期间不重复）；全屏时直播间把提示条抬到下栏上方（`features/live_play/live_play_page.dart` 的 `_toastsAboveBars`）。
   - 小菜单：`showAppMenu`（`app_menu.dart:88`）和 `showSmallMenu`（`stream_menu_button.dart:174`）都走 `showAnchoredMenu`（`anchored_menu.dart:47`）：推一个不变暗的 `PopupRoute`，先排版拿到菜单高度，再由 `_AnchoredMenuLayout.getPositionForChild`（`:192-209`）定上下；屏幕尺寸变了直接关掉（`:124-129`）。
   - 对话框：所有 `showAppConfirmDialog`、`showAppOptionDialog` 等都包一层 `AppDialog`（`app_dialog.dart:42`），`DialogKeys`（`dialog_keys.dart:12`）管回车和 Esc，`DialogButtonsTheme`（`dialog_buttons_theme.dart:6`）把按钮字放到 14。
   - 列表外壳没有做成一个组件：每个列表页用 `AppRefreshView`（A03.1）+ `room_grid.dart` 的 `loadErrorStatus`（`:290`）、`StatusBanner`（`:230`、`:335`、`:635`）、`ScrollJumpButtons`（`:197-209`）拼起来。
-- 用在页面（2026-10-03，`apps/pure_live/lib` 里用到它的文件数）：`AppStatusView` 22、`AppDialog` 20、`showAppDialog` 28、`DialogActionButton` 19、`ListenableSelector` 17、`SettingsGroup` 16、`showAppConfirmDialog` 16、`CommonAvatar` 14、`SettingsLinkRow` 12、`SettingsSwitchRow` 11、`ReadableContent` 10、`AppToast` 8、`AppChip` 7、`settingsPageAppBar` 7、`TabLabel` 6、`AppRefreshView` 6、`showAppMenu` 5、`AppMenuButton` 5、`showAdaptivePanel` 4、`ScrollableTabBar` 4、`DialogOptionRow` 4、`showAppOptionDialog` 3、`StreamMenuButton` 3、`LiveRoomCard` 3、`EscapeBack` 3；应用里（除电视）已经没有 `AlertDialog(`、`SimpleDialog(`、`showModalBottomSheet`、`RefreshIndicator`、`PopupMenuButton`、`activeThumbColor`。
+- 用在页面（2026-10-03，`apps/swipe_world/lib` 里用到它的文件数）：`AppStatusView` 22、`AppDialog` 20、`showAppDialog` 28、`DialogActionButton` 19、`ListenableSelector` 17、`SettingsGroup` 16、`showAppConfirmDialog` 16、`CommonAvatar` 14、`SettingsLinkRow` 12、`SettingsSwitchRow` 11、`ReadableContent` 10、`AppToast` 8、`AppChip` 7、`settingsPageAppBar` 7、`TabLabel` 6、`AppRefreshView` 6、`showAppMenu` 5、`AppMenuButton` 5、`showAdaptivePanel` 4、`ScrollableTabBar` 4、`DialogOptionRow` 4、`showAppOptionDialog` 3、`StreamMenuButton` 3、`LiveRoomCard` 3、`EscapeBack` 3；应用里（除电视）已经没有 `AlertDialog(`、`SimpleDialog(`、`showModalBottomSheet`、`RefreshIndicator`、`PopupMenuButton`、`activeThumbColor`。
 - 完成度（和 3.x 对照）：
   - 一致的：状态出现的时机、“加载样式”（85 种）、头像尺寸和缓存、计数长按连加、二维码画法、一级标签的样子和滚轮横滚、设置页结构（组标题 + 卡片 + 行、左边图标）、窄屏换行、回到顶部 / 底部、电脑翻页栏、四种弹法和用在哪、对话框主题（圆角 24、标题 20/600）、取消在左、提示条 3 秒和同一句不重复。
   - 确认过的改动：A02.1 的 c1～c21（C1～C4 按 A）、A02.2 的 c1～c14（D1～D4 按 A）、A02.3 的 c1～c4；维护者另定的“设置类对话框写明动作”“剩下 3 个原生弹出菜单换成小菜单”；D-011（标题位置）、D-021（直播间取消关注用小菜单）。
@@ -47,7 +47,7 @@
 | `count_button.dart` | `CounterControl`（`:15`，− 值 + 的描边控件，← → 可调 `:204`）、`CountButton`（`:218`，整数步进，长按从上一次的值连加） | A02.1 c10 |
 | `qr_code_widget.dart` | `QrColors`（`:6`）、`QrCodeWidget`（`:21`，逐模块画、白底黑码）、`QrCodeStatus`（`:71`）、`QrCodeCard`（`:99`，状态盖在原位置） | A02.1 c11 |
 | `tab_label.dart` | `TabLabel`（`:12`，标签字、数量或角标、键盘焦点框 `:62-66`）、`SecondaryTabBar`（`:79`，二级标签） | A02.1 c12 |
-| `scrollable_tab_bar.dart` | `ScrollableTabBar`（`:7`，电脑上滚轮和鼠标拖动横滚标签条，来自上游 liuchuancong/pure_live） | A01.1（照 3.x） |
+| `scrollable_tab_bar.dart` | `ScrollableTabBar`（`:7`，电脑上滚轮和鼠标拖动横滚标签条，来自上游 liuchuancong/swipe_world） | A01.1（照 3.x） |
 | `app_chip.dart` | `appChipHeight` 36（`:5`）、`AppChip`（`:14`）、`appChipTheme`（`:38`，主题里的芯片）、`AppChipSide`（`:58`，按状态的描边和焦点框） | A02.1 c13 |
 | `settings_row.dart` | `settingsRowNarrowWidth` 360（`:18`）、`settingsRowLargeText` 1.5（`:21`）、`SettingsRowStyle`（`:26`，手机或电视样式）、`SettingsHighlight`/`HighlightedText`（`:42`、`:58`，搜索命中高亮）、`SettingsGroup`（`:118`）、`SettingsGroupTitle`（`:198`）、`SettingsNote`（`:232`）、`SettingsRow`（`:261`，焦点框 `:475-480`）、`SettingsLinkRow`（`:500`）、`SettingsSwitchRow`（`:640`）、`SettingsSliderRow`（`:720`）、`SettingsCounterRow`（`:886`）、`SettingsChipsRow`（`:994`）、`SettingsChoiceChips`（`:1042`）、`SettingsSwatch`（`:1072`）、`SettingsSearchField`（`:1095`） | A11.1、A02.1 c14～c17 |
 | `settings_tiles.dart` | `readableContentMaxWidth` 720（`:12`）、`ReadableContent`（`:16`）；3.x 的设置构建函数已删（`:3-8` 的注释） | A02.1 c18 |
@@ -74,7 +74,7 @@
 | `record_glyph.dart` | `RecordGlyphState`（`:10`，七种）、`RecordGlyph`（`:41`）、`RecordGlyphPainter`（`:154`）、`formatRecordingTime`（`:314`）、`RecordingBadge`（`:328`） | A10.3 |
 | `pip_danmaku_preview.dart` | `PipDanmakuPreview`（`:12`，设置页的小窗弹幕预览，自己一层、减少动态效果时静止） | A11.3 |
 | `emote_text.dart` | `ChatSegment`、`ChatTextSegment`、`ChatEmoteSegment`（`:6`、`:12`、`:30`）、`EmoteText`（`:57`，文字和表情图混排） | A01.1（B-12、B-13） |
-| `json_tree.dart` | `JsonTreeLine`（`:7`）、`jsonTreeLines`（`:30`）、`jsonTreeOpenLevels`（`:53`）、`JsonTreeSliver`（`:79`，3.x flutter_json 的树，只建屏幕上的行；设置 → 数据里看设置的 JSON，`apps/pure_live/lib/features/settings/data_tools.dart:582`） | A11.5 |
+| `json_tree.dart` | `JsonTreeLine`（`:7`）、`jsonTreeLines`（`:30`）、`jsonTreeOpenLevels`（`:53`）、`JsonTreeSliver`（`:79`，3.x flutter_json 的树，只建屏幕上的行；设置 → 数据里看设置的 JSON，`apps/swipe_world/lib/features/settings/data_tools.dart:582`） | A11.5 |
 | `listenable_selector.dart` | `ListenableSelector`（`:6`，只在选中的部分变化时重建，局部刷新） | A07.1 |
 | `refresh_rate.dart` | `RefreshRateMode`（`:7`）、`AdaptiveRefreshRateController`（`:29`）、`AdaptiveRefreshRateScope`（`:137`）：Android 界面刷新率三档 | A01.1（照 3.x），R02 |
 | `scrolling.dart`、`refresh_view.dart` | 滚动物理和下拉刷新 | 见 [A03](../A03-动效和手感/README.md) |
@@ -83,14 +83,14 @@
 
 | 文件 | 职责 |
 |---|---|
-| `apps/pure_live/lib/app/app.dart` | `:70` `AppToaster`（根 `ScaffoldMessenger`）；`:240` `LiveUiScope` |
-| `apps/pure_live/lib/routes/app_navigator.dart` | `:15` `ToastPresenter`、`:33` `toast`、`:38` 带操作的提示条 |
-| `apps/pure_live/lib/shared/rooms/room_grid.dart` | 列表外壳：`ScrollJumpButtons` 的应用版（`:197-209`）、流量提醒横幅（`:230`）、`loadErrorStatus`（`:290`）、出错横幅（`:335`）、电脑 ← → 翻页（`:583`）、`AppRefreshView`（`:616`、`:699`）、说明横幅（`:635`） |
-| `apps/pure_live/lib/shared/rooms/paging.dart` | `usesDesktopPages`（`:18`，宽 >680 且不是手机系统）、电脑翻页栏（上一页 `:188`、下一页 `:204`、每页条数 `:237`） |
-| `apps/pure_live/lib/shared/rooms/room_menu.dart` | 卡片对话框的内容、取消关注后的“撤销”提示条 |
-| `apps/pure_live/lib/shared/rooms/room_cards.dart` | 房间模型 → `RoomCardData`；`isPhoneDevice`（`:123`） |
-| `apps/pure_live/lib/shared/panels/side_panel.dart` | `RoomSidePanel`（`:24`）：直播间和多画面的面板，标题栏下拉关闭（带速度的弹簧，A03.2） |
-| `apps/pure_live/lib/shared/danmaku/setting_rows.dart` | 面板里的组标题、弹幕设置行（直播间和设置页共用） |
+| `apps/swipe_world/lib/app/app.dart` | `:70` `AppToaster`（根 `ScaffoldMessenger`）；`:240` `LiveUiScope` |
+| `apps/swipe_world/lib/routes/app_navigator.dart` | `:15` `ToastPresenter`、`:33` `toast`、`:38` 带操作的提示条 |
+| `apps/swipe_world/lib/shared/rooms/room_grid.dart` | 列表外壳：`ScrollJumpButtons` 的应用版（`:197-209`）、流量提醒横幅（`:230`）、`loadErrorStatus`（`:290`）、出错横幅（`:335`）、电脑 ← → 翻页（`:583`）、`AppRefreshView`（`:616`、`:699`）、说明横幅（`:635`） |
+| `apps/swipe_world/lib/shared/rooms/paging.dart` | `usesDesktopPages`（`:18`，宽 >680 且不是手机系统）、电脑翻页栏（上一页 `:188`、下一页 `:204`、每页条数 `:237`） |
+| `apps/swipe_world/lib/shared/rooms/room_menu.dart` | 卡片对话框的内容、取消关注后的“撤销”提示条 |
+| `apps/swipe_world/lib/shared/rooms/room_cards.dart` | 房间模型 → `RoomCardData`；`isPhoneDevice`（`:123`） |
+| `apps/swipe_world/lib/shared/panels/side_panel.dart` | `RoomSidePanel`（`:24`）：直播间和多画面的面板，标题栏下拉关闭（带速度的弹簧，A03.2） |
+| `apps/swipe_world/lib/shared/danmaku/setting_rows.dart` | 面板里的组标题、弹幕设置行（直播间和设置页共用） |
 
 测试：
 
@@ -106,8 +106,8 @@
 | `packages/live_ui/test/settings_playback_widgets_test.dart`（5） | 长值换行、危险行、计数长按、弹幕预览、JSON 树 |
 | `packages/live_ui/test/live_room_card_test.dart`（14）、`room_card_test.dart`（4） | 房间卡片、紧凑行、关注按钮、网格列数、`showAdaptivePanel`；卡片高度和外观 JSON |
 | `packages/live_ui/test/widgets_test.dart`（18）、`loading_ring_test.dart`（1） | 计数、刷新率控制器、`EmoteText`、二维码、标签条滚轮、`VideoStateView`、`VideoCentreButton`、`ReadableContent`；默认转圈不离屏绘制 |
-| `apps/pure_live/test/shared/side_panel_test.dart` | `RoomSidePanel` 的下拉关闭手感（A03.2） |
-| `apps/pure_live/test/features/live_play/room_popups_test.dart`、`live_play_popups_test.dart` | 直播间里的提示条位置、小菜单贴按钮（A02.3、A07.12） |
+| `apps/swipe_world/test/shared/side_panel_test.dart` | `RoomSidePanel` 的下拉关闭手感（A03.2） |
+| `apps/swipe_world/test/features/live_play/room_popups_test.dart`、`live_play_popups_test.dart` | 直播间里的提示条位置、小菜单贴按钮（A02.3、A07.12） |
 
 ## 3.x 基线
 
@@ -124,7 +124,7 @@
 | 状态页按窗口判断横排（不是约束） | `status_view.dart:236` | 分屏、小窗时可能按整窗口排 | 有意的（`SliverFillRemaining` 里不能用 `LayoutBuilder`）；A04.1 换常量时复查 |
 | 设置行的标题、说明、值、计数的字号写死 | `settings_row.dart:363`、`:369`、`:591`、`:622`；`count_button.dart:144` | 不跟五个字号设置走 | A01.2 第 3 阶段 |
 | 组件里直接写 `Icons.*` 22 处 | `count_button.dart:191`、`status_view.dart:139-142` 等（清单在 A01.3 任务书） | `AppIcons` 不是唯一入口 | A01.3 第 3 阶段 |
-| 图标按钮（画面比例等）的小菜单贴 48 的点击区，离图标比清晰度菜单离外框远一点 | `apps/pure_live/lib/features/live_play/player/bar_parts.dart` 两处 anchor | 看起来不完全一致 | A02.3“待选和决定”，维护者看一眼 |
+| 图标按钮（画面比例等）的小菜单贴 48 的点击区，离图标比清晰度菜单离外框远一点 | `apps/swipe_world/lib/features/live_play/player/bar_parts.dart` 两处 anchor | 看起来不完全一致 | A02.3“待选和决定”，维护者看一眼 |
 | `showAppMessageDialog`、`showAppInputDialog` 应用里没人用；`KeepAliveWrapper` 应用里没人用 | `app_dialog.dart:508`、`:638`；`scrolling.dart:154` | 多余的公开接口 | 保留（有测试，以后的页面会用）；`KeepAliveWrapper` 可在下次改 `scrolling.dart` 时删掉 |
 | 还有三处不是统一组件：版本的三个 `Dialog`、启动失败页的原生 `SnackBar`、本地发送星标行的 `showGeneralDialog` | `features/version/release_history_view.dart:256`、`update_prompt.dart:202`、`update_download.dart:606`；`app/launch_failure.dart:119`；`features/live_play/local_interaction/local_composer.dart:344` | 版本的是 A06.3 有意保留的版式；启动失败页在主题之前，可以接受 | A02.2 偏差里记下，不另开任务 |
 | 效果图工具 `kit.css` 没有提示条深色反色、菜单说明行和禁用项、对话框按钮规则，500 字重被映射成粗体 | `tools/ui/mock/kit/kit.css:125` 等 | 以后出图要在任务里自己补样式 | 没有任务管，建议在 Z 组登记 |
@@ -137,7 +137,7 @@
 
 ## 测试和验证
 
-- 自动测试：`cd packages/live_ui && flutter test`（上表 18 个测试文件，178 个用例声明，有几个按尺寸或主题循环）；应用里组件的用法在 `apps/pure_live/test/` 各页面的测试里（例如热门、搜索、扫码登录、分区、观看记录的状态页断言，8 处“主要按钮写明动作”的断言）。缺的：没有 `meetsGuideline`（A04.1、A05.1 加）；没有截图对照测试。
+- 自动测试：`cd packages/live_ui && flutter test`（上表 18 个测试文件，178 个用例声明，有几个按尺寸或主题循环）；应用里组件的用法在 `apps/swipe_world/test/` 各页面的测试里（例如热门、搜索、扫码登录、分区、观看记录的状态页断言，8 处“主要按钮写明动作”的断言）。缺的：没有 `meetsGuideline`（A04.1、A05.1 加）；没有截图对照测试。
 - 真机：照 [A02.1 的 verify.md](A02.1-通用组件/verify.md)（12 步）、[A02.2 的 verify.md](A02.2-弹窗组件/verify.md)（9 步）、[A02.3 的 verify.md](A02.3-贴着按钮的小菜单/verify.md)（7 步）。[S02 的真机清单](../../S-质量和验证/S02-真机验证/CHECKLIST.md)里相关的：第 4 节第 1 条（关注下拉刷新、状态）、第 9 条（卡片长按：关注、设标签、分享）。
 
 ## 路线

@@ -94,7 +94,7 @@ def main():
     if not swift:
         raise RuntimeError('Native Swift/Foundation runtime required; no simulated success')
     reports = {}
-    with tempfile.TemporaryDirectory(prefix='purelive-apple-path-') as directory:
+    with tempfile.TemporaryDirectory(prefix='swipeworld-apple-path-') as directory:
         for label, legacy in [('current',False),('legacy-control',True)]:
             file = Path(directory) / (label + '.swift')
             file.write_text(program(values[0], legacy))

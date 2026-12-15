@@ -1,8 +1,8 @@
 # X03.1 电视模式：外壳、焦点导航、直播浏览和基本直播间
 
 - 日期：2026-10-01
-- 目录：`apps/pure_live/lib/tv/`（新）、`lib/app/ui_mode.dart`（新）、`lib/app/app.dart`、`lib/app/bootstrap.dart`、`lib/routes/tv_router.dart`（新）、`lib/pages/settings/settings_catalog.dart`（只加一行）、`android/`、`packages/live_store`（只加一个设置）、翻译文件（只加键）
-- 电视版来源：pure_live_TV（`~/ref/pure_live_TV`，AGPL-3.0，提交 `b9d2f739`）的 `lib/core/widgets/`（`tv_focusable.dart`、`tv_focus_style.dart`、`tv_focus_restorer.dart`、`tv_room_card.dart`、`tv_tab_bar.dart`、`tv_input_field.dart`）、`lib/core/utils/dpad_long_press_gate.dart`、`lib/core/theme/`（`tv_theme_data.dart`、`tv_text_scale.dart`、`tv_palette_defaults.dart`）、`lib/core/dialog/`（`tv_dialog.dart`、`tv_select_dialog.dart`、`tv_confirm_dialog.dart`）、`lib/features/home/home_page.dart`、`lib/services/theme_settings/theme_settings_controller.dart`（网格列数）、`lib/modules/live/{hot,favorite,areas,favorite_areas,history,search,iptv}`、`lib/modules/live/playback/widgets/player_key_scope.dart`、`android/app/src/main/AndroidManifest.xml` 和 `res/drawable*/app_banner.png`
+- 目录：`apps/swipe_world/lib/tv/`（新）、`lib/app/ui_mode.dart`（新）、`lib/app/app.dart`、`lib/app/bootstrap.dart`、`lib/routes/tv_router.dart`（新）、`lib/pages/settings/settings_catalog.dart`（只加一行）、`android/`、`packages/live_store`（只加一个设置）、翻译文件（只加键）
+- 电视版来源：SwipeWorld_TV（`~/ref/SwipeWorld_TV`，AGPL-3.0，提交 `b9d2f739`）的 `lib/core/widgets/`（`tv_focusable.dart`、`tv_focus_style.dart`、`tv_focus_restorer.dart`、`tv_room_card.dart`、`tv_tab_bar.dart`、`tv_input_field.dart`）、`lib/core/utils/dpad_long_press_gate.dart`、`lib/core/theme/`（`tv_theme_data.dart`、`tv_text_scale.dart`、`tv_palette_defaults.dart`）、`lib/core/dialog/`（`tv_dialog.dart`、`tv_select_dialog.dart`、`tv_confirm_dialog.dart`）、`lib/features/home/home_page.dart`、`lib/services/theme_settings/theme_settings_controller.dart`（网格列数）、`lib/modules/live/{hot,favorite,areas,favorite_areas,history,search,iptv}`、`lib/modules/live/playback/widgets/player_key_scope.dart`、`android/app/src/main/AndroidManifest.xml` 和 `res/drawable*/app_banner.png`
 - 用到的 v4 模块：`live_core` 的平台、`live_store` 的设置/关注/历史/关注分区、`lib/shared/` 的卡片数据（`AudiencePolicy.cardOf`）、取数（`RoomFeed`、`AreaRoomSource`）、卡片菜单（`showRoomMenu`、`followRoom`、`unfollowRoom`）和飞行弹幕层，I01.1 的 provider，M13 各页公开的控制器（`popularCatalogProvider`、`favoriteControllerProvider`、`AreaCatalog`、`SearchModel`、`SearchHistory`、`LiveRoomController`、`RoomBackgroundPolicy`）
 
 ## 做法
@@ -10,8 +10,8 @@
 ### 模式判断
 
 - 新设置 `uiMode`（`live_store`，只做添加）：`auto`（默认）/`phone`/`tv`。作用域是 `internal`：只留在本机，不进备份，重置设置也不动它——手机的备份恢复到电视上不会把电视切成手机界面。
-- “是不是电视”在启动时问一次（`AppBootstrap.start` → `TvDevice.detect()`）：Android 经原生通道 `pure_live/app` 的 `isTelevision`，`UiModeManager.currentModeType == UI_MODE_TYPE_TELEVISION` 或有 `android.software.leanback` 特性就算电视；其他系统一律不是。结果放在 `televisionDeviceProvider`（测试可覆盖）。
-- `PureLiveApp` 每次构建按 `uiMode` 和设备算出要不要电视界面；变了就**直接重建**路由（电视用 `buildTvRouter`，否则 `buildAppRouter`），从首页开始，旧路由在下一帧释放，不用重启。电视界面外面再包一层 `TvAppFrame`。
+- “是不是电视”在启动时问一次（`AppBootstrap.start` → `TvDevice.detect()`）：Android 经原生通道 `swipe_world/app` 的 `isTelevision`，`UiModeManager.currentModeType == UI_MODE_TYPE_TELEVISION` 或有 `android.software.leanback` 特性就算电视；其他系统一律不是。结果放在 `televisionDeviceProvider`（测试可覆盖）。
+- `SwipeWorldApp` 每次构建按 `uiMode` 和设备算出要不要电视界面；变了就**直接重建**路由（电视用 `buildTvRouter`，否则 `buildAppRouter`），从首页开始，旧路由在下一帧释放，不用重启。电视界面外面再包一层 `TvAppFrame`。
 - 设置入口两处：手机/桌面设置页“外观 → 主题”组里加了“界面模式”一行（三选一，说明“切换后立即生效”）；电视设置页第一行也是它。
 
 ### 路由和外壳
@@ -58,7 +58,7 @@
 | 网络电视 | `tv/pages/tv_iptv_pane.dart` | IPTV 平台的推荐（内置热门列表）和分类（导入的播放列表）：左边播放列表，右边频道（带编号）；进频道后上下键在这个播放列表里换台；“IPTV管理”打开现有的导入管理页 |
 | 设置 | `tv/pages/tv_settings_pane.dart` | 界面模式、主题模式、主题颜色（6 个预设，选了就关掉系统动态色）、文字大小（90%～160%）、默认画质、弹幕开关、弹幕大小、弹幕透明度；网络与代理、更多设置打开现有设置页（代理直接定位到“网络与代理”分区）。OK 打开选项对话框（当前项打勾并聚焦），左右键直接切换上一个/下一个值，开关类 OK 直接翻转 |
 
-**遥控器输入**（搜索框，`TvInputField` + `TvTextInput`）：输入框平时只是显示（方向键照常移动），按 OK 才输入。Android 上调原生通道 `pure_live/app` 的 `inputText`，弹出原生对话框里的 `EditText`，由它唤起系统输入法（电视自带输入法、支持的盒子可以语音输入），确认或输入法的“完成/搜索”键返回文字。电视版遇到的问题是 Flutter 的文字输入在部分电视盒子上打不开输入法（flutter#154924），它用原生平台视图解决；这里用原生对话框，不需要平台视图和额外的包。其他系统（桌面、测试）用 Flutter 对话框里的输入框。
+**遥控器输入**（搜索框，`TvInputField` + `TvTextInput`）：输入框平时只是显示（方向键照常移动），按 OK 才输入。Android 上调原生通道 `swipe_world/app` 的 `inputText`，弹出原生对话框里的 `EditText`，由它唤起系统输入法（电视自带输入法、支持的盒子可以语音输入），确认或输入法的“完成/搜索”键返回文字。电视版遇到的问题是 Flutter 的文字输入在部分电视盒子上打不开输入法（flutter#154924），它用原生平台视图解决；这里用原生对话框，不需要平台视图和额外的包。其他系统（桌面、测试）用 Flutter 对话框里的输入框。
 
 ## 基本直播间（`tv/room/`）
 
@@ -110,13 +110,13 @@
 
 ## 构建
 
-`flutter build apk --debug` 通过（包名 `com.mystyle.purelive.v4dev`），没有往任何设备安装。`aapt2 dump badging` 看到：`leanback-launchable-activity` 是 `MainActivity`，`banner='res/drawable/banner.png'`；`leanback`、`touchscreen`、`camera`、`wifi` 都是“不强制”。清单为此加了一行 `android.hardware.wifi required=false`（Wi-Fi 权限会隐含要求 Wi-Fi，只有网线的电视盒子没有）。
+`flutter build apk --debug` 通过（包名 `com.tudoukey.swipeworld.v4dev`），没有往任何设备安装。`aapt2 dump badging` 看到：`leanback-launchable-activity` 是 `MainActivity`，`banner='res/drawable/banner.png'`；`leanback`、`touchscreen`、`camera`、`wifi` 都是“不强制”。清单为此加了一行 `android.hardware.wifi required=false`（Wi-Fi 权限会隐含要求 Wi-Fi，只有网线的电视盒子没有）。
 
 构建时 FFmpeg 构建钩子每次都从 GitHub Release 重新下载根 `pubspec.yaml` 里的 Android 包（远程地址不读缓存），这次经代理下载总在中途断开；验证时临时把那一行指向主仓库已下载的同一个文件，构建后已还原，没有提交。合并的人如果遇到同样的断流可以照此处理，长期办法是让钩子先查缓存（另议）。
 
 ## 测试
 
-新增 `apps/pure_live/test/tv/tv_test.dart`（8 个，加速流程只测主要路径，按键都用 `sendKeyEvent` 模拟，返回键用 `handlePopRoute`）：
+新增 `apps/swipe_world/test/tv/tv_test.dart`（8 个，加速流程只测主要路径，按键都用 `sendKeyEvent` 模拟，返回键用 `handlePopRoute`）：
 
 | 用例 | 内容 |
 |---|---|
@@ -150,6 +150,6 @@
 - `lib/app/bootstrap.dart`：`start` 里加了一行 `await TvDevice.detect()`。
 - `lib/routes/`：只新增 `tv_router.dart`，没有改 `app_router.dart`（`pageRoutes` 被它复用，以后加页面两边自动都有）。
 - `lib/pages/settings/settings_catalog.dart`：“外观 → 主题”组语言一行后面加了 `ui_mode` 一行。
-- `android/`：`MainActivity.kt` 的 `pure_live/app` 通道加了 `isTelevision`、`inputText`；清单加了注释和 `android.hardware.wifi required=false`；`res/drawable/banner.png` 换图，新增 `res/drawable-xhdpi/banner.png`。
+- `android/`：`MainActivity.kt` 的 `swipe_world/app` 通道加了 `isTelevision`、`inputText`；清单加了注释和 `android.hardware.wifi required=false`；`res/drawable/banner.png` 换图，新增 `res/drawable-xhdpi/banner.png`。
 - 翻译：只加键（`tv_` 前缀 69 个、`ui_mode*` 6 个），两个文件仍按键名排序、4 空格缩进。
 - `packages/live_store`：`Settings.uiMode` 和 `all` 末尾一项，测试加 1 个。

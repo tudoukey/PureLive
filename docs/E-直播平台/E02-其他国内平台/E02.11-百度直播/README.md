@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 30-1～30-10）记在 [record.md](record.md)；聊天由 D01.27 接上
 - 旧编号：M4.30、M4.U.30、T02b.11
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)（用 `unknown` 表示受限的平台之一，已改）；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；预告房间显示未开播（UPGRADES A-6）在 [E06.1](../../E06-平台层升级/E06.1-已批准升级的余项/README.md) 确认；聊天 [D01.27](../../../D-弹幕/D01-平台弹幕协议/D01.27-百度直播弹幕/README.md)；回放点播在 G02.1、C01.1；“优先 H.264”设置在 J01.1、A11.3；画质 id 迁移在 J02.1；决定 D-001、D-017、D-018
-- 代码：`packages/live_core/lib/src/sites/baidulive/`（`baidulive_api.dart` 1346 行解析和链接，`baidulive_site.dart` 403 行请求编排）；样本 `fixtures/baidulive/`（ls 共 14 项：12 组接口录制，另有 `legacy_expected.dart` 补出 3.x 冻结输出和弹幕样本目录 `danmaku/`）；应用在 `apps/pure_live/lib/app/platforms.dart:182` 建 `BaiduLiveSite(http, preferH264: preferH264)`
+- 代码：`packages/live_core/lib/src/sites/baidulive/`（`baidulive_api.dart` 1346 行解析和链接，`baidulive_site.dart` 403 行请求编排）；样本 `fixtures/baidulive/`（ls 共 14 项：12 组接口录制，另有 `legacy_expected.dart` 补出 3.x 冻结输出和弹幕样本目录 `danmaku/`）；应用在 `apps/swipe_world/lib/app/platforms.dart:182` 建 `BaiduLiveSite(http, preferH264: preferH264)`
 
 ## 目标
 
@@ -58,7 +58,7 @@
 ## 留下的问题
 
 - 30-10（UPGRADES，部分完成）：中文界面完成，名字为空时显示随界面语言的平台名；英文界面仍显示平台层给的中文公告 → [Z05.2](../../../Z-工程文档和维护/Z05-多语言/Z05.2-英文界面里平台给的中文/README.md)。
-- 默认画质：record.md 给播放的注意“‘优先 H.264’开时应只在 H.264 的档里按比例选”没有落实：`apps/pure_live/lib/shared/rooms/play_quality.dart:7` 的 `defaultQualityIndex` 只按名字和比例选，不看编码；H.264 的档排在前面，所以偏好“原画”时能选到 H.264，但偏好靠后的档（如“流畅”）按比例可能落到 H.265 的档。没有任务管（可并入 G01.2）。
+- 默认画质：record.md 给播放的注意“‘优先 H.264’开时应只在 H.264 的档里按比例选”没有落实：`apps/swipe_world/lib/shared/rooms/play_quality.dart:7` 的 `defaultQualityIndex` 只按名字和比例选，不看编码；H.264 的档排在前面，所以偏好“原画”时能选到 H.264，但偏好靠后的档（如“流畅”）按比例可能落到 H.265 的档。没有任务管（可并入 G01.2）。
 - 付费、封禁没有真实样本（70 张卡片、64 个房间命令都是 0）；清晰度列表里的 `hevc_flv` 这次没见到，用合成数据测。
 - `flv_avc_high`（1080p）没有用；`flv2`、`hls2` 本机解析不到，仍作备用线路。
 - 下播后再开播时 `create_time` 会不会更新没见到。

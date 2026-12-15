@@ -3,7 +3,7 @@
 - 规模：中；分组：刷新率；依赖：—；能否和别的任务同时做：可以和任何任务同时（只有它改 `MainActivity.kt` 的刷新率部分和 `platform/display_mode.dart`）
 - 出设计：不用（照调研报告和本任务单；改变手感的地方在记录里写清前后对比）
 - 先读：调研报告 `docs/V-需求和反馈/V03-审查和调研/V03.2-流畅度、刷新率、分辨率调研/README.md` 第 1 节（R1～R4、R6）；现有策略：`docs/R-性能和流畅度/R02-刷新率/R02.1-刷新率和帧率匹配/README.md`、`features/live_play/logic/room_refresh_rate.dart`
-- 可以改：`apps/pure_live/android/app/src/main/kotlin/`（只改刷新率相关）、`platform/display_mode.dart`、`features/live_play/logic/room_refresh_rate.dart`、`features/settings/`（只改刷新率那一行）、`docs/R-性能和流畅度/R02-刷新率/R02.1-刷新率和帧率匹配/README.md`；其他目录不改。
+- 可以改：`apps/swipe_world/android/app/src/main/kotlin/`（只改刷新率相关）、`platform/display_mode.dart`、`features/live_play/logic/room_refresh_rate.dart`、`features/settings/`（只改刷新率那一行）、`docs/R-性能和流畅度/R02-刷新率/R02.1-刷新率和帧率匹配/README.md`；其他目录不改。
 
 ## 要做的
 

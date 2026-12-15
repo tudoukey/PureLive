@@ -67,7 +67,7 @@ void main() {
   );
 
   test('two windows reject a whole stale batch, and cancellation never upserts deleted schedules', () async {
-    final dir = Directory.systemTemp.createTempSync('purelive_schedule_batch_');
+    final dir = Directory.systemTemp.createTempSync('swipeworld_schedule_batch_');
     addTearDown(() => dir.deleteSync(recursive: true));
     final first = await LiveStore.open(dir, cipher: const FakeCipher());
     final second = await LiveStore.open(dir, cipher: const FakeCipher());
@@ -252,7 +252,7 @@ void main() {
   });
 
   test('a persisted pending daily claim is not consumed and does not block tomorrow or allow old completion', () async {
-    final dir = Directory.systemTemp.createTempSync('purelive_schedule_pending_');
+    final dir = Directory.systemTemp.createTempSync('swipeworld_schedule_pending_');
     addTearDown(() => dir.deleteSync(recursive: true));
     final now = DateTime.utc(2026, 12, 4, 8);
     final room = LiveRoom(platform: SiteIds.bilibili, roomId: '324');

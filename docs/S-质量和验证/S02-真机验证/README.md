@@ -16,13 +16,13 @@
 ## 现状：做到哪、怎么工作的
 
 - **一次上机怎么做**（S02.2、S02.3 的实际做法，S02.5 任务书补了断网的做法）：
-  1. 构建：WSL 里 `source ~/tools/purelive-env.sh`，`cd apps/pure_live`，`flutter build apk --profile --target-platform android-arm64`（S02.2、S02.3 用的是 `288fec0ec` 的 arm64 profile 包；只看界面时 `--debug` 也行，看手感、动画节奏用 profile）。debug 和 profile 构建的包名是 `com.mystyle.purelive.v4dev`、应用名“纯粹直播 v4dev”（`apps/pure_live/android/app/build.gradle.kts:80-89`），和用户的 3.x 并存。
+  1. 构建：WSL 里 `source ~/tools/swipeworld-env.sh`，`cd apps/swipe_world`，`flutter build apk --profile --target-platform android-arm64`（S02.2、S02.3 用的是 `288fec0ec` 的 arm64 profile 包；只看界面时 `--debug` 也行，看手感、动画节奏用 profile）。debug 和 profile 构建的包名是 `com.tudoukey.swipeworld.v4dev`、应用名“刷界 v4dev”（`apps/swipe_world/android/app/build.gradle.kts:80-89`），和用户的 3.x 并存。
   2. 安装：`adb connect 192.168.1.2:5555`（端口会变，连不上先问维护者），`adb -s 192.168.1.2:5555 install -r build/app/outputs/flutter-apk/app-profile.apk`。
-  3. 上机前：`adb -s 192.168.1.2:5555 logcat -d | grep "adbd service requested"` 看有没有别的自动化程序在操作手机；`export PL_APP=com.mystyle.purelive.v4dev; source ~/tools/pl-adb.sh`（脚本第 7 行默认的 `.next` 是旧包名）；用 `adb shell am start -n com.mystyle.purelive.v4dev/com.mystyle.purelive.MainActivity` 把测试包调到前台。
+  3. 上机前：`adb -s 192.168.1.2:5555 logcat -d | grep "adbd service requested"` 看有没有别的自动化程序在操作手机；`export PL_APP=com.tudoukey.swipeworld.v4dev; source ~/tools/pl-adb.sh`（脚本第 7 行默认的 `.next` 是旧包名）；用 `adb shell am start -n com.tudoukey.swipeworld.v4dev/com.tudoukey.swipeworld.MainActivity` 把测试包调到前台。
   4. 操作：只用 `tap`、`key`、`text`、`swipe`、`tapl`（每次先 `need_pl` 检查前台是测试包），不用裸的 `adb shell input`；返回键之后不连着点，先重新检查前台。
-  5. 断网：**只断测试包的网**，不关 Wi-Fi（adb 走 Wi-Fi，关了连不回来）。K90 是 root 的：`UID=$(adb shell dumpsys package com.mystyle.purelive.v4dev | grep -m1 -o 'userId=[0-9]*' | cut -d= -f2)`，断 `adb shell su -c "iptables -I OUTPUT -m owner --uid-owner $UID -j REJECT; ip6tables -I OUTPUT -m owner --uid-owner $UID -j REJECT"`，恢复把 `-I` 换成 `-D`，做完 `adb shell su -c "iptables -S OUTPUT"` 确认没有残留。维护者手里拿着手机时也可以开关飞行模式。
+  5. 断网：**只断测试包的网**，不关 Wi-Fi（adb 走 Wi-Fi，关了连不回来）。K90 是 root 的：`UID=$(adb shell dumpsys package com.tudoukey.swipeworld.v4dev | grep -m1 -o 'userId=[0-9]*' | cut -d= -f2)`，断 `adb shell su -c "iptables -I OUTPUT -m owner --uid-owner $UID -j REJECT; ip6tables -I OUTPUT -m owner --uid-owner $UID -j REJECT"`，恢复把 `-I` 换成 `-D`，做完 `adb shell su -c "iptables -S OUTPUT"` 确认没有残留。维护者手里拿着手机时也可以开关飞行模式。
   6. 截图：`shot <名字>` 存到会话的临时目录，缩到宽 540 再看；要进仓库的放任务文件夹的 `verify/`（宽不超过 1080、单张不超过 300 KB）。
-  7. 日志：`adb logcat -d --pid=$(adb shell pidof com.mystyle.purelive.v4dev)`；应用自己的日志在“设置 → 数据 → 日志管理”（`apps/pure_live/lib/features/backup/log_page.dart`），打开“启用本地日志”后写文件，可导出（Cookie、令牌在写入前由 `apps/pure_live/lib/app/app_log.dart:127` 的 `redactSecrets` 去掉）。
+  7. 日志：`adb logcat -d --pid=$(adb shell pidof com.tudoukey.swipeworld.v4dev)`；应用自己的日志在“设置 → 数据 → 日志管理”（`apps/swipe_world/lib/features/backup/log_page.dart`），打开“启用本地日志”后写文件，可导出（Cookie、令牌在写入前由 `apps/swipe_world/lib/app/app_log.dart:127` 的 `redactSecrets` 去掉）。
   8. 结果：写进对应任务的 `verify.md`（步骤、期望、结果、截图）；清单式的验证写进 S02.x 的 `record.md` 或 `verify.md`；[CHECKLIST.md](CHECKLIST.md) 每条的“结果”一列写“通过（日期，任务）”或“有问题（现象，去向）”。
   9. 收尾：临时改过的系统设置全部恢复（动画 `animator_duration_scale`、`wm size`、`wm density`、系统刷新率、画中画和本地网络权限、灭屏时间、防火墙规则）。
 - **CHECKLIST 怎么用**：
@@ -42,12 +42,12 @@
 
 | 文件 | 职责 |
 |---|---|
-| `apps/pure_live/android/app/build.gradle.kts:42-50` | 正式包 `com.mystyle.purelive`、`minSdk 26`、`targetSdk 37`、版本号取 `pubspec.yaml`（现在 `4.0.0+5001`） |
-| `apps/pure_live/android/app/build.gradle.kts:63-89` | release 开 R8 和资源压缩（`isMinifyEnabled`、`isShrinkResources`）；debug、profile 加 `.v4dev` 后缀、不压缩 |
-| `apps/pure_live/integration_test/perf_test.dart`、`perf_driver.dart`、`perf/` | 手机上跑的 profile 基准（R01.1）；`flutter drive --profile` 会覆盖装 `.v4dev` |
-| `apps/pure_live/lib/app/app_log.dart` | 应用日志：等级、内存里 2000 条（`AppLog` `:144`）、“启用本地日志”时写文件，`redactSecrets`（`:127`）去掉 Cookie 和令牌 |
-| `apps/pure_live/lib/features/backup/log_page.dart` | 日志管理页（设置 → 数据）：按等级看、复制、导出（`_share` `:83`）、打开目录（`:95`）、清除（`:109`） |
-| `apps/pure_live/lib/features/live_play/logic/room_layout.dart:59-67` | 直播间布局怎么选：高 <480 且横着、宽 ≥600 是横屏手机，宽 ≥840 才是宽屏分栏（K90 看不到分栏的原因） |
+| `apps/swipe_world/android/app/build.gradle.kts:42-50` | 正式包 `com.tudoukey.swipeworld`、`minSdk 26`、`targetSdk 37`、版本号取 `pubspec.yaml`（现在 `4.0.0+5001`） |
+| `apps/swipe_world/android/app/build.gradle.kts:63-89` | release 开 R8 和资源压缩（`isMinifyEnabled`、`isShrinkResources`）；debug、profile 加 `.v4dev` 后缀、不压缩 |
+| `apps/swipe_world/integration_test/perf_test.dart`、`perf_driver.dart`、`perf/` | 手机上跑的 profile 基准（R01.1）；`flutter drive --profile` 会覆盖装 `.v4dev` |
+| `apps/swipe_world/lib/app/app_log.dart` | 应用日志：等级、内存里 2000 条（`AppLog` `:144`）、“启用本地日志”时写文件，`redactSecrets`（`:127`）去掉 Cookie 和令牌 |
+| `apps/swipe_world/lib/features/backup/log_page.dart` | 日志管理页（设置 → 数据）：按等级看、复制、导出（`_share` `:83`）、打开目录（`:95`）、清除（`:109`） |
+| `apps/swipe_world/lib/features/live_play/logic/room_layout.dart:59-67` | 直播间布局怎么选：高 <480 且横着、宽 ≥600 是横屏手机，宽 ≥840 才是宽屏分栏（K90 看不到分栏的原因） |
 | `~/tools/pl-adb.sh`（仓库外） | 带前台检查的 adb 辅助：`need_pl`、`tap`、`key`、`text`、`swipe`、`shot`、`ui`、`tapl` |
 | [CHECKLIST.md](CHECKLIST.md) | 按功能点的真机清单（本子分类的资料） |
 | [inventory/FEATURES.md](../../inventory/FEATURES.md) | 功能点编号、3.x 位置、4.x 位置、“没验证”的标记和由哪个任务验证 |
@@ -71,7 +71,7 @@
 | “等重试用完造录制失败”在 H01.5 修好前走不通：断网先触发的 EOF 不计重试次数，任务一直快速重连 | `packages/live_record/lib/src/policy.dart` 的 `shouldEnterPollingAfterRetryLimit`（[H01.5](../../H-录制/H01-录制核心/H01.5-主播下播后不再无限快速重试/README.md)） | S02.5 的 4B-01、[A08.5 的 verify.md](../../A-界面设计/A08-弹幕界面/A08.5-设置里的弹幕页/verify.md) 第 4 步照原写法等不到“录制已停止” | S02.5 任务书 4B 已改成先关“自动断线重连”再断网（照 [H05.1 的 verify.md](../../H-录制/H05-录制通知/H05.1-录制通知按状态写标题/verify.md) 第 7 步）；A08.5 的 verify.md 第 4 步要 A 组同样改（写进报告） |
 | HyperOS 最近任务里上滑没能划掉卡片 | S02.3 记录 | “划掉后继续录”没验证（CHECKLIST 3.3） | 归 H01.4：先长按卡片看有没有“清除”，或用 `adb shell am kill` 对照 |
 | 手机上有别的自动化应用会抢前台 | S02.3 记录 | 输入落到别的应用 | 每次输入前 `need_pl`；抢前台时 `am start` 调回来，严重时请用户暂停那个应用 |
-| `~/tools/pl-adb.sh` 第 7 行默认包名还是旧的 `.next` | 仓库外 | 不改环境变量时 `need_pl` 永远失败 | 用前 `export PL_APP=com.mystyle.purelive.v4dev`；改脚本默认值由维护者做 |
+| `~/tools/pl-adb.sh` 第 7 行默认包名还是旧的 `.next` | 仓库外 | 不改环境变量时 `need_pl` 永远失败 | 用前 `export PL_APP=com.tudoukey.swipeworld.v4dev`；改脚本默认值由维护者做 |
 | 录制清晰度标签写请求的“原画”、实际是 720p（S02.2 发现） | `packages/live_record` | — | 已修：`a5870d018`，测试 `packages/live_record/test/applied_quality_test.dart`；真机复看在 H01.4 |
 
 ## 相关决定和规范

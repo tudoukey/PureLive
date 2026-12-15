@@ -193,7 +193,7 @@ void main() {
   });
 
   test('schema 2 upgrades on a real file without modifying the retained original or previous data', () async {
-    final directory = await Directory.systemTemp.createTemp('purelive-room-tools-');
+    final directory = await Directory.systemTemp.createTemp('swipeworld-room-tools-');
     addTearDown(() => directory.delete(recursive: true));
     final path = p.join(directory.path, LiveStore.fileName);
     var store = await LiveStore.open(directory, cipher: const FakeCipher());
@@ -215,7 +215,7 @@ void main() {
     final original = await File(path).copy(p.join(directory.path, 'retained-v2.db'));
     final originalBytes = await original.readAsBytes();
     store = await LiveStore.open(directory, cipher: const FakeCipher());
-    expect(store.database.schemaVersion, 6);
+    expect(store.database.schemaVersion, 7);
     expect((await store.follows.all()).single.roomId, '6');
     expect(await store.tags.tagsOf(_room('6')), [tag.id]);
     expect(store.secrets.read('fixture'), 'fixture-encrypted-value');

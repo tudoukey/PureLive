@@ -1,9 +1,9 @@
 # L01.3 页面：网络电视
 
 - 日期：2026-10-01
-- 目录：`apps/pure_live/lib/features/iptv/`（路由 `RoutePath.kIptv`，类名和构造参数不变）
+- 目录：`apps/swipe_world/lib/features/iptv/`（路由 `RoutePath.kIptv`，类名和构造参数不变）
 - v3 来源：标签 `v3.2.11` 的 `lib/modules/iptv/iptv_page.dart`（943 行，“IPTV 设置”）、`lib/modules/iptv/iptv_manage.dart`（902 行，“订阅源管理”），以及它们调用的 `core/iptv/services/` 里的提示和同名确认框（`iptv_import_manager.dart`、`epg_import_manager.dart`）
-- 用到的包：`live_iptv`（`IptvImporter`、`IptvLibrary`、`IptvPlaylist`、`EpgSource`、`IptvImportResult`）、`live_store`（设置 `selectedSourceId`/`selectedSourceName`、`isAutoSyncEnabled`、`autoSyncHoursInterval`、`customIptvUserAgent`、`hotAreasList`；`meta`；`database.watch`）、应用的 `StoreIptvLibrary`/`IptvTables`（L01.2）、`live_ui`（设置卡片积木、文字样式、`AppStatusView`、`PureLiveScrollPhysics`）
+- 用到的包：`live_iptv`（`IptvImporter`、`IptvLibrary`、`IptvPlaylist`、`EpgSource`、`IptvImportResult`）、`live_store`（设置 `selectedSourceId`/`selectedSourceName`、`isAutoSyncEnabled`、`autoSyncHoursInterval`、`customIptvUserAgent`、`hotAreasList`；`meta`；`database.watch`）、应用的 `StoreIptvLibrary`/`IptvTables`（L01.2）、`live_ui`（设置卡片积木、文字样式、`AppStatusView`、`SwipeWorldScrollPhysics`）
 - `docs/specs/UPGRADES.md` 里没有属于本页的条目；`~/ref/notes/m13_notes.md` 里与网络电视有关的“节目单和回看”属于直播间（M13.3b），不在本页。
 
 ## 做法
@@ -18,7 +18,7 @@
 
 - 数据都经 `AppServices.iptvImporter`：导入 `importPlaylistFromUrl/Text/File`、`importGuideFromUrl/File`，同步 `syncPlaylist`/`syncGuide`，删除 `deletePlaylist`/`deleteGuide`（带快照，被改过时提示重试），自动同步开关 `library.updatePlaylist/updateGuideSource`。导入器自己排队，同名替换用 `confirmReplace` 回调弹确认框。
 - 结果按 `IptvImportStatus` 给提示（L01.1 对照表细化）：`imported` 提示名称（有跳过的行时带条数）；`cancelled` 不算失败；`unsupportedFormat`、`invalid`、`networkFailed`、`stale`、`failed` 各有一句说明。
-- 页面随数据刷新：读的是 `pure_live.db` 的 IPTV 表变更通知，所以启动 3 秒后的后台自动同步、以后的分享导入完成后，开着的页面会自己更新。
+- 页面随数据刷新：读的是 `swipe_world.db` 的 IPTV 表变更通知，所以启动 3 秒后的后台自动同步、以后的分享导入完成后，开着的页面会自己更新。
 
 ## 与 v3 的功能对照
 
@@ -90,7 +90,7 @@ v3 其他和网络电视有关、但不在本页的：分区页里按播放列�
 
 ## 测试
 
-`apps/pure_live/test/pages/iptv/iptv_page_test.dart`，8 个用例（加速流程，只覆盖主要路径；内存 `LiveStore` 上的 `StoreIptvLibrary` + 假网络）：
+`apps/swipe_world/test/pages/iptv/iptv_page_test.dart`，8 个用例（加速流程，只覆盖主要路径；内存 `LiveStore` 上的 `StoreIptvLibrary` + 假网络）：
 
 | 用例 | 内容 |
 |---|---|
@@ -103,4 +103,4 @@ v3 其他和网络电视有关、但不在本页的：分区页里按播放列�
 | 设置 | 未启用提醒和一键启用、自动同步开关和间隔、请求头去空白保存 |
 | 窄屏大字号 | 340 宽、1.3 倍字号下没有溢出 |
 
-`flutter analyze`（`apps/pure_live`）无问题；`i18n_test` 通过（中英文件各加 84 个 `iptv_` 键，差异仍只有 v3 的 4 个）。
+`flutter analyze`（`apps/swipe_world`）无问题；`i18n_test` 通过（中英文件各加 84 个 `iptv_` 键，差异仍只有 v3 的 4 个）。

@@ -80,7 +80,7 @@ final class _Released extends GeneratedDatabase {
 }
 
 Future<Directory> _fixture() async {
-  final dir = await Directory.systemTemp.createTemp('purelive-issue327-');
+  final dir = await Directory.systemTemp.createTemp('swipeworld-issue327-');
   addTearDown(() => dir.delete(recursive: true));
   final old = _Released(File(p.join(dir.path, LiveStore.fileName)), 3);
   await old.customSelect('SELECT 1').get();
@@ -123,13 +123,13 @@ void _edit(Directory dir, void Function(sql.Database) edit) {
 Future<void> _preserved(Directory dir) async {
   final store = await LiveStore.open(dir, cipher: const FakeCipher(), now: () => _at);
   try {
-    expect(store.database.schemaVersion, 6);
+    expect(store.database.schemaVersion, 7);
     expect((await store.roomTools.noteOf(_room))!.text, 'Keep generated note');
     expect((await store.roomTools.relatedTo(_room)).single.identityKey, _other.identityKey);
     expect((await store.roomTools.markedUsers()).single.name, 'Generated mark');
     expect((await store.follows.all()).single.identityKey, _room.identityKey);
     expect((await store.history.all()).single.identityKey, _room.identityKey);
-    expect((await store.database.rows('PRAGMA user_version')).single.read<int>('user_version'), 6);
+    expect((await store.database.rows('PRAGMA user_version')).single.read<int>('user_version'), 7);
   } finally {
     await store.close();
   }
@@ -251,7 +251,7 @@ void main() {
   });
   test('a newer schema is rejected instead of lowering its stamp', () async {
     final dir = await _fixture();
-    _edit(dir, (db) => db.userVersion = 7);
+    _edit(dir, (db) => db.userVersion = 8);
     final before = _state(dir);
     await expectLater(_open(dir), throwsA(_schemaRejection('newer than')));
     expect(_state(dir), before);

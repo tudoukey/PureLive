@@ -13,7 +13,7 @@
 - 参考：
   - v3：`legacy/lib/core/danmaku/soop_danmaku.dart`；`core/utils/yy/yy_web_socket_channel.dart`（`connectCaseSensitiveWebSocket`、`YyWebSocketChannel`、`buildYyWebSocketHandshake`、`validateYyWebSocketHandshake`）；`core/common/web_socket_util.dart`；`core/site/soop/soop_site.dart`（`getHeaders`、`buildDanmakuWebSocketUrl`）；`core/common/utils/list_util.dart`；测试 `test/soop_danmaku_test.dart`（3 个用例）和 `test/yy_web_socket_channel_test.dart`（4 个，其中 1 个是 SOOP 的握手）；
   - 归档 v4（`archive/v4`，6ba709135）的 `packages/live_danmaku/lib/src/sites/soop.dart`、`runtime/exact_websocket.dart`，规格 `spec/sites/soop.md` 第 7 节、回归条目 REG-SOOP-001、002，录制工具的 SOOP 脱敏规则 `tools/live_cli/lib/src/danmaku/scrub_soop.dart`；
-  - pure_live_TV `e1cca224` 的 `lib/platforms/soop/soop_danmaku.dart`（见“上游核对”）；
+  - SwipeWorld_TV `e1cca224` 的 `lib/platforms/soop/soop_danmaku.dart`（见“上游核对”）；
   - 2026-09-29 在本机（WSL，直连）对聊天服务器的实测，见问题 1、2。
 
 ## 做法
@@ -124,7 +124,7 @@ SiteIds.soop: SoopDanmakuConnection.new,
 
 ## 上游核对
 
-pure_live_TV `e1cca224` 的 SOOP 弹幕与 v3 相同，只把提示文字换成了多语言键（`danmaku_connect_failed`、`danmaku_reconnecting`），仍然只连 TLS 端口、同样用 `connectCaseSensitiveWebSocket`。没有可采用的修复。
+SwipeWorld_TV `e1cca224` 的 SOOP 弹幕与 v3 相同，只把提示文字换成了多语言键（`danmaku_connect_failed`、`danmaku_reconnecting`），仍然只连 TLS 端口、同样用 `connectCaseSensitiveWebSocket`。没有可采用的修复。
 
 ## 升级条目
 

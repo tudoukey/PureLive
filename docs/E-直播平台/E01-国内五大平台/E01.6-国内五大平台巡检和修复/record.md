@@ -121,7 +121,7 @@
 | P5 搜索主播 | 正常 | 3 个 |
 | P6 在播详情 | 正常 | 3x7xatsaph93iji、3xdie5xwwjpew6c、3xvi4pw7au3nhv6；房间页没有标题，取进房前卡片的标题（A-3，和直播间一样） |
 | P7 未开播详情 | 正常 | tianci666 → offline；`kpl704668133` → live（平台答 KPL704668133） |
-| P8 不存在的房间 | 正常 | purelive_fixture_404 → `NotFound` |
+| P8 不存在的房间 | 正常 | swipeworld_fixture_404 → `NotFound` |
 | P9 清晰度 | 正常 | 各 2 档（蓝光 质臻、超清） |
 | P10 线路 | 正常 | 3 条 FLV 全部 200 |
 | P11 租期 | 正常 | 3/3 条有租期（约 24 小时） |

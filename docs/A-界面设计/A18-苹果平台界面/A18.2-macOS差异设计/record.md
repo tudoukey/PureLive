@@ -20,13 +20,13 @@
 - `DesktopShell.supported` 加上 macOS；`DesktopWindow.macStyle`（按 `defaultTargetPlatform`）决定 Mac 的不同之处，Windows、Linux 不变。
 - c2：`DesktopFrame` 在 Mac 上画 `MacTitleBar`（28 高，系统按钮），不画 `DesktopTitleBar`。
 - c3：没有毛玻璃（4.x 起就没有）。
-- c6：红色按钮和 ⌘W 只隐藏窗口（`WindowCloser.hideOnClose`，没有关闭对话框和“不再询问”），录制照常；`AppDelegate.applicationShouldTerminateAfterLastWindowClosed` 改成 false，点程序坞图标（`applicationShouldHandleReopen`）窗口回来；⌘Q、程序坞“退出”、菜单栏图标“退出”都走系统的退出，Flutter 先问 `AppLifecycleListener.onExitRequested`：录制中弹“要退出纯粹直播吗？正在录制 N 个直播间……”，取消就不退出；退出前保存窗口、停止录制（已录的保留）。窗口在设好大小位置前保持隐藏（`hiddenWindowAtLaunch`）。
+- c6：红色按钮和 ⌘W 只隐藏窗口（`WindowCloser.hideOnClose`，没有关闭对话框和“不再询问”），录制照常；`AppDelegate.applicationShouldTerminateAfterLastWindowClosed` 改成 false，点程序坞图标（`applicationShouldHandleReopen`）窗口回来；⌘Q、程序坞“退出”、菜单栏图标“退出”都走系统的退出，Flutter 先问 `AppLifecycleListener.onExitRequested`：录制中弹“要退出刷界吗？正在录制 N 个直播间……”，取消就不退出；退出前保存窗口、停止录制（已录的保留）。窗口在设好大小位置前保持隐藏（`hiddenWindowAtLaunch`）。
 - Mac 上不开新窗口进程（Mac 不这样开窗口），窗口边缘用系统的缩放。
 
 ### 第 3 阶段：菜单栏和快捷键（c4、c5）
 
 - `app/commands.dart`：一张命令表 `AppCommand`（⌘, 设置、⌘F 搜索直播、⌘L 链接解析、⌘Y 观看记录、⌘1～⌘4 关注 / 热门 / 分区 / 录制中心、⌘[ 返回），Mac 菜单栏和 iPad 键盘（A18.1 c10）共用；⌘1～⌘4 回到首页再切页（`HomeSignals.select`）。
-- `app/desktop/mac_menu_bar.dart`：纯粹直播（关于纯粹直播、检查更新…、设置… ⌘,、服务、隐藏、隐藏其他、全部显示、退出）、文件（链接解析… ⌘L、多画面、关闭窗口 ⌘W）、编辑（撤销、重做、剪切、拷贝、粘贴、全选：交给输入框的文本操作；搜索直播… ⌘F）、显示（关注 ⌘1 … 观看记录 ⌘Y、返回 ⌘[、进入全屏幕 ⌃⌘F）、播放（播放 / 暂停、刷新 ⌘R、全屏；只有直播间在最上面时可用，`RoomCommands`）、窗口（系统的）、帮助（项目主页、更新日志）。
+- `app/desktop/mac_menu_bar.dart`：刷界（关于刷界、检查更新…、设置… ⌘,、服务、隐藏、隐藏其他、全部显示、退出）、文件（链接解析… ⌘L、多画面、关闭窗口 ⌘W）、编辑（撤销、重做、剪切、拷贝、粘贴、全选：交给输入框的文本操作；搜索直播… ⌘F）、显示（关注 ⌘1 … 观看记录 ⌘Y、返回 ⌘[、进入全屏幕 ⌃⌘F）、播放（播放 / 暂停、刷新 ⌘R、全屏；只有直播间在最上面时可用，`RoomCommands`）、窗口（系统的）、帮助（项目主页、更新日志）。
 - 和设计的差别：菜单里写“观看记录”（应用里的叫法，U.5c Z1），不写“历史记录”；“播放”菜单先放三项，音量、弹幕、清晰度等留到第 4 阶段。
 
 ### 测试
@@ -37,8 +37,8 @@
 
 ### 构建机核对（运行 39024945996，af2022e8b）
 
-- 菜单栏：PureLive、File、Edit、View、Playback、Window、Help（构建机系统和应用都是英文），编辑菜单的撤销 ⌘Z、重做 ⇧⌘Z、剪切、拷贝、粘贴、全选、搜索直播 ⌘F 都在；系统自己加了自动填充、听写、表情与符号。
-- 标题行：28 高，系统三个按钮在左边，“PureLive”在中间。
+- 菜单栏：SwipeWorld、File、Edit、View、Playback、Window、Help（构建机系统和应用都是英文），编辑菜单的撤销 ⌘Z、重做 ⇧⌘Z、剪切、拷贝、粘贴、全选、搜索直播 ⌘F 都在；系统自己加了自动填充、听写、表情与符号。
+- 标题行：28 高，系统三个按钮在左边，“SwipeWorld”在中间。
 - 点红色按钮：窗口没了，应用还在运行（菜单栏还是它的）；再打开应用（等于点程序坞图标）窗口回来；退出后进程结束。AppleScript 在构建机上有权限。
 - 菜单栏右边出现了托盘图标（彩色的应用图标，单色图标是第 4 阶段）。
 - 问题：侧边栏最先画的几个字形（菜单、搜索图标，“Search Live”“Areas”的几个字母）花了，上一次构建没有。这次多了“设好大小位置前窗口隐藏”（`hiddenWindowAtLaunch`），推断是窗口隐藏时生成的字形在构建机的虚拟显卡上坏了：去掉这一项，窗口启动时可能先以默认大小出现一下再挪到上次的位置，下一次构建再对比。
@@ -47,7 +47,7 @@
 
 - c7：菜单栏图标在 Mac 上平时是单色模板图（`assets/icons/tray_template.png`，应用图标的剪影，跟菜单栏深浅变），录制中换成应用图标加右下角红点（`tray_recording.png`，模板图不能有颜色）；左键、右键都出菜单；录制中菜单前两行是“正在录制 N 个直播间”“录制中心…”（点了显示窗口并切到录制中心）。“设置里可以关”要新加设置键，还没做；Windows、Linux 的托盘不变。
 - c8：窗口离开全屏空间（绿色按钮、⌃⌘F、系统的 Esc）时直播间同时退出全屏；直播间在最上面时点绿色按钮，画面铺满并进全屏空间（和直播间的全屏按钮一样）。Windows、Linux 离开窗口全屏时直播间也跟着退出。
-- c10：Mac 上更新下载完只有“在访达中显示”（原生 `pure_live/finder`，`NSWorkspace.activateFileViewerSelecting`），代替“立即安装”和“打开文件夹”；回车键也是它。
+- c10：Mac 上更新下载完只有“在访达中显示”（原生 `swipe_world/finder`，`NSWorkspace.activateFileViewerSelecting`），代替“立即安装”和“打开文件夹”；回车键也是它。
 - “播放”菜单补全到：播放 / 暂停、刷新 ⌘R、音量（音量面板）、显示弹幕（开关）、弹幕设置（面板）、纯音频模式、录制（录制面板）、全屏、窗口内全屏。清晰度、线路、画面比例是弹出菜单，要从画面上的按钮点；小窗没有放进菜单。
 - 菜单栏图标的开关（K2）：新设置 `showMenuBarIcon`（默认开，只在 Mac 的“窗口”分组显示“在菜单栏显示图标”），关掉立刻去掉图标，从程序坞打开窗口；录制和开播提醒照常。Mac 上不显示“关闭窗口时”和“在新窗口打开”。
 - 还没做：方案 A 的统一标题栏（要真机）。

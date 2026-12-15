@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 19-1～19-5）记在 [record.md](record.md)；评论由 D01.16 接上
 - 旧编号：M4.19、M4.U.19、T02c.6
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；评论 [D01.16](../../../D-弹幕/D01-平台弹幕协议/D01.16-SHOWROOM弹幕/README.md)（用 `ShowroomDanmakuArgs`）；翻页共用快照接到推荐页 I02.1、分区页 I03.1、搜索页 I05.1；画质偏好的按比例选档在 G 组；决定 D-001、D-017
-- 代码：`packages/live_core/lib/src/sites/showroom/`（`showroom_api.dart` 761 行纯解析，`showroom_site.dart` 434 行请求编排）；应用在 `apps/pure_live/lib/app/platforms.dart:170` 建适配器；样本 `fixtures/showroom/`（10 组接口录制，另有评论帧 `danmaku/S06-live` 和生成 3.x 冻结输出的 `legacy_expected.dart`）
+- 代码：`packages/live_core/lib/src/sites/showroom/`（`showroom_api.dart` 761 行纯解析，`showroom_site.dart` 434 行请求编排）；应用在 `apps/swipe_world/lib/app/platforms.dart:170` 建适配器；样本 `fixtures/showroom/`（10 组接口录制，另有评论帧 `danmaku/S06-live` 和生成 3.x 冻结输出的 `legacy_expected.dart`）
 
 ## 目标
 

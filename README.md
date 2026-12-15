@@ -30,9 +30,9 @@
 
 ## 刷界自有版说明
 
-刷界（SwipeWorld）是基于上游 [wzgrx/PureLive](https://github.com/wzgrx/PureLive)（纯粹直播）的自有 fork，首版与上游 v6.0.0+6000 对齐。应用名改为刷界 / SwipeWorld，包名改为 `com.tudoukey.swipeworld`，应用内更新源指向本仓库 [tudoukey/SwipeWorld](https://github.com/tudoukey/SwipeWorld)，不再更新回上游版。图标暂时保留上游图标，尚未更换。
+刷界（SwipeWorld）是自有 fork，首版与上游 v6.0.0+6000 对齐（上游来源与致谢见文末「开源许可」）。应用名刷界 / SwipeWorld，包名 `com.tudoukey.swipeworld`，应用内更新源指向本仓库 [tudoukey/SwipeWorld](https://github.com/tudoukey/SwipeWorld)，不再更新回上游版。图标暂时保留上游图标，尚未更换。
 
-Release 签名需自备：把 `key.properties` 与 keystore 放在 `apps/pure_live/android/`（不要提交进 Git）；缺失时 release 包用调试密钥签名，仅适合自测。debug / profile 包名带 `.dev` 后缀、应用名「刷界 dev」，与正式版并存。
+Release 签名需自备：把 `key.properties` 与 keystore 放在 `apps/swipe_world/android/`（不要提交进 Git）；缺失时 release 包用调试密钥签名，仅适合自测。debug / profile 包名带 `.dev` 后缀、应用名「刷界 dev」，与正式版并存。
 
 上游维护公告与贡献规范见上游仓库；本仓库的 Issue 只受理刷界自有版的问题，反馈时请写明版本号并附日志（`设置 → 通用与网络 → 高级诊断 → 日志管理`）。
 
@@ -128,8 +128,6 @@ Release 签名需自备：把 `key.properties` 与 keystore 放在 `apps/pure_li
 5.7.1 完成剩余六项依赖升级，为文件选择和分享插件移植 cross_file 0.4 兼容代码；保留文件和目录操作、备份格式及现有数据。受限文件分享改为流式复制，修正失败后的临时文件清理，并同步 AGP 9.5.3 和 flutter_svg 2.5.1。额外修复 Android 受限 URI 可读性误判及原生流未关闭造成的句柄泄漏。
 
 5.7.2优先修复多画面崩溃与输入焦点、中文输入法快捷键、电视回放遥控、录制尾段恢复、斗鱼批量刷新与HEVC识别、抖音链接和弹幕高峰积压，并增强海外HLS分段预取与小红书独立游客初始化。新增需求本轮暂缓，缺少原账号、原设备或同房样本的问题保留复验。
-
-> 上游从 5.0.0 起搬到独立仓库 [wzgrx/PureLive](https://github.com/wzgrx/PureLive)。原来的 [wzgrx/pure_live](https://github.com/wzgrx/pure_live)（[liuchuancong/pure_live](https://github.com/liuchuancong/pure_live) 的分支）保留不删，装着上游 3.x、4.x 的设备会照常收到上游更新提示。
 
 5.7.3修复Linux音频输出回归与专家auto配置，恢复系统音频服务自动探测，并加入实际440Hz音频回路验证。
 
@@ -320,7 +318,7 @@ Release 签名需自备：把 `key.properties` 与 keystore 放在 `apps/pure_li
 | **Android 手机 / 平板** | Android 8.0 及以上 | `…-android-arm64-v8a-release.apk`（主流设备首选）；32 位旧设备选 `armeabi-v7a`，模拟器选 `x86_64`，全架构包为 `universal` |
 | **Android TV / 电视盒子** | Android 8.0 及以上 | 与手机共用同一 APK，电视端自动进入遥控器界面（也可在「设置 → 外观与主题 → 界面模式」手动切换） |
 | **Windows** | Windows 10 / 11（64 位） | `…-windows-x64-setup.exe`（安装版）或 `…-windows-x64-portable.zip`（便携版，数据存放在同级 `UserData`） |
-| **Linux** | x86_64，GTK 3、OpenGL；glibc ≥ 2.38 | `…-linux-x64.tar.gz`：解压后运行 `pure_live` |
+| **Linux** | x86_64，GTK 3、OpenGL；glibc ≥ 2.38 | `…-linux-x64.tar.gz`：解压后运行 `swipe_world` |
 | **macOS** | macOS 12 及以上（Intel / Apple Silicon） | `…-macos-universal.dmg`（由 Apple CI 构建，未签公证证书，首次打开请在「系统设置 → 隐私与安全性」点击仍要打开） |
 | **iPhone / iPad** | iOS / iPadOS 15 及以上 | `…-ios-unsigned.ipa`（AltStore / SideStore 自签）或 `…-ios-trollstore.ipa` |
 
@@ -338,7 +336,7 @@ Release 签名需自备：把 `key.properties` 与 keystore 放在 `apps/pure_li
 
 本轮升级固定Flutter 3.50.1 / Dart 3.14、Gradle 9.9.3 / AGP 9.5.3和JDK 27.0.1.1+4；Linux使用Clang 23.1.6，Windows使用Visual Studio 18.12.1，Apple固定Xcode 27.2。准确版本以`toolchain.env`为准。SDK语义补丁须在独立副本显式准备，不能直接使用未准备的共享SDK。
 
-本地文件选择与分享兼容补丁的上游版本、归档哈希、许可证和精确差异记录在 `third_party/cross_file_consumers.json` 及各包的 `PURELIVE_PATCH.md`/`PURELIVE_PATCH.diff`。最新版 cross_file 0.4 与六项依赖已统一解算；这些消费者沿用上游稳定版本号，并明确标注本地适配。
+本地文件选择与分享兼容补丁的上游版本、归档哈希、许可证和精确差异记录在 `third_party/cross_file_consumers.json` 及各包的 `SWIPEWORLD_PATCH.md`/`SWIPEWORLD_PATCH.diff`。最新版 cross_file 0.4 与六项依赖已统一解算；这些消费者沿用上游稳定版本号，并明确标注本地适配。
 
 工作区直接依赖已更新到当前官方版本；六项间接依赖受 Flutter SDK 或上游范围约束，保留最新可解算版本，未强行覆盖跨主版本约束。具体锁定结果见 `pubspec.lock`。
 
@@ -350,27 +348,27 @@ cd SwipeWorld
 
 # 1. 环境：按 toolchain.env 装好工具链，写一个环境脚本，每次构建前 source 一下
 #    （下面是示例路径，换成你自己的）
-export FLUTTER_ROOT="$HOME/tools/flutter-sdk/3.50.1-purelive"
+export FLUTTER_ROOT="$HOME/tools/flutter-sdk/3.50.1-swipeworld"
 export JAVA_HOME="$HOME/tools/jdk-27"
 export ANDROID_HOME="$HOME/Android/Sdk"
 export PATH="$FLUTTER_ROOT/bin:$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
 python3 tools/flutter_sdk/prepare.py --apply --bootstrap-tests --sdk "$FLUTTER_ROOT"
 
-# 2. 录制用的 FFmpeg 原生包：下载一次后缓存在 ~/.cache/pure_live/ffmpeg_kit，之后离线也能构建
+# 2. 录制用的 FFmpeg 原生包：下载一次后缓存在 ~/.cache/swipe_world/ffmpeg_kit，之后离线也能构建
 bash tools/ffmpeg_kit/fetch.sh android
 
 # 3. 依赖：仓库是 pub workspace，所有包共用根目录的 pubspec.lock
 flutter pub get
 
 # 4. 按 CPU 架构分别打包
-cd apps/pure_live
+cd apps/swipe_world
 flutter build apk --release --split-per-abi
 ```
 
-- 产物在 `apps/pure_live/build/app/outputs/flutter-apk/`，每个架构一个 APK。播放用的 libmpv 原生包由构建自动下载。
+- 产物在 `apps/swipe_world/build/app/outputs/flutter-apk/`，每个架构一个 APK。播放用的 libmpv 原生包由构建自动下载。
 - **Windows**：在 Windows 上装好 Flutter、Visual Studio（C++ 桌面开发）和 NuGet 8.0.0，运行 `pwsh tools/release/package_windows.ps1`，得到便携 ZIP 和 Inno Setup 7.1.1 安装包。
 - **Linux**：装好 `clang cmake ninja-build pkg-config libgtk-3-dev`，运行 `bash tools/release/package_linux.sh`，得到 `linux-x64.tar.gz`。
-- 签名密钥不在仓库里：没有 `apps/pure_live/android/key.properties` 时，release 包用调试密钥签名。
+- 签名密钥不在仓库里：没有 `apps/swipe_world/android/key.properties` 时，release 包用调试密钥签名。
 - debug 和 profile 包的包名带 `.dev`、应用名是“刷界 dev”，和正式版互不影响，适合开发调试。
 - 提交前跑门禁：`bash tools/gate/gate.sh --all`，依次检查格式、包之间的依赖方向、`dart analyze` 和全部测试，输出 `gate: passed` 才算通过。开发中改了哪个包，只跑 `bash tools/gate/gate.sh` 即可。
 
@@ -379,7 +377,7 @@ flutter build apk --release --split-per-abi
 内核是纯 Dart 包，可以单独测试；Flutter 只出现在播放绑定、界面组件和应用里。依赖只能从上往下，由门禁检查。
 
 ```text
-apps/pure_live          Flutter 应用：页面、路由，Android、Windows、Linux 的原生部分和电视界面
+apps/swipe_world          Flutter 应用：页面、路由，Android、Windows、Linux 的原生部分和电视界面
 packages/live_ui        主题、图标和通用组件
 packages/live_player    基于 media_kit（mpv）的播放器绑定
 packages/live_media     取流管线、本地中继、播放恢复
@@ -422,7 +420,7 @@ docs/                   开发计划、模块记录、界面设计和功能清�
 
 应用用到的第三方组件按各自的许可证使用，可以在应用的“关于”页查看。
 
-刷界 fork 自 [wzgrx/PureLive](https://github.com/wzgrx/PureLive)（纯粹直播），其源头为 [liuchuancong/pure_live](https://github.com/liuchuancong/pure_live)（同为 AGPL-3.0），感谢原作者和所有贡献者。更早的历史保留在 [wzgrx/pure_live](https://github.com/wzgrx/pure_live)。
+致谢：刷界 fork 自 [wzgrx/PureLive](https://github.com/wzgrx/PureLive)（纯粹直播），其源头为 [liuchuancong/pure_live](https://github.com/liuchuancong/pure_live)，更早的历史保留在 [wzgrx/pure_live](https://github.com/wzgrx/pure_live)，均为 AGPL-3.0。感谢原作者和所有贡献者。
 
 ## 免责声明
 

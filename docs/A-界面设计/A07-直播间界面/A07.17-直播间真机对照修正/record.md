@@ -27,14 +27,14 @@
 
 ## 改了哪些文件
 
-- `apps/pure_live/lib/features/live_play/layout/room_info_bar.dart`：`fitAudience`、`AudienceStrip`（一行、可放在画面上）、`roomFiguresRowHeight`、`OnAirClock.fitWidth`。
-- `apps/pure_live/lib/features/live_play/logic/room_layout.dart`：`roomPageLayout(mobile:)`、`phoneLandscapeChatWidth`；删 `portraitPanelComposer`。
-- `apps/pure_live/lib/features/live_play/live_play_page.dart`：`_phoneLandscape`；竖屏流面板贴顶、输入框收起。
-- `apps/pure_live/lib/features/live_play/player/player_view.dart`、`player_controls.dart`：`onTitle`（标题即信息行）、`pickersInBar`、`overPanel`（暗角）、画面对齐。
-- `apps/pure_live/lib/features/live_play/local_interaction/local_composer.dart`：`localComposerHint`、`LocalComposerChatStar`、`LocalComposerBelow.collapsed`。
-- `apps/pure_live/lib/features/live_play/danmaku/chat_panel.dart`、`chat_list.dart`：收起参数、“新消息”按钮让位。
-- `apps/pure_live/lib/features/live_play/layout/room_details.dart`、`buttons/follow_button.dart`：详情三处。
-- `apps/pure_live/lib/shared/rooms/room_texts.dart`：`shortElapsedText`。
+- `apps/swipe_world/lib/features/live_play/layout/room_info_bar.dart`：`fitAudience`、`AudienceStrip`（一行、可放在画面上）、`roomFiguresRowHeight`、`OnAirClock.fitWidth`。
+- `apps/swipe_world/lib/features/live_play/logic/room_layout.dart`：`roomPageLayout(mobile:)`、`phoneLandscapeChatWidth`；删 `portraitPanelComposer`。
+- `apps/swipe_world/lib/features/live_play/live_play_page.dart`：`_phoneLandscape`；竖屏流面板贴顶、输入框收起。
+- `apps/swipe_world/lib/features/live_play/player/player_view.dart`、`player_controls.dart`：`onTitle`（标题即信息行）、`pickersInBar`、`overPanel`（暗角）、画面对齐。
+- `apps/swipe_world/lib/features/live_play/local_interaction/local_composer.dart`：`localComposerHint`、`LocalComposerChatStar`、`LocalComposerBelow.collapsed`。
+- `apps/swipe_world/lib/features/live_play/danmaku/chat_panel.dart`、`chat_list.dart`：收起参数、“新消息”按钮让位。
+- `apps/swipe_world/lib/features/live_play/layout/room_details.dart`、`buttons/follow_button.dart`：详情三处。
+- `apps/swipe_world/lib/shared/rooms/room_texts.dart`：`shortElapsedText`。
 - `packages/live_player/lib/src/video_view.dart`：`LiveVideoView.alignment`。没动 `packages/live_ui`。
 - 文档：本文件、README、对照图 `v4-*.jpg`、A07.5 README（手机横屏一条改了）、`docs/specs/UI.md` 5.3 节、登记表。
 
@@ -44,14 +44,14 @@
 
 ## 测试
 
-- 新增 `apps/pure_live/test/features/live_play/room_on_phone_test.dart`，10 个，先写、看到失败再改：
+- 新增 `apps/swipe_world/test/features/live_play/room_on_phone_test.dart`，10 个，先写、看到失败再改：
   - c1：393×852 和 882×800（300 宽右栏）信息行一行、第二行 48 高、和画质按钮居中对齐，393 宽时去掉“看过”；`fitAudience` 各步；`shortElapsedText`。
   - c2：869×400 手机横放：顶栏还在、画面高 344、右栏 280、没有信息行、标签和输入框、访客提示条在时仍至少 5 行弹幕、标题下有人数、下栏有画质线路、点标题开详情（在右栏）、返回先关详情；Windows 869×400 仍是分栏。
   - c3、c5：竖屏流中间档至少 5 行弹幕、星形按钮在列表右下角、点开输入行能发出并收起、画面贴顶、下栏暗角贴着面板且 ≥ 100 高；“沉浸”最低档 250；普通竖屏仍是输入条和长提示。
   - c4：竖屏全屏输入框是短提示。
   - c6：393 宽详情“6:45”、链接不带 `https://`、复制是完整地址、没关注实心主色、关注后浅色；时钟放得下时用长格式。
 - 改了 3 个旧测试（行为按设计变了）：`live_play_layouts_test.dart` 的“沉浸最低档”（不再加 72）和“740×360 手机横放”（新排法）、布局函数加桌面矮窗口；`live_play_tabs_test.dart` 的“手机横放”（右栏只有列表）。
-- 整个 `apps/pure_live` 的 `flutter test`：886 个全部通过（另有 4 个临时的截图测试，只用来出对照图，没提交）。`dart analyze --fatal-infos`、`check_ui_structure.py`、`docs.py --check` 通过。
+- 整个 `apps/swipe_world` 的 `flutter test`：886 个全部通过（另有 4 个临时的截图测试，只用来出对照图，没提交）。`dart analyze --fatal-infos`、`check_ui_structure.py`、`docs.py --check` 通过。
 - 测试里竖屏流的 5 行是登录状态（没有哔哩哔哩访客提示条，和抖音房间一样）；访客时提示条占约 1.5 行，393×852 的中间档是 3–4 行。
 
 ## 真机上要看的

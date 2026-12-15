@@ -38,5 +38,5 @@
 
 ## 测试
 
-- `apps/pure_live/test/features/settings/settings_data_test.dart`：7 个——缓存页两组和行序、动作行没有箭头、清空红字、下载目录默认 / 自定义、恢复默认变灰和原因、选目录和恢复的提示；清空确认的文字和取消；大小的写法；配置预览（有标题、概况四格、说明、树和页面一起滚动、两层、点键收起、不含 Cookie）；顶栏去备份；树的类型写法和展开；总览“数据”组最后是日志、打开日志页。
+- `apps/swipe_world/test/features/settings/settings_data_test.dart`：7 个——缓存页两组和行序、动作行没有箭头、清空红字、下载目录默认 / 自定义、恢复默认变灰和原因、选目录和恢复的提示；清空确认的文字和取消；大小的写法；配置预览（有标题、概况四格、说明、树和页面一起滚动、两层、点键收起、不含 Cookie）；顶栏去备份；树的类型写法和展开；总览“数据”组最后是日志、打开日志页。
 - `packages/live_ui/test/settings_playback_widgets_test.dart` 的 JSON 树一项（显示两层、展开后展平）。

@@ -1,7 +1,7 @@
 # J03.1 页面：备份与 WebDAV
 
 - 日期：2026-10-01
-- 目录：`apps/pure_live/lib/features/backup/`（路由 `RoutePath.kBackup`）、`apps/pure_live/lib/features/web_dav/`（路由 `RoutePath.kWebDavPage`），类名 `BackupPage`、`WebDavPage` 和构造参数不变
+- 目录：`apps/swipe_world/lib/features/backup/`（路由 `RoutePath.kBackup`）、`apps/swipe_world/lib/features/web_dav/`（路由 `RoutePath.kWebDavPage`），类名 `BackupPage`、`WebDavPage` 和构造参数不变
 - v3 来源：标签 `v3.2.11` 的 `lib/modules/backup/`（`backup_page.dart` 317 行、`scan_page.dart` 325 行）、`lib/modules/web_dav/`（6 个文件：`web_dav_page.dart` 779、`web_dav_controller.dart` 452、`web_dav_help.dart` 382、`webdav_service.dart` 31、`webdav_config.dart` 49、binding），以及它们调用的 `lib/plugins/backup_recovery_service.dart`（131 行，选目录和文件、同步电视）
 - 用到的模块：J02.1（`BackupService`、`LegacySnapshot`、`WebDavStore`、设置 `backupDirectory`、`MetaStore`）、Q01.1（`LiveHttp`）、A01.1（设置卡片、`AppStatusView`、`EmptyView`、文字样式、图标）、I01.1（provider、`AppNavigator`、`i18n`）、I05.1（搜索记录的键 `SearchHistory.key`）
 
@@ -12,7 +12,7 @@
 | `backup/backup_page.dart` | 备份页：本地备份（完整、仅关注）、从文件恢复、备份目录、目录中的备份列表、WebDAV / 设备同步 / 同步到电视入口。页面内 provider：时钟、默认目录、文件选择器（测试替换） |
 | `backup/backup_data.dart` | 导出和恢复（包一层 `BackupService`，加上搜索记录）、恢复预览 `previewRestore`；`backupServiceProvider` 让备份页和 WebDAV 页共用一个 `BackupService`，它的“同一时间一个恢复”锁对两页都有效 |
 | `backup/backup_preview_dialog.dart` | 预览对话框和两页共用的恢复流程 `restoreWithPreview`（读取 → 预览 → 确认 → 恢复 → 提示，各种失败分开提示） |
-| `backup/backup_files.dart` | 文件名（沿用 3.x 的 `purelive_<时间>.txt`、`purelive_favorites_<时间>.txt`，重名加 `_2`）、默认目录、列出目录中的备份、应用内的目录/文件浏览框（应用还没有系统文件选择器时的本地替代） |
+| `backup/backup_files.dart` | 文件名（沿用 3.x 的 `swipeworld_<时间>.txt`、`swipeworld_favorites_<时间>.txt`，重名加 `_2`）、默认目录、列出目录中的备份、应用内的目录/文件浏览框（应用还没有系统文件选择器时的本地替代） |
 | `backup/tv_sync.dart` | 同步到电视：地址规范化（同 3.x 扫码地址规则，另接受不带 `http://` 的 `IP:端口`）、3.x 的扁平文档 `exportToTVSettings`、发送 |
 | `web_dav/web_dav_page.dart` | WebDAV 页：服务器列表（右侧抽屉）、目录浏览和面包屑、上传、恢复、删除。页面内 provider：HTTP 客户端、时钟（测试替换） |
 | `web_dav/web_dav_client.dart` | 最小的 WebDAV 客户端（`PROPFIND`、`GET`、`PUT`、`DELETE`，Basic 认证），走应用的 `LiveHttp`；多状态回答的解析不依赖命名空间前缀 |
@@ -73,8 +73,8 @@ J02.1 已解决的相关问题（这里不再重复）：WebDAV 当前配置多�
 （2026-10-01 用户授权：界面、操作、视觉反馈可以改进；数据仍在 `live_store`，3.x 的备份文件、备份目录和 WebDAV 配置都能读。）
 
 1. **一键备份**：“创建备份”直接写入备份目录（3.x 每次弹出选目录），成功提示带文件名。
-2. **目录中的备份**：备份页新增一组，列出备份目录里的 `purelive*` 文件（新到旧，时间、大小、完整/仅关注），点一下恢复，菜单里还有“仅恢复关注列表”“删除”；下拉刷新。3.x 用户把旧备份放进这个目录就能直接恢复。
-3. **默认目录**：没设置过备份目录时用默认目录（Android `Download/PureLive`，不能写时用应用自己的目录；Windows `文档\PureLive`），页面上显示路径；设置过的可以“改回默认目录”；桌面上可以“打开备份目录”。
+2. **目录中的备份**：备份页新增一组，列出备份目录里的 `swipeworld*` 文件（新到旧，时间、大小、完整/仅关注），点一下恢复，菜单里还有“仅恢复关注列表”“删除”；下拉刷新。3.x 用户把旧备份放进这个目录就能直接恢复。
+3. **默认目录**：没设置过备份目录时用默认目录（Android `Download/SwipeWorld`，不能写时用应用自己的目录；Windows `文档\SwipeWorld`），页面上显示路径；设置过的可以“改回默认目录”；桌面上可以“打开备份目录”。
 4. **恢复预览**：见“做法”，本地和 WebDAV 恢复都一样；没有变化时说明“文件内容和当前数据相同”；提示先备份。
 5. **分开的失败提示**：见问题 4、8、10。
 6. **同步到电视**：输入电视同步页显示的地址即可（说明会发送哪些内容、不含账号）；失败时提示检查电视端和局域网。
@@ -94,7 +94,7 @@ J02.1 已解决的相关问题（这里不再重复）：WebDAV 当前配置多�
 | 系统文件/目录选择器（3.x file_picker） | 应用内浏览框（`showFileBrowser`，`dart:io`），可以输入路径；Android 上只看得到应用能读的目录 | 加 file_picker（或 Android SAF）后替换 `backupPickerProvider` |
 | Android 存储权限申请（3.x permission_handler） | 默认目录不需要权限；不能写的目录提示换一个 | 需要读写公共目录时加权限接口 |
 | 扫码（3.x mobile_scanner） | 同步电视改为输入地址 | 加依赖后在电视对话框里加“扫码” |
-| WebDAV 帮助截图（3.x `assets/webdav/*.png`，7 张） | 只有文字步骤 | 拷贝图片并在 `apps/pure_live/pubspec.yaml` 登记 |
+| WebDAV 帮助截图（3.x `assets/webdav/*.png`，7 张） | 只有文字步骤 | 拷贝图片并在 `apps/swipe_world/pubspec.yaml` 登记 |
 | 日志服务（3.x `LogController`、`LogFileWriter`） | 备份页不再有日志管理 | 日志服务和页面（设置或工具箱） |
 
 ## 留给后续
@@ -104,7 +104,7 @@ J02.1 已解决的相关问题（这里不再重复）：WebDAV 当前配置多�
 | 上表的依赖和资源 | 协调者 |
 | WebDAV Digest 认证 | 有用户需要时在 `web_dav_client.dart` 加 |
 | 搜索记录现在由页面在 `BackupService` 的结果上追加；建议以后挪进 `BackupService`（新窗口交接、局域网同步也会带上） | J02.1 后续 / 远程同步页 |
-| Android 真机检查：`Download/PureLive` 在 Android 11+ 不申请权限能否写入、3.x 的备份目录（常在公共目录）能否读取 | 真机测试时 |
+| Android 真机检查：`Download/SwipeWorld` 在 Android 11+ 不申请权限能否写入、3.x 的备份目录（常在公共目录）能否读取 | 真机测试时 |
 | 可选“备份包含账号”（Cookie、WebDAV 密码） | 不做：3.x 本地和 WebDAV 备份都不含账号，加了要先问用户（J02.1 也记了“备份口令加密不做”） |
 
 ## 测试

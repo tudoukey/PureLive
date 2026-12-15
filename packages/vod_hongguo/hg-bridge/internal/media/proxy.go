@@ -744,7 +744,7 @@ func (p *streamProxy) registerAt(ctx context.Context, host, source string, opts 
 			if route.mkvPlan == nil && rewriteHEV1 && !route.passthrough {
 				patchHEV1InPlace(route.headData)
 			}
-			if os.Getenv("MYDOUYIN_NO_HEAD_CACHE") == "1" {
+			if os.Getenv("SWIPEWORLD_NO_HEAD_CACHE") == "1" {
 				// An A/B of the head cache (#40): the player reads the
 				// upstream as it asks, the preflight having only checked
 				// what the stream is.
@@ -1251,7 +1251,7 @@ func (p *streamProxy) serveCachedHead(w http.ResponseWriter, r *http.Request, ro
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		return false
 	}
-	// MYDOUYIN_VIDEO_DIAG: when the bytes past the head came, and from where.
+	// SWIPEWORLD_VIDEO_DIAG: when the bytes past the head came, and from where.
 	t0 := time.Now()
 	restState := "none"
 	var headWrite, tailFirst time.Duration

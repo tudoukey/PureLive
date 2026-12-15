@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 9-1～9-7）和国内平台完善（2026-10-01，真实环境检查和弹幕调查）都记在 [record.md](record.md)
 - 旧编号：M4.09、M4.U.9、T02b.2
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；未开播显示（UPGRADES A-6）在 [E06.1](../../E06-平台层升级/E06.1-已批准升级的余项/README.md) 确认；弹幕：平台不给匿名访客弹幕，D01 里没有 CC 的任务（UPGRADES C-22，见“留下的问题”）；CC Cookie 页在 K01.1，画质 id 迁移在 J02.1；决定 D-001、D-017、D-018
-- 代码：`packages/live_core/lib/src/sites/cc/`（`cc_api.dart` 895 行解析，`cc_site.dart` 449 行请求编排）；样本 `fixtures/cc/`（ls 共 34 项：33 组接口录制，另有 `legacy_expected.dart` 补出 3.x 冻结输出；没有弹幕样本）；应用在 `apps/pure_live/lib/app/platforms.dart:151` 建 `CcSite(http)`，弹幕登记表不登记 CC（同文件 `:191-195` 的注释）
+- 代码：`packages/live_core/lib/src/sites/cc/`（`cc_api.dart` 895 行解析，`cc_site.dart` 449 行请求编排）；样本 `fixtures/cc/`（ls 共 34 项：33 组接口录制，另有 `legacy_expected.dart` 补出 3.x 冻结输出；没有弹幕样本）；应用在 `apps/swipe_world/lib/app/platforms.dart:151` 建 `CcSite(http)`，弹幕登记表不登记 CC（同文件 `:191-195` 的注释）
 
 ## 目标
 

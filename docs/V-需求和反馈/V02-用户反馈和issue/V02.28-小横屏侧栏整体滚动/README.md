@@ -1,6 +1,6 @@
 # V02.28 接 issue #14：小横屏侧栏的整条拖动与全部入口可达
 
-来源：[issue #14](https://github.com/wzgrx/PureLive/issues/14)。基线 d94f1c934（5.4.9 发布后），分支 ai/V02.26。
+来源：[issue #14](https://github.com/tudoukey/SwipeWorld/issues/14)。基线 d94f1c934（5.4.9 发布后），分支 ai/V02.26。
 
 ## 根因与范围
 

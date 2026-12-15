@@ -18,7 +18,7 @@
 
 | 功能点 | 3.x（文件:行） | 现在（文件:行） | 没验证的原因 | 要做到 |
 |---|---|---|---|---|
-| F-REC-06 前台服务、通知、唤醒锁；划掉应用后继续录 | `android/.../RecorderForegroundService.kt:20`、`RecorderBackgroundPlugin.kt:21` | `apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/RecorderForegroundService.kt:86` 起（`stopWithTask="false"`、唤醒锁、Wi-Fi 锁、绑定 audio_service 的媒体服务）；`MainActivity.kt:88`（`AudioServiceActivity`，引擎缓存） | S02.3 在 HyperOS 最近任务里上滑没删掉卡片（把列表滚动了），没真正划掉 | 划掉后录制不断；回到应用录制中心是当前状态；HyperOS 杀进程时记下现象，并验证下次启动合并被杀时的分段 |
+| F-REC-06 前台服务、通知、唤醒锁；划掉应用后继续录 | `android/.../RecorderForegroundService.kt:20`、`RecorderBackgroundPlugin.kt:21` | `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/RecorderForegroundService.kt:86` 起（`stopWithTask="false"`、唤醒锁、Wi-Fi 锁、绑定 audio_service 的媒体服务）；`MainActivity.kt:88`（`AudioServiceActivity`，引擎缓存） | S02.3 在 HyperOS 最近任务里上滑没删掉卡片（把列表滚动了），没真正划掉 | 划掉后录制不断；回到应用录制中心是当前状态；HyperOS 杀进程时记下现象，并验证下次启动合并被杀时的分段 |
 | F-REC-07 存储权限（Android 11 起“所有文件访问”） | `recorder/pages/recorder/recorder_controller.dart:665` | `RecorderPlugin.kt`（`requestStorage`）、`lib/platform/recording_platform.dart` 的 `androidStorageAccess` | 没在真机上从录制设置换到公共目录 | 换到 `Download/` 时弹系统“所有文件访问”页，允许后能写，拒绝时说明 |
 | F-REC-10 同时录制弹幕（XML） | `recorder/services/recording_danmaku_service.dart:11` | `packages/live_record/lib/src/chat.dart`（`RecordChatRecorder`、`RecordChatWriter`）、`lib/app/recording.dart:43` 的 `recordChatConnector` | 连接各平台弹幕和写文件只在单元测试里看过 | MP4 旁有同名 XML，打开是完整文档，时间和画面对得上 |
 | F-REC-11 HLS 预取和保留窗口 | `recorder/services/hls_relay_prefetch.dart:182` | `packages/live_media/lib/src/relay/hls_window.dart`（`HlsMediaWindow`），录制默认打开（`packages/live_record/lib/src/input.dart`） | 效果没在真机量 | 走代理录海外 HLS 平台 30 分钟，录制中心不报“有缺口”或比关掉预取时少 |
@@ -35,7 +35,7 @@
 
 ## 验证
 
-- 自动测试：无（本任务不改代码）；相关的已有测试是 `packages/live_record/test/chat_test.dart`、`packages/live_media/test/hls_window_test.dart`、`apps/pure_live/test/features/recorder/recording_wiring_test.dart`、`test/platform/system_surfaces_test.dart`。
+- 自动测试：无（本任务不改代码）；相关的已有测试是 `packages/live_record/test/chat_test.dart`、`packages/live_media/test/hls_window_test.dart`、`apps/swipe_world/test/features/recorder/recording_wiring_test.dart`、`test/platform/system_surfaces_test.dart`。
 - 真机：见 [brief.md](brief.md)“真机验证”，结果写 `verify.md`。
 
 ## 留下的问题

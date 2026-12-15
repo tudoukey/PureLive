@@ -407,7 +407,7 @@ final class KuaishouSite extends LiveSite
     return KuaishouApi.searchRooms(response.text, status: response.status).take(max(pageSize, 0)).toList();
   }
 
-  /// The streamers of [searchRooms] (3.x answered none; pure_live_TV maps
+  /// The streamers of [searchRooms] (3.x answered none; SwipeWorld_TV maps
   /// the same search).
   @override
   Future<List<LiveAnchorItem>> searchAnchors(String keyword, {int page = 1, int pageSize = 30}) async => [

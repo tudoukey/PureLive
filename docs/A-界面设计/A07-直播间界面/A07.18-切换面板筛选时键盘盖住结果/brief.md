@@ -13,7 +13,7 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 切换直播间面板在 `apps/pure_live/lib/features/live_play/switch_room/`（开工先 `ls`，找面板和筛选框所在的文件），面板外壳 `apps/pure_live/lib/shared/panels/side_panel.dart`（`RoomSidePanel`）；查它有没有读 `MediaQuery.viewInsets`。
+- 切换直播间面板在 `apps/swipe_world/lib/features/live_play/switch_room/`（开工先 `ls`，找面板和筛选框所在的文件），面板外壳 `apps/swipe_world/lib/shared/panels/side_panel.dart`（`RoomSidePanel`）；查它有没有读 `MediaQuery.viewInsets`。
 
 ## 3.x 基线
 
@@ -52,7 +52,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`；分支 `ai/A07.18`；提交以 `[A07.18]` 开头；不推 master。
+- `source ~/tools/swipeworld-env.sh`；分支 `ai/A07.18`；提交以 `[A07.18]` 开头；不推 master。
 
 ## 停下时
 

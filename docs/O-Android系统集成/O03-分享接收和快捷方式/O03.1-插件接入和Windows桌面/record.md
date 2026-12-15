@@ -1,7 +1,7 @@
 # O03.1 插件接入和 Windows 桌面外壳
 
 - 日期：2026-10-01
-- 范围：`apps/pure_live`（`pubspec.yaml`、`lib/platform/plugins.dart`、`lib/app/network.dart`、`lib/app/desktop/`、`lib/shared/qr_scan.dart`、`lib/shared/in_app_web.dart`、`lib/pages/account/bilibili_web_login.dart` 和各页面的接线）；根 `pubspec.yaml` 加两条依赖覆盖
+- 范围：`apps/swipe_world`（`pubspec.yaml`、`lib/platform/plugins.dart`、`lib/app/network.dart`、`lib/app/desktop/`、`lib/shared/qr_scan.dart`、`lib/shared/in_app_web.dart`、`lib/pages/account/bilibili_web_login.dart` 和各页面的接线）；根 `pubspec.yaml` 加两条依赖覆盖
 - 来源：I01.1、I01.2、I02.1/3/4/7/8/10/11/13/15 记录里“缺的共享服务”“留给后续”，`~/ref/notes/m13_notes.md`
 - v3 对照：`pubspec.yaml`（v3.2.11）、`lib/common/global/platform/desktop_manager.dart`、`desktop_tray_service.dart`、`lib/common/global/win_auto_start.dart`、`lib/common/services/settings/window_size_controller.dart`、`lib/plugins/utils.dart`（关闭询问）、`lib/common/base/base_controller.dart`（断网预检、移动数据提示）、`player_controller.dart`（`_setDefaultResolution`）、`cache_controller.dart`（定时刷新封面）
 
@@ -34,10 +34,10 @@
 |---|---|
 | 启动 | `main` 在 `runApp` 前调 `DesktopShell.start(store, primary:)`（只在 Windows）：隐藏系统标题栏、最小 400×300、按设置 `window_width`/`window_height`（3.x 同名键）开窗 |
 | 位置记忆（新） | 主窗口移动、调整大小 0.5 秒后保存：尺寸写回 3.x 的两个设置，位置写 `meta` 的 `window.position`（`x,y`）；最大化、最小化、全屏时不存。下次启动时，标题栏那一行还在某个显示器上才用这个位置，否则居中（3.x 只记尺寸、总是居中） |
-| 自绘标题栏 | `DesktopTitleBar`：图标和“纯粹直播”（点击打开项目主页，同 v3）、拖动区、最小化、最大化/还原、关闭（悬停红色）。`DesktopFrame` 在 `app.dart` 的 `builder` 里把它放在应用上方，全屏时隐藏。没做 v3 拖动时显示窗口尺寸的小字和启动页的渐变背景 |
+| 自绘标题栏 | `DesktopTitleBar`：图标和“刷界”（点击打开项目主页，同 v3）、拖动区、最小化、最大化/还原、关闭（悬停红色）。`DesktopFrame` 在 `app.dart` 的 `builder` 里把它放在应用上方，全屏时隐藏。没做 v3 拖动时显示窗口尺寸的小字和启动页的渐变背景 |
 | 关闭窗口 | 关闭按钮和系统关闭（`setPreventClose`）都走 `requestClose`：额外窗口直接关闭；主窗口在“退出不再询问”关时弹框（最小化到托盘/退出应用 + 不再询问），开时按“关闭窗口时”（`exitChoose`）执行；没有托盘时“最小化”改为最小化到任务栏 |
 | 托盘 | `DesktopTray`（主窗口）：单击显示窗口；右键菜单“隐藏/显示窗口”“退出应用”，打开前按窗口状态改文字；对象只建一次（同 v3 的修正）；切换语言后更新文字 |
-| 开机自启 | `startup_entry.dart`：写 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 下 **`PureLiveV4`**（3.x 是 `PureLive`，不读不改；也不碰 `D:\Soft\pure_live`、`D:\Soft\PureLive`），值是当前 exe 加引号。跟随设置 `enableStartUp` 的改动；**只有 release 构建**才在启动时按设置补写/删除（3.x 默认开，开发版不应自己注册） |
+| 开机自启 | `startup_entry.dart`：写 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 下 **`SwipeWorldV4`**（3.x 是 `SwipeWorld`，不读不改；也不碰 `D:\Soft\swipe_world`、`D:\Soft\SwipeWorld`），值是当前 exe 加引号。跟随设置 `enableStartUp` 的改动；**只有 release 构建**才在启动时按设置补写/删除（3.x 默认开，开发版不应自己注册） |
 | 直播间、多画面全屏 | 桌面上 `DesktopWindow.setFullScreen` 让整个窗口全屏（之前只是窗口内全屏），标题栏同时隐藏；离开页面时退出全屏 |
 
 ## 应用内下载和安装更新包
@@ -50,7 +50,7 @@
 
 ## 没在真机或 Windows 上验证的
 
-- **Windows 全部没构建、没运行**。在主机上构建：拉取本分支到 `C:\Users\123\claude-work\pure_live`，`C:\Users\123\claude-work\flutter\bin\flutter.bat pub get`，在 `apps\pure_live` 执行 `...\flutter.bat build windows --release`（或 `--debug`）。要检查：标题栏和拖动、最大化/还原、关闭询问和两种选择、托盘（图标、单击、右键菜单、退出）、尺寸和位置记忆（多显示器、拔掉显示器后）、`HKCU\...\Run\PureLiveV4` 的写入和删除（不要动 `PureLive`）、直播间和多画面全屏、WebView2 检测和网页搜索、file_picker 的 Windows 对话框、`cnativeapi` 是否能在 VS 2026 下编译（tray_manager 0.7 的原生部分）。
+- **Windows 全部没构建、没运行**。在主机上构建：拉取本分支到 `C:\Users\123\claude-work\swipe_world`，`C:\Users\123\claude-work\flutter\bin\flutter.bat pub get`，在 `apps\swipe_world` 执行 `...\flutter.bat build windows --release`（或 `--debug`）。要检查：标题栏和拖动、最大化/还原、关闭询问和两种选择、托盘（图标、单击、右键菜单、退出）、尺寸和位置记忆（多显示器、拔掉显示器后）、`HKCU\...\Run\SwipeWorldV4` 的写入和删除（不要动 `SwipeWorld`）、直播间和多画面全屏、WebView2 检测和网页搜索、file_picker 的 Windows 对话框、`cnativeapi` 是否能在 VS 2026 下编译（tray_manager 0.7 的原生部分）。
 - **Android 没装到手机**：系统分享面板、文档选择器（选备份/播放列表/目录）、open_filex 打开文件、扫码（相机权限请求）、网络类型（移动数据提示、移动数据画质）、网页搜索和哔哩哔哩网页登录（Cookie 读取的域名、登录后跳转的地址）都只在 WSL 上跑了单元测试。
 - 选择目录在 Android 上得到的路径不一定可写（备份页会检查并提示换目录）；Android 11+ 上 `Download/`、`Documents/` 下应可写，未实测。
 
@@ -63,7 +63,7 @@
 
 ## 构建
 
-- WSL：`flutter build apk --debug` 成功（全部插件，最后一次在 765973e90 上），包名 `com.mystyle.purelive.v4dev`，含 `CAMERA` 权限（mobile_scanner）。没有往手机安装。
+- WSL：`flutter build apk --debug` 成功（全部插件，最后一次在 765973e90 上），包名 `com.tudoukey.swipeworld.v4dev`，含 `CAMERA` 权限（mobile_scanner）。没有往手机安装。
 - Windows：没构建（见上）。
 
 ## 合并时注意（冲突点）
@@ -71,5 +71,5 @@
 - 本分支从 ecac9fda9（I01.2 合并）开始；之后 master 又合并了 8df75a12a（录制受限文字）和 C01.2（直播间第二部分），后者改了 `live_play_page.dart`、`room_controller.dart`（本分支：桌面全屏、移动数据画质、`network` 参数），很可能冲突。
 - `lib/main.dart`、`lib/app/app.dart`（`DesktopFrame`、托盘文字）、`lib/app/startup.dart`（定时刷新封面）、`lib/routes/app_navigator.dart`（`openFile`、`navigatorContext`、`toBiliBiliLogin`）。
 - 翻译文件新加 4 个键：`select_folder`、`qr_scan_hint`、`qr_scan_torch`、`web_search_room_found`（中英文都有），按键名排序合并即可。
-- `apps/pure_live/pubspec.yaml`、根 `pubspec.yaml`（`nm`、`dbus` 覆盖）、`pubspec.lock`：合并后在根目录重新 `flutter pub get`。
+- `apps/swipe_world/pubspec.yaml`、根 `pubspec.yaml`（`nm`、`dbus` 覆盖）、`pubspec.lock`：合并后在根目录重新 `flutter pub get`。
 - `lib/shared/rooms/room_feed.dart` 加了可选的 `precheck`；`room_texts.dart` 的 `describeLoadError` 认 `Offline`。

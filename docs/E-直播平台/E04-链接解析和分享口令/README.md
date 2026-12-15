@@ -9,7 +9,7 @@
   - `packages/live_core/lib/src/sites.dart` 里和链接有关的：`SiteIds.retired`、`retiredHosts`、`isRetiredLink`（已下线平台的链接答“已下线”而不是“认不出”）。
   - 各平台适配器里的 `roomIdFromUrl`、`needsResolving`、`resolveUrl`、`roomIdsInShareText`（下面的代码地图）：规则的内容随平台任务（E01～E03）改，这里管它们的约定和公共部分。
 - 不包括（归哪里）：
-  - 3.x 格式的分享口令（`apps/pure_live/lib/shared/rooms/share_code.dart` 的 `encodeRoomShareCode` `:19`、`decodeRoomShareCode` `:69`）、剪贴板识别（`app/intake/clipboard_rooms.dart:34` 的 `ClipboardRoomWatcher`）、系统分享接收（`app/intake/share_intake.dart:52` 的 `ShareIntake`）→ O03（O03.2）；它们拿到文字后调这里的 `LinkParser`。
+  - 3.x 格式的分享口令（`apps/swipe_world/lib/shared/rooms/share_code.dart` 的 `encodeRoomShareCode` `:19`、`decodeRoomShareCode` `:69`）、剪贴板识别（`app/intake/clipboard_rooms.dart:34` 的 `ClipboardRoomWatcher`）、系统分享接收（`app/intake/share_intake.dart:52` 的 `ShareIntake`）→ O03（O03.2）；它们拿到文字后调这里的 `LinkParser`。
   - 搜索框粘贴链接、网页搜索进房的界面 → I 组（I05）和 A 组；工具箱“获取直链”的界面 → C03。
   - 平台注册表 `SiteRegistry`、平台编号的含义 → [E05](../E05-平台框架和模型/README.md)。
 
@@ -70,7 +70,7 @@
 |---|---|
 | `packages/live_core/test/sites_links_test.dart`（23 个 `test(`） | 平台编号和顺序、已下线平台和链接、注册表；链接提取、短链会话的全部规则、超时和取消 |
 | `packages/live_core/test/sites/<平台>_site_test.dart` | 每个平台的链接用例（3.x `live_url_tool` 测试逐条移植） |
-| `apps/pure_live/test/intake_test.dart` | 分享接收和剪贴板口令（O03.2）调用 `LinkParser` 的流程 |
+| `apps/swipe_world/test/intake_test.dart` | 分享接收和剪贴板口令（O03.2）调用 `LinkParser` 的流程 |
 
 ## 3.x 基线
 
@@ -96,7 +96,7 @@
 
 ## 测试和验证
 
-- 自动测试：`cd packages/live_core && dart test test/sites_links_test.dart test/sites/`；`cd apps/pure_live && flutter test test/intake_test.dart`。覆盖公共规则和每个平台的链接；缺的：真实的分享文字样本只在各平台测试里零散有。
+- 自动测试：`cd packages/live_core && dart test test/sites_links_test.dart test/sites/`；`cd apps/swipe_world && flutter test test/intake_test.dart`。覆盖公共规则和每个平台的链接；缺的：真实的分享文字样本只在各平台测试里零散有。
 - 真机：[S02 的 CHECKLIST.md](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 4 节第 2 条（粘贴哔哩哔哩直播链接直接进房，没看）、第 3 条（网页搜索进房）、第 11 条（从别的应用分享，2026-10-02 S02.3 通过）。
 
 ## 路线

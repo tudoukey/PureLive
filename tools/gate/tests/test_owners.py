@@ -58,9 +58,9 @@ title = "哔哩哔哩 弹幕"
 
 TABLE = '''
 path = [
-  { glob = "apps/pure_live/lib/features/live_play/logic/", sub = "C01" },
-  { glob = "apps/pure_live/lib/features/live_play/", sub = "A07" },
-  { glob = "apps/pure_live/lib/platform/", sub = "O02" },
+  { glob = "apps/swipe_world/lib/features/live_play/logic/", sub = "C01" },
+  { glob = "apps/swipe_world/lib/features/live_play/", sub = "A07" },
+  { glob = "apps/swipe_world/lib/platform/", sub = "O02" },
   { glob = "packages/live_core/", sub = "E01" },
   { glob = "packages/live_store/", sub = "D05" },
   { glob = "tools/**/*.py", sub = "Z02" },
@@ -70,7 +70,7 @@ site = [
   { id = "iptv", play = "L01", danmaku = "无" },
 ]
 channel = [
-  { name = "pure_live/pip", sub = "O02" },
+  { name = "swipe_world/pip", sub = "O02" },
 ]
 setting = [
   { key = "youtubeShowAllChat", sub = "D01" },
@@ -135,13 +135,13 @@ class OwnersTest(unittest.TestCase):
         self.write(owners.SETTINGS, SETTINGS)
         self.write(owners.SITES, SITES)
         self.write(owners.FEATURES, FEATURES)
-        self.write('apps/pure_live/lib/features/live_play/live_play_page.dart', '')
-        self.write('apps/pure_live/lib/features/live_play/logic/room_controller.dart', '')
-        self.write('apps/pure_live/lib/platform/pip.dart', "const c = MethodChannel('pure_live/pip');\n")
+        self.write('apps/swipe_world/lib/features/live_play/live_play_page.dart', '')
+        self.write('apps/swipe_world/lib/features/live_play/logic/room_controller.dart', '')
+        self.write('apps/swipe_world/lib/platform/pip.dart', "const c = MethodChannel('swipe_world/pip');\n")
         self.write('tools/gate/check.py', '')
         # Not code files: other suffixes, hidden and build directories.
-        self.write('apps/pure_live/lib/notes.md', '')
-        self.write('apps/pure_live/lib/.dart_tool/x.dart', '')
+        self.write('apps/swipe_world/lib/notes.md', '')
+        self.write('apps/swipe_world/lib/.dart_tool/x.dart', '')
         self.write('packages/live_core/build/y.dart', '')
         self.write('tools/gate/__pycache__/check.py', '')
 
@@ -174,30 +174,30 @@ class OwnersTest(unittest.TestCase):
 
     def test_code_files(self):
         self.assertEqual(owners.code_files(self.root), [
-            'apps/pure_live/lib/features/live_play/live_play_page.dart',
-            'apps/pure_live/lib/features/live_play/logic/room_controller.dart',
-            'apps/pure_live/lib/platform/pip.dart',
+            'apps/swipe_world/lib/features/live_play/live_play_page.dart',
+            'apps/swipe_world/lib/features/live_play/logic/room_controller.dart',
+            'apps/swipe_world/lib/platform/pip.dart',
             'packages/live_core/lib/src/sites.dart',
             'packages/live_store/lib/src/settings/settings.dart',
             'tools/gate/check.py',
         ])
 
     def test_unowned_file(self):
-        self.write('apps/pure_live/lib/features/home/home_page.dart', '')
-        self.assertProblem('unowned: apps/pure_live/lib/features/home/home_page.dart')
+        self.write('apps/swipe_world/lib/features/home/home_page.dart', '')
+        self.assertProblem('unowned: apps/swipe_world/lib/features/home/home_page.dart')
         self.assertEqual(self.run_main('--check')[0], 1)
 
     def test_first_rule_wins(self):
         o = owners.Owners(self.root)
-        self.assertEqual(o.file_owner['apps/pure_live/lib/features/live_play/logic/room_controller.dart'], 'C01')
-        self.assertEqual(o.file_owner['apps/pure_live/lib/features/live_play/live_play_page.dart'], 'A07')
+        self.assertEqual(o.file_owner['apps/swipe_world/lib/features/live_play/logic/room_controller.dart'], 'C01')
+        self.assertEqual(o.file_owner['apps/swipe_world/lib/features/live_play/live_play_page.dart'], 'A07')
 
     def test_rule_matching_nothing(self):
         # Every file of the second rule is taken by the first one.
         self.write(owners.TABLE, TABLE.replace(
-            '{ glob = "apps/pure_live/lib/features/live_play/logic/", sub = "C01" },',
-            '{ glob = "apps/pure_live/lib/features/", sub = "C01" },'))
-        self.assertProblem("path 'apps/pure_live/lib/features/live_play/' matches no file")
+            '{ glob = "apps/swipe_world/lib/features/live_play/logic/", sub = "C01" },',
+            '{ glob = "apps/swipe_world/lib/features/", sub = "C01" },'))
+        self.assertProblem("path 'apps/swipe_world/lib/features/live_play/' matches no file")
 
     def test_glob(self):
         rx = owners.glob_rx
@@ -330,13 +330,13 @@ abstract final class _PlayerSettings {
         self.assertProblem("site 'iptv' is not in SiteIds.supported")
 
     def test_channels(self):
-        self.write('apps/pure_live/android/app/src/main/kotlin/Main.kt', 'val C = "pure_live/recorder"\n')
+        self.write('apps/swipe_world/android/app/src/main/kotlin/Main.kt', 'val C = "swipe_world/recorder"\n')
         self.write(owners.TABLE, TABLE.replace('{ glob = "packages/live_core/"',
-                                               '{ glob = "apps/pure_live/android/", sub = "O02" },\n  '
+                                               '{ glob = "apps/swipe_world/android/", sub = "O02" },\n  '
                                                '{ glob = "packages/live_core/"'))
-        self.assertProblem('unowned channel: pure_live/recorder (apps/pure_live/android/app/src/main/kotlin/Main.kt:1)')
-        self.write('apps/pure_live/lib/platform/pip.dart', "import 'package:pure_live/x.dart';\n")
-        self.assertProblem("channel 'pure_live/pip' is not named in the code")
+        self.assertProblem('unowned channel: swipe_world/recorder (apps/swipe_world/android/app/src/main/kotlin/Main.kt:1)')
+        self.write('apps/swipe_world/lib/platform/pip.dart', "import 'package:swipe_world/x.dart';\n")
+        self.assertProblem("channel 'swipe_world/pip' is not named in the code")
 
     def test_feature_with_unknown_task(self):
         self.write(owners.FEATURES, FEATURES.replace('D01.2', 'D01.99'))
@@ -358,8 +358,8 @@ abstract final class _PlayerSettings {
 
     def test_who(self):
         o = owners.Owners(self.root)
-        self.assertEqual(o.who('apps/pure_live/lib/platform/new.dart'),
-                         ["O02 画中画  (path 'apps/pure_live/lib/platform/')"])
+        self.assertEqual(o.who('apps/swipe_world/lib/platform/new.dart'),
+                         ["O02 画中画  (path 'apps/swipe_world/lib/platform/')"])
         self.assertEqual(o.who('youtubeShowAllChat'), ['D01 平台弹幕协议  (setting)'])
         self.assertEqual(o.who('pip'), ['O02 画中画  (channel)'])
         self.assertEqual(o.who('iptv'), ['play L01, danmaku 无  (site)'])

@@ -22,7 +22,7 @@
 
 | 方面 | 3.x | 现在 | 要做到 |
 |---|---|---|---|
-| 列表开关 | 没有平台礼物 | `showChatGifts`（`packages/live_store/lib/src/settings/settings.dart` 的 `danmaku` 一节，默认开），行在 `apps/pure_live/lib/shared/danmaku/chat_list_settings.dart:68-74` | 不变；下面加两个 |
+| 列表开关 | 没有平台礼物 | `showChatGifts`（`packages/live_store/lib/src/settings/settings.dart` 的 `danmaku` 一节，默认开），行在 `apps/swipe_world/lib/shared/danmaku/chat_list_settings.dart:68-74` | 不变；下面加两个 |
 | 飞行弹幕 | — | 礼物不进飞行弹幕（`room_controller.dart:1131` 只加聊天）；多画面丢掉礼物（`multiview_controller.dart:1002`） | 新开关开着时值钱以上的礼物飞过 |
 | 价值 | — | 平台单位（A08.11） | 可选换算成元（只对汇率固定的国内平台） |
 
@@ -62,7 +62,7 @@
 
 - 设置（`packages/live_store/lib/src/settings/settings.dart`，`danmaku` 一节，备份和设备同步都带，默认都关）：`chatGiftsAboveTier`（只显示值钱的礼物）、`giftValueInYuan`（礼物价值换算成元）、`danmakuShowGifts`（飞行弹幕显示礼物）。
 - 列表：`GiftCombiner.minTier`（`features/live_play/logic/gift_combiner.dart`，`GiftOutcome.belowTier`）；`giftValueText(gift, inYuan:)`；`ChatLineView.giftValueInYuan`、`GiftLine.valueInYuan`；长按面板跟着换算。
-- 飞行：新 `apps/pure_live/lib/shared/danmaku/gift_flights.dart`（`GiftFlights`：门槛、连击两次、每秒 3 条、`flyingGiftWords`）；`DanmakuOverlay` 认平台礼物（`_renderGift`、`_placeHeld`、`giftClearance`、`giftHold`、`giftFrameWidth`）；`LiveRoomController` 和 `MultiviewController` 各一个 `GiftFlights`；`PlayerView` 把控制条的高度给 `giftClearance`。
+- 飞行：新 `apps/swipe_world/lib/shared/danmaku/gift_flights.dart`（`GiftFlights`：门槛、连击两次、每秒 3 条、`flyingGiftWords`）；`DanmakuOverlay` 认平台礼物（`_renderGift`、`_placeHeld`、`giftClearance`、`giftHold`、`giftFrameWidth`）；`LiveRoomController` 和 `MultiviewController` 各一个 `GiftFlights`；`PlayerView` 把控制条的高度给 `giftClearance`。
 - 为了多画面能用（它不能引用直播间的文件），礼物的文字和连击规则从 A08.11、D07.1 的文件搬到 `shared/danmaku/gift_words.dart`、`gift_combo.dart`，原文件 `export`，用法不变。
 - 新颜色 `LivePalettes.danmakuGift`（`packages/live_ui`）。翻译键 6 个新的、1 个改了文字（见 record.md）。
 

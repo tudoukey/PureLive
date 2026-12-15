@@ -106,7 +106,7 @@ rx = lambda c, s=24: f'<span class="rx" style="font-size:{s}px">&#x{c};</span>'
 STATUS_BAR = '<div class="status"><span>21:36</span><span class="r"><span class="mi">signal_cellular_alt</span><span class="mi">wifi</span><span class="mi">battery_full</span></span></div>'
 STATUS_LAND = ('<div class="status" style="height:24px;font-size:12px;padding:0 24px"><span>21:36</span>'
                '<span class="r"><span class="mi">wifi</span><span class="mi">battery_full</span></span></div>')
-PATH = '/storage/emulated/0/Download/PureLiveRecords'
+PATH = '/storage/emulated/0/Download/SwipeWorldRecords'
 
 
 def page(w, h, scale, body, root='ph', crop=False):
@@ -153,11 +153,11 @@ def v3_groups(all_on=False, narrow=True):
     head = (f'<div class="gt" style="padding-bottom:0">缓存管理</div><div style="display:flex;justify-content:flex-end;margin-bottom:8px">{act}</div>' if narrow
             else f'<div class="gt row2"><span>缓存管理</span>{act}</div><div style="height:8px"></div>')
     g2 = (head + '<div class="cd">'
-          + v3_tile('f3cc', 'Pure Live 录制文件目录', PATH)
+          + v3_tile('f3cc', 'SwipeWorld 录制文件目录', PATH)
           + v3_switch('eca5', '启用缓存限制', '超过限制后自动清理旧录制', all_on)
           + (v3_tile('ec16', '缓存限制', '1024 MB') if all_on else '')
           + v3_tile('f572', '当前缓存大小', '3584.25 MB', chevron=False)
-          + v3_tile('ec22', '清空录制文件目录', '仅删除上方 Pure Live 专用目录内的录制文件')
+          + v3_tile('ec22', '清空录制文件目录', '仅删除上方 SwipeWorld 专用目录内的录制文件')
           + '</div>')
     g3 = ('<div class="gt">录制性能与画质</div><div class="cd">'
           + v3_switch('f280', '优先录制原画轨道', '强制选择最高清晰度流 (0:v:0)', True)
@@ -225,7 +225,7 @@ def v3_dialogs():
     d += ('<div class="dl"><div class="h">设置最大缓存 (MB)</div><div class="inp"><span class="lb">手动输入</span>1024</div>'
           '<div class="acts"><span>取消</span><span class="f">确认</span></div></div>')
     d += '<div class="cap">清空录制文件目录</div>'
-    d += ('<div class="dl"><div class="h">确认清空录制文件目录？</div><div class="c">仅删除当前显示的 Pure Live 专用录制目录内容；所选父目录中的其他文件不受影响。</div>'
+    d += ('<div class="dl"><div class="h">确认清空录制文件目录？</div><div class="c">仅删除当前显示的 SwipeWorld 专用录制目录内容；所选父目录中的其他文件不受影响。</div>'
           '<div class="acts"><span>取消</span><span class="e">清除</span></div></div><div style="height:16px"></div>')
     return page(393, 4000, 2, f'<div class="sheetbg">{d}</div>', crop=True)
 
@@ -255,11 +255,11 @@ def v4_groups(nums=False, highlight=False):
     g += '</div>'
     g += '<div class="ng">录制文件</div><div class="nc">'
     folder = f'<span class="ib2"{n(k(6), "chg")}>{rx("ed70", 22)}</span>'
-    g += nt('f3cc', 'Pure Live 录制文件目录', PATH, extra=folder, num=k(5))
+    g += nt('f3cc', 'SwipeWorld 录制文件目录', PATH, extra=folder, num=k(5))
     g += nt('eca5', '限制录制文件总大小', '超过上限时自动删除最早的录像', switch=False, num=k(7))
     g += nt('ec16', '总大小上限', value='1024 MB', chevron=True, dis=True, num=k(8))
     g += nt('f572', '已占用', value='3.5 GB')
-    g += nt('ec22', '清空录制文件目录', '仅删除上方 Pure Live 专用目录内的录制文件', chevron=True, num=k(9))
+    g += nt('ec22', '清空录制文件目录', '仅删除上方 SwipeWorld 专用目录内的录制文件', chevron=True, num=k(9))
     g += '</div>'
     g += '<div class="ng">录制性能与画质</div><div class="nc">'
     g += nt('f280', '优先录制原画轨道', '强制选择最高清晰度流 (0:v:0)', switch=True, num=k(10))
@@ -328,7 +328,7 @@ def v4_dialogs():
           '<div class="c" style="padding-top:8px;font-size:14px">超过时自动删除最早的录像。正在录的文件不会被删。</div>'
           '<div class="acts"><span>取消</span><span class="f">确认</span></div></div>')
     d += '<div class="cap">清空录制文件目录</div>'
-    d += ('<div class="dl"><div class="h">清空录制文件目录？</div><div class="c" style="font-size:14px">将删除 3.5 GB 录像，不能恢复。只删 Pure Live 专用录制目录里的内容；'
+    d += ('<div class="dl"><div class="h">清空录制文件目录？</div><div class="c" style="font-size:14px">将删除 3.5 GB 录像，不能恢复。只删 SwipeWorld 专用录制目录里的内容；'
           '所选父目录中的其他文件和正在录的文件不受影响。</div>'
           '<div class="acts"><span>取消</span><span class="r">清空</span></div></div><div style="height:16px"></div>')
     return page(393, 4000, 2, f'<div class="sheetbg">{d}</div>', crop=True)

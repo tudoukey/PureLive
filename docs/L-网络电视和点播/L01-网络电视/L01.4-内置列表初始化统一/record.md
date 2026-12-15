@@ -22,7 +22,7 @@
 | 修改后新增回归 | 包 5/5、页面 14/14 通过 |
 | `live_iptv` 全包测试 | 52/52 通过 |
 | IPTV、翻译、电视界面与设置嵌入页相关测试 | 93/93 通过 |
-| `live_iptv`、`pure_live` 静态分析 | `dart analyze --fatal-infos` 均无问题 |
+| `live_iptv`、`swipe_world` 静态分析 | `dart analyze --fatal-infos` 均无问题 |
 | 变动 Dart 文件格式、`git diff --check` | 通过 |
 | 独立代码与验证证据审查 | 通过；最终候选完整门禁仍待执行 |
 | 最终候选完整门禁、打包与原机验收 | 待完成，不计为通过 |
@@ -31,11 +31,11 @@
 
 ```sh
 (cd packages/live_iptv && dart test test/import_test.dart --plain-name L01.4 -r expanded)
-(cd apps/pure_live && flutter test --no-pub test/features/iptv/iptv_page_test.dart --plain-name L01.4 -r expanded)
+(cd apps/swipe_world && flutter test --no-pub test/features/iptv/iptv_page_test.dart --plain-name L01.4 -r expanded)
 (cd packages/live_iptv && dart test -r expanded)
-(cd apps/pure_live && flutter test --no-pub test/features/iptv test/i18n_test.dart test/tv/tv_test.dart test/features/settings/standalone_pane_test.dart -r expanded)
+(cd apps/swipe_world && flutter test --no-pub test/features/iptv test/i18n_test.dart test/tv/tv_test.dart test/features/settings/standalone_pane_test.dart -r expanded)
 (cd packages/live_iptv && dart analyze --fatal-infos)
-(cd apps/pure_live && dart analyze --fatal-infos)
+(cd apps/swipe_world && dart analyze --fatal-infos)
 ```
 
 ## 停在哪
@@ -44,6 +44,6 @@
 
 ## 2026-10-27 合并与完整门禁
 
-[PR #77](https://github.com/wzgrx/PureLive/pull/77) 已合并，合并提交 `c2626085805d9e8a8c6a2c75235e46e280298369`。最终候选 tree `bbc7c91959a1a2d54e603f48ee4447d3214df00e` 的 `bash tools/gate/gate.sh --all` 退出码为 0，日志终态为 `gate: passed (all, 14 members)`；合并后的 tree 与该候选一致。首次失败记录保留，最终通过不覆盖或改写失败历史。
+[PR #77](https://github.com/tudoukey/SwipeWorld/pull/77) 已合并，合并提交 `c2626085805d9e8a8c6a2c75235e46e280298369`。最终候选 tree `bbc7c91959a1a2d54e603f48ee4447d3214df00e` 的 `bash tools/gate/gate.sh --all` 退出码为 0，日志终态为 `gate: passed (all, 14 members)`；合并后的 tree 与该候选一致。首次失败记录保留，最终通过不覆盖或改写失败历史。
 
 该结果包含完整自动化门禁，不等同于发布或原设备验收。尚未发布含本次修复的安装包，5.4.18 不包含这些改动；各任务的原设备验证边界保持不变。

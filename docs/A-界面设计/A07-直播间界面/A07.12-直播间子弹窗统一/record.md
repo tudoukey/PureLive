@@ -9,7 +9,7 @@
 | 编号 | 条目 | 做了没有 | 内容和偏差 |
 |---|---|---|---|
 | c1 | 先出设计（A07.12） | 完成 | `docs/A-界面设计/A07-直播间界面/A07.12-直播间子弹窗统一`：18 张效果图（4.0.0 现在 4 张、新设计 14 张，含 `-n` 编号图）、评审页 `page.json`（本机 `~/ref/design/compare/U.2n.html`）和按章节导出的 14 张图、README（清点表、v3 和 4.0.0 的样子、新设计、改动 c1～c12、待选 N1～N5）。规则：**设置类**（定时关闭、房间音量、获取直链、投屏、长按弹幕）用直播间面板 `RoomSidePanel`，竖屏画面下方、竖屏全屏底部 60%、横屏全屏和平板右侧 360；**选一项**（画面比例、画面方向、取消关注）用贴着按钮的小菜单；横屏全屏不再有压在画面中间的居中对话框。N1～N5 按 A 做（见下） |
-| c2 | B-3 手机上房间音量直接调系统音量 | 完成 | `RoomVolumePanel`：`DeviceControls.available`（Android 手机、平板；和画面上下滑手势用同一个判断）时读写系统媒体音量（`pure_live/device_controls` 的 `getVolume`/`setVolume`，手势也走它），不再改 mpv 音量、不写 `roomVolumes`；面板开着时每秒读一次系统音量（音量键、手势改了也跟着变，拖动中不读）。其他平台照旧是这个直播间的播放器音量，松手时存进 `roomVolumes`。说明行写清是哪种音量 |
+| c2 | B-3 手机上房间音量直接调系统音量 | 完成 | `RoomVolumePanel`：`DeviceControls.available`（Android 手机、平板；和画面上下滑手势用同一个判断）时读写系统媒体音量（`swipe_world/device_controls` 的 `getVolume`/`setVolume`，手势也走它），不再改 mpv 音量、不写 `roomVolumes`；面板开着时每秒读一次系统音量（音量键、手势改了也跟着变，拖动中不读）。其他平台照旧是这个直播间的播放器音量，松手时存进 `roomVolumes`。说明行写清是哪种音量 |
 | c3 | B-13 线路页能回清晰度页、标当前、`AppIcons.selected`；B-14 取消静音回到静音前 | 完成 | `RoomStreamPanel`（获取直链 / 投屏同一个）：清晰度 → 线路 →（投屏）设备三页，标题栏左边 ← 回上一页；正在播的清晰度和线路用 `DialogOptionRow`（主色、600、`AppIcons.selected`），说明行写“正在播放”；只有一档清晰度直接读线路，只有一条线路直接复制（投屏直接到设备页），回放节目直接用回放地址（同以前）。投屏设备行用 `DialogOptionRow`（新加的 `trailing`：投的时候转圈，投上后主色加勾）。B-14：静音前的音量记住（系统音量一份，每个直播间的播放器音量各一份），再点回到它；不知道时回到 50%（N5） |
 | c4 | 画面比例：菜单和横屏底栏同一个组件，当前项主色加勾 | 完成 | `showVideoFitMenu(anchor, settings)`：两处都调它（`showSmallMenu`，当前项主色加勾）；从右上角菜单进时贴着四宫格按钮弹，横屏下栏贴着画面比例按钮向上弹。居中的 `_ChoiceDialog` 删掉 |
 | 补充 1 | `follow_button.dart` 取消关注（按钮写“取消关注”，确认后带“撤销”的提示条，B-15） | 完成，形态有偏差 | 贴着“已关注”的小菜单（`showAppMenu`：标题行“主播 · 平台”、红色“取消关注”），全屏也不压画面中间（N3 选 A）；选了以后调 `shared/rooms/room_menu.dart` 的 `unfollowRoom(confirmed: true)`：提示条“已取消关注 X · 撤销”（4 秒），撤销放回原位置。A02.2 表里建议的是居中危险确认 `confirmUnfollowRoom`（首页卡片长按用的那个），这里没用，原因是横屏全屏不能有居中对话框，见“需要维护者决定的” |
@@ -45,10 +45,10 @@
 
 ## 测试
 
-- 新 `apps/pure_live/test/features/live_play/room_popups_test.dart` 12 条：定时关闭、房间音量、获取直链在竖屏（画面下方、到底）、横屏全屏（右侧 360 全高，顶栏投屏也是；返回键先关面板、还在全屏）、竖屏全屏（底部 60%）、平板（右侧盖在聊天栏上）的位置，且没有对话框、底部表单，画面不压暗；长按弹幕的面板在横屏全屏右侧；Android 房间音量 = 系统音量（读到 80%，拖到 30% 写进系统、不写 `roomVolumes`，静音再取消回到 30%，画面右侧上滑从 30% 起算，再开面板显示手势后的值，音量键改了一秒内跟上）；电脑上是播放器音量并存进 `roomVolumes`、静音再取消回到原值；获取直链：当前清晰度主色加勾写“正在播放”，← 回清晰度页，当前线路加勾；画面比例从菜单进贴着四宫格按钮下方、右边对齐，从横屏下栏进在按钮上方，同样 6 行、当前项主色加勾；全屏提示条：横屏在下栏上方 16（宽 560），竖屏全屏在两行上方 16，普通页面离底 16。
+- 新 `apps/swipe_world/test/features/live_play/room_popups_test.dart` 12 条：定时关闭、房间音量、获取直链在竖屏（画面下方、到底）、横屏全屏（右侧 360 全高，顶栏投屏也是；返回键先关面板、还在全屏）、竖屏全屏（底部 60%）、平板（右侧盖在聊天栏上）的位置，且没有对话框、底部表单，画面不压暗；长按弹幕的面板在横屏全屏右侧；Android 房间音量 = 系统音量（读到 80%，拖到 30% 写进系统、不写 `roomVolumes`，静音再取消回到 30%，画面右侧上滑从 30% 起算，再开面板显示手势后的值，音量键改了一秒内跟上）；电脑上是播放器音量并存进 `roomVolumes`、静音再取消回到原值；获取直链：当前清晰度主色加勾写“正在播放”，← 回清晰度页，当前线路加勾；画面比例从菜单进贴着四宫格按钮下方、右边对齐，从横屏下栏进在按钮上方，同样 6 行、当前项主色加勾；全屏提示条：横屏在下栏上方 16（宽 560），竖屏全屏在两行上方 16，普通页面离底 16。
 - 改了 7 个已有测试文件里随设计变化的断言：右上角菜单不再有分隔线的键（改查 `PopupMenuDivider`）；长按弹幕的 ✕ 换成面板的 `room-panel-close`；屏蔽关键词断言单行、字数 40、按钮“屏蔽”；定时关闭改成立即生效的流程（含输错时框下写原因）；获取直链复制后面板关上；投屏关闭用面板的 ✕，`CastDialog` 测试改测 `CastDevices`；画面方向键名 `room-orientation-<序号>`（小菜单的键），“关闭”按钮没有了（返回键关）；取消关注：小菜单在按钮下方、红色、确认后提示条带“撤销”并能放回；画中画：消息对话框“知道了”“去设置”。
 - `packages/live_ui`：新 `test/menu_additions_test.dart` 4 条（说明行 12 号次要色、`onMenu` 开关顺序；标题行不能点、危险项红色；`footer` 切换不关菜单；`DialogOptionRow.trailing` 代替对勾）。live_ui 全部 165 条通过；`dart format`、`flutter analyze` 无问题。
-- `apps/pure_live`：合并 master 之后 `flutter analyze` 无问题；全部 `flutter test` 829 条通过。根目录 `python3 tools/gate/check_ui_structure.py` 通过（`live_play` 的原始颜色和图标从 7 降到 0，`ui_baseline.json` 去掉这一项）。
+- `apps/swipe_world`：合并 master 之后 `flutter analyze` 无问题；全部 `flutter test` 829 条通过。根目录 `python3 tools/gate/check_ui_structure.py` 通过（`live_play` 的原始颜色和图标从 7 降到 0，`ui_baseline.json` 去掉这一项）。
 
 ## 自己看的结果（渲染图）
 
@@ -57,7 +57,7 @@
 ## 改了哪些文件
 
 - 设计：`docs/A-界面设计/A07-直播间界面/A07.12-直播间子弹窗统一`（README、page.json、`src/gen.py` 和 HTML、效果图、`page/`）。
-- `apps/pure_live/lib/features/live_play/`：
+- `apps/swipe_world/lib/features/live_play/`：
   - `dialogs/room_dialogs.dart`（定时关闭、房间音量面板）、`dialogs/stream_dialogs.dart`（获取直链 / 投屏面板、`CastDevices`）、`dialogs/player_dialogs.dart`（比例、方向小菜单）、`dialogs/iptv_guide.dart`；
   - `buttons/room_menu_button.dart`、`buttons/follow_button.dart`；
   - `danmaku/message_panel.dart`（新）、`danmaku/chat_list.dart`（删掉旧表单和对话框）、`danmaku/danmaku_settings_panel.dart`；
@@ -65,7 +65,7 @@
   - `layout/room_panel.dart`（新面板种类、`openMessage`、`showRoomPanelSheet`）、`live_play_page.dart`（新面板、全屏提示条位置）；
   - `logic/background_playback.dart`（`DeviceControls.debugAvailable`，测试用）、`mini/room_mini_window.dart`、`record/record_panel.dart`、`local_interaction/local_style_panel.dart`。
 - `packages/live_ui`（只加不改）：`AppMenuEntry.description`、`showAppMenu(title:)`、`AppMenuButton.onMenu`、`showSmallMenu(footer:)`、`DialogOptionRow.trailing`；`AppIcons.volumeMuted`、`volumeLow`、`volumeHigh`、`castDevice`、`unfollow`。
-- `apps/pure_live/assets/translations/zh.json`、`en.json`；`tools/gate/ui_baseline.json`。
+- `apps/swipe_world/assets/translations/zh.json`、`en.json`；`tools/gate/ui_baseline.json`。
 - 测试见上。
 - 任务单写的“可以改”不含 `layout/`、`live_play_page.dart`、`logic/`：新面板要在页面上挂（照 A07.13 的 `switchRoom` 做法），系统音量要给测试一个开关，这三处是必须的，改动都很小。
 
@@ -95,10 +95,10 @@
 
 ## 可能和别的任务冲突的文件
 
-- `apps/pure_live/lib/features/live_play/danmaku/chat_list.dart`（D04.1 已合并过一次；以后改列表的任务注意旧表单已搬走）。
-- `apps/pure_live/lib/features/live_play/live_play_page.dart`、`layout/room_panel.dart`、`player/player_controls.dart`、`player/player_gestures.dart`：直播间组后续任务（A07.11 等）。
+- `apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart`（D04.1 已合并过一次；以后改列表的任务注意旧表单已搬走）。
+- `apps/swipe_world/lib/features/live_play/live_play_page.dart`、`layout/room_panel.dart`、`player/player_controls.dart`、`player/player_gestures.dart`：直播间组后续任务（A07.11 等）。
 - `packages/live_ui/lib/src/widgets/app_menu.dart`、`stream_menu_button.dart`、`app_dialog.dart`、`icons/app_icons.dart`：A02.1 如果也换 `PopupMenuButton`、改对话框按钮，会碰同一批文件（都是只加的改动，合并时两边保留）。
-- `apps/pure_live/assets/translations/zh.json`、`en.json`（按键名排序插入）；`tools/gate/ui_baseline.json`（`raw_styles` 去掉了 `live_play`，A02.1 降 `settings` 时在同一块）。
+- `apps/swipe_world/assets/translations/zh.json`、`en.json`（按键名排序插入）；`tools/gate/ui_baseline.json`（`raw_styles` 去掉了 `live_play`，A02.1 降 `settings` 时在同一块）。
 - 测试：`live_play_popups_test.dart`、`live_play_page_test.dart`、`live_play_room_test.dart`、`live_play_layouts_test.dart`、`live_play_more_page_test.dart`。
 
 ## K90 复查（2026-10-08，master ce7640a5b）

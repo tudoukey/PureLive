@@ -9,7 +9,7 @@
   - 评论服务器 `danmaku/S07-live`，D01 用。
 - 参考：
   - 归档 v4 的 niconico 适配器和规格（`spec/sites/niconico.md`）。规格没有 REG-NICONICO 条目，只有 §10“踩过的坑”；与本平台相关的通用条目是 REG-LEASE-014、016、017（见“回归条目的覆盖”）。
-  - pure_live_TV `e1cca224`：与 v3 相同，只是把 3.x 录制层里的主列表预读抽成 `niconico_master_reader.dart`、`totalViewers` 缺值写空串（对照笔记 `small_diffs.txt`、`sub_C.md`），没有行为修复。TV 的播放器只读 URL，这个平台在 TV 里其实播不了（`sub_C.md` 结论 2）。
+  - SwipeWorld_TV `e1cca224`：与 v3 相同，只是把 3.x 录制层里的主列表预读抽成 `niconico_master_reader.dart`、`totalViewers` 缺值写空串（对照笔记 `small_diffs.txt`、`sub_C.md`），没有行为修复。TV 的播放器只读 URL，这个平台在 TV 里其实播不了（`sub_C.md` 结论 2）。
 
 照 E01.1 哔哩哔哩：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。用户能看到的状态、分组、画质名称、公告和列表内容都按 v3；关注刷新和列表的请求不比 v3 多。
 
@@ -113,7 +113,7 @@
 - **分类名 `niconico`、分区名用 3.x 的中文**：归档 v4 是“カテゴリ”和日文分区名。
 - **座位在 `ping` 后补一次 `keepSeat`、发 `getAkashic`**：同 v3（归档 v4 不发 `getAkashic`）。
 - **频道节目的详情没有头像**：频道的 `supplier` 没有 `icons`，v3 和归档 v4 都不退回社群图标（用户节目的社群是“已删除的社区”，退回会显示错的图）。
-- 上游 pure_live_TV 与 v3 相同，没有要采用的修复；它把主列表预读从录制层移到平台目录，这里同样放在平台层（经 `LiveHttp`）。
+- 上游 SwipeWorld_TV 与 v3 相同，没有要采用的修复；它把主列表预读从录制层移到平台目录，这里同样放在平台层（经 `LiveHttp`）。
 
 ## 后续升级候选（由用户决定）
 

@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：功能
-- 来源：新功能提议 [V01.6](../../../V-需求和反馈/V01-新功能提议/V01.6-设备同步选择同步内容/README.md)（D-036 同意做）；上游 pure_live `9483ccf03`
+- 来源：新功能提议 [V01.6](../../../V-需求和反馈/V01-新功能提议/V01.6-设备同步选择同步内容/README.md)（D-036 同意做）；上游 swipe_world `9483ccf03`
 - 相关：决定 D-036、D-003（设计选择 S1～S13 写在 V01.6 README 文末）、D-018（不加新设置）；界面 [A12.6](../../../A-界面设计/A12-账号和数据界面/A12.6-设备同步/README.md)；备份格式 [J03](../../J03-备份恢复/README.md)；真机 [S02.4](../../../S-质量和验证/S02-真机验证/S02.4-K90验证数据和其他/README.md) 第 3 阶段；任务书 [brief.md](brief.md)；记录 [record.md](record.md)；真机步骤 [verify.md](verify.md)
 
 ## 目标
@@ -16,7 +16,7 @@
 
 ## 3.x 和现状
 
-| 方面 | 3.x（`v3.2.11:lib/`） | 4.x 改之前（`apps/pure_live/lib/`） | 现在 |
+| 方面 | 3.x（`v3.2.11:lib/`） | 4.x 改之前（`apps/swipe_world/lib/`） | 现在 |
 |---|---|---|---|
 | 发送 | `remote_sync_service.dart` `syncToAddress`（`:985`）整份发 | `remote_sync_service.dart` `send` 整份发；页面先问“确定要将当前设备的全部配置发送到…吗”（`remote_receiver_page.dart` `_send`） | 先问对方 `/status` 是否声明 `syncParts`（`takesParts`）；勾选对话框（`_SyncPartsDialog`）替代原来的确认框；只发勾选的部分，包里带 `sections` |
 | 接收（主动） | `getRemoteSettings` 后整份导入 | 配对码 → `fetch` → 预览（`previewRestore`）→ `apply` 整份 | 预览里每类一个勾选框，`apply(settings, parts:)` 只恢复勾选的 |
@@ -27,7 +27,7 @@
 ## 结果
 
 - c1 协议（`remote_sync_protocol.dart`）：`partsKey = 'syncParts'`（`/status` 回答里声明能收部分内容）、`settingsPacket(sections:)`（可选，和上游同名同义：留下的顶层分区名）、`sectionsOf`（读包里的 `sections`，不是字符串列表就当没有）、`takesParts`。
-- c2 拆包（新文件 `apps/pure_live/lib/shared/backup/sync_parts.dart`）：`SyncPart`（9 类，翻译键复用备份预览的 `backup_part_*`，新加“设置”“账号 Cookie”）、`syncPartsIn`（备份里有哪几类）、`pickSyncParts`（只留勾选的：整个分区的 `tags`、`webdav`、`cookie` 按分区，`favorite`、`history` 按键拆，其余分区归“设置”；空分区去掉；`sensitiveDataIncluded` 跟着改）、`syncPartsLeaveOut` / `onlySyncParts`（全勾时原样返回）、`syncSectionsOf`、`withinSyncSections`（接收方按 `sections` 过滤）、`syncPartCounts`（用 `LegacySnapshot` 数，和恢复时读到的一致）。
+- c2 拆包（新文件 `apps/swipe_world/lib/shared/backup/sync_parts.dart`）：`SyncPart`（9 类，翻译键复用备份预览的 `backup_part_*`，新加“设置”“账号 Cookie”）、`syncPartsIn`（备份里有哪几类）、`pickSyncParts`（只留勾选的：整个分区的 `tags`、`webdav`、`cookie` 按分区，`favorite`、`history` 按键拆，其余分区归“设置”；空分区去掉；`sensitiveDataIncluded` 跟着改）、`syncPartsLeaveOut` / `onlySyncParts`（全勾时原样返回）、`syncSectionsOf`、`withinSyncSections`（接收方按 `sections` 过滤）、`syncPartCounts`（用 `LegacySnapshot` 数，和恢复时读到的一致）。
 - c3 服务（`remote_sync_service.dart`）：`/status` 回答带 `syncParts`；`outgoing()`；`takesParts(ip, port)`（GET `/status`，不要配对码，5 秒超时，连不上当旧设备）；`send(…, parts:)`（勾掉了东西时才拆包、带 `sections`，否则和以前一样）；`apply(…, parts:)`；服务端收到的包先按 `sections` 过滤、先解析（坏包 400，不打扰用户），再用 `chooseImport` 问用户勾哪些（没设时照旧用 `confirm`），只恢复勾选的。
 - c4 界面（`remote_receiver_page.dart`）：`_SyncPartsDialog`（每行一个勾选框和文字，整行可点，至少 48 高；两类以上时最上面是三态的“全选”；什么都没勾时主按钮变灰；`locked` 时全勾且不能改；全勾时把没有单独一行的部分也带上，等于整份）；`_send`（问 `takesParts` → 勾选框和数量 → 配对码 → 发送）；`_receive`、`_chooseIncoming` 共用 `_previewDialog`（来源、会怎么变、每类一个勾选框；“账号”一行：对方有登录信息时写“写入 N 项账号信息”，开了同步账号但对方没登录时写“接收后本机的平台登录会被清空”，没带账号时是不能勾的一行“本机账号不变”）。
 - c5 翻译：新加 7 个键，改了 1 个键的文字（见 record.md）。
@@ -35,7 +35,7 @@
 
 ## 验证
 
-- 自动测试：`apps/pure_live/test/shared/sync_parts_test.dart`（5 个）、`apps/pure_live/test/features/remote_receiver/remote_sync_test.dart`（新增 11 个、改了 4 个，共 24 个），见 record.md。
+- 自动测试：`apps/swipe_world/test/shared/sync_parts_test.dart`（5 个）、`apps/swipe_world/test/features/remote_receiver/remote_sync_test.dart`（新增 11 个、改了 4 个，共 24 个），见 record.md。
 - 真机：[verify.md](verify.md)（待真机，S02.4 第 3 阶段的两台设备）。
 
 ## 留下的问题

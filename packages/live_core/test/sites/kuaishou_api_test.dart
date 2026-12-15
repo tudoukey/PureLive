@@ -450,7 +450,7 @@ void main() {
       final fixture = _sample('S12-room-notfound');
       expect(((fixture.legacy as Map)['getRoomDetail'] as Map)['liveStatus'], LiveStatus.unknown.index);
       expect(
-        () => KuaishouApi.roomDetail(fixture.body, requestedId: 'purelive_fixture_404', issuedAt: fixture.capturedAt),
+        () => KuaishouApi.roomDetail(fixture.body, requestedId: 'swipeworld_fixture_404', issuedAt: fixture.capturedAt),
         throwsA(isA<NotFound>().having((error) => error.detail, 'detail', contains('22'))),
       );
     });

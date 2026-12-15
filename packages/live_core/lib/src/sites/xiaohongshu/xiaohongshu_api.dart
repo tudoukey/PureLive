@@ -685,7 +685,7 @@ abstract final class XiaohongshuApi {
 
   /// `/<code>` or `/<prefix>/<code>` with a prefix of one to four letters:
   /// 3.x knew `/m/`; the app's shares give `/o/` (seen 2026-10-06, E04.2,
-  /// upstream pure_live 6229284a8).
+  /// upstream swipe_world 6229284a8).
   static final RegExp _shortPath = RegExp(r'^/(?:[A-Za-z]{1,4}/)?[A-Za-z0-9]{1,64}/?$');
 
   /// The room [raw] names without a request (3.x's `XiaohongshuLink.parse`):

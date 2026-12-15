@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：界面（新功能提议，含一处弹幕缩放的修正）
-- 来源：上游 pure_live `f9e03f446`（2026-10-02“小窗控件按输入方式分叉，并支持拖角改尺寸”）、`582e355f7`（“画中画尺寸设置——基准尺寸 / 最小宽高三条滑条”，Windows）、`b2cca41c7`（“画中画弹幕随窗口放大成比例缩放”：缩放上限 1.0 → 2.0）和 media_core 的画中画系列，W01.1 列为可借鉴的新功能；旧任务清单 T05j.3
+- 来源：上游 swipe_world `f9e03f446`（2026-10-02“小窗控件按输入方式分叉，并支持拖角改尺寸”）、`582e355f7`（“画中画尺寸设置——基准尺寸 / 最小宽高三条滑条”，Windows）、`b2cca41c7`（“画中画弹幕随窗口放大成比例缩放”：缩放上限 1.0 → 2.0）和 media_core 的画中画系列，W01.1 列为可借鉴的新功能；旧任务清单 T05j.3
 - 旧编号：T05j.3
 - 相关：决定 D-026、D-003（细节按建议 A）、D-018；小窗界面 [A07.8](../../../A-界面设计/A07-直播间界面/A07.8-小窗/README.md)（已完成：c6 应用内小窗尺寸、c7 小窗弹幕不小于 10 号）；小窗逻辑 [C02](../../../C-直播间/C02-小窗、画中画、后台播放/README.md)；Windows 小窗 [X01](../../../X-多端客户端/X01-Windows/README.md)；任务书 [brief.md](brief.md)
 - 状态：评估和设计定稿（2026-10-09，文末“评估结论和设计”，维护者按 D-003 选）；实现任务 [A07.22](../../../A-界面设计/A07-直播间界面/A07.22-小窗改大小和尺寸设置/README.md)（c1～c3），c4 由 [D03.3](../../../D-弹幕/D03-飞行弹幕引擎/D03.3-小窗和画中画的弹幕/README.md) 做完。下面“界面清点表”到“评估（初稿）”是 2026-10-07 的初稿，保留作对照；和文末不一致的以文末为准
@@ -21,12 +21,12 @@
 |---|---|---|---|---|
 | V01.5-01 | 应用内小窗（`features/live_play/mini/floating_window.dart` 的 `_FloatingWindow`，按钮层 `mini_player.dart:47` 的 `MiniPlayerSurface`） | 设置“离开直播间时小窗播放”开着时，从直播间返回 | 手机竖屏、横屏；平板；电脑应用内 | 播放、暂停、缓冲、重连、失败、纯音频、录制角标（A07.8 c8） |
 | V01.5-02 | 系统画中画窗口里的小窗弹幕（`features/live_play/mini/compact_danmaku.dart`） | 直播间上栏小窗按钮 / 离开应用自动画中画 | Android 画中画（系统决定大小，用户可两指拉大） | 有弹幕、没弹幕 |
-| V01.5-03 | 桌面小窗（Windows 把主窗口缩成小窗，`apps/pure_live/lib/app/desktop/mini_window.dart`） | 电脑上的小窗按钮 | 已经能拉边改大小、记住位置（A07.8 c1） | — |
+| V01.5-03 | 桌面小窗（Windows 把主窗口缩成小窗，`apps/swipe_world/lib/app/desktop/mini_window.dart`） | 电脑上的小窗按钮 | 已经能拉边改大小、记住位置（A07.8 c1） | — |
 | V01.5-04 | 设置 → 小窗弹幕页、视频页（新“小窗大小”放哪由设计定） | 设置 | 竖屏、宽屏右栏 | — |
 
 ## 3.x 的样子和问题
 
-- 3.x 应用内小窗：`git show v3.2.11:lib/player/core/player_manager.dart` 的 `:4737` `resolveAppFloatingSize`（宽按屏幕短边比例、竖屏 1.2 倍高），`:3010` 调用；不能拖角改大小；没有尺寸设置。4.x 照搬（`apps/pure_live/lib/features/live_play/logic/mini_window.dart:98` 的 `inAppMiniBase`、`:104` 的 `inAppMiniSize`）。
+- 3.x 应用内小窗：`git show v3.2.11:lib/player/core/player_manager.dart` 的 `:4737` `resolveAppFloatingSize`（宽按屏幕短边比例、竖屏 1.2 倍高），`:3010` 调用；不能拖角改大小；没有尺寸设置。4.x 照搬（`apps/swipe_world/lib/features/live_play/logic/mini_window.dart:98` 的 `inAppMiniBase`、`:104` 的 `inAppMiniSize`）。
 - 3.x 小窗弹幕：`lib/common/utils/compact_danmaku_metrics.dart`：按窗口宽度 / 350 缩放，限制 0.65～1.0，行高 18～44；4.x 照搬（`mini_window.dart:191` 的 `CompactDanmakuMetrics`，`:201` `clamp(0.65, 1.0)`，`:208` 行高 `clamp(18.0, 44.0)`；A07.8 c7 加了“不小于 10 号”）。
 - 问题：
   - P1 应用内小窗手机上只有 220 宽，看不清；不能改。
@@ -60,15 +60,15 @@
 
 ### 上游怎么做的（读过的提交）
 
-- pure_live `f9e03f446`：应用内悬浮窗交给 media_core 的 `FloatingWindowOverlay`，打开 `resizableByDrag`：右下角一个 30×30 的把手（半透明黑底、`⌟`），拖它改大小、拖画面移动；按钮改成触屏点一下出 3 秒、鼠标悬停出（4.x 的 A07.8 c2 已经是这样）。把手的写法有个毛病：`resizeTo` 用的是“开始时的大小 + 这一帧的位移”，不是累计位移，所以拖一路只长最后一帧那几个像素（media_core `~/ref/media_core/packages/media_core_floating/lib/src/floating_window_overlay.dart:278-296`）。
+- swipe_world `f9e03f446`：应用内悬浮窗交给 media_core 的 `FloatingWindowOverlay`，打开 `resizableByDrag`：右下角一个 30×30 的把手（半透明黑底、`⌟`），拖它改大小、拖画面移动；按钮改成触屏点一下出 3 秒、鼠标悬停出（4.x 的 A07.8 c2 已经是这样）。把手的写法有个毛病：`resizeTo` 用的是“开始时的大小 + 这一帧的位移”，不是累计位移，所以拖一路只长最后一帧那几个像素（media_core `~/ref/media_core/packages/media_core_floating/lib/src/floating_window_overlay.dart:278-296`）。
 - media_core `7319d2d`、`c073f52`：四条边、四个角都能拖（`FloatingResizeHandle`，默认仍只有右下角），改大小时对边不动、保持画面比例；随后把把手改成看不见的触控区。上边的触控区让开右上角的按钮。
-- pure_live `e437b5bd8`、`dc7298500`、`a25facd94`：记住位置和大小，按直播流的方向（横屏流、竖屏流）各记一套，存成一个 JSON 设置 `floatWindowGeometry`（应用表面里的像素坐标）。
-- pure_live `582e355f7`：Windows 画中画的“基准尺寸、最小宽、最小高”三个滑条（Windows 画中画驱动的，和应用内小窗无关）。
-- pure_live `b2cca41c7`：小窗弹幕缩放上限 1.0 → 2.0；`2ee3ee8fd` 又把小窗弹幕的倍率钳回 0.4～1.0（“小窗比房间画面小，弹幕不该更大”），同时修了它自己设置页写错对象、改了不生效的问题。
+- swipe_world `e437b5bd8`、`dc7298500`、`a25facd94`：记住位置和大小，按直播流的方向（横屏流、竖屏流）各记一套，存成一个 JSON 设置 `floatWindowGeometry`（应用表面里的像素坐标）。
+- swipe_world `582e355f7`：Windows 画中画的“基准尺寸、最小宽、最小高”三个滑条（Windows 画中画驱动的，和应用内小窗无关）。
+- swipe_world `b2cca41c7`：小窗弹幕缩放上限 1.0 → 2.0；`2ee3ee8fd` 又把小窗弹幕的倍率钳回 0.4～1.0（“小窗比房间画面小，弹幕不该更大”），同时修了它自己设置页写错对象、改了不生效的问题。
 
 ### 4.x 现在（改之前）
 
-- 应用内小窗：`apps/pure_live/lib/features/live_play/mini/floating_window.dart`，大小 `features/live_play/logic/mini_window.dart` 的 `inAppMiniSize`（A07.8 c6：短边 × 0.56，220～360；竖屏画面高 1.2 倍、宽至少 120），位置 `inAppMiniOffset`（默认右下角，离边 16，手机首页在底部导航栏上面 16）。拖动只改位置（`MiniPlayerSurface` 的 `onPan*`），不能改大小，没有大小设置。
+- 应用内小窗：`apps/swipe_world/lib/features/live_play/mini/floating_window.dart`，大小 `features/live_play/logic/mini_window.dart` 的 `inAppMiniSize`（A07.8 c6：短边 × 0.56，220～360；竖屏画面高 1.2 倍、宽至少 120），位置 `inAppMiniOffset`（默认右下角，离边 16，手机首页在底部导航栏上面 16）。拖动只改位置（`MiniPlayerSurface` 的 `onPan*`），不能改大小，没有大小设置。
 - 小窗弹幕按窗口宽度缩放（`CompactDanmakuMetrics`，D03.3 以后上限 2 倍），所以小窗变大以后弹幕自然跟着变大，不用另做。
 - 系统画中画的大小由系统定（两指拉大是系统的），桌面小窗已经能拉边改大小（A07.8 c1）：都不在这次范围。
 
@@ -100,7 +100,7 @@
 ## 实现和验证
 
 - 实现：[A07.22](../../../A-界面设计/A07-直播间界面/A07.22-小窗改大小和尺寸设置/README.md)（2026-10-09，待真机）；弹幕缩放 D03.3（2026-10-08，待真机）。
-- 自动测试：`apps/pure_live/test/features/live_play/live_play_mini_window_test.dart`（三档、范围、把手的角和方向、拖把手、两指、记住、横竖分开、档位清掉拖过的大小）、`apps/pure_live/test/features/settings/settings_playback_test.dart`（设置行）、`packages/live_store/test/float_window_size_test.dart`（默认值、范围、备份）；D03.3 的弹幕缩放用例在同一个小窗测试文件里。
+- 自动测试：`apps/swipe_world/test/features/live_play/live_play_mini_window_test.dart`（三档、范围、把手的角和方向、拖把手、两指、记住、横竖分开、档位清掉拖过的大小）、`apps/swipe_world/test/features/settings/settings_playback_test.dart`（设置行）、`packages/live_store/test/float_window_size_test.dart`（默认值、范围、备份）；D03.3 的弹幕缩放用例在同一个小窗测试文件里。
 - 真机：A07.22 的 `record.md`“真机上要看的”。
 
 ## 留下的问题

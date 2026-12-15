@@ -5,8 +5,8 @@ Writes HTML next to this file. Then:
     python3 docs/ui/compare/U.2n/src/gen.py && python3 tools/ui/mock/render.py docs/ui/compare/U.2n/src/ --annotate
 
 The room around the pop-ups comes from U.2m's generator (same room, same
-bars). Texts from apps/pure_live/assets/translations/zh.json; 4.0.0 (as
-released) from apps/pure_live/lib/features/live_play/dialogs/*.dart, whose
+bars). Texts from apps/swipe_world/assets/translations/zh.json; 4.0.0 (as
+released) from apps/swipe_world/lib/features/live_play/dialogs/*.dart, whose
 forms are 3.x's (centred dialogs, the long press a bottom sheet):
   dialogs/room_dialogs.dart     _SleepTimerDialog (3.x RoomTimerDialog), _VolumeDialog
   dialogs/stream_dialogs.dart   _StreamPickerDialog (3.x KnownRoomLinkDialog), CastDialog (3.x LiveDlnaPage)

@@ -5,7 +5,7 @@
 ## 范围
 
 - 包括：
-  - 页面和布局：`apps/pure_live/lib/features/live_play/live_play_page.dart`、`layout/`（顶栏、信息行、直播间详情、三档面板、面板位置）。竖屏普通布局 A07.1；竖屏流和竖屏全屏 A07.2；竖屏全屏上下滑换台 A07.3；横屏全屏 A07.4；宽屏分栏和窗口内全屏 A07.5。
+  - 页面和布局：`apps/swipe_world/lib/features/live_play/live_play_page.dart`、`layout/`（顶栏、信息行、直播间详情、三档面板、面板位置）。竖屏普通布局 A07.1；竖屏流和竖屏全屏 A07.2；竖屏全屏上下滑换台 A07.3；横屏全屏 A07.4；宽屏分栏和窗口内全屏 A07.5。
   - 画面和控制层：`player/`（上栏、下栏、时间电量、锁定、手势、画面状态、换台拖动）、`buttons/`（关注、录制、右上角菜单、清晰度和线路）。暂停状态 A07.10；单击、全屏状态保持等小问题 A07.11；双击飞行弹幕 A07.14；手势避开系统手势区 A07.15。
   - 直播间的面板和小菜单：`dialogs/`、`record/`、`switch_room/`、`layout/room_panel.dart` 和 `danmaku/message_panel.dart`（长按弹幕）。A07.6（清晰度线路、录制、弹幕设置、菜单、长按弹幕）、A07.12（定时关闭、房间音量、投屏、获取直链、画面比例和方向、取消关注）、A07.13（切换直播间）。
   - 画面状态：加载、未开播、出错、受限、重连、纯音频、回放播完、网络电视节目单和回看（`player/player_status.dart`、`dialogs/iptv_guide.dart`），A07.7。
@@ -79,7 +79,7 @@ RoomPlayer（player/player_view.dart:67）——同一个组件，三种排法�
 
 ## 代码地图
 
-`apps/pure_live/lib/features/live_play/` 下（省略这个前缀）：
+`apps/swipe_world/lib/features/live_play/` 下（省略这个前缀）：
 
 | 文件 | 职责 |
 |---|---|
@@ -134,7 +134,7 @@ RoomPlayer（player/player_view.dart:67）——同一个组件，三种排法�
 | `packages/live_ui/lib/src/widgets/stream_menu_button.dart`、`app_menu.dart`、`adaptive_panel.dart`、`follow_pill.dart`、`listenable_selector.dart` | 贴着按钮的小菜单 `showSmallMenu`（`:174`）、右上角菜单 `AppMenuButton`、面板外框 `PanelFrame`（`:155`）和头 `PanelHeader`（`:79`）、关注胶囊、只在选中部分变化时重建 |
 | `packages/live_ui/lib/src/icons/app_icons.dart`、`danmaku_icon.dart` | 直播间用到的全部图标（按用途命名）、v3 的弹幕 SVG |
 
-测试（`apps/pure_live/test/features/live_play/` 的 20 个测试文件，括号里是用例和分组数）：
+测试（`apps/swipe_world/test/features/live_play/` 的 20 个测试文件，括号里是用例和分组数）：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
@@ -189,7 +189,7 @@ RoomPlayer（player/player_view.dart:67）——同一个组件，三种排法�
 | 问题 | 位置 | 影响 | 处理（任务编号或“不做”） |
 |---|---|---|---|
 | 双击飞行弹幕：第一下立即打开弹幕面板，第二下撤销时关掉，面板一闪（3.x 双击弹幕直接全屏） | `player/player_view.dart:333-366`（`_onTap`）、`:389-398`（`_tapMessage`） | 想双击全屏时看到面板闪一下 | A07.14 |
-| 画面上下滑没避开系统底部手势区：从底边上滑回桌面时先调了亮度或音量 | `player/player_gestures.dart:143-169`（`_onDragStart` 不看系统手势区） | 每次手势回桌面都可能误调 | A07.15（参考上游 pure_live `1cdcb7b2a`） |
+| 画面上下滑没避开系统底部手势区：从底边上滑回桌面时先调了亮度或音量 | `player/player_gestures.dart:143-169`（`_onDragStart` 不看系统手势区） | 每次手势回桌面都可能误调 | A07.15（参考上游 swipe_world `1cdcb7b2a`） |
 | 京东直播间背景只有渐变（没见过卡片时没有封面），平台给的模糊图 `JdLiveRoom.background` 没用上 | `player/player_view.dart:494-497`（`_cover`）、`player/player_status.dart:321`、`:351` | 京东的沉浸背景和纯音频封面不如 3.x | A07.16 |
 | 应用内小窗拖动时每次移动都整层重建（`setState` 让 `LayoutBuilder`、`StreamBuilder`、`MiniPlayerSurface` 和画面一起重建），松手没有惯性、不吸边 | `mini/floating_window.dart:191-194`（`onDragUpdate` 里 `setState`） | 拖动可能掉帧（没量过），手感生硬 | 无任务：建议在 R01 开一个“小窗拖动只改位置”的性能任务（或并进 A03.3 的手感），见报告 |
 | 全屏里还剩一个居中对话框：弹幕设置面板“小窗弹幕”一节的“弹幕颜色” | `danmaku/danmaku_settings_panel.dart:197`（`showDanmakuColorDialog`） | 全屏时压在画面中间（A07.11 待决定第 6 条） | 无任务（要做时在 A07 登记，改成行下展开色板） |
@@ -216,7 +216,7 @@ RoomPlayer（player/player_view.dart:67）——同一个组件，三种排法�
 
 ## 测试和验证
 
-- 自动测试：`cd apps/pure_live && flutter test test/features/live_play`（全部直播间测试）；`cd packages/live_ui && flutter test`。主要形态（竖屏、竖屏流、竖屏全屏、横屏全屏、窄横屏 740×360、宽屏 1280×800、窗口内全屏）都有布局测试，按钮顺序和图标、面板位置和尺寸、小菜单位置、画面状态、小窗规则有断言。
+- 自动测试：`cd apps/swipe_world && flutter test test/features/live_play`（全部直播间测试）；`cd packages/live_ui && flutter test`。主要形态（竖屏、竖屏流、竖屏全屏、横屏全屏、窄横屏 740×360、宽屏 1280×800、窗口内全屏）都有布局测试，按钮顺序和图标、面板位置和尺寸、小菜单位置、画面状态、小窗规则有断言。
 - 缺的：没有外观截图测试（`test/goldens/` 还没有，A07.1 记录第 7 条）；拖动手感、帧时间只能真机看（A03.3、R01）；系统画中画、桌面小窗的原生部分只有假的窗口系统和通道。
 - 真机（K90）：[S02 的 CHECKLIST](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 1 节第 2～15 条（换清晰度线路、重连、未开播、双击全屏和锁定、亮度音量、竖屏主播和三档面板、纯音频和定时关闭、后台、画中画、应用内小窗、投屏、获取直链和切换直播间、房间音量和画面比例），第 2 节第 5、6 条（长按弹幕、画面弹幕点按）。已看过：[S02.2](../../S-质量和验证/S02-真机验证/S02.2-K90冒烟/record.md)（进直播间、竖屏控制层、清晰度小菜单、横屏全屏、录制面板）、[S02.3](../../S-质量和验证/S02-真机验证/S02.3-K90验证主流程/record.md)（系统画中画、直播间菜单、返回链）。待真机的 A07.10～A07.13 各有 `verify.md`。
 
@@ -298,7 +298,7 @@ RoomPlayer（player/player_view.dart:67）——同一个组件，三种排法�
   - 接着做：按D-088暂停功能开发；历史已完成部分保留，不能按旧计划继续扩展；恢复须维护者明确决定。
   - 分支：ai/A07.31
   - 说明：修改前10项中8项行为失败；较早候选866项永久广泛回归通过，最终33项含11项专项通过。混合焦点路径仅确认入口一致；不把组件状态当作Windows原生验收。
-  - 来源：https://github.com/wzgrx/PureLive/issues/75
+  - 来源：https://github.com/tudoukey/SwipeWorld/issues/75
 - **A07.46 画质线路移入画面开关（接 A07.44）**（开发中，第一档，规模 小）
   - 接着做：GitHub Actions test.yml（Test）全量门禁通过后合并审查
   - 分支：ai/A07.46-pickers-in-video

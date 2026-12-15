@@ -98,7 +98,7 @@ void main() {
   });
 
   test('real file reopen keeps explicit choices and reset removes only playback overrides', () async {
-    final folder = Directory.systemTemp.createTempSync('purelive-playback-preferences-');
+    final folder = Directory.systemTemp.createTempSync('swipeworld-playback-preferences-');
     addTearDown(() => folder.deleteSync(recursive: true));
     var store = await LiveStore.open(folder, cipher: const FakeCipher());
     await store.playbackPreferences.rememberQuality(_room, _quality);
@@ -117,7 +117,7 @@ void main() {
   test(
     'two real stores merge stale-cache room edits and an empty-map clear invalidates older intent transactionally',
     () async {
-      final folder = Directory.systemTemp.createTempSync('purelive-playback-two-windows-');
+      final folder = Directory.systemTemp.createTempSync('swipeworld-playback-two-windows-');
       final first = await LiveStore.open(folder, cipher: const FakeCipher(), shared: true);
       final second = await LiveStore.open(folder, cipher: const FakeCipher(), shared: true);
       addTearDown(() async {
@@ -159,7 +159,7 @@ void main() {
   test(
     'resetAll clears actual registered user keys from another window while preserving internal and unknown rows',
     () async {
-      final folder = Directory.systemTemp.createTempSync('purelive-resetall-stale-cache-');
+      final folder = Directory.systemTemp.createTempSync('swipeworld-resetall-stale-cache-');
       final first = await LiveStore.open(folder, cipher: const FakeCipher(), shared: true);
       final second = await LiveStore.open(folder, cipher: const FakeCipher(), shared: true);
       addTearDown(() async {

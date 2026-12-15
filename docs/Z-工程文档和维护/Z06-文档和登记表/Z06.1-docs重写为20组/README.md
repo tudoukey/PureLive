@@ -35,6 +35,6 @@
 
 ## 留下的问题
 
-- 改代码注释里的文档路径时，路径在 `/` 处换行的 16 处被改成了 `docs/README.md/`、`docs/TASKS.md/` 加下一行的旧文件名（例如 `apps/pure_live/lib/platform/display_mode.dart:140-141`）；同时 `docs.py` 的路径检查因为换行没能拦住。清单和修法见 [Z06 子分类说明](../README.md)“已知问题”，建议开一个小任务（Z06.4）。
-- `apps/pure_live/android/app/build.gradle.kts:9` 原来是“docs/PLAN.md §9”（旧计划的签名一节），换文件时没换节号，成了“docs/specs/ENGINEERING.md §9”（ENGINEERING 只有 7 节，签名在 Y01 和 D-006）→ 同上。
+- 改代码注释里的文档路径时，路径在 `/` 处换行的 16 处被改成了 `docs/README.md/`、`docs/TASKS.md/` 加下一行的旧文件名（例如 `apps/swipe_world/lib/platform/display_mode.dart:140-141`）；同时 `docs.py` 的路径检查因为换行没能拦住。清单和修法见 [Z06 子分类说明](../README.md)“已知问题”，建议开一个小任务（Z06.4）。
+- `apps/swipe_world/android/app/build.gradle.kts:9` 原来是“docs/PLAN.md §9”（旧计划的签名一节），换文件时没换节号，成了“docs/specs/ENGINEERING.md §9”（ENGINEERING 只有 7 节，签名在 Y01 和 D-006）→ 同上。
 - 20 组的 T 编号只用了一天，第二天被 v1 的字母编号取代（Z06.2、D-025）。

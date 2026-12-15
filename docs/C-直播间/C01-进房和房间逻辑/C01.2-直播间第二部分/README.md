@@ -19,7 +19,7 @@
 | 投屏、获取直链 | `castPlayUrlByRoomId`、`getPlayUrlByRoomId` 重新取详情和清晰度（`common/utils/live_url_tool.dart:388`、`:405`） | `dialogs/stream_dialogs.dart` 的 `showStreamPanel`：用直播间已有的清晰度，只取所选档的地址 | 改（问题 1） |
 | 定时关闭和自动助眠 | `TimerController`（`controllers/timer_controller.dart`）和 `LiveAudioService` 两个互不知道的计时器 | `LiveRoomController.setSleepTimer`（`logic/room_controller.dart:614`）一个计时器，助眠就是按 `asmrSleepMinutes` 开的定时 | 改（问题 4） |
 | 房间音量 | `dialogs/room_volume_dialog.dart`、`player/core/live_room_volume_manager.dart`，键 `room_vol_<平台>_<房间>` | `dialogs/room_dialogs.dart` 的 `RoomVolumePanel`、`setVolume`/`saveVolume`，同一个键 | 一致（手机用系统音量） |
-| 画中画、音量、亮度 | floating（要本地 AGP 9 补丁）、volume_controller、screen_brightness 三个插件 | `MainActivity.kt` 的 `pure_live/pip`、`pure_live/device_controls` 通道；Dart 一侧 `logic/background_playback.dart` 的 `PictureInPicture`、`DeviceControls` | 改（问题 3） |
+| 画中画、音量、亮度 | floating（要本地 AGP 9 补丁）、volume_controller、screen_brightness 三个插件 | `MainActivity.kt` 的 `swipe_world/pip`、`swipe_world/device_controls` 通道；Dart 一侧 `logic/background_playback.dart` 的 `PictureInPicture`、`DeviceControls` | 改（问题 3） |
 | 后台播放 | `player/core/playback_lifecycle_coordinator.dart`（离开 1.5 秒暂停，:34）、`background_playback_service.dart` | `RoomBackgroundPolicy`（`background_playback.dart:393`），1.5 秒同 3.x | 一致 |
 | 媒体通知 | `live_audio_service.dart`、`live_audio_handler.dart`，手机上一播放就显示 | `RoomMediaNotification`（`:299`），只在后台播放打开或助眠中显示 | 改（Android 不允许进后台后再启动前台服务） |
 | 节目单和回看 | `widgets/video_player/iptv_schedule_dialog.dart`、`iptv_programme_policy.dart` | `dialogs/iptv_guide.dart`、`playCatchup`/`backToLive` | 一致 |
@@ -28,14 +28,14 @@
 ## 结果
 
 - 提交：`13bc7fac1`（2026-10-01，`feat(app): live room part 2 - cast, record, share, gifts, background play, PiP, IPTV guide (M13.14)`），合并 `98f7d90f4`。
-- 做了：当时新增 9 个文件、改 5 个（`features/live_play/` 共 15 个文件约 5100 行），另改 `shared/danmaku/danmaku_settings.dart`、`packages/live_player`（只加 `setPresentationVisible`）、`apps/pure_live/pubspec.yaml`（`audio_service`、`live_cast`）和 `android/`：`MainActivity` 父类改成 audio_service 的 `AudioServiceActivity`（同 3.x，引擎缓存，媒体通知和录制在 Activity 销毁后继续），清单加 `AudioService`（`mediaPlayback`）和 `MediaButtonReceiver`。逐项见 [record.md](record.md) 的“做法”和“与 v3 的功能对照”。
+- 做了：当时新增 9 个文件、改 5 个（`features/live_play/` 共 15 个文件约 5100 行），另改 `shared/danmaku/danmaku_settings.dart`、`packages/live_player`（只加 `setPresentationVisible`）、`apps/swipe_world/pubspec.yaml`（`audio_service`、`live_cast`）和 `android/`：`MainActivity` 父类改成 audio_service 的 `AudioServiceActivity`（同 3.x，引擎缓存，媒体通知和录制在 Activity 销毁后继续），清单加 `AudioService`（`mediaPlayback`）和 `MediaButtonReceiver`。逐项见 [record.md](record.md) 的“做法”和“与 v3 的功能对照”。
 - 偏差：本地互动、应用内悬浮小窗、Windows 小窗、竖屏全屏的其余部分、弹幕其余设置、全屏顶栏的时间和电量、快手 App 跳转、预测返回当时没做（见下）。
 - 测试：新增 12 个（`live_play_more_test.dart` 8 个、`live_play_more_page_test.dart` 3 个、`packages/live_player/test/session_test.dart` 1 个），`flutter analyze` 无问题；`flutter build apk --debug` 通过。
 - 之后的变化：`room_menu_button.dart`、`record_button.dart` 搬到 `buttons/`，`stream_dialogs.dart`、`room_dialogs.dart`、`iptv_guide.dart` 搬到 `dialogs/`，`background_playback.dart` 搬到 `logic/`，`player_gestures.dart` 搬到 `player/`；`room_switcher.dart` 被 A07.13 的 `switch_room/room_switch_panel.dart` 取代；录制按钮的菜单变成 A07.6 的录制面板（`record/record_panel.dart`）。
 
 ## 验证
 
-- 自动测试：`apps/pure_live/test/features/live_play/live_play_more_test.dart`（现在 8 个）、`live_play_more_page_test.dart`（现在 4 个，含 Y01.1 加的投屏先申请本地网络权限）。
+- 自动测试：`apps/swipe_world/test/features/live_play/live_play_more_test.dart`（现在 8 个）、`live_play_more_page_test.dart`（现在 4 个，含 Y01.1 加的投屏先申请本地网络权限）。
 - 真机：[S02.2](../../../S-质量和验证/S02-真机验证/S02.2-K90冒烟/record.md) 后台播放、媒体通知（中文按钮）、录制按钮和通知通过；[S02.3](../../../S-质量和验证/S02-真机验证/S02.3-K90验证主流程/record.md) 画中画进入、菜单各项（只看了菜单）通过。没看的：投屏到真电视（清点 F-RT-01，CHECKLIST 第 1 节第 13 条）和网络电视节目单回看（第 17 条）归 [S02.6](../../../S-质量和验证/S02-真机验证/S02.6-K90补验/README.md)；外部 App 跳转（第 14 条）没有专门的任务，按 D-029 判为完成（打开 App 的方式和哔哩哔哩、抖音一样走系统，关键部分不靠本应用的原生代码），日常回归时看。
 
 ## 留下的问题

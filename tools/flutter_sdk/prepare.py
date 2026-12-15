@@ -141,7 +141,7 @@ def main():
         bootstrap_tests(sdk)
     if args.test:
         flutter = sdk / "bin" / ("flutter.bat" if os.name == "nt" else "flutter")
-        with tempfile.TemporaryDirectory(prefix="purelive-sdk-semantics-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="swipeworld-sdk-semantics-") as temporary:
             test = stage_semantics_test(sdk, Path(temporary) / "test")
             subprocess.run(
                 [str(flutter), "test", "--no-pub", str(test), "--reporter", "expanded"],

@@ -19,17 +19,17 @@
 
 ## 根因
 
-- 不是 bug（新功能，3.x 没有）。改之前的大小只由屏幕决定：`apps/pure_live/lib/features/live_play/logic/mini_window.dart` 的 `inAppMiniBase`、`inAppMiniSize`；`floating_window.dart` 只记拖过的位置；画面手势只有拖动（`mini_player.dart` 的 `onPan*`）。
+- 不是 bug（新功能，3.x 没有）。改之前的大小只由屏幕决定：`apps/swipe_world/lib/features/live_play/logic/mini_window.dart` 的 `inAppMiniBase`、`inAppMiniSize`；`floating_window.dart` 只记拖过的位置；画面手势只有拖动（`mini_player.dart` 的 `onPan*`）。
 
 ## 改了哪些文件
 
-- `apps/pure_live/lib/features/live_play/logic/mini_window.dart`：`inAppMiniSize` 加 `factor`；新 `inAppMiniSizes`、`inAppMiniMinExtent`、`inAppMiniMaxFraction`、`inAppMiniMinPortraitWidth`、`inAppMiniPortrait`、`inAppMiniRoom`、`inAppMiniScale`、`inAppMiniWindowSize`、`MiniGripCorner`、`inAppMiniGripCorner`、`inAppMiniGripExtent`、`MiniResizeAnchor`、`inAppMiniResizedOffset`。
-- `apps/pure_live/lib/features/live_play/mini/mini_player.dart`：`MiniPlayerSurface` 的缩放手势和把手 `_ResizeGrip`。
-- `apps/pure_live/lib/features/live_play/mini/floating_window.dart`：读设置算大小、改大小的状态、松手写入。
-- `apps/pure_live/lib/features/settings/playback_tiles.dart`（`MiniWindowSizeTile`）、`settings_catalog.dart`（`float_window_size`）。
+- `apps/swipe_world/lib/features/live_play/logic/mini_window.dart`：`inAppMiniSize` 加 `factor`；新 `inAppMiniSizes`、`inAppMiniMinExtent`、`inAppMiniMaxFraction`、`inAppMiniMinPortraitWidth`、`inAppMiniPortrait`、`inAppMiniRoom`、`inAppMiniScale`、`inAppMiniWindowSize`、`MiniGripCorner`、`inAppMiniGripCorner`、`inAppMiniGripExtent`、`MiniResizeAnchor`、`inAppMiniResizedOffset`。
+- `apps/swipe_world/lib/features/live_play/mini/mini_player.dart`：`MiniPlayerSurface` 的缩放手势和把手 `_ResizeGrip`。
+- `apps/swipe_world/lib/features/live_play/mini/floating_window.dart`：读设置算大小、改大小的状态、松手写入。
+- `apps/swipe_world/lib/features/settings/playback_tiles.dart`（`MiniWindowSizeTile`）、`settings_catalog.dart`（`float_window_size`）。
 - `packages/live_store/lib/src/settings/settings.dart`：三个新设置。
 - `packages/live_ui/lib/src/icons/app_icons.dart`：`miniResizeBottomLeft`、`miniResizeBottomRight`、`settingsMiniSize`。
-- `apps/pure_live/assets/translations/zh.json`、`en.json`。
+- `apps/swipe_world/assets/translations/zh.json`、`en.json`。
 - `docs/inventory/OWNERS.toml`（三个键归 C02，和 `floatPlay` 一样）及生成的 `OWNERS.md`；`tools/docs/settings_audit_notes.py` 及重新生成的 J01.2 `settings.md`（224 个设置）。
 - 文档：本文件夹；V01.5 的 README（评估结论和设计）、brief；V01 说明；`docs/tasks.toml`。
 
@@ -44,13 +44,13 @@
 ## 测试
 
 - 新增 9 个用例，改了 2 个：
-  - `apps/pure_live/test/features/live_play/live_play_mini_window_test.dart` 新增 5 个：
+  - `apps/swipe_world/test/features/live_play/live_play_mini_window_test.dart` 新增 5 个：
     - 规则“三档是 c6 的 0.8、1、1.25 倍；‘中’没拖过和 c6 一模一样”（手机 176、220、275，平板“大”450；竖屏画面宽至少 120；不认识的档按“中”）。
     - 规则“拖过的倍数限在长边 160～短边 × 0.9、竖屏宽 120、可用区域内；档位本身不被裁”。
     - 规则“把手在朝中间的下角；只看左右，往外变大；往左上方拉也变大；锚点是把手对面的上角，两指是中心”。
     - 组件“拖左下角把手往左 80：300 宽，右边和底边不动；按住时按钮不消失；同一个播放器、没有重新打开；弹幕字号跟着变成 12 × 300 / 350；横屏倍数存进设置、竖屏的不变；从角落长大的仍是角落里的小窗，转成横屏后在新的右下角（改之前松手一律记成拖过的位置，转屏后停在原处，这一条会失败）；关掉再离开直播间还是 300 宽”。
     - 组件“两指张开：以中心为准变大、在屏幕内、不是单击；横屏倍数存进设置；竖屏画面的小窗还是 264 高（各记一份）；设置里换成‘小’并清掉倍数后 176 宽”。
-  - `apps/pure_live/test/features/settings/settings_playback_test.dart` 新增 1 个、改 2 个：新增“‘小窗大小’默认‘中’，开关关着时变灰；选‘大’；拖过显示‘自定义’、弹窗有提示、选一档清掉两个倍数；搜索能找到”；视频页的行顺序（手机、电脑）和图标表加了这一行。
+  - `apps/swipe_world/test/features/settings/settings_playback_test.dart` 新增 1 个、改 2 个：新增“‘小窗大小’默认‘中’，开关关着时变灰；选‘大’；拖过显示‘自定义’、弹窗有提示、选一档清掉两个倍数；搜索能找到”；视频页的行顺序（手机、电脑）和图标表加了这一行。
   - `packages/live_store/test/float_window_size_test.dart`（新文件）2 个：默认值、三档、范围、`player` 一节；备份往返，3.x 的备份没有它们时保持默认。
   - `packages/live_store/test/settings_defaults_test.dart`：`newInV4` 加 3 行，`ranges` 加 2 行。
 - 默认值下行为不变的证据：A07.8 的应用内小窗用例（大小、位置、拖动、单击、鼠标双击、竖屏画面 149×264）一行没改照样通过。
@@ -62,7 +62,7 @@
 
 ## 真机上要看的
 
-K90（`com.mystyle.purelive.v4dev`，每次点按前确认前台是测试包），逐条见 [verify.md](verify.md)，要点：
+K90（`com.tudoukey.swipeworld.v4dev`，每次点按前确认前台是测试包），逐条见 [verify.md](verify.md)，要点：
 
 1. 覆盖安装后不改设置：离开直播间的小窗大小、位置和以前一样（约 220 宽，右下角、导航栏上面）。
 2. 点一下出按钮，左下角有圆底箭头把手；按住往左（或左上方）拉，小窗跟手变大、右边和底边不动、画面不黑不重新缓冲；往右推变小；只上下拖不变。

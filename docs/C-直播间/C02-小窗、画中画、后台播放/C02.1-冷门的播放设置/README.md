@@ -84,14 +84,14 @@
 
 - 提交：代码 `df6e2cf2a`（`feat(live_play): portrait hint, Kuaishou app link, switcher refresh, back, player standby (F.1b-F.1d)`），合并 `d53df6d71`（2026-10-02）；登记表写的 `7b37e6f5f` 是记录的提交。逐条见 [record.md](record.md)。
 - c1～c6 都做到。偏差：c3 不显示 3.x 的置信度、稳定次数、时间（4.x 的竖屏识别没有这些）。
-- 现在的位置（`apps/pure_live/lib/` 下）：`features/live_play/logic/player_standby.dart`（c1，页面里 `live_play_page.dart:228` 取、`:491-496` 留）；`features/live_play/logic/mini_window.dart:83` 的 `miniPictureSize`（c2，用在 `mini/room_mini_window.dart:106`、`mini/floating_window.dart:125`）；`features/live_play/player/portrait_diagnostics.dart`（c3，`player/player_view.dart:557`、`:711`）；`features/settings/playback_tiles.dart:690`（c4，A11.3 做的）；`app/app.dart:116`、`:261` 的 `releaseImageMemory`（c5）；`features/live_play/live_play_page.dart:750-753` 的媒体键（c6）。
+- 现在的位置（`apps/swipe_world/lib/` 下）：`features/live_play/logic/player_standby.dart`（c1，页面里 `live_play_page.dart:228` 取、`:491-496` 留）；`features/live_play/logic/mini_window.dart:83` 的 `miniPictureSize`（c2，用在 `mini/room_mini_window.dart:106`、`mini/floating_window.dart:125`）；`features/live_play/player/portrait_diagnostics.dart`（c3，`player/player_view.dart:557`、`:711`）；`features/settings/playback_tiles.dart:690`（c4，A11.3 做的）；`app/app.dart:116`、`:261` 的 `releaseImageMemory`（c5）；`features/live_play/live_play_page.dart:750-753` 的媒体键（c6）。
 - 默认行为变了：离开直播间（不转小窗）原来立即释放播放器，现在照 3.x 默认留 45 秒。记录里说的“换房间时新页面先建好、旧页面后关，这一种不复用”已经过时：A07.13 之后换房间在同一个页面里进行，直接接着用同一个会话（`_switchRoom`，`live_play_page.dart:360`），不经过 `PlayerStandby`。
-- 测试：新增 `apps/pure_live/test/features/live_play/room_extras_test.dart` 的“F.1d”组 7 个；`live_play_mini_window_test.dart` 改了 2 处断言（离开后 45 秒才释放）。没有新设置，新翻译键 `portrait_evidence_decoder`、`portrait_evidence_platform`。
+- 测试：新增 `apps/swipe_world/test/features/live_play/room_extras_test.dart` 的“F.1d”组 7 个；`live_play_mini_window_test.dart` 改了 2 处断言（离开后 45 秒才释放）。没有新设置，新翻译键 `portrait_evidence_decoder`、`portrait_evidence_platform`。
 
 ## 验证
 
 - 自动测试：`room_extras_test.dart` 的“F.1d”组（c1 留给下一个房间 / 开关打开立即释放 / 配置变了换新的；c2 两个；c3 两个；c5；c6）。
-- 真机：登记表是“完成”，但记录里“要在 K90 上看的”四项（播放器复用和 45 秒后内存回落、竖屏画面进画中画和应用内小窗的比例、识别状态的“平台预判 / 解码尺寸”、外接键盘媒体键）都**没有真机结果**。原来归 C01.3 的真机步骤；C01.3 按 D-029 改“不做”后，V03.3 把这几个功能点（F-ROOM-21、F-PORT-05、F-PORT-06、F-ROOM-25）判为“完成”（关键部分不靠原生和系统服务，组件测试覆盖了行为），没有专门的真机任务。日常回归照 [CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 1 节第 8 条（竖屏主播）、第 11、12 条（画中画和应用内小窗的比例）看；播放器复用要看时：退出直播间 45 秒内进另一个，起播比第一次快，`adb shell dumpsys meminfo com.mystyle.purelive.v4dev` 45 秒后回落。
+- 真机：登记表是“完成”，但记录里“要在 K90 上看的”四项（播放器复用和 45 秒后内存回落、竖屏画面进画中画和应用内小窗的比例、识别状态的“平台预判 / 解码尺寸”、外接键盘媒体键）都**没有真机结果**。原来归 C01.3 的真机步骤；C01.3 按 D-029 改“不做”后，V03.3 把这几个功能点（F-ROOM-21、F-PORT-05、F-PORT-06、F-ROOM-25）判为“完成”（关键部分不靠原生和系统服务，组件测试覆盖了行为），没有专门的真机任务。日常回归照 [CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 1 节第 8 条（竖屏主播）、第 11、12 条（画中画和应用内小窗的比例）看；播放器复用要看时：退出直播间 45 秒内进另一个，起播比第一次快，`adb shell dumpsys meminfo com.tudoukey.swipeworld.v4dev` 45 秒后回落。
 
 ## 留下的问题
 

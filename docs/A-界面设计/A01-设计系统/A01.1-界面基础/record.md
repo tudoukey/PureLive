@@ -25,7 +25,7 @@
 | 图片 | `CommonAvatar`、`LiveNetworkImage` |
 | 设置页积木 | `context.buildGroupTitle / buildModernCard / buildSwitchTile / buildTile / buildSliderTile`、`CardTile`、`settingsSliderTheme`、`SectionTitle`、`MenuListTile`、`settingsContentMaxWidth` |
 | 其他组件 | `CountButton`、`ScrollableTabBar`、`QrCodeWidget`、`KeepAliveWrapper`、`EmoteText`（`ChatSegment`） |
-| 滚动 | `PureLiveScrollPhysics`、`PureLiveBoundedScrollPhysics`、`createPureLiveScrollController`、`PureLiveRouteScrollScope`、`pureLiveTabTransitionDuration` |
+| 滚动 | `SwipeWorldScrollPhysics`、`SwipeWorldBoundedScrollPhysics`、`createSwipeWorldScrollController`、`SwipeWorldRouteScrollScope`、`swipeWorldTabTransitionDuration` |
 | 刷新率 | `AdaptiveRefreshRateController`、`AdaptiveRefreshRateScope`、`RefreshRateMode` |
 | 图标 | `CustomIcons`（v3 的图标字体，随包打包）、`PlatformLogos` / `PlatformLogo`（34 个平台标志 + 应用标志）、再导出 `remixicon`（v3 页面用了 454 处） |
 
@@ -43,14 +43,14 @@
 | `widgets/widget_extensions.dart`、`section_listtile.dart`、`menu_button.dart` 的 `MenuListTile` | 455 + 61 + 18 | `widgets/settings_tiles.dart` | 见下面的问题 3、4、5 |
 | `widgets/count_button.dart` | 205 | `widgets/count_button.dart` | 见问题 7 |
 | `widgets/scrollable_tab_bar.dart`、`qr_code_widget.dart`、`keep_alive_wrapper.dart` | 270 | 同名文件、`widgets/scrolling.dart` | 行为不变 |
-| `widgets/pure_live_scroll_physics.dart`、`pure_live_scroll_controller.dart` | 93 | `widgets/scrolling.dart` | 行为不变 |
+| `widgets/swipe_world_scroll_physics.dart`、`swipe_world_scroll_controller.dart` | 93 | `widgets/scrolling.dart` | 行为不变 |
 | `widgets/adaptive_refresh_rate_scope.dart` + `utils/latest_async_value_queue.dart` | 156 + 80 | `widgets/refresh_rate.dart` | 静态状态 → 应用持有的对象；平台调用注入；见问题 8 |
 | `widgets/custom_icons.dart` | 61 | `icons/custom_icons.dart` | 字体随包打包（`fontPackage: 'live_ui'`） |
 | `core/sites.dart` 的 `logoForId` 和 34 张标志 | — | `icons/platform_logo.dart`、`assets/platforms/<平台 id>.png` | 见问题 9 |
 | `widgets/menu_button.dart`（`MenuButton`）、`common_appbar_actions.dart`、`search_button.dart` | 182 | 不搬（I01.1/M13） | 内容是路由跳转和设置项，属于首页外壳 |
 | `widgets/download_apk_dialog.dart`、`download_directory_dialog.dart`、`share_command_import_dialog.dart` | 953 | 不搬（M13） | 更新下载、分享口令导入的页面流程，依赖下载服务和房间模型 |
 
-被谁调用（v3.2.11 `lib/` 里本块以外的引用）：`AppTextStyles` 55 个文件 262 处；`buildTile` 95 处、`buildGroupTitle` 86 处、`buildModernCard` 74 处、`buildSwitchTile` 48 处、`buildSliderTile` 14 处；`PureLiveScrollPhysics` 61 处、`PureLiveBoundedScrollPhysics` 27 处；`AppStatusView` 37 处、`EmptyView` 11 处；`MenuButton` 16 处；`SectionTitle` 21 处；`RoomCard` 8 处；`createPureLiveScrollController`、`pureLiveTabTransitionDuration` 各 8 处；`ScrollableTabBar` 6 处；`MyTheme` 8 处（`main.dart`、主题和字体设置）。`SearchButton`、`LinkButton`、`CupertinoSwitchListTile`、`buildMenuTile` 没有调用者（死代码，不搬）。
+被谁调用（v3.2.11 `lib/` 里本块以外的引用）：`AppTextStyles` 55 个文件 262 处；`buildTile` 95 处、`buildGroupTitle` 86 处、`buildModernCard` 74 处、`buildSwitchTile` 48 处、`buildSliderTile` 14 处；`SwipeWorldScrollPhysics` 61 处、`SwipeWorldBoundedScrollPhysics` 27 处；`AppStatusView` 37 处、`EmptyView` 11 处；`MenuButton` 16 处；`SectionTitle` 21 处；`RoomCard` 8 处；`createSwipeWorldScrollController`、`swipeWorldTabTransitionDuration` 各 8 处；`ScrollableTabBar` 6 处；`MyTheme` 8 处（`main.dart`、主题和字体设置）。`SearchButton`、`LinkButton`、`CupertinoSwitchListTile`、`buildMenuTile` 没有调用者（死代码，不搬）。
 
 ## 审查发现的 v3 问题
 
@@ -102,7 +102,7 @@
 ## 放到其他模块的部分
 
 - **J02.1（设置存储）**：主题模式、主题色、动态取色开关、字体大小和字体、加载样式和颜色、卡片外观（每种屏幕一份和预设记忆）的读写和迁移；`RoomCardAppearance.fromJson/toJson` 可直接用。
-- **I01.1（应用骨架）**：`MaterialApp` 用 `LiveDynamicColorBuilder` + `LiveTheme(...).light/.dark` + `themeMode`；`builder` 里放 `LiveUiScope`、`MaterialUiThemeBridge`、Android 的 `AdaptiveRefreshRateScope`（控制器的 `apply` 调原生的刷新率接口）、文字缩放；`MenuButton`、`CommonAppBarActions`（路由菜单）；`MyCustomScrollBehavior`（在 v3 `desktop_manager.dart`）用 `PureLiveScrollPhysics`；应用的 `pubspec.yaml` 要有 `uses-material-design: true`。
+- **I01.1（应用骨架）**：`MaterialApp` 用 `LiveDynamicColorBuilder` + `LiveTheme(...).light/.dark` + `themeMode`；`builder` 里放 `LiveUiScope`、`MaterialUiThemeBridge`、Android 的 `AdaptiveRefreshRateScope`（控制器的 `apply` 调原生的刷新率接口）、文字缩放；`MenuButton`、`CommonAppBarActions`（路由菜单）；`MyCustomScrollBehavior`（在 v3 `desktop_manager.dart`）用 `SwipeWorldScrollPhysics`；应用的 `pubspec.yaml` 要有 `uses-material-design: true`。
 - **M13（页面）**：卡片的长按菜单（关注、标签、分享）、`FollowButton`、关注确认框；把 `LiveRoom` 换成 `RoomCardData`（观众数格式化、受限文字）；更新下载框、下载目录框、分享口令导入框；B-11、B-12～B-14 的接入。
 - **图片地址规范化和请求头**：v3 的 `normalizeNetworkImageUrl`、`networkImageHeaders` 由应用实现后放进 `LiveUiConfig.imageHeaders`，地址在建 `RoomCardData` 时规范化。
 

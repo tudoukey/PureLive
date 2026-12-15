@@ -1,7 +1,7 @@
 """Expected readings of the recorded Kick Pusher frames (M5.34).
 
 An independent reading of every received frame of each case after
-pure_live_TV's KickDanmaku.parseFrame (e1cca224): chat lines of the chat
+SwipeWorld_TV's KickDanmaku.parseFrame (e1cca224): chat lines of the chat
 channel (`type` message or reply, inline emotes shown by name), the sender's
 name, id and colour, the line id and time, plus what v4 adds (the `level`
 badge, the end of the broadcast). Writes `<case>/expected.json`.
@@ -71,7 +71,7 @@ def read(case):
 for case in ('S07-chat', 'S08-stream-end'):
     value = read(case)
     (HERE / case / 'expected.json').write_text(json.dumps({
-        'generator': 'fixtures/kick/danmaku/expected.py: an independent reading after pure_live_TV KickDanmaku.parseFrame (e1cca224) plus the v4 level badge and broadcast end',
+        'generator': 'fixtures/kick/danmaku/expected.py: an independent reading after SwipeWorld_TV KickDanmaku.parseFrame (e1cca224) plus the v4 level badge and broadcast end',
         'value': value,
     }, ensure_ascii=False, indent=1) + '\n')
     print(case, len(value), {k: sum(1 for e in value if e['kind'] == k) for k in {e['kind'] for e in value}})

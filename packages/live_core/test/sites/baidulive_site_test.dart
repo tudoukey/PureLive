@@ -20,7 +20,8 @@ import 'fixture.dart';
 
 const _root = '../../fixtures/baidulive';
 
-/// The device id the samples were recorded with.
+/// The device id the samples were recorded with. It is part of the
+/// recorded requests' signatures, so it keeps its pre-rename value.
 const _device = 'pc-purelivefixturedevice01';
 
 const _liveRoom = '11560887291';
@@ -285,7 +286,7 @@ void main() {
           Uri.splitQueryString(utf8.decode(request.body!))['uid'],
       ];
       expect(feeds.toSet(), hasLength(1));
-      expect(feeds.first, matches(RegExp(r'^pc-[0-9a-z]+purelivedev$')));
+      expect(feeds.first, matches(RegExp(r'^pc-[0-9a-z]+swipeworlddev$')));
       final rooms = [
         for (final request in http.requests.where((request) => request.method == 'GET'))
           (

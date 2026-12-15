@@ -314,7 +314,7 @@ abstract final class _SourcesWindowSettings {
   static const webdavAutoBackupFolder = StringSetting(
     'webdavAutoBackupFolder',
     section: 'backup',
-    defaultValue: 'purelive',
+    defaultValue: 'swipeworld',
   );
 
   /// Automatic WebDAV backups kept in [webdavAutoBackupFolder] (J04.2).

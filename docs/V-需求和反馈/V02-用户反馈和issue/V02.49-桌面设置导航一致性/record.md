@@ -4,11 +4,11 @@
 
 现有设置宽屏契约要求内容留在右侧，五项独立路由提前跳出主导航，按A11.7补齐并覆盖窄屏、回退与窗口变化。
 
-来源：https://github.com/wzgrx/PureLive/issues/56。按D-003沿用已确认的界面组件和操作，修复已有契约差异。先读AGENTS.md、docs/PROCESS.md、docs/specs/ENGINEERING.md、docs/specs/UI.md和相关既有任务；生产播放、平台请求、账号和迁移语义不改。
+来源：https://github.com/tudoukey/SwipeWorld/issues/56。按D-003沿用已确认的界面组件和操作，修复已有契约差异。先读AGENTS.md、docs/PROCESS.md、docs/specs/ENGINEERING.md、docs/specs/UI.md和相关既有任务；生产播放、平台请求、账号和迁移语义不改。
 
 ## 源码与允许修改
 
-apps/pure_live/lib/features/settings；routes/app_router.dart；features/iptv/iptv_page.dart；features/record_settings；features/backup；features/live_play/local_interaction；packages/live_ui/lib/src/widgets/settings_page_frame.dart；test/features/settings。跨模块只改必要的页面构造、导航和应用内导出入口；共用组件保持默认行为兼容，测试只用生成数据。
+apps/swipe_world/lib/features/settings；routes/app_router.dart；features/iptv/iptv_page.dart；features/record_settings；features/backup；features/live_play/local_interaction；packages/live_ui/lib/src/widgets/settings_page_frame.dart；test/features/settings。跨模块只改必要的页面构造、导航和应用内导出入口；共用组件保持默认行为兼容，测试只用生成数据。
 
 ## 验收
 

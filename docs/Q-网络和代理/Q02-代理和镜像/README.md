@@ -6,8 +6,8 @@
 
 - 包括：
   - `packages/live_net/lib/src/proxy.dart`：`ProxyRoute`（`DirectRoute`、`HttpProxyRoute`）、`ProxyPolicy`、`FixedProxyPolicy`、`proxyRouteFrom`、`normalizeProxyHost`、端口校验和修复、`isLocalNetworkProxyHost`。
-  - 应用的两套策略：`SettingsProxyPolicy`（应用代理，`apps/pure_live/lib/app/platforms.dart:13-26`）、`PlaybackProxyPolicy`（播放代理，`:35-48`）；它们交给谁（`bootstrap.dart` 的 HTTP 客户端、原生通道、Twitch 无界面浏览器、录制、弹幕；播放的 `MediaOpener`）。
-  - 镜像和竞速：`packages/live_net/lib/src/race.dart`（`raceFirst`、`raceJson`、`fastestUrl`、`GitHubMirror`）；更新检查和下载的镜像表（`apps/pure_live/lib/features/version/update_feed.dart:12`、`:273-301`、`:341-345`）、字体仓库（`app/fonts.dart:73-74`、`:343-345`）；设置 `useGitHubOriginForUpdates`。
+  - 应用的两套策略：`SettingsProxyPolicy`（应用代理，`apps/swipe_world/lib/app/platforms.dart:13-26`）、`PlaybackProxyPolicy`（播放代理，`:35-48`）；它们交给谁（`bootstrap.dart` 的 HTTP 客户端、原生通道、Twitch 无界面浏览器、录制、弹幕；播放的 `MediaOpener`）。
+  - 镜像和竞速：`packages/live_net/lib/src/race.dart`（`raceFirst`、`raceJson`、`fastestUrl`、`GitHubMirror`）；更新检查和下载的镜像表（`apps/swipe_world/lib/features/version/update_feed.dart:12`、`:273-301`、`:341-345`）、字体仓库（`app/fonts.dart:73-74`、`:343-345`）；设置 `useGitHubOriginForUpdates`。
   - 图片（封面、头像、表情）走不走代理（2026-10-08 起走应用代理，Q02.1，待真机）。
 - 不包括（归哪里）：
   - 代理设置页的样子（两组开关、地址、端口的编辑框）→ A11（`features/settings/settings_editors.dart:395-398`）；设置的存储 → J 组。
@@ -40,14 +40,14 @@
 |---|---|
 | `packages/live_net/lib/src/proxy.dart`（138 行） | `ProxyRoute`（`:5`）、`DirectRoute`（`:13`）、`HttpProxyRoute`（`:28`，`directive` `:40`）、`ProxyPolicy`（`:50`）、`FixedProxyPolicy`（`:56`）、`defaultProxyPort` 7897（`:71`）、`isValidProxyPort`、`normalizeStoredProxyPort`、`parseProxyPortInput`（`:83`）、`normalizeProxyHost`（`:93`）、`proxyRouteFrom`（`:108`）、`isLocalNetworkProxyHost`（`:121`） |
 | `packages/live_net/lib/src/race.dart`（140） | `raceFirst`（`:14`，全部结束即返回、赢家出来取消其余）、`raceJson`（`:54`）、`fastestUrl`（`:72`，`range: bytes=0-0`，接受 200 和 206）、`GitHubMirror`（`:92`，`rawPrefixes` `:107`、`raw`、`mirrors` `:128`） |
-| `apps/pure_live/lib/app/platforms.dart` | `SettingsProxyPolicy`（`:13`，`enableAppProxy`、`appProxyHost`、`appProxyPort`）、`PlaybackProxyPolicy`（`:35`，`enableProxy`、`proxyHost`、`proxyPort`） |
-| `apps/pure_live/lib/app/bootstrap.dart` | 应用代理交给 HTTP 客户端（`:151-155`）、原生通道（`:160`）、Twitch 浏览器（`:177`）、录制（`:199-210`）；播放代理交给 `MediaOpener`（`:232-236`） |
+| `apps/swipe_world/lib/app/platforms.dart` | `SettingsProxyPolicy`（`:13`，`enableAppProxy`、`appProxyHost`、`appProxyPort`）、`PlaybackProxyPolicy`（`:35`，`enableProxy`、`proxyHost`、`proxyPort`） |
+| `apps/swipe_world/lib/app/bootstrap.dart` | 应用代理交给 HTTP 客户端（`:151-155`）、原生通道（`:160`）、Twitch 浏览器（`:177`）、录制（`:199-210`）；播放代理交给 `MediaOpener`（`:232-236`） |
 | `packages/live_media/lib/src/proxy.dart`（16） | `engineProxyUrl`（`:10`）：本地输入不走代理 |
-| `apps/pure_live/lib/features/version/update_feed.dart` | `updateRepository`（`:12`，`wzgrx/pure_live`）、`downloadMirrorPrefixes`（`:273`）、`downloadSources`（`:296`）、`UpdateFeed` 的来源（`:341-345`） |
-| `apps/pure_live/lib/app/fonts.dart` | `fontRepository`（`:74`，`liuchuancong/fonts`）、下载时 `fastestUrl`（`:343-345`） |
+| `apps/swipe_world/lib/features/version/update_feed.dart` | `updateRepository`（`:12`，`tudoukey/SwipeWorld`）、`downloadMirrorPrefixes`（`:273`）、`downloadSources`（`:296`）、`UpdateFeed` 的来源（`:341-345`） |
+| `apps/swipe_world/lib/app/fonts.dart` | `fontRepository`（`:74`，`liuchuancong/fonts`）、下载时 `fastestUrl`（`:343-345`） |
 | `packages/live_store/lib/src/settings/settings.dart` | `useGitHubOriginForUpdates`（`:39`）、播放代理（`:802-808`）、应用代理（`:811-817`） |
-| `apps/pure_live/lib/features/settings/settings_editors.dart:395-398` | 两组代理的编辑项（A11 管样子） |
-| `packages/live_ui/lib/src/scope.dart:240-242`、`widgets/network_image.dart:46`；`apps/pure_live/lib/platform/plugins.dart:39` | 图片的磁盘缓存管理器（`LiveUiConfig.imageCacheManager`，没有设置时用 flutter_cache_manager 的默认管理器）；清缓存用 `DefaultCacheManager().emptyCache()` |
+| `apps/swipe_world/lib/features/settings/settings_editors.dart:395-398` | 两组代理的编辑项（A11 管样子） |
+| `packages/live_ui/lib/src/scope.dart:240-242`、`widgets/network_image.dart:46`；`apps/swipe_world/lib/platform/plugins.dart:39` | 图片的磁盘缓存管理器（`LiveUiConfig.imageCacheManager`，没有设置时用 flutter_cache_manager 的默认管理器）；清缓存用 `DefaultCacheManager().emptyCache()` |
 
 测试：
 
@@ -55,7 +55,7 @@
 |---|---|
 | `packages/live_net/test/proxy_test.dart`（8） | 移植 3.x 两个测试文件的全部用例（全角符号、端口、注入、IPv6）、`192.168.1.999` 这类非法地址、按平台选路 |
 | `packages/live_net/test/race_test.dart`（6） | 第一个结果获胜并取消其余、全部失败立即结束、超时、`raceJson`、`fastestUrl` 的范围请求和 206 |
-| `apps/pure_live/test/platforms_test.dart` | 播放代理和应用代理分开（O03.2）、各平台登记 |
+| `apps/swipe_world/test/platforms_test.dart` | 播放代理和应用代理分开（O03.2）、各平台登记 |
 
 ## 3.x 基线
 
@@ -72,7 +72,7 @@
 
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
-| **封面和头像不走应用代理**：`LiveUiConfig.imageCacheManager` 全应用没有人设置（只有测试设了），`CachedNetworkImage` 用 flutter_cache_manager 的默认管理器（自己的直连 `HttpClient`、200 个、30 天）；3.x 专门为此建了跟随应用代理的 `CustomImageCacheManager`。功能清点 F-NET-01 写“应用代理（平台请求、弹幕、图片、WebDAV）完成”，图片一项不对 | `packages/live_ui/lib/src/widgets/network_image.dart:46`；`packages/live_ui/lib/src/scope.dart:240-242`；`apps/pure_live/lib/platform/plugins.dart:39` | 开着应用代理看海外平台（Twitch、YouTube、Kick、SOOP 等）时卡片封面和头像加载失败或很慢；国内平台不受影响 | [Q02.1](Q02.1-封面和头像走应用代理/README.md)（2026-10-07 登记，第二档，小）：照 3.x 建 `CacheManager`（`HttpFileService` + 跟随 `SettingsProxyPolicy` 的 `HttpClient`，320 个、30 分钟），设进 `LiveUiConfig`；清缓存和缓存大小一起改；FEATURES 的 F-NET-01 已改“部分”；2026-10-08 做完（`app/image_cache.dart`），F-NET-01 改“没验证”，等 K90 |
+| **封面和头像不走应用代理**：`LiveUiConfig.imageCacheManager` 全应用没有人设置（只有测试设了），`CachedNetworkImage` 用 flutter_cache_manager 的默认管理器（自己的直连 `HttpClient`、200 个、30 天）；3.x 专门为此建了跟随应用代理的 `CustomImageCacheManager`。功能清点 F-NET-01 写“应用代理（平台请求、弹幕、图片、WebDAV）完成”，图片一项不对 | `packages/live_ui/lib/src/widgets/network_image.dart:46`；`packages/live_ui/lib/src/scope.dart:240-242`；`apps/swipe_world/lib/platform/plugins.dart:39` | 开着应用代理看海外平台（Twitch、YouTube、Kick、SOOP 等）时卡片封面和头像加载失败或很慢；国内平台不受影响 | [Q02.1](Q02.1-封面和头像走应用代理/README.md)（2026-10-07 登记，第二档，小）：照 3.x 建 `CacheManager`（`HttpFileService` + 跟随 `SettingsProxyPolicy` 的 `HttpClient`，320 个、30 分钟），设进 `LiveUiConfig`；清缓存和缓存大小一起改；FEATURES 的 F-NET-01 已改“部分”；2026-10-08 做完（`app/image_cache.dart`），F-NET-01 改“没验证”，等 K90 |
 | 两个策略都不分平台：`routeFor(site, url)` 的 `site` 没用上，海外平台和国内平台同一条路线 | `platforms.dart:21-25`、`:43-47` | 开应用代理时国内平台也绕代理（照 3.x） | 照 3.x；“按平台代理”是新功能，先进 V01 提议 |
 | 两张镜像表不同（`GitHubMirror.rawPrefixes` 14 个、`downloadMirrorPrefixes` 17 个），都是写死的第三方镜像，会失效；没有定期检查 | `race.dart:107-122`、`update_feed.dart:273-291` | 某些镜像挂了时检查更新变慢（竞速会跳过）、下载要多试几个 | 照 3.x 两张表；Z 组定期维护时检查一次（PROCESS 第 12 节“每月”） |
 | 不读 Android 系统设置里的 HTTP 代理 | `dart:io` 的 `HttpClient` 默认 | 用户只在系统 Wi-Fi 设置里配了代理时应用不走 | 照 3.x；VPN 模式的工具透明生效；不做 |
@@ -87,7 +87,7 @@
 
 ## 测试和验证
 
-- 自动测试：`cd packages/live_net && dart test test/proxy_test.dart test/race_test.dart`；`cd apps/pure_live && flutter test test/platforms_test.dart`。缺的：图片走代理（功能没做）。
+- 自动测试：`cd packages/live_net && dart test test/proxy_test.dart test/race_test.dart`；`cd apps/swipe_world && flutter test test/platforms_test.dart`。缺的：图片走代理（功能没做）。
 - 真机：CHECKLIST 第 5 节第 6 条（播放代理指向局域网代理，进海外直播间；关掉再进）、第 7 条（有代理时进 Twitch、Kick）、第 8 条（本地网络权限）——都在 S02.4、O04.1，还没看。
 
 ## 路线

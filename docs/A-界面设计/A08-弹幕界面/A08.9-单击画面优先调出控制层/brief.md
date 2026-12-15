@@ -16,8 +16,8 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- `apps/pure_live/lib/features/live_play/player/player_view.dart`：`_onTap` `:333-358`（`final undo = hit != null ? _tapMessage(hit) : _tapControls();`）、`_danmakuAt` `:416-440`（`danmakuTapAllowed` `:435`，控制条范围不算）、手势 `:653-665`。
-- 设置：`enableDanmakuTapInteraction`（`apps/pure_live/lib/shared/danmaku/danmaku_settings_content.dart:197-213`）。
+- `apps/swipe_world/lib/features/live_play/player/player_view.dart`：`_onTap` `:333-358`（`final undo = hit != null ? _tapMessage(hit) : _tapControls();`）、`_danmakuAt` `:416-440`（`danmakuTapAllowed` `:435`，控制条范围不算）、手势 `:653-665`。
+- 设置：`enableDanmakuTapInteraction`（`apps/swipe_world/lib/shared/danmaku/danmaku_settings_content.dart:197-213`）。
 
 ## 3.x 基线
 
@@ -59,8 +59,8 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`；分支 `ai/A08.9` 或本机工作区；提交信息以 `[A08.9]` 开头（英文）；不推 master。
-- 提交前：`apps/pure_live` 跑 format、analyze、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- `source ~/tools/swipeworld-env.sh`；分支 `ai/A08.9` 或本机工作区；提交信息以 `[A08.9]` 开头（英文）；不推 master。
+- 提交前：`apps/swipe_world` 跑 format、analyze、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时
 

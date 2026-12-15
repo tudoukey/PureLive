@@ -29,16 +29,16 @@
 
 ## 改了哪些文件
 
-- `apps/pure_live/lib/shared/rooms/play_quality.dart`：`carouselPlatforms`、`carouselPlayable`。
-- `apps/pure_live/lib/features/live_play/logic/room_status.dart`：`PictureAction.playCarousel`，轮播状态的按钮。
-- `apps/pure_live/lib/features/live_play/player/player_status.dart`：“播放轮播”按钮。
-- `apps/pure_live/lib/features/live_play/logic/room_controller.dart`：`playCarousel`、`playingCarousel`、`_carousel`、刷新时轮播让位给直播、`_plan` 传 `start`；订阅 `cookieRefusals`；`_opens`、`_refreshPlan`、`_showServed`。
-- `apps/pure_live/lib/features/multiview/logic/multiview_controller.dart`：`playCarousel`、`_play`（从 `assign` 拆出）、`_plan` 传 `start`；按平台订阅 `cookieRefusals`；`_refreshPlan`。
-- `apps/pure_live/lib/features/multiview/widgets/cell_view.dart`、`multiview_page.dart`：轮播格子的按钮。
-- `apps/pure_live/lib/features/live_play/danmaku/chat_list.dart`：名字颜色、`ChatBadge`、`chatBadgeImage`、“对方”。
-- `apps/pure_live/lib/features/live_play/local_interaction/local_chat_line.dart`：`_Chip` → `ChatChip`。
-- `apps/pure_live/lib/app/platforms.dart`：`engineVideoCodecs`、`PlatformDeps.videoCodecs`、`TwitchSite(codecs:)`、`fc2LiveSite()`。
-- `apps/pure_live/lib/app/services.dart`：`close()` 关 FC2 池。
+- `apps/swipe_world/lib/shared/rooms/play_quality.dart`：`carouselPlatforms`、`carouselPlayable`。
+- `apps/swipe_world/lib/features/live_play/logic/room_status.dart`：`PictureAction.playCarousel`，轮播状态的按钮。
+- `apps/swipe_world/lib/features/live_play/player/player_status.dart`：“播放轮播”按钮。
+- `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`：`playCarousel`、`playingCarousel`、`_carousel`、刷新时轮播让位给直播、`_plan` 传 `start`；订阅 `cookieRefusals`；`_opens`、`_refreshPlan`、`_showServed`。
+- `apps/swipe_world/lib/features/multiview/logic/multiview_controller.dart`：`playCarousel`、`_play`（从 `assign` 拆出）、`_plan` 传 `start`；按平台订阅 `cookieRefusals`；`_refreshPlan`。
+- `apps/swipe_world/lib/features/multiview/widgets/cell_view.dart`、`multiview_page.dart`：轮播格子的按钮。
+- `apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart`：名字颜色、`ChatBadge`、`chatBadgeImage`、“对方”。
+- `apps/swipe_world/lib/features/live_play/local_interaction/local_chat_line.dart`：`_Chip` → `ChatChip`。
+- `apps/swipe_world/lib/app/platforms.dart`：`engineVideoCodecs`、`PlatformDeps.videoCodecs`、`TwitchSite(codecs:)`、`fc2LiveSite()`。
+- `apps/swipe_world/lib/app/services.dart`：`close()` 关 FC2 池。
 - `packages/live_media/lib/src/inputs/recipes.dart`：`Fc2ControlPool`，`Fc2RecipeOpener` 用它。
 - 翻译 `zh.json`、`en.json`；文档 `docs/specs/UPGRADES.md`（7 条的状态）、本文件夹 `README.md`、`record.md`，`docs/tasks.toml`。
 
@@ -50,7 +50,7 @@
 ## 测试
 
 - 新增 25 个，改了 1 个：
-  - `apps/pure_live/test/features/live_play/live_play_controller_test.dart`：`a carousel room plays its video from play_time (1-1)`（起点 37 秒、`onDemand` 假、关注里仍不能播、放完接下一段从 5 秒开始、开播后改放直播）；`only a carousel the app can play has the button; a reload is offline again (1-1)`；`B-7: a refused cookie is said once per refusal, and not after the room closed`；`a recovery that switched quality shows the quality now played (11-1)`。
+  - `apps/swipe_world/test/features/live_play/live_play_controller_test.dart`：`a carousel room plays its video from play_time (1-1)`（起点 37 秒、`onDemand` 假、关注里仍不能播、放完接下一段从 5 秒开始、开播后改放直播）；`only a carousel the app can play has the button; a reload is offline again (1-1)`；`B-7: a refused cookie is said once per refusal, and not after the room closed`；`a recovery that switched quality shows the quality now played (11-1)`。
   - `live_play_states_test.dart`：竖屏、横屏全屏各一个“播放轮播”布局测试；改了 `offline, banned, carousel and unknown…`（轮播的按钮变了，加了 YouTube 轮播照旧的断言）。
   - `test/features/live_play/chat_line_marks_test.dart`（新）：17LIVE `S06-live` 第一条评论的名字颜色压过消息色（两种样式）；浅色名字仍 ≥4.5:1、白色退回次要色；三个徽章按顺序、16 高、第二个失败时零大小；没徽章时没有；酷狗 `S09-pk-chat` 对方聊天两种样式都有“对方”。
   - `live_play_mini_window_test.dart`：小窗收到的消息带名字颜色、徽章、来源房间（改之前也通过，D03.3 已经做到，守住它）。
@@ -58,7 +58,7 @@
   - `test/platforms_test.dart`：Twitch 按应用给的编码请求 usher（默认 `av1,h265,h264`，只给 `avc` 时 `h264`）；FC2 探测连接进池、两个打开器共用、`AppServices.close` 关掉。
   - `packages/live_media/test/fc2_control_pool_test.dart`（新，7 个）：按频道接手、任何档用 `playlistFor`（50 → 51 号高延迟变体，auto → 0 号主列表）、没接手的走平台（请求 `memberApi.php`）、20 秒（注入的计时器）后关、同频道替换旧的、等待中断开的移出、`close` 全关、一个适配器一个池。控制连接是真的 `Fc2LiveControl`，假套接字回放 `fixtures/fc2live/control` 的录制。
 - 改之前会失败：恢复后显示新档的 2 个（直播间、多画面）先把修复退掉跑过，都是“期望 1080p60，实际 720p60”；B-7 直播间那个改之前没有提示（失败）；其余新用例改之前编译不过（`playCarousel`、`ChatBadge`、`Fc2ControlPool`、`videoCodecs` 都是新接口）。小窗那个改之前也通过（见上）。
-- 全部通过：`apps/pure_live` 的 `test/features/live_play`、`test/features/multiview`、`test/platforms_test.dart`、`packages/live_media`；`dart format`、`dart analyze --fatal-infos` 无问题；门禁见最后。
+- 全部通过：`apps/swipe_world` 的 `test/features/live_play`、`test/features/multiview`、`test/platforms_test.dart`、`packages/live_media`；`dart format`、`dart analyze --fatal-infos` 无问题；门禁见最后。
 - 测试里的计时器：FC2 的 20 秒用注入的计时器，没有短于 1 秒的真计时器；不访问真实平台（Twitch、17LIVE、酷狗、FC2 都用仓库样本）。
 
 ## 和 C01.4 怎么分的
@@ -67,7 +67,7 @@
 
 ## 真机上要看的
 
-K90（`192.168.1.2:5555`），测试包 `com.mystyle.purelive.v4dev`，每次点按前确认前台是测试包。
+K90（`192.168.1.2:5555`），测试包 `com.tudoukey.swipeworld.v4dev`，每次点按前确认前台是测试包。
 
 1. 不登录哔哩哔哩，热门 → 哔哩哔哩，找一张标“轮播”的卡片进去（或关注里“未开播”组里标“轮播”的）：画面写“主播未开播，正在轮播往期视频”，按钮是“播放轮播”“切换直播间”。
 2. 点“播放轮播”：先显示“正在进入直播间…”，几秒内出画面；画面不是视频开头（和网页上这个房间正在放的位置差不多）；清晰度按钮写“轮播”；弹幕照常连上。

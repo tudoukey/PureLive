@@ -20,10 +20,10 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 布局怎么选：`apps/pure_live/lib/features/live_play/logic/room_layout.dart:59-70`（`roomWideMinWidth = 840`、`roomCompactMaxHeight = 480`；高 <480 且横着、宽 ≥600 是横屏手机）；首页 `features/home/` 宽 600 起用侧边栏（A06.2 c6）；列表列数 `packages/live_ui/lib/src/theme/grid_columns.dart`。K90 横过来是 869×400 dp，所以默认看不到分栏，要 `adb shell wm size 1600x2560`（测完 `wm size reset`）。
+- 布局怎么选：`apps/swipe_world/lib/features/live_play/logic/room_layout.dart:59-70`（`roomWideMinWidth = 840`、`roomCompactMaxHeight = 480`；高 <480 且横着、宽 ≥600 是横屏手机）；首页 `features/home/` 宽 600 起用侧边栏（A06.2 c6）；列表列数 `packages/live_ui/lib/src/theme/grid_columns.dart`。K90 横过来是 869×400 dp，所以默认看不到分栏，要 `adb shell wm size 1600x2560`（测完 `wm size reset`）。
 - 依赖任务的状态（2026-10-07 登记表）：A01.2、A01.3 开发中；A03.3 暂停（工作区刚开始、未提交）；A04.1 暂停（工作区做了大半、未提交）。A04.1 会加高度分档、分屏、折叠屏、字号上限，合并前后的大字号表现不同。
 - 待真机的 11 个界面任务（A02.1～A02.3、A03.1、A03.2、A07.10～A07.13、A08.5、A10.3）由 S02.5 第一次验证；本任务只回归。
-- 基准：`apps/pure_live/integration_test/perf_test.dart` 的场景 `hot_scroll`（`:125`）、各弹幕速率的直播间（`:138`）、`multiview_4`（`:161`）、`settings_scroll`（`:201`）、进出直播间 20 次（`:218`）、封面圆角两种画法（`:246`）；`perf_driver.dart` 写 JSON 到 `apps/pure_live/build/perf/perf-<时间>.json`。
+- 基准：`apps/swipe_world/integration_test/perf_test.dart` 的场景 `hot_scroll`（`:125`）、各弹幕速率的直播间（`:138`）、`multiview_4`（`:161`）、`settings_scroll`（`:201`）、进出直播间 20 次（`:218`）、封面圆角两种画法（`:246`）；`perf_driver.dart` 写 JSON 到 `apps/swipe_world/build/perf/perf-<时间>.json`。
 - 设置页（A11）的结构：`features/settings/settings_model.dart` 的五组（界面、直播来源、播放、通用和网络、数据）和各页；行在 `features/settings/settings_catalog.dart`。
 
 ## 3.x 基线
@@ -61,11 +61,11 @@
 ## 测试
 
 - 本任务不写自动测试。前提：开工用的提交 `bash tools/gate/gate.sh --all` 通过（日志里有 `gate: passed`）。
-- 构建：`cd apps/pure_live && flutter build apk --profile --target-platform android-arm64`（看手感和动画用 profile）；在每份 `verify-*.md` 写提交号。
+- 构建：`cd apps/swipe_world && flutter build apk --profile --target-platform android-arm64`（看手感和动画用 profile）；在每份 `verify-*.md` 写提交号。
 - 基准（阶段 5，约 5 分钟，跑时不碰手机；会把 profile 版装成 `.v4dev`，跑完重新装平时的包）：
 
 ```bash
-cd apps/pure_live
+cd apps/swipe_world
 flutter drive --profile -d 192.168.1.2:5555 \
   --driver=integration_test/perf_driver.dart \
   --target=integration_test/perf_test.dart \
@@ -109,7 +109,7 @@ flutter drive --profile -d 192.168.1.2:5555 \
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 本机工作区；只提交文档：提交信息以 `[S03.1]` 开头（英文），例如 `[S03.1] stage 1 acceptance: home, browsing, small pages`；不推 master。
 - 提交前：`python3 tools/docs/docs.py --check`。
 

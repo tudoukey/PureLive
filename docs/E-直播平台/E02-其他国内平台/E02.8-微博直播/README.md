@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 18-1～18-10，18-10 受阻）记在 [record.md](record.md)
 - 旧编号：M4.18、M4.U.18、T02b.8
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)（受限的直播仍是直播，回放 + `unplayable`）；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)（`t.cn` 短链）；弹幕：平台匿名没有找到实时评论通道，D01 里没有微博的任务；回放点播的播放在 G02.1，直播间按点播播放在 C01.1；决定 D-001、D-017、D-018
-- 代码：`packages/live_core/lib/src/sites/weibo/`（`weibo_api.dart` 665 行解析、链接和公告文字，`weibo_site.dart` 347 行请求编排）；样本 `fixtures/weibo/`（ls 共 13 项：12 组接口录制，另有 `legacy_expected.dart` 补出 3.x 冻结输出）；应用在 `apps/pure_live/lib/app/platforms.dart:169` 建 `WeiboSite(http)`，弹幕登记表不登记微博（同文件 `:191-195` 的注释）
+- 代码：`packages/live_core/lib/src/sites/weibo/`（`weibo_api.dart` 665 行解析、链接和公告文字，`weibo_site.dart` 347 行请求编排）；样本 `fixtures/weibo/`（ls 共 13 项：12 组接口录制，另有 `legacy_expected.dart` 补出 3.x 冻结输出）；应用在 `apps/swipe_world/lib/app/platforms.dart:169` 建 `WeiboSite(http)`，弹幕登记表不登记微博（同文件 `:191-195` 的注释）
 
 ## 目标
 
@@ -55,7 +55,7 @@
 ## 留下的问题
 
 - 18-10 按主播跟随（UPGRADES 18-10，受阻）：按主播找当前直播要访客 Cookie 或登录（`show_pc_live` 和 `/l/pc/anchor/live` 不认 `uid`，主页、时间线跳访客验证或 403，手机版接口 HTTP 432）；房间接口对任何状态都给主播 `user.uid`，以后有接口可以逐个换成主播（不存在的场次保留原样）。没有任务管。
-- 搜索页说明：record.md 指出的 `search_coverage_weibo` 已换成 `search_scope_weibo`（`apps/pure_live/lib/features/search/search_capability.dart:123`），但中文仍写“开播状态进入后确认”，没提 `t.cn` 短链；推荐卡片现在就是直播中，可以顺手改。没有任务管。
+- 搜索页说明：record.md 指出的 `search_coverage_weibo` 已换成 `search_scope_weibo`（`apps/swipe_world/lib/features/search/search_capability.dart:123`），但中文仍写“开播状态进入后确认”，没提 `t.cn` 短链；推荐卡片现在就是直播中，可以顺手改。没有任务管。
 - 弹幕：PC 网页播放器在直播中用 `webim` 模块按场次号收弹幕，没有验证匿名能否连上，线索留给以后（D01 没有任务）。
 - 预告（网页脚本里状态 0，倒数计时）没有样本，照 3.x 仍是“未知”。
 - 公告、目录说明、分区名“公开推荐”、画质名“原始流”是平台层给的中文，英文界面仍显示中文 → [Z05.2](../../../Z-工程文档和维护/Z05-多语言/Z05.2-英文界面里平台给的中文/README.md)。

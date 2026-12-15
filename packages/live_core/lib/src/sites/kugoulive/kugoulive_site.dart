@@ -212,7 +212,7 @@ final class KugouLiveSite extends LiveSite
       final age = _now().difference(kept.at);
       if (age >= Duration.zero && age < snapshotLifetime) return kept.rooms;
     }
-    final callback = 'pureLive${_now().microsecondsSinceEpoch}';
+    final callback = 'swipeWorld${_now().microsecondsSinceEpoch}';
     final response = await _get(KugouLiveApi.searchUrl(keyword, callback), cancel: cancel);
     final rooms = KugouLiveApi.searchRooms(response.text, callback: callback, status: response.status);
     _searches

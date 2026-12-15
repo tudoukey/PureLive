@@ -19,7 +19,7 @@
 
 ## 现状（读代码得出）
 
-- 关注刷新：`apps/pure_live/lib/features/favorite/favorite_controller.dart`（`_verifyAll`、`refreshVisible`、`refreshAll`、`_resumed`、`_scheduleAutoRefresh`、`_pass`）；结果 `FollowRefreshResult.rooms`，失败的是 `pendingAfterError()`。
+- 关注刷新：`apps/swipe_world/lib/features/favorite/favorite_controller.dart`（`_verifyAll`、`refreshVisible`、`refreshAll`、`_resumed`、`_scheduleAutoRefresh`、`_pass`）；结果 `FollowRefreshResult.rooms`，失败的是 `pendingAfterError()`。
 - 录制等开播：`packages/live_record/lib/src/recorder.dart` 的 `_doPoll`（成功 `lastLiveCheckAt = now`，失败同时 `markFailure`）；`Recorder.changes` 是广播流。
 - 通知：`RecorderForegroundService.kt` 的两个类别；打开直播间的意图：`ShareIntakePlugin.ACTION_OPEN` + `platform`、`roomId`、`title`、`nick`（桌面快捷方式）。
 - 权限：`shared/permission_prompts.dart` 的 `BackgroundPermissions`；设置的 `GatedToggleTile`、`switchGateProvider`（`features/settings/playback_tiles.dart`）。
@@ -46,10 +46,10 @@
 
 ## 测试
 
-- `apps/pure_live/test/features/favorite/live_alerts_test.dart`：判断规则、要提醒的关注、开关、录制检查。
-- `apps/pure_live/test/features/favorite/favorite_test.dart`：控制器里哪几轮发、哪几轮只记；录制检查先发后关注刷新不重复；只查要提醒的关注的定时器。
-- `apps/pure_live/test/platform/system_surfaces_test.dart`：通知文字、通道参数、原生代码的关键处。
-- `apps/pure_live/test/shared/permission_prompts_test.dart`、`apps/pure_live/test/features/settings/settings_general_test.dart`：权限问答、设置界面。
+- `apps/swipe_world/test/features/favorite/live_alerts_test.dart`：判断规则、要提醒的关注、开关、录制检查。
+- `apps/swipe_world/test/features/favorite/favorite_test.dart`：控制器里哪几轮发、哪几轮只记；录制检查先发后关注刷新不重复；只查要提醒的关注的定时器。
+- `apps/swipe_world/test/platform/system_surfaces_test.dart`：通知文字、通道参数、原生代码的关键处。
+- `apps/swipe_world/test/shared/permission_prompts_test.dart`、`apps/swipe_world/test/features/settings/settings_general_test.dart`：权限问答、设置界面。
 - `packages/live_store/test/live_alert_settings_test.dart`、`settings_defaults_test.dart`：默认值、备份。
 
 ## 真机验证（维护者在 K90 上做）

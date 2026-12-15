@@ -26,12 +26,12 @@
 
 ## 改了哪些文件
 
-- `apps/pure_live/lib/shared/backup/sync_parts.dart`（新）：`SyncPart` 和拆包函数。
-- `apps/pure_live/lib/features/remote_receiver/remote_sync_protocol.dart`：`partsKey`、`settingsPacket(sections:)`、`sectionsOf`、`takesParts`。
-- `apps/pure_live/lib/features/remote_receiver/remote_sync_service.dart`：`/status` 带 `syncParts`；`RemoteSyncChooseImport`、`chooseImport`；`_settings` 按 `sections` 过滤、先解析、问勾哪些、只恢复勾选的；`outgoing`、`takesParts`、`send(parts:)`、`apply(parts:)`；`_request` 可以不带配对码、换路径。
-- `apps/pure_live/lib/features/remote_receiver/remote_receiver_page.dart`：`_send`、`_receive`、`_chooseIncoming`、`_previewDialog`、`_SyncPartsDialog`；删掉了 `_confirmReceive` 和 `_confirm`。
-- `apps/pure_live/assets/translations/zh.json`、`en.json`。
-- 测试：`apps/pure_live/test/shared/sync_parts_test.dart`（新）、`apps/pure_live/test/features/remote_receiver/remote_sync_test.dart`。
+- `apps/swipe_world/lib/shared/backup/sync_parts.dart`（新）：`SyncPart` 和拆包函数。
+- `apps/swipe_world/lib/features/remote_receiver/remote_sync_protocol.dart`：`partsKey`、`settingsPacket(sections:)`、`sectionsOf`、`takesParts`。
+- `apps/swipe_world/lib/features/remote_receiver/remote_sync_service.dart`：`/status` 带 `syncParts`；`RemoteSyncChooseImport`、`chooseImport`；`_settings` 按 `sections` 过滤、先解析、问勾哪些、只恢复勾选的；`outgoing`、`takesParts`、`send(parts:)`、`apply(parts:)`；`_request` 可以不带配对码、换路径。
+- `apps/swipe_world/lib/features/remote_receiver/remote_receiver_page.dart`：`_send`、`_receive`、`_chooseIncoming`、`_previewDialog`、`_SyncPartsDialog`；删掉了 `_confirmReceive` 和 `_confirm`。
+- `apps/swipe_world/assets/translations/zh.json`、`en.json`。
+- 测试：`apps/swipe_world/test/shared/sync_parts_test.dart`（新）、`apps/swipe_world/test/features/remote_receiver/remote_sync_test.dart`。
 - 文档：V01.6 README（评估结论、互通表、设计选择、经过）；本文件夹 README、brief、record、verify；J05 README（线上格式、完成度、代码地图、测试、已知问题、路线）；`docs/tasks.toml`（V01.6 改“已确认”、`to = ["J05.1"]`；新登记 J05.1，“待真机”）；`python3 tools/docs/docs.py` 生成的文件。
 
 ## 新设置、翻译键、门禁基线

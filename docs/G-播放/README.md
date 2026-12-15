@@ -45,8 +45,8 @@
 | `packages/live_media/lib/src/`（`source.dart`、`input.dart`、`transport.dart`、`fallback.dart`、`errors.dart`、`fence.dart`、`proxy.dart`、`relay/`、`inputs/recipes.dart`） | 取流管线，纯 Dart，只依赖 `live_core`、`live_net`；测试 40 个（`dart test`） |
 | `packages/live_player/lib/src/`（`session.dart`、`state.dart`、`engine.dart`、`mpv_engine.dart`、`mpv_options.dart`、`diagnostics.dart`、`frame_rate.dart`、`engine_profile.dart`、`video_view.dart`、`screen_wake.dart`、`policies.dart`） | 会话（纯 Dart 部分不引 Flutter）、mpv 引擎绑定、画面组件；测试 36 个 |
 | `third_party/media_kit`、`third_party/media_kit_video` | media_kit 1.1.11 / media_kit_video 1.2.5 的补丁分支（上游 Predidit/media-kit `6b188ae9`；arm64、arm、x86_64 的 libmpv 是自己编的 mpv 0.41.0 + FFmpeg 9.0.2，只有 x86 用上游 v1.3.0），`hook/native_bundles.json` 列原生包和 SHA-256 |
-| `apps/pure_live/lib/app/bootstrap.dart:232-236`、`app/services.dart:78` | 应用里建共用的 `MediaOpener`（播放代理、引擎能力、配方打开器）和 `PlaybackSession` |
-| `apps/pure_live/lib/features/live_play/logic/`（`room_controller.dart` 的 `_openQuality`、`_plan`、`_refreshPlan`；`player_standby.dart`；`reconnect_watch.dart`；`background_playback.dart`） | 直播间怎么用会话；多画面在 `features/multiview/logic/multiview_controller.dart` |
+| `apps/swipe_world/lib/app/bootstrap.dart:232-236`、`app/services.dart:78` | 应用里建共用的 `MediaOpener`（播放代理、引擎能力、配方打开器）和 `PlaybackSession` |
+| `apps/swipe_world/lib/features/live_play/logic/`（`room_controller.dart` 的 `_openQuality`、`_plan`、`_refreshPlan`；`player_standby.dart`；`reconnect_watch.dart`；`background_playback.dart`） | 直播间怎么用会话；多画面在 `features/multiview/logic/multiview_controller.dart` |
 
 ## 当前重点和顺序
 
@@ -58,7 +58,7 @@
 
 ## 风险和注意
 
-- **原生库和分支**：libmpv、FFmpeg 由构建钩子从 Releases 下载并校验 SHA-256，不进 git；换原生包要同时改 `third_party/media_kit/hook/native_bundles.json` 和 `packages/live_player/lib/src/engine_profile.dart` 的 FFmpeg 版本表（决定要不要改写 HEVC FLV）。分支的补丁见 `third_party/media_kit_video/PURELIVE_PATCH.md`，跟进上游时逐条保留。
+- **原生库和分支**：libmpv、FFmpeg 由构建钩子从 Releases 下载并校验 SHA-256，不进 git；换原生包要同时改 `third_party/media_kit/hook/native_bundles.json` 和 `packages/live_player/lib/src/engine_profile.dart` 的 FFmpeg 版本表（决定要不要改写 HEVC FLV）。分支的补丁见 `third_party/media_kit_video/SWIPEWORLD_PATCH.md`，跟进上游时逐条保留。
 - **厂商和芯片**：高通、联发科的 MediaCodec 对 HEVC 的表现不同；只在 K90（高通）上测过的结论要写明适用范围。ColorOS、高通设备上截图探测会丢帧（3.x 因此关掉了内容探测，4.x 删除），不要再加每帧截图类的检测。
 - **平台改接口**：线路、请求头、租期都来自 E 组，地址失效时会话靠刷新回调重新取；不要在播放层按平台写特例（3.x 的 `playback_header_resolver.dart` 就是这么烂掉的）。
 - **并发**：会话的每次打开是一“代”，晚到的结果和事件一律丢弃（`SourceEventFence`、`_session` 计数）；改会话时保持“新输入被引擎接受后才释放旧输入”“用户暂停不被任何看门狗恢复”“缓冲看门狗不被重复通知重置”这三条 3.x 规则，它们都有现成用例。

@@ -7,8 +7,8 @@
 
 ## 目标
 
-- 新仓库 `wzgrx/PureLive` 打标签 `v5.4.0`，发布页上传六个包和 `SHA256SUMS.txt`。
-- 最后改新仓库 master 的 `assets/version.json`、`assets/releases.json`；旧仓库 `wzgrx/pure_live` 的 master 只同步这两个文件（PROCESS 第 11 节第 8 条）。
+- 新仓库 `tudoukey/SwipeWorld` 打标签 `v5.4.0`，发布页上传六个包和 `SHA256SUMS.txt`。
+- 最后改新仓库 master 的 `assets/version.json`、`assets/releases.json`；旧仓库 `tudoukey/SwipeWorld` 的 master 只同步这两个文件（PROCESS 第 11 节第 8 条）。
 
 ## 版本
 

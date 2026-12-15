@@ -26,15 +26,15 @@
 
 **关闭和退出**：`setPreventClose(true)`（`:67`），点红色按钮弹“提示 / 确定要退出吗？ / 不再询问 / 最小化 / 退出应用”（`plugins/utils.dart:242-385`），“最小化”在 Mac 上是缩到程序坞（`:97-108`）。⌘Q 走系统退出，只把设置写盘就退（`desktop_manager.dart:765-768`），录制中也不提示。`macos/Runner/AppDelegate.swift:6` 设成最后一个窗口关了就退出。
 
-**菜单栏**：用的是 Flutter 模板 `macos/Runner/Base.lproj/MainMenu.xib`：应用菜单（About、Preferences… ⌘,、Services、Hide ⌘H、Hide Others ⌥⌘H、Show All、Quit ⌘Q）、Edit（撤销到查找、拼写、替换、转换、朗读）、View（Enter Full Screen ⌃⌘F）、Window（Minimize ⌘M、Zoom、Bring All to Front）、Help。全是英文（工程只有英文本地化），只有菜单里的应用名被换成“纯粹直播”（`Configs/AppInfo.xcconfig:8`）；“Preferences… ⌘,”没有接功能（`MainMenu.xib:36`），是灰的。Dart 里没有 `PlatformMenuBar`，应用自己的命令一个都不在菜单栏里。
+**菜单栏**：用的是 Flutter 模板 `macos/Runner/Base.lproj/MainMenu.xib`：应用菜单（About、Preferences… ⌘,、Services、Hide ⌘H、Hide Others ⌥⌘H、Show All、Quit ⌘Q）、Edit（撤销到查找、拼写、替换、转换、朗读）、View（Enter Full Screen ⌃⌘F）、Window（Minimize ⌘M、Zoom、Bring All to Front）、Help。全是英文（工程只有英文本地化），只有菜单里的应用名被换成“刷界”（`Configs/AppInfo.xcconfig:8`）；“Preferences… ⌘,”没有接功能（`MainMenu.xib:36`），是灰的。Dart 里没有 `PlatformMenuBar`，应用自己的命令一个都不在菜单栏里。
 
-**菜单栏图标（托盘）**：`tray_manager`，图标是彩色的 `assets/icons/icon.png`，提示“纯粹直播”（`desktop_tray_service.dart:17-63`）。左键：窗口在就拉到前面，不在就显示（`desktop_manager.dart:213-229`）；右键才出菜单：“隐藏窗口 / 显示窗口”、分隔线、“退出应用”（`:157-173`、`:231-239`）。
+**菜单栏图标（托盘）**：`tray_manager`，图标是彩色的 `assets/icons/icon.png`，提示“刷界”（`desktop_tray_service.dart:17-63`）。左键：窗口在就拉到前面，不在就显示（`desktop_manager.dart:213-229`）；右键才出菜单：“隐藏窗口 / 显示窗口”、分隔线、“退出应用”（`:157-173`、`:231-239`）。
 
 **全屏**：直播间全屏调 `windowManager.setFullScreen(true)`（`player/utils/fullscreen.dart:322-335`），进系统的全屏空间；绿色按钮、⌃⌘F 也进全屏空间。离开全屏空间时直播间不跟着变（`onWindowLeaveFullScreen` 是空的，`desktop_manager.dart:729`）。
 
 **直播间**：上栏只有纯音频，没有小窗；下栏没有音量条和窗口内全屏，这两个只在 Windows（`video_controller_panel.dart:52-61`、`:1571-1573`）。
 
-**其他**：快捷键同 Windows，只有单键（`video_keyboard.dart:53-80`），没有 Cmd 组合；分享在电脑上是复制口令，提示“已复制到剪贴板”（`common/utils/share_command_handler.dart:195-199`）；滚动是弹性的（`pure_live_scroll_physics.dart:13`）；开机启动和“新建独立播放窗口”只有 Windows（`general_settings_page.dart:57`、`:119`，`initialized.dart:134`）；版本页有“macOS 通用 ZIP”（`version_page.dart:89-99`），下载完的按钮是“立即安装”（用系统打开 ZIP，也就是解压）和“打开文件夹”（`common/widgets/download_apk_dialog.dart:675`、`:688`）。
+**其他**：快捷键同 Windows，只有单键（`video_keyboard.dart:53-80`），没有 Cmd 组合；分享在电脑上是复制口令，提示“已复制到剪贴板”（`common/utils/share_command_handler.dart:195-199`）；滚动是弹性的（`swipe_world_scroll_physics.dart:13`）；开机启动和“新建独立播放窗口”只有 Windows（`general_settings_page.dart:57`、`:119`，`initialized.dart:134`）；版本页有“macOS 通用 ZIP”（`version_page.dart:89-99`），下载完的按钮是“立即安装”（用系统打开 ZIP，也就是解压）和“打开文件夹”（`common/widgets/download_apk_dialog.dart:675`、`:688`）。
 
 ## v3 的问题
 
@@ -57,10 +57,10 @@
 | c1 | 保留 | 界面、按钮、操作同 Windows 宽屏（A06.2、A07.5、A07.4、A07.6、A07.8）；v3 的单键快捷键；分享照 v3 复制口令；弹性滚动 | — |
 | c2 | 修改 | 标题栏：用系统的三个窗口按钮（应用不画自己的）；应用顶上那一行（52–56 高）就是标题栏，三个按钮在这一行左边（左 20）垂直居中；首页侧边栏顶上留出这一行，菜单按钮下移；直播间顶栏的返回键右移到按钮右边；这一行没有按钮的地方可以拖动窗口，双击按系统设置缩放或最小化（选择 K4） | M1 |
 | c3 | 修改 | 去掉窗口毛玻璃，背景就是应用的表面色 | M2 |
-| c4 | 修改 | 菜单栏改成中文，按 Mac 的标准顺序：纯粹直播（关于、检查更新…、设置… ⌘,、服务、隐藏 ⌘H、隐藏其他 ⌥⌘H、全部显示、退出 ⌘Q）、文件（链接解析… ⌘L、多画面、关闭窗口 ⌘W）、编辑（撤销、重做、剪切、拷贝、粘贴、全选、搜索直播… ⌘F）、显示（关注 ⌘1、热门 ⌘2、分区 ⌘3、录制中心 ⌘4、历史记录 ⌘Y、返回 ⌘[、进入全屏幕 ⌃⌘F）、播放（直播间里可用：暂停、刷新 ⌘R、音量、显示弹幕、弹幕设置、纯音频、清晰度、线路、画面比例、录制、小窗、窗口内全屏）、窗口（系统的）、帮助（项目主页、更新日志；Windows 标题栏上的“项目主页”链接在 Mac 上放这里）（选择 K3） | M3 |
+| c4 | 修改 | 菜单栏改成中文，按 Mac 的标准顺序：刷界（关于、检查更新…、设置… ⌘,、服务、隐藏 ⌘H、隐藏其他 ⌥⌘H、全部显示、退出 ⌘Q）、文件（链接解析… ⌘L、多画面、关闭窗口 ⌘W）、编辑（撤销、重做、剪切、拷贝、粘贴、全选、搜索直播… ⌘F）、显示（关注 ⌘1、热门 ⌘2、分区 ⌘3、录制中心 ⌘4、历史记录 ⌘Y、返回 ⌘[、进入全屏幕 ⌃⌘F）、播放（直播间里可用：暂停、刷新 ⌘R、音量、显示弹幕、弹幕设置、纯音频、清晰度、线路、画面比例、录制、小窗、窗口内全屏）、窗口（系统的）、帮助（项目主页、更新日志；Windows 标题栏上的“项目主页”链接在 Mac 上放这里）（选择 K3） | M3 |
 | c5 | 增强 | Cmd 快捷键：上面菜单里的那一组，和 iPad 同一套（A18.1 的 Q3）；v3 的单键照旧 | M4 |
-| c6 | 修改 | 关闭和退出：红色按钮和 ⌘W 只关窗口，应用留在程序坞里，录制和开播检测照常；点程序坞图标或菜单栏图标重新打开窗口；⌘Q、菜单“退出纯粹直播”、程序坞右键“退出”才退出，有录制或开播自动录时先问“要退出纯粹直播吗？正在录制 2 个直播间……”；v3 的“关闭窗口时最小化 / 退出”和“不再询问”在 Mac 上不显示（选择 K1） | M5 |
-| c7 | 修改 | 菜单栏图标：单色图标，跟着菜单栏深浅变；录制中右下角一个红点；左键、右键都出菜单：录制中时先列“正在录制 2 个直播间”“录制中心…”，然后“隐藏窗口 / 显示窗口”“退出纯粹直播 ⌘Q”；设置里可以关（选择 K2） | M6 |
+| c6 | 修改 | 关闭和退出：红色按钮和 ⌘W 只关窗口，应用留在程序坞里，录制和开播检测照常；点程序坞图标或菜单栏图标重新打开窗口；⌘Q、菜单“退出刷界”、程序坞右键“退出”才退出，有录制或开播自动录时先问“要退出刷界吗？正在录制 2 个直播间……”；v3 的“关闭窗口时最小化 / 退出”和“不再询问”在 Mac 上不显示（选择 K1） | M5 |
+| c7 | 修改 | 菜单栏图标：单色图标，跟着菜单栏深浅变；录制中右下角一个红点；左键、右键都出菜单：录制中时先列“正在录制 2 个直播间”“录制中心…”，然后“隐藏窗口 / 显示窗口”“退出刷界 ⌘Q”；设置里可以关（选择 K2） | M6 |
 | c8 | 修改 | 全屏：直播间里，画面上的全屏按钮、绿色按钮、⌃⌘F、菜单“进入全屏幕”是同一件事：画面铺满并进系统全屏空间；用任何一种方式离开全屏空间，直播间同时退出全屏；其他页面里绿色按钮让整个窗口进全屏空间。全屏时指针移到顶端，系统的菜单栏和窗口按钮滑下来（系统行为） | M7 |
 | c9 | 修改 | 直播间同 Windows：小窗（A07.8 的 c5，桌面小窗时隐藏三个窗口按钮）、音量条、窗口内全屏（A07.5） | M8 |
 | c10 | 修改 | 更新（A06.3 交来）：版本页同 v3（macOS 通用 ZIP）；下载完只有一个按钮“在访达中显示”，代替“立即安装”和“打开文件夹”；解压后把应用拖进“应用程序” | M9 |
@@ -167,7 +167,7 @@
 ## 实现和验证
 
 - 实现：**还没开发**（登记表“已确认”，第三档，没有阶段记录）。按 D-004，苹果平台排在所有客户端最后，[specs/UI.md](../../../specs/UI.md) 第 5.6 节“暂时只设计、不构建”。开发的要求、阶段、测试和真机步骤都在 [brief.md](brief.md)；前提是苹果平台的工程（[X04](../../../X-多端客户端/X04-iOS和iPadOS/README.md)、[X05](../../../X-多端客户端/X05-macOS/README.md)）。
-- 现在的代码：4.x 没有 `macos/` 工程（X05 还没有任务）；桌面外壳只在 Windows 启用（`apps/pure_live/lib/app/desktop/desktop_window.dart:257`，注释“macOS is U.17b”）；桌面小窗在 macOS 隐藏标题栏（`app/desktop/mini_window.dart:166-199`）；没有 `PlatformMenuBar`；更新下载对话框没有“在访达中显示”。
+- 现在的代码：4.x 没有 `macos/` 工程（X05 还没有任务）；桌面外壳只在 Windows 启用（`apps/swipe_world/lib/app/desktop/desktop_window.dart:257`，注释“macOS is U.17b”）；桌面小窗在 macOS 隐藏标题栏（`app/desktop/mini_window.dart:166-199`）；没有 `PlatformMenuBar`；更新下载对话框没有“在访达中显示”。
 - 开发前要知道的：正文写“A16.1 还没有设计”，现在 A16.1 已完成，Mac 的关闭和托盘要和 `app/desktop/` 现在的做法对齐；“交给其他任务的”里 A12.6 的 macOS 正式版权限文件缺 `com.apple.security.network.server`（3.x 就缺）、A11.4 的“登录时打开”都要在建 macOS 工程时一起处理。
 - 验证：没有自动测试，也没有设备结果（项目里没有苹果设备）。
 - 留下的问题和去向：见[子分类页](../README.md)“已知问题”。

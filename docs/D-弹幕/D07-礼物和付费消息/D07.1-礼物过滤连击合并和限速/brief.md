@@ -19,9 +19,9 @@
 ## 现状（读代码得出）
 
 - `packages/live_danmaku/lib/src/filters/message_filter.dart:104-110`：`accepts` 第一行 `if (message.type != LiveMessageType.chat) return true;`，后面是 `gate.accepts`、`_blockList.blocks`、`repeated`、`similarity`。
-- `apps/pure_live/lib/features/live_play/logic/room_controller.dart`：聊天分支 `:1129-1131`（`_filter.accepts` → `chat.add` → `_flying.add`）；礼物分支 `:1148-1151`（只看 `showGifts` 和空文字）；`showGifts` `:268`；开关改了时去掉礼物行 `:807-817`。
-- `apps/pure_live/lib/features/live_play/danmaku/chat_feed.dart:107`：`ChatFeed(capacity: 500)`，每帧最多通知一次（`scheduleChatFlushForNextFrame`）。
-- 屏蔽表 `packages/live_danmaku/lib/src/filters/block_list.dart:35`（`blocks`：整名相同或包含屏蔽词）；打码昵称 `apps/pure_live/lib/shared/danmaku/masked_blocks.dart`。
+- `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`：聊天分支 `:1129-1131`（`_filter.accepts` → `chat.add` → `_flying.add`）；礼物分支 `:1148-1151`（只看 `showGifts` 和空文字）；`showGifts` `:268`；开关改了时去掉礼物行 `:807-817`。
+- `apps/swipe_world/lib/features/live_play/danmaku/chat_feed.dart:107`：`ChatFeed(capacity: 500)`，每帧最多通知一次（`scheduleChatFlushForNextFrame`）。
+- 屏蔽表 `packages/live_danmaku/lib/src/filters/block_list.dart:35`（`blocks`：整名相同或包含屏蔽词）；打码昵称 `apps/swipe_world/lib/shared/danmaku/masked_blocks.dart`。
 
 ## 3.x 基线
 
@@ -50,7 +50,7 @@
 - `packages/live_danmaku/test/message_filter_test.dart`：屏蔽用户的礼物被拦；礼物名含屏蔽词被拦；同一 `id` 的礼物第二次被闸门拦；醒目留言不受影响。
 - 合并类的单元测试（新文件，假时钟，间隔用秒级，D-017）：5 秒内同键合并、第 6 秒新开一行；不在最后 20 行时新开一行；`comboTotal` 优先于累加；没有 `comboKey` 时按送礼人 + 编号。
 - 限速：同一秒 15 条不同礼物只加 10 行；免费礼物超出被丢；礼物到 151 行时最老的礼物行被丢，聊天行数不变。
-- `apps/pure_live/test/features/live_play/` 控制器或列表测试：定住时合并不移动行、跟随时移到最下面；每帧仍只通知一次。
+- `apps/swipe_world/test/features/live_play/` 控制器或列表测试：定住时合并不移动行、跟随时移到最下面；每帧仍只通知一次。
 - `chat_benchmark_test.dart`：加礼物的场景。
 
 ## 真机验证（维护者在 K90 上做）
@@ -70,7 +70,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`；`packages/live_danmaku` 跑 `dart test`，`apps/pure_live` 跑全部 `flutter test`；`python3 tools/docs/docs.py --check`；推送前 `bash tools/gate/gate.sh --all`。
+- `source ~/tools/swipeworld-env.sh`；`packages/live_danmaku` 跑 `dart test`，`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/docs/docs.py --check`；推送前 `bash tools/gate/gate.sh --all`。
 - 分支 `ai/D07.1`；提交信息以 `[D07.1]` 开头（英文）；不推 master。
 
 ## 停下时（额度或时间不够）

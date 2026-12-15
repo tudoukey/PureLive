@@ -9,8 +9,8 @@
 
 | 编号 | 做了没有 | 偏差和原因 |
 |---|---|---|
-| c1 | 做了 | `apps/pure_live/lib/app/image_cache.dart`：`imageHttpClient`（`idleTimeout` 30 秒，`findProxy` 每个新连接读 `routeFor('image', url).directive`）、`imageFileService`、`appImageCacheConfig`（键 `pureLiveImages`，30 分钟，320 个）、`AppImageCache.install`（单例）。代理策略用的是 `AppServices.proxy`，就是 `SettingsProxyPolicy`（`bootstrap.dart:151`） |
-| c2 | 做了 | `app.dart` 把 `AppImageCache.manager` 传给 `LiveUiConfig`；`plugins.dart` 的 `clearDisk` 改清它（`installPluginHooks` 多了 `services` 参数，`main.dart` 传）；`data_tools.dart` 的 `folder` 改成 `<临时目录>/pureLiveImages` |
+| c1 | 做了 | `apps/swipe_world/lib/app/image_cache.dart`：`imageHttpClient`（`idleTimeout` 30 秒，`findProxy` 每个新连接读 `routeFor('image', url).directive`）、`imageFileService`、`appImageCacheConfig`（键 `swipeWorldImages`，30 分钟，320 个）、`AppImageCache.install`（单例）。代理策略用的是 `AppServices.proxy`，就是 `SettingsProxyPolicy`（`bootstrap.dart:151`） |
+| c2 | 做了 | `app.dart` 把 `AppImageCache.manager` 传给 `LiveUiConfig`；`plugins.dart` 的 `clearDisk` 改清它（`installPluginHooks` 多了 `services` 参数，`main.dart` 传）；`data_tools.dart` 的 `folder` 改成 `<临时目录>/swipeWorldImages` |
 | c3 | 做了 | `AppImageCache.clearLegacyOnce`：meta `images.legacyCacheCleared` 没有时 `DefaultCacheManager().emptyCache()` 一次，成功后记下；失败下次启动再试 |
 | c4 | 做了 | `danmaku_overlay.dart`：网络表情用 `CachedNetworkImageProvider(url, cacheManager:, headers: networkImageHeaders(url))`，`ResizeImage` 照旧；没装管理器时（测试、应用外）仍是 `NetworkImage`。请求头和聊天列表里同一张表情一样（以前飞行弹幕不带请求头） |
 | 验收 1～5 | 做到 | 1 在本机回环上测了，代理日志要在 K90 上看 |
@@ -21,9 +21,9 @@
 
 ## 改了哪些文件
 
-- 新：`apps/pure_live/lib/app/image_cache.dart`。
-- `apps/pure_live/lib/app/app.dart`、`apps/pure_live/lib/main.dart`、`apps/pure_live/lib/platform/plugins.dart`、`apps/pure_live/lib/features/settings/data_tools.dart`、`apps/pure_live/lib/shared/danmaku/danmaku_overlay.dart`。
-- `apps/pure_live/pubspec.yaml`：加直接依赖 `http: ^1.6.0`（`IOClient`）和 `cached_network_image: ^4.0.4`（弹幕层的 provider），两个本来就是间接依赖（锁文件里的版本 1.6.0、4.0.4），`pubspec.lock` 没变。
+- 新：`apps/swipe_world/lib/app/image_cache.dart`。
+- `apps/swipe_world/lib/app/app.dart`、`apps/swipe_world/lib/main.dart`、`apps/swipe_world/lib/platform/plugins.dart`、`apps/swipe_world/lib/features/settings/data_tools.dart`、`apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`。
+- `apps/swipe_world/pubspec.yaml`：加直接依赖 `http: ^1.6.0`（`IOClient`）和 `cached_network_image: ^4.0.4`（弹幕层的 provider），两个本来就是间接依赖（锁文件里的版本 1.6.0、4.0.4），`pubspec.lock` 没变。
 - 文档：`docs/inventory/FEATURES.md` F-NET-01“部分”→“没验证”（统计表跟着改）；`docs/Q-网络和代理/Q02-代理和镜像/README.md` 几处“图片不走”。
 
 ## 新设置、翻译键、门禁基线
@@ -32,9 +32,9 @@
 
 ## 测试
 
-- 新增 5 个：`apps/pure_live/test/image_cache_test.dart` 4 个（本机回环上起一个“代理”和一个“图片站”：开着代理时请求按绝对地址发到代理、关掉后下一张直连、地址没填完直连；缓存规则和目录；单例和旧缓存只清一次、失败下次再试；`PureLiveApp` 给 `LiveUiScope` 的管理器就是应用的）；`apps/pure_live/test/shared/danmaku_overlay_test.dart` 1 个（网络表情经应用的管理器下载、能飞）。
+- 新增 5 个：`apps/swipe_world/test/image_cache_test.dart` 4 个（本机回环上起一个“代理”和一个“图片站”：开着代理时请求按绝对地址发到代理、关掉后下一张直连、地址没填完直连；缓存规则和目录；单例和旧缓存只清一次、失败下次再试；`SwipeWorldApp` 给 `LiveUiScope` 的管理器就是应用的）；`apps/swipe_world/test/shared/danmaku_overlay_test.dart` 1 个（网络表情经应用的管理器下载、能飞）。
 - 改之前：新增的 5 个都失败（没有 `image_cache.dart` 编译不过；弹幕层用 `NetworkImage` 时假的下载服务收不到请求）。
-- 全部通过：`apps/pure_live` 902 个；`dart analyze --fatal-infos` 无问题；`check_deps.py`、`check_ui_structure.py`、`docs.py --check` 通过。
+- 全部通过：`apps/swipe_world` 902 个；`dart analyze --fatal-infos` 无问题；`check_deps.py`、`check_ui_structure.py`、`docs.py --check` 通过。
 
 ## 真机上要看的
 

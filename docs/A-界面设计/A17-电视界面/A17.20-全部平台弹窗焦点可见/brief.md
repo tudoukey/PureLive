@@ -4,9 +4,9 @@
 
 ## 范围
 
-- `apps/pure_live/lib/tv/pages/tv_popular_pane.dart`
-- `apps/pure_live/lib/tv/widgets/tv_button.dart` 的兼容性焦点回调
-- `apps/pure_live/test/tv/tv_platform_panel_focus_test.dart`
+- `apps/swipe_world/lib/tv/pages/tv_popular_pane.dart`
+- `apps/swipe_world/lib/tv/widgets/tv_button.dart` 的兼容性焦点回调
+- `apps/swipe_world/test/tv/tv_platform_panel_focus_test.dart`
 - 本任务文档、`docs/tasks.toml` 及文档生成结果
 
 不改变普通 `showTvChoice` 的当前项自动聚焦，不取消滚动裁剪，不缩减共享放大或外描边，不改手机路径、版本号、发布资产和用户数据。

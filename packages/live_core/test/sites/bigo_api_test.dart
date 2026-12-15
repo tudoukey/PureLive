@@ -335,10 +335,10 @@ void main() {
     test('the server time and the token from the recorded JSONP answers (3.x)', () {
       final time = _sample('S02-time-live');
       final status = _sample('S02-status-live');
-      final legacyTime = _legacy('S02-time-live')['jsonp_purelive_t'] as Map<String, dynamic>;
-      final legacyToken = _legacy('S02-status-live')['jsonp_purelive_s'] as Map<String, dynamic>;
-      expect(BigoApi.serverTime(time.body, callback: 'jsonp_purelive_t', status: time.status), legacyTime['time']);
-      expect(BigoApi.token(status.body, callback: 'jsonp_purelive_s', status: status.status), legacyToken['token']);
+      final legacyTime = _legacy('S02-time-live')['jsonp_swipeworld_t'] as Map<String, dynamic>;
+      final legacyToken = _legacy('S02-status-live')['jsonp_swipeworld_s'] as Map<String, dynamic>;
+      expect(BigoApi.serverTime(time.body, callback: 'jsonp_swipeworld_t', status: time.status), legacyTime['time']);
+      expect(BigoApi.token(status.body, callback: 'jsonp_swipeworld_s', status: status.status), legacyToken['token']);
     });
 
     test("an answer for another callback is ApiChanged (3.x's exact check)", () {
@@ -372,7 +372,7 @@ void main() {
       final name = BigoApi.callbackName(DateTime.fromMicrosecondsSinceEpoch(1790000000123456));
       expect(name, 'jsonpcallback_1790000000123_123456');
       expect(BigoApi.isCallbackName(name), isTrue);
-      expect(BigoApi.isCallbackName('jsonp_purelive_t'), isTrue);
+      expect(BigoApi.isCallbackName('jsonp_swipeworld_t'), isTrue);
       expect(BigoApi.isCallbackName('callback_1'), isFalse);
       expect(BigoApi.isCallbackName('jsonp'), isFalse);
       expect(BigoApi.isCallbackName('jsonp-x'), isFalse);

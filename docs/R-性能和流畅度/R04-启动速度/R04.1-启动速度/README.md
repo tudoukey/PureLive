@@ -17,7 +17,7 @@
 
 | 方面 | 3.x（`v3.2.11`，文件:行） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 第一帧前做的事 | `lib/common/global/initialized.dart:51` 起的 `AppInitializer.initialize`：Hive、设置迁移、GetX 服务注册、代理、图片缓存管理器、FFmpeg 预热、`MobileManager` | `apps/pure_live/lib/app/bootstrap.dart:98-137`（图片缓存、电视检测、数据目录、打开数据库、3.x 导入的指纹检查、网络电视导入、`wire`）和 `main.dart:83-114`（日志、语言、字体、桌面窗口），都是顺序 `await` | 打点后决定并行或挪后 |
+| 第一帧前做的事 | `lib/common/global/initialized.dart:51` 起的 `AppInitializer.initialize`：Hive、设置迁移、GetX 服务注册、代理、图片缓存管理器、FFmpeg 预热、`MobileManager` | `apps/swipe_world/lib/app/bootstrap.dart:98-137`（图片缓存、电视检测、数据目录、打开数据库、3.x 导入的指纹检查、网络电视导入、`wire`）和 `main.dart:83-114`（日志、语言、字体、桌面窗口），都是顺序 `await` | 打点后决定并行或挪后 |
 | 第一帧后做的事 | 启动页里等 | `app/startup.dart:69-91` 的 `AppStartup.start`（关注第一次检查、封面刷新、本地网络权限、哔哩哔哩登录检查 1 秒后） | 不变 |
 | 启动页 | 停 1 秒，2 秒淡入 | `features/splash/splash_page.dart:33`：停 1 秒（0.4 秒淡入），离开前最多等关注检查 350 毫秒（`startup.dart:21`） | 行为不改（A06.4）；数字分开报“开 / 关启动页” |
 | 首页可用的信号 | 没有 | 没有 `reportFullyDrawn` | 首页第一页房间出现时调用 |
@@ -26,7 +26,7 @@
 ## 方案
 
 - c1 打点：Dart 侧在 `main` 入口、`ensureInitialized` 后、`LiveStore.open` 前后、3.x 导入前后、`wire` 前后、`_finish` 各步前后、`runApp`、第一帧（`WidgetsBinding.instance.waitUntilFirstFrameRasterized`）、首页出现、热门第一页房间出现各记一个时间点（`Stopwatch` 从 `main` 入口起算），首页可用时写一行 `startup-timing main=0 binding=… store=… legacy=… wire=… strings=… fonts=… runApp=… firstFrame=… home=… firstPage=…` 进应用日志（info）并 `debugPrint`。
-- c2 `reportFullyDrawn`：热门第一页房间出现（或启动页关闭时首页第一帧）时，经 `pure_live/app` 通道调用 Activity 的 `reportFullyDrawn()`（只调一次）。
+- c2 `reportFullyDrawn`：热门第一页房间出现（或启动页关闭时首页第一帧）时，经 `swipe_world/app` 通道调用 Activity 的 `reportFullyDrawn()`（只调一次）。
 - c3 K90 测量：冷启动（`am force-stop` 后 `am start -W`）和温启动（返回键退到后台后再 `am start -W`）各 10 次 × 开 / 关启动页；记 `TotalTime`、logcat 的 `Displayed` 和 `Fully drawn`、`startup-timing` 行。可选：v3bench 包同样测。
 - c4 按数字改（候选，只做阶段 1 证明值得的）：电视检测和打开数据库并行；3.x 导入、网络电视导入挪到第一帧后（导入完成前首页的数据怎么办要写清：3.x 导入只在第一次启动有实际工作，以后只是 `stat`）；语言和字体并行；`AppLog.attach` 不等文件打开；`wire` 里同步建的东西改成用到时才建（例如录制器、平台适配器）。
 - c5 同样的矩阵再测一遍，改前改后对比。

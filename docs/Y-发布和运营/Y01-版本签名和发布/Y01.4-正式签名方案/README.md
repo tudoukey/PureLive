@@ -14,8 +14,8 @@
 
 | 方面 | 3.x | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 签名逻辑 | `git show v3.2.11:android/app/build.gradle.kts:15-29`、`:61-75`：有完整的 `android/key.properties` 用它，否则用调试密钥 | 照搬：`apps/pure_live/android/app/build.gradle.kts:9-25`、`:53-71`；`-PpureLive.requireReleaseSigning=true` 时缺了就失败（`:21-25`） | 不变或小改 |
-| 实际用的密钥 | 3.2.11 的正式包：维护者的调试密钥（文件名 `debug-signed`）；更早的版本用过另一把（GitHub 机密 `PURELIVE_KEYSTORE_BASE64` 等 4 个，2026-08-12 设置） | 本机没有 `key.properties`，release 构建落到调试密钥：`~/.android-purelive/debug.keystore`（环境脚本 `ANDROID_USER_HOME=~/.android-purelive`；和 Windows 主机的调试密钥是同一份）；证书 `CN=Android Debug, O=Android, C=US`，SHA-256 `1e832295a696cf8210bca063e458bad0be12dfa64939d3362ff11b8f237ff7b9` | 方案定下来，写清放在哪 |
+| 签名逻辑 | `git show v3.2.11:android/app/build.gradle.kts:15-29`、`:61-75`：有完整的 `android/key.properties` 用它，否则用调试密钥 | 照搬：`apps/swipe_world/android/app/build.gradle.kts:9-25`、`:53-71`；`-PswipeWorld.requireReleaseSigning=true` 时缺了就失败（`:21-25`） | 不变或小改 |
+| 实际用的密钥 | 3.2.11 的正式包：维护者的调试密钥（文件名 `debug-signed`）；更早的版本用过另一把（GitHub 机密 `SWIPEWORLD_KEYSTORE_BASE64` 等 4 个，2026-08-12 设置） | 本机没有 `key.properties`，release 构建落到调试密钥：`~/.android-swipeworld/debug.keystore`（环境脚本 `ANDROID_USER_HOME=~/.android-swipeworld`；和 Windows 主机的调试密钥是同一份）；证书 `CN=Android Debug, O=Android, C=US`，SHA-256 `1e832295a696cf8210bca063e458bad0be12dfa64939d3362ff11b8f237ff7b9` | 方案定下来，写清放在哪 |
 | 签名方案版本 | — | 只有 APK v2（`apksigner verify` 看 5001 包） | 视方案而定（轮换要 v3） |
 | 发布时确认证书 | — | 手动 `apksigner verify --print-certs`（Y01 说明的“测试和验证”） | 发布检查固定下来 |
 | 备份 | — | 两台机器上各一份，没有离线备份记录 | 写清备份在哪（不写内容） |
@@ -25,7 +25,7 @@
 ## 方案（候选，维护者定）
 
 - A（建议）**保持现在这把密钥，把它当正式密钥管理**：
-  - 复制成一个名字明确的密钥库（例如 `~/.android-purelive/purelive-release.keystore`，内容和别名不变，口令可以改成只有维护者知道的），本机建 `apps/pure_live/android/key.properties` 指向它（`.gitignore` 已排除），发布时构建加 `-PpureLive.requireReleaseSigning=true`，缺了就失败，不再静默落到调试密钥。
+  - 复制成一个名字明确的密钥库（例如 `~/.android-swipeworld/swipeworld-release.keystore`，内容和别名不变，口令可以改成只有维护者知道的），本机建 `apps/swipe_world/android/key.properties` 指向它（`.gitignore` 已排除），发布时构建加 `-PswipeWorld.requireReleaseSigning=true`，缺了就失败，不再静默落到调试密钥。
   - 离线备份两份（维护者自己的位置，文档只写“维护者的离线备份”），写进本任务的 `record.md`：备份的日期、位置的类别、怎么恢复（不写口令）。
   - 发布检查加一步：证书 SHA-256 必须等于上面那一串（脚本或 PROCESS 第 11 节第 4 条写明命令）。
   - 优点：零风险，所有已安装的版本照样覆盖；缺点：证书名还是“Android Debug”。
@@ -37,7 +37,7 @@
 ## 验证
 
 - 自动测试：不涉及（签名在构建时）。如果加了发布检查脚本，给它写一个用假 `apksigner` 输出的测试。
-- 构建：方案 A 时 `flutter build apk --release --split-per-abi -PpureLive.requireReleaseSigning=true` 成功；`apksigner verify --print-certs` 证书 SHA-256 不变。
+- 构建：方案 A 时 `flutter build apk --release --split-per-abi -PswipeWorld.requireReleaseSigning=true` 成功；`apksigner verify --print-certs` 证书 SHA-256 不变。
 - 真机：用新流程签的测试包（正式包名）覆盖安装到一台装着 4.0.0 正式包的设备上（不能用 K90 上用户的 3.x），能直接覆盖、数据还在——和 S04.1 一起做。
 
 ## 留下的问题

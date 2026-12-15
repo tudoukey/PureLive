@@ -19,7 +19,7 @@
 | P5 搜索主播 | 不支持 | 平台不提供搜索主播（search_capability.dart） |
 | P6 在播详情 | 正常 | 试了 3 个，在播 3 个：maherco（Call of Duty: Modern Warfare 4） 开播于 2026-10-23T21:53Z；3mr（Grand Theft Auto V (GTA)） 开播于 2026-10-23T21:51Z；coringa（IRL） 开播于 2026-10-23T18:44Z |
 | P7 未开播详情 | 没测到 | 没有固定的未开播房间（CHECKS.md 待补） |
-| P8 不存在的房间 | 正常 | purelive-missing-room-20261024 → NotFound |
+| P8 不存在的房间 | 正常 | swipeworld-missing-room-20261024 → NotFound |
 | P9 清晰度 | 正常 | maherco 5 档（1080p60、720p60、480p、360p…）；3mr 5 档（1080p60、720p60、480p、360p…）；coringa 5 档（1080p60、720p60、480p、360p…） |
 | P10 线路 | 正常 | maherco“1080p60”：1 条，HLS 播放列表 1；3mr“1080p60”：1 条，HLS 播放列表 1；coringa“1080p60”：1 条，HLS 播放列表 1 |
 | P11 租期 | 正常 | 线路没有租期（3 条） |

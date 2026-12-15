@@ -8,7 +8,7 @@
   - 聊天帧 `danmaku/S07-live`（D01 用）。
 - 参考：
   - 归档 v4 的 Steam 适配器和规格（`spec/sites/steambroadcast.md`）。规格没有 REG-STEAM 条目，只有 §10“踩过的坑”两条（见“回归条目的覆盖”）；
-  - pure_live_TV `lib/platforms/steambroadcast/`：与 v3 逐行相同，只改了导入路径和两处可空标注（`onlineViewers: viewers ?? ''`），没有行为修复（对照笔记 `small_diffs.txt`、`sub_C.md` 的 steambroadcast 一节）。
+  - SwipeWorld_TV `lib/platforms/steambroadcast/`：与 v3 逐行相同，只改了导入路径和两处可空标注（`onlineViewers: viewers ?? ''`），没有行为修复（对照笔记 `small_diffs.txt`、`sub_C.md` 的 steambroadcast 一节）。
 
 照 E01.1 哔哩哔哩：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。用户能看到的状态、分组、画质名称、公告和列表内容都按 v3；修好但会改变这些内容的地方，列入“后续升级候选”；关注刷新和列表的请求不比 v3 多。
 
@@ -128,7 +128,7 @@
 - **媒体地址按 v3 限定主机和路径，主列表按 v3 校验**。归档 v4 收任何 https 的 `.m3u8`，不取主列表。
 - **链接只认直播页**。归档 v4 还认个人资料页；列为升级候选 4。
 - **进房时预取主列表**（v3 的请求数）。归档 v4 不取。
-- 上游 pure_live_TV 与 v3 相同，没有要采用的修复。
+- 上游 SwipeWorld_TV 与 v3 相同，没有要采用的修复。
 
 ## 后续升级候选（由用户决定）
 

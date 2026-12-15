@@ -7,7 +7,7 @@
   - v3 不请求、只供升级候选和 D01 用的：新人主播 `S02-index-newbj`，弹幕帧 `danmaku/S07-live`。
 - 参考：
   - 归档 v4 的 PandaTV 适配器和规格（`spec/sites/pandalive.md`，回归条目 REG-PANDALIVE-001～005）；
-  - pure_live_TV `e1cca224`：`lib/platforms/pandalive/` 与 v3 逐行相同，只改了导入路径，卡片和详情的在线、粉丝缺值时写空串、累计写空串而不是 null，没有行为修复（对照笔记 `~/ref/notes/tvcore/small_diffs.txt`、`sub_B.md` 的 pandalive 一节）。
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/pandalive/` 与 v3 逐行相同，只改了导入路径，卡片和详情的在线、粉丝缺值时写空串、累计写空串而不是 null，没有行为修复（对照笔记 `~/ref/notes/tvcore/small_diffs.txt`、`sub_B.md` 的 pandalive 一节）。
 
 照 E01.1 哔哩哔哩：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。用户能看到的状态、分组、画质名称、公告和列表内容都按 v3；关注刷新和列表的请求不比 v3 多。
 
@@ -143,7 +143,7 @@
 - **图片只接受 `*.pandalive.co.kr` 的 https 地址**（v3 和上游 TV 的白名单；归档 v4 的 `endsWith('pandalive.co.kr')` 少了点号，上游笔记记为风险）。
 - **成人、粉丝专属房仍显示直播中**，取流时才说明：同 v3 代码和归档 v4。
 - 显示名仍是“PandaTV”，目录说明键仍是 `pandalive_directory_scope`，公告是 3.x 的中文原文。
-- 上游 pure_live_TV 与 v3 相同，没有要采用的修复；它把在线、粉丝、累计缺值写空串，这里同样写空串（`mergeFrom` 因此保留存下的值）。
+- 上游 SwipeWorld_TV 与 v3 相同，没有要采用的修复；它把在线、粉丝、累计缺值写空串，这里同样写空串（`mergeFrom` 因此保留存下的值）。
 
 ## 后续升级候选（由用户决定）
 

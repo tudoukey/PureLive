@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：功能（新功能提议）
-- 来源：上游 pure_live `9483ccf03`（2026-10-01“局域网同步去掉配对码，发送 / 接收前先勾选同步内容”：发送端选定设备后先弹分段勾选页，只打包勾选的段；接收端按包里的 `sections` 过滤；协议加可选的 `sections` 字段，旧版收不到当全量），W01.1 列为可借鉴的新功能（“上游同时去掉了配对码，我们保留配对码”）；旧任务清单 T09e.2
+- 来源：上游 swipe_world `9483ccf03`（2026-10-01“局域网同步去掉配对码，发送 / 接收前先勾选同步内容”：发送端选定设备后先弹分段勾选页，只打包勾选的段；接收端按包里的 `sections` 过滤；协议加可选的 `sections` 字段，旧版收不到当全量），W01.1 列为可借鉴的新功能（“上游同时去掉了配对码，我们保留配对码”）；旧任务清单 T09e.2
 - 旧编号：T09e.2
 - 相关：决定 D-026、D-018、**D-036（同意做）**、D-003（要选的由维护者按建议定）；实现任务 [J05.1](../../../J-设置和数据/J05-设备同步/J05.1-同步前勾选内容/README.md)；设备同步 [J05](../../../J-设置和数据/J05-设备同步/README.md)、备份格式 [J03](../../../J-设置和数据/J03-备份恢复/README.md)；界面 [A12.6](../../../A-界面设计/A12-账号和数据界面/A12.6-设备同步/README.md)；真机 [S02.4](../../../S-质量和验证/S02-真机验证/S02.4-K90验证数据和其他/README.md) 第 3 阶段；任务书 [brief.md](brief.md)
 
@@ -14,13 +14,13 @@
 
 ## 3.x 和现状
 
-| 方面 | 3.x（`v3.2.11:lib/`） | 4.x 现在（`apps/pure_live/lib/`） | 上游 `9483ccf03` | 提议 |
+| 方面 | 3.x（`v3.2.11:lib/`） | 4.x 现在（`apps/swipe_world/lib/`） | 上游 `9483ccf03` | 提议 |
 |---|---|---|---|---|
 | 发什么 | `modules/remote_receiver/remote_sync_service.dart`：整份设置（含 Cookie） | `features/remote_receiver/remote_sync_service.dart:379-383` 的 `send`：`BackupService.exportAll(includeSensitiveData: includeAccounts)`（“同步账号”开关 `:122`，默认关）整份发 | 发送前弹分段勾选页，只打包勾选的段 | 发送前勾选；默认全选（老习惯不变） |
 | 收什么 | 整份导入 | 接收方先看预览（`fetch` `:395` 读、`remote_receiver_page.dart:150` 的 `previewRestore`），确认后 `apply` `:407` 调 `BackupService.restoreAll` 整份恢复 | 按包里的 `sections` 和本机勾选过滤 | 预览页每类前加勾选框，只应用勾选的 |
 | 分哪几类 | — | 恢复预览已经按类分了：`shared/backup/backup_data.dart:120-150` 的 `RestorePartKind`：关注的直播间、关注的分区、观看历史、关注分组、屏蔽词、屏蔽用户、WebDAV 服务器、搜索记录、网络电视列表、多画面上次的直播间；另有设置（`settingsInFile`）、账号（`accounts`） | 顶层段：账号、播放器、收藏等 | 用这 12 类做勾选项 |
 | 配对码 | 6 位配对码 | 保留：6 位（`:205`），错 10 次换码（`maxWrongCodes` `:100`） | **去掉**（`pairingCodesMatch(null)` 恒通过） | 保留（安全，不跟上游） |
-| 协议 | `{'type': 'pure_live_sync', 'version': 1, 'settings': …}` | 同（`remote_sync_protocol.dart` 的 `settingsPacket`），兼容 3.x | 加可选 `sections` | 加可选 `sections`（和上游同名同义，3.x 和上游设备都能读）；收到没有 `sections` 的包当全量 |
+| 协议 | `{'type': 'swipe_world_sync', 'version': 1, 'settings': …}` | 同（`remote_sync_protocol.dart` 的 `settingsPacket`），兼容 3.x | 加可选 `sections` | 加可选 `sections`（和上游同名同义，3.x 和上游设备都能读）；收到没有 `sections` 的包当全量 |
 
 ## 方案（评估初稿）
 
@@ -38,13 +38,13 @@
 
 ## 验证（做了以后怎么验证）
 
-- 自动测试：`apps/pure_live/test/features/remote_receiver/remote_sync_test.dart` 加：只勾关注时对方只多了关注、设置没变；没有 `sections` 的包当全量；配对码错时仍被拒；3.x 格式的包照旧能收。
+- 自动测试：`apps/swipe_world/test/features/remote_receiver/remote_sync_test.dart` 加：只勾关注时对方只多了关注、设置没变；没有 `sections` 的包当全量；配对码错时仍被拒；3.x 格式的包照旧能收。
 - 真机：S02.4 第 3 阶段的两台设备，只同步关注、只同步屏蔽词各一次。
 
 ## 留下的问题
 
 - ~~需要用户决定：做不做；接收方能不能比发送方勾得更少（建议能）；备份恢复要不要也加勾选。~~ 做不做：D-036 同意；另两个见下面“设计选择”S5、S11。
-- 上游 pure_live `a7783b525`、pure_live_TV `699b74e9`（W01.3）已经让本地备份、WebDAV、设备同步、扫码推送共用一个“勾选模块”页：导出只写勾选的，导入只覆盖勾选的，没勾的保持本机现有设置。可以照这个思路一次做全。
+- 上游 swipe_world `a7783b525`、SwipeWorld_TV `699b74e9`（W01.3）已经让本地备份、WebDAV、设备同步、扫码推送共用一个“勾选模块”页：导出只写勾选的，导入只覆盖勾选的，没勾的保持本机现有设置。可以照这个思路一次做全。
 
 ## 评估结论（2026-10-08）
 
@@ -82,7 +82,7 @@
 | S8 | 要不要“全选” | 要。有两类以上时，最上面一行是“全选”（三态），点一下全不选，再点一下全选 | “只同步关注”要从全勾里去掉 6 个；有“全选”只要点两下 |
 | S9 | 什么都没勾时 | 主按钮（发送、接收、允许）变灰 | 空包 3.x 和 4.x 都会当作“不是备份” |
 | S10 | 配对码 | 不变：6 位、错 10 次换码、对方要在自己的设备上同意 | 同步里可能带登录 Cookie，在同一个 Wi-Fi 里不等于可信（不跟上游去掉） |
-| S11 | 备份恢复（A12.4、WebDAV）要不要也加勾选 | 这次不加 | 不在这个提议的范围。上游 `a7783b525` 把本地备份、WebDAV、设备同步做成同一个“勾选模块”页，`apps/pure_live/lib/shared/backup/sync_parts.dart` 里拆包的函数可以直接用；要做时在 V01 另提 |
+| S11 | 备份恢复（A12.4、WebDAV）要不要也加勾选 | 这次不加 | 不在这个提议的范围。上游 `a7783b525` 把本地备份、WebDAV、设备同步做成同一个“勾选模块”页，`apps/swipe_world/lib/shared/backup/sync_parts.dart` 里拆包的函数可以直接用；要做时在 V01 另提 |
 | S12 | 搜索记录、网络电视列表、多画面要不要随同步 | 不加 | 现在就不随同步（J05 的已知问题），加进来等于改了默认发送的内容；3.x 也读不了 |
 | S13 | 效果图和评审页 | 没做 | D-036 授权维护者定；改动只是在已有的两个对话框里加勾选框（和设置页里的勾选行是同一种样子）；布局由 widget 测试固定（竖屏，以及横屏下 1.3 倍字号），真机截图在 J05.1 的验证里补 |
 

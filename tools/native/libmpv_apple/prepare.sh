@@ -6,7 +6,7 @@ brew list nasm >/dev/null 2>&1 || brew install nasm
 brew list pkgconf >/dev/null 2>&1 || brew install pkgconf
 read -r version url expected < <(python3 -c 'import json,sys; x=json.load(open(sys.argv[1]))["cmake"]; print(x["version"], x["url"], x["sha256"])' "$here/host_tools.json")
 [[ "$version" == "$CMAKE_VERSION" ]]
-cmake_dir="$RUNNER_TEMP/purelive-player-cmake"
+cmake_dir="$RUNNER_TEMP/swipeworld-player-cmake"
 mkdir -p "$cmake_dir"
 curl --fail --location --retry 4 "$url" -o "$cmake_dir/source.tar.gz"
 echo "$expected  $cmake_dir/source.tar.gz" | shasum -a 256 --check

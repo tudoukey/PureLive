@@ -7,7 +7,7 @@
 #endif
 
 [Setup]
-AppName=PureLive compiler check
+AppName=SwipeWorld compiler check
 AppVersion=0.0.0
 CreateAppDir=no
 Uninstallable=no

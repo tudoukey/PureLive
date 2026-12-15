@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：功能（新功能提议）
-- 来源：上游 pure_live_TV `6ba16c55`（电视版加了哔哩哔哩账号名册，W01.1 2026-10-03 对照列为“可以借鉴的新功能”）；旧任务清单 T10a.4
+- 来源：上游 SwipeWorld_TV `6ba16c55`（电视版加了哔哩哔哩账号名册，W01.1 2026-10-03 对照列为“可以借鉴的新功能”）；旧任务清单 T10a.4
 - 旧编号：T10a.4
 - 相关：决定 D-026、D-018、D-013（访客打码昵称不还原，靠登录）、**D-036（同意做）**、D-003（要选的由维护者按建议定）；实现任务 [K01.2](../../../K-账号和登录/K01-账号和登录方式/K01.2-哔哩哔哩多账号/README.md)；账号 [K01](../../../K-账号和登录/README.md)、加密存储 [K02.1](../../../K-账号和登录/K02-登录状态/K02.1-Cookie和密码加密存储验证/README.md)；账号界面 [A12.1](../../../A-界面设计/A12-账号和数据界面/A12.1-账号总览/README.md)、[A12.2](../../../A-界面设计/A12-账号和数据界面/A12.2-登录和Cookie/README.md)；电视的启动解锁依赖它（[A17.2](../../../A-界面设计/A17-电视界面/A17.2-电视外壳/README.md) 的“开发前要知道的”）；任务书 [brief.md](brief.md)
 
@@ -14,14 +14,14 @@
 
 ## 3.x 和现状
 
-| 方面 | 3.x（`v3.2.11:lib/`） | 4.x 现在 | 上游 pure_live_TV（`~/ref/pure_live_TV`） | 提议要做到 |
+| 方面 | 3.x（`v3.2.11:lib/`） | 4.x 现在 | 上游 SwipeWorld_TV（`~/ref/SwipeWorld_TV`） | 提议要做到 |
 |---|---|---|---|---|
 | 账号数量 | 每个平台一份 Cookie（`common/services/settings/cookie_settings_controller.dart:10` 的 `bilibiliCookie`，明文存在设置盒子里） | 同：`packages/live_store/lib/src/secrets.dart` 的 `SecretRefs.cookie(site)`（`cookie/bilibili`），加密存（Keystore）；uid 在设置 `bilibiliUid`（`settings.dart:1368`） | `lib/services/cookie_manager/bilibili/bilibili_account_roster.dart`（183 行）：名册 `BilibiliRosterAccount`（uid、名字、头像、Cookie、锁码）存在偏好里（**明文**），一个“当前账号” | 名册里每个账号的 Cookie 和当前的一样加密存 |
 | 登录 | 扫码、网页登录、粘贴 Cookie | `features/account/bilibili_qr_login.dart`、`bilibili_web_login.dart`、`cookie_editor.dart`；保存走 `features/account/account_services.dart:101` 的 `AccountActions.save`（换 Cookie 时把 uid 清成 0 等验证） | 设备扫码登录，登录成功后 `recordActive` 记进名册 | 登录成功就记进名册（新账号加一条，同一 uid 更新） |
 | 切换 | 退出再登录 | 同 3.x | `switchTo(uid)`：把它的 Cookie 设成当前，重新取账号信息 | 账号页列出名册，点一个“切换到这个账号”；切换后已打开的直播间弹幕重连（`room_controller.dart:309` 已经监听 `cookieChanges`） |
 | 删除 | 退出 | `AccountActions.signOut`（`account_services.dart:116`） | `remove(uid)`（删当前的要先退出） | 名册里删一个；删当前的等于退出 |
 | 锁 | — | — | 每个账号可设遥控器方向键的锁码，启动时要解锁（`widgets/account_lock.dart`，639 行） | **手机不做锁**（电视的启动解锁在 A17.2 单独评估） |
-| 备份和同步 | 备份照 3.x 的格式 | 新建的备份照 3.x **不带账号**（`apps/pure_live/lib/shared/backup/backup_data.dart:36-38`：“3.x layout, no accounts”）；恢复的文件里带了 Cookie 时会写入，预览里算“账号 N 个”（`:231`、`:343`）；设备同步发的是同一份数据，页面上“同步账号”开关打开时才带 Cookie（`features/remote_receiver/remote_sync_service.dart:122` 的 `includeAccounts` 默认关、`:380` `exportAll(includeSensitiveData: …)`） | — | 名册跟当前 Cookie 一样：备份不带；设备同步只在“同步账号”打开时带 |
+| 备份和同步 | 备份照 3.x 的格式 | 新建的备份照 3.x **不带账号**（`apps/swipe_world/lib/shared/backup/backup_data.dart:36-38`：“3.x layout, no accounts”）；恢复的文件里带了 Cookie 时会写入，预览里算“账号 N 个”（`:231`、`:343`）；设备同步发的是同一份数据，页面上“同步账号”开关打开时才带 Cookie（`features/remote_receiver/remote_sync_service.dart:122` 的 `includeAccounts` 默认关、`:380` `exportAll(includeSensitiveData: …)`） | — | 名册跟当前 Cookie 一样：备份不带；设备同步只在“同步账号”打开时带 |
 
 ## 方案（评估初稿）
 
@@ -51,7 +51,7 @@
 
 ## 评估结论和设计（定稿，2026-10-09）
 
-### 读过的上游代码（`~/ref/pure_live_TV`，`6ba16c55` 加的文件，现在的版本）
+### 读过的上游代码（`~/ref/SwipeWorld_TV`，`6ba16c55` 加的文件，现在的版本）
 
 - `lib/services/cookie_manager/bilibili/bilibili_account_roster.dart`（183 行）：`BilibiliRosterAccount`（uid、名字、头像、Cookie、锁码），整张名册用 `HivePrefUtil.setObjectList` 存在偏好里（**明文**，`_persist` `:98-101`）。`recordActive`（`:105-116`）：uid 大于 0 才记，同 uid 更新 Cookie、名字和头像，锁码保留。`switchTo`（`:152-157`）：先写 uid 再写 Cookie，靠 Cookie 变化重新取账号信息。`remove`（`:144-148`）：只删名册，注释写“删当前的要调用方先退出”。没有上限。
 - `bilibili_account_service.dart`（118 行）：`_loadAndCommit`（`:48-73`）取到账号信息、名字不空时调 `recordActive`；平台说 Cookie 失效时 `logout`（`:55`）；`logout`（`:103-107`）**只清当前 Cookie 和 uid，不动名册**，所以退出以后那个账号的 Cookie 还明文留在名册里。
@@ -63,7 +63,7 @@
 
 ### 和现有代码的关系（核对过的文件:行）
 
-- 当前账号：`packages/live_store/lib/src/secrets.dart` 的 `SecretRefs.cookie`（`cookie/bilibili`）和设置 `bilibiliUid`（`settings.dart:1481`，`internal`，只在带账号的备份里）。平台适配器和直播间只认这两个（`apps/pure_live/lib/app/platforms.dart:164` 的 `storedUid`、`room_controller.dart` 订阅 `cookieChanges`），所以切换只要改这两个，弹幕重连、取流自然跟上，不用改平台层。
+- 当前账号：`packages/live_store/lib/src/secrets.dart` 的 `SecretRefs.cookie`（`cookie/bilibili`）和设置 `bilibiliUid`（`settings.dart:1481`，`internal`，只在带账号的备份里）。平台适配器和直播间只认这两个（`apps/swipe_world/lib/app/platforms.dart:164` 的 `storedUid`、`room_controller.dart` 订阅 `cookieChanges`），所以切换只要改这两个，弹幕重连、取流自然跟上，不用改平台层。
 - 核验拿到 uid 的地方有五处：扫码、网页登录（共用 `account_services.dart` 的 `storeBilibiliLogin`）、粘贴保存和页面核验（`platform_cookie_view.dart` 的 `_save`、`_verify`）、账号总览打开时（`account_list_view.dart` 的 `_check`）、启动 1 秒后（`app/startup.dart` 的 `verifyBilibiliLogin`）。原来它们都调 `AccountActions.rememberBilibiliUid`，现在改成 `rememberBilibili(uid, name:)`，记 uid 的同时记进名册，一处改动五处生效。
 - 备份：`BackupService.exportAll`（`backup_service.dart:34`）只在 `includeSensitiveData` 时写 `cookie` 分区；本地和 WebDAV 备份（`shared/backup/backup_data.dart` 的 `exportBackup`）从来不带；设备同步发送、对方拉取都用 `includeSensitiveData: includeAccounts`（`remote_sync_service.dart:385`、`:412`，“同步账号 Cookie”默认关）；J05.1 把整个 `cookie` 分区算作“账号 Cookie”一类（`sync_parts.dart` 的 `_wholeSections`）。3.x 读 `cookie` 分区只取认识的键（v3.2.11 `lib/common/services/settings/cookie_settings_controller.dart` 的 `parseConfig`），多一个键没有影响。
 - 录制：录制取流时读当前 Cookie；已经在录的流不受切换影响，断线重连再取流时用新账号（和现在换 Cookie 一样）。

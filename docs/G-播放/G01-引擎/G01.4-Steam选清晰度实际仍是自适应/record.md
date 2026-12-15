@@ -36,7 +36,7 @@
   - `packages/live_media/test/plan_test.dart`：HLS + 选择器 → `hlsRelay`，没有 → `direct`，FLV 不受影响；`variantSelectorFor`。
   - `packages/live_media/test/relay_test.dart`：本机回环放 `S09-master-live` 的主列表，经 `MediaOpener` 按 720p 打开：中继给出的主列表只剩 1280x720 一个变体和 1 条音轨；换 CDN 主机的同一份主列表仍选中 720p；没有 720p 的主列表回 502；没有选择器时照旧 `direct`。
   - `packages/live_player/test/session_test.dart`：带选择器的线路经中继打开。
-- 结果：`live_core` 3664 个、`live_media` 49 个、`live_player` 56 个全部通过；`apps/pure_live` 984 个全部通过；`dart analyze --fatal-infos` 无问题。
+- 结果：`live_core` 3664 个、`live_media` 49 个、`live_player` 56 个全部通过；`apps/swipe_world` 984 个全部通过；`dart analyze --fatal-infos` 无问题。
 
 ## 巡检
 

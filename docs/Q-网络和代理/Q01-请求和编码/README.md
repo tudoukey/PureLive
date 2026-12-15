@@ -6,7 +6,7 @@
 
 - 包括：
   - `packages/live_net/lib/src/` 里除代理（Q02）和 WebSocket（Q03）以外的部分：`live_http.dart`、`io_http.dart`、`request.dart`、`response.dart`、`streamed_response.dart`、`calls.dart`、`headers.dart`、`user_agent.dart`、`diagnostics.dart`、`throttled_http.dart`、`transport_failure.dart`、`cookies.dart`（`CookieVault` 接口）、`codec/`（Brotli）、`testing/replay_http.dart`（样本回放）。
-  - 应用里把它接起来的地方：`apps/pure_live/lib/app/bootstrap.dart:150-160`（`LoggingHttp(IoLiveHttp(proxy:))`，失败写进应用日志）。
+  - 应用里把它接起来的地方：`apps/swipe_world/lib/app/bootstrap.dart:150-160`（`LoggingHttp(IoLiveHttp(proxy:))`，失败写进应用日志）。
 - 不包括（归哪里）：
   - 代理选路、地址纠错、镜像和竞速 → [Q02](../Q02-代理和镜像/README.md)（`proxy.dart`、`race.dart`）；WebSocket 和原生通道 → [Q03](../Q03-原生HTTP和WebSocket/README.md)。
   - 各平台的请求头、签名、Cookie 怎么拼 → E 组；平台用的 `BrowserUserAgent.clientHints`（快手）由平台调用。
@@ -50,7 +50,7 @@
 | `codec/brotli.dart`（759）、`brotli_tables.dart`（303）、`brotli_dictionary.dart`（1474，生成） | `brotliDecode`（`:25`）；RFC 7932 的表；静态字典（`tools/brotli/gen_dictionary.py` 生成） |
 | `testing/replay_http.dart` | `ReplayHttp`（`:83`）：测试里按录下的样本回答 |
 
-应用：`apps/pure_live/lib/app/bootstrap.dart:150-160`（建客户端、失败进日志 `AppLog.instance.warning('http', …)`）；`app/services.dart`（`AppServices.http` 交给各处）。
+应用：`apps/swipe_world/lib/app/bootstrap.dart:150-160`（建客户端、失败进日志 `AppLog.instance.warning('http', …)`）；`app/services.dart`（`AppServices.http` 交给各处）。
 
 测试（`cd packages/live_net && dart test`，按 `test(` 计 84 个）：
 
@@ -79,7 +79,7 @@
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
 | HTTP 响应的 `content-encoding: br` 不会自动解：`IoLiveHttp` 只开了 `dart:io` 的 `autoUncompress`（gzip、deflate），Brotli 解码器只用在弹幕帧上；现在没有平台的请求头里带 `accept-encoding: br`（全仓库搜不到） | `io_http.dart:34`；`codec/brotli.dart` | 以后有平台请求头写了 `br`、服务器真的回 Brotli 时，响应体是乱码 | 不做；平台加 `accept-encoding` 时注意（E 组的规则，写进平台任务的审查清单） |
-| 各平台写死的浏览器 UA 版本不一（Chrome 140 有 20 处、128、138、137、134、114 各几处），`BrowserUserAgent` 是 153～155，更新检查用 151 | `packages/live_core/lib/src/sites/` 各平台；`apps/pure_live/lib/features/version/update_feed.dart:335-338` | 外观不统一；平台按实测的 UA 工作，改了可能被风控 | 不统一改；某个平台因为 UA 被拦时在 E 组开任务 |
+| 各平台写死的浏览器 UA 版本不一（Chrome 140 有 20 处、128、138、137、134、114 各几处），`BrowserUserAgent` 是 153～155，更新检查用 151 | `packages/live_core/lib/src/sites/` 各平台；`apps/swipe_world/lib/features/version/update_feed.dart:335-338` | 外观不统一；平台按实测的 UA 工作，改了可能被风控 | 不统一改；某个平台因为 UA 被拦时在 E 组开任务 |
 | Brotli 只有一次性接口，整个输出放在内存里；不支持大窗口和共享字典 | `codec/brotli.dart:25` | 弹幕帧只有几百字节到几 KB，没有影响 | 不做（Q01.2 记录“限制”） |
 | Q01.1 的记录写 64 个用例，之后加了 Brotli 和若干用例，现在包里按 `test(` 计 84 个；Q01.2 记录写 18 个 Brotli 用例（按用例展开计），按 `test(` 计 16 个 | 两个任务的记录 | 数字口径不同，不影响 | 本说明以现在的代码为准 |
 | 代码注释里的旧编号（M1、M4.D、M7） | `io_http.dart:36` 等 | 找文档先查 MAPPING | Z 组统一替换 |

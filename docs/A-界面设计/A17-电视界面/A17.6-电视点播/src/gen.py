@@ -1,7 +1,7 @@
-"""U.15f TV video (VOD) mockups: pure_live_TV restored (v3-*) and the new
+"""U.15f TV video (VOD) mockups: SwipeWorld_TV restored (v3-*) and the new
 design (v4-*). Shared pieces live in tvkit.py (also used by U.15g, U.15h).
     python3 docs/ui/compare/U.15f/src/gen.py && python3 tools/ui/mock/render.py docs/ui/compare/U.15f/src/ --annotate
-pure_live_TV sources (~/ref/pure_live_TV/lib):
+SwipeWorld_TV sources (~/ref/SwipeWorld_TV/lib):
   features/home/home_page.dart            mode button, video rail (:162-185)
   modules/video/pages/home/video_home_page.dart, widgets/video_card.dart
   modules/video/pages/archive/video_detail_page.dart
@@ -30,7 +30,7 @@ DM4 = [(410, 105, '这个机位太绝了'), (150, 150, '前排支持！'), (590,
 
 
 # ======================================================================
-#  v3 (pure_live_TV)
+#  v3 (SwipeWorld_TV)
 # ======================================================================
 def grid3(cards, cols=4, top=0, row_h=323):
     return (f'<div class="grid3" style="grid-template-columns:repeat({cols},minmax(0,1fr));grid-auto-rows:{row_h}px;padding-top:{24 + top}px">'

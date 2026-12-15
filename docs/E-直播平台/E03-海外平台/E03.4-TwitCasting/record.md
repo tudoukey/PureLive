@@ -8,7 +8,7 @@
   - HLS 媒体列表 `S06-media`（带会话 Cookie）、评论地址 `S07-pubsub`、评论帧 `danmaku/S08-live`（D01 用）。
 - 参考：
   - 归档 v4 的 TwitCasting 适配器和规格（`spec/sites/twitcasting.md`，回归条目 REG-TWITCASTING-001～004）；
-  - pure_live_TV `fbbe6521`：与 v3 相同，只是去掉可空标注、平台名多语言化、`room.data =` 改成 `copyWith`（对照笔记 `small_diffs.txt`、`sub_C.md`），没有行为修复。
+  - SwipeWorld_TV `fbbe6521`：与 v3 相同，只是去掉可空标注、平台名多语言化、`room.data =` 改成 `copyWith`（对照笔记 `small_diffs.txt`、`sub_C.md`），没有行为修复。
 
 照 E01.1 哔哩哔哩：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。
 

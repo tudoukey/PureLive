@@ -17,12 +17,12 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 应用：`apps/pure_live/lib/app/platforms.dart:160`：`SiteIds.yy: () => YySite(http, cookies: cookies),`，没有 `flvFirst`。
+- 应用：`apps/swipe_world/lib/app/platforms.dart:160`：`SiteIds.yy: () => YySite(http, cookies: cookies),`，没有 `flvFirst`。
 - 平台层：`packages/live_core/lib/src/sites/yy/yy_site.dart:36` 构造参数 `flvFirst`（默认 `false`）；`:47` 字段说明；`:399-407` 取画质时按它排两条路线的先后。
 - 画质 id 换算：`packages/live_core/lib/src/sites/yy/yy_api.dart:749-764` 的 `YyApi.flvQualityId(id, qualities)`：`mobile-hls:4000` → FLV 第一档，`mobile-hls:1200` → 最后一档，其他原样；没有调用方。
 - 租期：`yy_api.dart:766-781` 的 `YyApi.lease`（`t` 是签名到期秒数，提前 `leaseLead` 续）；播放会话在 `refreshAt` 预取：`packages/live_player/lib/src/session.dart:28` 附近的说明。
 - 录制按 id 选档：`packages/live_record/lib/src/resolver.dart:234-236`（`previousQualityId` 在 `ordered` 里按 `selectionId` 找，找不到是 -1，退回按 `preferredQuality` 排的顺序）；任务字段 `packages/live_record/lib/src/task.dart:140` 的 `selectedQualityId`。
-- 直播间选默认档按名字：`apps/pure_live/lib/shared/rooms/play_quality.dart:7` 的 `defaultQualityIndex`（名字相同优先，否则按 3.x 五档的相对位置）。
+- 直播间选默认档按名字：`apps/swipe_world/lib/shared/rooms/play_quality.dart:7` 的 `defaultQualityIndex`（名字相同优先，否则按 3.x 五档的相对位置）。
 
 ## 3.x 基线
 
@@ -37,7 +37,7 @@
 
 ## 范围
 
-- 可以改：`apps/pure_live/lib/app/platforms.dart`（只改 YY 那一行，必要时加一个常量）；`packages/live_record/lib/src/resolver.dart`（YY 旧 id 的换算）；对应的测试 `apps/pure_live/test/platforms_test.dart`、`packages/live_record/test/`。
+- 可以改：`apps/swipe_world/lib/app/platforms.dart`（只改 YY 那一行，必要时加一个常量）；`packages/live_record/lib/src/resolver.dart`（YY 旧 id 的换算）；对应的测试 `apps/swipe_world/test/platforms_test.dart`、`packages/live_record/test/`。
 - 不能改：`packages/live_core` 的 YY 解析（平台层已完成，有问题另开任务）；其他平台；设置页（`flvFirst` 不进设置）；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义。
 
 ## 方案和阶段
@@ -52,7 +52,7 @@
 - 改之前会失败的测试：`platforms_test.dart` 里“YY 用 FLV 优先”——现在 `flvFirst` 是假的。
 - `packages/live_record`：用 E02.1 录的样本：stream-manager 的 `fixtures/yy/S06-streams-g1`～`S06-streams-g3`（FLV）和移动 HLS 的 `fixtures/yy/S07-mobile-hls`造一个 `YySite(flvFirst: true)`，任务带 `selectedQualityId: 'mobile-hls:4000'`，断言选中的是 `qualities.first`。
 - 测试里的定时器至少 1 秒；不访问真实平台。
-- 改过的包跑 `dart format --output=none --set-exit-if-changed .`、`dart analyze`、`dart test`；`apps/pure_live` 跑全部 `flutter test`。
+- 改过的包跑 `dart format --output=none --set-exit-if-changed .`、`dart analyze`、`dart test`；`apps/swipe_world` 跑全部 `flutter test`。
 
 ## 真机验证（维护者在 K90 上做）
 
@@ -72,9 +72,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/E06.3` 或本机工作区；提交信息以 `[E06.3]` 开头（英文）；不推 master。
-- 提交前：改过的包跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/pure_live` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：改过的包跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

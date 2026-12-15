@@ -61,7 +61,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`；`dart test`；推送前 `bash tools/gate/gate.sh --all`。
+- `source ~/tools/swipeworld-env.sh`；`dart test`；推送前 `bash tools/gate/gate.sh --all`。
 - 分支 `ai/D07.7`；每个阶段一次提交，信息以 `[D07.7]` 开头（英文）；不推 master。
 
 ## 停下时（额度或时间不够）

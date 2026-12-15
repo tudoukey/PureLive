@@ -299,7 +299,7 @@
 
 | 提议 | 状态 | 来源 |
 |---|---|---|
-| [V01.18](V-需求和反馈/V01-新功能提议/V01.18-斗鱼官方回看点播/README.md) 斗鱼官方回看点播 | 暂停 | https://github.com/wzgrx/PureLive/issues/109 |
+| [V01.18](V-需求和反馈/V01-新功能提议/V01.18-斗鱼官方回看点播/README.md) 斗鱼官方回看点播 | 暂停 | https://github.com/tudoukey/SwipeWorld/issues/109 |
 
 ## 受阻（7）
 

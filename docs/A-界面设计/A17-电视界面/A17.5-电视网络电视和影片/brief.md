@@ -3,12 +3,12 @@
 ## 背景
 
 - 来源：界面重做的电视部分（旧编号 U.15e、T18d.1）。设计第 1 版 2026-10-01 评审确认（“后续全部通过”，确认记录 `62391fdd2`），待选 N1～N4 按建议 A（D-003）：IPTV 设置合成一页加订阅源管理（N1）、二维码只一个固定右栏（N2）、电视上提供节目单（N3）、链接放映加遥控器输入框（N4）。设计正文在本文件夹 [README.md](README.md)（c1～c14、E1～E13、焦点路线、跨任务待同步），评审页导出在 `page/`。
-- 名字：登记表标题 2026-10-07 已和设计 README 对齐为“电视网络电视和链接放映”（pure_live_TV 的导航名“链接放映”，原来登记表写“影片”；文件夹名不变）。下面一律叫“链接放映”。
+- 名字：登记表标题 2026-10-07 已和设计 README 对齐为“电视网络电视和链接放映”（SwipeWorld_TV 的导航名“链接放映”，原来登记表写“影片”；文件夹名不变）。下面一律叫“链接放映”。
 - 设计写的时候手机的 A13.1（网络电视管理）、A15.1（工具箱）还没开始，现在都已完成：IPTV 设置、导入对话框、订阅源卡片、链接解析在手机上都有了，电视用它们的电视样式。
-- 现象：电视上只有网络电视频道列表（`apps/pure_live/lib/tv/pages/tv_iptv_pane.dart`），“IPTV管理”打开手机的网络电视页（手机样子、字小、没有电视焦点描边）；没有链接放映；电视直播间里网络电视频道没有节目单和回看。
+- 现象：电视上只有网络电视频道列表（`apps/swipe_world/lib/tv/pages/tv_iptv_pane.dart`），“IPTV管理”打开手机的网络电视页（手机样子、字小、没有电视焦点描边）；没有链接放映；电视直播间里网络电视频道没有节目单和回看。
 - 为什么现在做：第三档（D-004）。电视阶段里排在 A17.4（播放设置面板，节目单一行放在那里）和 A17.9（扫码到手机组件）之后。
 - 已经做过的：X03.1（网络电视频道浏览和播放）；手机 A13.1（`7c6d685cb`）、A15.1（`b164796dc`）、A07.7 的节目单（`features/live_play/dialogs/iptv_guide.dart`，C01.2）。
-- 半成品：旧分支 M14.2（工作区 `/home/wzgrx/projects/pure_live/.claude/worktrees/agent-af79805552a6c7d0e`，提交 `69f12f418`）的 `tv/room/tv_iptv_room.dart`（575 行）：`TvChannelPanel`（播放列表和分组在左、频道和正在播的节目在右）、`loadOnAirProgrammes`（按节目单源取每个频道正在播的节目）、电视节目单（按天，左右换天，OK 回看）。界面是重做前的样子，建在旧目录；只参考取数和按键，界面照新设计和 A07.7 组件重写。旧分支 M14.5（工作区 `/home/wzgrx/projects/pure_live/.claude/worktrees/agent-af3e4f5945df78e33`，提交 `37ef8cbf0`）的 `tv/remote/web_remote_server.dart`（348 行）、`tv_remote_actions.dart`（137 行）是手机网页遥控（扫码打开网页、推送链接或文字到电视）的半成品，链接放映和“用手机导入”要的就是它。
+- 半成品：旧分支 M14.2（工作区 `/home/tudoukey/projects/swipe_world/.claude/worktrees/agent-af79805552a6c7d0e`，提交 `69f12f418`）的 `tv/room/tv_iptv_room.dart`（575 行）：`TvChannelPanel`（播放列表和分组在左、频道和正在播的节目在右）、`loadOnAirProgrammes`（按节目单源取每个频道正在播的节目）、电视节目单（按天，左右换天，OK 回看）。界面是重做前的样子，建在旧目录；只参考取数和按键，界面照新设计和 A07.7 组件重写。旧分支 M14.5（工作区 `/home/tudoukey/projects/swipe_world/.claude/worktrees/agent-af3e4f5945df78e33`，提交 `37ef8cbf0`）的 `tv/remote/web_remote_server.dart`（348 行）、`tv_remote_actions.dart`（137 行）是手机网页遥控（扫码打开网页、推送链接或文字到电视）的半成品，链接放映和“用手机导入”要的就是它。
 
 ## 目标和验收
 
@@ -25,18 +25,18 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 电视：`apps/pure_live/lib/tv/pages/tv_iptv_pane.dart`（177 行）：`loadTvPlaylists`（`:36`，内置热门 + 导入的播放列表）、`TvIptvPane`（`:56`）；没有播放列表时“IPTV管理”按钮打开手机页（`:108-113`），右上角也有（`:165-169`，`RoutePath.kIptv`）。
-- 手机网络电视（A13.1 完成）：`apps/pure_live/lib/features/iptv/iptv_page.dart`（`IptvPage` `:29`，默认节目单只加载一次 `defaultGuideMetaKey` `:42`）、`iptv_settings.dart`（同步间隔 `syncIntervalOptions` `:7` 是 2 / 6 / 12 / 24 / 48 / 72、`chooseSyncInterval` `:12`、UA 最长 500 `:29`、`editUserAgent` `:35`）、`iptv_import.dart`（`chooseImportOrigin` `:84`、`askForFilePath` `:159`、`confirmReplace` `:240`、`IptvNetworkImportDialog` `:273`、`IptvTextImportDialog` `:430`）、`iptv_cards.dart`（`IptvSourceCard` `:24`、自动同步行 `_AutoSyncRow` `:372`）、`iptv_data.dart`（`iptvOverviewProvider` `:19`、`playlistName` `:102`）。
+- 电视：`apps/swipe_world/lib/tv/pages/tv_iptv_pane.dart`（177 行）：`loadTvPlaylists`（`:36`，内置热门 + 导入的播放列表）、`TvIptvPane`（`:56`）；没有播放列表时“IPTV管理”按钮打开手机页（`:108-113`），右上角也有（`:165-169`，`RoutePath.kIptv`）。
+- 手机网络电视（A13.1 完成）：`apps/swipe_world/lib/features/iptv/iptv_page.dart`（`IptvPage` `:29`，默认节目单只加载一次 `defaultGuideMetaKey` `:42`）、`iptv_settings.dart`（同步间隔 `syncIntervalOptions` `:7` 是 2 / 6 / 12 / 24 / 48 / 72、`chooseSyncInterval` `:12`、UA 最长 500 `:29`、`editUserAgent` `:35`）、`iptv_import.dart`（`chooseImportOrigin` `:84`、`askForFilePath` `:159`、`confirmReplace` `:240`、`IptvNetworkImportDialog` `:273`、`IptvTextImportDialog` `:430`）、`iptv_cards.dart`（`IptvSourceCard` `:24`、自动同步行 `_AutoSyncRow` `:372`）、`iptv_data.dart`（`iptvOverviewProvider` `:19`、`playlistName` `:102`）。
 - 设置键（`packages/live_store/lib/src/settings/settings.dart:773-797`）：`selectedSourceName`、`selectedSourceId`、`isAutoSyncEnabled`、`autoSyncHoursInterval`（默认 24）、`customIptvUserAgent`、`m3uDirectory`。**没有** Referer、Cookie 两项，也没有“热门资源地址”设置（内置地址写死在 `packages/live_iptv/lib/src/importer.dart:106` 的 `hotPlaylistUrl`）。
-- 节目单：`apps/pure_live/lib/features/live_play/dialogs/iptv_guide.dart`：`loadChannelGuide`（`:19`）、`showIptvGuide`（`:57`）、`IptvGuideView`（`:78`）；手机直播间从菜单打开。电视直播间（`tv/room/tv_live_play_page.dart`）没有入口。
-- 链接解析（A15.1 完成）：`apps/pure_live/lib/features/toolbox/toolbox_actions.dart`：`toolboxLinksProvider`（`:23`，`LinkParser`）、`ToolboxController`（`:45`）；页面 `toolbox_page.dart:35`。
-- 局域网服务：设备同步有 `features/remote_receiver/remote_sync_service.dart`（`HttpServer` 绑定 `:192`）；**没有**给 IPTV、链接、屏蔽词用的手机网页（pure_live_TV 的网页遥控，`#/sync`、`#/movie`），旧分支 M14.5 的 `web_remote_server.dart` 是半成品。
+- 节目单：`apps/swipe_world/lib/features/live_play/dialogs/iptv_guide.dart`：`loadChannelGuide`（`:19`）、`showIptvGuide`（`:57`）、`IptvGuideView`（`:78`）；手机直播间从菜单打开。电视直播间（`tv/room/tv_live_play_page.dart`）没有入口。
+- 链接解析（A15.1 完成）：`apps/swipe_world/lib/features/toolbox/toolbox_actions.dart`：`toolboxLinksProvider`（`:23`，`LinkParser`）、`ToolboxController`（`:45`）；页面 `toolbox_page.dart:35`。
+- 局域网服务：设备同步有 `features/remote_receiver/remote_sync_service.dart`（`HttpServer` 绑定 `:192`）；**没有**给 IPTV、链接、屏蔽词用的手机网页（SwipeWorld_TV 的网页遥控，`#/sync`、`#/movie`），旧分支 M14.5 的 `web_remote_server.dart` 是半成品。
 - 电视组件：设置行 `tv/widgets/tv_settings_rows.dart`、对话框 `tv/widgets/tv_dialogs.dart`、输入 `TvTextInput`（`:386`，Android 走原生输入对话框）、`TvInputField`（`:604`）。扫码到手机的统一组件是 A17.9 c15 要做的。
 
 ## 3.x 基线
 
 - 手机 3.x：`git show v3.2.11:lib/modules/iptv/iptv_page.dart`（`:147` 订阅源管理入口、`:201-225` 节目单源）、`iptv_manage.dart`（`:227`）；工具箱 `lib/modules/toolbox/toolbox_page.dart:140-147`（支持解析列表）。设置键名和含义照 3.x（D-018）。
-- 电视基线 pure_live_TV（设计用 `b9d2f739`，本机 `37660afc`）：`lib/modules/live/iptv/pages/iptv_manage_section.dart`、`iptv_resources_section.dart`（`:105-122` 删除确认、`:162-193` 热门资源地址、`:263-317` 源的三个按钮）、`iptv_import_section.dart`（`:80-127`）、`iptv_sync_section.dart`（`:17` 间隔选项）、`iptv_headers_section.dart`（最长 2000 字）、`services/iptv_confirm_dialog.dart`；`lib/modules/live/movie_playback/movie_playback_page.dart`（`:47-77` 解析、`:184-216` 支持的平台）；二维码 `core/widgets/remote_sync_qr_card.dart`、`tv_qr_card.dart`。开工前看 `git log b9d2f739..HEAD -- lib/modules/live/iptv lib/modules/live/movie_playback`。
+- 电视基线 SwipeWorld_TV（设计用 `b9d2f739`，本机 `37660afc`）：`lib/modules/live/iptv/pages/iptv_manage_section.dart`、`iptv_resources_section.dart`（`:105-122` 删除确认、`:162-193` 热门资源地址、`:263-317` 源的三个按钮）、`iptv_import_section.dart`（`:80-127`）、`iptv_sync_section.dart`（`:17` 间隔选项）、`iptv_headers_section.dart`（最长 2000 字）、`services/iptv_confirm_dialog.dart`；`lib/modules/live/movie_playback/movie_playback_page.dart`（`:47-77` 解析、`:184-216` 支持的平台）；二维码 `core/widgets/remote_sync_qr_card.dart`、`tv_qr_card.dart`。开工前看 `git log b9d2f739..HEAD -- lib/modules/live/iptv lib/modules/live/movie_playback`。
 
 ## 先读
 
@@ -49,7 +49,7 @@
 
 ## 范围
 
-- 可以改：`apps/pure_live/lib/tv/`（新页 `tv/pages/tv_iptv_settings_page.dart`、`tv_iptv_sources_page.dart`、`tv_link_play_pane.dart` 之类）；手机 `features/iptv/` 的对话框拆出内容给电视用（手机样子不变）；局域网网页遥控如果要做，放在 `apps/pure_live/lib/shared/` 或 `app/`（和设备同步的服务分开），只加；`packages/live_store`（只加 Referer、Cookie、热门资源地址三个设置，默认空，D-018）；`packages/live_iptv`（只为让请求头带上新的两项，只加）；翻译文件（只加键）；`test/tv/`；本文件夹。
+- 可以改：`apps/swipe_world/lib/tv/`（新页 `tv/pages/tv_iptv_settings_page.dart`、`tv_iptv_sources_page.dart`、`tv_link_play_pane.dart` 之类）；手机 `features/iptv/` 的对话框拆出内容给电视用（手机样子不变）；局域网网页遥控如果要做，放在 `apps/swipe_world/lib/shared/` 或 `app/`（和设备同步的服务分开），只加；`packages/live_store`（只加 Referer、Cookie、热门资源地址三个设置，默认空，D-018）；`packages/live_iptv`（只为让请求头带上新的两项，只加）；翻译文件（只加键）；`test/tv/`；本文件夹。
 - 不能改：手机网络电视和工具箱的样子、行为和设置含义；节目单和回看的逻辑（L02）；直播间逻辑；版本号、`assets/version.json`、`assets/releases.json`；签名配置。
 
 ## 方案和阶段
@@ -95,9 +95,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/A17.5` 或本机工作区；提交信息以 `[A17.5]` 开头（英文）；不推 master。
-- 提交前：改过的包（`apps/pure_live`、`live_store`、`live_iptv`）跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/pure_live` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：改过的包（`apps/swipe_world`、`live_store`、`live_iptv`）跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

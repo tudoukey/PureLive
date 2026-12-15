@@ -1,5 +1,5 @@
 {
- "generator": "fixtures/kick/danmaku/expected.py: an independent reading after pure_live_TV KickDanmaku.parseFrame (e1cca224) plus the v4 level badge and broadcast end",
+ "generator": "fixtures/kick/danmaku/expected.py: an independent reading after SwipeWorld_TV KickDanmaku.parseFrame (e1cca224) plus the v4 level badge and broadcast end",
  "value": [
   {
    "kind": "established"

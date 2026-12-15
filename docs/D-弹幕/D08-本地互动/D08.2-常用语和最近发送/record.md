@@ -19,7 +19,7 @@
 ## 根因
 
 - 新功能，3.x 没有常用语。本地弹幕在 D08.1 以前不进记录，所以“最近发过”要等 D08.1 的 `local_events`（已合并）。
-- 顺手修的 D08.1 小毛病：`apps/pure_live/lib/features/live_play/local_interaction/logic/local_interaction.dart` 的 `_keep` 用 `write(store).catchError((Object _) {})`；`LocalEventStore.add` 返回的是 `Future<int>`，写入失败时 `catchError` 的处理函数必须返回 `int`，于是又抛出 `ArgumentError`（逻辑测试在数据库关了以后写入时看到的）。改成 `then((_) {}, onError: …)`。正常使用时只有退出那一刻会碰到。
+- 顺手修的 D08.1 小毛病：`apps/swipe_world/lib/features/live_play/local_interaction/logic/local_interaction.dart` 的 `_keep` 用 `write(store).catchError((Object _) {})`；`LocalEventStore.add` 返回的是 `Future<int>`，写入失败时 `catchError` 的处理函数必须返回 `int`，于是又抛出 `ArgumentError`（逻辑测试在数据库关了以后写入时看到的）。改成 `then((_) {}, onError: …)`。正常使用时只有退出那一刻会碰到。
 
 ## 存储
 
@@ -30,12 +30,12 @@
 ## 改了哪些文件
 
 - `packages/live_store/lib/src/settings/setting.dart`（`StringListSetting.tidy`、`maxItems`、`normalize`）、`settings.dart`（`localInteractionPhrases`、`localPhraseLimit`，加进 `Settings.all`）。
-- `apps/pure_live/lib/features/live_play/local_interaction/logic/local_catalog.dart`（`clipDanmaku`、`recentCount`）、`logic/local_interaction.dart`（常用语的读写、`phraseProblem`、`recentChats`、`LocalPhraseProblem`；`_keep` 的写入失败）。
-- `apps/pure_live/lib/features/live_play/local_interaction/local_composer.dart`（`LocalComposerChips`；列表下面和面板里放在输入行上面，画面上用 `OverlayPortal` 浮在输入框上方）。
-- `apps/pure_live/lib/features/live_play/danmaku/message_panel.dart`（`_SavePhraseRow`；`localSendAgainText` 改用 `LocalCatalog.clipDanmaku`，行为不变）。
-- `apps/pure_live/lib/features/live_play/local_interaction/local_interaction_settings_page.dart`（`LocalPhrasesEditor`、`_PhraseRow`）。
+- `apps/swipe_world/lib/features/live_play/local_interaction/logic/local_catalog.dart`（`clipDanmaku`、`recentCount`）、`logic/local_interaction.dart`（常用语的读写、`phraseProblem`、`recentChats`、`LocalPhraseProblem`；`_keep` 的写入失败）。
+- `apps/swipe_world/lib/features/live_play/local_interaction/local_composer.dart`（`LocalComposerChips`；列表下面和面板里放在输入行上面，画面上用 `OverlayPortal` 浮在输入框上方）。
+- `apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart`（`_SavePhraseRow`；`localSendAgainText` 改用 `LocalCatalog.clipDanmaku`，行为不变）。
+- `apps/swipe_world/lib/features/live_play/local_interaction/local_interaction_settings_page.dart`（`LocalPhrasesEditor`、`_PhraseRow`）。
 - `packages/live_ui/lib/src/icons/app_icons.dart`（4 个图标）；`zh.json`、`en.json`（15 个键）。
-- 测试：新文件 `packages/live_store/test/local_phrases_test.dart`、`apps/pure_live/test/features/live_play/local_phrases_test.dart`；`packages/live_store/test/settings_defaults_test.dart`（`newInV4`）；`apps/pure_live/test/shared/sync_parts_test.dart`（一个）；`packages/live_ui/test/design_system_test.dart`（对照表）。
+- 测试：新文件 `packages/live_store/test/local_phrases_test.dart`、`apps/swipe_world/test/features/live_play/local_phrases_test.dart`；`packages/live_store/test/settings_defaults_test.dart`（`newInV4`）；`apps/swipe_world/test/shared/sync_parts_test.dart`（一个）；`packages/live_ui/test/design_system_test.dart`（对照表）。
 - 文档：本文件夹（README 的定稿选择、record）；D08 子分类 README（代码地图、已知问题、测试）；A08.2 README“实现和验证”补一条；`tools/docs/settings_audit_notes.py`（新设置的说明）和生成的 J01.2 `settings.md`；`docs/tasks.toml`（D08.2）。
 - 没改：`chat_list.dart`、发送的规则（`LocalRoomSession.sendChat`）、3.x 的键、版本号。
 
@@ -48,21 +48,21 @@
 ## 测试
 
 - `packages/live_store/test/local_phrases_test.dart`（5 个）：键、默认空、`localInteraction` 一节、进备份；读的时候去空白、去空、去重、只留 20 条（重复的不占名额）、不是列表读成空；别的列表设置照旧（不去重）；存进去读出来是整理过的、完整备份带上、恢复后顺序一样、覆盖另一台的；D08.2 以前的备份（和 3.x 的）恢复后是空的，坏的被修好。`settings_defaults_test.dart`：`newInV4` 里加了这个键（默认空）。
-- `apps/pure_live/test/features/live_play/local_phrases_test.dart`（21 个）：
+- `apps/swipe_world/test/features/live_play/local_phrases_test.dart`（21 个）：
   - 逻辑 4 个：最近 5 条不重复、新的在前、常用语不算、礼物和加币不算；加在最后、去空白、截 40 字（emoji 算一个）、不重复、满 20 条；修改、移动、删掉再放回（放回原位、不重复放）、存进设置；备份里写长了读出来截成 40 字、截完一样的只算一条。
   - 输入框 14 个：竖屏没有焦点、没有内容时不出现，有了以后最近 5 条（带“最近”图标）在前、常用语在后，在输入栏里、在输入框上面，失去焦点就收起；点标签发出（进记录）、打了一半的字和焦点都还在、发过的常用语只出现一次，长按放进输入框（光标在最后）、不发出；互动面板的输入框同样；横屏全屏、竖屏、窄全屏下栏（<180，点开的输入行）各在 1、1.3、2 倍字号下：标签在输入框上面、都在屏幕里、不溢出；全屏的标签和输入框一样宽、长的常用语以“…”结尾、字最多放大 1.3 倍、点了飞过画面、仍在全屏；窄下栏点了以后输入行关上。
   - “存为常用语”2 个：自己的本地弹幕在“再发一次”下面有，点了关面板、提示“已存为常用语”、存进设置；再长按是“已在常用语里”、点不了；平台弹幕没有；满 20 条时点不了并写明。
   - 设置页 3 个：在“画面上”后面、空的说明、“0 / 20”；添加（输入框 40 字）、重复的在框下说“已经有这条常用语了”不关、修改；删除马上没了、提示条 4 秒、点“撤销”回到原位；拖动把手排序、存进设置；满 20 条“添加常用语”变灰并写明。
-- `apps/pure_live/test/shared/sync_parts_test.dart` 新增 1 个：常用语跟“设置”一类走，不勾设置时这台的不变，勾了换成来的。
+- `apps/swipe_world/test/shared/sync_parts_test.dart` 新增 1 个：常用语跟“设置”一类走，不勾设置时这台的不变，勾了换成来的。
 - 跑过：`local_phrases_test.dart`、`local_plus_one_test.dart`、`local_interaction_test.dart`、`local_history_test.dart`、`sync_parts_test.dart`，`packages/live_store` 的设置、备份、常用语测试。
 
 ## 门禁
 
-- 2026-10-09 本机 `bash tools/gate/gate.sh --all`（提交 `77e317e2c`，A08.14 和 D08.2 的全部提交）：`gate: passed (all, 14 members)`。第一次跑在 `apps/pure_live analyze` 停下（新测试文件里 4 个 info：转义的单引号、`prefer_foreach`），改了以后重跑通过。
+- 2026-10-09 本机 `bash tools/gate/gate.sh --all`（提交 `77e317e2c`，A08.14 和 D08.2 的全部提交）：`gate: passed (all, 14 members)`。第一次跑在 `apps/swipe_world analyze` 停下（新测试文件里 4 个 info：转义的单引号、`prefer_foreach`），改了以后重跑通过。
 
 ## 真机上要看的
 
-K90（`com.mystyle.purelive.v4dev`，每次点按前确认前台是测试包）：
+K90（`com.tudoukey.swipeworld.v4dev`，每次点按前确认前台是测试包）：
 
 1. 竖屏直播间发几条本地弹幕（有一两句重复），点输入框：键盘弹起后，输入框上方一排标签，最近发过的 5 条（不重复、新的在左、带小钟图标）；输入框和标签都在键盘上面，没有被顶出屏幕；标签能横着滑。
 2. 点一个标签：直接发出（列表多一条、画面上飞过），键盘不收；长按一个标签：它进了输入框，光标在最后，没有发出。

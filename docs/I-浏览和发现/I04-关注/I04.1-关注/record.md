@@ -1,7 +1,7 @@
 # I04.1 页面：关注
 
 - 日期：2026-10-01
-- 目标：`apps/pure_live/lib/features/favorite/`（路由 `RoutePath.kFavorite`，也是首页第一个标签）
+- 目标：`apps/swipe_world/lib/features/favorite/`（路由 `RoutePath.kFavorite`，也是首页第一个标签）
 - v3 来源：标签 `v3.2.11` 的 `lib/modules/favorite/`（`favorite_controller.dart` 842 行、`favorite_page.dart` 319 行、`favorite_startup_policy.dart` 127 行、`room_grid_view.dart` 139 行），以及它用到的 `common/widgets/room_card.dart` 的长按菜单和标签选择框、`common/base/local_reactive_page_controller.dart`、`base_page_view.dart`（分页、进度条、回到顶部）、`modules/home/home_page.dart`（再点关注刷新）
 
 ## 做法
@@ -104,7 +104,7 @@ UPGRADES.md 里以上各行的状态已追加“I04.1 …”。
 
 ## 测试
 
-`apps/pure_live/test/favorite_test.dart`，11 个用例（加速流程，只覆盖主要路径）：
+`apps/swipe_world/test/favorite_test.dart`，11 个用例（加速流程，只覆盖主要路径）：
 
 | 组 | 内容 |
 |---|---|

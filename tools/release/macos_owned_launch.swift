@@ -38,7 +38,7 @@ func identity(_ binding:[String:Any]) throws -> (NSRunningApplication,URL,Date) 
     guard let pid=(binding["pid"]as? NSNumber)?.int32Value,
           let token=binding["pid_birth_token"]as? String,
           let path=binding["app_path"]as? String else{throw LaunchFailure(code:"identity-fields")}
-    let bundle=try privateURL(path);let binary=bundle.appendingPathComponent("Contents/MacOS/PureLive").resolvingSymlinksInPath()
+    let bundle=try privateURL(path);let binary=bundle.appendingPathComponent("Contents/MacOS/SwipeWorld").resolvingSymlinksInPath()
     guard let app=NSRunningApplication(processIdentifier:pid),let born=app.launchDate else{throw LaunchFailure(code:"owned-process-not-live")}
     try check(!app.isTerminated && app.executableURL?.resolvingSymlinksInPath()==binary && app.bundleURL?.resolvingSymlinksInPath()==bundle,"pid-exe-owner")
     try check(String(born.timeIntervalSinceReferenceDate.bitPattern,radix:16)==token,"pid-born-owner")
@@ -68,7 +68,7 @@ do{
     if args[1]=="launch"{
         guard let path=b["app_path"]as? String,let binaryHash=b["binary_sha256"]as? String,let aotHash=b["aot_sha256"]as? String,
               let nonce=b["nonce"]as? String else{throw LaunchFailure(code:"launch-fields")}
-        let bundle=try privateURL(path);let binary=bundle.appendingPathComponent("Contents/MacOS/PureLive").resolvingSymlinksInPath()
+        let bundle=try privateURL(path);let binary=bundle.appendingPathComponent("Contents/MacOS/SwipeWorld").resolvingSymlinksInPath()
         let aot=bundle.appendingPathComponent("Contents/Frameworks/App.framework/Versions/A/App").resolvingSymlinksInPath()
         try check(bundle.deletingLastPathComponent().lastPathComponent=="issue328-"+nonce && binary.path.hasPrefix(bundle.path+"/") && aot.path.hasPrefix(bundle.path+"/"),"private-bundle")
         try check(try hashFile(binary)==binaryHash && hashFile(aot)==aotHash,"launch-hashes")

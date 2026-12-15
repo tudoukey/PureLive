@@ -2,12 +2,12 @@
 
 - 日期：2026-10-01
 - 起因：L01.1 定义了存储接口 `IptvLibrary`，只给了内存版 `MemoryIptvLibrary`，说持久化由 J02.1 用 drift 做；J02.1 又把 IPTV 库记回 L01.1。I01.1 只好先用内存版，导入的列表重启后就没了（I01.1 记录“有意差异”）。本任务补上。
-- 改动：`apps/pure_live/lib/app/iptv_library.dart`（新）、`iptv_legacy.dart`（新）、`bootstrap.dart`；`apps/pure_live/pubspec.yaml` 加直接依赖 `drift`、`sqlite3`（根 `pubspec.lock` 里已有，版本不变）。其他包没有改。
+- 改动：`apps/swipe_world/lib/app/iptv_library.dart`（新）、`iptv_legacy.dart`（新）、`bootstrap.dart`；`apps/swipe_world/pubspec.yaml` 加直接依赖 `drift`、`sqlite3`（根 `pubspec.lock` 里已有，版本不变）。其他包没有改。
 - v3 来源：`lib/core/iptv/local/tables.dart`、`database.dart`（schema 9）、`common/global/app_path_manager.dart`（`IPTV_CACHE/pure_live_tv/pure_live_tv.db`）。
 
 ## 放在哪里
 
-实现放在应用里（`StoreIptvLibrary`），表放在 `live_store` 的数据库 `pure_live.db` 里。
+实现放在应用里（`StoreIptvLibrary`），表放在 `live_store` 的数据库 `swipe_world.db` 里。
 
 - 依赖方向：`live_store` 只能依赖 `live_core`，拿不到 `IptvPlaylist` 等类型；`live_iptv` 按 L01.1 的分层只管接口、不碰存储。应用是唯一同时依赖两者的成员（`check_deps.py` 不用改）。
 - 同一个文件、同一个连接：`LiveStore.database`（drift，后台 isolate）。两个连接开同一个 SQLite 文件会互相等锁；数据目录、多窗口的 `instances\<id>`、关闭时机也都跟着 `LiveStore` 走，不用另管一个文件。
@@ -51,7 +51,7 @@
 
 ## 测试
 
-2 个用例（`apps/pure_live/test/iptv_store_test.dart`，加速流程只测主要路径）：
+2 个用例（`apps/swipe_world/test/iptv_store_test.dart`，加速流程只测主要路径）：
 
 | 用例 | 内容 |
 |---|---|

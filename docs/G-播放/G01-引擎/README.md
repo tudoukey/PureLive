@@ -66,7 +66,7 @@
 | `frame_rate.dart`（36） | `parseFrameRate`（`:5`）、`probeFrameRate`（`:16`，`container-fps` 优先，读不到时等 `estimated-vf-fps` 稳定） |
 | `engine.dart`（198） | `EngineMedia`（`:9`）、`EngineEvent` 一族（`:59-159`）、`PlayerEngine` 接口（`:165`）、`EngineFactory`（`:198`） |
 
-其他：`third_party/media_kit/lib/src/player/native/player/real.dart`（缓冲、播放状态从 mpv 属性来：`START_FILE` `:1374-1388`、`core-idle` `:1402-1420`、`paused-for-cache` `:1421-1427`）；`third_party/media_kit_video/PURELIVE_PATCH.md`（补丁清单）；`third_party/media_kit/hook/native_bundles.json`（原生包地址和 SHA-256）。
+其他：`third_party/media_kit/lib/src/player/native/player/real.dart`（缓冲、播放状态从 mpv 属性来：`START_FILE` `:1374-1388`、`core-idle` `:1402-1420`、`paused-for-cache` `:1421-1427`）；`third_party/media_kit_video/SWIPEWORLD_PATCH.md`（补丁清单）；`third_party/media_kit/hook/native_bundles.json`（原生包地址和 SHA-256）。
 
 测试：
 
@@ -95,7 +95,7 @@
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
 | “优先 H.264”默认开没有真机依据：升级的统一原则写着“在高通真机上验证硬解后再评估”，G01.1、G02.1、S02.3 都没做 | `packages/live_store/lib/src/settings/settings.dart:293` | 默认看不到 HEVC 档（同码率画质更好、更省流量）；也不知道 K90 硬解 HEVC 稳不稳 | G01.2 |
-| **映客默认播 HEVC**：映客开着“优先 H.264”时画质是 `[FLV, 原画]`（`inke_site.dart:347`），但默认清晰度按名字找“原画”（`apps/pure_live/lib/shared/rooms/play_quality.dart:7-10`，设置 `preferResolution` 默认“原画”，`settings.dart:270-273`），而映客的“原画”只有即构的 HEVC 线路（`inke_api.dart:165-169`），所以默认就落在 HEVC 档，“优先 H.264”对它不起作用 | `play_quality.dart:9`；`packages/live_core/lib/src/sites/inke/inke_site.dart:340-348` | 和设置“优先 H.264 编码”的说明不符；K90 上 HEVC 硬解不稳时映客会先失败再软解 | 先由 G01.2 测映客 HEVC；不管结论如何，“按名字选原画”和“优先 H.264”谁优先要定（建议：开着“优先 H.264”时名字匹配跳过 `codec == 'hevc'` 的档），→ [G01.3](G01.3-映客默认播HEVC/README.md)（2026-10-07 登记，第二档，小；17LIVE、百度、快手同类一起改） |
+| **映客默认播 HEVC**：映客开着“优先 H.264”时画质是 `[FLV, 原画]`（`inke_site.dart:347`），但默认清晰度按名字找“原画”（`apps/swipe_world/lib/shared/rooms/play_quality.dart:7-10`，设置 `preferResolution` 默认“原画”，`settings.dart:270-273`），而映客的“原画”只有即构的 HEVC 线路（`inke_api.dart:165-169`），所以默认就落在 HEVC 档，“优先 H.264”对它不起作用 | `play_quality.dart:9`；`packages/live_core/lib/src/sites/inke/inke_site.dart:340-348` | 和设置“优先 H.264 编码”的说明不符；K90 上 HEVC 硬解不稳时映客会先失败再软解 | 先由 G01.2 测映客 HEVC；不管结论如何，“按名字选原画”和“优先 H.264”谁优先要定（建议：开着“优先 H.264”时名字匹配跳过 `codec == 'hevc'` 的档），→ [G01.3](G01.3-映客默认播HEVC/README.md)（2026-10-07 登记，第二档，小；17LIVE、百度、快手同类一起改） |
 | **Steam 选“720p”实际仍是自适应**：每个变体档的 `resolvePlayUrlsRaw` 返回的都是同一个主列表地址（`steambroadcast_site.dart:440-448` 的 `_resolution`），`SteamBroadcastVariant.selectIn`（`steambroadcast_api.dart:82`）只在平台包里定义，播放管线没有任何地方用它限定变体；mpv 拿到完整主列表按带宽自己选。UPGRADES 27-7 写“完成（G01.1）：各档是普通 HLS 线路，播放核心无需改动”不对 | `packages/live_core/lib/src/sites/steambroadcast/steambroadcast_site.dart:440-448`；`packages/live_media/lib/src/source.dart:111-127`（没有“按变体改写主列表”的路线） | 用户选 720p 仍可能播 1080p60（流量、发热），清晰度菜单显示的档和实际不符 | [G01.4](G01.4-Steam选清晰度实际仍是自适应/README.md)（2026-10-07 登记，第三档，小：线路带上变体选择器，`MediaRoute.of` 遇到它走 `hlsRelay`，中继像 niconico 那样只留选中变体）；UPGRADES 27-7 已改“部分完成” |
 | HEVC FLV 改写只在 FFmpeg 版本未知的包上打开；Android x86、Linux arm64、iOS、macOS 的包是否真的读不了 codec 12 没验证 | `engine_profile.dart:15-28` | 这些平台多一层中继（性能略差），或者本来能读 | 做到这些客户端时验证（X 组） |
 | YouTube、PandaTV 两个平台各自写了宽松的 HLS 主列表解析，没有合并 | `packages/live_core` 的两个平台适配器 | 重复代码；中继本身按行改写，不受影响 | 没有任务（E 组） |
@@ -123,7 +123,7 @@
 1. G01.2：K90 上逐平台测 HEVC 硬解（含映客），定“优先 H.264”的默认值并写进 DECISIONS；顺带给出“按名字选原画”和“优先 H.264”谁优先的建议。
 2. G01.3（第二档，小）：“优先 H.264”开着时名字匹配跳过 HEVC 档（映客、17LIVE、百度、快手）。G01.4（第三档，小）：Steam 档位限定 HLS 变体（UPGRADES 27-7 已改“部分完成”）。
 3. G03.1 测量后如果要调探测和缓冲参数，改的是 `mpv_options.dart`；按 G03.1 的数字做，不在本子分类单独开任务。
-4. 以后：做到 Windows、Linux、苹果平台时核对各自原生包的 FFmpeg 和 HEVC 改写（X 组）；跟进 media_kit 上游时按 `PURELIVE_PATCH.md` 保留补丁。新想法写进 V01 提议。
+4. 以后：做到 Windows、Linux、苹果平台时核对各自原生包的 FFmpeg 和 HEVC 改写（X 组）；跟进 media_kit 上游时按 `SWIPEWORLD_PATCH.md` 保留补丁。新想法写进 V01 提议。
 
 <!-- docs:生成开始（下面由 tools/docs/docs.py 根据 docs/tasks.toml 生成，不要手改） -->
 

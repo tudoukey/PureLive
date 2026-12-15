@@ -12,7 +12,7 @@
 - 参考：
   - v3：`legacy/lib/core/danmaku/douyin_danmaku.dart`、`core/danmaku/proto/douyin.proto` 和生成的 `douyin.pb.dart`、`core/common/web_socket_util.dart`、`core/site/douyin/douyin_site.dart`（`getDanmaku`、参数的来源）、测试 `test/douyin_danmaku_protocol_test.dart`（6 个用例）；
   - 归档 v4（`archive/v4`，6ba709135）：`packages/live_danmaku/lib/src/sites/douyin.dart`、`codec/protobuf.dart`，规格 `spec/sites/douyin.md` 第 7 节，回归条目 REG-DOUYIN-002、003，录制工具 `tools/live_cli/lib/src/danmaku/scrub_sites.dart`；
-  - pure_live_TV `e1cca224`：`lib/platforms/douyin/douyin_danmaku.dart`（见“上游核对”）。
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/douyin/douyin_danmaku.dart`（见“上游核对”）。
 
 ## 做法
 
@@ -159,7 +159,7 @@ DanmakuRegistry({
 
 ## 上游核对
 
-pure_live_TV `e1cca224` 的 `douyin_danmaku.dart` 与 v3 逐行相同，只是提示文字换成了多语言键（`danmaku_reconnecting`、`danmaku_connect_failed`，D01.1 已记录）、注释改成英文。没有可采用的修复。
+SwipeWorld_TV `e1cca224` 的 `douyin_danmaku.dart` 与 v3 逐行相同，只是提示文字换成了多语言键（`danmaku_reconnecting`、`danmaku_connect_failed`，D01.1 已记录）、注释改成英文。没有可采用的修复。
 
 ## 测试
 

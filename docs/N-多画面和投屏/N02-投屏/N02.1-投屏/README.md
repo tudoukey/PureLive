@@ -45,6 +45,6 @@
 
 ## 留下的问题
 
-- 当时“留给其他模块”的都做了：对话框界面和入口（C01.2，现在是 `stream_dialogs.dart` 的 `CastDevices`）；会话型的流不进投屏（C03，`stream_dialogs.dart:111`）；Android 组播锁（`MulticastLock`，`pure_live/multicast_lock`）和本地网络权限（Y01.1 第 4 节）；投给电视的标题（`949c2ee1a`，record 写着“要改先问用户”，提交时没有记录用户的确认——请维护者确认或在 DECISIONS 补一条）。
+- 当时“留给其他模块”的都做了：对话框界面和入口（C01.2，现在是 `stream_dialogs.dart` 的 `CastDevices`）；会话型的流不进投屏（C03，`stream_dialogs.dart:111`）；Android 组播锁（`MulticastLock`，`swipe_world/multicast_lock`）和本地网络权限（Y01.1 第 4 节）；投给电视的标题（`949c2ee1a`，record 写着“要改先问用户”，提交时没有记录用户的确认——请维护者确认或在 DECISIONS 补一条）。
 - 真机：见上。
 - `UpnpActionFailure` 的错误码没有变成用户看得懂的提示 → N02 已知问题，真机看到常见错误码后再定。

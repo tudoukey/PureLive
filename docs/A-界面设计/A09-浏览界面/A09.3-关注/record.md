@@ -2,7 +2,7 @@
 
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A09-浏览界面/A09.3-关注/README.md](README.md)（用户已确认；C1～C4 按 A）；卡片见 [A09.1 记录](../A09.1-房间卡片/record.md)
-- 改动的目录：`apps/pure_live/lib/features/favorite/favorite_page.dart`（控制器和规则没改）、翻译文件
+- 改动的目录：`apps/swipe_world/lib/features/favorite/favorite_page.dart`（控制器和规则没改）、翻译文件
 
 ## 逐条对照
 

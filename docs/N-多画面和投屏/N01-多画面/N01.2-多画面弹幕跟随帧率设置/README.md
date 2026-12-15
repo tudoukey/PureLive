@@ -13,7 +13,7 @@
 
 | 方面 | 3.x（文件:行） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 多画面弹幕的帧率 | `git show v3.2.11:lib/modules/multiview/multiview_page.dart:1306-1308`：`fps: settings.danmakuAutoFps.v ? settings.resolvedDanmakuFps(refreshRateMode: …) : settings.danmakuFps.v.clamp(30, 240)` | `apps/pure_live/lib/features/multiview/multiview_page.dart:877-882`：`DanmakuOverlay(messages:, retractions:, look:, running:)`，没有 `fps`、`refreshRate`；`DanmakuOverlay`（`shared/danmaku/danmaku_overlay.dart`，`fps` 参数 `:159`、字段 `:185`、`refreshRate` `:188`）在 `fps` 为 null 时每个刷新周期都画（`:433` 用 `danmakuFrameDivisor` `:130`） | 照直播间传 `fps` 和 `refreshRate` |
+| 多画面弹幕的帧率 | `git show v3.2.11:lib/modules/multiview/multiview_page.dart:1306-1308`：`fps: settings.danmakuAutoFps.v ? settings.resolvedDanmakuFps(refreshRateMode: …) : settings.danmakuFps.v.clamp(30, 240)` | `apps/swipe_world/lib/features/multiview/multiview_page.dart:877-882`：`DanmakuOverlay(messages:, retractions:, look:, running:)`，没有 `fps`、`refreshRate`；`DanmakuOverlay`（`shared/danmaku/danmaku_overlay.dart`，`fps` 参数 `:159`、字段 `:185`、`refreshRate` `:188`）在 `fps` 为 null 时每个刷新周期都画（`:433` 用 `danmakuFrameDivisor` `:130`） | 照直播间传 `fps` 和 `refreshRate` |
 | 直播间（对照） | `lib/modules/live_play/widgets/video_player/video_controller_panel.dart:786-811` | `features/live_play/player/player_view.dart:457-490`：`ValueListenableBuilder<DisplayModeInfo?>(DisplayMode.info)` 里 `fps: resolvedDanmakuFps(automatic:, configured:, mode:, maxRefreshRate:, currentRefreshRate:)`、`refreshRate:`、`emotes: _emotes`；三个设置在 `:551-555` 读（`danmakuAutoFps`、`danmakuFps`、`refreshRateMode`）；`_FpsSettings` `:824`；`resolvedDanmakuFps` 在 `shared/danmaku/danmaku_templates.dart:210` | — |
 | 字体、纯文字 | 3.x 多画面同样跟设置（`multiview_page.dart:1305-1312`） | 已跟：`multiview_page.dart:873` 的 `danmakuLookOf(ref)` | 不变 |
 | 表情（可选） | 3.x 多画面的弹幕组件同直播间 | 没传 `emotes`，表情显示成文字；直播间 `player_view.dart:212-236` 按平台取 `EmoteTable` | 传选中格平台的表情表 |
@@ -30,11 +30,11 @@
 
 | 指标 | 改之前 | 目标或结果 | 怎么测 |
 |---|---|---|---|
-| 4 格、开着弹幕时的 UI 线程帧时间 | 待测（每个刷新周期都画） | 帧率设 30 时明显下降 | profile 构建，`adb shell dumpsys gfxinfo com.mystyle.purelive.v4dev` 的 percentile，对比改前改后 |
+| 4 格、开着弹幕时的 UI 线程帧时间 | 待测（每个刷新周期都画） | 帧率设 30 时明显下降 | profile 构建，`adb shell dumpsys gfxinfo com.tudoukey.swipeworld.v4dev` 的 percentile，对比改前改后 |
 
 ## 验证
 
-- 自动测试：`apps/pure_live/test/features/multiview/multiview_page_test.dart`（`:301` 已有取格子里 `DanmakuOverlay` 的写法）加：手动 30 帧时格子里的 `DanmakuOverlay.fps` 是 30；跟随界面刷新率、界面刷新率“省电”时是 60；改设置后不重进多画面就变。可选阶段各加一个用例。
+- 自动测试：`apps/swipe_world/test/features/multiview/multiview_page_test.dart`（`:301` 已有取格子里 `DanmakuOverlay` 的写法）加：手动 30 帧时格子里的 `DanmakuOverlay.fps` 是 30；跟随界面刷新率、界面刷新率“省电”时是 60；改设置后不重进多画面就变。可选阶段各加一个用例。
 - 真机：待真机（任务书的真机步骤）。
 - 2026-10-08 两个阶段都做完（第 2 阶段按 D-035），见 [record.md](record.md)。
 

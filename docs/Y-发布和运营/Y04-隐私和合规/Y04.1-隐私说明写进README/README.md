@@ -22,8 +22,8 @@ README 的“隐私”一节说得完整、每一条都有代码依据：
 |---|---|---|---|
 | 隐私说明 | 3.x 的 README 没有专门一节；有 `SECURITY.md`（`git show v3.2.11:SECURITY.md`） | `README.md:218-223` 四条：不收集、本机保存和 Keystore 加密且备份不含、直接和平台通信、两种代理 | 补齐上面 2～5 |
 | 数据收集 | `firebase_core`、`firebase_auth`（`git show v3.2.11:pubspec.yaml:51-52`），云账号登录 | 没有任何统计、上报、云服务的依赖 | 不变 |
-| 账号存储 | Hive 明文 | `apps/pure_live/lib/platform/secret_cipher.dart:12-14`（Android Keystore、Windows DPAPI）；备份 `packages/live_store/lib/src/backup/backup_service.dart:32-34` 默认不带；设备同步 `apps/pure_live/lib/features/remote_receiver/remote_sync_service.dart:122` 的 `includeAccounts`（默认关，界面 `remote_receiver_page.dart:505`） | README 写全 |
-| 日志 | — | `apps/pure_live/lib/app/app_log.dart:52-127` `redactSecrets`；测试 `apps/pure_live/test/services_test.dart:112` | README 写一句 |
+| 账号存储 | Hive 明文 | `apps/swipe_world/lib/platform/secret_cipher.dart:12-14`（Android Keystore、Windows DPAPI）；备份 `packages/live_store/lib/src/backup/backup_service.dart:32-34` 默认不带；设备同步 `apps/swipe_world/lib/features/remote_receiver/remote_sync_service.dart:122` 的 `includeAccounts`（默认关，界面 `remote_receiver_page.dart:505`） | README 写全 |
+| 日志 | — | `apps/swipe_world/lib/app/app_log.dart:52-127` `redactSecrets`；测试 `apps/swipe_world/test/services_test.dart:112` | README 写一句 |
 | 第三方镜像 | 3.x 同样用 `GitHubMirror` | `packages/live_net/lib/src/race.dart:92`：`raw.githubusercontent.com` 加 `cdn.gh-proxy.org`、`edgeone.gh-proxy.org`、`hk.gh-proxy.org`、`gh.noki.eu.org`、`gh-proxy.com`、`slink.ltd`、`ghproxy.link`、`gh-proxy.net`、`gitproxy.click`、kkgithub、jsDelivr 等；设置“只从 GitHub 检查更新”（`useGitHubOriginForUpdates`） | README 写清 |
 | 样本 | 3.x 的样本工具在归档里 | `fixtures/README.md`（规则，部分链接失效）；`tools/gate/check_fixtures.py` | README 写规则摘要和门禁 |
 

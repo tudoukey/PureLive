@@ -30,7 +30,7 @@
 
 - 文字核对：平台数（34 + 网络电视）和 `packages/live_core/lib/src/sites.dart:111` 的 `SiteIds.supported`（35 个）一致；最低 Android 8.0 和 `build.gradle.kts` 的 `minSdk = 26` 一致；“签名和 3.2.11 相同”和 Y01.3 的 `apksigner` 结果一致。
 - 图片：17 张都 ≤1080 宽、≤270 KB。
-- 发布页：`gh --repo wzgrx/pure_live release view v4.0.0` 的正文和 `releases/v4.0.0.md` 一致（多两节）。
+- 发布页：`gh --repo tudoukey/SwipeWorld release view v4.0.0` 的正文和 `releases/v4.0.0.md` 一致（多两节）。
 - 真机：不适用（文字和图片）。
 
 ## 留下的问题

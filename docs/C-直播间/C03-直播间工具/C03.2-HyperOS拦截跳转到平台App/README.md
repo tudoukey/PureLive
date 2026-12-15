@@ -14,12 +14,12 @@
 | 方面 | 现在 | 要做到 |
 |---|---|---|
 | K90 实测 | 快手直播间菜单 →“在快手打开”：快手 App 装着，什么都没打开，提示“打开直播间失败，请检查默认浏览器或应用设置”。logcat：先发 `kwai://…`，再发 `VIEW https://live.kuaishou.com/…`，两次都被系统转去 `android.app.action.CHECK_ALLOW_START_ACTIVITY`（`com.miui.securitycenter`），而这个意图解析不了（`unable to resolve Intent`），所以连“允许打开其他应用”的确认框都没弹 | 能跳，或说清楚 |
-| 代码 | `apps/pure_live/lib/features/live_play/buttons/room_menu_button.dart` `openRoomExternally`：原生链接 → 网页，都失败就提示 `open_room_external_failed` | — |
+| 代码 | `apps/swipe_world/lib/features/live_play/buttons/room_menu_button.dart` `openRoomExternally`：原生链接 → 网页，都失败就提示 `open_room_external_failed` | — |
 | 3.x | 同样的跳转（`room_external_opener.dart:193-200`）；3.x 在这台手机上是否也被拦，没试（不碰用户的 3.x） | — |
 
 ## 方案（待定）
 
-- 先查 HyperOS 的“打开其他应用”权限（应用信息 → 其他权限）对测试包是什么状态，手动放行后再试；如果放行后能跳，就在失败提示里加一句“小米/红米手机：设置 → 应用 → 纯粹直播 → 其他权限 → 打开其他应用”，并加按钮直接打开应用信息页。
+- 先查 HyperOS 的“打开其他应用”权限（应用信息 → 其他权限）对测试包是什么状态，手动放行后再试；如果放行后能跳，就在失败提示里加一句“小米/红米手机：设置 → 应用 → 刷界 → 其他权限 → 打开其他应用”，并加按钮直接打开应用信息页。
 - 如果放行后仍不行，看能否用 `Intent.FLAG_ACTIVITY_NEW_TASK` 由原生侧直接 `startActivity`（不经 url_launcher）。
 
 ## 验证

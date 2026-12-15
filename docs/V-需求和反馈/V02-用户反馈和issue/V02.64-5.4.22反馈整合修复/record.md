@@ -14,7 +14,7 @@ SettingsRow增加默认关闭的retainFocusWhileBusy，仅TV自动同步启用�
 
 ## 2026-10-30 发布及收尾
 
-[5.4.22](https://github.com/wzgrx/PureLive/releases/tag/v5.4.22)已公开，源码`4e3eff5c3f0404011fbedc73b277724f8b21f001`；PR#111合并`33f60383c2a4290909ddc064e55b1198f488def3`，PR#107原始提交保留。十包与SHA256SUMS通过远端摘要及匿名下载复核。
+[5.4.22](https://github.com/tudoukey/SwipeWorld/releases/tag/v5.4.22)已公开，源码`4e3eff5c3f0404011fbedc73b277724f8b21f001`；PR#111合并`33f60383c2a4290909ddc064e55b1198f488def3`，PR#107原始提交保留。十包与SHA256SUMS通过远端摘要及匿名下载复核。
 
 旧库提交`ebbdeca91507e79a5f80ee54fc5b559dd92c1e4c`只改version.json和releases.json；完整基线与候选相同六项历史版本页失败，无新增；兼容及全部213条历史保留通过。D-075仅适用5.4.22。现代库同步README、任务和两JSON，完整门禁后合并，再匿名复读双库公开文件。#103/#104按公开验证结果回复关闭，其他未验证或未实现项继续开放。
 

@@ -22,9 +22,9 @@
 ### v4 现在（2026-10-03 核对）
 
 - 平台层：`packages/live_core/lib/src/sites/picarto/picarto_api.dart:295-331` 的 `searchRooms`：`title: name`、`nick: name`、`introduction: bio`（解码 HTML 字符、去首尾空白，空的不填）。样本 `fixtures/picarto/S03-search` 的 20 个结果里 8 个有简介（E03.3 记录）。
-- 卡片数据：`apps/pure_live/lib/shared/rooms/room_cards.dart:82-99` 的 `cardOf`：`title`、`anchorName`（主播名，在播时后面加“· 已播 N”）……没有简介。
+- 卡片数据：`apps/swipe_world/lib/shared/rooms/room_cards.dart:82-99` 的 `cardOf`：`title`、`anchorName`（主播名，在播时后面加“· 已播 N”）……没有简介。
 - 卡片：`packages/live_ui/lib/src/widgets/room_card.dart:44` 的 `RoomCardData`（没有简介字段）；`packages/live_ui/lib/src/widgets/live_room_card.dart:309-330` 的 `title()`（一行，600）和 `anchorName()`（一行，500，`onSurfaceVariant`）。
-- 搜索页：`apps/pure_live/lib/features/search/search_view.dart:569` 用 `RoomGridCard`，经 `shared/rooms/room_grid.dart:131` 调 `cardOf`。
+- 搜索页：`apps/swipe_world/lib/features/search/search_view.dart:569` 用 `RoomGridCard`，经 `shared/rooms/room_grid.dart:131` 调 `cardOf`。
 - 其他平台也有“标题等于主播名”的卡片。2026-10-03 在 `packages/live_core/lib/src/sites/` 里按“`LiveRoom(` 里 `nick:` 和 `title:` 是同一个表达式”粗查了一遍（只查了字面相同的，`title` 由别的变量拼出主播名的没查到，brief 第 1 阶段要再核一遍、并确认这些房间会不会出现在卡片列表里）：
 
 | 平台 | 位置 | 有没有简介 | 规则通用时 |
@@ -95,8 +95,8 @@
 
 - X1：规则只认 Picarto 还是通用。**定：A**（D-003）。A（建议）通用规则“标题等于主播名且有简介”，所有平台一样（UI.md 第 3 节第 6 条：同一件事一种做法）；B 只对 `platform == 'picarto'`。**需要维护者决定**（单元 1 已提出）：选 A 时，上面粗查到的 CHZZK 频道搜索、快手主播搜索、SHOWROOM 的卡片第二行也会变成简介，评审页要把这几个平台各画一张。
 - X2：简介放哪一行。**定：A**（D-003）。A（建议）替换重复的主播名行；B 加第三行（所有卡片高度不齐，不建议）。
-- 判断放在哪一层：建议在应用层的 `cardOf`（`apps/pure_live/lib/shared/rooms/room_cards.dart:82`）里比较标题和主播名、取简介第一行，`live_ui` 的卡片和平台层都不改（单元 1 的建议“在应用层取数据”）。**定**：判断在 `cardOf`；`live_ui` 只加 `RoomCardData.introLine`、卡片第二行优先显示它（不能直接改 `anchorName`：头像的字母和 `RoomRow` 的第一行也读它）。
+- 判断放在哪一层：建议在应用层的 `cardOf`（`apps/swipe_world/lib/shared/rooms/room_cards.dart:82`）里比较标题和主播名、取简介第一行，`live_ui` 的卡片和平台层都不改（单元 1 的建议“在应用层取数据”）。**定**：判断在 `cardOf`；`live_ui` 只加 `RoomCardData.introLine`、卡片第二行优先显示它（不能直接改 `anchorName`：头像的字母和 `RoomRow` 的第一行也读它）。
 
 ## 实现和验证（开发后补）
 
-- 2026-10-08 做完（待真机）：`apps/pure_live/lib/shared/rooms/room_cards.dart` 的 `cardOf` 在标题（去空白、不分大小写）等于主播名且简介有字时填 `introLine`（简介第一个非空行，在播时加“· 已播 N”）；`packages/live_ui` 的 `RoomCardData.introLine`、`LiveRoomCard` 第二行优先显示它（大号、小号、“简洁”的紧凑行是同一个 `anchorName()`）。根因、测试和真机步骤见 [record.md](record.md)。
+- 2026-10-08 做完（待真机）：`apps/swipe_world/lib/shared/rooms/room_cards.dart` 的 `cardOf` 在标题（去空白、不分大小写）等于主播名且简介有字时填 `introLine`（简介第一个非空行，在播时加“· 已播 N”）；`packages/live_ui` 的 `RoomCardData.introLine`、`LiveRoomCard` 第二行优先显示它（大号、小号、“简洁”的紧凑行是同一个 `anchorName()`）。根因、测试和真机步骤见 [record.md](record.md)。

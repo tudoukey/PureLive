@@ -14,7 +14,7 @@ final _label = ValueNotifier<String>('正在准备本地播放恢复验证');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final root = Directory('${Directory.systemTemp.path}/purelive-issue49');
+  final root = Directory('${Directory.systemTemp.path}/swipeworld-issue49');
   await root.create(recursive: true);
   final fixture = File('${Directory.systemTemp.path}/issue49-fixture.mp4');
   final stages = <Map<String, Object?>>[];

@@ -1,12 +1,12 @@
 """A07.25 the mini window as one design: 5.4.1 as it is, and the new design.
 
 5.4.1 (tag v5.4.1, A07.8 + A07.22 + A07.24):
-  window, buttons    apps/pure_live/lib/features/live_play/mini/mini_player.dart:424-640
+  window, buttons    apps/swipe_world/lib/features/live_play/mini/mini_player.dart:424-640
       (back top-left, mute + close top-right, name top centre from 240 wide,
       danmaku + picture-in-picture along the bottom from 240 x 170, the grip
       in the bottom corner towards the screen's middle, play/pause centre;
       compact below 260 x 150: no mute, centre 48)
-  sizes, places      apps/pure_live/lib/features/live_play/logic/mini_window.dart:102-375
+  sizes, places      apps/swipe_world/lib/features/live_play/logic/mini_window.dart:102-375
       (220 wide on a phone, 16 from the sides, above the home's bottom bar,
       released windows slide to the nearer side, past an edge tucked with
       40 showing)
@@ -415,7 +415,7 @@ def new_outside1():
 def new_outside2():
     w, h = 220, 124
     win = window(W - M - w, TOP + 4, w, h, inner=buttons(w, h, grip='br', grip_style='corner'))
-    note = ('<div class="cap big" style="left:16px;right:16px;top:470px">在别的应用里也能拖到最上面。点“回到直播间”打开纯粹直播的这个直播间；'
+    note = ('<div class="cap big" style="left:16px;right:16px;top:470px">在别的应用里也能拖到最上面。点“回到直播间”打开刷界的这个直播间；'
             '✕ 停止播放并关掉小窗</div>')
     return page(W, H, 3, other_app() + win + note + syn(), root='ph')
 

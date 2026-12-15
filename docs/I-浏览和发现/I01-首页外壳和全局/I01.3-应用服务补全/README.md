@@ -14,7 +14,7 @@
 
 | 方面 | 3.x（`v3.2.11`） | 现在（文件:行） | 结果 |
 |---|---|---|---|
-| 字体下载 | `lib/plugins/font_download_manager.dart`、`font_settings_controller.dart`；文件在 `<数据目录>/DOWNLOADS/fonts` | `apps/pure_live/lib/app/fonts.dart`：`FontLibrary`（`:156`），清单 `assets/fonts/fonts-manifest.json`（57 个），镜像竞速、`.pending` 原子替换、3.x 选过的字体从 3.x 目录复制 | 一致，文件放 `<数据目录>/fonts` |
+| 字体下载 | `lib/plugins/font_download_manager.dart`、`font_settings_controller.dart`；文件在 `<数据目录>/DOWNLOADS/fonts` | `apps/swipe_world/lib/app/fonts.dart`：`FontLibrary`（`:156`），清单 `assets/fonts/fonts-manifest.json`（57 个），镜像竞速、`.pending` 原子替换、3.x 选过的字体从 3.x 目录复制 | 一致，文件放 `<数据目录>/fonts` |
 | 应用内更新 | `common/widgets/download_apk_dialog.dart`、`plugins/update.dart`：每次从头下 | `lib/app/downloads.dart`：`FileDownloader`（`:98`，`.part` 续传、换源接着下）；界面 `features/version/update_download.dart` | 断点续传；之后界面由 A15.2、A06.3 重做 |
 | 设备发现（mDNS） | `modules/remote_receiver/remote_sync_service.dart` 的 bonsoir | `features/remote_receiver/mdns_peers.dart`（`_purelive-sync._tcp`，TXT 同 3.x） | 能发现 3.x 设备，标“3.x 版本的设备” |
 | 显示模式 | `common/services/display_mode_service.dart`，只显示 | `lib/platform/display_mode.dart`、设置的“界面刷新率”“Windows 动态刷新率”两行 | 一致，多显示“可用”的刷新率 |
@@ -35,7 +35,7 @@
 
 ## 验证
 
-- 自动测试：`apps/pure_live/test/services_test.dart`（脱敏、日志、下载续传和换源、字体清单和下载注册、显示模式、本地网络权限只问一次、mDNS 发现 3.x 设备）、`test/features/version/` 的应用内下载用例、`test/platform/display_mode_test.dart`。
+- 自动测试：`apps/swipe_world/test/services_test.dart`（脱敏、日志、下载续传和换源、字体清单和下载注册、显示模式、本地网络权限只问一次、mDNS 发现 3.x 设备）、`test/features/version/` 的应用内下载用例、`test/platform/display_mode_test.dart`。
 - 真机：当时“本次不往手机装”（record.md“没验证的部分”列了 Android 8 项、Windows 9 项）。之后：应用内下载和安装由 A15.2、S02.5 的清单看；字体、应用内更新、本地网络权限、设备同步列在 [S02.4](../../../S-质量和验证/S02-真机验证/S02.4-K90验证数据和其他/README.md)（未开始）；设置里刷新率那一行的显示在 R02.2 的真机步骤里（`R02-刷新率/R02.2-刷新率策略修正/record.md` 第 73 行起）。日志导出在 S02.4 第 4 阶段。
 
 ## 留下的问题

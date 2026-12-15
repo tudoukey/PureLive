@@ -159,7 +159,7 @@ abstract final class _PlayerSettings {
   );
 
   /// New (A07.22): [floatWindowLandscapeScale] for a portrait picture's
-  /// window (each kept on its own, as upstream pure_live a25facd94).
+  /// window (each kept on its own, as upstream swipe_world a25facd94).
   static const floatWindowPortraitScale = DoubleSetting(
     'floatWindowPortraitScale',
     section: 'player',
@@ -359,7 +359,7 @@ abstract final class _PlayerSettings {
     max: 1,
   );
 
-  /// "音量增强" (issue wzgrx/pure_live#38): extra gain in dB on top of the
+  /// "音量增强" (issue tudoukey/SwipeWorld#38): extra gain in dB on top of the
   /// volume, for streams quieter than the platforms' own apps (which raise
   /// their sound); one of [volumeBoostSteps], 0 is off.
   static const volumeBoostDb = IntSetting(

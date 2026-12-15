@@ -6,7 +6,7 @@ import 'package:live_vod/src/models.dart';
 import 'package:live_vod/src/store.dart';
 
 /// Daily recommendations from a favourite folder (bmsc's brute-force daily
-/// list, pure_live_TV `b9d2f739` `daily_recommendation_service.dart`).
+/// list, SwipeWorld_TV `b9d2f739` `daily_recommendation_service.dart`).
 ///
 /// A day's list: shuffle the folder, take [seedCount] seeds, ask each
 /// seed's related videos and keep the first one that is in a music

@@ -2,7 +2,7 @@
 
 - 日期：2026-10-02
 - 设计：[docs/A-界面设计/A10-录制界面/A10.2-录制设置/README.md](README.md)（第 1 版，用户已确认；V1～V4 都按建议 A：“缓存”改叫“录制文件”、最大任务数行内加减、切片按整分钟、“打开文件夹”在目录行右边）
-- 改动的目录：`apps/pure_live/lib/features/record_settings/`、`apps/pure_live/lib/shared/record/record_actions.dart`（“改上限”的跳转）、`features/live_play/record/record_panel.dart` 和 `features/recorder/recorder_page.dart`（各改一行，见“设计范围外的改动”）、`packages/live_ui`（只做添加）、翻译文件、门禁基线、文档
+- 改动的目录：`apps/swipe_world/lib/features/record_settings/`、`apps/swipe_world/lib/shared/record/record_actions.dart`（“改上限”的跳转）、`features/live_play/record/record_panel.dart` 和 `features/recorder/recorder_page.dart`（各改一行，见“设计范围外的改动”）、`packages/live_ui`（只做添加）、翻译文件、门禁基线、文档
 - 没有改原生部分，没有构建 APK，没有往手机安装
 
 ## 逐条对照
@@ -48,7 +48,7 @@
 
 ## 测试
 
-- 新增 `apps/pure_live/test/features/record_settings/record_settings_page_test.dart` 12 个：文字（单位、大小、意思）；竖屏五组和 21 行的顺序、图标、值在右边和意思、依赖项变灰、说明不截断、“打开文件夹”在目录行右边；3.x 的值（5.5 分钟、5、30 秒）和打开开关后恢复可用；行内加减（1～10、到头变灰）；“改上限”滚到并高亮 2 秒；单选对话框（没有单选圈、勾、说明 14 号、选了就存并关）；上限对话框（变灰时不开、说明、校验）；清空确认（大小、错误色按钮、取消、完成提示）；系统选择器直接选目录和不能写入的提示；没有选择器时的对话框；横屏一栏最宽 720、顶栏 48；宽屏 720 居中、标题居中。
+- 新增 `apps/swipe_world/test/features/record_settings/record_settings_page_test.dart` 12 个：文字（单位、大小、意思）；竖屏五组和 21 行的顺序、图标、值在右边和意思、依赖项变灰、说明不截断、“打开文件夹”在目录行右边；3.x 的值（5.5 分钟、5、30 秒）和打开开关后恢复可用；行内加减（1～10、到头变灰）；“改上限”滚到并高亮 2 秒；单选对话框（没有单选圈、勾、说明 14 号、选了就存并关）；上限对话框（变灰时不开、说明、校验）；清空确认（大小、错误色按钮、取消、完成提示）；系统选择器直接选目录和不能写入的提示；没有选择器时的对话框；横屏一栏最宽 720、顶栏 48；宽屏 720 居中、标题居中。
 - `recorder_page_test.dart` 删掉 2 个和新设计冲突的测试（“the folder dialog saves the folder from the system picker”“the settings page shows imported values and saves changes”：断言了目录对话框、“10m”“30s”和最大任务数对话框），由上面的新测试代替。
 - `live_ui`：设置行 `subtitleMaxLines`、页面框架、菜单的红色项各 1 个；图标对照表加了 A10.2、J 的图标。
 - 全部测试数见 [A12.6 的记录](../../A12-账号和数据界面/A12.6-设备同步/record.md) 末尾（四个任务一起跑）。

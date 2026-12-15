@@ -5,7 +5,7 @@
 ## 范围
 
 - 包括：
-  - 换算函数：`apps/pure_live/lib/shared/danmaku/danmaku_settings.dart`（`danmakuLookOf`、`DanmakuPausedBehavior`、`danmakuRunning`）、`shared/danmaku/danmaku_templates.dart`（`DanmakuTemplate` 观看模板、`resolvedDanmakuFps`）、`features/live_play/logic/mini_window.dart`（`compactDanmakuFps`、`withoutEmoteCodes`、`CompactDanmakuMetrics`）。
+  - 换算函数：`apps/swipe_world/lib/shared/danmaku/danmaku_settings.dart`（`danmakuLookOf`、`DanmakuPausedBehavior`、`danmakuRunning`）、`shared/danmaku/danmaku_templates.dart`（`DanmakuTemplate` 观看模板、`resolvedDanmakuFps`）、`features/live_play/logic/mini_window.dart`（`compactDanmakuFps`、`withoutEmoteCodes`、`CompactDanmakuMetrics`）。
   - 各使用处读哪些设置、怎么传给弹幕层：直播间 `features/live_play/player/player_view.dart` 的 `build`（`:543` 起）、`_danmaku`、`_portraitLook`；小窗 `features/live_play/mini/compact_danmaku.dart`；多画面 `features/multiview/multiview_page.dart`；电视 `tv/room/tv_live_play_page.dart`。
   - 弹幕设置的键、默认值和范围（`packages/live_store/lib/src/settings/settings.dart` 的 `section: 'danmaku'` 一组）的含义要和 3.x 一致（D-018）。
 - 不包括（归哪里）：
@@ -42,25 +42,25 @@ SettingsStore（live_store）
 
 | 文件 | 职责 |
 |---|---|
-| `apps/pure_live/lib/shared/danmaku/danmaku_settings.dart`（53 行） | `danmakuLookOf`（`:11`：9 个样式设置 + 字体 `:12`、`:25` + 纯文字 `:26`）、`DanmakuPausedBehavior`（`:31`，`pause`、`continue`）、`danmakuRunning`（`:44`：播放中为真，暂停时看设置，打开、缓冲、出错、停止都为假） |
-| `apps/pure_live/lib/shared/danmaku/danmaku_templates.dart`（231） | `DanmakuTemplate`（`:8`，`of` `:26` 读当前设置、`presets` `:42`：最佳、舒适、密集、恢复默认；保存格式 `encode` `:86`）、`resolvedDanmakuFps`（`:210`，`pip: true` 时下限 15、省电 30） |
-| `apps/pure_live/lib/features/live_play/player/player_view.dart` | `build` 读设置（`:543-560`：`hideDanmaku`、`enableDanmakuDisplay`、`enablePipDanmaku`、`portraitDanmakuMode`、`danmakuLookOf`、帧率三项、长按开关、`danmakuPausedBehavior`）；`_danmaku`（`:457`）；`_portraitLook`（`:814`）；`_FpsSettings`（`:824`） |
-| `apps/pure_live/lib/features/live_play/mini/compact_danmaku.dart`（220） | 小窗和画中画：读 19 项设置（`:153-173`）、纯文字去掉消息自带的表情代码（`:105`）、弹幕层（`:190`，`DanmakuLook` `:204-213` 没有字体） |
-| `apps/pure_live/lib/features/live_play/logic/mini_window.dart`（259） | `CompactDanmakuMetrics`（按窗口宽自动缩放字号、速度、轨道高）、`compactDanmakuFps`（`:232`）、`withoutEmoteCodes` |
-| `apps/pure_live/lib/features/multiview/multiview_page.dart` | 多画面的弹幕层（`:873-883`：`danmakuLookOf`、`danmakuRunning`，没有 `fps`） |
-| `apps/pure_live/lib/tv/room/tv_live_play_page.dart` | 电视的弹幕层（`:458-469`：`danmakuLookOf`、显示开关） |
+| `apps/swipe_world/lib/shared/danmaku/danmaku_settings.dart`（53 行） | `danmakuLookOf`（`:11`：9 个样式设置 + 字体 `:12`、`:25` + 纯文字 `:26`）、`DanmakuPausedBehavior`（`:31`，`pause`、`continue`）、`danmakuRunning`（`:44`：播放中为真，暂停时看设置，打开、缓冲、出错、停止都为假） |
+| `apps/swipe_world/lib/shared/danmaku/danmaku_templates.dart`（231） | `DanmakuTemplate`（`:8`，`of` `:26` 读当前设置、`presets` `:42`：最佳、舒适、密集、恢复默认；保存格式 `encode` `:86`）、`resolvedDanmakuFps`（`:210`，`pip: true` 时下限 15、省电 30） |
+| `apps/swipe_world/lib/features/live_play/player/player_view.dart` | `build` 读设置（`:543-560`：`hideDanmaku`、`enableDanmakuDisplay`、`enablePipDanmaku`、`portraitDanmakuMode`、`danmakuLookOf`、帧率三项、长按开关、`danmakuPausedBehavior`）；`_danmaku`（`:457`）；`_portraitLook`（`:814`）；`_FpsSettings`（`:824`） |
+| `apps/swipe_world/lib/features/live_play/mini/compact_danmaku.dart`（220） | 小窗和画中画：读 19 项设置（`:153-173`）、纯文字去掉消息自带的表情代码（`:105`）、弹幕层（`:190`，`DanmakuLook` `:204-213` 没有字体） |
+| `apps/swipe_world/lib/features/live_play/logic/mini_window.dart`（259） | `CompactDanmakuMetrics`（按窗口宽自动缩放字号、速度、轨道高）、`compactDanmakuFps`（`:232`）、`withoutEmoteCodes` |
+| `apps/swipe_world/lib/features/multiview/multiview_page.dart` | 多画面的弹幕层（`:873-883`：`danmakuLookOf`、`danmakuRunning`，没有 `fps`） |
+| `apps/swipe_world/lib/tv/room/tv_live_play_page.dart` | 电视的弹幕层（`:458-469`：`danmakuLookOf`、显示开关） |
 | `packages/live_store/lib/src/settings/settings.dart` | 弹幕设置：`hideDanmaku`（`:404`）、`noEmojiMode`（`:407`）、`danmakuTopArea`（`:412`，0）、`danmakuArea`（`:415`，1）、`danmakuBottomArea`（`:419`，0.5）、`danmakuSpeed`（`:428`，120）、`danmakuFontSize`（`:431`，16）、`danmakuFontWeight`（`:434`，500）、`danmakuFontBorder`（`:437`，1.5，0～4）、`danmakuOpacity`（`:446`，1）、`enableDanmakuDisplay`（`:449`）、`enableDanmakuStroke`（`:452`）、`danmakuPausedBehavior`（`:469`）、`danmakuFps`（`:477`，60，30～240）、`danmakuAutoFps`（`:480`，开）、`danmakuFontFamilyName`（`:515`）、小窗 12 项（`:522-581`）、`portraitDanmakuMode`（`:357`，`followGlobal`） |
-| `apps/pure_live/lib/app/fonts.dart` | 启动时注册选中的弹幕字体（`restore` `:299` 起，`danmakuFontFamilyName` `:304`） |
+| `apps/swipe_world/lib/app/fonts.dart` | 启动时注册选中的弹幕字体（`restore` `:299` 起，`danmakuFontFamilyName` `:304`） |
 
 测试：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/pure_live/test/shared/danmaku_overlay_test.dart` | 整数分之一的表（`:120`）、手动 30 帧（`:177`）、字体和纯文字（`:266`）、`danmakuRunning`（`:315`） |
-| `apps/pure_live/test/features/live_play/live_play_page_test.dart:399` | 直播间把帧率、字体、纯文字传给弹幕层；暂停不进新弹幕 |
-| `apps/pure_live/test/features/live_play/live_play_tabs_test.dart` | 弹幕设置标签的分组、单位、模板（A08.1） |
-| `apps/pure_live/test/features/live_play/room_refresh_rate_test.dart` | 刷新率和弹幕帧率的联动（R02） |
-| `apps/pure_live/test/features/live_play/live_play_mini_window_test.dart` | 小窗弹幕的设置（A07.8） |
+| `apps/swipe_world/test/shared/danmaku_overlay_test.dart` | 整数分之一的表（`:120`）、手动 30 帧（`:177`）、字体和纯文字（`:266`）、`danmakuRunning`（`:315`） |
+| `apps/swipe_world/test/features/live_play/live_play_page_test.dart:399` | 直播间把帧率、字体、纯文字传给弹幕层；暂停不进新弹幕 |
+| `apps/swipe_world/test/features/live_play/live_play_tabs_test.dart` | 弹幕设置标签的分组、单位、模板（A08.1） |
+| `apps/swipe_world/test/features/live_play/room_refresh_rate_test.dart` | 刷新率和弹幕帧率的联动（R02） |
+| `apps/swipe_world/test/features/live_play/live_play_mini_window_test.dart` | 小窗弹幕的设置（A07.8） |
 
 ## 3.x 基线
 
@@ -91,7 +91,7 @@ SettingsStore（live_store）
 
 ## 测试和验证
 
-- 自动测试：`cd apps/pure_live && flutter test test/shared/danmaku_overlay_test.dart test/features/live_play/live_play_page_test.dart test/features/live_play/live_play_tabs_test.dart`。缺的：多画面、小窗、电视读设置没有“设置改了弹幕层拿到新值”的用例（多画面的帧率等 N01.2 补）。
+- 自动测试：`cd apps/swipe_world && flutter test test/shared/danmaku_overlay_test.dart test/features/live_play/live_play_page_test.dart test/features/live_play/live_play_tabs_test.dart`。缺的：多画面、小窗、电视读设置没有“设置改了弹幕层拿到新值”的用例（多画面的帧率等 N01.2 补）。
 - 真机：CHECKLIST 第 2 节第 2 条（改区域、透明度、速度、字号、模板，全屏里再调）、第 3 条（帧率 30、字体、纯文字）；第 1 节第 12 条（小窗弹幕按小窗设置显示）。都还没有结果。
 
 ## 路线

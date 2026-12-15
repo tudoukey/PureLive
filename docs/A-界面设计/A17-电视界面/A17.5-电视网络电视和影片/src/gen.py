@@ -1,7 +1,7 @@
-"""U.15e TV IPTV settings and link playback: pure_live_TV restored (v3-*) and
+"""U.15e TV IPTV settings and link playback: SwipeWorld_TV restored (v3-*) and
 the new design (v4-*), 960x540 logical. Shared TV pieces: ../../U.15d/src/tvkit.py.
 
-pure_live_TV (~/ref/pure_live_TV/lib/):
+SwipeWorld_TV (~/ref/SwipeWorld_TV/lib/):
   modules/live/iptv/pages/iptv_{manage,resources,import,sync,headers}_section.dart
   modules/live/iptv/services/iptv_confirm_dialog.dart, core/dialog/tv_dialog.dart
   features/settings/tv_settings_page.dart (SettingsSectionScaffold), core/widgets/tv_settings_*.dart,
@@ -24,7 +24,7 @@ OUT = {}
 QR_URL = 'http://192.168.1.5:8080/#/sync'
 
 # =====================================================================
-# pure_live_TV settings pages (design px / 2)
+# SwipeWorld_TV settings pages (design px / 2)
 # =====================================================================
 P_CSS = '''
 .pp{position:absolute;inset:0;background:#121212;color:#fff;font-family:'Noto Sans SC'}

@@ -2,7 +2,7 @@
 
 ## 背景
 普通Windows生成profile中页面返回的观看记录平衡，四个直接正常关窗的会话仅有开始；另已知video-only来源没有记录。
-来源为维护者统一修复再发布要求及本轮正常客户端验收。接V02.104；328见https://github.com/wzgrx/PureLive/issues/328。
+来源为维护者统一修复再发布要求及本轮正常客户端验收。接V02.104；328见https://github.com/tudoukey/SwipeWorld/issues/328。
 
 ## 目标和验收
 只结束本进程当前Store所拥有的观看记录并在销毁前确认写入；保取消、隐藏、最小化和失败恢复边界；IG/Kwai仅放行本地观看记录，不注册Live能力。
@@ -18,7 +18,7 @@ DesktopShell退出仅保存几何和停止录制，观看recorder靠页面dispos
 AGENTS.md、docs/PROCESS.md第5/8/14节、docs/specs/ENGINEERING.md、本任务README，以及范围中源码和既有回归。涉及界面时再读docs/specs/UI.md。
 
 ## 范围
-可改：apps/pure_live/lib/app/desktop/desktop_window.dart、shared/watch_history/watch_journal_recorder.dart、packages/live_store/lib/src/watch_journal.dart及对应测试。
+可改：apps/swipe_world/lib/app/desktop/desktop_window.dart、shared/watch_history/watch_journal_recorder.dart、packages/live_store/lib/src/watch_journal.dart及对应测试。
 不能改：用户真实数据、旧Claude工作区、D盘既有客户端、物理设备、驱动/安全/隐私设置、签名、SDK或发布更新JSON；不把video-only伪注册为Live。
 
 ## 方案和阶段

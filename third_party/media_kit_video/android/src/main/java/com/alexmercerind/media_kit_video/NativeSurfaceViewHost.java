@@ -1,7 +1,7 @@
 /**
  * This file is a part of media_kit (https://github.com/media-kit/media-kit).
  * <p>
- * PureLive addition: Android native SurfaceView underlay host for direct
+ * SwipeWorld addition: Android native SurfaceView underlay host for direct
  * hardware video overlay (e.g. MediaTek TV DispLink / hwRender:1) behind a
  * transparent FlutterSurfaceView.
  */

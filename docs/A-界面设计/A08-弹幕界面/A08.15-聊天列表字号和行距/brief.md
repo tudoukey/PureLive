@@ -17,8 +17,8 @@
 
 ## 现状（读代码得出）
 
-- A08.10 合并后：`apps/pure_live/lib/features/live_play/danmaku/chat_text.dart`（`ChatText.name`、`ChatText.content`，`bodyLarge`）；`chat_list.dart` 的 `ChatLineView`、`ChatList`（读 `showChatNames`）；本地行 `features/live_play/local_interaction/local_chat_line.dart`。
-- 设置组件 `apps/pure_live/lib/shared/danmaku/chat_list_settings.dart`（“弹幕列表样式”分段按钮 `:58-65`）；搜索 `features/settings/settings_catalog.dart`。
+- A08.10 合并后：`apps/swipe_world/lib/features/live_play/danmaku/chat_text.dart`（`ChatText.name`、`ChatText.content`，`bodyLarge`）；`chat_list.dart` 的 `ChatLineView`、`ChatList`（读 `showChatNames`）；本地行 `features/live_play/local_interaction/local_chat_line.dart`。
+- 设置组件 `apps/swipe_world/lib/shared/danmaku/chat_list_settings.dart`（“弹幕列表样式”分段按钮 `:58-65`）；搜索 `features/settings/settings_catalog.dart`。
 
 ## 3.x 基线
 
@@ -42,7 +42,7 @@
 ## 测试
 
 - `packages/live_store/test/`：默认值、范围、超出读成 0、备份往返。
-- `apps/pure_live/test/features/live_play/`：默认时文字样式和改之前一样；字号 12、22 时名字和内容同字号；行距三档的行高；280 宽 + 22 + 2 倍不溢出；卡片、本地行、礼物行都跟。
+- `apps/swipe_world/test/features/live_play/`：默认时文字样式和改之前一样；字号 12、22 时名字和内容同字号；行距三档的行高；280 宽 + 22 + 2 倍不溢出；卡片、本地行、礼物行都跟。
 - `live_play_tabs_test.dart`、`settings_danmaku_test.dart`：设置行的位置和搜索。
 
 ## 真机验证（维护者在 K90 上做）
@@ -60,7 +60,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`；`apps/pure_live` 全部 `flutter test`；推送前 `bash tools/gate/gate.sh --all`。
+- `source ~/tools/swipeworld-env.sh`；`apps/swipe_world` 全部 `flutter test`；推送前 `bash tools/gate/gate.sh --all`。
 - 分支 `ai/A08.15`；提交信息以 `[A08.15]` 开头（英文）；不推 master。
 
 ## 停下时（额度或时间不够）

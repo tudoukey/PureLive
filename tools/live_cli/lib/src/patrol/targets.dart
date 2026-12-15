@@ -278,7 +278,7 @@ final List<PatrolTarget> patrolTargets = List.unmodifiable(<PatrolTarget>[
       FixedRoom('tianci666', note: '未开播'),
       FixedRoom('kpl704668133', note: '小写的用户 id（平台答 KPL704668133）', anyState: true),
     ],
-    missingRoom: 'purelive_fixture_404',
+    missingRoom: 'swipeworld_fixture_404',
     links: [LinkCase('https://live.kuaishou.com/u/kpl704668133', expected: 'KPL704668133', note: '大小写不同的用户 id')],
     roomLink: _kuaishouRoom,
     interval: Duration(milliseconds: 2500),
@@ -446,7 +446,7 @@ final List<PatrolTarget> patrolTargets = List.unmodifiable(<PatrolTarget>[
     name: 'Kick',
     overseas: true,
     keyword: 'xqc',
-    missingRoom: 'purelive-missing-room-20261024',
+    missingRoom: 'swipeworld-missing-room-20261024',
     unsupported: {CheckId.p5: _noAnchors},
   ),
   const PatrolTarget(

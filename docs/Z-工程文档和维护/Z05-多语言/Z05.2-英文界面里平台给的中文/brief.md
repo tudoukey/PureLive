@@ -18,10 +18,10 @@
 ## 现状（读代码得出，写文件:行）
 
 - 分层：`docs/specs/ENGINEERING.md` 第 4 节：`live_core` 不依赖应用和翻译。
-- 已有的键机制：`packages/live_core/lib/src/live_site.dart:412-415` 的 `LiveDirectoryNotice.directoryNoticeKey`；应用 `apps/pure_live/lib/features/popular/popular_grid.dart:17`（`i18nExists(key) ? i18n(key) : i18n(directoryNoticeKey)`）、`features/area_rooms/area_rooms_page.dart:96`（`i18nOr`）。翻译函数：`apps/pure_live/lib/i18n/i18n.dart:156` 的 `i18n`、`:159` 的 `i18nOr`、`:163` 的 `i18nExists`。
+- 已有的键机制：`packages/live_core/lib/src/live_site.dart:412-415` 的 `LiveDirectoryNotice.directoryNoticeKey`；应用 `apps/swipe_world/lib/features/popular/popular_grid.dart:17`（`i18nExists(key) ? i18n(key) : i18n(directoryNoticeKey)`）、`features/area_rooms/area_rooms_page.dart:96`（`i18nOr`）。翻译函数：`apps/swipe_world/lib/i18n/i18n.dart:156` 的 `i18n`、`:159` 的 `i18nOr`、`:163` 的 `i18nExists`。
 - 说明常量（举例，第 1 阶段列全）：`packages/live_core/lib/src/sites/chzzk/chzzk_api.dart:252`（`adultNotice`）、`:256`（`regionNotice`）、`:260`（`timeMachineNotice`）；`pandalive/pandalive_api.dart:198`、`:201`、`:204`、`:208`、`:212`（5 条公告，注释里写了 3.x 的键 `pandalive_chat_notice` 等）、`:218` 的 `areaNames`；`fc2live/fc2live_api.dart:287` 的 `areaNames`、`:298` 的 `noticeText`、`:435` 的 `areaName`；`kugoulive/kugoulive_api.dart:174`、`:180`；`baidulive/baidulive_api.dart:401`、`:409`；另有 TikTok、Bigo、LOOK、京东、Steam、微博、小红书、LiveMe、YouTube、Kick、17LIVE 的 `chatNotice`、`restrictedNotice` 等（`grep -n "static const String .*Notice" packages/live_core/lib/src/sites/*/*.dart`）。
 - 弹幕系统提示：`packages/live_danmaku/lib/src/sites/missevan.dart:128` 起的 `pkLines`；`kick.dart:119`、`bilibili.dart:505`、`:509`、`seventeenlive.dart:319`、`:322` 等。
-- 显示的地方：`apps/pure_live/lib/features/live_play/layout/room_details.dart:158`（`room.notice`）；`features/live_play/danmaku/chat_list.dart:948`（没有弹幕时显示公告或简介）；分区名在卡片、分区页、直播间信息条（`room.area`）。
+- 显示的地方：`apps/swipe_world/lib/features/live_play/layout/room_details.dart:158`（`room.notice`）；`features/live_play/danmaku/chat_list.dart:948`（没有弹幕时显示公告或简介）；分区名在卡片、分区页、直播间信息条（`room.area`）。
 - 扫描：`packages/*/lib`（不含注释）带中文的字面量 423 个、73 个文件，最多的是 `live_core/lib/src/quality_label.dart`（37，画质标准名，多数属 D 类）。
 
 ## 3.x 基线
@@ -39,7 +39,7 @@
 
 ## 范围
 
-- 可以改：`packages/live_core/lib/src/sites/*/`（只给常量加对应的键名常量或导出表，不改常量的中文值和解析逻辑）；`packages/live_danmaku/lib/src/sites/`（同上）；`apps/pure_live/lib/shared/rooms/`（新建 `platform_texts.dart`：常量 → 键的表和显示函数）；显示公告、分区名、画质名、弹幕系统提示的界面代码（只改取文字的那一处）；`apps/pure_live/assets/translations/zh.json`、`en.json`；对应测试。
+- 可以改：`packages/live_core/lib/src/sites/*/`（只给常量加对应的键名常量或导出表，不改常量的中文值和解析逻辑）；`packages/live_danmaku/lib/src/sites/`（同上）；`apps/swipe_world/lib/shared/rooms/`（新建 `platform_texts.dart`：常量 → 键的表和显示函数）；显示公告、分区名、画质名、弹幕系统提示的界面代码（只改取文字的那一处）；`apps/swipe_world/assets/translations/zh.json`、`en.json`；对应测试。
 - 不能改：`LiveRoom` 存下的字段和 JSON 格式；画质偏好和录制任务的画质名（J02.1 的对照）；平台原文（标题、主播名、国内平台的分区名）；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义。
 
 ## 方案和阶段
@@ -55,8 +55,8 @@
 - 改之前会失败：英文界面下用 `fixtures/chzzk/S06-live-detail-adult`（成人直播，公告是 `ChzzkApi.adultNotice`）和 `S06-live-detail-region`（地区限制，`regionNotice`）进直播间，详情公告是英文（现在是中文常量）。样本里没有回看中的直播，`timeMachineNotice` 只在一致性测试里覆盖。
 - 一致性测试：遍历常量 → 键的表，断言每个键在 zh.json、en.json 都存在，zh 的值等于常量。
 - 中文界面的已有界面测试照旧通过（文字一字不差）。
-- 测试不访问真实平台，定时器至少 1 秒。改过的包跑 `dart format --output=none --set-exit-if-changed .`、`dart analyze`、`dart test`；`apps/pure_live` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`（它只查功能目录之间的引用、直接写的颜色和图标、`logic/` 引 material，**不查**翻译键排序和写死的文字）。
-- 翻译文件的排序和 4 空格缩进现在没有任何自动检查（`apps/pure_live/test/i18n_test.dart` 只查字面键有翻译）：加键后自己核对两份文件仍按键名排序；Z05.1 计划加排序测试，本任务先做时可以把那个测试一起加上（`JsonEncoder.withIndent('    ')` 重新编码后和原文一致）。
+- 测试不访问真实平台，定时器至少 1 秒。改过的包跑 `dart format --output=none --set-exit-if-changed .`、`dart analyze`、`dart test`；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`（它只查功能目录之间的引用、直接写的颜色和图标、`logic/` 引 material，**不查**翻译键排序和写死的文字）。
+- 翻译文件的排序和 4 空格缩进现在没有任何自动检查（`apps/swipe_world/test/i18n_test.dart` 只查字面键有翻译）：加键后自己核对两份文件仍按键名排序；Z05.1 计划加排序测试，本任务先做时可以把那个测试一起加上（`JsonEncoder.withIndent('    ')` 重新编码后和原文一致）。
 
 ## 真机验证（维护者在 K90 上做）
 
@@ -76,9 +76,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/Z05.2` 或本机工作区；提交信息以 `[Z05.2]` 开头（英文）；不推 master。
-- 提交前：改过的包跑 format、analyze、测试；`apps/pure_live` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：改过的包跑 format、analyze、测试；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

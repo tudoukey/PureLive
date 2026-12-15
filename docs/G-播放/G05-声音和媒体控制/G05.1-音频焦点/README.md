@@ -20,18 +20,18 @@
 
 | 方面 | 3.x（`v3.2.11`，文件:行） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 依赖 | `pubspec.yaml:74-76`：`audio_service`、`audio_service_win`、`audio_session` | `apps/pure_live/pubspec.yaml:20` 只有 `audio_service ^0.18.19`；`audio_session 0.2.4` 只是它带进来的间接依赖（`pubspec.lock:84-91`） | 应用直接依赖 `audio_session`（版本跟锁文件，不升级） |
+| 依赖 | `pubspec.yaml:74-76`：`audio_service`、`audio_service_win`、`audio_session` | `apps/swipe_world/pubspec.yaml:20` 只有 `audio_service ^0.18.19`；`audio_session 0.2.4` 只是它带进来的间接依赖（`pubspec.lock:84-91`） | 应用直接依赖 `audio_session`（版本跟锁文件，不升级） |
 | 配置和拿焦点 | `lib/player/core/live_audio_handler.dart:98-100` `_initSession`：`configure(AudioSessionConfiguration.music())`；开播时 `activateSession`（`lib/player/core/live_audio_service.dart:132-150` 的 `start`） | 没有；mpv 的 `ao=audiotrack,…`（`packages/live_player/lib/src/mpv_options.dart:114-126`）不请求焦点 | 进房开播时 `setActive(true)`，离开直播间 `setActive(false)` |
 | 中断（来电、独占） | `live_audio_handler.dart:103-160`：`interruptionEventStream`，开始且类型 `pause` → 暂停并记下令牌，结束 → 用令牌恢复 | 没有 | 同 3.x：只恢复自己暂停的；用户在中断期间手动操作过就不自动恢复 |
-| 中断（可以压低） | 同上，类型 `duck` → 音量 × 0.2，结束恢复 | 没有；手机上播放器音量固定 1（`apps/pure_live/lib/features/live_play/logic/room_controller.dart:551-556`），桌面用房间音量 | 压低到当前音量的 20%，结束恢复原音量 |
+| 中断（可以压低） | 同上，类型 `duck` → 音量 × 0.2，结束恢复 | 没有；手机上播放器音量固定 1（`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:551-556`），桌面用房间音量 | 压低到当前音量的 20%，结束恢复原音量 |
 | 拔耳机 | `live_audio_handler.dart:163-175` `becomingNoisyEventStream` → 暂停（走通知的暂停命令） | 没有 | 同 3.x |
 | 媒体通知 | 一直显示 | 只在后台播放或助眠时（C01.2），`_RoomAudioHandler`（`features/live_play/logic/background_playback.dart:251-271`）只接通知按钮 | 不变（音频焦点和通知分开，没有通知时也处理焦点） |
 | 多画面 | `lib/modules/multiview/multiview_controller.dart` 不处理焦点 | 只有选中的一格出声（`features/multiview/logic/multiview_controller.dart:792-798` `setAudioFocus`，名字叫焦点，实际只是音量） | 第二阶段：多画面在播时也拿焦点，来电暂停全部格子、结束后恢复（3.x 没有，可选，见任务书） |
 
 ## 方案
 
-- c1 依赖：`apps/pure_live/pubspec.yaml` 加 `audio_session: ^0.2.4`（锁文件版本不变）。
-- c2 新类 `RoomAudioFocus`（`apps/pure_live/lib/features/live_play/logic/audio_focus.dart`）：构造时拿直播间的会话和控制器；依赖一个小接口 `AudioFocusPort`（`activate(bool)`、`interruptions` 流、`becomingNoisy` 流），真实实现包 `AudioSession.instance`（配置一次 `AudioSessionConfiguration.music()`），测试给假的。规则照 3.x：会话进入 `playing` 时 `activate(true)`；中断开始（`pause`）且在播 → `session.pause()`、记 `_pausedByFocus`；结束 → 有记录且期间用户没动过 → `session.resume()`；`duck` → `session.setVolume(当前 × 0.2)`，结束 → 恢复 `controller` 算出的音量；`becomingNoisy` → 暂停、清掉记录；离开直播间 `activate(false)`。
+- c1 依赖：`apps/swipe_world/pubspec.yaml` 加 `audio_session: ^0.2.4`（锁文件版本不变）。
+- c2 新类 `RoomAudioFocus`（`apps/swipe_world/lib/features/live_play/logic/audio_focus.dart`）：构造时拿直播间的会话和控制器；依赖一个小接口 `AudioFocusPort`（`activate(bool)`、`interruptions` 流、`becomingNoisy` 流），真实实现包 `AudioSession.instance`（配置一次 `AudioSessionConfiguration.music()`），测试给假的。规则照 3.x：会话进入 `playing` 时 `activate(true)`；中断开始（`pause`）且在播 → `session.pause()`、记 `_pausedByFocus`；结束 → 有记录且期间用户没动过 → `session.resume()`；`duck` → `session.setVolume(当前 × 0.2)`，结束 → 恢复 `controller` 算出的音量；`becomingNoisy` → 暂停、清掉记录；离开直播间 `activate(false)`。
 - c3 接线：`RoomRuntime`（`logic/room_runtime.dart:19`）多一个 `audioFocus`，`live_play_page.dart:266` 的 `_newRuntime` 建，`dispose` 释放；应用内小窗接手同一个运行时，自然跟着走。
 - c4（第二阶段，可选）多画面：`MultiviewController` 在任一格在播时拿焦点，来电暂停全部格子、结束恢复（N 组的文件，开工前请维护者确认做不做）。
 - c5 功能清点：F-MINI-05 本任务完成后改“完成”或“没验证”（看真机）。
@@ -39,7 +39,7 @@
 
 ## 验证
 
-- 自动测试：新文件 `apps/pure_live/test/features/live_play/audio_focus_test.dart`（假的 `AudioFocusPort`：来电暂停和恢复、用户期间手动暂停后不恢复、压低和恢复、拔耳机暂停不恢复、离开直播间释放焦点）。
+- 自动测试：新文件 `apps/swipe_world/test/features/live_play/audio_focus_test.dart`（假的 `AudioFocusPort`：来电暂停和恢复、用户期间手动暂停后不恢复、压低和恢复、拔耳机暂停不恢复、离开直播间释放焦点）。
 - 真机：K90 上来电（用另一部手机打）、导航语音（或别的应用播一段声音）、拔有线或断开蓝牙耳机（任务书“真机验证”）；做之前“未开始”。
 
 ## 留下的问题

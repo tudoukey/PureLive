@@ -288,6 +288,8 @@ final class YouTubeVideoCatalog
         id: '${video.id}:1',
         title: jsonString(details['title']) ?? video.title,
         duration: seconds != null && seconds > 0 && seconds <= 172800 ? Duration(seconds: seconds) : video.duration,
+        // Every clear progressive format, best first; the first was probed
+        // above, the rest share its verified media host/path shape.
         qualities: [
           PublicVideoQuality(
             id: selected.id,
@@ -296,6 +298,14 @@ final class YouTubeVideoCatalog
             headers: media.headers,
             codec: selected.codec,
           ),
+          for (final format in formats.skip(1))
+            PublicVideoQuality(
+              id: format.id,
+              label: format.label,
+              url: format.url.toString(),
+              headers: media.headers,
+              codec: format.codec,
+            ),
         ],
       ),
     ];

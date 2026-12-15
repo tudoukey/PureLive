@@ -8,7 +8,7 @@
 
 - 包括：
   - `packages/live_store/lib/src/`：`database.dart`（drift、表、事务、变更通知）、`live_store.dart`（`LiveStore`、`MetaStore`）、`rooms.dart`（关注、历史、关注分区）、`tags.dart`（分组）、`block_lists.dart`（屏蔽词和屏蔽用户）、`secrets.dart`（密钥库）、`webdav.dart`（WebDAV 配置）、`settings/`（设置的存储部分；设置项本身归 J01）、`backup/`（备份服务，格式归 J03）、`legacy/`（3.x 迁移，核对归 J06）。
-  - 应用一侧：数据目录 `apps/pure_live/lib/app/data_root.dart`；加密 `apps/pure_live/lib/platform/secret_cipher.dart`（Android Keystore 经通道 `pure_live/secret_cipher`，Windows DPAPI）；启动时打开库 `app/bootstrap.dart:107-111`；`StoreCookieVault`、`StoreDouyuLogin`（`app/platforms.dart:52`、`:68`，把密钥库交给平台适配器）；网络电视表借用同一个库（`app/iptv_library.dart`，表的定义归 L01）。
+  - 应用一侧：数据目录 `apps/swipe_world/lib/app/data_root.dart`；加密 `apps/swipe_world/lib/platform/secret_cipher.dart`（Android Keystore 经通道 `swipe_world/secret_cipher`，Windows DPAPI）；启动时打开库 `app/bootstrap.dart:107-111`；`StoreCookieVault`、`StoreDouyuLogin`（`app/platforms.dart:52`、`:68`，把密钥库交给平台适配器）；网络电视表借用同一个库（`app/iptv_library.dart`，表的定义归 L01）。
   - 多个桌面窗口共用一个库：`LiveStore.open(shared: true)`、`syncExternal`（`live_store.dart:100-135`）。
 - 不包括（归哪里）：
   - 每个设置的键、默认值、范围、生效位置 → J01；备份文件的格式和恢复预览 → J03；3.x 数据的转换规则是否对 → J06（代码在这里）。
@@ -24,7 +24,7 @@
 AppBootstrap.start（bootstrap.dart:98）
   → resolveDataRoot（data_root.dart:21）：Android getApplicationSupportDirectory（/data/user/0/<包名>/files）；
     Windows exe 旁边的 UserData，写不了时用应用支持目录（从不用 3.x 的 <exe>\AppData）
-  → platformSecretCipher（secret_cipher.dart:11）：Android AES-256-GCM（Keystore 里不可导出的密钥 pure_live.secrets.v1，
+  → platformSecretCipher（secret_cipher.dart:11）：Android AES-256-GCM（Keystore 里不可导出的密钥 swipe_world.secrets.v1，
     密钥名作附加数据，AppChannelsPlugin.kt:147-187）；Windows CryptProtectData（当前用户，密钥名作 entropy）
   → LiveStore.open(dataRoot, cipher:, shared: true)（live_store.dart:100）
       StoreDatabase.file：NativeDatabase.createInBackground（database.dart:71，后台 isolate），共享时 busy_timeout 5 秒（:73、:82）
@@ -55,11 +55,11 @@ AppBootstrap.start（bootstrap.dart:98）
 | `packages/live_store/lib/src/webdav.dart`（180 行） | `WebDavConfig`、`WebDavStore`（当前服务器只按名字记在 `meta` 的 `webdav.current` `:85`；密码进密钥库；`replaceAll(withPasswords:)` `:149`） |
 | `packages/live_store/lib/src/settings/settings_store.dart` | 设置的存储（J01 子分类页有细节） |
 | `packages/live_store/lib/src/backup/backup_service.dart`、`legacy/*` | 备份（J03）、3.x 迁移（J06） |
-| `apps/pure_live/lib/app/data_root.dart`（110 行） | `resolveDataRoot`（`:21`）、`instanceFolder`（`:31`，额外窗口只放日志）、`portableDataDir`（`:34`）、`legacyHiveFiles`（`:51`，3.x 的 Hive 文件位置）、`windowsInstallLocations`（`:73`，从卸载项找 3.x 的安装目录） |
-| `apps/pure_live/lib/platform/secret_cipher.dart`（108 行） | `platformSecretCipher`（`:11`；其他平台抛 `UnsupportedError`）、`AndroidKeystoreCipher`（`:20`）、`WindowsDpapiCipher`（`:45`） |
-| `apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/AppChannelsPlugin.kt` | `SecretCipherChannel`（`:147`：密钥别名 `pure_live.secrets.v1`，AES/GCM/NoPadding，IV 12 字节放在密文前） |
-| `apps/pure_live/lib/app/platforms.dart` | `StoreCookieVault`（`:52`）、`StoreDouyuLogin`（`:68`，斗鱼 LTP0、DID、保存时间） |
-| `apps/pure_live/lib/app/bootstrap.dart` | 打开库和迁移的顺序（`:98-137`）、`_moveFollows`（`:242`） |
+| `apps/swipe_world/lib/app/data_root.dart`（110 行） | `resolveDataRoot`（`:21`）、`instanceFolder`（`:31`，额外窗口只放日志）、`portableDataDir`（`:34`）、`legacyHiveFiles`（`:51`，3.x 的 Hive 文件位置）、`windowsInstallLocations`（`:73`，从卸载项找 3.x 的安装目录） |
+| `apps/swipe_world/lib/platform/secret_cipher.dart`（108 行） | `platformSecretCipher`（`:11`；其他平台抛 `UnsupportedError`）、`AndroidKeystoreCipher`（`:20`）、`WindowsDpapiCipher`（`:45`） |
+| `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/AppChannelsPlugin.kt` | `SecretCipherChannel`（`:147`：密钥别名 `swipe_world.secrets.v1`，AES/GCM/NoPadding，IV 12 字节放在密文前） |
+| `apps/swipe_world/lib/app/platforms.dart` | `StoreCookieVault`（`:52`）、`StoreDouyuLogin`（`:68`，斗鱼 LTP0、DID、保存时间） |
+| `apps/swipe_world/lib/app/bootstrap.dart` | 打开库和迁移的顺序（`:98-137`）、`_moveFollows`（`:242`） |
 
 测试：
 
@@ -74,7 +74,7 @@ AppBootstrap.start（bootstrap.dart:98）
 
 - 一个 Hive box `app_settings` 放全部数据（`git show v3.2.11:lib/common/utils/hive_pref_util.dart:41-44`），每改一项就把整个关注或历史列表重新编码写一遍；`lib/common/services/utils/hive_rx.dart`（115 行）用 GetX `Rx` + `ever` 自动落盘；`lib/common/services/settings_service.dart`（83 行）懒加载 21 个控制器。
 - Cookie 明文存在设置 box 里（`lib/common/services/settings/cookie_settings_controller.dart:10-35`）；WebDAV 当前配置另存一份完整 JSON，含第二份明文密码（`web_dav_controller.dart:62-65`）。
-- 数据目录：Android `<应用文档目录>/PURE_LIVE/HIVE_DB/`（`lib/common/global/app_path_manager.dart:20-25`、`:54`），Windows `<exe 目录>\AppData` 等（`_selectWindowsDataRoot`）。
+- 数据目录：Android `<应用文档目录>/SWIPE_WORLD/HIVE_DB/`（`lib/common/global/app_path_manager.dart:20-25`、`:54`），Windows `<exe 目录>\AppData` 等（`_selectWindowsDataRoot`）。
 - 必须保留：J02.1 记录“保留的 v3 行为”一节的全部规则（有效性、顺序、上限、清空、去重、分组、平台列表版本、Cookie 规范化、WebDAV 地址规则）。
 
 ## 已知问题和限制
@@ -97,7 +97,7 @@ AppBootstrap.start（bootstrap.dart:98）
 ## 测试和验证
 
 - 自动测试：`cd packages/live_store && dart test`（46 个）；应用里用 `LiveStore.memory(cipher: …)`（假密钥）。
-- 真机：[S02 的 CHECKLIST](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 4 节第 6 条（扫码登录后杀掉重开仍登录 = Keystore 解密正常）→ K02.1；覆盖安装后的数据 → J06.1。查库：`adb shell run-as com.mystyle.purelive.v4dev ls files/`（debug 构建），拉出 `files/pure_live.db` 用 `sqlite3` 看表（不要拉正式包的）。
+- 真机：[S02 的 CHECKLIST](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 4 节第 6 条（扫码登录后杀掉重开仍登录 = Keystore 解密正常）→ K02.1；覆盖安装后的数据 → J06.1。查库：`adb shell run-as com.tudoukey.swipeworld.v4dev ls files/`（debug 构建），拉出 `files/swipe_world.db` 用 `sqlite3` 看表（不要拉正式包的）。
 
 ## 路线
 

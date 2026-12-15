@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 25-1～25-12，另按“统一原则”补了受限类型、重播、占位、容错）记在 [record.md](record.md)；聊天由 D01.22 接上
 - 旧编号：M4.25、M4.U.25、T02c.12
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)（受限类型、开播时间、重播标回放、房间号不分大小写）；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；弹幕 [D01.22](../../../D-弹幕/D01-平台弹幕协议/D01.22-PandaTV弹幕/README.md)（用 `PandaLiveDanmakuArgs`）；画质 id 对照和存储 [J02.1](../../../J-设置和数据/J02-存储和加密/J02.1-存储和迁移/record.md)；英文界面里的公告和分区名 [Z05.2](../../../Z-工程文档和维护/Z05-多语言/Z05.2-英文界面里平台给的中文/README.md)；决定 D-001、D-017、D-018
-- 代码：`packages/live_core/lib/src/sites/pandalive/`（`pandalive_api.dart` 1193 行解析、链接和画质，`pandalive_site.dart` 401 行请求编排）；应用里在 `apps/pure_live/lib/app/platforms.dart:177` 建适配器、`:229` 建弹幕连接；样本 `fixtures/pandalive/`（12 组，另有弹幕帧 `danmaku/` 和生成 3.x 冻结输出的 `legacy_expected.dart`）
+- 代码：`packages/live_core/lib/src/sites/pandalive/`（`pandalive_api.dart` 1193 行解析、链接和画质，`pandalive_site.dart` 401 行请求编排）；应用里在 `apps/swipe_world/lib/app/platforms.dart:177` 建适配器、`:229` 建弹幕连接；样本 `fixtures/pandalive/`（12 组，另有弹幕帧 `danmaku/` 和生成 3.x 冻结输出的 `legacy_expected.dart`）
 
 ## 目标
 

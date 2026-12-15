@@ -19,7 +19,7 @@
 
 ## 根因
 
-- 没有统一的礼物数据：`LiveMessageType.gift` 的注释还是 “Gift (not shown yet)”（`packages/live_core/lib/src/live_message.dart:8`），各平台的礼物类之间没有共同的类型，应用只能用 `message` 一句话（`apps/pure_live/lib/features/live_play/danmaku/chat_list.dart:657`）。
+- 没有统一的礼物数据：`LiveMessageType.gift` 的注释还是 “Gift (not shown yet)”（`packages/live_core/lib/src/live_message.dart:8`），各平台的礼物类之间没有共同的类型，应用只能用 `message` 一句话（`apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart:657`）。
 - 名字出现两遍、写死中文：克拉克拉 `packages/live_danmaku/lib/src/sites/kilakila.dart:341`（“我送了{收礼人}{数量}个{礼物}”）、niconico `niconico.dart:452`（日文整句带送礼人和贡献名次）、Kick `kick.dart:179`（“X 送出了 …（N Kicks）”）；YouTube `youtube.dart:677` 是英文的 `sent Donut`。礼物行前面已经印了 `userName`。（行号是 master `595a2385e` 的。）
 
 ## 设计选择（D-003，按任务书和 README 的方案 A）

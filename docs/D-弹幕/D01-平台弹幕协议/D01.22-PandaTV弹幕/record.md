@@ -13,7 +13,7 @@
 - 样本：`fixtures/pandalive/danmaku/S07-live`（归档 v4 的真实录制，2026-09-27 19:14 UTC，主播 `daisy00`，约 152 s，36 行：开始时的 `live/play` 回答、客户端发的 connect、subscribe 和 6 个 ping、服务端的 2 个回复和 6 个 ping 回复、18 条聊天、1 个 `MediaUpdate`、1 个 `Recommend`）。帧没有改，本模块加上 v4 的冻结输出 `expected.json` 和生成它的 `danmaku/v4_expected.dart`，没有新录样本。
 - 参考：
   - 归档 v4（`archive/v4`，6ba709135）：`packages/live_danmaku/lib/src/sites/pandalive.dart`（`PandaliveProtocol`、`PandaliveConnector`）和它的运行时 `runtime/socket_connector.dart`；规格 `spec/sites/pandalive.md` 第 7 节（来自网页脚本 centrifuge-js 2.x 和 2026-09-27 实测）；
-  - pure_live_TV `e1cca224`：`lib/platforms/pandalive/pandalive_site.dart:39` 仍是 `EmptyDanmaku`，没有可参考的实现；
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/pandalive/pandalive_site.dart:39` 仍是 `EmptyDanmaku`，没有可参考的实现；
   - 2026-09-28 22:12～22:50 UTC（北京时间 29 日 06:12～06:50）的只读实测：匿名、直连、不登录、不发言，见“实测”。
 
 ## 做法

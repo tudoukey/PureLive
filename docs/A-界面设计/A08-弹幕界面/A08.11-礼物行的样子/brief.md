@@ -19,7 +19,7 @@
 
 ## 现状（读代码得出）
 
-- `apps/pure_live/lib/features/live_play/danmaku/chat_list.dart`：`ChatLineView`（`:572` 起），礼物分支 `:657-689`；`ChatBadge`（`:869`，16 像素 `ResizeImage` 的做法）；醒目留言行 `:690-700`；长按和双击（`:611-619`、`:707-709`）。
+- `apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart`：`ChatLineView`（`:572` 起），礼物分支 `:657-689`；`ChatBadge`（`:869`，16 像素 `ResizeImage` 的做法）；醒目留言行 `:690-700`；长按和双击（`:611-619`、`:707-709`）。
 - A08.10 合并后：`features/live_play/danmaku/chat_text.dart`（`ChatText.name`、`ChatText.content`）、`ChatLineView._lead`（标签顺序）、`showName` 参数。
 - 数据：`LiveGift`（E05.5，`packages/live_core/lib/src/live_gift.dart`）。
 
@@ -47,7 +47,7 @@
 
 ## 测试
 
-- `apps/pure_live/test/features/live_play/`（列表测试，新文件 `gift_line_test.dart`）：有图、没图（用图标、不留空）、免费不显示价值、三个档位（竖线、平台色）、×N 更新时有动画、减少动态时没有、“显示用户名”关、卡片样式、280 宽和 2 倍字不溢出、长按开面板、双击复制的文字。
+- `apps/swipe_world/test/features/live_play/`（列表测试，新文件 `gift_line_test.dart`）：有图、没图（用图标、不留空）、免费不显示价值、三个档位（竖线、平台色）、×N 更新时有动画、减少动态时没有、“显示用户名”关、卡片样式、280 宽和 2 倍字不溢出、长按开面板、双击复制的文字。
 - `python3 tools/gate/check_ui_structure.py` 通过；颜色和图标来自 `live_ui`。
 - 测试里的定时器至少 1 秒；不访问网络（礼物图用假的图片提供者）。
 
@@ -67,7 +67,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`；`apps/pure_live` 全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；推送前 `bash tools/gate/gate.sh --all`。
+- `source ~/tools/swipeworld-env.sh`；`apps/swipe_world` 全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；推送前 `bash tools/gate/gate.sh --all`。
 - 分支 `ai/A08.11`；提交信息以 `[A08.11]` 开头（英文）；不推 master。
 
 ## 停下时（额度或时间不够）

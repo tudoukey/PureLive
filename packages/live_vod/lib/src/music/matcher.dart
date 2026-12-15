@@ -23,7 +23,7 @@ final class TrackMatch {
 }
 
 /// Song (name, artist, length) → Bilibili archive, the rules of the bmsc
-/// playlist importer as pure_live_TV `b9d2f739` `playlist_matcher.dart`
+/// playlist importer as SwipeWorld_TV `b9d2f739` `playlist_matcher.dart`
 /// ports them.
 ///
 /// Search `"<song> - <artist>"`, then score each video hit:

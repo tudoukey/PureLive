@@ -3,8 +3,8 @@
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A07-直播间界面/A07.4-横屏全屏/README.md](README.md)（第 3 版，用户已确认；G1～G3 按建议 A）；计划书 [specs/UI.md](../../../specs/UI.md) 第 3、5、7–10 节
 - 和 A07.2、A07.5 一起做：直播间画面的控制层是**一个组件、三种排法**（内嵌、横屏、竖屏全屏，`ControlsArrangement`），按 specs/UI.md 第 5 节的尺寸分档切换；播放器只挂一份（`GlobalKey`），切换排法时移动不重建。共用部分（尺寸分档、显示状态、`live_ui` 新增）记在本文件，A07.2、A07.5 的记录只写各自的部分。
-- 改动的目录：`apps/pure_live/lib/features/live_play/`、`packages/live_ui`（只做添加）、`packages/live_player`（只加一个参数）、`packages/live_store`（只加一个设置，见 A07.5）、Android `MainActivity.kt`（加电量）、翻译文件、文档。
-- 原生改动：`MainActivity.kt` 的 `pure_live/device_controls` 加 `getBattery`（`BatteryManager.BATTERY_PROPERTY_CAPACITY`）；已构建 debug APK 确认能编译，没有安装。**Windows 没有原生改动**：电量用 `dart:ffi` 调 `kernel32.dll` 的 `GetSystemPowerStatus`（`ffi` 包已是依赖），请在 Windows 上构建时看一眼时间旁的电量（台式机没有电池时不显示）。
+- 改动的目录：`apps/swipe_world/lib/features/live_play/`、`packages/live_ui`（只做添加）、`packages/live_player`（只加一个参数）、`packages/live_store`（只加一个设置，见 A07.5）、Android `MainActivity.kt`（加电量）、翻译文件、文档。
+- 原生改动：`MainActivity.kt` 的 `swipe_world/device_controls` 加 `getBattery`（`BatteryManager.BATTERY_PROPERTY_CAPACITY`）；已构建 debug APK 确认能编译，没有安装。**Windows 没有原生改动**：电量用 `dart:ffi` 调 `kernel32.dll` 的 `GetSystemPowerStatus`（`ffi` 包已是依赖），请在 Windows 上构建时看一眼时间旁的电量（台式机没有电池时不显示）。
 
 ## 共用：显示状态、尺寸分档、控制层
 
@@ -101,7 +101,7 @@
   - 电量有值显示、没有电池不显示；
   - 附录 A 第 1 条：手机单击隐藏播放中的控制层，电脑单击只显示。
 - `live_ui`：`design_system_test.dart` 加 2 个（`AmbientBackdrop`、白圈录制图标），`AppIcons` 对照表加 8 个图标。
-- 合并本地 master（A08.1、A07.7、A07.8、A08.2）后：`apps/pure_live` 全部 370 个通过（本分支删 1 个、加 24 个）；`live_ui` 51、`live_player` 24、`live_store` 32 个通过；`flutter analyze` 无问题；`check_ui_structure.py` 通过；合并前构建过 debug APK（`MainActivity.kt` 的电量），合并后原生部分没再改。
+- 合并本地 master（A08.1、A07.7、A07.8、A08.2）后：`apps/swipe_world` 全部 370 个通过（本分支删 1 个、加 24 个）；`live_ui` 51、`live_player` 24、`live_store` 32 个通过；`flutter analyze` 无问题；`check_ui_structure.py` 通过；合并前构建过 debug APK（`MainActivity.kt` 的电量），合并后原生部分没再改。
 
 ### 和新设计冲突、照实改了的原有断言
 

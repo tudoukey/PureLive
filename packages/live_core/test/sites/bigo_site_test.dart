@@ -38,7 +38,7 @@ final DateTime _now = DateTime.utc(2026, 9, 28, 3, 5);
 /// The callback names of the recorded token answers, in order.
 String Function() _callbacks() {
   var next = 0;
-  return () => (next++).isEven ? 'jsonp_purelive_t' : 'jsonp_purelive_s';
+  return () => (next++).isEven ? 'jsonp_swipeworld_t' : 'jsonp_swipeworld_s';
 }
 
 Map<String, dynamic> _legacy(String sample) => Fixture.load('bigo', sample).legacy as Map<String, dynamic>;
@@ -230,8 +230,8 @@ void main() {
         expect(request.site, 'bigo');
       }
       final [_, time, status, studio] = setup.http.requests;
-      expect(time.url.queryParameters['callback'], 'jsonp_purelive_t');
-      expect(status.url.queryParameters['callback'], 'jsonp_purelive_s');
+      expect(time.url.queryParameters['callback'], 'jsonp_swipeworld_t');
+      expect(status.url.queryParameters['callback'], 'jsonp_swipeworld_s');
       expect(
         status.url.queryParameters['data'],
         BigoApi.tokenData('1672503768', random: Random(7)),

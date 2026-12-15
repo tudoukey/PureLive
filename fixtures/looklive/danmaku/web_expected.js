@@ -1,6 +1,6 @@
 // Frozen output of LOOK's website chat code for the recording S05-live
 // (docs/modules/M5.28-looklive.md). Neither the archived v4 nor
-// pure_live_TV has LOOK chat, so the reference is the website itself.
+// SwipeWorld_TV has LOOK chat, so the reference is the website itself.
 //
 // Run from the repository root: node fixtures/looklive/danmaku/web_expected.js
 //

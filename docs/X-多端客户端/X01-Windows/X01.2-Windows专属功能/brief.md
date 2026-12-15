@@ -5,7 +5,7 @@
 - 来源：功能清点 [inventory/FEATURES.md](../../../inventory/FEATURES.md) 第 13 节 F-WIN-01～14；UPGRADES X-1 余项“Windows 用 WinHTTP 通道恢复 Kick”（V03.3 定去向为本任务）。登记时的旧编号 T17c.1。
 - 现象：14 项里 13 项在 4.x 已经有代码（M12.3 / O03.1 的桌面外壳 `c0218fb7a`、A16.1 的界面、直播间和设置的 Windows 分支），但 4.x 从没在 Windows 上运行过；F-WIN-12（Kick 的 WinHTTP）完全没有，Windows 上 Kick 不可用；F-WIN-14（退出前写盘）没有 3.x 的 `didRequestAppExit` 对应物。
 - 为什么现在做：第三档，**等 4.1（Windows）开工**（D-004：当前只做 Android）。
-- **前置条件**：X01.3 第 1 阶段完成（`flutter build windows --release` 在 Windows 主机上成功、`pure_live.exe` 能启动到首页）。没有这一步，本任务除了 c2、c3 的 Dart 部分什么都做不了。
+- **前置条件**：X01.3 第 1 阶段完成（`flutter build windows --release` 在 Windows 主机上成功、`swipe_world.exe` 能启动到首页）。没有这一步，本任务除了 c2、c3 的 Dart 部分什么都做不了。
 - 已经做过的：O03.1（Windows 桌面外壳）、A16.1（桌面窗口界面，c1～c15）、A07.4、A07.5（窗口内全屏、宽屏）、R02.1（显示模式通道）。
 
 ## 目标和验收
@@ -19,12 +19,12 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 外壳：`apps/pure_live/lib/app/desktop/desktop_window.dart`：`DesktopShell`（`:227`）、`supported`（`:257`，只有 Windows）、`_start`（`:286`）、`exit`（`:406-419`：`_saveGeometry`、`_recording?.dispose()` 3 秒超时、新窗口删自己的任务键、托盘释放、`setPreventClose(false)`、`destroy`）。`title_bar.dart:34`、`tray.dart:49`、`close_dialog.dart:48`/`:170`、`startup_entry.dart:36`（值名 `PureLiveV4` `:12`）、`mini_window.dart`、`shared_data.dart:16`。
-- 运行器：`apps/pure_live/windows/runner/main.cpp:85-104`（单实例、新窗口）、`flutter_window.cpp:40-53`（`pure_live/display_mode` 通道）；**没有** `pure_live/native_http` 通道。
-- Kick：`apps/pure_live/lib/app/bootstrap.dart:159-160`（`AndroidNativeHttp.isAvailable ? AndroidNativeHttp(proxy: proxy) : null`）、`:179`（`kickApi: native`）；Dart 侧通道 `apps/pure_live/lib/platform/native_http.dart`（`allowedHosts`，注释要求和 Kotlin 的 `NativeHttpChannel.ALLOWED_HOSTS` 一致）；Android 实现 `apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/AppChannelsPlugin.kt:34`、`:52`。
+- 外壳：`apps/swipe_world/lib/app/desktop/desktop_window.dart`：`DesktopShell`（`:227`）、`supported`（`:257`，只有 Windows）、`_start`（`:286`）、`exit`（`:406-419`：`_saveGeometry`、`_recording?.dispose()` 3 秒超时、新窗口删自己的任务键、托盘释放、`setPreventClose(false)`、`destroy`）。`title_bar.dart:34`、`tray.dart:49`、`close_dialog.dart:48`/`:170`、`startup_entry.dart:36`（值名 `SwipeWorldV4` `:12`）、`mini_window.dart`、`shared_data.dart:16`。
+- 运行器：`apps/swipe_world/windows/runner/main.cpp:85-104`（单实例、新窗口）、`flutter_window.cpp:40-53`（`swipe_world/display_mode` 通道）；**没有** `swipe_world/native_http` 通道。
+- Kick：`apps/swipe_world/lib/app/bootstrap.dart:159-160`（`AndroidNativeHttp.isAvailable ? AndroidNativeHttp(proxy: proxy) : null`）、`:179`（`kickApi: native`）；Dart 侧通道 `apps/swipe_world/lib/platform/native_http.dart`（`allowedHosts`，注释要求和 Kotlin 的 `NativeHttpChannel.ALLOWED_HOSTS` 一致）；Android 实现 `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/AppChannelsPlugin.kt:34`、`:52`。
 - 存储：`packages/live_store`（drift + SQLite），每次写入是一个事务；`LiveStore` 有没有“在途写入”的计数要读代码确认。
-- emoji：`apps/pure_live/lib/features/live_play/local_interaction/local_interaction_scope.dart:58`（`_bundledEmoji`：除 iOS、macOS 外都用自带的 COLRv1 Noto 子集）。
-- 3.x 导入：`apps/pure_live/lib/app/data_root.dart:12-13`（3.x 的 `<exe 目录>\AppData` 只由导入读取）；`packages/live_store/lib/src/legacy/`。
+- emoji：`apps/swipe_world/lib/features/live_play/local_interaction/local_interaction_scope.dart:58`（`_bundledEmoji`：除 iOS、macOS 外都用自带的 COLRv1 Noto 子集）。
+- 3.x 导入：`apps/swipe_world/lib/app/data_root.dart:12-13`（3.x 的 `<exe 目录>\AppData` 只由导入读取）；`packages/live_store/lib/src/legacy/`。
 
 ## 3.x 基线
 
@@ -40,9 +40,9 @@
 
 ## 范围
 
-- 可以改：`apps/pure_live/windows/runner/`（加 native_http 通道）；`apps/pure_live/lib/app/bootstrap.dart`（Windows 也建通道）、`lib/platform/native_http.dart`（平台判断）、`lib/app/desktop/`（退出写盘、发现的问题）、`local_interaction_scope.dart:58`（emoji 判断）；对应测试；本文件夹的文档。
+- 可以改：`apps/swipe_world/windows/runner/`（加 native_http 通道）；`apps/swipe_world/lib/app/bootstrap.dart`（Windows 也建通道）、`lib/platform/native_http.dart`（平台判断）、`lib/app/desktop/`（退出写盘、发现的问题）、`local_interaction_scope.dart:58`（emoji 判断）；对应测试；本文件夹的文档。
 - 不能改：桌面界面的样子（A16.1 确认过的设计）；Android 的原生代码；3.x 的设置键名和含义；版本号、`assets/version.json`、`assets/releases.json`；签名配置。
-- 绝对不能：动 `D:\Soft\PureLive`、`D:\Soft\pure_live` 和它们的开机启动项（HKCU Run 的 `pure_live`）；用用户的 3.x 数据做导入测试（复制一份到工作目录再试）。
+- 绝对不能：动 `D:\Soft\SwipeWorld`、`D:\Soft\swipe_world` 和它们的开机启动项（HKCU Run 的 `swipe_world`）；用用户的 3.x 数据做导入测试（复制一份到工作目录再试）。
 
 ## 方案和阶段
 
@@ -56,7 +56,7 @@
 
 ## 测试
 
-- 第 2 阶段：`apps/pure_live/test/` 里 Kick 通道的 Dart 侧测试（假的 `MethodChannel`）：Windows 平台下 `bootstrap` 建了通道、白名单外的主机被拒；C++ 部分只能真机验证。
+- 第 2 阶段：`apps/swipe_world/test/` 里 Kick 通道的 Dart 侧测试（假的 `MethodChannel`）：Windows 平台下 `bootstrap` 建了通道、白名单外的主机被拒；C++ 部分只能真机验证。
 - 第 3 阶段：`test/desktop_window_test.dart` 加“exit 等进行中的写入完成再 destroy（超时后照样退出）”；改之前会失败。
 - 测试里的定时器至少 1 秒；不访问真实平台。
 
@@ -64,12 +64,12 @@
 
 | 步骤 | 期望 |
 |---|---|
-| 1. 第一次启动 | 1280×720 居中；自绘标题栏“纯粹直播”、最小化 / 最大化 / 关闭三个按钮，悬停有名称 |
+| 1. 第一次启动 | 1280×720 居中；自绘标题栏“刷界”、最小化 / 最大化 / 关闭三个按钮，悬停有名称 |
 | 2. 拖窗口边缘改大小 | 标题栏显示“[宽 × 高]”；松开后消失 |
 | 3. 移到第二个显示器、最大化，退出再开 | 回到第二个显示器、最大化；拔掉第二个显示器再开回到正中 |
 | 4. 点 ✕ | 关闭对话框：“最小化到托盘”“退出应用”“不再询问”；选最小化后托盘有图标，单击托盘显示窗口 |
 | 5. 开始录制一个直播间，托盘右键 | 第一行“正在录制 1 个直播间”（灰）；“退出应用”先问 |
-| 6. 设置 → 通用和网络 →“启动”一组的开机启动打开，注销重登 | 4.x 自动启动；注册表 `HKCU\…\Run` 只多了 `PureLiveV4`，3.x 的 `pure_live` 没变 |
+| 6. 设置 → 通用和网络 →“启动”一组的开机启动打开，注销重登 | 4.x 自动启动；注册表 `HKCU\…\Run` 只多了 `SwipeWorldV4`，3.x 的 `swipe_world` 没变 |
 | 7. 再双击 exe | 不开第二个主窗口，已有窗口到前面 |
 | 8. 直播间菜单“在新窗口打开” | 新窗口进同一个直播间；在新窗口里关注一个主播，主窗口的关注页也有 |
 | 9. 直播间进桌面小窗，点图钉，拖到角落，关掉再开小窗 | 小窗置顶；位置记住 |
@@ -83,16 +83,16 @@
 ## 风险和注意
 
 - Windows 上跑 flutter 命令时设备参数一律写全 `--device-id=windows`（2026-09-25 的事故：`-d` 被 PowerShell 当成 `-Debug`，选中了手机，卸载了手机上的 3.x）。
-- 开机启动只在 release 构建按设置写注册表；验证时用 release 包，验证完把设置关掉（删掉 `PureLiveV4`）。
+- 开机启动只在 release 构建按设置写注册表；验证时用 release 包，验证完把设置关掉（删掉 `SwipeWorldV4`）。
 - WinHTTP 通道必须和 Android 一样只服务白名单主机，不能变成通用的请求工具。
 - 可能冲突的文件：`lib/app/bootstrap.dart`（I01、Q 组）、`lib/app/desktop/`（X01.1、X02.1）、`windows/runner/`（X01.3）。
 
 ## 环境和提交
 
-- Windows 主机：`C:\Users\123\claude-work\pure_live`（先拉分支）、`C:\Users\123\claude-work\flutter\bin\flutter.bat`（全路径）、JDK `C:\Users\123\claude-work\jdk\jdk-27+35`；根目录先 `tools\ffmpeg_kit\fetch.ps1`，再 `flutter pub get`；在 `apps\pure_live` 里 `flutter build windows --release`，运行 `build\windows\x64\runner\Release\pure_live.exe`。GUI 检查用 `C:\Users\123\claude-work\wingui.ps1` + WSL 的 `~/tools/wg.sh`（后台截窗口、点按）。
-- WSL：`source ~/tools/purelive-env.sh`；Dart 部分的测试在 WSL 跑。
+- Windows 主机：`C:\Users\123\claude-work\swipe_world`（先拉分支）、`C:\Users\123\claude-work\flutter\bin\flutter.bat`（全路径）、JDK `C:\Users\123\claude-work\jdk\jdk-27+35`；根目录先 `tools\ffmpeg_kit\fetch.ps1`，再 `flutter pub get`；在 `apps\swipe_world` 里 `flutter build windows --release`，运行 `build\windows\x64\runner\Release\swipe_world.exe`。GUI 检查用 `C:\Users\123\claude-work\wingui.ps1` + WSL 的 `~/tools/wg.sh`（后台截窗口、点按）。
+- WSL：`source ~/tools/swipeworld-env.sh`；Dart 部分的测试在 WSL 跑。
 - 分支 `ai/X01.2` 或本机工作区；提交信息以 `[X01.2]` 开头（英文）；不推 master。
-- 提交前：`apps/pure_live` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

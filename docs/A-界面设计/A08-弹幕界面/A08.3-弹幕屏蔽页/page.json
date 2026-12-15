@@ -60,7 +60,7 @@
     {"h": "各客户端", "table": {"hdr": ["客户端", "怎么做"], "rows": [
       ["Android 手机", "竖屏如上；横屏同一页，最宽 720。"],
       ["宽屏（平板、Windows、Linux、iPad、macOS）", "最宽 720 居中；悬停 × 有说明，回车添加。"],
-      ["电视", "A17.9 / A17.4：pure_live_TV 的“弹幕关键词屏蔽”（<code>danmaku_shield_section.dart</code>）和播放设置侧面板的屏蔽，换成同一个组件的电视样式。"],
+      ["电视", "A17.9 / A17.4：SwipeWorld_TV 的“弹幕关键词屏蔽”（<code>danmaku_shield_section.dart</code>）和播放设置侧面板的屏蔽，换成同一个组件的电视样式。"],
       ["苹果平台", "同手机和宽屏。"]
     ]}},
     {"h": "需要你选的", "choices": [

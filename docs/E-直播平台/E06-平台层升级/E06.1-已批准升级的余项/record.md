@@ -64,7 +64,7 @@
 
 和改动冲突、照实改的旧测试：`test/features/settings/settings_playback_test.dart` 口径说明页原来找 v3 原文里的 `WATCHED_CHANGE`，改为找新文字“本场累计看过的人数”。
 
-`apps/pure_live` 全部 705 个测试通过；`live_cast` 58 个通过；`flutter analyze`、`dart analyze`（live_cast）没有问题；`check_ui_structure.py` 通过。
+`apps/swipe_world` 全部 705 个测试通过；`live_cast` 58 个通过；`flutter analyze`、`dart analyze`（live_cast）没有问题；`check_ui_structure.py` 通过。
 
 ## 要在 K90 上看的
 

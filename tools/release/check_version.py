@@ -4,7 +4,7 @@
 The installed apps compare version names only (3.x always, 4.x before
 Y02.1), so a new package under the old name reaches nobody: 4.0.0 build 5001
 replaced build 5000 that way (D-008). Run before tagging (docs/PROCESS.md
-section 11): it compares apps/pure_live/pubspec.yaml with the
+section 11): it compares apps/swipe_world/pubspec.yaml with the
 assets/version.json on origin/master (what the installed apps read).
 
 usage: python3 tools/release/check_version.py [--allow-same-version] [--published FILE]
@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def pubspec_version(text: str) -> tuple[str, int]:
     m = re.search(r'^version:\s*([0-9][0-9.]*)\+(\d+)\s*$', text, re.M)
     if not m:
-        raise ValueError('apps/pure_live/pubspec.yaml has no version like 4.0.0+5001')
+        raise ValueError('apps/swipe_world/pubspec.yaml has no version like 4.0.0+5001')
     return m.group(1), int(m.group(2))
 
 
@@ -50,7 +50,7 @@ def main() -> int:
     ap.add_argument('--allow-same-version', action='store_true')
     ap.add_argument('--published')
     args = ap.parse_args()
-    local = pubspec_version((ROOT / 'apps' / 'pure_live' / 'pubspec.yaml').read_text(encoding='utf-8'))
+    local = pubspec_version((ROOT / 'apps' / 'swipe_world' / 'pubspec.yaml').read_text(encoding='utf-8'))
     if args.published:
         text = Path(args.published).read_text(encoding='utf-8')
     else:

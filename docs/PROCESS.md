@@ -183,7 +183,7 @@ to = ["A07.13"]                # 去向：实现这个提议或反馈的任务�
 - **给 AI 的提示词**（复制后把编号换掉）：
 
 ```text
-你在 GitHub 仓库 wzgrx/PureLive 上工作。先完整读 AGENTS.md、docs/PROCESS.md，
+你在 GitHub 仓库 tudoukey/SwipeWorld 上工作。先完整读 AGENTS.md、docs/PROCESS.md，
 再读任务书 docs/<组>/<子分类>/<任务>/brief.md 和它列出的文件，严格照做。
 从最新的 master 新建分支 ai/<任务编号>，只提交到这个分支，提交信息以 [<任务编号>] 开头（英文）。
 不要推送到 master，不要改版本号、assets/version.json、assets/releases.json，不要写入任何密钥、Cookie、账号。
@@ -214,7 +214,7 @@ to = ["A07.13"]                # 去向：实现这个提议或反馈的任务�
 
 ## 9. 上游借鉴
 
-上游是 3.x 的作者 liuchuancong 的五个仓库：手机版 [pure_live](https://github.com/liuchuancong/pure_live)（在 v3.2.11 上接着开发）、电视版 pure_live_TV、播放核心 media_core、弹幕引擎 flame_barrage、flv_lzc（清单和许可证见 [specs/ENGINEERING.md](specs/ENGINEERING.md) 第 5 节）。
+上游是 3.x 的作者 liuchuancong 的五个仓库：手机版 [swipe_world](https://github.com/liuchuancong/swipe_world)（在 v3.2.11 上接着开发）、电视版 SwipeWorld_TV、播放核心 media_core、弹幕引擎 flame_barrage、flv_lzc（清单和许可证见 [specs/ENGINEERING.md](specs/ENGINEERING.md) 第 5 节）。
 
 1. **每周一次**（[W01](W-上游借鉴/W01-定期对照/README.md)）：拉取（手机版用主仓库的远程 `upstream`：`git fetch --no-tags upstream master`，看 `git log <上次看到的提交>..upstream/master`；其余在 `~/ref/` 下 `git pull`）。
 2. **逐条对照**：只看修复和新功能；每一条先在 4.x 的代码里找对应位置（文件:行），判断是“4.x 也有这个问题”“可以借鉴”“已经有”“不适用”。
@@ -225,21 +225,21 @@ to = ["A07.13"]                # 去向：实现这个提议或反馈的任务�
 ## 10. 真机验证
 
 - **设备**：Redmi K90 Pro Max（Android 17，120 Hz，`192.168.1.2:5555`），随时可用；需要时可以把测试包切到前台。
-- **测试包**：`com.mystyle.purelive.v4dev`（profile 或 debug 构建，`applicationIdSuffix = ".v4dev"`）。
-- **不碰**：用户装的正式包 `com.mystyle.purelive` 和 3.x 的数据；Windows 上 `D:\Soft\PureLive`、`D:\Soft\pure_live` 和开机启动项。
+- **测试包**：`com.tudoukey.swipeworld.v4dev`（profile 或 debug 构建，`applicationIdSuffix = ".v4dev"`）。
+- **不碰**：用户装的正式包 `com.tudoukey.swipeworld` 和 3.x 的数据；Windows 上 `D:\Soft\SwipeWorld`、`D:\Soft\swipe_world` 和开机启动项。
 - **每次点按前确认前台是测试包**；截图缩到宽 540 再看。
 - verify.md 写：设备、构建（提交）、逐条步骤和结果、截图（放任务文件夹的 `verify/` 里）。
 
 ## 11. 发布
 
 1. **版本号**：换安装包就必须改版本号（3.x 只比较版本号；4.x 从 Y02.1 起版本号相同时再比构建号，但 3.x 用户仍然只认版本号）；构建号同时加一。打标签前跑 `python3 tools/release/check_version.py`，和 master 上的 `assets/version.json` 比，版本号没变或构建号没变大就不通过。Android 的 versionCode = ABI 编号 × 1000 + 构建号（v7a 6、arm64 7、x86_64 9）。
-2. 改 `apps/pure_live/pubspec.yaml` 和 `features/version/app_version.dart`，写发布说明（[Y03](Y-发布和运营/Y03-发布说明和README/README.md) 的 `releases/`）。
+2. 改 `apps/swipe_world/pubspec.yaml` 和 `features/version/app_version.dart`，写发布说明（[Y03](Y-发布和运营/Y03-发布说明和README/README.md) 的 `releases/`）。
 3. 构建：`flutter build apk --release --split-per-abi`（门禁不在跑的时候）；签名用维护者调试密钥（和 3.x 同一证书，见 D-006）。苹果平台：推送后手动运行 `.github/workflows/apple.yml`（同一提交），看两张启动截图都进了首页；建好发布页（可以先是草稿）后运行 `apple-publish.yml`（参数：那次运行的编号和标签），它在 GitHub 上核对 SHA-256 后把四个包挂上去（D-041）。
 4. 检查：包名、versionCode、签名证书、通知图标资源、16 KB 对齐（命令见 [Y01](Y-发布和运营/Y01-版本签名和发布/README.md) 的记录）。Linux 和 Windows 包要启动后截图，确认进了首页：只看“进程没退出”不够，启动失败页也不会退出（5.0.0～5.4.0 的 Linux 包一直停在“没能启动”，没被发现）。
 5. 用同一提交的测试包在 K90 上冒烟。
 6. 打标签、建发布页、上传安装包和 SHA256SUMS。
 7. **最后**改 `assets/version.json` 和 `assets/releases.json`（5.x 从本仓库 master 读它们检查更新），门禁通过后推送。
-8. **同步到旧仓库**：3.x 和 4.x 从旧仓库 wzgrx/pure_live（本地远端 `legacy`）的 master 读更新文件，所以把这两个文件原样提交到旧仓库 master（只改这两个文件，下载地址指向本仓库的发布页）。旧仓库不再开发，也不删除；它的 README 是搬家说明、发布页最新是 `moved-to-PureLive`（V02.7），不要改回。
+8. **同步到旧仓库**：3.x 和 4.x 从旧仓库 tudoukey/SwipeWorld（本地远端 `legacy`）的 master 读更新文件，所以把这两个文件原样提交到旧仓库 master（只改这两个文件，下载地址指向本仓库的发布页）。旧仓库不再开发，也不删除；它的 README 是搬家说明、发布页最新是 `moved-to-SwipeWorld`（V02.7），不要改回。
 
 ## 12. 维护
 

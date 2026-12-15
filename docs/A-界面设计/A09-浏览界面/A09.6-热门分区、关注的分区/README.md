@@ -57,7 +57,7 @@
 
 ### 设计时 v4 的偏差（参考）
 
-`apps/pure_live/lib/features/areas/favorite_areas_view.dart`：平台标签带数量；“全部”里卡片左上角显示平台图标；长按直接取消关注（没有菜单）。`features/hot_areas/hot_areas_page.dart` 另行实现，未逐项对照。
+`apps/swipe_world/lib/features/areas/favorite_areas_view.dart`：平台标签带数量；“全部”里卡片左上角显示平台图标；长按直接取消关注（没有菜单）。`features/hot_areas/hot_areas_page.dart` 另行实现，未逐项对照。
 
 ## 各版的经过
 
@@ -126,7 +126,7 @@
 |---|---|
 | Android 手机 | 关注分区竖屏 3 列；平台显示是长列表，窄屏或字体放大时开关换到名字下面（照 v3） |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 关注分区 1280 宽 8 列（单独打开的页面，没有侧边栏，也没有翻页条，照 v3）；平台显示内容限宽 720 居中；电脑上右键卡片等于长按，把手用鼠标拖 |
-| 电视 | 这个任务不出图。电视的关注分区在 A17.3（pure_live_TV `modules/live/favorite_areas/`），用同一个分区卡片的电视样式，长按确认键等于长按菜单；平台显示在电视设置（A17.9）里，遥控器排序用“上移、下移”代替拖动 |
+| 电视 | 这个任务不出图。电视的关注分区在 A17.3（SwipeWorld_TV `modules/live/favorite_areas/`），用同一个分区卡片的电视样式，长按确认键等于长按菜单；平台显示在电视设置（A17.9）里，遥控器排序用“上移、下移”代替拖动 |
 | 苹果平台 | iPhone 同 Android 手机，左边缘滑动返回；iPad 同平板；macOS 同 Windows。没有别的差异 |
 
 ## 待选和决定
@@ -152,12 +152,12 @@
 ## 实现和验证
 
 - 实现：c1～c10、Z1～Z3 都做了（逐条见 [record.md](record.md)）。现在的代码：
-  - 关注分区：`apps/pure_live/lib/features/areas/favorite_areas_view.dart`（`favoriteAreaTabs` `:31`：“全部”加有关注分区的平台，顺序照“平台显示”，其余排后面；`FavoriteAreasView` `:49`），路由 `RoutePath.kFavoriteAreas`（`routes/route_path.dart:14`，`app_router.dart:66` 打开 `AreasPage` 的关注分区视图）；卡片和长按对话框同分区页（`area_card.dart`、`areas_common.dart:50`），“全部”里第二行“平台 · 分类”（`areaPlatformAndCategory`，`areas_common.dart:42`），去掉了 v4 “全部”里卡片左上角的平台图标和标签上的数量；没关注时“未发现分区”、说明、“去分区”（从分区页打开时返回分区页，否则打开分区页）。
-  - 平台显示：`apps/pure_live/lib/features/hot_areas/hot_areas_page.dart`（`toggleHotArea` `:13`、`reorderHotAreas` `:25`、`preferredAfter` `:35`、`hotAreasMaxWidth` 720 `:39`、`HotAreasPage` `:55`；说明 `hot-areas-note` `:179`、“显示”组 `:222`、“隐藏”组 `:236`、六点把手 `AppIcons.dragHandle` `:124`），路由 `RoutePath.kSettingsHotAreas`（`app_router.dart:63`）。
+  - 关注分区：`apps/swipe_world/lib/features/areas/favorite_areas_view.dart`（`favoriteAreaTabs` `:31`：“全部”加有关注分区的平台，顺序照“平台显示”，其余排后面；`FavoriteAreasView` `:49`），路由 `RoutePath.kFavoriteAreas`（`routes/route_path.dart:14`，`app_router.dart:66` 打开 `AreasPage` 的关注分区视图）；卡片和长按对话框同分区页（`area_card.dart`、`areas_common.dart:50`），“全部”里第二行“平台 · 分类”（`areaPlatformAndCategory`，`areas_common.dart:42`），去掉了 v4 “全部”里卡片左上角的平台图标和标签上的数量；没关注时“未发现分区”、说明、“去分区”（从分区页打开时返回分区页，否则打开分区页）。
+  - 平台显示：`apps/swipe_world/lib/features/hot_areas/hot_areas_page.dart`（`toggleHotArea` `:13`、`reorderHotAreas` `:25`、`preferredAfter` `:35`、`hotAreasMaxWidth` 720 `:39`、`HotAreasPage` `:55`；说明 `hot-areas-note` `:179`、“显示”组 `:222`、“隐藏”组 `:236`、六点把手 `AppIcons.dragHandle` `:124`），路由 `RoutePath.kSettingsHotAreas`（`app_router.dart:63`）。
 - 保留的 v4 内容：“恢复默认”按钮（v4 加的，在“显示”组标题右边，`hot-areas-reset` `:212`，确认框 `:79-85`）：设计没画也没列为偏差，所以留着；不要的话删掉这一个按钮。
 - 偏差：“记住上次的平台”只在页面存在期间（v4 原样）。
 - 没有新设置（`hotAreasList`、`preferPlatform` 照旧）。门禁：`hot_areas` 直接写的颜色和图标 3 → 0（关注分区计入 `areas`，见 A09.4）。
 - 提交：代码 `8b66eed6b`（`feat(ui): U.4d areas, U.4e area rooms, U.4f followed areas and platform display`）；合并 `0e46099b2`（2026-10-01）；登记表写的是记录提交 `7daeb3805`。
-- 自动测试：`apps/pure_live/test/features/areas/areas_test.dart`：关注分区的标签只列有关注的平台、“虎牙 · 分类”；没关注时的说明和“去分区”；平台显示限宽 720、六点把手只在显示组、开关对齐、新说明；原有的开关测试照实改了组标题文字。
+- 自动测试：`apps/swipe_world/test/features/areas/areas_test.dart`：关注分区的标签只列有关注的平台、“虎牙 · 分类”；没关注时的说明和“去分区”；平台显示限宽 720、六点把手只在显示组、开关对齐、新说明；原有的开关测试照实改了组标题文字。
 - 真机：**没有记录**（S02.2、S02.3 都没看关注分区和平台显示；没有 `verify.md`）。要看的：分区页右下“关注分区”打开、只列有关注的平台、长按“取消关注”先确认后卡片消失；设置 → 平台显示与授权 → 平台显示：关掉一个平台它移到“隐藏”组、按住把手拖动排序、关最后一个时提示“请至少保留一个可见直播平台。”、热门和分区的平台标签跟着变（[CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 4 节第 4 条）。登记表问题见[子分类页](../README.md)“已知问题”。
 - 留下的问题：“恢复默认”去留（维护者看一眼）；电视的平台排序（A17.9）；电脑上 Esc 不返回（A05.1）。

@@ -48,7 +48,7 @@ def safe_zip(archive):
                     if part=='..':
                         need(bool(parts),'zip-link-escape');parts.pop()
                     elif part!='.':parts.append(part)
-                need(parts and parts[0]=='PureLive.app','zip-link-outside-app')
+                need(parts and parts[0]=='SwipeWorld.app','zip-link-outside-app')
 def classified_block(reason):
     return reason in {'accessibility-not-trusted','event-post-access-not-granted','left-button-already-down','foreign-button-before-down','single-owned-display-required','no-window-server-session','insufficient-visible-window','unexpected-normal-geometry','drag-destination-insufficiently-visible','point-occluded','point-outside-proven-title-band','menu-notifications-unsupported','menu-observer-unavailable','menu-bar-items-unavailable','ambiguous-ax-windows','ambiguous-cg-windows','ax-fullscreen-not-settable'} or reason.startswith(('ax-unavailable-','ax-timeout-','window-ax-timeout-','hit-timeout-','hit-element-timeout-'))
 def execute(args):
@@ -86,14 +86,14 @@ def execute(args):
     need(sha(probe)==args.probe_sha and sha(launcher)==args.launcher_sha,'compiled-tool-digests')
     private_archive=stage/'normal-package.zip';shutil.copyfile(archive,private_archive);need(sha(private_archive)==expected[0],'private-archive-copy')
     extraction=run(['/usr/bin/ditto','-x','-k',private_archive,stage],timeout=30);need(extraction.returncode==0,'normal-extract-failed')
-    app=stage/'PureLive.app';binary=(app/'Contents/MacOS/PureLive').resolve();aot=(app/'Contents/Frameworks/App.framework/Versions/A/App').resolve()
+    app=stage/'SwipeWorld.app';binary=(app/'Contents/MacOS/SwipeWorld').resolve();aot=(app/'Contents/Frameworks/App.framework/Versions/A/App').resolve()
     need(binary.is_relative_to(app)and aot.is_relative_to(app),'normal-bundle-links')
     signature=run(['/usr/bin/codesign','--verify','--deep','--strict',app]);need(signature.returncode==0,'normal-signature-before')
     before={'binary':sha(binary),'aot':sha(aot),'bundle':inventory(app)}
     info=plistlib.loads((app/'Contents/Info.plist').read_bytes())
-    version=re.search(r'^version:\s*([^\s]+)\s*$',(workspace/'apps/pure_live/pubspec.yaml').read_text(),re.M).group(1)
+    version=re.search(r'^version:\s*([^\s]+)\s*$',(workspace/'apps/swipe_world/pubspec.yaml').read_text(),re.M).group(1)
     need(version==info['CFBundleShortVersionString']+'+'+info['CFBundleVersion'],'normal-package-version')
-    need(sha(workspace/'apps/pure_live/lib/app/desktop/title_bar.dart')==TITLE_SHA,'title-band-source-changed')
+    need(sha(workspace/'apps/swipe_world/lib/app/desktop/title_bar.dart')==TITLE_SHA,'title-band-source-changed')
     input_manifest=stage/'launch-input.json'
     save(input_manifest,{'source_commit':source,'producer_head_sha':producer['head_sha'],'producer_run_id':str(args.run_id),'normal_entrypoint':'lib/main.dart','artifact_checksum_verified':True,'codesign_before_verified':True,'bundle_inventory_sha256':before['bundle'],'archive_path':str(private_archive),'archive_sha256':expected[0],'app_path':str(app),'binary_sha256':before['binary'],'aot_sha256':before['aot'],'nonce':nonce,'title_bar_source_sha256':TITLE_SHA,'title_bar_height':28})
     # Runtime budget excludes tool compilation/package verification. Launch,

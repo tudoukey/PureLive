@@ -8,7 +8,7 @@
 
 - 包括：
   - **方向**：`platform/screen_orientation.dart` 的 `ScreenOrientation.landscape()`（Flutter 的两个横向 + Android 的 `SENSOR_LANDSCAPE`）、原生 `SystemAccessPlugin.sensorLandscape`；直播间和多画面进、出全屏时请求的方向（`live_play_page.dart`、`multiview_page.dart` 里的调用）。
-  - **刷新率的原生部分**：`MainActivity.kt` 的 `pure_live/display_mode` 通道和 `applyRefreshRate`（Android 12+ 在 Flutter 的 Surface 上声明帧率、8～11 用窗口的首选刷新率、16+ 不播放时声明最低刷新率）、显示器变化的监听；Dart 一侧 `platform/display_mode.dart` 的通道封装。
+  - **刷新率的原生部分**：`MainActivity.kt` 的 `swipe_world/display_mode` 通道和 `applyRefreshRate`（Android 12+ 在 Flutter 的 Surface 上声明帧率、8～11 用窗口的首选刷新率、16+ 不播放时声明最低刷新率）、显示器变化的监听；Dart 一侧 `platform/display_mode.dart` 的通道封装。
   - **屏幕常亮**：`packages/live_player/lib/src/screen_wake.dart`（全应用一个计数）和 `LiveVideoView.keepScreenOn`；直播间、应用内小窗按设置“屏幕常亮”（`enableScreenKeepOn`）传值。
 - 不包括（归哪里）：
   - 选哪个刷新率（策略：帧率的整数倍、没有整数倍时取最高、系统限速提示、设置里的“界面刷新率”）→ R02（R02.1、R02.2，`logic/room_refresh_rate.dart` 和 `display_mode.dart` 里的计算函数）。
@@ -33,14 +33,14 @@ LivePlayPage._enterFullscreen（live_play_page.dart:524）
   跟随系统且不是“横屏全屏”胶囊 → ScreenOrientation.free() = []（:551，UNSPECIFIED）
   其他 → ScreenOrientation.landscape()（:553）
         = setPreferredOrientations([landscapeLeft, landscapeRight])（Flutter → Android USER_LANDSCAPE，旋转锁开时不翻）
-        + Android：通道 pure_live/system_access 的 sensorLandscape → requestedOrientation = SENSOR_LANDSCAPE（SystemAccessPlugin.kt:112）
+        + Android：通道 swipe_world/system_access 的 sensorLandscape → requestedOrientation = SENSOR_LANDSCAPE（SystemAccessPlugin.kt:112）
   退出 _exitFullscreen（:572）→ _restoreSystemUi（:591）→ ScreenOrientation.restore(upright: 胶囊进的)（:70）
         Android 问通道 autoRotate（SystemAccessPlugin.kt:122，只读 ACCELEROMETER_ROTATION）
         关着、问不到或 upright → [portraitUp]，3 秒（settle）后 []；开着 → 直接 []；iOS 直接 []
   多画面同样：landscape()（multiview_page.dart:403），退出 restore()（:416）
   下一次 setPreferredOrientations 会覆盖 SENSOR_LANDSCAPE
 刷新率：RoomRefreshRate（logic/room_refresh_rate.dart:13）→ DisplayMode.setPlayback（display_mode.dart:260）
-  → 通道 pure_live/display_mode setHighRefreshRate {enabled, frameRate, refreshRate}（MainActivity.kt:217）
+  → 通道 swipe_world/display_mode setHighRefreshRate {enabled, frameRate, refreshRate}（MainActivity.kt:217）
   → applyRefreshRate（:784）：播放中 Android 12+ Surface.setFrameRate(帧率, FIXED_SOURCE, 只在无缝时切换)；
      8～11 窗口 preferredRefreshRate；不播放且要高刷：16+ setFrameRate(最高, AT_LEAST)，8～15 窗口首选；否则都清掉
   显示器变化（onDisplayChanged）、回到前台 → 160 ms 后重新声明（新的 Surface 会忘掉声明）→ displayModeChanged 告诉 Dart
@@ -54,26 +54,26 @@ LivePlayPage._enterFullscreen（live_play_page.dart:524）
 
 | 文件 | 职责 |
 |---|---|
-| `apps/pure_live/lib/platform/screen_orientation.dart`（104 行） | `ScreenOrientation`：`landscape()`（:37，先 Flutter 的两个横向，再在 Android 上调 `sensorLandscape`；通道出错时只是不翻转）、`portrait()`（:54）、`free()`（:60）、`restore({upright})`（:70，O05.3）；全应用一个“放开”定时器（`settle` 3 秒），任何请求先取消它（`_claim` :88） |
-| `apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/SystemAccessPlugin.kt` | `sensorLandscape`（:116-120）：`requestedOrientation = SCREEN_ORIENTATION_SENSOR_LANDSCAPE`；没有 Activity 时回答 false。`autoRotate`（:122-125）：只读 `Settings.System.ACCELEROMETER_ROTATION` |
-| `apps/pure_live/lib/features/live_play/live_play_page.dart` | `_enterFullscreen`（:524，方向 :548-554）、`_enterPortraitFullscreen`（:560）、`_exitFullscreen`（:572）、`_restoreSystemUi`（:591） |
-| `apps/pure_live/lib/features/multiview/multiview_page.dart` | 全屏 `ScreenOrientation.landscape()`（:403）、退出 `ScreenOrientation.restore()`（:416） |
-| `apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/MainActivity.kt` | `pure_live/display_mode`（:211-230：`setHighRefreshRate`、`getDisplayModeInfo`）；`highRefreshRateEnabled`、`playbackFrameRate`、`playbackWindowRate`（:102-110）；显示器监听（:142-153、`registerDisplayListener` :742）；`applyRefreshRate`（:784-835，只用数值不用类别，注释 :781-782）；`applySurfaceFrameRate`（:842，`CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS`）；`flutterSurfaceView`（:860）；`displayModeInfo`（:875） |
-| `apps/pure_live/lib/platform/display_mode.dart`（376 行） | `DisplayModeInfo`（:12）、`PlaybackRefresh`（:92）、计算函数 `normalizeFrameRate`、`frameRateMultiples`、`playbackRefreshRate`（:111-170，归 R02）；`DisplayMode`（:171：`applyHighRefreshRate` :250、`setPlayback` :260、60 Hz 限速检测 `_checkLimit` :327） |
-| `apps/pure_live/lib/features/live_play/logic/room_refresh_rate.dart`（77 行） | `RoomRefreshRate`（:13）：直播间播放时按会话的帧率调 `DisplayMode.setPlayback`（R02.1） |
+| `apps/swipe_world/lib/platform/screen_orientation.dart`（104 行） | `ScreenOrientation`：`landscape()`（:37，先 Flutter 的两个横向，再在 Android 上调 `sensorLandscape`；通道出错时只是不翻转）、`portrait()`（:54）、`free()`（:60）、`restore({upright})`（:70，O05.3）；全应用一个“放开”定时器（`settle` 3 秒），任何请求先取消它（`_claim` :88） |
+| `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/SystemAccessPlugin.kt` | `sensorLandscape`（:116-120）：`requestedOrientation = SCREEN_ORIENTATION_SENSOR_LANDSCAPE`；没有 Activity 时回答 false。`autoRotate`（:122-125）：只读 `Settings.System.ACCELEROMETER_ROTATION` |
+| `apps/swipe_world/lib/features/live_play/live_play_page.dart` | `_enterFullscreen`（:524，方向 :548-554）、`_enterPortraitFullscreen`（:560）、`_exitFullscreen`（:572）、`_restoreSystemUi`（:591） |
+| `apps/swipe_world/lib/features/multiview/multiview_page.dart` | 全屏 `ScreenOrientation.landscape()`（:403）、退出 `ScreenOrientation.restore()`（:416） |
+| `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/MainActivity.kt` | `swipe_world/display_mode`（:211-230：`setHighRefreshRate`、`getDisplayModeInfo`）；`highRefreshRateEnabled`、`playbackFrameRate`、`playbackWindowRate`（:102-110）；显示器监听（:142-153、`registerDisplayListener` :742）；`applyRefreshRate`（:784-835，只用数值不用类别，注释 :781-782）；`applySurfaceFrameRate`（:842，`CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS`）；`flutterSurfaceView`（:860）；`displayModeInfo`（:875） |
+| `apps/swipe_world/lib/platform/display_mode.dart`（376 行） | `DisplayModeInfo`（:12）、`PlaybackRefresh`（:92）、计算函数 `normalizeFrameRate`、`frameRateMultiples`、`playbackRefreshRate`（:111-170，归 R02）；`DisplayMode`（:171：`applyHighRefreshRate` :250、`setPlayback` :260、60 Hz 限速检测 `_checkLimit` :327） |
+| `apps/swipe_world/lib/features/live_play/logic/room_refresh_rate.dart`（77 行） | `RoomRefreshRate`（:13）：直播间播放时按会话的帧率调 `DisplayMode.setPlayback`（R02.1） |
 | `packages/live_player/lib/src/screen_wake.dart`（45 行） | `ScreenWake`：`hold`、`release`、全应用计数，`apply` 默认 `WakelockPlus.toggle` |
 | `packages/live_player/lib/src/video_view.dart` | `LiveVideoView.keepScreenOn`（:28，默认开）、`_syncWake`（:77）；media_kit `Video` 自带的常亮关掉 |
-| `apps/pure_live/lib/features/live_play/player/player_view.dart`、`mini/floating_window.dart` | 直播间画面（:503-516）和应用内小窗（:187）传 `enableScreenKeepOn` |
+| `apps/swipe_world/lib/features/live_play/player/player_view.dart`、`mini/floating_window.dart` | 直播间画面（:503-516）和应用内小窗（:187）传 `enableScreenKeepOn` |
 
 测试：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/pure_live/test/features/live_play/live_play_layouts_test.dart` | 假的 `pure_live/system_access`（:64-74，`autoRotate` 默认关）；O05.3 组（:337）：自动旋转关着时全屏按钮、双击进出都先竖屏再放开，开着时直接放开，全屏里关掉直播间也先竖屏；“横屏全屏”胶囊进入时先两个横向再 `sensorLandscape`、退出转回竖屏 |
-| `apps/pure_live/test/platform/screen_orientation_test.dart`（6 个） | `ScreenOrientation.restore`：关着、开着、问不到、`upright`、3 秒内再进全屏不被放开、iOS |
-| `apps/pure_live/test/features/live_play/live_play_page_test.dart` | 屏幕常亮：关时直播间不请求，再开立即请求，离开释放（:439，F.1a） |
+| `apps/swipe_world/test/features/live_play/live_play_layouts_test.dart` | 假的 `swipe_world/system_access`（:64-74，`autoRotate` 默认关）；O05.3 组（:337）：自动旋转关着时全屏按钮、双击进出都先竖屏再放开，开着时直接放开，全屏里关掉直播间也先竖屏；“横屏全屏”胶囊进入时先两个横向再 `sensorLandscape`、退出转回竖屏 |
+| `apps/swipe_world/test/platform/screen_orientation_test.dart`（6 个） | `ScreenOrientation.restore`：关着、开着、问不到、`upright`、3 秒内再进全屏不被放开、iOS |
+| `apps/swipe_world/test/features/live_play/live_play_page_test.dart` | 屏幕常亮：关时直播间不请求，再开立即请求，离开释放（:439，F.1a） |
 | `packages/live_player/test/frame_rate_test.dart` | `ScreenWake`：关时不请求、开时立即请求、视图销毁释放（:102）；两个视图共用计数、暂停释放（:118） |
-| `apps/pure_live/test/platform/display_mode_test.dart`（6 个）、`test/features/live_play/room_refresh_rate_test.dart`（10 个） | 刷新率的通道和策略（R02） |
+| `apps/swipe_world/test/platform/display_mode_test.dart`（6 个）、`test/features/live_play/room_refresh_rate_test.dart`（10 个） | 刷新率的通道和策略（R02） |
 
 多画面：`multiview_page_test.dart` 的 O05.3 一条测退出时先竖屏再放开；进全屏的翻转只在真机看（S02.5 的 1D-06）。
 
@@ -102,7 +102,7 @@ LivePlayPage._enterFullscreen（live_play_page.dart:524）
 
 ## 测试和验证
 
-- 自动测试：`cd apps/pure_live && flutter test test/features/live_play/live_play_layouts_test.dart test/features/live_play/live_play_page_test.dart test/platform/display_mode_test.dart test/features/live_play/room_refresh_rate_test.dart`；`cd packages/live_player && flutter test test/frame_rate_test.dart`。只测到通道的调用。
+- 自动测试：`cd apps/swipe_world && flutter test test/features/live_play/live_play_layouts_test.dart test/features/live_play/live_play_page_test.dart test/platform/display_mode_test.dart test/features/live_play/room_refresh_rate_test.dart`；`cd packages/live_player && flutter test test/frame_rate_test.dart`。只测到通道的调用。
 - 真机：方向 `adb shell dumpsys window | grep -i -E 'mRotation|mCurrentRotation|requestedOrientation'`、`adb shell dumpsys activity activities | grep -i requestedOrientation`；常亮 `adb shell dumpsys power | grep -i -A2 wake`；刷新率 `adb shell dumpsys SurfaceFlinger | grep -i 'refresh\|fps'`。清单：CHECKLIST 第 1 节第 5、7、18 条；S02.5 的 1B-21、1B-22、1D-06。
 
 ## 路线

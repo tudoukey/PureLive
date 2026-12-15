@@ -23,6 +23,9 @@ import (
 )
 
 const (
+	// Upstream signed playback-config endpoint, retained as-is: the
+	// config is signed by the upstream key below, so the URL cannot be
+	// renamed without breaking the fetch.
 	DefaultPlaybackConfigURL       = "https://dl.imclawd.tech/mydouyin/hg-playback.json"
 	DefaultPlaybackConfigPublicKey = "B7L0fiMl3NgA3GUVbRP8BQpLcQ2dQRgQYgwPjEd2164="
 

@@ -22,7 +22,7 @@
 
 | 方面 | 3.x（`v3.2.11`，文件:行） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 未开播的房间什么时候开始播 | 进房时一次；之后只有用户点“刷新”或重新进房（没有定时刷新，`lib/modules/live_play/controllers/live_play_controller.dart` 没有周期计时器） | 每 60 秒 `refreshDetail`（`apps/pure_live/lib/features/live_play/logic/room_controller.dart:325-327`），不在播而现在能播就 `load()`（`:775-777`），**不管应用在不在前台** | 前台、画中画：照现在（开播后 60 秒内自动开始，A07.7 的“开播后会自动开始播放”）；后台：只更新状态，回前台时再 `load()` |
+| 未开播的房间什么时候开始播 | 进房时一次；之后只有用户点“刷新”或重新进房（没有定时刷新，`lib/modules/live_play/controllers/live_play_controller.dart` 没有周期计时器） | 每 60 秒 `refreshDetail`（`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:325-327`），不在播而现在能播就 `load()`（`:775-777`），**不管应用在不在前台** | 前台、画中画：照现在（开播后 60 秒内自动开始，A07.7 的“开播后会自动开始播放”）；后台：只更新状态，回前台时再 `load()` |
 | 离开应用时的规则 | `lib/player/core/playback_lifecycle_coordinator.dart:109-143`：离开 1.5 秒后，没有后台播放就 `pauseForLifecycle`，回来恢复 | `logic/background_playback.dart:472-491` `onHidden`：1.5 秒后**只判断一次**，那时会话是 `paused`/`idle`/`stopped` 就直接返回（`:485`），之后才开始的播放没人管；`onResumed`（`:493-506`）只恢复“我们暂停的” | 离开时记下“离开时在不在播”；后台期间开始的播放不再漏掉 |
 | 后台发现下播又开播 | 不会自动接（没有定时刷新） | `refreshDetail` 里“播放出错且平台说已下播”→ `load()`（`:779-781`）→ 未开播时 `_stopStream` 把会话停掉（`:387-391`、`:399-405`）；之后开播再 `load()` | 允许后台继续时照旧自动接上 |
 | 媒体通知 | 每次开播都 `LiveAudioService.start`（`lib/player/core/player_manager.dart:333`），一直显示 | 只在后台播放或助眠、并且在前台时才第一次显示（`_syncNotification`，`background_playback.dart:431-459`，`:438` `if (_hidden) return`）；会话停了（不是 `opening`）就 `hide`（`:455-458`）；后台里再开播也不会再显示 | 后台期间不隐藏：会话因为重载、下播停下时通知改成“暂停”样子，重新播放时改回“播放”；只在离开直播间、或用户关掉后台播放时隐藏 |
@@ -38,7 +38,7 @@
 
 ## 验证
 
-- 自动测试：`apps/pure_live/test/features/live_play/live_play_more_test.dart` 加两个用例（离开时未开播，后台刷新发现开播不打开引擎、回前台后打开；后台播放中下播又开播，通知没有被隐藏、状态先暂停后播放），`live_play_controller_test.dart:178` 的“刷新后自动开播”照旧通过（前台）。通知要能在测试里看到：给 `RoomMediaNotification` 加一个 `@visibleForTesting` 的记录口子（见任务书）。
+- 自动测试：`apps/swipe_world/test/features/live_play/live_play_more_test.dart` 加两个用例（离开时未开播，后台刷新发现开播不打开引擎、回前台后打开；后台播放中下播又开播，通知没有被隐藏、状态先暂停后播放），`live_play_controller_test.dart:178` 的“刷新后自动开播”照旧通过（前台）。通知要能在测试里看到：给 `RoomMediaNotification` 加一个 `@visibleForTesting` 的记录口子（见任务书）。
 - 真机：K90 上三种情况各走一遍（任务书“真机验证”）；没做之前是“未开始”。
 
 ## 留下的问题

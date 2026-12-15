@@ -17,7 +17,7 @@
 
 | 方面 | 3.x（`v3.2.11`，文件:行） | 改之前（4.x） | 现在（文件:行） |
 |---|---|---|---|
-| 帧基准 | 没有 | 没有 | `apps/pure_live/integration_test/perf_test.dart`（9 组数字）、`perf/frame_report.dart`（4.1 节判定） |
+| 帧基准 | 没有 | 没有 | `apps/swipe_world/integration_test/perf_test.dart`（9 组数字）、`perf/frame_report.dart`（4.1 节判定） |
 | 浮窗拖动 | 整个小窗 80% 不透明 | 同 3.x（`AnimatedOpacity`） | 拖动时不变（`features/live_play/mini/floating_window.dart`） |
 | 默认转圈 | `ShaderMask` 给白色圆环套扫描渐变 | 同 3.x（`live_ui` 的 `loading_styles.dart:173`） | `CustomPaint` + `Paint.shader` 直接描边，自己的 `RepaintBoundary`（`packages/live_ui/lib/src/widgets/loading_styles.dart`） |
 | 热门列表的指示器 | 刷新时下拉头、顶部进度条和列表尾三处转 | 同 3.x | 刷新时下拉头和顶部进度条；列表尾只在加载更多时转；两个指示器各自重绘边界（`shared/rooms/room_grid.dart`） |
@@ -48,7 +48,7 @@
 
 ## 验证
 
-- 自动测试：`cd packages/live_ui && flutter test test/loading_ring_test.dart`；`cd apps/pure_live && flutter test test/perf_frame_report_test.dart test/image_cache_budget_test.dart test/features/popular/popular_test.dart test/features/live_play/live_play_mini_window_test.dart`；基准能跑：`flutter test integration_test/perf_test.dart -d flutter-tester --dart-define=PERF_QUICK=true`。
+- 自动测试：`cd packages/live_ui && flutter test test/loading_ring_test.dart`；`cd apps/swipe_world && flutter test test/perf_frame_report_test.dart test/image_cache_budget_test.dart test/features/popular/popular_test.dart test/features/live_play/live_play_mini_window_test.dart`；基准能跑：`flutter test integration_test/perf_test.dart -d flutter-tester --dart-define=PERF_QUICK=true`。
 - 真机：**待真机**，步骤见 [verify.md](verify.md)（跑基准约 5 分钟 + 手动看浮窗、转圈、列表指示、图片缓存）。
 
 ## 留下的问题

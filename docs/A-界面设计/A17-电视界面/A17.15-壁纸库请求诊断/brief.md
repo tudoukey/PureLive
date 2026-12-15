@@ -1,6 +1,6 @@
 # A17.15 接 A17.8：壁纸库请求故障复现与诊断
 
-来源：[issue #38](https://github.com/wzgrx/PureLive/issues/38)。从 5.4.12 完整收尾的主分支开始；计划在同一提交构建 5.4.13+5117。
+来源：[issue #38](https://github.com/tudoukey/SwipeWorld/issues/38)。从 5.4.12 完整收尾的主分支开始；计划在同一提交构建 5.4.13+5117。
 
 ## 清点与方案
 

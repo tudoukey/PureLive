@@ -18,7 +18,7 @@ SHOWROOM（日本偶像直播）直播间能看到观众评论，带网页上的
 |---|---|
 | 参数 | `ShowroomDanmakuArgs(roomId, host, key)`：`host`、`key` 就是 `live/live_info` 的 `bcsvr_host`、`bcsvr_key`，进房和录制详情在直播中时给出（E03.6），刷新和未开播没有。连接再用平台层的 `ShowroomApi.danmakuArgs` 检查一次（`checked` :50～53）：主机是 `showroom-live.com` 或子域（转小写，不带端口、路径），键不超过 256 字、不含空白和控制字符；不合格以 `connectionFailed`（`No usable comment server or key`）结束，不握手（`target` :147～151） |
 | 地址 | `wss://<bcsvr_host>/`（443 端口，`endpoint` :41）；`live_info` 给的 `bcsvr_port` 8080 实测握手 10 s 超时，不用 |
-| 握手 | 请求头 `origin: https://www.showroom-live.com` 和平台层的 Chrome 140 UA（`socketHeaders` :35，取 `ShowroomApi`；服务端其实不看，不带也能连）；默认 `dart:io` 握手；按平台 `showroom` 走代理（`apps/pure_live/lib/app/platforms.dart:222`） |
+| 握手 | 请求头 `origin: https://www.showroom-live.com` 和平台层的 Chrome 140 UA（`socketHeaders` :35，取 `ShowroomApi`；服务端其实不看，不带也能连）；默认 `dart:io` 握手；按平台 `showroom` 走代理（`apps/swipe_world/lib/app/platforms.dart:222`） |
 | 订阅 | 打开后发文本 `SUB\t<bcsvr_key>`（`subscribe` :44），随即就绪（`onOpen` :166～172）；键形如 `<16 位十六进制>:<live_id>`，每场直播一个、所有观众相同、不需要令牌；服务端不确认，键不对只是收不到消息；每次重连重新订阅、再报一次就绪；没有加入超时（`socketPolicy` :139～141 只写心跳） |
 | 心跳 | 每 60 s 发 `PING\tshowroom`（`heartbeatInterval` :22、`ping` :25、`heartbeatFrame` :184），打开后第一次在 60 s 时；服务端约 0.3 s 回 `ACK\tshowroom`（`ack` :28），不上报。网页不发心跳，但没人说话的房间 90 s 里只有 `ACK`，靠它喂无消息检测：max(3 × 60 s, 90 s) = 180 s |
 | 重连 | 框架默认（`DanmakuSocketPolicy`，`packages/live_danmaku/lib/src/socket_connection.dart:15～25`）：一个地址，间隔 2、3、4、5、6、6、6、6 s，连续 8 次失败以 `reconnectsExhausted` 结束，收到任何帧清零 |
@@ -30,9 +30,9 @@ SHOWROOM（日本偶像直播）直播间能看到观众评论，带网页上的
 
 | 方面 | 3.x（`~/ref/v3ref/lib/...`） | 现在 | 要做到 |
 |---|---|---|---|
-| 评论 | 3.x 有 SHOWROOM 这个平台但没有评论：`ShowroomSite.getDanmaku() => EmptyDanmaku()`（`core/site/showroom/showroom_site.dart:46`），直播间只提示一次 `remote_danmaku_not_integrated`（`modules/live_play/controllers/danmaku_controller.dart:146～150`） | `ShowroomDanmakuConnection`（`showroom.dart:132`）继承 `DanmakuSocketConnection`；协议 `ShowroomDanmakuProtocol`（:20）；应用登记在 `apps/pure_live/lib/app/platforms.dart:222` | 有评论（已做） |
+| 评论 | 3.x 有 SHOWROOM 这个平台但没有评论：`ShowroomSite.getDanmaku() => EmptyDanmaku()`（`core/site/showroom/showroom_site.dart:46`），直播间只提示一次 `remote_danmaku_not_integrated`（`modules/live_play/controllers/danmaku_controller.dart:146～150`） | `ShowroomDanmakuConnection`（`showroom.dart:132`）继承 `DanmakuSocketConnection`；协议 `ShowroomDanmakuProtocol`（:20）；应用登记在 `apps/swipe_world/lib/app/platforms.dart:222` | 有评论（已做） |
 | 人数 | 列表人数是本场累计观看 | `packages/live_core/lib/src/audience.dart:139～143`：累计观看、没有在线（`unsupported`），本任务没有改（评论流里没有人数） | 不变 |
-| 等级 | 3.x 长按面板在 `userLevel` 不为空时显示 `Lv.N`（`modules/live_play/widgets/danmaku/danmaku_message_actions.dart:19`） | 评论带 `cl`，但 4.x 的长按面板 `RoomMessagePanel`（`apps/pure_live/lib/features/live_play/danmaku/message_panel.dart:112～150`）不显示等级 | 见“留下的问题” |
+| 等级 | 3.x 长按面板在 `userLevel` 不为空时显示 `Lv.N`（`modules/live_play/widgets/danmaku/danmaku_message_actions.dart:19`） | 评论带 `cl`，但 4.x 的长按面板 `RoomMessagePanel`（`apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart:112～150`）不显示等级 | 见“留下的问题” |
 
 ## 结果
 
@@ -51,7 +51,7 @@ SHOWROOM（日本偶像直播）直播间能看到观众评论，带网页上的
 ## 留下的问题
 
 - 本实现没有在真实服务器上跑过，是 D01 里只靠录制回放和本地服务器验证的平台：没有单独的任务，建议下一次开代理做真机补验时（[S02.6](../../../S-质量和验证/S02-真机验证/S02.6-K90补验/README.md) 一类）进一个在播的 SHOWROOM 直播间看评论和等级是否出现。
-- 主播重新开播后键 `bcsvr_key` 会变，旧连接不会自己结束（只剩 `ACK`）。B-24 的“下播后重连”只在弹幕连接已经结束时重连（`apps/pure_live/lib/features/live_play/logic/room_controller.dart:785`），所以人留在直播间时评论不会换到新的一场，要重新进房：→ [C01.6](../../../C-直播间/C01-进房和房间逻辑/C01.6-主播换场后弹幕参数变了要重连/README.md)（2026-10-07 登记；和克拉克拉 [D01.14](../D01.14-克拉克拉弹幕/README.md) 同一个问题）。
+- 主播重新开播后键 `bcsvr_key` 会变，旧连接不会自己结束（只剩 `ACK`）。B-24 的“下播后重连”只在弹幕连接已经结束时重连（`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:785`），所以人留在直播间时评论不会换到新的一场，要重新进房：→ [C01.6](../../../C-直播间/C01-进房和房间逻辑/C01.6-主播换场后弹幕参数变了要重连/README.md)（2026-10-07 登记；和克拉克拉 [D01.14](../D01.14-克拉克拉弹幕/README.md) 同一个问题）。
 - 下播（`t` 101）、开播（`t` 104）不报，网页据此标记下播或刷新整页；要用时在协议层加事件：没有任务。
 - 礼物不显示：要解 `t` 2、11、17，礼物名要另查礼物表（规格 §12 待确认 2）；B-21 只显示已上报 `gift` 的平台：没有任务。
 - 评论带等级 `cl`，4.x 长按面板不显示 `Lv.N`（3.x 显示）：所有带等级的平台都一样，没有任务，见 [D01.13](../D01.13-猫耳FM弹幕/README.md) 的同一条。

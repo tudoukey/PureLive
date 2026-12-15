@@ -22,10 +22,10 @@
 
 ## 改了哪些文件
 
-- `apps/pure_live/lib/app/recording_notice.dart`：`RecordNotificationContent.progress`、正文的百分比、`since` 只算录制中和重连中。
-- `apps/pure_live/lib/platform/recording_platform.dart`：`extra` 加 `'progress'`；`AndroidRecordKeepAlive` 的节流（`progressGap`、`_progressWait`、`_later`），构造参数 `now`（测试用的时钟）。
-- `apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/RecorderForegroundService.kt`：`RecordWords.progress`、`from`、`buildNotification` 的进度条。
-- `apps/pure_live/test/platform/system_surfaces_test.dart`：2 个用例。
+- `apps/swipe_world/lib/app/recording_notice.dart`：`RecordNotificationContent.progress`、正文的百分比、`since` 只算录制中和重连中。
+- `apps/swipe_world/lib/platform/recording_platform.dart`：`extra` 加 `'progress'`；`AndroidRecordKeepAlive` 的节流（`progressGap`、`_progressWait`、`_later`），构造参数 `now`（测试用的时钟）。
+- `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/RecorderForegroundService.kt`：`RecordWords.progress`、`from`、`buildNotification` 的进度条。
+- `apps/swipe_world/test/platform/system_surfaces_test.dart`：2 个用例。
 
 ## 新设置、翻译键、门禁基线
 
@@ -36,7 +36,7 @@
 - 新增 2 个，改之前都失败（编不过：`progress`、`now` 不存在）：
   - `one room joining shows how far, without the clock; several show no bar (H05.3)`：0.42 → 正文以“42%”结尾、`progress` 42、`since` 为空；进度未知时不带百分比；两个任务时 `progress` 为空、计时取录制中的那个；准备中没有计时。
   - `the keep-alive sends the join progress at most once a second, the end at once (H05.3)`：可控时钟，1 秒内 43、44 不发，到点补发 44（等 1.1 秒）；100% 和整理结束立即发。
-- `apps/pure_live` 全部 988 个测试通过；`dart analyze --fatal-infos` 无问题。
+- `apps/swipe_world` 全部 988 个测试通过；`dart analyze --fatal-infos` 无问题。
 - 原生没有单元测试；按本次的规则没有在本机构建 APK，Kotlin 的改动靠下次构建和真机确认。
 
 ## 真机上要看的

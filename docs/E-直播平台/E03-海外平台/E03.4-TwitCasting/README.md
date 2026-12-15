@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；升级落地（2026-09-29，[UPGRADES](../../../specs/UPGRADES.md) 12-1～12-5，另按统一原则填开播时间、受限类型，坏行只跳过这一行）记在 [record.md](record.md)；评论由 D01.12 接上（12-3）
 - 旧编号：M4.12、M4.U.12、T02c.4
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)（频道名不分大小写）；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；评论 [D01.12](../../../D-弹幕/D01-平台弹幕协议/D01.12-TwitCasting弹幕/README.md)（用 `TwitcastingDanmakuArgs`）；搜索页的私密标记 I05.1、直播间的受限说明 C01.1（12-5）；决定 D-001、D-017、D-018（见 [DECISIONS.md](../../../DECISIONS.md)）
-- 代码：`packages/live_core/lib/src/sites/twitcasting/`（`twitcasting_api.dart` 841 行解析和私有 HTML 读取器 `_Html`（`:738`），`twitcasting_site.dart` 335 行请求编排）；应用里在 `apps/pure_live/lib/app/platforms.dart:163` 建 `TwitcastingSite`；样本 `fixtures/twitcasting/`（17 组接口样本，3.x 冻结输出在 `legacy_expected.dart`；另有 `danmaku/S08-live` 1 组评论样本归 D01.12）
+- 代码：`packages/live_core/lib/src/sites/twitcasting/`（`twitcasting_api.dart` 841 行解析和私有 HTML 读取器 `_Html`（`:738`），`twitcasting_site.dart` 335 行请求编排）；应用里在 `apps/swipe_world/lib/app/platforms.dart:163` 建 `TwitcastingSite`；样本 `fixtures/twitcasting/`（17 组接口样本，3.x 冻结输出在 `legacy_expected.dart`；另有 `danmaku/S08-live` 1 组评论样本归 D01.12）
 
 ## 目标
 

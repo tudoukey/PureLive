@@ -54,7 +54,7 @@
 
 **横屏全屏和宽屏**：点“横屏全屏”后画面在中间，两边沉浸背景（这时不看画面模式设置，固定沉浸背景，`live_play_content.dart:518-520`），上下栏同 A07.4 的 v3。宽度 >680 时左右分栏，画面用 16:9 的框（`live_play_video.dart:120-131`），竖屏画面在框里左右大片黑。
 
-**设计时 v4 的样子**：没有三档面板，竖屏流只是把画面框加高（`apps/pure_live/lib/features/live_play/live_play_page.dart:55-77`、`:349-380`，当时的行号）；全屏时竖屏流只锁竖屏方向，没有竖屏全屏的排法、画面模式按钮、进入提示和上滑恢复；方向对话框在 `features/live_play/dialogs/player_dialogs.dart:64-150`；画面模式只在设置页（`features/settings/settings_catalog.dart:620-629`）。
+**设计时 v4 的样子**：没有三档面板，竖屏流只是把画面框加高（`apps/swipe_world/lib/features/live_play/live_play_page.dart:55-77`、`:349-380`，当时的行号）；全屏时竖屏流只锁竖屏方向，没有竖屏全屏的排法、画面模式按钮、进入提示和上滑恢复；方向对话框在 `features/live_play/dialogs/player_dialogs.dart:64-150`；画面模式只在设置页（`features/settings/settings_catalog.dart:620-629`）。
 
 **3.x 的问题**
 
@@ -171,7 +171,7 @@
 3. v3 宽屏的画面上下栏画在 16:9 框的上下沿（照 `live_play_video.dart:128-129`），和 A07.5 的 v3 图（栏在整块画面区上下沿）画法不同，以代码为准。
 4. 竖屏全屏时打开录制、弹幕设置等面板，按竖屏规则放在底部（盖住下半屏）；A07.6 没有单独定竖屏全屏的位置，v3 是居中对话框（实现：底部 60%）。
 5. v3 竖屏全屏输入框左边的星形按钮颜色是本地弹幕颜色（默认白），A07.4 的图画成黄色；新设计图照 A07.4。
-6. pure_live_TV 里竖屏直播是什么样子没细查（按黑边处理写的）。
+6. SwipeWorld_TV 里竖屏直播是什么样子没细查（按黑边处理写的）。
 7. 示意图片 `1027.jpg`、`1011.jpg` 是另外下载到缓存的 720×1280 竖图，`tools/ui/mock/images.txt` 还没有这两行（这个任务不改工具）。在别的机器上重新生成前要加：`1027	720	1280	portrait stream`、`1011	720	1280	portrait stream (next room)`。
 
 ## 实现和验证
@@ -180,7 +180,7 @@
 
 | 编号 | 做到 | 现在的代码 |
 |---|---|---|
-| c1 | ✅ | `apps/pure_live/lib/features/live_play/layout/portrait_panel.dart:28`、`logic/room_layout.dart:137-148`（44% / 68%、“均衡”中档、“沉浸”最低档）、`:166-170`（拖过最低档 30%（72–144）或 ≥900 且 ≥28）、`:178-179`（上滑 ≥64 或快速）；竖屏全屏在 Android 和 iOS（手机、平板）有，电脑没有 |
+| c1 | ✅ | `apps/swipe_world/lib/features/live_play/layout/portrait_panel.dart:28`、`logic/room_layout.dart:137-148`（44% / 68%、“均衡”中档、“沉浸”最低档）、`:166-170`（拖过最低档 30%（72–144）或 ≥900 且 ≥28）、`:178-179`（上滑 ≥64 或快速）；竖屏全屏在 Android 和 iOS（手机、平板）有，电脑没有 |
 | c2 | ✅ | `RoomPlayer.overlayBottom`（`player/player_view.dart`）：画面铺满，覆盖层只在露出的部分；拖动中不变，松手吸附时改一次 |
 | c3 | ✅ | 32 高灰色胶囊（`surfaceContainerHighest`），点击区 48（`portrait_panel.dart:312`）；一次性横屏，退出后转回竖屏再放开方向（`live_play_page.dart:595-607`，3 秒后放开） |
 | c4 | ✅ | 最低档 250（把手 48 + 两行信息 92 + 标签 48 + 两条弹幕 62，`room_layout.dart:152`）；本地互动开着时加 72（`:156`） |
@@ -199,6 +199,6 @@
 
 **验证**
 
-- 自动测试：`apps/pure_live/test/features/live_play/live_play_layouts_test.dart`（A07.2、A07.4、A07.5 合计当时 24 个，现在 34 个）里竖屏流（画面铺满、中档 796 × 44%、把手提示、“横屏全屏”同一行、下栏贴面板上沿）、“沉浸”最低档 250、拖把手吸附和进竖屏全屏、竖屏全屏上下两行、锁定、进入提示 3 秒、下栏上滑恢复、返回键先退出、画面模式小菜单、方向选择、“横屏全屏”锁横屏和退出时转回竖屏、宽屏竖屏流、“兼容 16:9”、电脑窄窗口、面板从底部升起；逻辑：三档高度、吸附、判定、平衡填充倍数、设置解析、尺寸分档。原有的 `live_play_more_test` 竖屏流画面高度测试删掉（`portraitVideoHeight` 没了）。
+- 自动测试：`apps/swipe_world/test/features/live_play/live_play_layouts_test.dart`（A07.2、A07.4、A07.5 合计当时 24 个，现在 34 个）里竖屏流（画面铺满、中档 796 × 44%、把手提示、“横屏全屏”同一行、下栏贴面板上沿）、“沉浸”最低档 250、拖把手吸附和进竖屏全屏、竖屏全屏上下两行、锁定、进入提示 3 秒、下栏上滑恢复、返回键先退出、画面模式小菜单、方向选择、“横屏全屏”锁横屏和退出时转回竖屏、宽屏竖屏流、“兼容 16:9”、电脑窄窗口、面板从底部升起；逻辑：三档高度、吸附、判定、平衡填充倍数、设置解析、尺寸分档。原有的 `live_play_more_test` 竖屏流画面高度测试删掉（`portraitVideoHeight` 没了）。
 - 真机：没有在 K90 上逐项看过（S02.2 冒烟没进竖屏主播；[CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 1 节第 8 条“进抖音竖屏主播”还没有结果）。
 - 留下的问题和去向：拖面板、滑动时临时最高刷新率 → R02.1（已做）；iPhone 灵动岛、主屏指示条的细节 → A18.1；拖面板的手感（弹簧、橡皮筋）→ A03.3（暂停）；竖屏流的真机验证 → 和 A07.10～A07.13 的真机一起补（见子分类 README 的路线）。

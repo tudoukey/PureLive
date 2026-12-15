@@ -2,7 +2,7 @@
 
 | 词 | 意思 |
 |---|---|
-| 3.x、v3 | 旧版纯粹直播，基线是标签 `v3.2.11`（本机只读副本 `~/ref/v3ref`） |
+| 3.x、v3 | 旧版刷界，基线是标签 `v3.2.11`（本机只读副本 `~/ref/v3ref`） |
 | 4.x、v4 | 现在的版本：在 3.x 代码上重构，2026-10-02 发布 4.0.0（Android） |
 | 组、子分类、任务 | 文档的三层：`A` 界面设计 → `A07` 直播间界面 → `A07.13` 切换直播间面板；文件夹是编号加中文名，例如 `A-界面设计/A07-直播间界面/A07.13-切换直播间面板/` |
 | 登记表 | [tasks.toml](tasks.toml)：全部任务的编号、状态、阶段 |
@@ -17,9 +17,9 @@
 | 门禁 | `tools/gate/gate.sh --all`：格式、依赖方向、样本隐私、界面结构、文档、分析、测试；推送前必须通过 |
 | 工作区 | git worktree：每个开发任务一份独立的代码副本和分支 |
 | K90 | 测试手机 Redmi K90 Pro Max（Android 17，120 Hz） |
-| 测试包 | `com.mystyle.purelive.v4dev`，和正式包并存 |
-| 正式包 | `com.mystyle.purelive`，覆盖安装 3.x |
-| 调试密钥 | 维护者的签名密钥（`~/.android-purelive/debug.keystore`），3.x 和 4.x 正式包都用它签名 |
+| 测试包 | `com.tudoukey.swipeworld.v4dev`，和正式包并存 |
+| 正式包 | `com.tudoukey.swipeworld`，覆盖安装 3.x |
+| 调试密钥 | 维护者的签名密钥（`~/.android-swipeworld/debug.keystore`），3.x 和 4.x 正式包都用它签名 |
 | 效果图、编号示意图 | 界面设计的图：`v3-*.jpg` 还原 3.x，`v4-*.jpg` 新设计，`-n.jpg` 带控件编号 |
 | 评审页 | 用 `page.json` 生成、发布到 claude.ai 的对比页，用户逐条表态 |
 | 对比页导出 | 评审页按章节导出的图，放在任务的 `page/` 里 |

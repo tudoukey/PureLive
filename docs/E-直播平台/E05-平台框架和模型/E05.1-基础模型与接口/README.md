@@ -49,6 +49,6 @@
 ## 留下的问题
 
 - `fillFromDetail` 照 3.x 只补分区、昵称、头像（E05.2 加了标题），漏了封面：[E05.3](../E05.3-房间详情补齐时连封面一起补/README.md)。
-- pure_live_TV 的模型改成 freezed，`AudienceMetricType` 顺序也变了，和 3.x JSON 不兼容；以 3.x 格式为准，电视端并入时用同一个模型（X 组）。
-- pure_live_TV 的按弹幕类型取颜色（`LiveMessageColor.fromType`）留给 D01 评估，没有任务管。
+- SwipeWorld_TV 的模型改成 freezed，`AudienceMetricType` 顺序也变了，和 3.x JSON 不兼容；以 3.x 格式为准，电视端并入时用同一个模型（X 组）。
+- SwipeWorld_TV 的按弹幕类型取颜色（`LiveMessageColor.fromType`）留给 D01 评估，没有任务管。
 - 记录里的旧编号（M2、M13 等）对照 [MAPPING.md](../../../MAPPING.md)。

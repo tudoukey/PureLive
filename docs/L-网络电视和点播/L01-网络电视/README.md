@@ -8,7 +8,7 @@
 
 - 包括：
   - `packages/live_iptv` 的播放列表部分：`playlist/`（M3U、TXT 解析，格式识别）、`text.dart`（UTF-8 和注入的 GBK 解码）、`importer.dart`（导入、同步、删除、同名确认、本地副本、热门列表、自动同步，`IptvImporter`）、`reconcile.dart`（同步时保留频道 id）、`model.dart`（`IptvPlaylist`、`IptvChannel`、`IptvEntry`）、`library.dart`（存储接口 `IptvLibrary` 和内存版）、`iptv_site.dart`（`IptvSite`：分类 = 播放列表、分区 = 频道、推荐 = 热门列表、画质只有“默认”）。
-  - 应用一侧：`app/iptv_library.dart`（`StoreIptvLibrary`，6 张 `iptv_` 表放在 `pure_live.db`）、`app/iptv_legacy.dart`（3.x `pure_live_tv.db` 的只读迁移）、`app/bootstrap.dart`（建 `IptvImporter` 和 `IptvSite` `:161-185`、启动 3 秒后自动同步 `:261`）、`app/intake/share_intake.dart`（分享来的列表和节目单 `:200-223`）、`features/iptv/` 的逻辑（`iptv_data.dart` 的 provider 和结果文字、`iptv_page.dart` 里调用导入器的流程）。
+  - 应用一侧：`app/iptv_library.dart`（`StoreIptvLibrary`，6 张 `iptv_` 表放在 `swipe_world.db`）、`app/iptv_legacy.dart`（3.x `pure_live_tv.db` 的只读迁移）、`app/bootstrap.dart`（建 `IptvImporter` 和 `IptvSite` `:161-185`、启动 3 秒后自动同步 `:261`）、`app/intake/share_intake.dart`（分享来的列表和节目单 `:200-223`）、`features/iptv/` 的逻辑（`iptv_data.dart` 的 provider 和结果文字、`iptv_page.dart` 里调用导入器的流程）。
   - 网络电视的设置：`selectedSourceId`、`selectedSourceName`、`isAutoSyncEnabled`、`autoSyncHoursInterval`、`customIptvUserAgent`、`m3uDirectory`（键名照 3.x）。
 - 不包括（归哪里）：
   - 管理页、导入对话框、卡片的样子 → [A13.1](../../A-界面设计/A13-网络电视和多画面界面/A13.1-网络电视管理/README.md)；电视端的网络电视界面 → A17.5。
@@ -50,11 +50,11 @@
 | `packages/live_iptv/lib/src/reconcile.dart`（109 行） | `AmbiguousChannelIdentity`（`:7`）、`reconcileChannels`（`:26`：8 步唯一匹配、tvg-id 冲突不配、`autoUpdate` 关的整条保留） |
 | `packages/live_iptv/lib/src/library.dart`（247 行） | `StaleIptvSnapshot`（`:6`）、`IptvLibrary` 接口（`:22`）、`MemoryIptvLibrary`（`:98`，测试和没有库时用） |
 | `packages/live_iptv/lib/src/iptv_site.dart`（188 行） | `IptvSite`（`:22`），见上面的流程；`getRoomDetailForRecording`（`:118`，录制用） |
-| `apps/pure_live/lib/app/iptv_library.dart` | `IptvTables`（`:14`）、`StoreIptvLibrary`（`:64`：`_write` `:95`、各查询 `:108` 起、`savePlaylist` `:141`、`updatePlaylist` `:196`）；搜索用 `instr(lower(name), lower(?))`（`%`、`_` 不当通配符） |
-| `apps/pure_live/lib/app/iptv_legacy.dart` | 3.x 库的位置（`:16`）、报告（`:28`）、`LegacyIptvMigration`（`:104`，复制到临时目录再开，账本 `legacy.iptvImportedSources`） |
-| `apps/pure_live/lib/app/intake/share_intake.dart` | 分享来的列表和节目单按扩展名分开导入（`:200-223`），同名确认、结果提示 |
-| `apps/pure_live/lib/features/iptv/iptv_data.dart`（161 行） | `iptvImporterProvider`（`:10`）、`iptvClockProvider`（`:15`）、`iptvOverviewProvider`（`:19`，订阅 `IptvTables.all`）、`IptvOverview`（`:35`）、格式标记和显示名（`:85-115`）、导入结果到提示文字 |
-| `apps/pure_live/lib/features/iptv/iptv_page.dart`（730 行）、`iptv_import.dart`（539）、`iptv_cards.dart`（670）、`iptv_settings.dart`（115） | 界面为主（A13.1）；逻辑相关：第一次进入自动导入默认节目单一次（`meta` 的 `iptv.defaultGuideLoaded`）、删除正在用的节目单改用下一个（`:70-100`）、全部同步包括关了自动同步的来源 |
+| `apps/swipe_world/lib/app/iptv_library.dart` | `IptvTables`（`:14`）、`StoreIptvLibrary`（`:64`：`_write` `:95`、各查询 `:108` 起、`savePlaylist` `:141`、`updatePlaylist` `:196`）；搜索用 `instr(lower(name), lower(?))`（`%`、`_` 不当通配符） |
+| `apps/swipe_world/lib/app/iptv_legacy.dart` | 3.x 库的位置（`:16`）、报告（`:28`）、`LegacyIptvMigration`（`:104`，复制到临时目录再开，账本 `legacy.iptvImportedSources`） |
+| `apps/swipe_world/lib/app/intake/share_intake.dart` | 分享来的列表和节目单按扩展名分开导入（`:200-223`），同名确认、结果提示 |
+| `apps/swipe_world/lib/features/iptv/iptv_data.dart`（161 行） | `iptvImporterProvider`（`:10`）、`iptvClockProvider`（`:15`）、`iptvOverviewProvider`（`:19`，订阅 `IptvTables.all`）、`IptvOverview`（`:35`）、格式标记和显示名（`:85-115`）、导入结果到提示文字 |
+| `apps/swipe_world/lib/features/iptv/iptv_page.dart`（730 行）、`iptv_import.dart`（539）、`iptv_cards.dart`（670）、`iptv_settings.dart`（115） | 界面为主（A13.1）；逻辑相关：第一次进入自动导入默认节目单一次（`meta` 的 `iptv.defaultGuideLoaded`）、删除正在用的节目单改用下一个（`:70-100`）、全部同步包括关了自动同步的来源 |
 
 测试：
 
@@ -63,8 +63,8 @@
 | `packages/live_iptv/test/playlist_test.dart`（15） | M3U 属性、显示名、引号、`#EXTGRP`、BOM、回看属性、请求头优先级、坏段落只跳过自己、截断判定；TXT；格式识别；GBK 只走注入的解码器 |
 | `packages/live_iptv/test/import_test.dart`（7） | 导入 → 节目单 → 同步后映射 → 平台视图（分类、房间、画质、搜索、分页）；未知房间；本地副本、同名确认、删旧副本、同步、删除；截断、格式、网络失败保留旧列表；`hot` 名字；自动同步到期判断 |
 | `packages/live_iptv/test/reconcile_test.dart`（3） | 换 token、改名、重排、去重、tvg-id 冲突、模糊时放弃、`autoUpdate` 关闭 |
-| `apps/pure_live/test/iptv_store_test.dart`（2） | 写入后重开读回；3.x 样例库只读导入一次 |
-| `apps/pure_live/test/features/iptv/iptv_page_test.dart`（15） | 一页的顺序、宽屏、更多菜单、默认节目单只导入一次、导入对话框、网络导入和同名确认、粘贴和本地导入、同步和全部同步、切换和删除节目单、设置、加载和失败、窄屏大字 |
+| `apps/swipe_world/test/iptv_store_test.dart`（2） | 写入后重开读回；3.x 样例库只读导入一次 |
+| `apps/swipe_world/test/features/iptv/iptv_page_test.dart`（15） | 一页的顺序、宽屏、更多菜单、默认节目单只导入一次、导入对话框、网络导入和同名确认、粘贴和本地导入、同步和全部同步、切换和删除节目单、设置、加载和失败、窄屏大字 |
 
 ## 3.x 基线
 
@@ -91,7 +91,7 @@
 
 ## 测试和验证
 
-- 自动测试：`cd packages/live_iptv && dart test`；`cd apps/pure_live && flutter test test/iptv_store_test.dart test/features/iptv/`。
+- 自动测试：`cd packages/live_iptv && dart test`；`cd apps/swipe_world && flutter test test/iptv_store_test.dart test/features/iptv/`。
 - 真机：CHECKLIST 第 1 节第 17 条（导入 m3u、播放频道、节目单、回看、返回直播）、第 11 条（分享 m3u 文件）；局域网源顺带看 O04.1 的本地网络权限。
 
 ## 路线

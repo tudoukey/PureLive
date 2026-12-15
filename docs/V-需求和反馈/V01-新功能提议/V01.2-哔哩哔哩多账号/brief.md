@@ -2,7 +2,7 @@
 
 ## 背景
 
-- 来源：上游 pure_live_TV `6ba16c55` 给电视版加了哔哩哔哩账号名册（`lib/services/cookie_manager/bilibili/bilibili_account_roster.dart`），W01.1（2026-10-03 上游对照）列为“可以借鉴的新功能”，按 D-027 进 V01；旧任务清单 T10a.4。
+- 来源：上游 SwipeWorld_TV `6ba16c55` 给电视版加了哔哩哔哩账号名册（`lib/services/cookie_manager/bilibili/bilibili_account_roster.dart`），W01.1（2026-10-03 上游对照）列为“可以借鉴的新功能”，按 D-027 进 V01；旧任务清单 T10a.4。
 - 现象：换哔哩哔哩账号要退出再扫码，或去 Cookie 页粘贴；访客看到的弹幕昵称是打码的（D-013），所以有人会在大号、小号之间来回登录。
 - 为什么是第三档：新功能，要用户确认（D-026）；现在只有一个账号也能用。
 - 已经做过的：本文件夹 `README.md` 的评估初稿（3.x、4.x、上游对照表，改动清单 c1～c6，不做电视的锁码）。
@@ -19,11 +19,11 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 秘密：`packages/live_store/lib/src/secrets.dart`：`SecretRefs.cookie(site)` → `cookie/bilibili`；`SecretStore` 加载时全部解开，`cookieFor` 同步读；`cookieChanges` 流（应用的 `StoreCookieVault`，`apps/pure_live/lib/app/platforms.dart:52`）。打不开的（换机、重装）当作未登录并列进 `unreadable`。
-- 账号逻辑：`apps/pure_live/lib/features/account/account_services.dart`：`AccountActions.save`（`:101`，换哔哩哔哩 Cookie 时 `bilibiliUid` 清 0 等验证）、`rememberBilibiliUid`（`:110`）、`signOut`（`:116`）；平台表 `account_platforms.dart:88-95`；状态 `account_state.dart`（`AccountVerified`、`AccountRejected`）。
+- 秘密：`packages/live_store/lib/src/secrets.dart`：`SecretRefs.cookie(site)` → `cookie/bilibili`；`SecretStore` 加载时全部解开，`cookieFor` 同步读；`cookieChanges` 流（应用的 `StoreCookieVault`，`apps/swipe_world/lib/app/platforms.dart:52`）。打不开的（换机、重装）当作未登录并列进 `unreadable`。
+- 账号逻辑：`apps/swipe_world/lib/features/account/account_services.dart`：`AccountActions.save`（`:101`，换哔哩哔哩 Cookie 时 `bilibiliUid` 清 0 等验证）、`rememberBilibiliUid`（`:110`）、`signOut`（`:116`）；平台表 `account_platforms.dart:88-95`；状态 `account_state.dart`（`AccountVerified`、`AccountRejected`）。
 - 登录界面：`bilibili_qr_login.dart`（395 行）、`bilibili_web_login.dart`（230 行）、`cookie_editor.dart`（427 行）、列表 `account_list_view.dart`（224 行，监听 `cookieChanges`）。
-- 换账号以后：`apps/pure_live/lib/features/live_play/logic/room_controller.dart:309` 监听 `cookieChanges`，`_onLoginChanged` 重连弹幕（D01.32 用到）。
-- 备份：新备份照 3.x 不带账号（`apps/pure_live/lib/shared/backup/backup_data.dart:36-38`）；设备同步“同步账号”开关打开时带 Cookie（`features/remote_receiver/remote_sync_service.dart:122`、`:380`）。
+- 换账号以后：`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:309` 监听 `cookieChanges`，`_onLoginChanged` 重连弹幕（D01.32 用到）。
+- 备份：新备份照 3.x 不带账号（`apps/swipe_world/lib/shared/backup/backup_data.dart:36-38`）；设备同步“同步账号”开关打开时带 Cookie（`features/remote_receiver/remote_sync_service.dart:122`、`:380`）。
 
 ## 3.x 基线
 
@@ -35,7 +35,7 @@
 1. `AGENTS.md`、`docs/PROCESS.md`（第 4.1 节、第 6 节）。
 2. `docs/DECISIONS.md` D-013、D-018、D-026；`docs/specs/UI.md` 第 3 节。
 3. 本文件夹 `README.md`；`docs/A-界面设计/A12-账号和数据界面/A12.1-账号总览/README.md`、`A12.2-登录和Cookie/README.md`（现在的样子和确认的改动）；`docs/K-账号和登录/README.md`；`docs/A-界面设计/A17-电视界面/A17.2-电视外壳/README.md`（启动解锁依赖多账号）。
-4. 上游：`~/ref/pure_live_TV/lib/services/cookie_manager/bilibili/`、`lib/features/settings/pages/account_bilibili_page.dart`（只读）。
+4. 上游：`~/ref/SwipeWorld_TV/lib/services/cookie_manager/bilibili/`、`lib/features/settings/pages/account_bilibili_page.dart`（只读）。
 
 ## 范围
 

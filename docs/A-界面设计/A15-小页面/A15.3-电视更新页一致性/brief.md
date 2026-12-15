@@ -2,13 +2,13 @@
 
 ## 背景
 
-[issue #70](https://github.com/wzgrx/PureLive/issues/70) 报告电视在线更新背景与设置页不同，存在手机返回按钮。当前更新信息一致性已经由 Y02.2 合并，本任务只修复电视外壳与相应交互。
+[issue #70](https://github.com/tudoukey/SwipeWorld/issues/70) 报告电视在线更新背景与设置页不同，存在手机返回按钮。当前更新信息一致性已经由 Y02.2 合并，本任务只修复电视外壳与相应交互。
 
 ## 先读
 
 `AGENTS.md`、`docs/PROCESS.md`、`docs/specs/ENGINEERING.md`、`docs/specs/UI.md`，本任务 README，以及 A15.2 的设计与记录。
 
-代码：`apps/pure_live/lib/routes/tv_router.dart`、`apps/pure_live/lib/features/version/version_page.dart`、`apps/pure_live/lib/features/version/release_history_view.dart`、`apps/pure_live/lib/tv/settings/tv_settings_section_page.dart`。
+代码：`apps/swipe_world/lib/routes/tv_router.dart`、`apps/swipe_world/lib/features/version/version_page.dart`、`apps/swipe_world/lib/features/version/release_history_view.dart`、`apps/swipe_world/lib/tv/settings/tv_settings_section_page.dart`。
 
 ## 目标和阶段
 

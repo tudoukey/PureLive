@@ -1,6 +1,6 @@
 # A16.3 桌面遮挡与最小化播放策略
 
-来源：https://github.com/wzgrx/PureLive/issues/58。
+来源：https://github.com/tudoukey/SwipeWorld/issues/58。
 
 ## 范围与方案
 
@@ -38,7 +38,7 @@ app/desktop、app/app.dart、routes/app_navigator.dart、features/live_play的�
 
 ## 2026-10-26 原生验证夹具修正
 
-首个候选2559b395的完整all/14、63项聚焦、本地包及Windows/K90检查通过，但Apple独立Mac遮挡验证在生成Y4M初始播放阶段失败，尚未进入遮挡。实际原生日志为native_diagnostic恢复与无time-pos，不据此宣称遮挡策略失败或通过；失败作业40217041691、私有包及原始回执留存outputs/purelive-5.4.17/attempt-1。未公开发布、合并或关闭issue。
+首个候选2559b395的完整all/14、63项聚焦、本地包及Windows/K90检查通过，但Apple独立Mac遮挡验证在生成Y4M初始播放阶段失败，尚未进入遮挡。实际原生日志为native_diagnostic恢复与无time-pos，不据此宣称遮挡策略失败或通过；失败作业40217041691、私有包及原始回执留存outputs/swipeworld-5.4.17/attempt-1。未公开发布、合并或关闭issue。
 
 测试入口改用从零生成的短小H.264/MP4，夹具HTTP支持Range/HEAD，补充播放器错误、分阶段状态与失败JSON，无论成功失败均收集回执。Apple工作流增加可独立运行的Mac专项，允许与完整Apple构建并行，以更早验证夹具；最终发布仍要求完整作业内同一专项和最终Mac归档检查通过，不放宽验收。应用lib、资源、版本、原生工程、packages、third_party和依赖树相对首候选未变；修正后重新完整门禁再推送固定新提交，所有包从新提交重新构建。实机证据只在实际新包二进制哈希完全相同时才可明确重绑定，否则重做对应验证。
 

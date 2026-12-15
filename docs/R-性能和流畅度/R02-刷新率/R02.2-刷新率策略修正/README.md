@@ -17,7 +17,7 @@
 
 | 方面 | 3.x（`v3.2.11`） | R02.1 之后 | 现在（R02.2，文件:行） |
 |---|---|---|---|
-| 播放中的请求 | 没有帧率匹配，照三档改窗口提示 | Flutter 画面声明视频帧率（`FIXED_SOURCE`）+ 均衡操作时窗口提示“整数倍里最高”——后者对已声明的画面无效 | 只在 Flutter 画面上声明（Android 12+），窗口提示清零；均衡操作中声明整数倍里最高、松手 1.5 秒回空闲值（`apps/pure_live/lib/platform/display_mode.dart:279-299`；`MainActivity.kt:784-840`） |
+| 播放中的请求 | 没有帧率匹配，照三档改窗口提示 | Flutter 画面声明视频帧率（`FIXED_SOURCE`）+ 均衡操作时窗口提示“整数倍里最高”——后者对已声明的画面无效 | 只在 Flutter 画面上声明（Android 12+），窗口提示清零；均衡操作中声明整数倍里最高、松手 1.5 秒回空闲值（`apps/swipe_world/lib/platform/display_mode.dart:279-299`；`MainActivity.kt:784-840`） |
 | 没有整数倍时（K90 上 25/50 帧） | — | 返回 null，交给系统 | 取设备最高（`display_mode.dart:146`）；24 帧唯一的整数倍 120，空闲也取它 |
 | 不播放、要高刷 | 窗口提示最高 | 同 3.x | Android 16+ 画面声明 `AT_LEAST` 最高、窗口提示清零；8～15 照旧 |
 | 被系统压在 60 Hz | 用户不知道 | 同 3.x | `DisplayMode.limited`（`:171` 起，`limitDelay` 3 秒 `:179`）；设置“界面刷新率”下面黄色提示（`features/settings/settings_editors.dart:901` 的 `RefreshRateTile`），省电档不显示 |
@@ -47,7 +47,7 @@
 
 ## 验证
 
-- 自动测试：`cd apps/pure_live && flutter test test/features/live_play/room_refresh_rate_test.dart test/platform/display_mode_test.dart test/features/settings/refresh_rate_limited_test.dart`。Kotlin 没有单元测试。
+- 自动测试：`cd apps/swipe_world && flutter test test/features/live_play/room_refresh_rate_test.dart test/platform/display_mode_test.dart test/features/settings/refresh_rate_limited_test.dart`。Kotlin 没有单元测试。
 - 真机：**待真机**，步骤见 [verify.md](verify.md)（均衡档 60 帧拖面板、24/25/50 帧、不播放的页面、限制提示、对话框文字、HyperOS 的场景限制）。
 
 ## 留下的问题

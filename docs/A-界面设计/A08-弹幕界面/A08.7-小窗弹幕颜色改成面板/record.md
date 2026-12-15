@@ -20,10 +20,10 @@
 
 ## 改了哪些文件
 
-- `apps/pure_live/lib/shared/danmaku/danmaku_color_palette.dart`（新：`danmakuColorSwatches`、`danmakuColorText`、`DanmakuColorChip` 从旧文件挪来；新加 `parseDanmakuColor`、`DanmakuColorPickerRow`、`DanmakuColorPalette`）
-- 删掉 `apps/pure_live/lib/shared/danmaku/danmaku_color_dialog.dart`（`showDanmakuColorDialog` 和它的对话框不再用）
-- `apps/pure_live/lib/shared/danmaku/pip_danmaku_settings.dart`（颜色行换成 `DanmakuColorPickerRow`）
-- `apps/pure_live/lib/features/settings/playback_tiles.dart`（`PipColorTile` 展开色板）
+- `apps/swipe_world/lib/shared/danmaku/danmaku_color_palette.dart`（新：`danmakuColorSwatches`、`danmakuColorText`、`DanmakuColorChip` 从旧文件挪来；新加 `parseDanmakuColor`、`DanmakuColorPickerRow`、`DanmakuColorPalette`）
+- 删掉 `apps/swipe_world/lib/shared/danmaku/danmaku_color_dialog.dart`（`showDanmakuColorDialog` 和它的对话框不再用）
+- `apps/swipe_world/lib/shared/danmaku/pip_danmaku_settings.dart`（颜色行换成 `DanmakuColorPickerRow`）
+- `apps/swipe_world/lib/features/settings/playback_tiles.dart`（`PipColorTile` 展开色板）
 - 测试：`test/shared/danmaku_color_palette_test.dart`（新）、`test/features/live_play/room_popups_test.dart`、`test/features/settings/settings_playback_test.dart`
 
 ## 新设置、翻译键、门禁基线
@@ -36,7 +36,7 @@
 - 新增 9 个：`danmaku_color_palette_test.dart` 5 个（点行展开 / 收起、没有对话框、10 个色圈和色值框；点色圈立即生效、勾和描边移过去、点击区 ≥48；色值 `00A2FF` 回车生效、`XYZ` 和 `12345` 框下出说明、不清空、不收起、只生效一次；变灰时点不开；色值解析）；`room_popups_test.dart` 3 个（横屏全屏 852×393、竖屏 393×852、宽屏 1280×800：打开弹幕设置面板、关保留平台颜色、点统一弹幕颜色 → 没有对话框、色板在面板里且完整可见，点红色写进设置）；`settings_playback_test.dart` 1 个（设置的小窗弹幕页和搜索结果里的行都展开同一个色板）。
 - 已有的 `live_play_tabs_test.dart` 颜色行可点 / 不可点的用例没改，照样通过。
 - 改之前失败：`room_popups_test.dart` 3 个（找到 `Dialog`）、`settings_playback_test.dart` 1 个；色板组件的测试和组件一起写的。
-- 全部通过：`apps/pure_live` 全部 `flutter test`；`dart analyze --fatal-infos`、格式、`check_ui_structure.py`、`docs.py --check`。
+- 全部通过：`apps/swipe_world` 全部 `flutter test`；`dart analyze --fatal-infos`、格式、`check_ui_structure.py`、`docs.py --check`。
 
 ## 真机上要看的
 

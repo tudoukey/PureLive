@@ -3,7 +3,7 @@
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A09-浏览界面/A09.5-分区房间/README.md](README.md)（用户已确认；Y1、Y2 按 A）；卡片和列数照 [A09.1](../A09.1-房间卡片/record.md)
 - 协调员补充：取消关注分区的确认按钮写“取消关注”，不再写“确认”（A02.2 D2，和 A09.1 一致）
-- 改动的目录：`apps/pure_live/lib/features/area_rooms/`、翻译文件
+- 改动的目录：`apps/swipe_world/lib/features/area_rooms/`、翻译文件
 
 ## 逐条对照
 

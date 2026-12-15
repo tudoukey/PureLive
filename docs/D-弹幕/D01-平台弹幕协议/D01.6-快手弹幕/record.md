@@ -10,7 +10,7 @@
 - 参考：
   - v3：`legacy/lib/core/danmaku/kuaishou_danmaku.dart`、`core/site/kuaishou/kuaishou_site.dart`（`getDanmaku` 和三处弹幕参数）、`core/common/http_client.dart`、`common/models/live_room.dart`（`parseAudienceNumber`）、`modules/live_play/controllers/danmaku_controller.dart`（`start` 抛错时的处理），测试 `test/kuaishou_danmaku_test.dart`（4 个用例）；
   - 归档 v4（`archive/v4`，6ba709135）的 `packages/live_danmaku/lib/src/sites/kuaishou.dart`、规格 `spec/sites/kuaishou.md` 第 7 节、回归条目 REG-KUAISHOU-011～014，以及录制工具的快手脱敏规则（`tools/live_cli/lib/src/danmaku/scrub_sites.dart`）；
-  - pure_live_TV `e1cca224` 的 `lib/platforms/kuaishou/kuaishou_danmaku.dart`（见“上游核对”）。
+  - SwipeWorld_TV `e1cca224` 的 `lib/platforms/kuaishou/kuaishou_danmaku.dart`（见“上游核对”）。
 
 ## 做法
 
@@ -77,7 +77,7 @@
 - **每次请求最多 20 s**。归档 v4 用 10 s（见问题 2）。
 - **时间为 0 或负数时仍按 1970 年**，会被 D01.1 的去重闸门当作过期消息丢掉（和 D01.3 斗鱼的 `cst=0` 一样）。归档 v4 把不大于 0 的当作没有时间；录制里没有这种值。
 - **每次回答都报一次人数**，即使没有变化。
-- **没有名字的评论者叫“快手用户”**。pure_live_TV 换成了多语言键 `danmaku_anonymous_user`，这是界面文字的事，留给 M13。
+- **没有名字的评论者叫“快手用户”**。SwipeWorld_TV 换成了多语言键 `danmaku_anonymous_user`，这是界面文字的事，留给 M13。
 - **每次从失败中恢复都再报一次 `DanmakuReady`**，一轮连续失败只报一次重连。
 
 ## 回归条目的覆盖
@@ -116,7 +116,7 @@ SiteIds.kuaishou: () => KuaishouDanmakuConnection(http: liveHttp),
 
 ## 上游核对
 
-pure_live_TV `e1cca224` 的快手弹幕与 v3 相同，只把提示文字和“快手用户”换成了多语言键。没有可采用的修复。
+SwipeWorld_TV `e1cca224` 的快手弹幕与 v3 相同，只把提示文字和“快手用户”换成了多语言键。没有可采用的修复。
 
 ## 升级条目
 

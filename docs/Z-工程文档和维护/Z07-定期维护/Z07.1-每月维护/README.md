@@ -14,10 +14,10 @@
 | 方面 | 3.x | 现在（2026-10-07） | 要做到 |
 |---|---|---|---|
 | 本地分支 | — | 26 个：`master`、`archive/v4`（归档，D-002，要留）、`local-v2-before-cloud`、23 个 `worktree-agent-*` | 只剩 master、归档、正在用的和登记表 `branch` 里写的 |
-| 工作区 | — | `~/projects/pure_live/.claude/worktrees/` 下 23 个，约 14 GB；另有 `~/ref/v3ref`（`v3.2.11` 的只读工作区，要留）、`~/ref/pure_live_archive`（`archive/v4`，要留） | 只留正在用的、登记了的和两个参考工作区 |
+| 工作区 | — | `~/projects/swipe_world/.claude/worktrees/` 下 23 个，约 14 GB；另有 `~/ref/v3ref`（`v3.2.11` 的只读工作区，要留）、`~/ref/swipe_world_archive`（`archive/v4`，要留） | 只留正在用的、登记了的和两个参考工作区 |
 | 已合并的分支 | — | `git branch --merged master`：`archive/v4` 和 A03.3、A04.1、E06.2 三个暂停任务的分支——它们“已合并”是因为半成品**没提交**，改动在工作区里 | 规则：登记表 `branch` 里有的一律不删，先问维护者 |
 | 远程分支 | — | `origin/master`、`origin/archive/v4`、`origin/claude/nice-bell-erx7d9`（2026-10-02 云端会话留下的，D-014 后不用）；`upstream/master`（W01 用） | 没用的远程分支经维护者确认后删 |
-| 本机中间文件 | — | `~/ref/notes/` 97 个日志（6.5 MB）；`~/.gradle-purelive-v4/` 16 GB；`~/.cache/pure_live/` 73 MB（FFmpeg 包缓存，要留）；各工作区 `apps/pure_live/build/`；`~/ref/release/`（4.0.0 两次发布的安装包，要留） | 删超过一个月的日志和不用的构建产物；缓存按需 |
+| 本机中间文件 | — | `~/ref/notes/` 97 个日志（6.5 MB）；`~/.gradle-swipeworld-v4/` 16 GB；`~/.cache/swipe_world/` 73 MB（FFmpeg 包缓存，要留）；各工作区 `apps/swipe_world/build/`；`~/ref/release/`（4.0.0 两次发布的安装包，要留） | 删超过一个月的日志和不用的构建产物；缓存按需 |
 
 ## 方案
 
@@ -25,9 +25,9 @@
 - c2 定规则（第一次做时写进本 README）：
   - 能直接删：已合并进 master、工作区没有未提交改动、登记表没提到、不是当前会话在用（`locked` 的不动）的代理工作区和分支（`git worktree remove`、`git branch -d`，不用 `-D`）。
   - 必须先问维护者：登记表 `branch` 里写的（暂停任务的半成品）；有未提交改动的；没合并的（例如 `worktree-agent-ab1a5d264e55120e5` 里没合并的 Linux 桌面外壳，X02.1 要用）；任何远程分支。
-  - 永远不删：`master`、`archive/v4`、`~/ref/v3ref`、`~/ref/pure_live_archive`、`~/ref/release/`、`~/.cache/pure_live/`、`~/.android-purelive/`（签名密钥）。
+  - 永远不删：`master`、`archive/v4`、`~/ref/v3ref`、`~/ref/swipe_world_archive`、`~/ref/release/`、`~/.cache/swipe_world/`、`~/.android-swipeworld/`（签名密钥）。
 - c3 清理：按规则删，删之前把清单和理由写进 `record.md`。
-- c4 本机中间文件：`~/ref/notes/` 超过一个月的日志移走或删；`apps/pure_live/build/` 在不用的工作区里随工作区删除；`~/.gradle-purelive-v4/` 只在磁盘紧张时 `gradle --stop` 后清 `caches/`（下次构建会重新下载，较慢）。
+- c4 本机中间文件：`~/ref/notes/` 超过一个月的日志移走或删；`apps/swipe_world/build/` 在不用的工作区里随工作区删除；`~/.gradle-swipeworld-v4/` 只在磁盘紧张时 `gradle --stop` 后清 `caches/`（下次构建会重新下载，较慢）。
 - c5 收尾：`python3 tools/docs/docs.py --check`；登记表 `branch` 写的工作区都还在。
 
 ## 验证

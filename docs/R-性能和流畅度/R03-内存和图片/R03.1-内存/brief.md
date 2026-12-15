@@ -18,18 +18,18 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 图片缓存：`apps/pure_live/lib/app/bootstrap.dart:34-39`（`configureDecodedImageCache`）、`:43`（4 GiB 分界）、`:54-59`（`decodedImageBudget`：电脑 240 / 72 MiB；手机 ≤4 GiB 或未知 160 / 48 MiB；>4 GiB 320 / 128 MiB）、`:65-77`（读 `/proc/meminfo`）；启动时调用 `:100-103`。
-- 解码尺寸：卡片封面 `packages/live_ui/lib/src/widgets/live_room_card.dart:246`（物理宽度，240～720）；头像 `packages/live_ui/lib/src/widgets/avatar.dart:80`（48～256）；氛围背景 `ambient_backdrop.dart:39`；切换直播间 `apps/pure_live/lib/features/live_play/switch_room/room_switch_tiles.dart:219`（160～720）；换房封面 `features/live_play/player/room_swipe.dart:255`；分区图 `features/areas/area_artwork.dart:200`；录制卡片 `features/recorder/recorder_task_card.dart:339`；发布历史 `features/version/release_history_view.dart:382`（72）；弹幕表情 `shared/danmaku/danmaku_overlay.dart:893`（高 96）。
+- 图片缓存：`apps/swipe_world/lib/app/bootstrap.dart:34-39`（`configureDecodedImageCache`）、`:43`（4 GiB 分界）、`:54-59`（`decodedImageBudget`：电脑 240 / 72 MiB；手机 ≤4 GiB 或未知 160 / 48 MiB；>4 GiB 320 / 128 MiB）、`:65-77`（读 `/proc/meminfo`）；启动时调用 `:100-103`。
+- 解码尺寸：卡片封面 `packages/live_ui/lib/src/widgets/live_room_card.dart:246`（物理宽度，240～720）；头像 `packages/live_ui/lib/src/widgets/avatar.dart:80`（48～256）；氛围背景 `ambient_backdrop.dart:39`；切换直播间 `apps/swipe_world/lib/features/live_play/switch_room/room_switch_tiles.dart:219`（160～720）；换房封面 `features/live_play/player/room_swipe.dart:255`；分区图 `features/areas/area_artwork.dart:200`；录制卡片 `features/recorder/recorder_task_card.dart:339`；发布历史 `features/version/release_history_view.dart:382`（72）；弹幕表情 `shared/danmaku/danmaku_overlay.dart:893`（高 96）。
 - 有上限的缓存：飞行弹幕 Picture 最近 96 个（`danmaku_overlay.dart:839`）、表情图 160 个（`:864`，超出时 `dispose`）；聊天 500 条（`features/live_play/danmaku/chat_feed.dart`）。
 - 播放器：`packages/live_player/lib/src/mpv_options.dart:142-147`（`cache-secs` 6、`demuxer-max-bytes` 32 MiB、`demuxer-max-back-bytes` 4 MiB、`demuxer-donate-buffer=no`）；停止后 45 秒释放引擎（`packages/live_player/lib/src/session.dart:343-367`）；`PlayerStandby` 只留一个（`features/live_play/logic/player_standby.dart:15`）；本地中继一个服务、输入关掉即释放（`packages/live_media/lib/src/relay/loopback_relay.dart:37`）。
 - 进出直播间：`live_play_page.dart` 的 `dispose` 和 `RoomRuntime.dispose`（释放控制器、弹幕连接、刷新率声明、后台策略）。
-- 已有的测量：基准 `room_enter_exit_20`（`apps/pure_live/integration_test/perf_test.dart:218`，每次退出后 `residentMiB`，假播放器，不含 mpv）。
+- 已有的测量：基准 `room_enter_exit_20`（`apps/swipe_world/integration_test/perf_test.dart:218`，每次退出后 `residentMiB`，假播放器，不含 mpv）。
 
 ## 3.x 基线
 
 - `git show v3.2.11:lib/common/global/initialized.dart:31-35`：图片缓存 160 / 48 MiB（手机）。
 - specs/UI.md 第 9.4 节“v3 基线（归档 v4 实测）”：Android 直播间 PSS 462 MB；Windows 首页 481 MB、一个直播间 801 MB、3 格多画面 1054 MB。
-- 3.x 在 K90 上是用户的正式包，**不能拿来测**；需要 3.x 的同场景数字时，用 G03.1 任务书写的改包名构建（`com.mystyle.purelive.v3bench`），可选。
+- 3.x 在 K90 上是用户的正式包，**不能拿来测**；需要 3.x 的同场景数字时，用 G03.1 任务书写的改包名构建（`com.tudoukey.swipeworld.v3bench`），可选。
 
 ## 先读
 
@@ -40,7 +40,7 @@
 
 ## 范围
 
-- 可以改：只为修本任务找到的泄漏或超尺寸解码，改动所在的文件（预计在 `apps/pure_live/lib/features/live_play/`、`shared/`、`packages/live_ui/lib/src/widgets/`、`packages/live_player/lib/src/`、`packages/live_media/lib/src/relay/`）和它们的测试；`apps/pure_live/lib/app/bootstrap.dart`（只改 `decodedImageBudget` 的数值）和 `apps/pure_live/test/image_cache_budget_test.dart`；可以新建 `tools/perf/meminfo_series.py`（把 `dumpsys meminfo` 的输出汇总成表）；本文件夹的 `record.md`。
+- 可以改：只为修本任务找到的泄漏或超尺寸解码，改动所在的文件（预计在 `apps/swipe_world/lib/features/live_play/`、`shared/`、`packages/live_ui/lib/src/widgets/`、`packages/live_player/lib/src/`、`packages/live_media/lib/src/relay/`）和它们的测试；`apps/swipe_world/lib/app/bootstrap.dart`（只改 `decodedImageBudget` 的数值）和 `apps/swipe_world/test/image_cache_budget_test.dart`；可以新建 `tools/perf/meminfo_series.py`（把 `dumpsys meminfo` 的输出汇总成表）；本文件夹的 `record.md`。
 - 不能改：mpv 的缓冲数值（会影响弱网，归 G03.1）；聊天 500 条、Picture 96 个等 3.x 数值（D 组）；界面；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义。修复超出上面目录的，写进报告由维护者决定。
 
 ## 方案和阶段
@@ -58,15 +58,15 @@
 ## 测试
 
 - 修泄漏时先写改之前会失败的测试，例如：
-  - `apps/pure_live/test/features/live_play/`：`closing a room releases its session, relay inputs and subscriptions`（假引擎、假平台，进房再退出，断言会话 `stop` 被调用、`PlayerStandby` 只留一个、弹幕连接关闭、订阅取消）；
-  - `apps/pure_live/test/shared/danmaku_overlay_test.dart`：缓存超过上限时释放；
+  - `apps/swipe_world/test/features/live_play/`：`closing a room releases its session, relay inputs and subscriptions`（假引擎、假平台，进房再退出，断言会话 `stop` 被调用、`PlayerStandby` 只留一个、弹幕连接关闭、订阅取消）；
+  - `apps/swipe_world/test/shared/danmaku_overlay_test.dart`：缓存超过上限时释放；
   - 具体用例按找到的原因写。
 - 改缓存值时：`image_cache_budget_test.dart` 的分档断言。
 - 定时器至少 1 秒；不访问真实平台。
 
 ## 真机验证（维护者在 K90 上做）
 
-准备：profile 包（`com.mystyle.purelive.v4dev`）；亮度 50%、Wi-Fi、不充电；`adb -s 192.168.1.2:5555 shell dumpsys meminfo com.mystyle.purelive.v4dev`（循环脚本按间隔记录，输出存本机，汇总表写进记录）。进房自动化：`adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "<直播间链接>" com.mystyle.purelive.v4dev`，出画面后 5 秒 `adb shell input keyevent KEYCODE_BACK`（每次前确认前台是测试包）。
+准备：profile 包（`com.tudoukey.swipeworld.v4dev`）；亮度 50%、Wi-Fi、不充电；`adb -s 192.168.1.2:5555 shell dumpsys meminfo com.tudoukey.swipeworld.v4dev`（循环脚本按间隔记录，输出存本机，汇总表写进记录）。进房自动化：`adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "<直播间链接>" com.tudoukey.swipeworld.v4dev`，出画面后 5 秒 `adb shell input keyevent KEYCODE_BACK`（每次前确认前台是测试包）。
 
 | 步骤 | 期望 |
 |---|---|
@@ -87,9 +87,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/R03.1` 或本机工作区；提交信息以 `[R03.1]` 开头（英文）；不推 master。
-- 提交前（改了代码时）：改过的包跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/pure_live` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前（改了代码时）：改过的包跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

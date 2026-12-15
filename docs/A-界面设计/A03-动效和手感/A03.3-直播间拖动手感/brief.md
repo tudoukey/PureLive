@@ -11,7 +11,7 @@
 - 为什么现在做：第二档；A03.1、A03.2 已经把列表、翻页、侧面板做顺，直播间里的拖动是剩下最常用的手感面；`AppMotion` 已经备好直播间要用的常量。
 - 规模：中；分组：直播间；依赖：A07.11（直播间小问题合集，已合并、待真机）、A03.2（已合并、待真机）；能否和别的任务同时做：直播间组最后一个（`features/live_play/` 同时只交给一个执行者）。
 - 出设计：不用（照调研报告和本任务书；改变手感的地方在记录里写清前后对比）。
-- 已经做过的：A03.2 的 `AppMotion`（`packages/live_ui/lib/src/theme/motion.dart:16`）、`ReleaseSpringSimulation`（`:112`）、`animateRelease`（`:154`）和侧面板的带速度弹簧（`apps/pure_live/lib/shared/panels/side_panel.dart:104-120`，可以照抄写法）。
+- 已经做过的：A03.2 的 `AppMotion`（`packages/live_ui/lib/src/theme/motion.dart:16`）、`ReleaseSpringSimulation`（`:112`）、`animateRelease`（`:154`）和侧面板的带速度弹簧（`apps/swipe_world/lib/shared/panels/side_panel.dart:104-120`，可以照抄写法）。
 - 暂停前：登记的工作区 `worktree-agent-a770fdd52c3109749`（“刚开始，未提交”）。这个仓库里查不到这个分支；在维护者本机先 `git worktree list` 看它还在不在、有没有改动，有就先看能不能用，没有就从最新 master 开始。
 
 ## 目标和验收
@@ -28,12 +28,12 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 换台 `apps/pure_live/lib/features/live_play/player/room_swipe.dart`：`RoomSwipeController`（`:18`）；`update`（`:67-76`）没有邻居时 `math.max(value, 0)` / `math.min(value, 0)` 硬停（`:70-71`）、再夹到 ±屏高（`:72`）；`end`（`:80-85`）→ `_settleTo`（`:94-105`）用 `AnimationController.forward(from: 0)`；`_onTick`（`:107-113`）`Curves.easeOutCubic`；`_finish`（`:121-128`）动画完了才 `onSwitch(step)`；时长 220 毫秒、减少动态效果时 0（`:182`）；预览封面解码（`:254-257`）。
+- 换台 `apps/swipe_world/lib/features/live_play/player/room_swipe.dart`：`RoomSwipeController`（`:18`）；`update`（`:67-76`）没有邻居时 `math.max(value, 0)` / `math.min(value, 0)` 硬停（`:70-71`）、再夹到 ±屏高（`:72`）；`end`（`:80-85`）→ `_settleTo`（`:94-105`）用 `AnimationController.forward(from: 0)`；`_onTick`（`:107-113`）`Curves.easeOutCubic`；`_finish`（`:121-128`）动画完了才 `onSwitch(step)`；时长 220 毫秒、减少动态效果时 0（`:182`）；预览封面解码（`:254-257`）。
 - 阈值 `features/live_play/logic/room_layout.dart`：`panelDragEntersFullscreen`（`:166-170`，30% 夹在 72–144，或 ≥900 且 ≥28）、`swipeRestoresPanel`（`:178-179`，≥64 或 ≤−850 且 ≥24）、`swipeSwitchStep`（`:208-215`，1/3 屏或 ≥800 且 ≥48，反向快甩留下）。对应的常量 `AppMotion.panelFullscreenFlingVelocity` 900（`motion.dart:50`）、`panelFullscreenFlingDistance` 28（`:53`）、`panelRestoreFlingVelocity` 850（`:57`）、`panelRestoreFlingDistance` 24（`:60`）、`roomSwipeSpring` 1/400/1（`:64`）、`roomSwipeFlingVelocity` 800（`:67`）、`roomSwipeFlingDistance` 48（`:70`）、`overscrollSpring` 1/250/1（`:74`）、`rubberBand`（`:87`）、`panelSpring` 1/500/1（`:36`）、`panelFlingVelocity` 700（`:46`）。
 - 三档面板 `features/live_play/layout/portrait_panel.dart`：`_drag`（`:127-149`）每次移动 `setState`；`_release`（`:151-159`）；`_settle`（`:162-171`）；`build`（`:201` 起）里 `Positioned.fill(child: widget.player(covered))`（`:212`）和 `AnimatedPositioned`（`:213`，180 毫秒 easeOutCubic，`:207`）；把手 `GestureDetector`（`:272-279`，`dragStartBehavior: DragStartBehavior.down` `:275`）。`features/live_play/live_play_page.dart:1225` 把 `player: (covered) => _player(controller, settings, arrangement: ControlsArrangement.inline, covered: covered)` 交给面板，`_player`（`:773`）每次 `new RoomPlayer(...)`（`:783`）。
 - 详情 `features/live_play/layout/room_details.dart`：`_closePull` 64（`:59`）、`_onScroll`（`:72-88`）、把手 `GestureDetector`（`:108-130`：`onVerticalDragUpdate` 累加 `_pull`，`onVerticalDragEnd` >600 关，`SizedBox(height: 20)` `:119`）、列表 `AlwaysScrollableScrollPhysics`（`:165`）。
 - 手势 `features/live_play/player/player_gestures.dart`：`_apply`（`:121-135`）调 `DeviceControls.setVolume`（`:126`）、`widget.controller.setVolume`（`:128`）、`DeviceControls.setBrightness`（`:133`）；`_onDragUpdate`（`:185-200`）每次 `unawaited(_apply(kind, _level))`（`:199`）；换台时转给 `widget.swipe?.update`（`:187`）。
-- 测试现状：`apps/pure_live/test/features/live_play/room_swipe_test.dart`（9 条：列表、三栏、阈值、换台、预览、横屏房间）；`live_play_layouts_test.dart:473`、`:519`、`:547`（三档面板）；`live_play_room_test.dart:365`（详情关闭方式）。没有手感数字的测试。
+- 测试现状：`apps/swipe_world/test/features/live_play/room_swipe_test.dart`（9 条：列表、三栏、阈值、换台、预览、横屏房间）；`live_play_layouts_test.dart:473`、`:519`、`:547`（三档面板）；`live_play_room_test.dart:365`（详情关闭方式）。没有手感数字的测试。
 
 ## 3.x 基线
 
@@ -46,12 +46,12 @@
 
 1. `AGENTS.md`、`docs/PROCESS.md`（第 5 节分阶段、第 8 节合并审查、第 14 节规则）。
 2. `docs/specs/ENGINEERING.md`；`docs/specs/UI.md` 第 5.3 节（直播间只挂载一个视频画面，切换时移动不重建）、第 8.6 节、第 9.2 节、附录 A。
-3. 本文件夹的 `README.md`；调研报告第 2.3～2.5 节、3.2 节；[A03.2 的 README](../A03.2-翻页和面板/README.md) 和 `packages/live_ui/lib/src/theme/motion.dart`；`apps/pure_live/lib/shared/panels/side_panel.dart`（带速度弹簧的写法）；`apps/pure_live/test/shared/side_panel_test.dart`（逐帧测第一帧比例的写法）。
+3. 本文件夹的 `README.md`；调研报告第 2.3～2.5 节、3.2 节；[A03.2 的 README](../A03.2-翻页和面板/README.md) 和 `packages/live_ui/lib/src/theme/motion.dart`；`apps/swipe_world/lib/shared/panels/side_panel.dart`（带速度弹簧的写法）；`apps/swipe_world/test/shared/side_panel_test.dart`（逐帧测第一帧比例的写法）。
 4. A07.2、A07.3 的 README（三档面板、换台的设计）。
 
 ## 范围
 
-- 可以改：`apps/pure_live/lib/features/live_play/`；`apps/pure_live/test/features/live_play/`；本文件夹的 `record.md`。
+- 可以改：`apps/swipe_world/lib/features/live_play/`；`apps/swipe_world/test/features/live_play/`；本文件夹的 `record.md`。
 - 不能改：其他目录（`packages/live_ui` 的 `AppMotion` 已经有要用的常量，缺的话写进报告，不在本任务里加）；`shared/panels/side_panel.dart`（往上是硬停，D-020）；三档面板的档位高度、阈值数值、换台的顺序和规则（A07.2、A07.3）；版本号、`assets/version.json`、`assets/releases.json`。
 
 ## 方案和阶段
@@ -94,9 +94,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/A03.3` 或本机工作区；提交信息以 `[A03.3]` 开头（英文）；不推 master。
-- 提交前：`apps/pure_live` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

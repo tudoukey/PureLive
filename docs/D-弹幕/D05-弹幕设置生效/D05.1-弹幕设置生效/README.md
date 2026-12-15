@@ -70,8 +70,8 @@
 
 | 编号 | 做到的 | 现在的位置 |
 |---|---|---|
-| c1 帧率 | 直播间把 `resolvedDanmakuFps`（跟随时按 3.x 档位：省电 min(设备最高, 60)、均衡 60、最高 = 设备最高；手动 30～240）传给弹幕层，弹幕层再取当前刷新率的整数分之一；刷新率取 `DisplayMode.info`，变了立即重算 | `apps/pure_live/lib/shared/danmaku/danmaku_templates.dart:210`（`resolvedDanmakuFps`）；`apps/pure_live/lib/features/live_play/player/player_view.dart:475-482`；`apps/pure_live/lib/shared/danmaku/danmaku_overlay.dart:130`（`danmakuFrameDivisor`）、`:432-438` |
-| c2 字体 | `danmakuLookOf` 读 `danmakuFontFamilyName`，`Default` 或空用系统字体；字体在启动时由字体服务注册，注册名就是 id | `apps/pure_live/lib/shared/danmaku/danmaku_settings.dart:12`、`:25`；`apps/pure_live/lib/app/fonts.dart:299-310`（`restore`） |
+| c1 帧率 | 直播间把 `resolvedDanmakuFps`（跟随时按 3.x 档位：省电 min(设备最高, 60)、均衡 60、最高 = 设备最高；手动 30～240）传给弹幕层，弹幕层再取当前刷新率的整数分之一；刷新率取 `DisplayMode.info`，变了立即重算 | `apps/swipe_world/lib/shared/danmaku/danmaku_templates.dart:210`（`resolvedDanmakuFps`）；`apps/swipe_world/lib/features/live_play/player/player_view.dart:475-482`；`apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart:130`（`danmakuFrameDivisor`）、`:432-438` |
+| c2 字体 | `danmakuLookOf` 读 `danmakuFontFamilyName`，`Default` 或空用系统字体；字体在启动时由字体服务注册，注册名就是 id | `apps/swipe_world/lib/shared/danmaku/danmaku_settings.dart:12`、`:25`；`apps/swipe_world/lib/app/fonts.dart:299-310`（`restore`） |
 | c3 纯文字 | `noEmojiMode` 开时弹幕层跳过表情段（照 3.x 不显示代码），只剩表情的不飞；关时表情是图（1.3 × 字号） | `danmaku_settings.dart:26`（`textOnly`）；`danmaku_overlay.dart:373`（`_segments`） |
 
 - 根因（record“根因”）：C01.2 把弹幕层换成自己的画法时只搬了样式数值：主画面没传 `fps`，`DanmakuLook` 没有字体和纯文字两个字段，弹幕层也没有表情图，所以三个设置只有设置面板和模板在读。
@@ -82,7 +82,7 @@
 
 ## 验证
 
-- 自动测试：`apps/pure_live/test/shared/danmaku_overlay_test.dart`：整数分之一的表（`:120`）、手动 30 帧 60 Hz 下每秒约 30 次和 120 Hz 隔帧画（`:177`）、字体和纯文字和表情图（`:266`）；`apps/pure_live/test/features/live_play/live_play_page_test.dart:399`：设置改成手动 30、选字体、纯文字后弹幕层拿到 30、字体名、纯文字，暂停后不再进新弹幕。
+- 自动测试：`apps/swipe_world/test/shared/danmaku_overlay_test.dart`：整数分之一的表（`:120`）、手动 30 帧 60 Hz 下每秒约 30 次和 120 Hz 隔帧画（`:177`）、字体和纯文字和表情图（`:266`）；`apps/swipe_world/test/features/live_play/live_play_page_test.dart:399`：设置改成手动 30、选字体、纯文字后弹幕层拿到 30、字体名、纯文字，暂停后不再进新弹幕。
 - 真机：**没有 K90 结果**。记录“没验证的”写的是 CHECKLIST 第 2 节第 3 条（固定 30 帧看起来是否均匀、下载的字体是否用上、表情是否消失），结果一栏是空的；登记表却是“完成”（写进本单元报告，建议和 D04.1 的真机验证同一轮补看，或改回“待真机”）。
 
 ## 留下的问题

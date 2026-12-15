@@ -23,16 +23,16 @@
 5. 触控：能点的东西至少 48×48（主要页面由 A04.1 加测试；本任务补其余页面）。
 6. 跟随“减少动态效果”：下拉刷新头、回到顶部按钮，以及检查中发现的其他动画。
 7. 每个区域的布局测试加 `androidTapTargetGuideline`、`labeledTapTargetGuideline`、`textContrastGuideline`（浅色、深色），以后改页面时自动拦住退回。
-8. 门禁通过；`live_ui`、`apps/pure_live` 全部测试通过。
+8. 门禁通过；`live_ui`、`apps/swipe_world` 全部测试通过。
 
 ## 现状（读代码得出，写文件:行）
 
-- 读屏：`IconButton` 102 个（应用和 `live_ui`），粗查都写了 `tooltip`；`Semantics(`（含 `MergeSemantics`）应用 25 处、`live_ui` 18 处；`semanticLabel` 应用 4、`live_ui` 16；`semanticsLabel` 应用 2；`ExcludeSemantics` 只有 `live_ui` 1 处。自绘可点组件最多的文件：`packages/live_ui/lib/src/widgets/color_picker.dart`（5）、`apps/pure_live/lib/app/desktop/title_bar.dart`（3）、`features/live_play/local_interaction/local_interaction_panel.dart`（3）、`features/live_play/player/player_view.dart`（3）、`shared/rooms/room_tags_dialog.dart`、`shared/rooms/paging.dart`、`features/multiview/multiview_page.dart`、`multiview/widgets/cell_view.dart`、`features/iptv/iptv_cards.dart`、`live_play/danmaku/chat_list.dart`、`live_play/layout/room_details.dart`、`live_play/switch_room/room_switch_tiles.dart`、`live_play/record/record_panel.dart`、`live_play/player/player_status.dart`、`settings/appearance_pages.dart`（各 2）；共 62 个文件。读屏能调的：三档面板把手 `features/live_play/layout/portrait_panel.dart:255-267`（照 3.x）；计数 `packages/live_ui/lib/src/widgets/count_button.dart`（`Semantics` 8 处）；设置里的数值行 `features/settings/settings_tiles.dart:497-498`、`appearance_pages.dart:222-223`、`features/record_settings/record_settings_page.dart:567-568`。
-- 键盘：焦点框 `packages/live_ui/lib/src/widgets/focus_ring.dart:5`（`focusFramesShown`，只在 `FocusHighlightMode.traditional`）、`:12`（`FocusRing`，用在 `jump_buttons.dart:103`、`avatar.dart:112`）；主题 `packages/live_ui/lib/src/theme/live_theme.dart:31`（`FocusFrame`，按钮）、`app_chip.dart:73`、`tab_label.dart:62-66`、`settings_row.dart:475-480`、`live_room_card.dart:137`、`:757`。快捷键：`apps/pure_live/lib/features/live_play/live_play_page.dart:736-753`；`features/settings/settings_page.dart:235-239`；`shared/rooms/room_grid.dart:583`、`features/favorite/favorite_page.dart:510`、`features/areas/platform_areas_view.dart:244`（← → 翻页）；`features/account/cookie_editor.dart:398`；对话框 `packages/live_ui/lib/src/widgets/dialog_keys.dart:12`。Esc 返回：`escape_back.dart:10`，用在 `features/search/search_view.dart:371`、`search/web_search_view.dart:163`、`history/history_page.dart:229`；另外 `features/multiview/multiview_page.dart:380`、直播间 `:738`。`apps/pure_live/lib/app/`、`routes/` 没有全局的 Esc 处理；桌面上的 Flutter 不会把没人处理的 Esc 变成返回（3.x 在 `lib/modules/live_play/widgets/keyboard/video_keyboard.dart:36-40` 的注释里写了这一点，所以直播间自己处理）；真机上再按一次确认。`FocusTraversalGroup` 手机界面 1 处。
-- 对比度：已有的测试 `packages/live_ui/test/components_test.dart:20`（`_contrast`）、`:166-168`、`:222-224`、`:501-504`；`widgets_test.dart`（`InkOnColor.contrastOn`、二维码颜色）；`design_system_test.dart`（关闭按钮红、录制提示 4.5:1）。还要看的：`OnVideoColors.secondary`（`packages/live_ui/lib/src/theme/live_colors.dart:17`，70% 白，20 处用到）在 60% 黑渐变（`:24`）上、最亮画面下约 3.8:1；`hintColor` 8 处（`apps/pure_live/lib/shared/rooms/paging.dart`、`features/web_dav/web_dav_help.dart`、`features/backup/log_page.dart` 和 `live_ui` 5 处）。
-- 减少动态效果：跟随的有 `anchored_menu.dart:62`、`record_glyph.dart:80`、`pip_danmaku_preview.dart:110`、`apps/pure_live/lib/shared/panels/side_panel.dart:105`、`features/live_play/live_play_page.dart:895`、`:1048`、`:1247`、`layout/portrait_panel.dart:206`、`player/room_swipe.dart:182`、`player/bar_parts.dart:378`、`local_interaction/*`、`features/recorder/recorder_page.dart:180`；不跟随的：`packages/live_ui/lib/src/widgets/refresh_view.dart`（没有判断，A03.1 留下）、`jump_buttons.dart:98-100`（200 毫秒缩放）。
+- 读屏：`IconButton` 102 个（应用和 `live_ui`），粗查都写了 `tooltip`；`Semantics(`（含 `MergeSemantics`）应用 25 处、`live_ui` 18 处；`semanticLabel` 应用 4、`live_ui` 16；`semanticsLabel` 应用 2；`ExcludeSemantics` 只有 `live_ui` 1 处。自绘可点组件最多的文件：`packages/live_ui/lib/src/widgets/color_picker.dart`（5）、`apps/swipe_world/lib/app/desktop/title_bar.dart`（3）、`features/live_play/local_interaction/local_interaction_panel.dart`（3）、`features/live_play/player/player_view.dart`（3）、`shared/rooms/room_tags_dialog.dart`、`shared/rooms/paging.dart`、`features/multiview/multiview_page.dart`、`multiview/widgets/cell_view.dart`、`features/iptv/iptv_cards.dart`、`live_play/danmaku/chat_list.dart`、`live_play/layout/room_details.dart`、`live_play/switch_room/room_switch_tiles.dart`、`live_play/record/record_panel.dart`、`live_play/player/player_status.dart`、`settings/appearance_pages.dart`（各 2）；共 62 个文件。读屏能调的：三档面板把手 `features/live_play/layout/portrait_panel.dart:255-267`（照 3.x）；计数 `packages/live_ui/lib/src/widgets/count_button.dart`（`Semantics` 8 处）；设置里的数值行 `features/settings/settings_tiles.dart:497-498`、`appearance_pages.dart:222-223`、`features/record_settings/record_settings_page.dart:567-568`。
+- 键盘：焦点框 `packages/live_ui/lib/src/widgets/focus_ring.dart:5`（`focusFramesShown`，只在 `FocusHighlightMode.traditional`）、`:12`（`FocusRing`，用在 `jump_buttons.dart:103`、`avatar.dart:112`）；主题 `packages/live_ui/lib/src/theme/live_theme.dart:31`（`FocusFrame`，按钮）、`app_chip.dart:73`、`tab_label.dart:62-66`、`settings_row.dart:475-480`、`live_room_card.dart:137`、`:757`。快捷键：`apps/swipe_world/lib/features/live_play/live_play_page.dart:736-753`；`features/settings/settings_page.dart:235-239`；`shared/rooms/room_grid.dart:583`、`features/favorite/favorite_page.dart:510`、`features/areas/platform_areas_view.dart:244`（← → 翻页）；`features/account/cookie_editor.dart:398`；对话框 `packages/live_ui/lib/src/widgets/dialog_keys.dart:12`。Esc 返回：`escape_back.dart:10`，用在 `features/search/search_view.dart:371`、`search/web_search_view.dart:163`、`history/history_page.dart:229`；另外 `features/multiview/multiview_page.dart:380`、直播间 `:738`。`apps/swipe_world/lib/app/`、`routes/` 没有全局的 Esc 处理；桌面上的 Flutter 不会把没人处理的 Esc 变成返回（3.x 在 `lib/modules/live_play/widgets/keyboard/video_keyboard.dart:36-40` 的注释里写了这一点，所以直播间自己处理）；真机上再按一次确认。`FocusTraversalGroup` 手机界面 1 处。
+- 对比度：已有的测试 `packages/live_ui/test/components_test.dart:20`（`_contrast`）、`:166-168`、`:222-224`、`:501-504`；`widgets_test.dart`（`InkOnColor.contrastOn`、二维码颜色）；`design_system_test.dart`（关闭按钮红、录制提示 4.5:1）。还要看的：`OnVideoColors.secondary`（`packages/live_ui/lib/src/theme/live_colors.dart:17`，70% 白，20 处用到）在 60% 黑渐变（`:24`）上、最亮画面下约 3.8:1；`hintColor` 8 处（`apps/swipe_world/lib/shared/rooms/paging.dart`、`features/web_dav/web_dav_help.dart`、`features/backup/log_page.dart` 和 `live_ui` 5 处）。
+- 减少动态效果：跟随的有 `anchored_menu.dart:62`、`record_glyph.dart:80`、`pip_danmaku_preview.dart:110`、`apps/swipe_world/lib/shared/panels/side_panel.dart:105`、`features/live_play/live_play_page.dart:895`、`:1048`、`:1247`、`layout/portrait_panel.dart:206`、`player/room_swipe.dart:182`、`player/bar_parts.dart:378`、`local_interaction/*`、`features/recorder/recorder_page.dart:180`；不跟随的：`packages/live_ui/lib/src/widgets/refresh_view.dart`（没有判断，A03.1 留下）、`jump_buttons.dart:98-100`（200 毫秒缩放）。
 - 触控：`VisualDensity.compact` 8 处、`MaterialTapTargetSize.shrinkWrap` 1 处（清单在 [A04.1 的 README](../../A04-尺寸和适配/A04.1-尺寸和字号适配/README.md)），直播间详情把手 20 高（A03.3）。
-- 测试：读屏的查找只有 `apps/pure_live/test/features/live_play/live_play_layouts_test.dart`（2 处）；`meetsGuideline` 0 处。
+- 测试：读屏的查找只有 `apps/swipe_world/test/features/live_play/live_play_layouts_test.dart`（2 处）；`meetsGuideline` 0 处。
 
 ## 3.x 基线
 
@@ -51,8 +51,8 @@
 
 ## 范围
 
-- 可以改：`packages/live_ui/lib/src/widgets/`（读屏文字、焦点、减少动态效果）、`packages/live_ui/test/`；`apps/pure_live/lib/features/**`、`shared/**`（只加 `Semantics`、`tooltip`、`EscapeBack`、焦点顺序、点击区）；`apps/pure_live/assets/translations/zh.json`、`en.json`（读屏文字，键名排序、4 空格缩进）；`apps/pure_live/test/`；本文件夹的 `record.md`、`verify.md`、`README.md`（“待选和决定”）。
-- 不能改：看得见的样子（颜色、字号、尺寸、布局、图标）——要改的写进“待选和决定”；`apps/pure_live/lib/tv/`（A17）；`packages/live_ui/lib/src/theme/live_colors.dart` 的数值（P4 定了以后才改）；3.x 的设置键名和含义（D-018）；版本号、`assets/version.json`、`assets/releases.json`。
+- 可以改：`packages/live_ui/lib/src/widgets/`（读屏文字、焦点、减少动态效果）、`packages/live_ui/test/`；`apps/swipe_world/lib/features/**`、`shared/**`（只加 `Semantics`、`tooltip`、`EscapeBack`、焦点顺序、点击区）；`apps/swipe_world/assets/translations/zh.json`、`en.json`（读屏文字，键名排序、4 空格缩进）；`apps/swipe_world/test/`；本文件夹的 `record.md`、`verify.md`、`README.md`（“待选和决定”）。
+- 不能改：看得见的样子（颜色、字号、尺寸、布局、图标）——要改的写进“待选和决定”；`apps/swipe_world/lib/tv/`（A17）；`packages/live_ui/lib/src/theme/live_colors.dart` 的数值（P4 定了以后才改）；3.x 的设置键名和含义（D-018）；版本号、`assets/version.json`、`assets/releases.json`。
 
 ## 方案和阶段
 
@@ -95,9 +95,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/A05.1` 或本机工作区；提交信息以 `[A05.1]` 开头（英文）；不推 master。
-- 提交前：改过的包跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`apps/pure_live` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：改过的包跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

@@ -14,7 +14,7 @@
 
 登记表里这个任务挂着“未开始”的时候，它要补的 7 项其实都已经由别的任务做完了（V03.3 逐条对照代码和记录核对）。按 D-029 关掉，免得同一件事挂两处：
 
-| 功能点 | 功能 | 3.x（`v3.2.11`） | 由哪个任务做完（现在的位置，`apps/pure_live/lib/` 下） | 清点现在的状态 |
+| 功能点 | 功能 | 3.x（`v3.2.11`） | 由哪个任务做完（现在的位置，`apps/swipe_world/lib/` 下） | 清点现在的状态 |
 |---|---|---|---|---|
 | F-ROOM-21 | “播放器强制销毁”关时把播放器留给下一个房间 | `lib/player/core/player_manager.dart:234`、`:3656-3686` | C02.1 c1：`features/live_play/logic/player_standby.dart:15`；`live_play_page.dart:225-229`（取）、`:491`（读 `useHardStopOnExit`） | 完成 |
 | F-PORT-05 | 小窗跟随竖屏源的比例 | `lib/player/core/portrait_stream_support.dart:770-778` | C02.1 c2：`features/live_play/logic/mini_window.dart:83` 的 `miniPictureSize` | 完成 |

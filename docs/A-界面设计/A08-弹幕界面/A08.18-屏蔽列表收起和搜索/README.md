@@ -1,6 +1,6 @@
 # A08.18 屏蔽列表收起和搜索
 
-来源：https://github.com/wzgrx/PureLive/issues/320。维护者已授权自主设计并在同一版本完成，当前仍在开发和正常客户端验收阶段。
+来源：https://github.com/tudoukey/SwipeWorld/issues/320。维护者已授权自主设计并在同一版本完成，当前仍在开发和正常客户端验收阶段。
 
 ## 设计与边界
 

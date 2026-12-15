@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 28-1～28-7，28-3 部分完成，28-7 受阻）记在 [record.md](record.md)；聊天由 D01.25 接上（同时改了房间公告）
 - 旧编号：M4.28、M4.U.28、T02b.9
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)（占位值规则 X-2 的例子“JD Live”）；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；聊天 [D01.25](../../../D-弹幕/D01-平台弹幕协议/D01.25-京东直播弹幕/README.md)；直播间模糊背景 [A07.16](../../../A-界面设计/A07-直播间界面/A07.16-京东直播间模糊背景/README.md)（28-3 余下）；回放点播的播放在 G02.1；决定 D-001、D-017、D-018
-- 代码：`packages/live_core/lib/src/sites/jdlive/`（`jdlive_api.dart` 791 行解析，`jdlive_site.dart` 438 行请求编排）；样本 `fixtures/jdlive/`（ls 共 17 项：15 组接口录制，另有 `legacy_expected.dart` 补出 3.x 冻结输出和弹幕样本目录 `danmaku/`）；应用在 `apps/pure_live/lib/app/platforms.dart:180` 建 `JdLiveSite(http)`
+- 代码：`packages/live_core/lib/src/sites/jdlive/`（`jdlive_api.dart` 791 行解析，`jdlive_site.dart` 438 行请求编排）；样本 `fixtures/jdlive/`（ls 共 17 项：15 组接口录制，另有 `legacy_expected.dart` 补出 3.x 冻结输出和弹幕样本目录 `danmaku/`）；应用在 `apps/swipe_world/lib/app/platforms.dart:180` 建 `JdLiveSite(http)`
 
 ## 目标
 

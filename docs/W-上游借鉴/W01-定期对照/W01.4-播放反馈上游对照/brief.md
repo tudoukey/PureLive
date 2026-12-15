@@ -4,9 +4,9 @@
 
 ## 背景与验收
 
-来源：issue [21](https://github.com/wzgrx/PureLive/issues/21)、[22](https://github.com/wzgrx/PureLive/issues/22)、[23](https://github.com/wzgrx/PureLive/issues/23)、[24](https://github.com/wzgrx/PureLive/issues/24)、[25](https://github.com/wzgrx/PureLive/issues/25)。
+来源：issue [21](https://github.com/tudoukey/SwipeWorld/issues/21)、[22](https://github.com/tudoukey/SwipeWorld/issues/22)、[23](https://github.com/tudoukey/SwipeWorld/issues/23)、[24](https://github.com/tudoukey/SwipeWorld/issues/24)、[25](https://github.com/tudoukey/SwipeWorld/issues/25)。
 
-已刷新 pure_live upstream/master、pure_live_TV origin/main、media_core origin/main，使用独立参考副本，不修改原始 Claude 工作区。
+已刷新 swipe_world upstream/master、SwipeWorld_TV origin/main、media_core origin/main，使用独立参考副本，不修改原始 Claude 工作区。
 
 记录本次参考提交与相关行为；沿用本仓库 Riverpod 和原生通道，不照搬 GetX 架构；Apple 系统 API 以官方文档为准。
 

@@ -40,10 +40,10 @@
 
 ## 改了哪些文件
 
-- `apps/pure_live/lib/features/live_play/logic/room_controller.dart`：`_renewDanmaku`、`_isNewBroadcast`、`_sawOffline`、`_startJitter`；`refreshDetail` 判断换场和结束后取参数；`start` 对 YouTube 跟 `youtubeShowAllChat`
-- `apps/pure_live/lib/app/platforms.dart`：YouTube 那一行改传 `allChatOf`
+- `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`：`_renewDanmaku`、`_isNewBroadcast`、`_sawOffline`、`_startJitter`；`refreshDetail` 判断换场和结束后取参数；`start` 对 YouTube 跟 `youtubeShowAllChat`
+- `apps/swipe_world/lib/app/platforms.dart`：YouTube 那一行改传 `allChatOf`
 - `packages/live_danmaku/lib/src/sites/youtube.dart`：`YouTubeDanmakuConnection` 加可选参数 `allChatOf`（只加不改；`_YouTubeChat` 运行中退回精选的逻辑没动）
-- 测试：`apps/pure_live/test/features/live_play/live_play_support.dart`（`FakeSite.siteId`、`RefreshingFakeSite`）、`live_play_controller_test.dart`（6 个）、`packages/live_danmaku/test/sites/youtube_test.dart`（1 个）
+- 测试：`apps/swipe_world/test/features/live_play/live_play_support.dart`（`FakeSite.siteId`、`RefreshingFakeSite`）、`live_play_controller_test.dart`（6 个）、`packages/live_danmaku/test/sites/youtube_test.dart`（1 个）
 
 ## 新设置、翻译键、门禁基线
 
@@ -53,7 +53,7 @@
 
 - 新增 7 个：控制器 6 个（开播时间变了、下播后又开播、结束后刷新不带参数先取进房详情 / 带了直接用、取失败照旧重连不提示、YouTube 改开关重连、别的平台不重连），`youtube_test.dart` 1 个。
 - 改之前失败 5 个（控制器 4 个；`youtube_test.dart` 那个编译不过）；“取失败照旧重连”和“别的平台不重连”改之前也通过（守住原有行为）。
-- `apps/pure_live` 全部 956 个、`packages/live_danmaku` 全部 1595 个通过；`dart analyze --fatal-infos` 无问题。
+- `apps/swipe_world` 全部 956 个、`packages/live_danmaku` 全部 1595 个通过；`dart analyze --fatal-infos` 无问题。
 
 ## 真机上要看的
 

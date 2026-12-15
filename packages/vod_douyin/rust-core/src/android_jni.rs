@@ -8,7 +8,7 @@ mod android {
     use crate::server;
 
     #[no_mangle]
-    pub extern "system" fn Java_dev_margbug_mydouyin_core_RustCoreBridge_nativeStart(
+    pub extern "system" fn Java_com_tudoukey_swipeworld_core_RustCoreBridge_nativeStart(
         mut env: JNIEnv,
         _class: JClass,
         files_dir: JString,
@@ -51,7 +51,7 @@ mod android {
     }
 
     #[no_mangle]
-    pub extern "system" fn Java_dev_margbug_mydouyin_core_RustCoreBridge_nativeStop(
+    pub extern "system" fn Java_com_tudoukey_swipeworld_core_RustCoreBridge_nativeStop(
         _env: JNIEnv,
         _class: JClass,
     ) {

@@ -4,7 +4,7 @@
 
 ## 范围
 
-- 包括：`packages/live_core/lib/src/sites/{yy,cc,acfun,missevan,inke,kilakila,xiaohongshu,weibo,jdlive,kugoulive,baidulive,sixroom,looklive}/` 的全部代码（推荐、分类和分区、搜索、详情、清晰度和线路、链接），它们在 `apps/pure_live/lib/app/platforms.dart` 的构造（CC `:151`、YY `:160`、AcFun `:161`、猫耳 `:164`、映客 `:165`、克拉克拉 `:166`、小红书 `:167`、微博 `:169`、京东 `:180`、酷狗 `:181`、百度 `:182`、六间房 `:183`、LOOK `:184`），样本 `fixtures/<平台>/` 和测试。
+- 包括：`packages/live_core/lib/src/sites/{yy,cc,acfun,missevan,inke,kilakila,xiaohongshu,weibo,jdlive,kugoulive,baidulive,sixroom,looklive}/` 的全部代码（推荐、分类和分区、搜索、详情、清晰度和线路、链接），它们在 `apps/swipe_world/lib/app/platforms.dart` 的构造（CC `:151`、YY `:160`、AcFun `:161`、猫耳 `:164`、映客 `:165`、克拉克拉 `:166`、小红书 `:167`、微博 `:169`、京东 `:180`、酷狗 `:181`、百度 `:182`、六间房 `:183`、LOOK `:184`），样本 `fixtures/<平台>/` 和测试。
 - 不包括（归哪里）：
   - 弹幕协议 → [D01](../../D-弹幕/D01-平台弹幕协议/README.md)：YY D01.7、AcFun D01.10、猫耳 D01.13、克拉克拉 D01.14、京东 D01.25、酷狗 D01.26、百度 D01.27、六间房 D01.28、LOOK D01.29。网易 CC、映客、小红书、微博没有弹幕（CC 匿名加入不回应、C-22 未排；映客匿名拿不到连接地址；小红书评论要签名；微博匿名没有实时评论通道），应用不登记（`platforms.dart:190-195`），直播间照 3.x 提示一次“未接入”。
   - YY 的 FLV 优先在应用里打开 → [E06.3](../E06-平台层升级/E06.3-YY优先用FLV/README.md)；酷狗 PK“对方”标记 → [E06.2](../E06-平台层升级/E06.2-平台层新数据接到界面/README.md)；京东直播间模糊背景（28-3）→ A07.16。
@@ -51,7 +51,7 @@
 | 六间房 | `sixroom/`（1555） | 24 / 30 | 26 | [E02.12](E02.12-六间房/README.md) |
 | LOOK | `looklive/`（1398） | 37 / 27 | 9 | [E02.13](E02.13-LOOK直播/README.md) |
 
-应用里和这些平台有关的：`apps/pure_live/lib/features/search/search_capability.dart:75-141`（每个平台的搜索能力和说明键）、`apps/pure_live/lib/shared/rooms/play_quality.dart:7`（按名字选默认画质）、`apps/pure_live/lib/shared/rooms/room_feed.dart:475-487`（列表翻页和去重）。
+应用里和这些平台有关的：`apps/swipe_world/lib/features/search/search_capability.dart:75-141`（每个平台的搜索能力和说明键）、`apps/swipe_world/lib/shared/rooms/play_quality.dart:7`（按名字选默认画质）、`apps/swipe_world/lib/shared/rooms/room_feed.dart:475-487`（列表翻页和去重）。
 
 ## 3.x 基线
 
@@ -63,9 +63,9 @@
 
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
-| YY FLV 优先没打开 | `apps/pure_live/lib/app/platforms.dart:160` | 延迟高、少“蓝光” | [E06.3](../E06-平台层升级/E06.3-YY优先用FLV/README.md) |
-| 映客默认会播 HEVC：默认画质按名字选（偏好默认“原画”），映客的“原画”只有 HEVC 线路，“优先 H.264”只在同一档里把 HEVC 排后 | `apps/pure_live/lib/shared/rooms/play_quality.dart:7`；映客画质在 `inke_api.dart` | 硬解不好的手机上可能卡；E02.5 记录给 G 组的提醒没落实 | [G01.3](../../G-播放/G01-引擎/G01.3-映客默认播HEVC/README.md)（2026-10-07 登记；百度、17LIVE、快手同类，一起改） |
-| 克拉克拉列表提前到底：适配器去重后一页全是重复时返回空页（仍说有下一页），列表把空页当到底 | `apps/pure_live/lib/shared/rooms/room_feed.dart:483`（`chunk.rooms.isNotEmpty`）；`kilakila_site.dart` | 热门第 3 页全重复时第 4 页的新主播看不到 | [E05.4](../E05-平台框架和模型/E05.4-平台层小问题合集/README.md) 第 1 阶段（2026-10-07 登记） |
+| YY FLV 优先没打开 | `apps/swipe_world/lib/app/platforms.dart:160` | 延迟高、少“蓝光” | [E06.3](../E06-平台层升级/E06.3-YY优先用FLV/README.md) |
+| 映客默认会播 HEVC：默认画质按名字选（偏好默认“原画”），映客的“原画”只有 HEVC 线路，“优先 H.264”只在同一档里把 HEVC 排后 | `apps/swipe_world/lib/shared/rooms/play_quality.dart:7`；映客画质在 `inke_api.dart` | 硬解不好的手机上可能卡；E02.5 记录给 G 组的提醒没落实 | [G01.3](../../G-播放/G01-引擎/G01.3-映客默认播HEVC/README.md)（2026-10-07 登记；百度、17LIVE、快手同类，一起改） |
+| 克拉克拉列表提前到底：适配器去重后一页全是重复时返回空页（仍说有下一页），列表把空页当到底 | `apps/swipe_world/lib/shared/rooms/room_feed.dart:483`（`chunk.rooms.isNotEmpty`）；`kilakila_site.dart` | 热门第 3 页全重复时第 4 页的新主播看不到 | [E05.4](../E05-平台框架和模型/E05.4-平台层小问题合集/README.md) 第 1 阶段（2026-10-07 登记） |
 | LOOK 的搜索能力写成“只能按房间号查”，实际还会在推荐第 1 页按名字、标题筛选 | `search_capability.dart:139`（`roomLookup`）；`looklive_site.dart:225-241` | 搜索页的说明比实际少 | [E05.4](../E05-平台框架和模型/E05.4-平台层小问题合集/README.md) 第 1 阶段（2026-10-07 登记：改成 `showcaseSnapshot`） |
 | 微博搜索说明（`search_scope_weibo`）仍写“开播状态进入后确认”，没提 `t.cn` 短链 | 翻译 `assets/translations/zh.json` | 说明不完整 | 写进本组报告；Z05 文字整理 |
 | 3.x 存下的占位值（京东“JD Live”、酷狗旧标题和“Kugou Live”、百度“Baidu Live”）迁移时没清 | `packages/live_store/lib/src/legacy/` | 老用户的关注卡上还显示占位名，直到刷新带回真名 | 清理 [J06.2](../../J-设置和数据/J06-3.x数据迁移/J06.2-3.x迁移报告在正式版里看得到/README.md)，占位名的表 [E05.4](../E05-平台框架和模型/E05.4-平台层小问题合集/README.md)（2026-10-07 登记） |

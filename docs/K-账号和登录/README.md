@@ -7,7 +7,7 @@
 ## 范围
 
 - 管什么：
-  - **登录方式**（K01）：`apps/pure_live/lib/features/account/` 的逻辑部分——平台表（哪些平台有账号入口、怎么核验，`account_platforms.dart`）、状态计算（`account_state.dart`）、写入（`account_services.dart` 的 `AccountActions`）、哔哩哔哩扫码流程（`bilibili_qr_login.dart` 的 `BilibiliQrLogin`）、哔哩哔哩网页登录取 Cookie（`bilibili_web_login.dart`）、斗鱼 Cookie 和 LTP0 续期（`douyu_cookie_view.dart` 的逻辑、`DouyuSite.renewSession`）；粘贴 Cookie 的清理和判断。
+  - **登录方式**（K01）：`apps/swipe_world/lib/features/account/` 的逻辑部分——平台表（哪些平台有账号入口、怎么核验，`account_platforms.dart`）、状态计算（`account_state.dart`）、写入（`account_services.dart` 的 `AccountActions`）、哔哩哔哩扫码流程（`bilibili_qr_login.dart` 的 `BilibiliQrLogin`）、哔哩哔哩网页登录取 Cookie（`bilibili_web_login.dart`）、斗鱼 Cookie 和 LTP0 续期（`douyu_cookie_view.dart` 的逻辑、`DouyuSite.renewSession`）；粘贴 Cookie 的清理和判断。
   - **登录状态**（K02）：启动 1 秒后核验哔哩哔哩登录（`app/startup.dart:116`）、账号页打开时核验、直播间里根据打码昵称判断“登录可能失效”（`room_controller.dart:270-276`）、登录变化后重连弹幕拿新凭据（`room_controller.dart:281`）；Cookie 怎么交给平台和弹幕（`StoreCookieVault`，`app/platforms.dart:52`）；Cookie 和密码加密存储在真机上的验证（K02.1）。
   - **第三方认证**（K03）：3.x 的 Firebase 云端账号停用后，三个旧路由落到说明页（`features/auth/auth_page.dart`）。
 - 不管什么：
@@ -33,7 +33,7 @@
   - 一样：账号列表的平台（哔哩哔哩、斗鱼、虎牙、抖音、快手、YY、Twitch、SOOP）、扫码流程和轮询、斗鱼 LTP0 续期、各 Cookie 页、启动核验哔哩哔哩、退出确认。
   - 多了：CC 的 Cookie 入口（UPGRADES C-22，存下但还没用于请求）；状态更具体（哔哩哔哩、抖音显示名字或“登录已失效”，Twitch 显示聊天身份，虎牙显示账号 ID）；保存前先核验（平台说没登录就不存）；“退出全部账号”；粘贴时去掉 `Cookie:` 前缀；斗鱼“登录后强制续期”开关（UPGRADES 2-1）；Cookie 加密存储。
   - 少了：Firebase 云端账号（不做）；哔哩哔哩退出时不清 WebView 里的 Cookie（改成打开网页登录时清，见 K01 已知问题）。
-- **主要的代码**：`apps/pure_live/lib/features/account/`（11 个文件约 2600 行，界面和逻辑各半）、`features/auth/auth_page.dart`（119 行）、`app/startup.dart`（启动核验）、`app/platforms.dart`（Cookie 交给适配器）；平台一侧在 `packages/live_core/lib/src/sites/` 的哔哩哔哩、抖音、斗鱼、虎牙、Twitch。
+- **主要的代码**：`apps/swipe_world/lib/features/account/`（11 个文件约 2600 行，界面和逻辑各半）、`features/auth/auth_page.dart`（119 行）、`app/startup.dart`（启动核验）、`app/platforms.dart`（Cookie 交给适配器）；平台一侧在 `packages/live_core/lib/src/sites/` 的哔哩哔哩、抖音、斗鱼、虎牙、Twitch。
 
 ## 当前重点和顺序
 

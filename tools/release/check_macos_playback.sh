@@ -2,11 +2,11 @@
 # Disposable native probe: generated video, no accounts or platform URLs.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
-cd "$root/apps/pure_live"
+cd "$root/apps/swipe_world"
 fixture="$(python3 -c 'import base64,sys; print(base64.b64encode(open(sys.argv[1],"rb").read()).decode())' test/native/fixtures/playback.mp4)"
-flutter build macos --debug --target test/native/desktop_playback_smoke.dart --dart-define="PURELIVE_PLAYBACK_FIXTURE=$fixture"
+flutter build macos --debug --target test/native/desktop_playback_smoke.dart --dart-define="SWIPEWORLD_PLAYBACK_FIXTURE=$fixture"
 unset fixture
-binary="$PWD/build/macos/Build/Products/Debug/PureLive.app/Contents/MacOS/PureLive"
+binary="$PWD/build/macos/Build/Products/Debug/SwipeWorld.app/Contents/MacOS/SwipeWorld"
 shots="$root/shots/macos-desktop-playback"
 mkdir -p "$shots"
 cover_work="$(mktemp -d)"
@@ -77,7 +77,7 @@ cleanup() {
 trap cleanup EXIT
 phase() { python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["stage"])' "$proof" 2>/dev/null || true; }
 for attempt in $(seq 1 90); do
-  proof="$(find "$HOME/Library/Containers/com.tudoukey.swipeworld" "${TMPDIR:-/tmp}" -path '*/purelive-desktop-playback-smoke/stage.json' -print -quit 2>/dev/null || true)"
+  proof="$(find "$HOME/Library/Containers/com.tudoukey.swipeworld" "${TMPDIR:-/tmp}" -path '*/swipeworld-desktop-playback-smoke/stage.json' -print -quit 2>/dev/null || true)"
   if [[ -n "$proof" ]]; then
     [[ "$(phase)" == cover_now ]] && break
     [[ -f "$(dirname "$proof")/result.json" ]] && break

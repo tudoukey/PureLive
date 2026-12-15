@@ -19,7 +19,7 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 渲染：`apps/pure_live/lib/shared/danmaku/danmaku_overlay.dart`（`_tick` `:496`、`_enter` `:542`、`_place` `:561`、`_record` `:732`、`_Pictures` `:1112`、`_DanmakuPainter` `:1284`）。
+- 渲染：`apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`（`_tick` `:496`、`_enter` `:542`、`_place` `:561`、`_record` `:732`、`_Pictures` `:1112`、`_DanmakuPainter` `:1284`）。
 - 传输：`packages/live_net/lib/src/socket.dart:288-294`（监听回调内联）；`packages/live_danmaku/lib/src/socket_connection.dart`（`onData` 声明 `:154`，`DanmakuSocketSession` `:223`，`isActive` `:240`，`send` `:247`，`message` `:265`，socket 回调 `:373-375`）；`connection_base.dart:24`（事件总线 `broadcast(sync: true)`）。
 - 四个平台的 `onData`：`sites/bilibili.dart:206-220`（解码 `:441`，brotli `:500`，zlib `:513-519`）、`sites/douyin.dart:550-560`（解码 `:147-192`，gzip `:158`）、`sites/huya.dart:389-408`（`_now` `:367`，注入的时钟）、`sites/douyu.dart:512-523`（`_gifts` 字段在运行中会被 `merge` 换掉）。
 - 竖屏堆叠层：`shared/danmaku/portrait_chat_overlay.dart`（`_take` `:97-107`、`didUpdateWidget` `:128-145`、build 的排版 `:206-218`）；按帧合并的现成做法 `features/live_play/danmaku/chat_feed.dart:115-123`（`scheduleChatFlushForNextFrame`）。
@@ -39,7 +39,7 @@
 
 ## 范围
 
-- 可以改：`packages/live_danmaku/lib/src/frame_decode.dart`（新建）、`socket_connection.dart`、`sites/bilibili.dart`、`sites/douyin.dart`、`sites/huya.dart`、`sites/douyu.dart` 和它们的测试；`apps/pure_live/lib/shared/danmaku/portrait_chat_overlay.dart`、`emotes.dart` 和对应测试。
+- 可以改：`packages/live_danmaku/lib/src/frame_decode.dart`（新建）、`socket_connection.dart`、`sites/bilibili.dart`、`sites/douyin.dart`、`sites/huya.dart`、`sites/douyu.dart` 和它们的测试；`apps/swipe_world/lib/shared/danmaku/portrait_chat_overlay.dart`、`emotes.dart` 和对应测试。
 - 不能改：`danmaku_overlay.dart` 的渲染时序和缓存策略；`room_controller.dart` 的流类型；其他平台的 `onData`；聊天列表和弹幕的样子；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义；不新增设置项。
 
 ## 方案和阶段
@@ -55,8 +55,8 @@
 
 - 新增：`packages/live_danmaku/test/frame_decode_test.dart` — 小帧同步（无调度延迟）、大帧走 isolate、排队顺序（大帧后紧跟小帧不乱序）、`Isolate.run` 失败回退、会话停止后分发丢弃、解码抛错时后续帧继续。
 - 各平台：`packages/live_danmaku/test/sites/bilibili_test.dart` 等加"走 `DanmakuSocketSession` 的突发帧"用例，用测试里现造的样本帧（不新建真实抓包、不访问真实平台），断言与 `Protocol.decode` 结果逐条一致、ack 顺序不变。
-- `apps/pure_live/test/shared/portrait_chat_overlay_test.dart`（已有，扩）— 两条消息一帧内只 build 一次；行高缓存命中（改宽度后失效）；本机消息立即。表情正则缓存在 `apps/pure_live/test/shared/emotes_test.dart` 加一条命中用例。
-- 基准：`apps/pure_live/test/features/live_play/chat_benchmark_test.dart` 改前改后各跑一次记录数字。
+- `apps/swipe_world/test/shared/portrait_chat_overlay_test.dart`（已有，扩）— 两条消息一帧内只 build 一次；行高缓存命中（改宽度后失效）；本机消息立即。表情正则缓存在 `apps/swipe_world/test/shared/emotes_test.dart` 加一条命中用例。
+- 基准：`apps/swipe_world/test/features/live_play/chat_benchmark_test.dart` 改前改后各跑一次记录数字。
 - 定时器至少 1 秒；不访问真实平台。本机 python 一律 `uv run`。
 
 ## 真机验证（维护者在 K90 上做）

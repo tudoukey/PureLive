@@ -55,7 +55,7 @@
 - `packages/live_core/lib/src/sites/douyu/douyu_site.dart`：`moreGifts(rid)` 和缓存（`giftListLifetime` 30 分钟、`propTableLifetime` 6 小时、`giftRetryAfter` 5 分钟、`giftListRooms` 16）
 - `packages/live_danmaku/lib/src/sites/douyu.dart`：`DouyuGift` 加价值、图标、免费和 `backpack`；`decode`/`read`/`gift` 带目录；连接拿参数里的目录，后台补上 `moreGifts` 的（`DouyuDanmakuConnection.gifts`）
 - 样本：`fixtures/douyu/S17-gift-list/`（10 个礼物，删减记在 `meta.json` 的 `trimmed`）、`fixtures/douyu/S18-prop-config/`（4 个道具）；原始回答的 SHA-256 和长度在 `meta.json`。回答里没有个人信息（礼物目录，没有用户字段；响应头没有客户端地址），`fixture privacy` 通过。
-- 测试：`packages/live_core/test/sites/douyu_api_test.dart`、`douyu_site_test.dart`；`packages/live_danmaku/test/douyu_test.dart`；`apps/pure_live/test/features/live_play/douyu_gift_catalog_test.dart`（新）
+- 测试：`packages/live_core/test/sites/douyu_api_test.dart`、`douyu_site_test.dart`；`packages/live_danmaku/test/douyu_test.dart`；`apps/swipe_world/test/features/live_play/douyu_gift_catalog_test.dart`（新）
 
 ## 新设置、翻译键、门禁基线
 

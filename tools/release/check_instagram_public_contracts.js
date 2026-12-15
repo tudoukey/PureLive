@@ -17,7 +17,7 @@ async function run(options, data, { canonical = options.page, password = false, 
   let clock = 0;
   const url = new URL(options.page);
   const context = { URL, Promise, Date: { now: () => clock += 12000 }, setTimeout: fn => queueMicrotask(fn), location: { origin: url.origin, pathname: url.pathname }, document: { querySelector: selector => selector.includes('canonical') ? { href: canonical } : password ? {} : null, querySelectorAll: () => [{ textContent: JSON.stringify(relay ? wrapped(data) : { untrusted: { __bbox: { result: { data } } } }) }] } };
-  return await vm.runInNewContext('(async()=>{' + operation.replace('__PURELIVE_INSTAGRAM_OPTIONS__', JSON.stringify(options)) + '})()', context, { timeout: 2000 });
+  return await vm.runInNewContext('(async()=>{' + operation.replace('__SWIPEWORLD_INSTAGRAM_OPTIONS__', JSON.stringify(options)) + '})()', context, { timeout: 2000 });
 }
 (async () => {
   const results = [];

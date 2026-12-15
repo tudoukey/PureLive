@@ -17,7 +17,7 @@
 
 ## 根因（为什么以前没有礼物）
 
-- 连接器只收聊天：`apps/pure_live/lib/app/recording.dart:63`（`DanmakuReceived` 的条件是 `message.type == LiveMessageType.chat && filter.accepts(message)`）。
+- 连接器只收聊天：`apps/swipe_world/lib/app/recording.dart:63`（`DanmakuReceived` 的条件是 `message.type == LiveMessageType.chat && filter.accepts(message)`）。
 - 写入器也只认聊天：`packages/live_record/lib/src/chat.dart:321`（`_onMessage` 里 `message.type != LiveMessageType.chat` 直接返回）。醒目留言同样被这两处挡掉。
 - （行号是 master `e562e5233` 的。）
 
@@ -28,13 +28,13 @@
 ## 改了哪些文件
 
 - `packages/live_core/lib/src/live_gift_combo.dart`（新）：`giftComboKey`、`giftComboTotal`、`giftComboStart`、`giftComboRestarted`、`giftIsComboSummary` 从应用的 `shared/danmaku/gift_combo.dart` 移过来，加 `giftValueOfCount`（原来是 `CombinedGift._value`）；`live_core.dart` 导出。
-- `apps/pure_live/lib/shared/danmaku/gift_combo.dart`：去掉这几个函数，改成从 `live_core` 转出口（聊天列表、飞行礼物的代码不用改）。
+- `apps/swipe_world/lib/shared/danmaku/gift_combo.dart`：去掉这几个函数，改成从 `live_core` 转出口（聊天列表、飞行礼物的代码不用改）。
 - `packages/live_record/lib/src/chat.dart`：`RecordChatWriter` 写 `<gift>`、`<sc>`（连击、等待队列、`recordYuanUnits`、`recordYuanSuperChats`、`recordGiftThousandths`），`open` 多一个 `platform`；`RecordChatRecorder` 收礼物和醒目留言。
 - `packages/live_record/lib/src/settings.dart`：`RecordSettings.recordDanmakuGifts`。
 - `packages/live_store/lib/src/settings/settings.dart`：`Settings.recordDanmakuGifts`，加进 `Settings.recorder`（录制设置页跟它刷新）。
-- `apps/pure_live/lib/app/recording.dart`：连接器在开关开着时送礼物（过礼物过滤）和醒目留言；`RecordSettingsStore` 的 `of`、`fromValues`、`toValues` 带上新键。
-- `apps/pure_live/lib/features/record_settings/record_settings_page.dart`：一行开关。
-- `apps/pure_live/lib/features/settings/settings_catalog.dart`：“录制”一节一行（给搜索用）。
+- `apps/swipe_world/lib/app/recording.dart`：连接器在开关开着时送礼物（过礼物过滤）和醒目留言；`RecordSettingsStore` 的 `of`、`fromValues`、`toValues` 带上新键。
+- `apps/swipe_world/lib/features/record_settings/record_settings_page.dart`：一行开关。
+- `apps/swipe_world/lib/features/settings/settings_catalog.dart`：“录制”一节一行（给搜索用）。
 - 翻译：`zh.json`、`en.json` 各加 `record_danmaku_gifts`、`record_danmaku_gifts_desc`。
 - 登记：`tools/docs/settings_audit_notes.py`、`docs/inventory/OWNERS.toml`（`live_gift_combo.dart` 归 D07、`recordDanmakuGifts` 归 H01），重新生成 `OWNERS.md` 和 J01.2 的 `settings.md`（238 个设置）。
 - 文档：本任务 README（调研、定稿）、本记录、verify.md；H01 README 的代码地图；`docs/tasks.toml`；docs.py 生成的文件。
@@ -48,7 +48,7 @@
 ## 测试
 
 - 新增 `packages/live_record/test/chat_gifts_test.dart` 10 个：开关关时逐字一样（钉住改之前的输出，含转义、颜色、时间、空文字）；单条礼物的格式和各种单位（金瓜子、银瓜子免费、分、Bits、未知单位、没有价值）；转义（名字、礼物名、空白换成 U+00A0）；斗鱼 `hits` 连击一条、累计数回落另起一条、不同送礼人分开；哔哩哔哩连击写出后 `COMBO_SEND` 只补漏掉的、总数相同不写、很久以后另起；连击开着时聊天在后面等、每次写完都是完整文件、按时间排；连续 45 秒的连击在 30 秒处分成两条；醒目留言（元写成厘、其他平台写 `value` 和 `pricetext`、`replayed` 不写、同一条只写一次）；`RecordChatRecorder` 只写聊天、礼物、醒目留言；20 分钟忙直播间的性能。
-- 新增 `apps/pure_live/test/features/recorder/recording_gifts_test.dart` 5 个：关着只送聊天；开着送礼物（屏蔽用户、屏蔽词、本地礼物、没有 `LiveGift` 的都不送）和醒目留言，中途关掉马上停；设置读写和 pre-M8.1 对象往返、`toValues` 的键和 `Settings.recorder` 一样；`recordYuanUnits` 和 `giftYuanUnits` 一样、连击函数是同一个；设置搜索“礼物 录制”“醒目留言”“xml”找得到。
+- 新增 `apps/swipe_world/test/features/recorder/recording_gifts_test.dart` 5 个：关着只送聊天；开着送礼物（屏蔽用户、屏蔽词、本地礼物、没有 `LiveGift` 的都不送）和醒目留言，中途关掉马上停；设置读写和 pre-M8.1 对象往返、`toValues` 的键和 `Settings.recorder` 一样；`recordYuanUnits` 和 `giftYuanUnits` 一样、连击函数是同一个；设置搜索“礼物 录制”“醒目留言”“xml”找得到。
 - `record_settings_page_test.dart` 加 1 个（行的位置、图标、说明、默认关、点一下存上、不变灰）；新增 `packages/live_store/test/record_gifts_setting_test.dart` 2 个（默认关、同步、在 `Settings.recorder` 里；备份往返、3.x 备份不带它）。
 - 跑过：`live_record`、`live_store`、`live_core` 全部；应用的 `test/features/recorder`、`test/features/record_settings`、`test/features/settings`、礼物合并和飞行礼物的测试；门禁见文末。
 
@@ -79,7 +79,7 @@
 
 ## 和别的任务可能冲突的文件
 
-- `apps/pure_live/lib/shared/danmaku/gift_combo.dart`（D07.x、A08.12 改过；本任务只把五个函数换成转出口）。
+- `apps/swipe_world/lib/shared/danmaku/gift_combo.dart`（D07.x、A08.12 改过；本任务只把五个函数换成转出口）。
 - `packages/live_core/lib/live_core.dart`（加了一行导出）。
 - `packages/live_store/lib/src/settings/settings.dart`、`settings_defaults_test.dart`、`tools/docs/settings_audit_notes.py`、`docs/inventory/OWNERS.toml`、翻译文件、`settings_catalog.dart`（别的任务也加设置时，两边的行都保留）。
 - `docs/tasks.toml` 和生成的文档（合并后重新运行 docs.py、owners.py、settings_audit.py）。

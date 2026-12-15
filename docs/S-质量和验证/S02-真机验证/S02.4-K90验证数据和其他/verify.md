@@ -1,13 +1,13 @@
 # S02.4 K90 验证：备份、更新、日志、代理、海外平台
 
-- 设备：Redmi K90 Pro Max（Android 17）；测试包 `com.mystyle.purelive.v4dev`（profile，5.1.0）。
+- 设备：Redmi K90 Pro Max（Android 17）；测试包 `com.tudoukey.swipeworld.v4dev`（profile，5.1.0）。
 - 日期：2026-10-15；验证人：Claude（用户授权，快速测试）。
 - 代理：电脑上的局域网代理 `192.168.1.238:7897`（应用层代理、播放代理都开）。
 
 | 步骤 | 结果 |
 |---|---|
-| 1. 创建完整备份 | 通过：`/sdcard/Download/PureLive/purelive_2026-10-15T21_43_51.txt`（10 KB），没有弹“所有文件访问” |
-| 2. 仅导出关注 | 通过：另一个文件 `purelive_favorites_…txt` |
+| 1. 创建完整备份 | 通过：`/sdcard/Download/SwipeWorld/swipeworld_2026-10-15T21_43_51.txt`（10 KB），没有弹“所有文件访问” |
+| 2. 仅导出关注 | 通过：另一个文件 `swipeworld_favorites_…txt` |
 | 3、4. 恢复 3.x 备份、恢复网络电视 | 没做（手边没有 3.x 导出的备份；用户定 3.x 升级自己看）。恢复备份有自动测试 |
 | 5. 云端账号（已停用）说明页 | 通过（O04.1 时进过，四行都在） |
 | 6. 扫码页的相机权限 | 没做 |

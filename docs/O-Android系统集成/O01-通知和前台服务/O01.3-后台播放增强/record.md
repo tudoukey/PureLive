@@ -12,7 +12,7 @@
 ### 1. 现在后台播放是怎么工作的
 
 - 开关：设置 → 视频 → 后台与助眠 →“后台播放”（`enableBackgroundPlay`，3.x 的键，`packages/live_store/lib/src/settings/settings.dart:21`）；打开时问通知权限、电池优化（`shared/permission_prompts.dart:85-103`，O04）。助眠会话（`enableAsmrSleepMode`）也算（`shouldContinueInBackground`）。
-- 后台规则 `RoomBackgroundPolicy`（`apps/pure_live/lib/features/live_play/logic/background_playback.dart:405-569`，C02）：
+- 后台规则 `RoomBackgroundPolicy`（`apps/swipe_world/lib/features/live_play/logic/background_playback.dart:405-569`，C02）：
   - 离开应用（`hidden`/`paused`/`detached`）：没开后台播放 → 1.5 秒后暂停（`:528-536`），回来继续；开着 → 拿唤醒锁和 Wi-Fi 锁（`:524-526`），继续播。
   - 媒体通知 `RoomMediaNotification`（`:299-396`，audio_service 0.18.19 的 `AudioService`，清单里是 `mediaPlayback` 前台服务）：只在前台第一次显示（`:465-471`，Android 12+ 不允许后台启动前台服务）；按钮“暂停/播放”“停止”（`mediaControls` `:276-294`；“停止”= 暂停 + 移除通知，`stop: _session.pause` `:480`，`_RoomAudioHandler.stop` `:267-270`）。
   - 锁：`BackgroundKeepAlive`（`:233-247`）→ `MainActivity.setPlaybackKeepAlive`（`MainActivity.kt:707-735`）：`PARTIAL_WAKE_LOCK` + Android 10 起 `WIFI_MODE_FULL_LOW_LATENCY`，以下 `HIGH_PERF`。
@@ -73,7 +73,7 @@
 | c5 后台只播声音（R7） | 做了 | 新设置，默认关 |
 | c6 后台断开弹幕（R8） | 做了 | 新设置，默认关 |
 | c7 关闭画中画时暂停（R9） | 做了 | 新设置，默认关；两种回调顺序都处理 |
-| c8 后台播放设置页（R11） | 做了 | 新子页面、新原生通道 `pure_live/background_guide` |
+| c8 后台播放设置页（R11） | 做了 | 新子页面、新原生通道 `swipe_world/background_guide` |
 | c9 打开后台播放后的一次提示 | 做了 | 只在有厂商项的手机上、只一次（`LiveStore.meta` 的 `backgroundGuide.offered`） |
 | c10 清单（R12） | 不用改 | 见 R12 |
 | c11 通知“下一个直播间” | 没做 | README S6 |
@@ -81,19 +81,19 @@
 ## 三、改了哪些文件
 
 - Dart
-  - `apps/pure_live/lib/features/live_play/logic/background_keeper.dart`（新，O01）：`BackgroundKeeper`、`KeeperInput`、`BackgroundHold`；时钟和定时器可注入。
-  - `apps/pure_live/lib/features/live_play/logic/background_playback.dart`（C02）：`RoomBackgroundPolicy` 用 keeper 决定通知的“在播”和锁；通知的暂停和停止走 `_userPause`；`online` 网络流；`interrupted`、`onUserPause` 接音频焦点；“离开应用时”三个开关；`BackgroundKeepAlive` 加 `debugLog`、`debugReset`，在别的平台也记下状态（测试用）。
-  - `apps/pure_live/lib/features/live_play/logic/audio_focus.dart`（G05）：`pausedUntilInterruptionEnds`、`forgetResume`、`_pausingToResume`（session 先发“暂停”事件，再设 `_pausedByFocus`）。
-  - `apps/pure_live/lib/features/live_play/logic/room_controller.dart`（C01）：`setDanmakuSuspended`、`danmakuSuspended`。
-  - `apps/pure_live/lib/features/live_play/live_play_page.dart`：接网络流、音频焦点。
-  - `apps/pure_live/lib/platform/background_guide.dart`（新，O01）：品牌和系统识别、每家的步骤和系统页、通道。
-  - `apps/pure_live/lib/features/settings/background_guide_tiles.dart`（新，A11）：视频页的入口行、检查块、打开后台播放后的提示。
-  - `apps/pure_live/lib/features/settings/settings_model.dart`、`settings_catalog.dart`（J01）：`SettingsSubpage.backgroundPlay`；入口行 `background_guide`；子页面的 `background_guide_checks` 和三个开关；搜索词（各家名字）；分组说明。
-  - `apps/pure_live/lib/features/settings/playback_tiles.dart`（A11）：“后台播放”打开后调 `offerBackgroundGuide`。
+  - `apps/swipe_world/lib/features/live_play/logic/background_keeper.dart`（新，O01）：`BackgroundKeeper`、`KeeperInput`、`BackgroundHold`；时钟和定时器可注入。
+  - `apps/swipe_world/lib/features/live_play/logic/background_playback.dart`（C02）：`RoomBackgroundPolicy` 用 keeper 决定通知的“在播”和锁；通知的暂停和停止走 `_userPause`；`online` 网络流；`interrupted`、`onUserPause` 接音频焦点；“离开应用时”三个开关；`BackgroundKeepAlive` 加 `debugLog`、`debugReset`，在别的平台也记下状态（测试用）。
+  - `apps/swipe_world/lib/features/live_play/logic/audio_focus.dart`（G05）：`pausedUntilInterruptionEnds`、`forgetResume`、`_pausingToResume`（session 先发“暂停”事件，再设 `_pausedByFocus`）。
+  - `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`（C01）：`setDanmakuSuspended`、`danmakuSuspended`。
+  - `apps/swipe_world/lib/features/live_play/live_play_page.dart`：接网络流、音频焦点。
+  - `apps/swipe_world/lib/platform/background_guide.dart`（新，O01）：品牌和系统识别、每家的步骤和系统页、通道。
+  - `apps/swipe_world/lib/features/settings/background_guide_tiles.dart`（新，A11）：视频页的入口行、检查块、打开后台播放后的提示。
+  - `apps/swipe_world/lib/features/settings/settings_model.dart`、`settings_catalog.dart`（J01）：`SettingsSubpage.backgroundPlay`；入口行 `background_guide`；子页面的 `background_guide_checks` 和三个开关；搜索词（各家名字）；分组说明。
+  - `apps/swipe_world/lib/features/settings/playback_tiles.dart`（A11）：“后台播放”打开后调 `offerBackgroundGuide`。
   - `packages/live_store/lib/src/settings/settings.dart`（J01）：三个新设置。
   - `packages/live_ui/lib/src/icons/app_icons.dart`：12 个新图标，每个都用到了（见下）。
 - Kotlin
-  - `apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/BackgroundGuidePlugin.kt`（新，O01）：`status`（`Build`、厂商属性——反射 `SystemProperties.get`，不行就一次 `getprop`，只读一次；通知、媒体通知类别、电池优化、`isBackgroundRestricted`、`restrictBackgroundStatus`、`isPowerSaveMode`），`open`（按 Dart 给的顺序试，`ActivityNotFoundException`、`SecurityException`、其他 `RuntimeException` 都试下一个）。
+  - `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/BackgroundGuidePlugin.kt`（新，O01）：`status`（`Build`、厂商属性——反射 `SystemProperties.get`，不行就一次 `getprop`，只读一次；通知、媒体通知类别、电池优化、`isBackgroundRestricted`、`restrictBackgroundStatus`、`isPowerSaveMode`），`open`（按 Dart 给的顺序试，`ActivityNotFoundException`、`SecurityException`、其他 `RuntimeException` 都试下一个）。
   - `MainActivity.kt`：注册插件；`setPlaybackKeepAlive` 在 Android 10～13 多拿一个 `HIGH_PERF` Wi-Fi 锁（`playbackBackgroundWifiLock`）。
 - 清单：没改。
 - 翻译：`zh.json`、`en.json` 各加 53 个键（`background_*`、`pause_on_pip_close*`），按键名排序、4 空格；没删键（D-024）。
@@ -120,20 +120,20 @@
   - `test/platform/background_guide_test.dart`（26）：16 种品牌和系统的识别和版本；没有属性时的名字；Android 版本；步骤顺序和状态；受限、流量节省只在适用时出现；媒体通知类别；每家的页面列表最后都是应用信息；小米省电页带包名和应用名；通道读状态、缺值当正常、发送页面、出错不抛、非 Android 不问。
   - `test/features/live_play/audio_focus_test.dart`（+2）：来电暂停时从“暂停”事件起就告诉后台；通知暂停后来电结束不恢复。
 - 改了：`test/features/live_play/live_play_more_test.dart` 的 2 个（C01.5 组）：下播后在后台等开播时通知不再变“暂停”（R1 的有意改动）。
-- 范围：`apps/pure_live` 全部 `flutter test`、`packages/live_store`、`packages/live_ui` 的测试；结果见“六、门禁”。
+- 范围：`apps/swipe_world` 全部 `flutter test`、`packages/live_store`、`packages/live_ui` 的测试；结果见“六、门禁”。
 - Kotlin：项目没有 Kotlin 单元测试的设置（没有 `src/test`），不新建；原生代码只做读状态和按顺序打开页面，逻辑都在 Dart 里测。按要求没有构建 APK；用 Gradle 缓存里的 Kotlin 2.4.10 编译器、`android-37.2` 的 `android.jar`、Flutter 嵌入层 jar 和 audio_service 的类，把 `android/app/src/main/kotlin` 下全部 9 个文件（加一个假的 `R`）单独编译了一遍：没有错误，只有 `MainActivity.kt` 原有的一个弃用警告（`SHOW_IMPLICIT`）。lint 没跑（要 Gradle）。
 
 ## 六、门禁
 
-- `tools/gate/gate.sh --all`：`gate: passed (all, 14 members)`（2026-10-09，代码提交 `cda30314d` 的工作区）；`apps/pure_live` 全部测试 1543 个通过。`docs.py --check`、`owners.py --check` 通过；`settings_audit.py` 重写了 J01.2 的设置表（245 个设置）。
+- `tools/gate/gate.sh --all`：`gate: passed (all, 14 members)`（2026-10-09，代码提交 `cda30314d` 的工作区）；`apps/swipe_world` 全部测试 1543 个通过。`docs.py --check`、`owners.py --check` 通过；`settings_audit.py` 重写了 J01.2 的设置表（245 个设置）。
 
-## 七、真机上要看的（K90，HyperOS，Android 17，测试包 `com.mystyle.purelive.v4dev`）
+## 七、真机上要看的（K90，HyperOS，Android 17，测试包 `com.tudoukey.swipeworld.v4dev`）
 
 逐条写在 [verify.md](verify.md)。要点：
 
 1. 设置 → 视频 → 后台与助眠：“后台播放”下面有“后台播放设置”；打开“后台播放”后弹“还要在系统里设置一下”（只一次），“去设置”进页面。
 2. 页面第一行是“Xiaomi <型号>”“HyperOS 3.0 · Android 17”（看实际版本号）；通知、电池优化显示“已设置/去设置”和实际一致；小米三项能跳到自启动页、省电策略页（HyperOS 上很可能退到应用信息并提示“省电策略”）。从系统页回来状态自动刷新。
-3. 后台播放核心：开后台播放进直播间，Home，锁屏 30 分钟以上：一直有声音；`adb shell dumpsys activity services com.mystyle.purelive.v4dev | grep -i isForeground` 一直是前台；`dumpsys power | grep -i purelive` 有唤醒锁。
+3. 后台播放核心：开后台播放进直播间，Home，锁屏 30 分钟以上：一直有声音；`adb shell dumpsys activity services com.tudoukey.swipeworld.v4dev | grep -i isForeground` 一直是前台；`dumpsys power | grep -i swipeworld` 有唤醒锁。
 4. 后台断网：锁屏播放时关 Wi-Fi 和移动数据（`svc wifi disable; svc data disable`）1 分钟再开：几秒内自己接上；期间通知一直是“暂停”按钮（=在播），前台服务一直在。
 5. 后台换网：Wi-Fi 换移动数据（`svc wifi disable`），十几秒内接上。
 6. 主播下播再上（找经常断流的房间或用录播间）：10 分钟内回来自动接上。

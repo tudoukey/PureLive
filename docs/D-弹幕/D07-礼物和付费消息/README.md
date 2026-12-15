@@ -5,7 +5,7 @@
 ## 范围
 
 - 包括：
-  - 礼物进来以后的规则：直播间控制器的礼物分支（`apps/pure_live/lib/features/live_play/logic/room_controller.dart:1148-1151`，B-21 加的“礼物进聊天列表”）、礼物过不过过滤（`packages/live_danmaku/lib/src/filters/message_filter.dart:105` 现在对非聊天直接放行）、连击合并和每秒上限、礼物在 500 行聊天记录里的上限（D07.1）。
+  - 礼物进来以后的规则：直播间控制器的礼物分支（`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:1148-1151`，B-21 加的“礼物进聊天列表”）、礼物过不过过滤（`packages/live_danmaku/lib/src/filters/message_filter.dart:105` 现在对非聊天直接放行）、连击合并和每秒上限、礼物在 500 行聊天记录里的上限（D07.1）。
   - 醒目留言的平台表 `superChatPlatforms`（`packages/live_core/lib/src/live_site.dart:73`）、价格单位（`chat_list.dart:918-919` 的 `superChatPrice` 兜底 `￥`）、上舰和会员进醒目留言、六间房付费飞屏（D07.2）。
   - 各平台解析器里**和礼物、醒目留言有关的部分**（`packages/live_danmaku/lib/src/sites/`）：斗鱼礼物表（D07.3）、哔哩哔哩（D07.4）、抖音（D07.5，受阻）、已有样本的平台（D07.6）、要先录样本的平台（D07.7）。
   - 礼物的样本：`fixtures/<平台>/danmaku/` 里新录的礼物帧和冻结输出（`expected.json`）。
@@ -19,7 +19,7 @@
 
 （2026-10-09，读 V03.5 第 0、2、4 节，代码 master `87dd63729`；行号开工前按名字再核一次。）
 
-- 用户看得到的：礼物只在聊天列表里一行（礼物图标 `AppIcons.chatGift` + 名字 + 第三色的一句文字，`apps/pure_live/lib/features/live_play/danmaku/chat_list.dart:657-689`），“在聊天列表显示礼物”（`showChatGifts`，默认开）可以关；一条礼物一行，不合并、没有礼物图、没有价值；飞行弹幕、多画面、录制、电视都没有礼物。醒目留言进醒目留言标签和列表一行（`chat_list.dart:690-700`）。
+- 用户看得到的：礼物只在聊天列表里一行（礼物图标 `AppIcons.chatGift` + 名字 + 第三色的一句文字，`apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart:657-689`），“在聊天列表显示礼物”（`showChatGifts`，默认开）可以关；一条礼物一行，不合并、没有礼物图、没有价值；飞行弹幕、多画面、录制、电视都没有礼物。醒目留言进醒目留言标签和列表一行（`chat_list.dart:690-700`）。
 - 内部：
 
 ```text
@@ -37,12 +37,12 @@
 
 | 文件 | 和礼物有关的部分 |
 |---|---|
-| `apps/pure_live/lib/features/live_play/logic/room_controller.dart` | `showGifts`（`:268`）、开关改了时去掉礼物行（`:807-817`）、`_onDanmaku` 的 `superChat`（`:1134`）和 `gift`（`:1148`）分支、`addLocal`（`:1159`，本地礼物不受开关影响） |
+| `apps/swipe_world/lib/features/live_play/logic/room_controller.dart` | `showGifts`（`:268`）、开关改了时去掉礼物行（`:807-817`）、`_onDanmaku` 的 `superChat`（`:1134`）和 `gift`（`:1148`）分支、`addLocal`（`:1159`，本地礼物不受开关影响） |
 | `packages/live_danmaku/lib/src/filters/message_filter.dart` | `accepts`（`:104`）：非聊天直接放行（`:105`） |
-| `apps/pure_live/lib/features/live_play/danmaku/chat_feed.dart` | `ChatFeed`（`capacity` 500，`:107`）：礼物和聊天共用 |
+| `apps/swipe_world/lib/features/live_play/danmaku/chat_feed.dart` | `ChatFeed`（`capacity` 500，`:107`）：礼物和聊天共用 |
 | `packages/live_core/lib/src/live_site.dart` | `superChatPlatforms`（`:73`）、`hasSuperChats`（`:63`） |
 | `packages/live_core/lib/src/live_message.dart` | `LiveMessageType.gift`（`:8-9`，注释还写着 “not shown yet”） |
-| `apps/pure_live/lib/features/live_play/danmaku/chat_list.dart` | 礼物行（`:657-689`）、醒目留言行（`:690-700`）、`superChatPrice`（`:918`）——样子归 A08 |
+| `apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart` | 礼物行（`:657-689`）、醒目留言行（`:690-700`）、`superChatPrice`（`:918`）——样子归 A08 |
 | `packages/live_danmaku/lib/src/sites/bilibili.dart` | `BilibiliGift`（`:20`）、连击只报第一条（`:73-74`、`:179-186`）、`_gift`（`:757`）、`_guard`（`:784`）、`_superChat`（`:835`） |
 | `packages/live_danmaku/lib/src/sites/douyu.dart`、`douyu_api.dart` | `dgb` 分发（`:182`）、`gift`（`:301`）；`betard` 已请求（`packages/live_core/lib/src/sites/douyu/douyu_api.dart:346`），不读 `room_gift` |
 | `huya.dart`、`missevan.dart`、`kilakila.dart`、`niconico.dart`、`youtube.dart`、`baidulive.dart`、`kick.dart` | 各自的礼物类和解析（行号见 V03.5 第 3 节） |
@@ -54,12 +54,12 @@
 |---|---|
 | `packages/live_danmaku/test/sites/`、`fixtures/<平台>/danmaku/S*/expected.json` | 各平台的冻结输出，礼物的字段改了这里跟着改 |
 | `packages/live_danmaku/test/message_filter_test.dart` | 过滤链（礼物过滤要加的用例在这里） |
-| `apps/pure_live/test/features/live_play/chat_benchmark_test.dart` | 每秒 200 条的基准（D04.1），D07.1 加礼物 |
+| `apps/swipe_world/test/features/live_play/chat_benchmark_test.dart` | 每秒 200 条的基准（D04.1），D07.1 加礼物 |
 
 ## 3.x 基线
 
 - 3.x 不上报、不显示平台礼物；醒目留言：`v3.2.11:lib/core/danmaku/bilibili_danmaku.dart:415`、`douyu_danmaku.dart:146-148`、`huya_danmaku.dart:252`，价格 `￥`。所以礼物的开关和默认值不受“3.x 用户的习惯”约束，但已经有的“在聊天列表显示礼物”（默认开）不改；新设置按 D-040 默认保持现在的样子。
-- 上游 pure_live `11a47144e` 照 4.x 加了哔哩哔哩的三种礼物，**对礼物查屏蔽**（`upstream/master:lib/domains/live/presentation/playback/controllers/danmaku_controller.dart:230`），没有样式、合并和开关。flame_barrage 的 `ComboAnimation`（`lib/src/animation/combo_animation.dart`）可以借连击数字的做法。
+- 上游 swipe_world `11a47144e` 照 4.x 加了哔哩哔哩的三种礼物，**对礼物查屏蔽**（`upstream/master:lib/domains/live/presentation/playback/controllers/danmaku_controller.dart:230`），没有样式、合并和开关。flame_barrage 的 `ComboAnimation`（`lib/src/animation/combo_animation.dart`）可以借连击数字的做法。
 
 ## 已知问题和限制
 

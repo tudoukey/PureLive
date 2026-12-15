@@ -5,7 +5,7 @@
 ## 范围
 
 - 包括：
-  - `apps/pure_live/lib/features/search/search_model.dart`：`SearchModel`（平台选择、房间 / 主播两种模式、全平台并发、每个平台各自翻页、取消旧请求、筛选和排序）、`AnchorResult`。
+  - `apps/swipe_world/lib/features/search/search_model.dart`：`SearchModel`（平台选择、房间 / 主播两种模式、全平台并发、每个平台各自翻页、取消旧请求、筛选和排序）、`AnchorResult`。
   - `search_capability.dart`：各平台的搜索能力表 `SearchCapabilities`（能不能搜到未开播、能不能翻页、有没有主播搜索、网页搜索）、`webSearchUrl`、说明文字。
   - `search_ranking.dart`：四种排序和“包含未开播”。
   - `search_history.dart`：搜索历史（meta `search.history`，20 条）。
@@ -56,7 +56,7 @@ WebSearchView（web_search_view.dart:65）
 
 | 文件 | 职责 |
 |---|---|
-| `apps/pure_live/lib/features/search/search_model.dart`（531 行） | `SearchMode`（`:11`）、`AnchorResult`（`:21`，`toRoom`）、`searchRequestTimeout` 12 秒（`:48`）、`maxStagnantSearchPages` 2（`:52`）、`maxConcurrentSearchSites` 12（`:55`）；`SearchModel`（`:61`：`supports` `:167`、`setExcluded` `:198`、`select` `:213`、`setMode` `:222`、`setIncludeOffline` `:244`、`setSort` `:252`、`reorder` `:260`、`search` `:269`、`loadMore` `:298`、`_searchPage` `:335`、`_searchBounded` `:398`、`_canLoadAnother` `:426`、`_searchSite` `:448`、`_queryFor` `:480`、`_roomKey` `:483`、`_apply` `:488`） |
+| `apps/swipe_world/lib/features/search/search_model.dart`（531 行） | `SearchMode`（`:11`）、`AnchorResult`（`:21`，`toRoom`）、`searchRequestTimeout` 12 秒（`:48`）、`maxStagnantSearchPages` 2（`:52`）、`maxConcurrentSearchSites` 12（`:55`）；`SearchModel`（`:61`：`supports` `:167`、`setExcluded` `:198`、`select` `:213`、`setMode` `:222`、`setIncludeOffline` `:244`、`setSort` `:252`、`reorder` `:260`、`search` `:269`、`loadMore` `:298`、`_searchPage` `:335`、`_searchBounded` `:398`、`_canLoadAnother` `:426`、`_searchSite` `:448`、`_queryFor` `:480`、`_roomKey` `:483`、`_apply` `:488`） |
 | `features/search/search_capability.dart`（205） | `SearchCoverage`（`:5`，能搜到未开播 / 只搜直播中 / 在推荐里筛选 / 只能精确查找 / 本机频道）、`SearchCapability`（`:33`）、`SearchCapabilities.of`（`:148`）、`webSearchUrl`（`:153`）、`searchCoverageText`（`:176`）、`searchCoverageShortText`（`:193`） |
 | `features/search/search_ranking.dart`（78） | `SearchSortMode`（`:4`）、`SearchRanking.apply`（`:24`）、`compare`（`:39`）、`_stateRank`（`:68`，直播 2、回放 1、其余 0）、`followerCount`（`:72`） |
 | `features/search/search_history.dart`（86） | `SearchHistory`（`:11`：`key` `search.history`、`limit` 20、`maxLength` 200、`load`、`add`、`remove`、`clear`） |
@@ -69,7 +69,7 @@ WebSearchView（web_search_view.dart:65）
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/pure_live/test/features/search/search_test.dart`（27 个用例，含按尺寸展开的） | 能力表（A-5）、排序和筛选、卡片；全平台合并排序、失败记名、翻页停止；超时算失败、换平台搜草稿；去掉的平台（M13.16）；主播模式；历史；每个平台一行范围说明；页面：卡片、失败横幅、历史、点卡进房（带结果列表）；海外失败建议代理、范围面板记住；右键开卡片对话框（附录 A 第 14 条）；粘贴链接直接进房；主播模式页面；搜索框、平台条、筛选栏的布局和各宽度；向下滚动收起平台条；排序菜单；范围面板；骨架和四种空状态；网页搜索路由；没有 WebView2 时先问；滚轮横向滚平台条；Esc 返回 |
+| `apps/swipe_world/test/features/search/search_test.dart`（27 个用例，含按尺寸展开的） | 能力表（A-5）、排序和筛选、卡片；全平台合并排序、失败记名、翻页停止；超时算失败、换平台搜草稿；去掉的平台（M13.16）；主播模式；历史；每个平台一行范围说明；页面：卡片、失败横幅、历史、点卡进房（带结果列表）；海外失败建议代理、范围面板记住；右键开卡片对话框（附录 A 第 14 条）；粘贴链接直接进房；主播模式页面；搜索框、平台条、筛选栏的布局和各宽度；向下滚动收起平台条；排序菜单；范围面板；骨架和四种空状态；网页搜索路由；没有 WebView2 时先问；滚轮横向滚平台条；Esc 返回 |
 | `test/features/search/web_search_test.dart`（4） | 3.x 参数和非法参数；没有 WebView 时直接开系统浏览器并说明；直播间提示条在各宽度的位置；网页加载失败的重试和用浏览器打开 |
 | `test/shared/room_lists_test.dart` 的 `c4` | 搜索页共用平台快照（升级 19-1） |
 
@@ -97,7 +97,7 @@ WebSearchView（web_search_view.dart:65）
 
 ## 测试和验证
 
-- 自动：`cd apps/pure_live && flutter test test/features/search`（31 个）。缺的：没有真的 WebView（`InAppWeb` 在测试里是假的）；`LinkParser` 的短链在 E04 的测试里。
+- 自动：`cd apps/swipe_world && flutter test test/features/search`（31 个）。缺的：没有真的 WebView（`InAppWeb` 在测试里是假的）；`LinkParser` 的短链在 E04 的测试里。
 - 真机：[S02 真机清单](../../S-质量和验证/S02-真机验证/CHECKLIST.md)第 4 节第 3 条（网页搜索，归 S02.6）；关键词搜索在 S02.3 走过。
 
 ## 路线

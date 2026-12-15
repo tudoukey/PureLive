@@ -76,7 +76,7 @@
      "table": {"hdr": ["客户端", "怎么做"], "rows": [
       ["Android 手机", "竖屏 2 列；横屏 4 列；下拉刷新、上拉加载更多。"],
       ["宽屏（平板、Windows、Linux、iPad、macOS）", "1280 宽 6 列；Windows、Linux、macOS 有翻页条和 ← → 键（照 v3），平板下拉刷新；电脑上右键卡片等于长按。"],
-      ["电视", "这个任务不出图。电视的分区房间页在 A17.3（pure_live_TV 的 <code>area_rooms_page.dart</code>），用同一个房间卡片的电视样式；关注同样放在顶部，焦点可达。"],
+      ["电视", "这个任务不出图。电视的分区房间页在 A17.3（SwipeWorld_TV 的 <code>area_rooms_page.dart</code>），用同一个房间卡片的电视样式；关注同样放在顶部，焦点可达。"],
       ["苹果平台", "iPhone 同 Android 手机，左边缘滑动返回；iPad 同平板；macOS 同 Windows。没有别的差异。"]
     ]}},
     {"h": "需要你选的", "choices": [

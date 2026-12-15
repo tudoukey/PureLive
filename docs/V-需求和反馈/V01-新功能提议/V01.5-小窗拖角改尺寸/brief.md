@@ -4,7 +4,7 @@
 
 ## 背景
 
-- 来源：上游 pure_live `f9e03f446`（小窗拖角改尺寸）、`582e355f7`（Windows 画中画尺寸设置）、`b2cca41c7`（画中画弹幕随窗口放大成比例缩放），media_core 的画中画系列；W01.1（2026-10-03 上游对照）列为可借鉴的新功能，按 D-027 进 V01；旧任务清单 T05j.3。
+- 来源：上游 swipe_world `f9e03f446`（小窗拖角改尺寸）、`582e355f7`（Windows 画中画尺寸设置）、`b2cca41c7`（画中画弹幕随窗口放大成比例缩放），media_core 的画中画系列；W01.1（2026-10-03 上游对照）列为可借鉴的新功能，按 D-027 进 V01；旧任务清单 T05j.3。
 - 现象：应用内小窗手机上固定 220 宽、不能改；Android 画中画两指拉大后弹幕还是小字（缩放上限 1.0）。
 - 为什么是第三档：新功能（D-026），不影响现有使用；其中弹幕缩放（c4）是修正，可以提前单独做。
 - 已经做过的：A07.8（小窗：三种小窗同一套按钮、应用内小窗尺寸、小窗弹幕不小于 10 号、桌面小窗拉边改大小）；本文件夹 `README.md` 的界面清点和评估初稿（c1～c6）。
@@ -23,11 +23,11 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 应用内小窗：`apps/pure_live/lib/features/live_play/mini/floating_window.dart`（206 行：`FloatingRoomLayer` `:24`、`_FloatingWindow` `:104`，`:138` 用 `inAppMiniSize` 算大小，`:187` 常亮）；按钮层 `mini_player.dart:47` 的 `MiniPlayerSurface`（拖动 `onPanStart/Update/End` `:237-239`，左上回到直播间、右上关闭、中间播放）。
+- 应用内小窗：`apps/swipe_world/lib/features/live_play/mini/floating_window.dart`（206 行：`FloatingRoomLayer` `:24`、`_FloatingWindow` `:104`，`:138` 用 `inAppMiniSize` 算大小，`:187` 常亮）；按钮层 `mini_player.dart:47` 的 `MiniPlayerSurface`（拖动 `onPanStart/Update/End` `:237-239`，左上回到直播间、右上关闭、中间播放）。
 - 大小：`features/live_play/logic/mini_window.dart:98` 的 `inAppMiniBase`（短边 × 0.56，220～360）、`:104` 的 `inAppMiniSize`（横屏画面宽 = base；竖屏画面高 = base × 1.2、宽至少 120）；位置 `:137` 起（拖过的位置或右下角，始终在屏幕内）。
 - 小窗弹幕：`mini_window.dart:191` 的 `CompactDanmakuMetrics.resolve`：`scale = (width / 350).clamp(0.65, 1.0)`（`:201`），自动时不小于 10 号（`:203`），行高 `clamp(18.0, 44.0)`（`:208`）；`features/live_play/mini/compact_danmaku.dart:156`、`:184` 读 `pipDanmakuAutoScale`。
-- 测试：`apps/pure_live/test/features/live_play/live_play_mini_window_test.dart:284-289`（缩放用例，现在断言宽 360 时 12 号）。
-- 桌面小窗：`apps/pure_live/lib/app/desktop/mini_window.dart`（`resolveMiniWindowBounds`，主窗口缩成小窗，能拉边改大小、记住位置；A07.8 c1）——本提议不改它。
+- 测试：`apps/swipe_world/test/features/live_play/live_play_mini_window_test.dart:284-289`（缩放用例，现在断言宽 360 时 12 号）。
+- 桌面小窗：`apps/swipe_world/lib/app/desktop/mini_window.dart`（`resolveMiniWindowBounds`，主窗口缩成小窗，能拉边改大小、记住位置；A07.8 c1）——本提议不改它。
 
 ## 3.x 基线
 

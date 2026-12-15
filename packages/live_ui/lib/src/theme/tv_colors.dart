@@ -12,7 +12,7 @@ abstract final class TvColors {
   /// The scrim behind a dialog (60 % black, U.15a c16).
   static const Color scrim = Color(0x99000000);
 
-  /// The heart of a followed room or area on a cover (pure_live_TV's pink,
+  /// The heart of a followed room or area on a cover (SwipeWorld_TV's pink,
   /// kept: it reads on any picture).
   static const Color followed = Color(0xFFFF5C7A);
 }

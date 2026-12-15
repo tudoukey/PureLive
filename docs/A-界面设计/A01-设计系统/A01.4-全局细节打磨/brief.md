@@ -17,11 +17,11 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 设置行：`apps/pure_live/lib/shared/danmaku/setting_rows.dart`（直播间面板）和设置页的设置行组件（`apps/pure_live/lib/features/settings/` 里的 `settings_catalog.dart` 生成的行、`live_ui` 的设置行组件），找 `maxLines`。
-- 多画面小格：`apps/pure_live/lib/features/multiview/multiview_page.dart:731`（“点击选台”现在 12 号的那一处之外还有小格里的另一处，开工先 `grep -n "multiview_pick" -r apps/pure_live/lib`）。
-- 屏蔽关键词：`apps/pure_live/lib/shared/danmaku/block_manager.dart:243`（`maxLength: blockKeywordMaxLength`）。
-- 空状态标题：`apps/pure_live/assets/translations/zh.json:2195`（`tags_empty_title`）等。
-- 图标：`apps/pure_live/lib/features/settings/playback_tiles.dart`（手机端默认音量）、网络代理页。
+- 设置行：`apps/swipe_world/lib/shared/danmaku/setting_rows.dart`（直播间面板）和设置页的设置行组件（`apps/swipe_world/lib/features/settings/` 里的 `settings_catalog.dart` 生成的行、`live_ui` 的设置行组件），找 `maxLines`。
+- 多画面小格：`apps/swipe_world/lib/features/multiview/multiview_page.dart:731`（“点击选台”现在 12 号的那一处之外还有小格里的另一处，开工先 `grep -n "multiview_pick" -r apps/swipe_world/lib`）。
+- 屏蔽关键词：`apps/swipe_world/lib/shared/danmaku/block_manager.dart:243`（`maxLength: blockKeywordMaxLength`）。
+- 空状态标题：`apps/swipe_world/assets/translations/zh.json:2195`（`tags_empty_title`）等。
+- 图标：`apps/swipe_world/lib/features/settings/playback_tiles.dart`（手机端默认音量）、网络代理页。
 
 ## 3.x 基线
 
@@ -34,7 +34,7 @@
 
 ## 范围
 
-- 可以改：`packages/live_ui`（文字组件、设置行）、`apps/pure_live/lib/shared/`、设置页图标、多画面小格字号、屏蔽关键词输入框、翻译文件（只改说明文字和空状态标题的标点，新加键要 zh、en 都加）、测试、`docs/specs/UI.md` 第 4 节。
+- 可以改：`packages/live_ui`（文字组件、设置行）、`apps/swipe_world/lib/shared/`、设置页图标、多画面小格字号、屏蔽关键词输入框、翻译文件（只改说明文字和空状态标题的标点，新加键要 zh、en 都加）、测试、`docs/specs/UI.md` 第 4 节。
 - 不能改：设置键名和含义（D-018）；翻译键不删（D-024）；功能目录之间不互相引用（门禁“界面结构”）。
 
 ## 方案和阶段
@@ -47,7 +47,7 @@
 ## 测试
 
 - `packages/live_ui/test/`：固定宽度下中文说明最后一行不止一个字。
-- `apps/pure_live/test/i18n_test.dart`：`*_empty_title` 不以“。”结尾。
+- `apps/swipe_world/test/i18n_test.dart`：`*_empty_title` 不以“。”结尾。
 - 已有的设置页、多画面、屏蔽管理布局测试不能坏。
 
 ## 真机验证（K90）
@@ -68,7 +68,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`；分支 `ai/A01.4` 或本机工作区；提交信息以 `[A01.4]` 开头（英文）；不推 master。
+- `source ~/tools/swipeworld-env.sh`；分支 `ai/A01.4` 或本机工作区；提交信息以 `[A01.4]` 开头（英文）；不推 master。
 - 提交前：改过的包跑 format、analyze、测试；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时

@@ -6,7 +6,7 @@
   "route": "direct",
   "request": {
     "method": "GET",
-    "url": "https://live.liveme.com/search/searchKeyword?alias=liveme&tongdun_black_box=1&os=web&_time=1790530000000&h5=1&thirdchannel=6&type=1&page=1&pageSize=30&keyword=qzxqzxqzxpurelive&tuid=&uid=&token=&androidid=",
+    "url": "https://live.liveme.com/search/searchKeyword?alias=liveme&tongdun_black_box=1&os=web&_time=1790530000000&h5=1&thirdchannel=6&type=1&page=1&pageSize=30&keyword=qzxqzxqzxswipeworld&tuid=&uid=&token=&androidid=",
     "headers": {
       "Origin": "https://www.liveme.com",
       "Referer": "https://www.liveme.com/livehot",

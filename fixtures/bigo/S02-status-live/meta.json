@@ -6,7 +6,7 @@
   "route": "proxy:127.0.0.1:7897",
   "request": {
     "method": "GET",
-    "url": "https://sec.bigo.sg/v1/webjs/status?callback=jsonp_purelive_s&data=E2RzbZOmZ25He2pzsjW%2FymtvMW%2By6DVgxcwjHTquJUfzdxd8%2B1b7qRDHlToJMIJoWLz1mp0a9bweT7Ww9kP0ycVoelialcxH35Mi3iBNWm27Ak3PNMKA7p0dqOqAyAva1HqEQlr9BZa%2BRSBVilUv%2F422p0t38gZo4OZFZp1GIfbMnlk1DJxQngKKE3a%2B4BmZ",
+    "url": "https://sec.bigo.sg/v1/webjs/status?callback=jsonp_swipeworld_s&data=E2RzbZOmZ25He2pzsjW%2FymtvMW%2By6DVgxcwjHTquJUfzdxd8%2B1b7qRDHlToJMIJoWLz1mp0a9bweT7Ww9kP0ycVoelialcxH35Mi3iBNWm27Ak3PNMKA7p0dqOqAyAva1HqEQlr9BZa%2BRSBVilUv%2F422p0t38gZo4OZFZp1GIfbMnlk1DJxQngKKE3a%2B4BmZ",
     "headers": {
       "Origin": "https://www.bigo.tv",
       "Referer": "https://www.bigo.tv/",

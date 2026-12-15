@@ -3,7 +3,7 @@
 - 日期：2026-10-02
 - 设计：[docs/A-界面设计/A15-小页面/A15.2-关于和版本/README.md](README.md)（第 1 版，用户已确认；N1～N3 按建议 A）；计划书 [specs/UI.md](../../../specs/UI.md) 第 3、5、7–10 节
 - 一并处理的跨任务待同步：A15.2 → A06.3（新版本提示用同一个组件：照任务书用 A06.3 已做好的对话框，见 c14）；“历史记录”改名（A09.9 已把观看历史改名“观看记录”，这里的版本历史改名“版本历史”）
-- 改动的目录：`apps/pure_live/lib/features/about/`、`apps/pure_live/lib/features/version/`、`packages/live_ui`（只加图标）、翻译文件、门禁基线、文档。没有改原生部分（“本机”用 `dart:ffi` 的 `Abi.current()`），没有构建 APK
+- 改动的目录：`apps/swipe_world/lib/features/about/`、`apps/swipe_world/lib/features/version/`、`packages/live_ui`（只加图标）、翻译文件、门禁基线、文档。没有改原生部分（“本机”用 `dart:ffi` 的 `Abi.current()`），没有构建 APK
 
 ## 逐条对照
 

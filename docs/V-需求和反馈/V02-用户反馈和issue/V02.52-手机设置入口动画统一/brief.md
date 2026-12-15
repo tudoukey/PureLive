@@ -10,9 +10,9 @@
 
 ## 范围
 
-- [settings_page.dart](../../../../apps/pure_live/lib/features/settings/settings_page.dart)
-- [app_router.dart](../../../../apps/pure_live/lib/routes/app_router.dart)
-- [settings_route_pages.dart](../../../../apps/pure_live/lib/routes/settings_route_pages.dart)
+- [settings_page.dart](../../../../apps/swipe_world/lib/features/settings/settings_page.dart)
+- [app_router.dart](../../../../apps/swipe_world/lib/routes/app_router.dart)
+- [settings_route_pages.dart](../../../../apps/swipe_world/lib/routes/settings_route_pages.dart)
 
 ## 验收
 

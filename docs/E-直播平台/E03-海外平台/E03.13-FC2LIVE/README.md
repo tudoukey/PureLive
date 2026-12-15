@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 26-1～26-9，26-2 另有主会话补充决定：频道有 40、50 两档时一并列出）记在 [record.md](record.md)；画质探测交出控制连接在 [E06.1](../../E06-平台层升级/E06.1-已批准升级的余项/README.md)（c10）；评论由 D01.23 接上
 - 旧编号：M4.26、M4.U.26、T02c.13
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)（受限类型、开播时间、占位不覆盖）；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；评论 [D01.23](../../../D-弹幕/D01-平台弹幕协议/D01.23-FC2LIVE弹幕/README.md)（用 `Fc2LiveDanmakuArgs`，自己开一条控制连接）；控制连接接手（`probeControl` / `Fc2RecipeOpener.adopt`）接到应用在 [E06.2](../../E06-平台层升级/E06.2-平台层新数据接到界面/README.md) 阶段“FC2”；按配方播放和录制在 G、H 组（`live_media` 的 `Fc2RecipeOpener`）；英文界面里的分区名 [Z05.2](../../../Z-工程文档和维护/Z05-多语言/Z05.2-英文界面里平台给的中文/README.md)；决定 D-001、D-017、D-018
-- 代码：`packages/live_core/lib/src/sites/fc2live/`（`fc2live_api.dart` 1051 行解析、画质和链接，`fc2live_control.dart` 268 行媒体控制 WebSocket，`fc2live_site.dart` 498 行请求编排）；`live_net` 的 `connectIoSocket` 为它加了可选的 `pingInterval`；应用里在 `apps/pure_live/lib/app/platforms.dart:178` 建适配器、`:230` 建评论连接，录制在 `apps/pure_live/lib/app/recording.dart:34` 注册 `Fc2RecipeOpener`；样本 `fixtures/fc2live/`（8 组，另有控制连接对话 `control/S04-control`、`control/S07-control-hd` 和评论 `danmaku/S06-live`）
+- 代码：`packages/live_core/lib/src/sites/fc2live/`（`fc2live_api.dart` 1051 行解析、画质和链接，`fc2live_control.dart` 268 行媒体控制 WebSocket，`fc2live_site.dart` 498 行请求编排）；`live_net` 的 `connectIoSocket` 为它加了可选的 `pingInterval`；应用里在 `apps/swipe_world/lib/app/platforms.dart:178` 建适配器、`:230` 建评论连接，录制在 `apps/swipe_world/lib/app/recording.dart:34` 注册 `Fc2RecipeOpener`；样本 `fixtures/fc2live/`（8 组，另有控制连接对话 `control/S04-control`、`control/S07-control-hd` 和评论 `danmaku/S06-live`）
 
 ## 目标
 

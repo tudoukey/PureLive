@@ -7,7 +7,7 @@
 
 ## 做法
 
-- **存储方式：drift + sqlite3（PLAN 第 4 节），不用代码生成。** 一个数据库文件 `<数据目录>/pure_live.db`，在后台 isolate 打开（`NativeDatabase.createInBackground`），界面线程不做读写。表很少（关注、历史、关注分区、分组、分组分配、屏蔽、设置、密钥、WebDAV、内部记录、3.x 其他模块的原值），SQL 直接写在各自的仓库类里，用 drift 的事务和表变更通知做 `watch…` 流。理由：
+- **存储方式：drift + sqlite3（PLAN 第 4 节），不用代码生成。** 一个数据库文件 `<数据目录>/swipe_world.db`，在后台 isolate 打开（`NativeDatabase.createInBackground`），界面线程不做读写。表很少（关注、历史、关注分区、分组、分组分配、屏蔽、设置、密钥、WebDAV、内部记录、3.x 其他模块的原值），SQL 直接写在各自的仓库类里，用 drift 的事务和表变更通知做 `watch…` 流。理由：
   - v3 所有数据在一个 Hive box 里，每改一项就把整个关注或历史列表重新编码写一遍；SQLite 按行写、有事务，失败不会写一半；
   - drift 提供后台 isolate、事务、变更通知，正好对应 v3 用 GetX `Rx` 做的“改了就刷新界面”；
   - 不用 build_runner 生成代码：表少且简单，手写 SQL 比生成的 6000 行代码好审查，依赖也少（不需要 drift_dev、build_runner）。
@@ -30,7 +30,7 @@
 
 - **备份格式**：沿用 3.x 的分区布局（`app`、`theme`、`player`、`danmaku`、`favorite`、`history`、`tags`……），写 `backupVersion: 4`。3.x 读到大于 3 的版本按“最新兼容”导入，不认识的键忽略，所以 v4 的备份 3.x 也能恢复（回退时有用）。读：无版本的扁平格式、2～4 版、仅关注文件（`backupScope: favorites`）。Cookie 和 WebDAV 密码只在要求时写入（同 3.x）。
 - **3.x 数据迁移**：
-  - 位置：Android `<应用文档目录>/PURE_LIVE/HIVE_DB/app_settings.hive`；Windows `<exe 目录>\AppData`、回退目录 `<应用支持目录>\PURE_LIVE`、3.x 自己迁移过的旧目录、同级的 `pure_live` 安装、应用传入的注册表安装目录，并沿 `previous_install_locations.txt` 账本继续找（最多 32 个位置），每处看 `app_settings.hive` 和 `HIVE_DB\app_settings.hive`。
+  - 位置：Android `<应用文档目录>/SWIPE_WORLD/HIVE_DB/app_settings.hive`；Windows `<exe 目录>\AppData`、回退目录 `<应用支持目录>\SWIPE_WORLD`、3.x 自己迁移过的旧目录、同级的 `swipe_world` 安装、应用传入的注册表安装目录，并沿 `previous_install_locations.txt` 账本继续找（最多 32 个位置），每处看 `app_settings.hive` 和 `HIVE_DB\app_settings.hive`。
   - 读取：`HiveBoxReader` 直接解析 Hive 文件的字节（帧长、键、值、CRC32，后写的覆盖先写的，删除帧生效，遇到坏帧停在那里），**不打开 box、不建 .lock、不压缩、不改不删**。
   - 转换：`LegacySnapshot.fromHive` 把原始键值转成 v4 类型并修复（见下“升级”和“保留的行为”），再由 `LegacyMigration.merge` 写入：库里已有的设置、Cookie、WebDAV 优先；关注、历史、分区、分组、屏蔽按身份合并，空字段互补（同 3.x `mergeRawSettings`）。
   - 账本：每个来源记 `路径|大小|修改时间`（3.x 的格式，3.x 账本 `settingsUpgradeImportedSources` 里的来源也算已导入），下次启动跳过；读不了的来源不记，下次重试。

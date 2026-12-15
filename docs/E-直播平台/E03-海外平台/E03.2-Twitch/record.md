@@ -7,7 +7,7 @@
   - 14 个样本有 `expected.json`。S05 详情的 3 个样本是 v3 没发过的原始 `user` 查询，S03 是全站直播列表（v3 不用），都没有 v3 输出。
 - 参考：
   - 归档 v4 的 Twitch 适配器和规格（`spec/sites/twitch.md`，回归条目 REG-TWITCH-001～010）；
-  - pure_live_TV `fbbe6521`：分类改成 `copyWith` 重建（freezed 的列表不可改）、注释改英文、文字多语言化，没有行为修复。
+  - SwipeWorld_TV `fbbe6521`：分类改成 `copyWith` 重建（freezed 的列表不可改）、注释改英文、文字多语言化，没有行为修复。
 
 ## 做法
 
@@ -24,7 +24,7 @@
 
 ## GraphQL 传输的接口约定（给 I01.1）
 
-v3 在 Android 上遇到过：某些代理在 HTTP CONNECT 之后会断开 `dart:io` 的 TLS 连接，而同一代理在浏览器里正常。它的做法是先用 `dart:io` 发，失败或被要求完整性令牌时改走 Android 系统 TLS 栈（`core/common/android_native_http.dart`，MethodChannel `pure_live/native_http` 的 `postTwitchJson`，只放行 `gql.twitch.tv`），再不行就在无界面 WebView 里发（`core/utils/twitch/twitch_web_integrity.dart`）。平台层不能依赖 Flutter，所以适配器只认注入的 `LiveHttp`：
+v3 在 Android 上遇到过：某些代理在 HTTP CONNECT 之后会断开 `dart:io` 的 TLS 连接，而同一代理在浏览器里正常。它的做法是先用 `dart:io` 发，失败或被要求完整性令牌时改走 Android 系统 TLS 栈（`core/common/android_native_http.dart`，MethodChannel `swipe_world/native_http` 的 `postTwitchJson`，只放行 `gql.twitch.tv`），再不行就在无界面 WebView 里发（`core/utils/twitch/twitch_web_integrity.dart`）。平台层不能依赖 Flutter，所以适配器只认注入的 `LiveHttp`：
 
 ```dart
 TwitchSite(http, cookies: vault, gqlFallbacks: [androidSystemTls, browser]);
@@ -293,7 +293,7 @@ E05.2 的新键单独断言：分区卡片没有 `startedAt`、`restriction`；�
 
 ## WebView 传输（I01.1，UPGRADES X-1，2026-10-01）
 
-`apps/pure_live/lib/platform/twitch_webview_http.dart` 的 `TwitchWebViewHttp`：在无界面 WebView 里发 GraphQL，实现 `LiveHttp`，作为 `gqlFallbacks` 的最后一个注入（Android 才注入，同 v3）。顺序是 `[AndroidNativeHttp, TwitchWebViewHttp]`：dart:io 失败、5xx 或被要求完整性令牌 → 系统 TLS → WebView。
+`apps/swipe_world/lib/platform/twitch_webview_http.dart` 的 `TwitchWebViewHttp`：在无界面 WebView 里发 GraphQL，实现 `LiveHttp`，作为 `gqlFallbacks` 的最后一个注入（Android 才注入，同 v3）。顺序是 `[AndroidNativeHttp, TwitchWebViewHttp]`：dart:io 失败、5xx 或被要求完整性令牌 → 系统 TLS → WebView。
 
 - **做法**（v3 `TwitchWebIntegrityProvider.postGraphQl`）：打开 `https://www.twitch.tv/twitch` 的空白页（Android 上真的导航到这个地址，只把主文档换成空页面：有的 WebView 版本用 `loadDataWithBaseURL` 时来源是合成的，KPSDK 永远不就绪），在页面里用 `fetch` 发同一个请求。Twitch 回完整性质询时，页面加载 Kasada 的 KPSDK（`k.twitchcdn.net/…/p.js`），等 `kpsdk-ready` 后请求 `/integrity` 拿令牌，再带 `Client-Integrity` 发一次；还被质询就失败。页面脚本返回 `{status, body, integrity}`，传输按 Twitch 的状态和正文回答，由 `TwitchSite` 照常判断（5xx、质询、各类错误）。
 - **只放行** `POST https://gql.twitch.tv/gql`；其他地址、方法是 `TransportFailure(protocol)`，不进页面。
@@ -303,6 +303,6 @@ E05.2 的新键单独断言：分区卡片没有 `startedAt`、`restriction`；�
 - **超时和取消**：页面整体受 `LiveRequest.timeout`（默认 20 s）限制，超时是 `TransportFailure(timeout)`；取消立即结束请求（页面在后台跑完后丢弃）；页面或脚本出错是 `TransportFailure(connect)`。
 - **可测**：浏览器在接口 `HeadlessBrowser` 后面（`InAppHeadlessBrowser` 是 flutter_inappwebview 的实现），测试用假的浏览器。
 
-测试 `apps/pure_live/test/platform/twitch_webview_http_test.dart` 7 个：只放行 GraphQL；页面拿到的请求体、请求头、来源、代理、超时，回答的状态和正文，账号 Cookie 不进页面；令牌按设备保存、再次发送、快过期不用；页面失败、超时、空回答、坏回答的传输失败类型；取消；`TwitchSite` 在 dart:io 和系统 TLS 都失败时经它取到详情（S05-detail-offline）；只在 Android 注入。
+测试 `apps/swipe_world/test/platform/twitch_webview_http_test.dart` 7 个：只放行 GraphQL；页面拿到的请求体、请求头、来源、代理、超时，回答的状态和正文，账号 Cookie 不进页面；令牌按设备保存、再次发送、快过期不用；页面失败、超时、空回答、坏回答的传输失败类型；取消；`TwitchSite` 在 dart:io 和系统 TLS 都失败时经它取到详情（S05-detail-offline）；只在 Android 注入。
 
 没有验证：真机上 KPSDK 是否仍能就绪、`/integrity` 令牌是否被 GraphQL 接受（本次不往手机安装）。Windows 不注入（WebView2 可用，但 v3 没有、X-1 只要求 Android）。

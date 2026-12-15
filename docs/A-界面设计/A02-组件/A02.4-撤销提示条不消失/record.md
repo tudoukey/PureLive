@@ -23,8 +23,8 @@
 ## 改了哪些文件
 
 - `packages/live_ui/lib/src/widgets/app_toast.dart`：`accessibleActionDuration`（30 秒）、`belongsToPage`；`snackBar()` 开着无障碍服务时带操作的用 30 秒、显示 ✕、不再 `persist`；`showAppToastOn` 记下每个 messenger 当前的提示条；新函数 `closePageAppToast`。
-- `apps/pure_live/lib/app/page_toasts.dart`（新）：`closeToastsOnNewPage` 监听 GoRouter 的 `routerDelegate`，顶层页面的 `pageKey` 变了就调 `closePageAppToast`。
-- `apps/pure_live/lib/app/app.dart`：挂上和取下监听（切换电视界面时换路由也重挂）。
+- `apps/swipe_world/lib/app/page_toasts.dart`（新）：`closeToastsOnNewPage` 监听 GoRouter 的 `routerDelegate`，顶层页面的 `pageKey` 变了就调 `closePageAppToast`。
+- `apps/swipe_world/lib/app/app.dart`：挂上和取下监听（切换电视界面时换路由也重挂）。
 - `docs/specs/UI.md`：提示条一行补上规则。
 
 ## 新设置、翻译键、门禁基线
@@ -33,9 +33,9 @@
 
 ## 测试
 
-- 新增 6 个：`packages/live_ui/test/popups_test.dart` 4 个（无障碍下有 ✕、29 秒还在 30 秒消失；✕ 能关；无操作的仍 3 秒无 ✕；`closePageAppToast` 只关带操作的）；`apps/pure_live/test/page_toasts_test.dart` 2 个（离开页面关撤销提示条；对话框开关不关、普通一句话跨页面留着）。
+- 新增 6 个：`packages/live_ui/test/popups_test.dart` 4 个（无障碍下有 ✕、29 秒还在 30 秒消失；✕ 能关；无操作的仍 3 秒无 ✕；`closePageAppToast` 只关带操作的）；`apps/swipe_world/test/page_toasts_test.dart` 2 个（离开页面关撤销提示条；对话框开关不关、普通一句话跨页面留着）。
 - 原有“带操作 4 秒”“要回答的一直留着”测试不变并通过。
-- 全部通过：`packages/live_ui`、`apps/pure_live` 全量测试。
+- 全部通过：`packages/live_ui`、`apps/swipe_world` 全量测试。
 
 ## 真机上要看的
 

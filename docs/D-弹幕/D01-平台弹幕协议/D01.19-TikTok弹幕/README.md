@@ -28,10 +28,10 @@
 
 | 方面 | 3.x（`~/ref/v3ref/lib/...`） | 现在 | 要做到 |
 |---|---|---|---|
-| 弹幕 | 3.x 有 TikTok 这个平台但没有弹幕：`TikTokSite.getDanmaku() => EmptyDanmaku()`（`core/site/tiktok/tiktok_site.dart:38`）；直播间只提示一次 `remote_danmaku_not_integrated`（`modules/live_play/controllers/danmaku_controller.dart:146～150`） | 不在弹幕平台表里（`apps/pure_live/lib/app/platforms.dart:190～195` 的注释写明 TikTok 因签名受阻），`DanmakuRegistry.supports('tiktok')` 为假（`packages/live_danmaku/lib/src/registry.dart:75`），`connectionFor` 给 `EmptyDanmakuConnection`（:79、:13）；直播间不连接（`apps/pure_live/lib/features/live_play/logic/room_controller.dart:816～822`），聊天区显示“TikTok LIVE的直播间没有弹幕 / 醒目留言、弹幕设置、屏蔽管理照常可用”（`apps/pure_live/lib/features/live_play/danmaku/chat_list.dart:287～295`，平台名取 `platformName`），列表里另有一行“该平台暂不支持弹幕” | 受阻：解除条件见“留下的问题” |
+| 弹幕 | 3.x 有 TikTok 这个平台但没有弹幕：`TikTokSite.getDanmaku() => EmptyDanmaku()`（`core/site/tiktok/tiktok_site.dart:38`）；直播间只提示一次 `remote_danmaku_not_integrated`（`modules/live_play/controllers/danmaku_controller.dart:146～150`） | 不在弹幕平台表里（`apps/swipe_world/lib/app/platforms.dart:190～195` 的注释写明 TikTok 因签名受阻），`DanmakuRegistry.supports('tiktok')` 为假（`packages/live_danmaku/lib/src/registry.dart:75`），`connectionFor` 给 `EmptyDanmakuConnection`（:79、:13）；直播间不连接（`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:816～822`），聊天区显示“TikTok LIVE的直播间没有弹幕 / 醒目留言、弹幕设置、屏蔽管理照常可用”（`apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart:287～295`，平台名取 `platformName`），列表里另有一行“该平台暂不支持弹幕” | 受阻：解除条件见“留下的问题” |
 | 公告 | `tiktok_chat_notice`“TikTok LIVE 远端聊天尚待接入；当前观看与累计进房分别展示。”（`assets/translations/zh.json:1874`，`core/site/tiktok/tiktok_site.dart:76`） | E03.9 改成“TikTok 直播的评论暂时不能在这里显示。在线人数是正在看的人数，累计是进过直播间的人数。”（`packages/live_core/lib/src/sites/tiktok/tiktok_api.dart:267`，:425 放进每个房间） | 仍然符合实际，不改 |
 | 签名 | 3.x 只有抖音的签名（`core/danmaku/xbogus.dart`） | `packages/live_core/lib/src/sites/douyin/douyin_sign.dart` 的 `DouyinSigner`（:21）：`aBogus`（:79，数据里写死抖音 aid 6383，:57）、`danmakuSignature`（:150）、`xBogus`（:173，`X-MS-STUB` 入口），对 TikTok 无效 | — |
-| 参数和 Cookie | 无 | 平台层有直播间号 `TikTokRoomData.liveRoomId`（`tiktok_api.dart:80`、:108），就是 IM 的 `room_id`；没有 `TikTokDanmakuArgs`；平台层不拿访客 Cookie `ttwid`（E03.9 全程不带 Cookie）；账号页没有 TikTok（`apps/pure_live/lib/features/account/account_platforms.dart:82～141`） | 解除后再加 |
+| 参数和 Cookie | 无 | 平台层有直播间号 `TikTokRoomData.liveRoomId`（`tiktok_api.dart:80`、:108），就是 IM 的 `room_id`；没有 `TikTokDanmakuArgs`；平台层不拿访客 Cookie `ttwid`（E03.9 全程不带 Cookie）；账号页没有 TikTok（`apps/swipe_world/lib/features/account/account_platforms.dart:82～141`） | 解除后再加 |
 | 代码 | 无 | `packages/live_danmaku/lib/src/sites/tiktok.dart` 没有创建，`live_danmaku.dart` 没有导出；`fixtures/tiktok/` 只有 E03.9 的接口样本（S01、S02），没有弹幕样本 | — |
 | 人数 | 3.x 分别显示当前观看和累计进房 | `packages/live_core/lib/src/audience.dart:177～181`：`roomRealtime`，有累计；人数来自进房和刷新的 `liveRoomStats.userCount`、`enterCount`，本任务没有改 | 不变 |
 
@@ -49,7 +49,7 @@
 
 ## 验证
 
-- 自动测试：没有本平台的连接代码。“不登记、给空连接”由应用测试覆盖：`apps/pure_live/test/platforms_test.dart:47～67`（弹幕平台表里没有 `SiteIds.tiktok`，`connectionFor(SiteIds.tiktok)` 是 `EmptyDanmakuConnection`，:64）；没有弹幕的平台不连接、只提示一次由 `apps/pure_live/test/features/live_play/live_play_controller_test.dart:240` 和 `live_play_tabs_test.dart:187` 覆盖。
+- 自动测试：没有本平台的连接代码。“不登记、给空连接”由应用测试覆盖：`apps/swipe_world/test/platforms_test.dart:47～67`（弹幕平台表里没有 `SiteIds.tiktok`，`connectionFor(SiteIds.tiktok)` 是 `EmptyDanmakuConnection`，:64）；没有弹幕的平台不连接、只提示一次由 `apps/swipe_world/test/features/live_play/live_play_controller_test.dart:240` 和 `live_play_tabs_test.dart:187` 覆盖。
 - 真实接口：见上面的实测，8 次只读请求和握手全部被拒。
 - 真机：没有单独的真机记录；状态是“受阻”，不需要真机结果。要看的只有一条：开着代理进一个在播的 TikTok 直播间，聊天区是“……的直播间没有弹幕”，不出现“连接中”。[真机清单](../../../S-质量和验证/S02-真机验证/CHECKLIST.md)里没有这一条。
 

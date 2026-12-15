@@ -10,7 +10,7 @@
 - 参考：
   - v3：`legacy/lib/core/danmaku/douyu_danmaku.dart`、`core/common/web_socket_util.dart`、`core/site/douyu/douyu_site.dart`（`getDanmaku`）、`common/services/settings/danmaku_settings_controller.dart`（过滤开关）、测试 `test/douyu_danmaku_protocol_test.dart`（7 个用例）；
   - 归档 v4（`archive/v4`，6ba709135）的 `packages/live_danmaku/lib/src/sites/douyu.dart`、`codec/stt.dart` 和规格 `spec/sites/douyu.md` 第 7 节、回归条目 REG-DOUYU-017～021；
-  - pure_live_TV `e1cca224` 的 `lib/platforms/douyu/douyu_danmaku.dart`（见“上游核对”）。
+  - SwipeWorld_TV `e1cca224` 的 `lib/platforms/douyu/douyu_danmaku.dart`（见“上游核对”）。
 
 ## 做法
 
@@ -125,7 +125,7 @@ SiteIds.douyu: () => DouyuDanmakuConnection(
 
 ## 上游核对
 
-pure_live_TV `e1cca224` 的斗鱼弹幕是更早的版本：只解每帧的第一个包（REG-DOUYU-017 的问题又回来了）、`if != 1` 的聊天一律丢弃（开关被去掉，018、019）、不检查 `rid`（020）、整帧只有一个 `try`（021），醒目留言直接 `int.parse`、头像取字符串下标。只有提示文字换成了多语言键（D01.1 已记录）。没有可采用的修复。
+SwipeWorld_TV `e1cca224` 的斗鱼弹幕是更早的版本：只解每帧的第一个包（REG-DOUYU-017 的问题又回来了）、`if != 1` 的聊天一律丢弃（开关被去掉，018、019）、不检查 `rid`（020）、整帧只有一个 `try`（021），醒目留言直接 `int.parse`、头像取字符串下标。只有提示文字换成了多语言键（D01.1 已记录）。没有可采用的修复。
 
 ## 测试
 

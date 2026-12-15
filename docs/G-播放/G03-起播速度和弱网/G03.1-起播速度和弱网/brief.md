@@ -13,7 +13,7 @@
 
 1. 打点代码合并进 master：每次打开写一行 `playback-timing …`（格式见“方案”c1），进应用日志（info，日志页能看、能导出）并 `debugPrint`（`adb logcat -s flutter` 能看）；被新打开取代、出错的打开写 `result=superseded` / `result=error:<代码>`；打点本身不改变任何行为。
 2. `record.md` 有“现状”表：五大平台 × 冷进房 / 复用进房，每格是 5×2 个样本的中位数和 P90，以及各段（detail、qualities、urls、engineReady、input、load、firstFrame）的中位数；换房 10 次；弱网 3 个平台各 5 次和 10 分钟连续播放的重连次数。每行写日期、时间段、房间号、网络。
-3. （可选）3.x 基线：同样的房间在 `com.mystyle.purelive.v3bench`（改了包名的 v3.2.11 构建）上录屏数帧的结果；做不了时写明原因，验收改用绝对目标。
+3. （可选）3.x 基线：同样的房间在 `com.tudoukey.swipeworld.v3bench`（改了包名的 v3.2.11 构建）上录屏数帧的结果；做不了时写明原因，验收改用绝对目标。
 
 阶段 2（找出慢的环节）：
 
@@ -32,8 +32,8 @@
 
 进房路径（一次冷进房，按顺序）：
 
-1. `apps/pure_live/lib/features/live_play/live_play_page.dart:196-262` `initState`：读设置、`_engineConfig`（`:399`），`standby.take(config:)` 或 `playbackSessionFactoryProvider` 新建会话（`:228`）；`_newRuntime` 建 `LiveRoomController`（`:274`）；`unawaited(controller.start())`（`:259`）。页面转场和后面的请求同时进行。
-2. `apps/pure_live/lib/features/live_play/logic/room_controller.dart:304-328` `start`：订阅；**`await _reloadFilter()`（`:316`，读屏蔽词、屏蔽用户两张表，`:340-357`）**；**`await store.meta.get(showGiftsKey)`（`:317-319`）**；然后才 `await load()`（`:328`）。
+1. `apps/swipe_world/lib/features/live_play/live_play_page.dart:196-262` `initState`：读设置、`_engineConfig`（`:399`），`standby.take(config:)` 或 `playbackSessionFactoryProvider` 新建会话（`:228`）；`_newRuntime` 建 `LiveRoomController`（`:274`）；`unawaited(controller.start())`（`:259`）。页面转场和后面的请求同时进行。
+2. `apps/swipe_world/lib/features/live_play/logic/room_controller.dart:304-328` `start`：订阅；**`await _reloadFilter()`（`:316`，读屏蔽词、屏蔽用户两张表，`:340-357`）**；**`await store.meta.get(showGiftsKey)`（`:317-319`）**；然后才 `await load()`（`:328`）。
 3. `load`（`:360-404`）：`site.getRoomDetail`（`:370`，网络）；开播才 `_startStream`。
 4. `_startStream`（`:413-444`）：`scope.discover(site, _room)` 取画质（有的平台要请求）；`_preferredQuality`（`:407-411`，`connectivity_plus` 查网络类型）；`defaultQualityIndex`；`_openQuality`；之后才连弹幕（`:442`）。
 5. `_openQuality`（`:462-513`）：`site.resolvePlayUrls`（`:466-468`，网络；用户手动换档时走 `resolvePlayUrlsForRecovery`）；`ensureLocalNetworkFor`（局域网地址才弹权限）；`session.open(PlaybackRequest(...))`（`:503-512`）。
@@ -47,14 +47,14 @@
 
 弱网相关：`SessionTimings`（`session.dart:41-88`）打开 18 秒、刷新 12 秒、缓冲 12 秒、意外暂停 0.35 + 5 秒、两轮重试 0.75 秒和 2 秒；mpv `network-timeout` 15 秒。
 
-已有的计时工具：`clock`（会话已依赖，测试可替换）；应用日志 `apps/pure_live/lib/app/app_log.dart:256`（`AppLog.instance.info`）。没有任何起播打点。
+已有的计时工具：`clock`（会话已依赖，测试可替换）；应用日志 `apps/swipe_world/lib/app/app_log.dart:256`（`AppLog.instance.info`）。没有任何起播打点。
 
 ## 3.x 基线
 
 - 3.x 进房：`git show v3.2.11:lib/modules/live_play/controllers/live_play_controller.dart:249`（取详情、合并卡片信息、`:753` 更新关注快照）→ `lib/modules/live_play/controllers/player_controller.dart:594`、`:613`（默认清晰度）→ `lib/player/core/player_manager.dart` 的 `playSource`（打开期限 `:297`、`:2296-2301`）。播放器是全局编排器（`lib/player/global_player_service.dart`，`main.dart:91` 初始化），原生解码器第一次播放时才建。
 - mpv 属性和 4.x 相同：`lib/player/adapters/media_kit_adapter.dart:84`、`:89`、`:98`；`lib/player/utils/live_buffer_policy.dart`。
 - 3.x 没有起播打点；换房同样先关后开。
-- 3.x 安装在 K90 上的是用户的正式包 `com.mystyle.purelive`，**不能用来测**（不碰 3.x 安装和数据，D-019）。要 3.x 基线只能自己构建一个改包名的 v3.2.11：在独立工作区 `git worktree add <路径> v3.2.11`，把 `android/app/build.gradle` 的 `applicationId` 改成 `com.mystyle.purelive.v3bench`、应用名改成“纯粹直播 v3bench”，本机构建 profile 包装到 K90；测完卸载。这一步可选。
+- 3.x 安装在 K90 上的是用户的正式包 `com.tudoukey.swipeworld`，**不能用来测**（不碰 3.x 安装和数据，D-019）。要 3.x 基线只能自己构建一个改包名的 v3.2.11：在独立工作区 `git worktree add <路径> v3.2.11`，把 `android/app/build.gradle` 的 `applicationId` 改成 `com.tudoukey.swipeworld.v3bench`、应用名改成“刷界 v3bench”，本机构建 profile 包装到 K90；测完卸载。这一步可选。
 
 ## 先读
 
@@ -68,7 +68,7 @@
 - 可以改：
   - `packages/live_player/lib/src/`：`session.dart`（打点、`prepare()`、时限的使用方式）、`mpv_engine.dart`（打点、属性设置方式）、`mpv_options.dart`（只在阶段 2 的 A/B 证明后改探测和缓存值）、`state.dart`（只添加）；`packages/live_player/test/`。
   - `packages/live_media/lib/src/input.dart`、`relay/loopback_relay.dart`（只为中继预热和打点）；`packages/live_media/test/`。
-  - `apps/pure_live/lib/features/live_play/logic/room_controller.dart`（打点、`start` 的并行）、`live_play_page.dart`（`initState` 的预建引擎、`_switchRoom` 的并行）；`apps/pure_live/lib/app/bootstrap.dart`（只为中继预热，阶段 3 c12）；`apps/pure_live/test/features/live_play/`。
+  - `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`（打点、`start` 的并行）、`live_play_page.dart`（`initState` 的预建引擎、`_switchRoom` 的并行）；`apps/swipe_world/lib/app/bootstrap.dart`（只为中继预热，阶段 3 c12）；`apps/swipe_world/test/features/live_play/`。
   - 可以新建 `tools/perf/playback_timing.py`（把导出的日志或 logcat 汇总成中位数、P90 表；只读文件、不访问网络）。
   - 本文件夹的 `record.md`。
 - 不能改：
@@ -100,21 +100,21 @@ playback-timing site=bilibili room=<房间号的哈希前 6 位> route=direct en
 
 - 阶段 1：
   - `packages/live_player/test/session_test.dart`：`timing: one line per open, each mark once`（假引擎依次发尺寸、播放；断言回调收到一次，`engineReady`、`input`、`load`、`firstFrame`、`playing` 都有、非负）；`timing: a superseded open reports superseded`（打开中再 `open`，第一次的结果是 `superseded`）；`timing: a reused engine says reused`（`stop` 后 45 秒内再 `open`）；`timing: an error reports its code`。用 `fake_async` 和 `clock` 控制时间，定时器至少 1 秒。
-  - `apps/pure_live/test/features/live_play/live_play_room_test.dart`：`timing line of a room open`（假平台、假引擎，进房后应用日志里有一行 `playback-timing site=<假平台>`，`detail`、`urls` 有值）。
+  - `apps/swipe_world/test/features/live_play/live_play_room_test.dart`：`timing line of a room open`（假平台、假引擎，进房后应用日志里有一行 `playback-timing site=<假平台>`，`detail`、`urls` 有值）。
 - 阶段 3（各自的用例，改之前会失败的写明）：
   - c7：`prepare builds the engine once; open adopts it`（`prepare()` 后 `engineFactory` 调用 1 次，`open` 不再调）；直播间 `the engine is prepared while the detail loads`（假平台的详情用 `Completer` 卡住，断言引擎已建）。
   - c8：`the detail request does not wait for the block lists`（假存储的屏蔽表读取卡住，断言 `getRoomDetail` 已被调用）——改之前会失败。
   - c9：`a swipe starts the next room's detail before the previous room is released`（旧会话的 `stop` 卡住，断言新房间的 `getRoomDetail` 已调用、`session.open` 还没调）——改之前会失败。
   - c10：`packages/live_player/test/options_test.dart` 的直播属性断言跟着改。
   - c11：`buffering that grows its cache is not judged stalled`（假引擎报缓存时间在涨，12 秒后不恢复；不涨时照旧恢复）。
-- 改过的包跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`（`live_media` 用 `dart analyze`）、测试；`apps/pure_live` 跑全部 `flutter test`。不访问真实平台。
+- 改过的包跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`（`live_media` 用 `dart analyze`）、测试；`apps/swipe_world` 跑全部 `flutter test`。不访问真实平台。
 
 ## 真机验证（维护者在 K90 上做）
 
 准备：
 
-- 装阶段 1 合并后的 profile 包（`com.mystyle.purelive.v4dev`，`flutter build apk --profile` 本机构建）；屏幕常亮；设置 → 数据 → 日志管理打开“启用本地日志”；`adb -s 192.168.1.2:5555 logcat -c` 后 `adb -s 192.168.1.2:5555 logcat -s flutter | grep playback-timing > timing.txt`。
-- 进房用分享入口，便于重复：`adb -s 192.168.1.2:5555 shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://live.bilibili.com/<房间号>" com.mystyle.purelive.v4dev`（O03.2 的分享接收直接进房）。冷进房：先 `adb shell am force-stop com.mystyle.purelive.v4dev`；复用进房：在直播间按返回回到首页，10 秒内再发下一次。
+- 装阶段 1 合并后的 profile 包（`com.tudoukey.swipeworld.v4dev`，`flutter build apk --profile` 本机构建）；屏幕常亮；设置 → 数据 → 日志管理打开“启用本地日志”；`adb -s 192.168.1.2:5555 logcat -c` 后 `adb -s 192.168.1.2:5555 logcat -s flutter | grep playback-timing > timing.txt`。
+- 进房用分享入口，便于重复：`adb -s 192.168.1.2:5555 shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://live.bilibili.com/<房间号>" com.tudoukey.swipeworld.v4dev`（O03.2 的分享接收直接进房）。冷进房：先 `adb shell am force-stop com.tudoukey.swipeworld.v4dev`；复用进房：在直播间按返回回到首页，10 秒内再发下一次。
 - 弱网：电脑上开 Clash（局域网端口 7897，允许局域网连接），K90 的设置 → 网络 → 应用代理和播放代理都指向电脑的局域网地址:7897（Android 17 会先要“本地网络”权限，见 O04.1）；电脑上用 Clumsy（Windows，按端口过滤 `tcp.DstPort == 7897 or tcp.SrcPort == 7897`）加 Lag 100 ms（往返约 200 ms）、Throttle 到约 2 Mbps、Drop 1%。先在无限速时确认代理通，再打开限速。
 
 | 步骤 | 期望 |
@@ -141,9 +141,9 @@ playback-timing site=bilibili room=<房间号的哈希前 6 位> route=direct en
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/G03.1` 或本机工作区；提交信息以 `[G03.1]` 开头（英文）；不推 master。阶段 2 的实验包改动只留在本机，不提交。
-- 提交前：改过的包跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/pure_live` 跑全部 `flutter test`；根目录 `python3 tools/gate/check_ui_structure.py`、`python3 tools/gate/check_deps.py`、`python3 tools/docs/docs.py --check`。
+- 提交前：改过的包跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/swipe_world` 跑全部 `flutter test`；根目录 `python3 tools/gate/check_ui_structure.py`、`python3 tools/gate/check_deps.py`、`python3 tools/docs/docs.py --check`。
 - 构建 profile 包时不要同时跑门禁（PROCESS 第 8 节第 5 条）；构建完 `./gradlew --stop`。
 
 ## 停下时（额度或时间不够）

@@ -27,7 +27,7 @@
 
 ## 测试
 
-`apps/pure_live/test/features/live_play/live_play_mini_window_test.dart`（41 个全过）：
+`apps/swipe_world/test/features/live_play/live_play_mini_window_test.dart`（41 个全过）：
 - 规则：无级缩放到满宽（393 / 220.08）、竖屏画面高到可用空间、满宽不留边距、收边只露 40、拖动范围、松手落点（贴近边、甩过中线、超过一半收边、满宽留中间）。
 - 小窗：拖角拉到满宽（宽 393、左 0、记住的缩放）、缩回 250（任何大小都能停）、拖动中 `MiniPlayerSurface` 是同一个对象（不重建）、同一个播放器；松手贴左边、拉出屏幕收边、点那条拉回、下一个小窗在上次的位置。
 - 交互：单击显示、再单击隐藏且不回直播间、双击回直播间（同一个播放器）；静音和还原；220×124 没有主播名和底边按钮，满宽时有，主播名就是房间的 nick；弹幕开关改 `enablePipDanmaku`；不是 Android 时没有画中画按钮。

@@ -5,7 +5,7 @@
 - 样本：`fixtures/kilakila`，15 个真实接口录制（2026-09-27，直连，匿名）和 29 个分享链接向量（`S09-share-vectors`），来自归档；另有弹幕样本 `danmaku/S07-live`（D01 用）。其中 14 个录制和分享向量附有 v3 的冻结输出 `expected.json`，生成方法见下文。E06 平台层升级 另补了 1 个时间线样本 `S01-timeline-new-tail`（见文末“升级落地（E06 平台层升级）”）。
 - 参考：
   - 归档 v4 的克拉克拉适配器和规格（`spec/sites/kilakila.md`，回归条目 REG-KILAKILA-001～005）；
-  - pure_live_TV `e1cca224`：`lib/platforms/kilakila/` 与 v3 逐行相同，只改了导入路径、去掉可空标注和几个默认参数、补了注释，没有行为修复；对照笔记 `~/ref/notes/tvcore/sub_A.md` 的 kilakila 一节、`small_diffs.txt`。
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/kilakila/` 与 v3 逐行相同，只改了导入路径、去掉可空标注和几个默认参数、补了注释，没有行为修复；对照笔记 `~/ref/notes/tvcore/sub_A.md` 的 kilakila 一节、`small_diffs.txt`。
 
 照 E01.1 哔哩哔哩：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。用户能看到的状态、分组、画质名称和列表内容都按 v3；修好但会改变这些内容的地方，列入“后续升级候选”；关注刷新和列表的请求不比 v3 多。
 
@@ -135,7 +135,7 @@
 - **进房后的封面用 `getRoomInfo` 的背景图**（问题 18）；归档 v4 没有当前直播时用头像作封面，v3 没有封面。
 - **标题不解码 HTML 实体**，同 v3。归档 v4 会解，样本里没有实体。
 - **推荐接口 `pcLive/recommend` 不用**：v3 的推荐就是热门时间线（归档 v4 同）。
-- 上游 pure_live_TV 与 v3 相同，没有要采用的修复。
+- 上游 SwipeWorld_TV 与 v3 相同，没有要采用的修复。
 
 ## 后续升级候选（由用户决定）
 

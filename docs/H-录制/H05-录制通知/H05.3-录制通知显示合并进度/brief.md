@@ -18,15 +18,15 @@
 ## 现状（读代码得出，写文件:行）
 
 - 进度数据：`packages/live_record/lib/src/recorder.dart:818-840` 的 `_mergePending`：`task.mergeProgress` 在第一次和每过一个整数百分比时 `_update(task, persist: false)`，结束清成 null。
-- 取整：`apps/pure_live/lib/shared/record/record_state.dart:101` 的 `recordMergePercent(double?)`。
-- 通知文字：`apps/pure_live/lib/app/recording_notice.dart:13` 的 `RecordNotificationContent`（`title`、`text`、`stop`、`since`）；`:22-55` 的 `recordNotificationContent`：一个活动任务时标题 `_oneTitleKey`（`:59-64`，整理时 `record_notify_one_processing`“正在整理录像 · {name}”），正文“标题 · 清晰度”（`:44`），`since` 是最早开始录的时间。
+- 取整：`apps/swipe_world/lib/shared/record/record_state.dart:101` 的 `recordMergePercent(double?)`。
+- 通知文字：`apps/swipe_world/lib/app/recording_notice.dart:13` 的 `RecordNotificationContent`（`title`、`text`、`stop`、`since`）；`:22-55` 的 `recordNotificationContent`：一个活动任务时标题 `_oneTitleKey`（`:59-64`，整理时 `record_notify_one_processing`“正在整理录像 · {name}”），正文“标题 · 清晰度”（`:44`），`since` 是最早开始录的时间。
 - 跟随：`recording_notice.dart:94` 的 `RecordingNotices`，`:147` 的 `changed` 每次任务列表变化调 `refresh`。
-- 发送：`apps/pure_live/lib/platform/recording_platform.dart:166` 的 `AndroidRecordKeepAlive`；`:212` 的 `_words()`（`title`、`text`、`extra`）；`:216-228` 的 `refresh`：和上次发的一样就不发，否则 `invokeMethod('update', words)`；`:362-379` 建 keep-alive 时给 `extra`（`since`、按钮文字、通知渠道名）。
-- 原生：`apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/RecorderPlugin.kt:82` 收到 `update`；`RecorderForegroundService.kt:27-37` 的 `RecordWords`，`:41` 的 `from`；`:113-124` 的 `update` 重发通知；`:323-344` 的 `buildNotification`（标题、正文、两个按钮、`CATEGORY_PROGRESS`、`setOnlyAlertOnce`，有 `since` 时 `setUsesChronometer(true)`）。
+- 发送：`apps/swipe_world/lib/platform/recording_platform.dart:166` 的 `AndroidRecordKeepAlive`；`:212` 的 `_words()`（`title`、`text`、`extra`）；`:216-228` 的 `refresh`：和上次发的一样就不发，否则 `invokeMethod('update', words)`；`:362-379` 建 keep-alive 时给 `extra`（`since`、按钮文字、通知渠道名）。
+- 原生：`apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/RecorderPlugin.kt:82` 收到 `update`；`RecorderForegroundService.kt:27-37` 的 `RecordWords`，`:41` 的 `from`；`:113-124` 的 `update` 重发通知；`:323-344` 的 `buildNotification`（标题、正文、两个按钮、`CATEGORY_PROGRESS`、`setOnlyAlertOnce`，有 `since` 时 `setUsesChronometer(true)`）。
 
 ## 3.x 基线
 
-- `git show v3.2.11:android/app/src/main/kotlin/com/mystyle/pure_live/RecorderForegroundService.kt:229-247`：通知只有标题、正文，没有进度。
+- `git show v3.2.11:android/app/src/main/kotlin/com/mystyle/swipe_world/RecorderForegroundService.kt:229-247`：通知只有标题、正文，没有进度。
 - `git show v3.2.11:lib/recorder/services/video_processor_service.dart:26`：合并有进度事件流，但界面和通知都没接。
 - 本任务是 v4 的增强（3.x 没有），沿用 H01.3 的进度口径；不改通知的渠道、按钮和点按去向。
 
@@ -38,7 +38,7 @@
 
 ## 范围
 
-- 可以改：`apps/pure_live/lib/app/recording_notice.dart`；`apps/pure_live/lib/platform/recording_platform.dart`（`AndroidRecordKeepAlive` 的 `extra` 和 `refresh` 节流）；`apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/RecorderForegroundService.kt`（`RecordWords`、`buildNotification`）；`apps/pure_live/test/platform/system_surfaces_test.dart`；需要新文字时 `apps/pure_live/assets/translations/zh.json`、`en.json`（按键名排序，4 空格缩进）。
+- 可以改：`apps/swipe_world/lib/app/recording_notice.dart`；`apps/swipe_world/lib/platform/recording_platform.dart`（`AndroidRecordKeepAlive` 的 `extra` 和 `refresh` 节流）；`apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/RecorderForegroundService.kt`（`RecordWords`、`buildNotification`）；`apps/swipe_world/test/platform/system_surfaces_test.dart`；需要新文字时 `apps/swipe_world/assets/translations/zh.json`、`en.json`（按键名排序，4 空格缩进）。
 - 不能改：`packages/live_record` 的进度计算（H01.3）；通知渠道、按钮、点通知的去向（H05.2）；“录制已停止”提醒；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义。
 
 ## 方案和阶段
@@ -52,7 +52,7 @@
 - 改之前会失败：`system_surfaces_test.dart` 新用例“一个任务 `processing`、`mergeProgress` 0.42：正文以 42% 结尾、`progress` 42、`since` 为空”（现在正文没有百分比、`since` 有值）。
 - 加：两个活动任务时 `progress` 为空；`mergeProgress` 为 null（FFmpeg 还没报）时不带百分比；节流：用假的 `MethodChannel` 和可控时钟，1 秒内两次进度只发一次 `update`，状态从 `processing` 变 `completed` 立即发。
 - 测试里的定时器至少 1 秒；不访问真实平台。
-- `apps/pure_live` 跑 `flutter analyze`、全部 `flutter test`、`dart format --output=none --set-exit-if-changed .`；原生改动后本机 `flutter build apk --debug` 一次（门禁不在跑的时候）。
+- `apps/swipe_world` 跑 `flutter analyze`、全部 `flutter test`、`dart format --output=none --set-exit-if-changed .`；原生改动后本机 `flutter build apk --debug` 一次（门禁不在跑的时候）。
 
 ## 真机验证（维护者在 K90 上做）
 
@@ -72,9 +72,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/H05.3` 或本机工作区；提交信息以 `[H05.3]` 开头（英文）；不推 master。
-- 提交前：`dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`（`apps/pure_live`）；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`（`apps/swipe_world`）；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

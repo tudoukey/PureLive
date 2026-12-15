@@ -4,17 +4,17 @@
 
 - `packages/live_danmaku/lib/src/sites/douyu.dart`：`_vip` 改为 `_online`，`oni` 的 `vn` 报成 `LiveMessageType.online` + `LiveAudienceUpdate(kind: onlineViewers)`，不再生成“贵宾”聊天行；非数字不报。
 - `packages/live_danmaku/test/douyu_test.dart`：协议用例改为断言在线数；S13 录制期望里的 6 条“贵宾”聊天行按新行为变换；S14“其他包”用例的期望同步；`_project` 把 `LiveAudienceUpdate` 展开成 `{kind, value}` 便于对照。
-- `apps/pure_live/lib/shared/rooms/room_texts.dart`：`AudienceFigure` 增加可选的 `label`；斗鱼的在线位覆盖为“贵宾”（`audience_nobles`），其他平台仍是“在线”。观众栏、详情页和电视浮层都读这个标签。
-- `apps/pure_live/assets/translations/`：15 个文件加 `audience_nobles`（zh“贵宾”，en“VIPs”，其余本地化）。
-- `apps/pure_live/test/features/live_play/live_play_controller_test.dart`：用斗鱼房间断言 `audienceFigures` 的标签是“贵宾”，聊天列表保留同名真人聊天。
+- `apps/swipe_world/lib/shared/rooms/room_texts.dart`：`AudienceFigure` 增加可选的 `label`；斗鱼的在线位覆盖为“贵宾”（`audience_nobles`），其他平台仍是“在线”。观众栏、详情页和电视浮层都读这个标签。
+- `apps/swipe_world/assets/translations/`：15 个文件加 `audience_nobles`（zh“贵宾”，en“VIPs”，其余本地化）。
+- `apps/swipe_world/test/features/live_play/live_play_controller_test.dart`：用斗鱼房间断言 `audienceFigures` 的标签是“贵宾”，聊天列表保留同名真人聊天。
 
 ## 结果
 
-- GitHub Actions（`LuomingXu/PureLive` 的 Test）：
+- GitHub Actions（`LuomingXu/SwipeWorld` 的 Test）：
   - 定向步骤通过——`packages/live_danmaku` 的 `dart format`、`dart analyze --fatal-infos`、`dart test test/douyu_test.dart`。
   - squash 后的分支完整门禁 run 40692909762 通过。
   - 同步上游 5.4.19 后的提交完整门禁 run 40696443904 通过（18m27s），含全部成员测试、docs 和 owners。
-  - 标签改动后的提交完整门禁 run 40709061182 通过（18m33s），含 `apps/pure_live` 的全部测试。
+  - 标签改动后的提交完整门禁 run 40709061182 通过（18m33s），含 `apps/swipe_world` 的全部测试。
 - 最初的任务代码、测试和文档合成一个提交；CI 工作流和 CI 定向测试是两个单独的提交，之后同步上游和“贵宾”标签的改动是追加提交。
 - 真机未看：要在 K90 上进一个斗鱼直播间，确认聊天列表没有“贵宾”行、观众栏出现“贵宾 N”。
 

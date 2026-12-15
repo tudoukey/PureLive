@@ -16,7 +16,7 @@ import (
 // rust-core contract: start returns a malloc'd JSON string
 // {"port":N,"token":"..."} (plus "error" on failure) that the caller
 // releases with hongguo_core_free_string. Adapted from the upstream JNI
-// bridge (HgBridge.nativeStart/nativeStop) in 065021/MyDouyin-Android.
+// bridge (HgBridge.nativeStart/nativeStop) in the upstream Android app.
 
 //export hongguo_core_start
 func hongguo_core_start(filesDir, cacheDir *C.char) *C.char {

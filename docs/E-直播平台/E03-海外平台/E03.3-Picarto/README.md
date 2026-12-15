@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；升级落地（2026-09-29，[UPGRADES](../../../specs/UPGRADES.md) 11-1～11-9，另按统一原则填开播时间、受限类型和占位标题）记在 [record.md](record.md)；恢复时换档的实际画质在 [E06.1](../../E06-平台层升级/E06.1-已批准升级的余项/README.md)（11-1 的 `appliedQuality`，E06.1 c5）；聊天由 D01.11 接上（11-7）
 - 旧编号：M4.11、M4.U.11、T02c.3
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)（频道名不分大小写）；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；聊天 [D01.11](../../../D-弹幕/D01-平台弹幕协议/D01.11-Picarto弹幕/README.md)；恢复后显示实际清晰度 [E06.2](../../E06-平台层升级/E06.2-平台层新数据接到界面/README.md) 阶段“实际清晰度”；搜索卡片简介 A09.11（11-5）；决定 D-001、D-017、D-018（见 [DECISIONS.md](../../../DECISIONS.md)）
-- 代码：`packages/live_core/lib/src/sites/picarto/`（`picarto_api.dart` 759 行解析和 HLS 主列表，`picarto_site.dart` 325 行请求编排）；应用里在 `apps/pure_live/lib/app/platforms.dart:162` 建 `PicartoSite`；样本 `fixtures/picarto/`（15 组接口样本；另有 `danmaku/` 下 8 组聊天样本归 D01.11）
+- 代码：`packages/live_core/lib/src/sites/picarto/`（`picarto_api.dart` 759 行解析和 HLS 主列表，`picarto_site.dart` 325 行请求编排）；应用里在 `apps/swipe_world/lib/app/platforms.dart:162` 建 `PicartoSite`；样本 `fixtures/picarto/`（15 组接口样本；另有 `danmaku/` 下 8 组聊天样本归 D01.11）
 
 ## 目标
 

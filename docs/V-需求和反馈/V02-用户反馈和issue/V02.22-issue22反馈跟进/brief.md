@@ -4,7 +4,7 @@
 
 ## 背景与验收
 
-来源：issue [22](https://github.com/wzgrx/PureLive/issues/22)。
+来源：issue [22](https://github.com/tudoukey/SwipeWorld/issues/22)。
 
 settings_editors.dart:183 的 PreferPlatformTile 绕过 AppOptionPresenter，直接打开手机 _PlatformPicker；其 TextField 和 SettingsChoiceRow 不组成电视选项导航。
 
@@ -12,8 +12,8 @@ settings_editors.dart:183 的 PreferPlatformTile 绕过 AppOptionPresenter，直
 
 ## 可改范围
 
-- apps/pure_live/lib/features/settings/settings_editors.dart
-- apps/pure_live/test/tv/
+- apps/swipe_world/lib/features/settings/settings_editors.dart
+- apps/swipe_world/test/tv/
 
 ## 阶段与测试
 

@@ -2,7 +2,7 @@
 
 ## 背景和现状
 反馈328报告5.8.0在MacBook Pro M5上偶发不能拖动，缺macOS完整版本及有效录屏。锁定nativeapi已含旧late-event与mouseUp保护，不能重复旧修或认定设备原因。正常Mac成品首启/重开不验证真实拖动，独立debug遮挡probe也不能代替正常入口。
-来源：https://github.com/wzgrx/PureLive/issues/328；维护者要求全部反馈与候选缺口统一处理。
+来源：https://github.com/tudoukey/SwipeWorld/issues/328；维护者要求全部反馈与候选缺口统一处理。
 
 ## 目标和验收
 检查对象必须为同producer run/head/checksum的正常lib/main.dart包，codesign、runner/AOT前后hash不变。精确LaunchServices返回PID/launchDate或真实Darwin birth token，不能按名字猜窗；逐事件绑定唯一目标窗口/CG和AX frame、焦点/遮挡/命中、可见输入点，有界运行。实际鼠标事件产生的frame位移才是拖动证据，不用位置或大小setter制造通过。

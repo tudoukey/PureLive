@@ -48,7 +48,7 @@
 | [Android 画中画设计指南](https://developer.android.com/design/ui/mobile/guides/home-screen/picture-in-picture) | 单击出控件；双击在最大、最小之间切换；拖动换位置；拖到左右边收起，点露出的部分或拖出来就还原；两指缩放；往下甩关闭；窗口里只放画面 | 收边和还原的方式照它；双击仍是回直播间（5.4.1 的习惯） |
 | [Android 手势导航](https://developer.android.com/develop/ui/views/touch-and-input/gestures/gesturenav)（`setSystemGestureExclusionRects`） | 可以让一块区域不触发返回手势，每条边最多 200 高；上滑回桌面不能排除 | 收边露出的那条排除返回手势；把手放在返回手势区外面 |
 | [YouTube 小窗 2024 年改版](https://techloy.com/youtube-reportedly-rolls-back-miniplayer-redesign-after-user-backlash) | 改成能双击改大小、拖到任意角，用户嫌乱、嫌不稳，一度退回老样子，改好了才重新上线 | 交互要稳定、可预期：位置固定，少改动 |
-| [liuchuancong/pure_live](https://github.com/liuchuancong/pure_live)（上游，`5ed3ed48e`） | 应用内小窗四边四角都能拉（把手看不见）；位置记住，横屏、竖屏画面各一份，跨重启；点一下出控件 5 秒；中间播放暂停，角上展开和关闭（`lib/core/player/presentation/kernel_floating_window_presenter.dart`、`lib/core/config/float_window_geometry.dart`） | 位置跨重启记住；不做四边都能拉：220 宽的小窗边太窄，会和拖动、按钮打架 |
+| [liuchuancong/swipe_world](https://github.com/liuchuancong/swipe_world)（上游，`5ed3ed48e`） | 应用内小窗四边四角都能拉（把手看不见）；位置记住，横屏、竖屏画面各一份，跨重启；点一下出控件 5 秒；中间播放暂停，角上展开和关闭（`lib/core/player/presentation/kernel_floating_window_presenter.dart`、`lib/core/config/float_window_geometry.dart`） | 位置跨重启记住；不做四边都能拉：220 宽的小窗边太窄，会和拖动、按钮打架 |
 | [media_core](https://github.com/liuchuancong/media_core) 的 media_core_floating（`a13f5c15f`，后来并进 media_core_pip） | 拖到离边 48 以内才贴边，否则停在原处；最大宽一半（直播间改成整屏） | 保留 5.4.1 的“松手贴近的一边”，用户没提过意见 |
 | [FloatingX](https://github.com/Petterpx/FloatingX)、[EasyFloat](https://github.com/linuxhsj/EasyFloat)（Android 悬浮窗库） | 应用内的浮窗不要权限；浮在别的应用上要“显示在其他应用的上层”；吸边、回弹、记住位置 | 同样分两层：应用里不要权限，应用外由用户自己开 |
 | [PiliNara](https://newreleases.io/project/github/Starfallan/PiliNara/release/2.1.0.2-beta4)（B 站第三方） | 应用内小窗两指缩放，按设备分默认大小；PiliPlus 只用系统画中画 | 两指缩放保留 |
@@ -114,7 +114,7 @@
 
 | 编号 | 控件 | 怎么用 |
 |---|---|---|
-| 1 | 回到直播间 | 打开直播间接着看；在别的应用上面时，先打开纯粹直播 |
+| 1 | 回到直播间 | 打开直播间接着看；在别的应用上面时，先打开刷界 |
 | 2 | 关闭 | 停止播放，关掉小窗 |
 | 3 | 播放 / 暂停 | 暂停时一直显示 |
 | 4 | 把手（右下角） | 按住拖：往屏幕中间或往下变大，往回推变小；点一下只提示用法 |
@@ -170,7 +170,7 @@
 
 ## 结果
 
-- 应用里（c2～c7、c13、M1～M8）：`apps/pure_live/lib/features/live_play/mini/floating_window.dart`（收边露出和把手、手势排除、位置跨重启、从画面飞进、关闭和回直播间的淡出、自己挪位置的滑动、从桌面回来接上位置和大小）、`mini/mini_player.dart`（把手的样子和位置、告诉小窗按钮是否显示）、`logic/mini_window.dart`（把手往中间或往下变大、露出宽度、排除范围、重启后不收着）、`live_play_page.dart`（小窗按钮缩成小窗、一开始退出就交给小窗）、`mini/room_mini_window.dart`（小窗按钮、一次性提示）。
+- 应用里（c2～c7、c13、M1～M8）：`apps/swipe_world/lib/features/live_play/mini/floating_window.dart`（收边露出和把手、手势排除、位置跨重启、从画面飞进、关闭和回直播间的淡出、自己挪位置的滑动、从桌面回来接上位置和大小）、`mini/mini_player.dart`（把手的样子和位置、告诉小窗按钮是否显示）、`logic/mini_window.dart`（把手往中间或往下变大、露出宽度、排除范围、重启后不收着）、`live_play_page.dart`（小窗按钮缩成小窗、一开始退出就交给小窗）、`mini/room_mini_window.dart`（小窗按钮、一次性提示）。
 - 应用外（c8～c12、M10）：`android/.../FloatingOverlay.kt`（同一个引擎挪到悬浮窗；松手贴边、甩进边收起、点露出的那条拉回、把手、两指缩放、排除返回手势、离开时把位置和大小交回应用），`lib/platform/overlay_window.dart`。
 - 设置：键 `autoPipOnLeave`（文字改成“离开应用时自动小窗”）、新键 `useSystemPip`（老用户开过自动画中画的升级时自动打开，`keepPictureInPicture`）、`floatWindowPosition`、`floatOverlayTipShown`（内部）；15 种语言。
 - 撤回前的实现（`bd4096bf9` 等）里验证过的部分照用，和这版设计不同的地方都改掉了：小窗按钮不再退到桌面，悬浮窗跟出去不再看“自动小窗”开关，小窗上的画中画按钮只开系统画中画，把手和按钮按 J1。

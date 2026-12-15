@@ -18,7 +18,7 @@ CHZZK（韩国 NAVER 直播）直播间能看到聊天。照网站的 NAVER 聊�
 |---|---|
 | 参数 | `ChzzkDanmakuArgs(chatChannelId, channelId)`（E03.7，进房给出）；`chatChannelId` 去空白后不合格式（`isChatChannelId` :177）时以 `connectionFailed` 结束、不发请求 |
 | 开始的请求 | 同时发（`target` :690，平台层请求头 `ChzzkApi.headers`，不跟随跳转，`connect` 结束时都取消）：访问令牌 `comm-api.game.naver.com/nng_main/v1/chats/access-token?channelId=<chatChannelId>&chatType=STREAMING`（`tokenUrl` :180、`accessToken` :187、`_token` :714；最多 3 次 `tokenAttempts` :661，间隔 0.5、1 s，每次 5 s `tokenTimeout` :664；拿不到以 `credentialsUnavailable` 结束）和服务器列表 `routing.chat.naver.com/routing/getRouting?serviceId=game`（1 次，1.5 s `routingTimeout` :667；`servers` :195 只收 `*.chat.naver.com`、去重、最多 16 个 `maxServers` :154；失败用 SDK 内置的 `kr-ss1`～`kr-ss5` `defaultServers` :145）。令牌和列表整个 `connect` 期间沿用（实测只读加入不检查令牌） |
-| 地址 | `wss://<服务器>/chat`（`endpoints` :207），从随机一台开始（网站对直播聊天用 `RANDOM`），失败按列表轮换；请求头 `origin: https://chzzk.naver.com` 和平台层桌面 UA（`handshakeHeaders` :161）；默认 `dart:io` 握手；按平台 `chzzk` 走代理（`apps/pure_live/lib/app/platforms.dart:223`） |
+| 地址 | `wss://<服务器>/chat`（`endpoints` :207），从随机一台开始（网站对直播聊天用 `RANDOM`），失败按列表轮换；请求头 `origin: https://chzzk.naver.com` 和平台层桌面 UA（`handshakeHeaders` :161）；默认 `dart:io` 握手；按平台 `chzzk` 走代理（`apps/swipe_world/lib/app/platforms.dart:223`） |
 | 加入 | 打开后发只读加入 `cmd 100`（文本，`auth: READ`、`devType 2001`，`join` :214、`onOpen` :777）；`cmd 10100` 的 `retCode 0` 就绪，并用 `bdy.sid` 请求最近 50 条（`cmd 5101`，`recent` :224，`recentCount` :94）；加入超时 5 s（`joinTimeout` :91）；`retCode` 302、303、304（`retryCodes` :142）按退避重连，其他以 `connectionFailed` 结束并写明码和原因（实测不存在的聊天频道回 105 后服务端关连接）；服务端 `cmd 90102`（结束会话）也以 `connectionFailed` 结束（`decode` :296） |
 | 心跳 | 20 s（`heartbeatInterval` :82）发 `{"ver":"3","cmd":0}`（`ping` :164），服务端回 `cmd 10000`；服务端发 ping 时立刻回 pong（`pong` :167）；无消息 30 s 换连接（`inactivityTimeout` :87，SDK 的 `pingInterval` + `pingTimeout`）；策略 `socketPolicy` :654～658 |
 | 重连 | 框架默认退避，六台服务器轮换，间隔 1、1、1、1、1、2、2、2 s，连续 8 次失败以 `reconnectsExhausted` 结束；收到任何消息清零 |
@@ -34,9 +34,9 @@ CHZZK（韩国 NAVER 直播）直播间能看到聊天。照网站的 NAVER 聊�
 
 | 方面 | 3.x（`~/ref/v3ref/lib/...`） | 现在 | 要做到 |
 |---|---|---|---|
-| 弹幕 | 3.x 有 CHZZK 这个平台但没有弹幕：`ChzzkSite.getDanmaku() => EmptyDanmaku()`（`core/site/chzzk/chzzk_site.dart:58`），直播间只提示一次 `remote_danmaku_not_integrated`（`modules/live_play/controllers/danmaku_controller.dart:146～150`） | `ChzzkDanmakuConnection`（`chzzk.dart:635`）继承 `DanmakuSocketConnection`；协议 `ChzzkDanmakuProtocol`（:80）；应用登记在 `apps/pure_live/lib/app/platforms.dart:223` | 有聊天（已做） |
+| 弹幕 | 3.x 有 CHZZK 这个平台但没有弹幕：`ChzzkSite.getDanmaku() => EmptyDanmaku()`（`core/site/chzzk/chzzk_site.dart:58`），直播间只提示一次 `remote_danmaku_not_integrated`（`modules/live_play/controllers/danmaku_controller.dart:146～150`） | `ChzzkDanmakuConnection`（`chzzk.dart:635`）继承 `DanmakuSocketConnection`；协议 `ChzzkDanmakuProtocol`（:80）；应用登记在 `apps/swipe_world/lib/app/platforms.dart:223` | 有聊天（已做） |
 | 人数 | 列表和详情的 `concurrentUserCount`；主播用 `cvExposure` 隐藏时不显示（REG-CHZZK-002） | `packages/live_core/lib/src/audience.dart:146～150` 仍是 `roomList`，弹幕不报聊天连接数 | 不显示聊天连接数（已做） |
-| 醒目留言、撤回、通知 | 无 | 直播间 `apps/pure_live/lib/features/live_play/logic/room_controller.dart:893～906`：醒目留言栏、`chat.retract` 去掉那一行、通知行 | 已做 |
+| 醒目留言、撤回、通知 | 无 | 直播间 `apps/swipe_world/lib/features/live_play/logic/room_controller.dart:893～906`：醒目留言栏、`chat.retract` 去掉那一行、通知行 | 已做 |
 | 表情 | 无 | 聊天行图文混排（C01.2、S02.1 的 `LiveMessage.emotes`），飞行弹幕表情图（D03.2） | 已做 |
 
 ## 结果
@@ -55,7 +55,7 @@ CHZZK（韩国 NAVER 直播）直播间能看到聊天。照网站的 NAVER 聊�
 
 ## 留下的问题
 
-- 主播重新开播后最多约 3 分钟才跟到新聊天频道（只在安静 3 分钟时读直播状态；网站每 30 s 读一次）：为少发请求有意这样定，没有任务。直播间的 60 s 详情刷新（`apps/pure_live/lib/features/live_play/logic/room_controller.dart:785`）只在连接已经结束时重连，不比较 `chatChannelId`。
+- 主播重新开播后最多约 3 分钟才跟到新聊天频道（只在安静 3 分钟时读直播状态；网站每 30 s 读一次）：为少发请求有意这样定，没有任务。直播间的 60 s 详情刷新（`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:785`）只在连接已经结束时重连，不比较 `chatChannelId`。
 - 只读：不登录，不能发言，收不到只给管理员看的系统行：没有任务（发弹幕不在 4.x 的范围）。
 - `익명의 후원자` 是网站原文，置顶和订阅赠送的句子是协议层拼的中文，都没走翻译文件：没有任务；按 D-005 用户看得到的文字应该进翻译文件，要改时在 C01 统一处理平台给的通知文字。
 - 视频捐赠网站聊天列表不显示，这里显示为醒目留言（文字是视频标题）：有意差异，不改。

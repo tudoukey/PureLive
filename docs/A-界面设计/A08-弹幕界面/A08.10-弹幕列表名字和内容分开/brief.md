@@ -17,10 +17,10 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- `apps/pure_live/lib/features/live_play/danmaku/chat_list.dart`：`ChatLineView._compact`（名字 `body?.copyWith(color: nameColor)`，400）、`_card`（名字 `body?.emphasis`，颜色 `named ?? (avatar.isEmpty ? onSurface : colour)`，“: ”）、`_fans`（`TextSpan` + `backgroundColor`）、礼物和醒目留言分支；`ChatList._view` 的行缓存只看样式和表情表。
-- `apps/pure_live/lib/features/live_play/local_interaction/local_chat_line.dart`：名字 400 `onSurfaceVariant`。
-- `apps/pure_live/lib/features/live_play/danmaku/message_panel.dart` `_actions`：名字只用 `message.color`。
-- `apps/pure_live/lib/shared/danmaku/chat_list_settings.dart` `ChatListSettings`：列表样式、礼物两行。
+- `apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart`：`ChatLineView._compact`（名字 `body?.copyWith(color: nameColor)`，400）、`_card`（名字 `body?.emphasis`，颜色 `named ?? (avatar.isEmpty ? onSurface : colour)`，“: ”）、`_fans`（`TextSpan` + `backgroundColor`）、礼物和醒目留言分支；`ChatList._view` 的行缓存只看样式和表情表。
+- `apps/swipe_world/lib/features/live_play/local_interaction/local_chat_line.dart`：名字 400 `onSurfaceVariant`。
+- `apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart` `_actions`：名字只用 `message.color`。
+- `apps/swipe_world/lib/shared/danmaku/chat_list_settings.dart` `ChatListSettings`：列表样式、礼物两行。
 
 ## 3.x 基线
 
@@ -34,7 +34,7 @@
 
 ## 范围
 
-- 可以改：`apps/pure_live/lib/features/live_play/danmaku/`、`local_interaction/local_chat_line.dart`、`shared/danmaku/chat_list_settings.dart`、`features/settings/settings_catalog.dart`、`packages/live_store/lib/src/settings/settings.dart`、翻译文件、对应测试、设置登记（`settings_defaults_test`、`tools/docs/settings_audit_notes.py`、`docs/inventory/OWNERS.toml`）。
+- 可以改：`apps/swipe_world/lib/features/live_play/danmaku/`、`local_interaction/local_chat_line.dart`、`shared/danmaku/chat_list_settings.dart`、`features/settings/settings_catalog.dart`、`packages/live_store/lib/src/settings/settings.dart`、翻译文件、对应测试、设置登记（`settings_defaults_test`、`tools/docs/settings_audit_notes.py`、`docs/inventory/OWNERS.toml`）。
 - 不能改：飞行弹幕层和小窗弹幕；醒目留言标签的卡片；礼物一行的结构和配色（V03.5 之后另做）；复制的文字；已有设置的键名和默认值。
 
 ## 方案和阶段
@@ -47,7 +47,7 @@
 
 ## 测试
 
-- `apps/pure_live/test/features/live_play/chat_line_roles_test.dart`（新）：G1、G2、G3、G5、G6、大字号、直播间竖屏 / 横屏 / 宽屏、设置组。
+- `apps/swipe_world/test/features/live_play/chat_line_roles_test.dart`（新）：G1、G2、G3、G5、G6、大字号、直播间竖屏 / 横屏 / 宽屏、设置组。
 - 改：`chat_line_marks_test.dart`（卡片的冒号）、`chat_names_test.dart`（粉丝牌是小块）、`settings_danmaku_test.dart`（开关和搜索）、`packages/live_store/test/danmaku_new_settings_test.dart`（默认值、备份）。
 
 ## 真机验证（维护者在 K90 上做）
@@ -60,7 +60,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`；根目录 `bash tools/ffmpeg_kit/fetch.sh android`、`bash tools/ffmpeg_kit/fetch.sh linux`。
+- `source ~/tools/swipeworld-env.sh`；根目录 `bash tools/ffmpeg_kit/fetch.sh android`、`bash tools/ffmpeg_kit/fetch.sh linux`。
 - 分支是本机工作区；提交信息以 `[A08.10]` 开头（英文）；不推 master。
 - 提交前 `bash tools/gate/gate.sh --all`，日志里有 `gate: passed`。
 

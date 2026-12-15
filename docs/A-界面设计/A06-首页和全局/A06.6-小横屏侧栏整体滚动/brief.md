@@ -10,7 +10,7 @@
 
 ## 范围
 
-apps/pure_live/lib/features/home/home_views.dart、apps/pure_live/test/features/home/home_test.dart，以及本任务文档和 docs/tasks.toml。
+apps/swipe_world/lib/features/home/home_views.dart、apps/swipe_world/test/features/home/home_test.dart，以及本任务文档和 docs/tasks.toml。
 
 ## 禁止
 

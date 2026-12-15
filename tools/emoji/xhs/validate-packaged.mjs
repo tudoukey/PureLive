@@ -2,8 +2,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 const root=path.resolve(import.meta.dirname,'../../..');
-const table=JSON.parse(await fs.readFile(path.join(root,'apps/pure_live/assets/emo/json/xiaohongshu.json'),'utf8'));
-const folder=path.join(root,'apps/pure_live/assets/emo/images/xiaohongshu');
+const table=JSON.parse(await fs.readFile(path.join(root,'apps/swipe_world/assets/emo/json/xiaohongshu.json'),'utf8'));
+const folder=path.join(root,'apps/swipe_world/assets/emo/images/xiaohongshu');
 let bytes=0,maximumWidth=0,maximumHeight=0;const files=new Set();
 for(const [code,item] of Object.entries(table)){
  if(!/^\[[^\]\x00-\x1f]{1,82}\]$/.test(code))throw Error('Invalid official emote code');

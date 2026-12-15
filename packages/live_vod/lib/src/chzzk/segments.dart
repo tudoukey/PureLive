@@ -68,7 +68,7 @@ final class ChzzkVodSegments {
     final placeholders = _number.allMatches(replaced).toList();
     if (placeholders.length != 1 || replaced.replaceFirst(_number, '').contains(r'$')) return null;
     // A sentinel makes URI resolution independent of DASH's percent padding.
-    const sentinel = 'pureliveSegmentNumber';
+    const sentinel = 'swipeworldSegmentNumber';
     if (replaced.contains(sentinel) || !replaced.split('?').first.contains(_number)) return null;
     final resolved = base.resolve(replaced.replaceFirst(_number, sentinel));
     if (!_cdn(resolved) ||

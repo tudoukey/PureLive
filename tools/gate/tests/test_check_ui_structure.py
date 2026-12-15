@@ -23,8 +23,8 @@ class ScanTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_entry_page_imports_are_allowed_internals_are_not(self):
-        write(self.lib, 'features/home/home_page.dart', "import 'package:pure_live/features/popular/popular_page.dart';\n")
-        write(self.lib, 'features/popular/popular_page.dart', "import 'package:pure_live/features/home/home_menu.dart';\n")
+        write(self.lib, 'features/home/home_page.dart', "import 'package:swipe_world/features/popular/popular_page.dart';\n")
+        write(self.lib, 'features/popular/popular_page.dart', "import 'package:swipe_world/features/home/home_menu.dart';\n")
         cross, _, _ = ui.scan(self.lib)
         self.assertEqual(cross, {'popular -> home/home_menu.dart'})
 
@@ -47,7 +47,7 @@ class ScanTest(unittest.TestCase):
 
     def test_text_roles_fixed_sizes_and_weights_outside_the_room(self):
         root = Path(self.tmp.name)
-        lib = root / 'apps/pure_live/lib'
+        lib = root / 'apps/swipe_world/lib'
         live_ui = root / 'packages/live_ui/lib'
         write(lib, 'features/about/a.dart', 'x(fontSize: 20);\ny(fontSize: theme.size);\nz(fontWeight: FontWeight.w600);\n')
         write(lib, 'shared/b.dart', 'x(fontSize: tv ? 17 : 15);\ny(fontWeight: FontWeight.bold); // FontWeight.w500\n')
@@ -60,10 +60,10 @@ class ScanTest(unittest.TestCase):
         self.assertEqual(
             [h.split(': ')[0] for h in hits],
             [
-                'apps/pure_live/lib/features/about/a.dart:1',
-                'apps/pure_live/lib/shared/b.dart:1',
-                'apps/pure_live/lib/shared/b.dart:2',
-                'apps/pure_live/lib/app/c.dart:1',
+                'apps/swipe_world/lib/features/about/a.dart:1',
+                'apps/swipe_world/lib/shared/b.dart:1',
+                'apps/swipe_world/lib/shared/b.dart:2',
+                'apps/swipe_world/lib/app/c.dart:1',
                 'packages/live_ui/lib/src/widgets/f.dart:1',
             ],
         )

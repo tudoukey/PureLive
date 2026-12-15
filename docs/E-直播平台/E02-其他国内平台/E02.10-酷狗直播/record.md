@@ -5,7 +5,7 @@
 - 样本：`fixtures/kugoulive`，12 个，全部来自归档（2026-09-27 直连录制，匿名）：首页 `S01-home`，推荐两页 `S02-recommend-p1`、`-p2`，舞蹈分区 `S03-area-7024-p1`，房间信息 `S04-room-live`、`-mobile`（手机开播）、`-offline`、`-notfound`，取流 `S05-stream-live`、`-offline`，搜索 `S06-search`、`-empty`。v3 没有酷狗弹幕，归档也没有弹幕样本，所以没有 `danmaku` 目录。
 - 参考：
   - 归档 v4 的酷狗适配器和规格（`spec/sites/kugoulive.md`）。规格没有 REG-KUGOULIVE 条目，只有 §10“踩过的坑”两条（见“回归条目的覆盖”）；
-  - pure_live_TV `lib/platforms/kugoulive/`：与 v3 逐行相同，只改了导入路径，卡片缺的在线、热度、粉丝写空串而不是 null（对照笔记 `small_diffs.txt`、`sub_A.md` 的 kugoulive 一节），没有行为修复。
+  - SwipeWorld_TV `lib/platforms/kugoulive/`：与 v3 逐行相同，只改了导入路径，卡片缺的在线、热度、粉丝写空串而不是 null（对照笔记 `small_diffs.txt`、`sub_A.md` 的 kugoulive 一节），没有行为修复。
 
 照 E01.1 哔哩哔哩：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。用户能看到的状态、分组、画质名称、公告和列表内容都按 v3；关注刷新和列表的请求不比 v3 多。
 
@@ -22,7 +22,7 @@
   | 分类 | `GET https://fanxing.kugou.com/`，读一次、在适配器的生命周期内保留（读失败下次再读） | 首次 1，之后 0 |
   | 推荐、推荐分区（8000） | `GET fx1.service.kugou.com/mfanxing-home/h5/cdn/room/index/list?<v3 的 15 个参数>&page=<n>` | 1 |
   | 其他分区 | 同上，路径 `index/list_v4`，另加 `cid=<分区 id>` | 1 |
-  | 关键词搜索 | `GET /pt_search/pcsearch/v1/type_all.jsonp?keywords=<词>&nums=200,0,0,0&callback=pureLive<微秒>`，每页都重新请求，在本地按页切 | 1 |
+  | 关键词搜索 | `GET /pt_search/pcsearch/v1/type_all.jsonp?keywords=<词>&nums=200,0,0,0&callback=swipeWorld<微秒>`，每页都重新请求，在本地按页切 | 1 |
   | 房间号或房间链接搜索（第 1 页） | `GET service2.fanxing.kugou.com/roomcen/room/web/cdn/getEnterRoomInfo?roomId=<号>` | 1 |
   | 关注刷新、开播状态 | `getEnterRoomInfo` | 1 |
   | 进房、录制详情、恢复取流 | `getEnterRoomInfo`；直播中再 `GET /video/pc/live/pull/mutiline/streamaddr?std_rid=<号>&…&_=<毫秒>`（v3 的 10 个参数） | 1～2 |
@@ -78,7 +78,7 @@
 归档没有酷狗的 `expected.json`（旧版对照工具只做了前五个平台，v3 应用也已经构建不了）。本模块用 `fixtures/kugoulive/legacy_expected.dart` 生成，做法同 E03.12 PandaTV：
 
 - 把 v3 的 `KugouLiveApi`、`KugouLiveLink`、`KugouLiveSite`（`legacy/lib/core/site/kugoulive/` 三个文件）原样搬进一个 Dart 程序。v3 本来就把传输做成可注入的函数（`KugouLiveRequest`），所以只换了它：按主机、路径和查询参数（不比时钟值 `_` 和 `callback`）读样本；状态码不是 200 时正文为空（样本都是 200）；没有样本的请求抛 StateError，v3 的 `_scope` 会把它变成 `transport`，所以另外记下、在调用结束后重新抛出，缺样本会让生成失败；
-- 搜索样本是用 `callback=pureLive1` 录的，服务器原样回显调用方给的函数名，所以脚本用 v3 自己的函数名替换回答开头的 `pureLive1(`；
+- 搜索样本是用 `callback=swipeWorld1` 录的，服务器原样回显调用方给的函数名，所以脚本用 v3 自己的函数名替换回答开头的 `swipeWorld1(`；
 - 网络路径上的 `_defaultRequest`、`_readBody` 没有搬；Dio 的 `CancelToken` 只留 v3 用到的成员，v3 的 `withRequestCancellation` 原样搬入；`KugouLiveSite` 保留方法体，去掉 `extends`/`implements`、`@override` 和 `getDanmaku`，构造函数改为必须注入 API；`i18n` 返回 3.x `zh.json` 的文字（带参数替换）；v3 的模型只搬用到的部分；输出格式同旧版工具（`roomProjection`、`errorProjection`、`{generator, value}`），每个入口另记下发出的请求（地址和请求头，`_` 和 `callback` 换成占位符）；
 - 在仓库根目录运行：`dart run fixtures/kugoulive/legacy_expected.dart`，只用 Dart SDK。连续运行两次，输出逐字节相同。
 
@@ -147,7 +147,7 @@
 - **提前 5 分钟续期**（v3）。归档 v4 提前 10 分钟。
 - **进房时就取流**（2 个请求），刷新只读房间信息。归档 v4 每次取流都重新读房间信息。
 - 显示名仍是“酷狗直播”，目录说明键仍是 `kugoulive_directory_scope`，公告是 3.x 的中文原文，头像缺时用封面。
-- 上游 pure_live_TV 与 v3 相同，没有要采用的修复；它把缺的在线、热度、粉丝写空串，这里同样写空串（`mergeFrom` 因此保留存下的值）。
+- 上游 SwipeWorld_TV 与 v3 相同，没有要采用的修复；它把缺的在线、热度、粉丝写空串，这里同样写空串（`mergeFrom` 因此保留存下的值）。
 
 ## 后续升级候选（2026-09-28 用户已采用，编号 29-1～29-8，落地见文末“升级落地（E06 平台层升级）”）
 

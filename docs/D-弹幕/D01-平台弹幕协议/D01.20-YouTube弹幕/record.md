@@ -19,7 +19,7 @@
   - 四个目录的 `expected.json` 都由 `v4_expected.dart` 生成（见“与归档 v4 的对照”）。
 - 参考：
   - 归档 v4（`archive/v4`，6ba709135）：`packages/live_danmaku/lib/src/sites/youtube.dart`（`YouTubeChatProtocol`、`YouTubeChatConnector`）和它的 `runtime/base.dart`（`ConnectorBase`）；规格 `spec/sites/youtube.md` 第 7 节（2026-09-28 经代理实测）；
-  - pure_live_TV `e1cca224`：`lib/platforms/youtube/youtube_site.dart:39` 仍是 `EmptyDanmaku`，没有可参考的实现；
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/youtube/youtube_site.dart:39` 仍是 `EmptyDanmaku`，没有可参考的实现；
   - `live_core` 的 `YouTubeApi`（E03.10、E03.10）：`webContext`、`apiUrl`、`apiHeaders`、`isVideoId`；
   - 2026-09-28 22:00～22:40 UTC 的只读实测：匿名、经本机代理 `127.0.0.1:7897`，不登录、不发言，只发 `next`、`get_live_chat`、`updated_metadata`、`browse`、`search` 这些读请求，见“实测”。
 

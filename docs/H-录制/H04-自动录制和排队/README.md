@@ -7,8 +7,8 @@
 - 包括：
   - 排队：`RecordScheduler`（`packages/live_record/lib/src/scheduler.dart`）——先来先录、名额 = 设置“最大同时录制任务数”、两次开始至少隔 5 秒；`Recorder._start` 把任务放进队列（状态“排队中”）。
   - 开播检测：`Recorder` 的 `_canPoll`、`_schedulePoll`、`_poll`、`_doPoll`、`refreshTaskStatus`（录制中心的“立即检测”）、`settingsChanged`（开播检测开关变了）；时间规则 `RecordPolicy.pollingDelay`（`policy.dart:6-17`）。
-  - 开播自动录：`RecordTask.autoRecord`（`task.dart:377`，v4 新加的每任务选择）、`Recorder.setTaskOptions`、`monitorTask`、`_endsAfterBroadcast`；应用里的 `setAutoRecord`、`enableRecordPolling`、`recordTaskAgain`（`apps/pure_live/lib/shared/record/record_actions.dart`）和判定 `autoRecordOn`（`shared/record/record_state.dart:70`）。
-  - 启动时恢复：`Recorder.restore`、`_recover`（`recorder.dart:1203-1303`）；应用在 `AppRecording.start()`（`apps/pure_live/lib/app/recording.dart:422-440`）里调它。
+  - 开播自动录：`RecordTask.autoRecord`（`task.dart:377`，v4 新加的每任务选择）、`Recorder.setTaskOptions`、`monitorTask`、`_endsAfterBroadcast`；应用里的 `setAutoRecord`、`enableRecordPolling`、`recordTaskAgain`（`apps/swipe_world/lib/shared/record/record_actions.dart`）和判定 `autoRecordOn`（`shared/record/record_state.dart:70`）。
+  - 启动时恢复：`Recorder.restore`、`_recover`（`recorder.dart:1203-1303`）；应用在 `AppRecording.start()`（`apps/swipe_world/lib/app/recording.dart:422-440`）里调它。
   - 名额的显示规则：`recordSlotsInUse`（`record_state.dart:57`）、“排队但有空位的显示成准备中”（`record_state.dart:44`）。
 - 不包括（归哪里）：
   - 一次录制里面的断线重连、重试上限、合并 → [H01](../H01-录制核心/README.md)（H01.5 改下播后的去向，会碰到本子分类的 `_schedulePoll`）。
@@ -58,10 +58,10 @@ RecordScheduler._next（scheduler.dart:113）：运行数 < capacity() 且离上
 | `packages/live_record/lib/src/policy.dart`（61） | `pollingDelay`（`:6-17`：基数 1～86400 秒，退避时按失败次数翻倍、不超过最大值） |
 | `packages/live_record/lib/src/task.dart`（647） | `RecordStatus.queued`、`waitingLive` 和 `order`（`:37`）；`RecordTask.autoRecord`（`:377`，空 = 照 3.x 跟“自动断线重连”）、`lastLiveCheckAt`、`retryCount`；`toJson` 写 `autoRecord`（`:534`，只在设过时写） |
 | `packages/live_record/lib/src/settings.dart`（109） | `enablePolling` 默认关、`liveCheckInterval` 30（10～300）、`enableBackoff` 关、`maxCheckInterval` 300（300～3600）、`autoStartOnBoot` 关、`maxTaskCount` 3（1～10）（`:14-43`） |
-| `apps/pure_live/lib/shared/record/record_actions.dart`（90） | `openRecordLimit`（`:22`）、`enableRecordPolling`（`:27`）、`setAutoRecord`（`:38`，开：先开检测，再建任务 / 设选择 / `monitorTask`；关：录着的设选择，只在等的删除）、`recordTaskAgain`（`:69`） |
-| `apps/pure_live/lib/shared/record/record_state.dart`（169） | `recordCardState` 的排队规则（`:44`）、`recordSlotsInUse`（`:57`）、`recordBusy`（`:65`）、`autoRecordOn`（`:70`，等待开播的一定算开；停了、失败、已保存的算关；其余看 `autoRecord ?? true`） |
-| `apps/pure_live/lib/app/recording.dart`（574） | `AppRecording.start()`（`:422`）：读设置、`recorder.settingsChanged()`（`:431`，设置一变就转给录制器）、`restore`（`:436`） |
-| `apps/pure_live/lib/features/recorder/recorder_page.dart`（637） | “开播检测关着”提示：`pollingOff`（`:334`）、只在有等待开播的任务时显示（`:526`）、`_PollingOffBanner`（`:552`） |
+| `apps/swipe_world/lib/shared/record/record_actions.dart`（90） | `openRecordLimit`（`:22`）、`enableRecordPolling`（`:27`）、`setAutoRecord`（`:38`，开：先开检测，再建任务 / 设选择 / `monitorTask`；关：录着的设选择，只在等的删除）、`recordTaskAgain`（`:69`） |
+| `apps/swipe_world/lib/shared/record/record_state.dart`（169） | `recordCardState` 的排队规则（`:44`）、`recordSlotsInUse`（`:57`）、`recordBusy`（`:65`）、`autoRecordOn`（`:70`，等待开播的一定算开；停了、失败、已保存的算关；其余看 `autoRecord ?? true`） |
+| `apps/swipe_world/lib/app/recording.dart`（574） | `AppRecording.start()`（`:422`）：读设置、`recorder.settingsChanged()`（`:431`，设置一变就转给录制器）、`restore`（`:436`） |
+| `apps/swipe_world/lib/features/recorder/recorder_page.dart`（637） | “开播检测关着”提示：`pollingOff`（`:334`）、只在有等待开播的任务时显示（`:526`）、`_PollingOffBanner`（`:552`） |
 
 测试：
 
@@ -72,7 +72,7 @@ RecordScheduler._next（scheduler.dart:113）：运行数 < capacity() 且离上
 | 同上 `the queue holds tasks above the concurrency limit`（`:315`） | 名额 1 时第二个任务“排队中”，第一个停了第二个开始 |
 | 同上 `restore joins an interrupted recording and drops unsupported platforms`（`:230`） | 启动时合并上次在录的任务、丢掉不支持的平台 |
 | `packages/live_record/test/ffmpeg_test.dart` 的 `reconnect, polling and lease timing follow 3.x`（`:111`） | `pollingDelay` 的退避和上限 |
-| `apps/pure_live/test/features/recorder/recorder_centre_test.dart` | “开播检测关着”提示和“打开”、卡片菜单的“开播自动录” |
+| `apps/swipe_world/test/features/recorder/recorder_centre_test.dart` | “开播检测关着”提示和“打开”、卡片菜单的“开播自动录” |
 
 ## 3.x 基线
 
@@ -103,7 +103,7 @@ RecordScheduler._next（scheduler.dart:113）：运行数 < capacity() 且离上
 
 ## 测试和验证
 
-- 自动：`cd packages/live_record && dart test`（上表 5 个用例覆盖本子分类）；`cd apps/pure_live && flutter test test/features/recorder`。缺的：没有“开播检测开着、等到开播后自动开始”的端到端用例（H01.5 测试第 4 条会补）；没有启动时恢复且开着“启动时恢复”的用例（只测了合并和丢掉不支持的平台）；没有 5 秒开始间隔的用例（构造时可传 `startGap`，测试都传了 0）。
+- 自动：`cd packages/live_record && dart test`（上表 5 个用例覆盖本子分类）；`cd apps/swipe_world && flutter test test/features/recorder`。缺的：没有“开播检测开着、等到开播后自动开始”的端到端用例（H01.5 测试第 4 条会补）；没有启动时恢复且开着“启动时恢复”的用例（只测了合并和丢掉不支持的平台）；没有 5 秒开始间隔的用例（构造时可传 `startGap`，测试都传了 0）。
 - 真机：[S02 真机清单](../../S-质量和验证/S02-真机验证/CHECKLIST.md)第 3 节第 5 条（给未开播的关注加“等开播”、重启应用）还没做。
 
 ## 路线

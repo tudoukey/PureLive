@@ -16,7 +16,7 @@
 
 ## 改之前的样子和问题（读代码得出）
 
-- **横屏右上角打开的是什么**：横屏全屏上栏的菜单按钮是 `RoomMenuButton(onVideo: true)`（`apps/pure_live/lib/features/live_play/player/player_controls.dart:401`），改之前它和直播间页顶栏（`layout/room_header.dart:106`）是同一个东西：`live_ui` 的贴着按钮的小菜单 `AppMenuButton` → `showAppMenu`（`packages/live_ui/lib/src/widgets/app_menu.dart:88`）→ `showAnchoredMenu`（`anchored_menu.dart:50`），里面一行一个 Material `PopupMenuItem`（`app_menu.dart:126`）、组间是 `PopupMenuDivider`（`:123`）。`onVideo` 只把按钮图标改成白色，菜单本身没有任何画面上的处理。
+- **横屏右上角打开的是什么**：横屏全屏上栏的菜单按钮是 `RoomMenuButton(onVideo: true)`（`apps/swipe_world/lib/features/live_play/player/player_controls.dart:401`），改之前它和直播间页顶栏（`layout/room_header.dart:106`）是同一个东西：`live_ui` 的贴着按钮的小菜单 `AppMenuButton` → `showAppMenu`（`packages/live_ui/lib/src/widgets/app_menu.dart:88`）→ `showAnchoredMenu`（`anchored_menu.dart:50`），里面一行一个 Material `PopupMenuItem`（`app_menu.dart:126`）、组间是 `PopupMenuDivider`（`:123`）。`onVideo` 只把按钮图标改成白色，菜单本身没有任何画面上的处理。
 - **为什么看着老**：
   - P1 样子是桌面右键菜单：浅色主题下是 `surfaceContainerHighest` 的浅灰小方块（`anchored_menu.dart:340-346`，圆角 8、阴影 3），压在黑色画面的右上角，和横屏的其他东西（右侧 360 宽、全高的面板：切换直播间、定时关闭、房间音量、录制、弹幕设置，`shared/panels/side_panel.dart:152`）不是一套。
   - P2 挤在角落：宽最多 280（`app_menu.dart:109`），贴着按钮往下开（`anchored_menu.dart:209`）；K90 横着只有 400 高，按钮下面约 336 能放，六行加两条分隔线正好塞满，定时关闭开着（多一行“N 分钟后暂停”）就要滚动；组之间只是一条细线，没有分组的块。
@@ -39,26 +39,26 @@
 
 ## 同类老样子的清点（`PopupMenuButton`、`showMenu`、`PopupMenuItem`、`showDialog` 配 `AlertDialog`/`SimpleDialog`、不走面板组件的 `showModalBottomSheet`、`DropdownButton`）
 
-在 `apps/pure_live/lib` 和 `packages/*/lib` 里搜（2026-10-09），不走 `live_ui` 组件的：
+在 `apps/swipe_world/lib` 和 `packages/*/lib` 里搜（2026-10-09），不走 `live_ui` 组件的：
 
 | 位置 | 是什么 | 结果 |
 |---|---|---|
-| `apps/pure_live/lib/features/live_play/buttons/room_menu_button.dart`（画面上的 `RoomMenuButton`） | 横屏、竖屏全屏的右上角菜单 | 改了（c1～c8） |
-| `apps/pure_live/lib/features/iptv/iptv_cards.dart:91`（改之前） | 网络电视节目源卡片的“更多”：Material `showMenu` 和 `PopupMenuItem`（`:96`、`:101`），自己的行 `_MenuRow`（图标 20），右键在指针处弹 | 改了：`live_ui` 的 `AppMenuButton`（行 48、图标 24、字 14、圆角 8，和其他“更多”一样），右键在“更多”按钮处打开同一个菜单 |
-| `apps/pure_live/lib/features/backup/log_page.dart:184`（改之前） | 日志页“日志级别”：Material `DropdownButton`，弹的是 Material 的下拉菜单 | 改了：和设置里其他选择行一样，`SettingsLinkRow` 末尾显示当前级别，点开 `live_ui` 的选项对话框（当前项主色加勾） |
-| `apps/pure_live/lib/app/desktop/close_dialog.dart:161` | 电脑关闭窗口的对话框：`showDialog` 直接调用，内容是 `Dialog` 加 `DialogButtonsTheme`、`DialogKeys`（A16.1 的设计） | 不改：外观就是应用对话框（`showAppDialog` 也只是 `showDialog`），不是老样子 |
-| `apps/pure_live/lib/tv/widgets/tv_dialogs.dart:16` | 电视外壳的对话框 | 不改：电视有自己的设计系统（A17.1） |
-| `apps/pure_live/lib/features/live_play/local_interaction/local_composer.dart:494` | 画面上本地弹幕的输入行（`showGeneralDialog`） | 不改：是输入框，不是菜单（A08.2、A08.13） |
+| `apps/swipe_world/lib/features/live_play/buttons/room_menu_button.dart`（画面上的 `RoomMenuButton`） | 横屏、竖屏全屏的右上角菜单 | 改了（c1～c8） |
+| `apps/swipe_world/lib/features/iptv/iptv_cards.dart:91`（改之前） | 网络电视节目源卡片的“更多”：Material `showMenu` 和 `PopupMenuItem`（`:96`、`:101`），自己的行 `_MenuRow`（图标 20），右键在指针处弹 | 改了：`live_ui` 的 `AppMenuButton`（行 48、图标 24、字 14、圆角 8，和其他“更多”一样），右键在“更多”按钮处打开同一个菜单 |
+| `apps/swipe_world/lib/features/backup/log_page.dart:184`（改之前） | 日志页“日志级别”：Material `DropdownButton`，弹的是 Material 的下拉菜单 | 改了：和设置里其他选择行一样，`SettingsLinkRow` 末尾显示当前级别，点开 `live_ui` 的选项对话框（当前项主色加勾） |
+| `apps/swipe_world/lib/app/desktop/close_dialog.dart:161` | 电脑关闭窗口的对话框：`showDialog` 直接调用，内容是 `Dialog` 加 `DialogButtonsTheme`、`DialogKeys`（A16.1 的设计） | 不改：外观就是应用对话框（`showAppDialog` 也只是 `showDialog`），不是老样子 |
+| `apps/swipe_world/lib/tv/widgets/tv_dialogs.dart:16` | 电视外壳的对话框 | 不改：电视有自己的设计系统（A17.1） |
+| `apps/swipe_world/lib/features/live_play/local_interaction/local_composer.dart:494` | 画面上本地弹幕的输入行（`showGeneralDialog`） | 不改：是输入框，不是菜单（A08.2、A08.13） |
 | `packages/live_ui/lib/src/widgets/app_menu.dart:126`、`stream_menu_button.dart:204`、`adaptive_panel.dart:53`/`:75`/`:85`、`app_dialog.dart:456` | 设计系统自己的小菜单、面板、对话框 | 是组件本身，不改 |
-| `apps/pure_live/lib/features/version/update_prompt.dart:201`、`update_download.dart:606` | 新版本、下载更新对话框（`showAppDialog` 里的 `Dialog`，`DialogButtonsTheme`） | 不改：应用对话框 |
-| `apps/pure_live/lib/features/about/about_page.dart:59` | “开源许可”打开 Flutter 自带的 `showLicensePage` | 不改，见“留下的问题” |
-| `apps/pure_live/lib/shared/links/supported_platforms.dart:37` | `ExpansionTile`（可以展开的列表行） | 不是弹出层，不改 |
+| `apps/swipe_world/lib/features/version/update_prompt.dart:201`、`update_download.dart:606` | 新版本、下载更新对话框（`showAppDialog` 里的 `Dialog`，`DialogButtonsTheme`） | 不改：应用对话框 |
+| `apps/swipe_world/lib/features/about/about_page.dart:59` | “开源许可”打开 Flutter 自带的 `showLicensePage` | 不改，见“留下的问题” |
+| `apps/swipe_world/lib/shared/links/supported_platforms.dart:37` | `ExpansionTile`（可以展开的列表行） | 不是弹出层，不改 |
 
 ## 结果
 
-- c1、c2、c4、c5：`apps/pure_live/lib/features/live_play/buttons/room_menu_panel.dart`（`RoomMenuPanel`、`RoomMenuRow`、`roomMenuRowHeight`、`roomMenuGroupGap`）；`buttons/room_menu_button.dart` 的 `roomMenuItems`（两边共用的行）、`roomMenuOpensPanel`、`RoomMenuButton`（在画面上且有直播间面板时开面板，否则开小菜单）；`layout/room_panel.dart` 的 `RoomPanelKind.menu`；`live_play_page.dart` 的 `_panelOf`（传入栏上已有的项）。
+- c1、c2、c4、c5：`apps/swipe_world/lib/features/live_play/buttons/room_menu_panel.dart`（`RoomMenuPanel`、`RoomMenuRow`、`roomMenuRowHeight`、`roomMenuGroupGap`）；`buttons/room_menu_button.dart` 的 `roomMenuItems`（两边共用的行）、`roomMenuOpensPanel`、`RoomMenuButton`（在画面上且有直播间面板时开面板，否则开小菜单）；`layout/room_panel.dart` 的 `RoomPanelKind.menu`；`live_play_page.dart` 的 `_panelOf`（传入栏上已有的项）。
 - c3、c6、c7：用现成的 `RoomSidePanel`、`PanelCard`，主题颜色；测试里三套主题算对比度，2 倍字不溢出、最后一行能滚到、点得开。
-- 清点：网络电视卡片“更多”（`apps/pure_live/lib/features/iptv/iptv_cards.dart`）、日志级别（`apps/pure_live/lib/features/backup/log_page.dart`）。
+- 清点：网络电视卡片“更多”（`apps/swipe_world/lib/features/iptv/iptv_cards.dart`）、日志级别（`apps/swipe_world/lib/features/backup/log_page.dart`）。
 
 ## 各客户端
 
@@ -76,6 +76,6 @@
 
 ## 留下的问题
 
-- 全屏下栏的清晰度、线路、画面比例、画面方向、竖屏全屏画面模式的小菜单（`apps/pure_live/lib/features/live_play/buttons/stream_menu.dart:69`、`:89`，`player/bar_parts.dart:229`、`:267`，`player/player_controls.dart:932`）保持浅色小菜单：用户 2026-10-09 定了“不统一修改成右侧面板”（A07.6 第五版的样子不变），不再开任务。
-- “关于 → 开源许可”是 Flutter 自带的许可页（`apps/pure_live/lib/features/about/about_page.dart:59`），是整页不是弹出层，样子是 Material 默认；要换得自己写许可列表页，另开小任务。
+- 全屏下栏的清晰度、线路、画面比例、画面方向、竖屏全屏画面模式的小菜单（`apps/swipe_world/lib/features/live_play/buttons/stream_menu.dart:69`、`:89`，`player/bar_parts.dart:229`、`:267`，`player/player_controls.dart:932`）保持浅色小菜单：用户 2026-10-09 定了“不统一修改成右侧面板”（A07.6 第五版的样子不变），不再开任务。
+- “关于 → 开源许可”是 Flutter 自带的许可页（`apps/swipe_world/lib/features/about/about_page.dart:59`），是整页不是弹出层，样子是 Material 默认；要换得自己写许可列表页，另开小任务。
 - 横屏时面板盖住了右上角的四宫格（和其他面板一样），所以横屏只能用 ✕ 或返回键关，不能再点四宫格关；竖屏全屏可以。

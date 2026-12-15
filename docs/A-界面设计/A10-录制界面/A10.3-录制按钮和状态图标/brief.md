@@ -28,11 +28,11 @@
 阶段 1、2 已做完，现在的代码：
 
 - 图形：`packages/live_ui/lib/src/widgets/record_glyph.dart`（400 行）：`RecordGlyphState`（`:10`，七个值）、`RecordGlyph`（`:41`，呼吸 `breath` 2.4 秒 `:64`、转圈 `turn` 1.2 秒 `:67`；`MediaQuery.disableAnimationsOf` 时不动 `:80`）、`RecordGlyphPainter`（`:154`，各状态 `:235-298`；颜色 `:200-206`：只有录制中用 `LiveSemanticColors.recording`）、`RecordingBadge`（`:328`）。颜色 `packages/live_ui/lib/src/theme/live_colors.dart`：`OnVideoColors.onError`（`:104`）、`recording` `#D92D20`（`:173`）、`recordingHalo`（`:180`，30%）。
-- 映射：`apps/pure_live/lib/shared/record/record_look.dart`（58 行）：`recordGlyphState`（`:12`，九种卡片状态 → 七种图形，排队中名额满 → 等待开播）、`recordButtonLabel`（`:25`）、`recordBadgeState`（`:39`，只认 running / reconnecting / processing）、`recordBadgeLabel`（`:47`）、`recordJoinProgress`（`:55`）。卡片状态来自 `shared/record/record_state.dart:39` 的 `recordCardState`。
-- 顶栏按钮：`apps/pure_live/lib/features/live_play/buttons/record_button.dart`（217 行）：`RecordButton`（`:23`），排队中才算名额（`:93-100`），“自动录”胶囊（`:111-139`），横屏全屏录制中带时间（`:140-165`、`_RecordTime` `:178`）；放在竖屏顶栏 `features/live_play/layout/room_header.dart:106`、横屏全屏顶栏 `player/player_controls.dart:294`（`time: true`）→ `:372`、竖屏全屏第一行 `:310`；网络电视的全屏顶栏没有录制按钮（`:367`）。
+- 映射：`apps/swipe_world/lib/shared/record/record_look.dart`（58 行）：`recordGlyphState`（`:12`，九种卡片状态 → 七种图形，排队中名额满 → 等待开播）、`recordButtonLabel`（`:25`）、`recordBadgeState`（`:39`，只认 running / reconnecting / processing）、`recordBadgeLabel`（`:47`）、`recordJoinProgress`（`:55`）。卡片状态来自 `shared/record/record_state.dart:39` 的 `recordCardState`。
+- 顶栏按钮：`apps/swipe_world/lib/features/live_play/buttons/record_button.dart`（217 行）：`RecordButton`（`:23`），排队中才算名额（`:93-100`），“自动录”胶囊（`:111-139`），横屏全屏录制中带时间（`:140-165`、`_RecordTime` `:178`）；放在竖屏顶栏 `features/live_play/layout/room_header.dart:106`、横屏全屏顶栏 `player/player_controls.dart:294`（`time: true`）→ `:372`、竖屏全屏第一行 `:310`；网络电视的全屏顶栏没有录制按钮（`:367`）。
 - 角标：`features/live_play/player/recording_badge.dart`（102 行）的 `RoomRecordingBadge`（`:18`，`showsRecording`）；竖屏画面标题前 `player_controls.dart:447-458`（`_RecordingMark`，点了打开录制面板）、全屏控制栏下面 `player_view.dart:734-736`（横屏全屏录制中不显示，网络电视例外）、控制栏隐藏时左上角紧凑形 `player_view.dart:724`、小窗 `mini/mini_player.dart:229`。
 - 状态卡：`shared/record/record_status_card.dart` 卡片头 `:265`（20 号，琥珀色只给排队和重连 `:264`），合成中按百分比重画 `:410-420`，已保存 `AppIcons.recordSaved` 绿勾 `:458`。
-- 通知：`apps/pure_live/android/app/src/main/res/drawable/ic_stat_recording.xml`（实心圆挖出圆角方块），`RecorderForegroundService.kt:331`；H05.1 补做的 `ic_stat_record_stopped.xml`（`:135`）和按状态写的标题 `apps/pure_live/lib/app/recording_notice.dart:59`。
+- 通知：`apps/swipe_world/android/app/src/main/res/drawable/ic_stat_recording.xml`（实心圆挖出圆角方块），`RecorderForegroundService.kt:331`；H05.1 补做的 `ic_stat_record_stopped.xml`（`:135`）和按状态写的标题 `apps/swipe_world/lib/app/recording_notice.dart:59`。
 - 修之前的根因（记录）：`record_glyph.dart` 的“未录”中心是红点；`record_button.dart`、`recording_badge.dart` 用 `RecordStatus.isActive`（running、reconnecting、processing、preparing 都算）二分；失败落到“未录”分支。
 
 ## 3.x 基线
@@ -49,7 +49,7 @@
 
 ## 范围
 
-- 可以改（阶段 1、2 当时的范围）：`packages/live_ui`、`apps/pure_live/lib/features/live_play/buttons/`、`features/live_play/player/`、`apps/pure_live/lib/shared/record/`、`features/recorder/`、`apps/pure_live/android/app/src/main/res/`（通知图标）、翻译文件、本文件夹。
+- 可以改（阶段 1、2 当时的范围）：`packages/live_ui`、`apps/swipe_world/lib/features/live_play/buttons/`、`features/live_play/player/`、`apps/swipe_world/lib/shared/record/`、`features/recorder/`、`apps/swipe_world/android/app/src/main/res/`（通知图标）、翻译文件、本文件夹。
 - 阶段 3 只改本文件夹（`verify.md`、`verify/`）和登记表。
 - 不能改：录制面板和录制中心的布局、按钮、文字（A07.6、A10.1）；`packages/live_record` 的状态定义；`RecorderForegroundService.kt` 和 `app/recording_notice.dart`（属于 H05，X4 由维护者另做）；其他组的界面和逻辑；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义。
 
@@ -58,13 +58,13 @@
 | 阶段 | 做什么（对应 c 编号） | 改哪些文件 | 怎么算做完 |
 |---|---|---|---|
 | 1（已完成） | c1 出设计：14 张效果图（v3 还原、4.0.0 现状、图形规格、七状态×六处总表、竖屏、横屏、状态卡、录制中心、通知）、3 张编号图、4 张深色图、15 张章节导出图、README；X1～X3 按 A 定稿，X4 交维护者 | 本文件夹 | 设计定稿（按 D-003） |
-| 2（已完成，`82f3a60b7`、`5bab804b0`，合并 `40086fafa`） | c2、c3：七种图形和三种角标；`record_look.dart` 映射；顶栏按钮、角标、状态卡、录制中心跟着任务状态；横屏全屏带时间；通知小图标 | 见“现状” | 新测试 7 个、改 2 个、删旧的 3 个；`live_ui` 100 个、`apps/pure_live` 743 个通过；debug APK 能编译 |
+| 2（已完成，`82f3a60b7`、`5bab804b0`，合并 `40086fafa`） | c2、c3：七种图形和三种角标；`record_look.dart` 映射；顶栏按钮、角标、状态卡、录制中心跟着任务状态；横屏全屏带时间；通知小图标 | 见“现状” | 新测试 7 个、改 2 个、删旧的 3 个；`live_ui` 100 个、`apps/swipe_world` 743 个通过；debug APK 能编译 |
 | 2.5（维护者补做，`79ecb5d2b`，登记为 H05.1） | X4：单个直播间的通知按状态写标题；“录制已停止”提醒换 `ic_stat_record_stopped` | `app/recording_notice.dart`、`RecorderForegroundService.kt`、`res/drawable/` | `system_surfaces_test.dart` 通过 |
 | 3（待做） | 真机验证 | `verify.md`、`verify/`、`docs/tasks.toml` | `verify.md` 13 条通过；A10.3 和 H05.1 一起改“完成” |
 
 ## 测试
 
-- 已有（阶段 2）：`packages/live_ui/test/design_system_test.dart` 4 个（`:301` 只有录制中有红色；`:362` 画面上的色调；`:377` 呼吸、转圈、减少动态效果时都不动、合成按进度不转；`:412` 角标三种状态的底色、文字和紧凑形）；`apps/pure_live/test/features/recorder/recorder_page_test.dart` 2 个（`:186` 顶栏八个房间七种状态的图形、红色、提示、合成进度、横屏带时间、角标；`:288` 九种卡片状态到图形和角标的映射）；`recorder_centre_test.dart:434`（九张卡片头）；`apps/pure_live/test/platform/system_surfaces_test.dart`（通知资源、按状态写的标题）。
+- 已有（阶段 2）：`packages/live_ui/test/design_system_test.dart` 4 个（`:301` 只有录制中有红色；`:362` 画面上的色调；`:377` 呼吸、转圈、减少动态效果时都不动、合成按进度不转；`:412` 角标三种状态的底色、文字和紧凑形）；`apps/swipe_world/test/features/recorder/recorder_page_test.dart` 2 个（`:186` 顶栏八个房间七种状态的图形、红色、提示、合成进度、横屏带时间、角标；`:288` 九种卡片状态到图形和角标的映射）；`recorder_centre_test.dart:434`（九张卡片头）；`apps/swipe_world/test/platform/system_surfaces_test.dart`（通知资源、按状态写的标题）。
 - 真机发现问题要修时：先写改之前会失败的测试（例如颜色不对就在 `design_system_test.dart` 加断言）；测试里的定时器至少 1 秒（角标和时间用固定的 `now`，不跑真时钟）；不访问真实平台。
 
 ## 真机验证（维护者在 K90 上做）
@@ -91,10 +91,10 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`（录制要 FFmpeg），再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`（录制要 FFmpeg），再 `flutter pub get`。
 - 效果图（要改设计时）：`python3 docs/A-界面设计/A10-录制界面/A10.3-录制按钮和状态图标/src/gen.py && python3 tools/ui/mock/render.py docs/A-界面设计/A10-录制界面/A10.3-录制按钮和状态图标/src --annotate`；评审页 `python3 tools/ui/mock/page.py docs/A-界面设计/A10-录制界面/A10.3-录制按钮和状态图标/page.json`。
 - 真机用的构建：master 上包含 `40086fafa` 和 `79ecb5d2b` 的提交（profile）；在 `verify.md` 写清提交号。
-- 要改代码时：分支 `ai/A10.3` 或本机工作区；提交信息以 `[A10.3]` 开头（英文）；不推 master；提交前 `packages/live_ui` 和 `apps/pure_live` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 要改代码时：分支 `ai/A10.3` 或本机工作区；提交信息以 `[A10.3]` 开头（英文）；不推 master；提交前 `packages/live_ui` 和 `apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

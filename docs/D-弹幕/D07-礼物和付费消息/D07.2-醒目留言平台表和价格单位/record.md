@@ -19,7 +19,7 @@
 ## 根因
 
 - 7 个平台的醒目留言页空着时说“没有醒目留言”：`superChatPlatforms` 只有 3.x 的三个（改前 `packages/live_core/lib/src/live_site.dart:73`），它是 3.x 时写的，后来 CHZZK、YouTube、Kick、Picarto、17LIVE、猫耳、克拉克拉的适配器都报了醒目留言，表没跟着改。
-- 价格一律 `￥`：`superChatPrice`（改前 `apps/pure_live/lib/features/live_play/danmaku/chat_list.dart:972-973`）没有平台文字时写 `'￥${price}'`；`LiveSuperChatMessage` 没有单位，应用不知道价格是什么单位。
+- 价格一律 `￥`：`superChatPrice`（改前 `apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart:972-973`）没有平台文字时写 `'￥${price}'`；`LiveSuperChatMessage` 没有单位，应用不知道价格是什么单位。
 - 上舰和会员只是一行：控制器只把 `LiveMessageType.superChat` 送进醒目留言（改前 `room_controller.dart:1196-1200`），礼物分支和通知分支不看 `LiveGift.kind` 和通知的种类。
 - CHZZK 订阅是聊天：`line` 把 `subscriptionType`（11）和文字（1）放在同一个分支（改前 `chzzk.dart:375`），`extras.month`、`tierName` 不读。
 - 六间房飞屏是聊天：`fly` 直接用聊天行（改前 `sixroom.dart:369-372`），D01.28 时没有价格依据，留作候选。

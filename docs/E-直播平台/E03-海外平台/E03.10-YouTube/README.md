@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 23-1～23-6）记在 [record.md](record.md)；聊天由 D01.20 接上
 - 旧编号：M4.23、M4.U.23、T02c.10
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；聊天 [D01.20](../../../D-弹幕/D01-平台弹幕协议/D01.20-YouTube弹幕/README.md)（用 `YouTubeDanmakuArgs`）；视频号关注迁移成频道 J02.1、启动时的 `IdentityMigration`（I01.1）、覆盖安装验证 J06.1；推荐页 I02.1、搜索页 I05.1、关注页 I04.1；直播间说明受限原因 C01.1；决定 D-001、D-017
-- 代码：`packages/live_core/lib/src/sites/youtube/`（`youtube_api.dart` 1439 行纯解析和链接规则，`youtube_site.dart` 721 行请求编排）；应用在 `apps/pure_live/lib/app/platforms.dart:175` 建适配器，`:262-273` 把 3.x 的视频号换成频道；样本 `fixtures/youtube/`（27 组接口录制，另有聊天帧 `danmaku/` 和生成 3.x 冻结输出的 `legacy_expected.dart`）
+- 代码：`packages/live_core/lib/src/sites/youtube/`（`youtube_api.dart` 1439 行纯解析和链接规则，`youtube_site.dart` 721 行请求编排）；应用在 `apps/swipe_world/lib/app/platforms.dart:175` 建适配器，`:262-273` 把 3.x 的视频号换成频道；样本 `fixtures/youtube/`（27 组接口录制，另有聊天帧 `danmaku/` 和生成 3.x 冻结输出的 `legacy_expected.dart`）
 
 ## 目标
 

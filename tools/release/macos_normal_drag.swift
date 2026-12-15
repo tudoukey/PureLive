@@ -112,9 +112,9 @@ final class NormalDragProbe {
         bundle=URL(fileURLWithPath:root).resolvingSymlinksInPath()
         archive=URL(fileURLWithPath:archivePath).resolvingSymlinksInPath()
         let temp=URL(fileURLWithPath:tmp).resolvingSymlinksInPath().path + "/"
-        try require(bundle.path.hasPrefix(temp) && archive.path.hasPrefix(temp) && bundle.lastPathComponent == "PureLive.app", "bundle-not-private-stage")
+        try require(bundle.path.hasPrefix(temp) && archive.path.hasPrefix(temp) && bundle.lastPathComponent == "SwipeWorld.app", "bundle-not-private-stage")
         try require(bundle.deletingLastPathComponent().lastPathComponent=="issue328-"+(m["nonce"] as? String ?? ""),"bundle-nonce-stage")
-        binary=bundle.appendingPathComponent("Contents/MacOS/PureLive").resolvingSymlinksInPath()
+        binary=bundle.appendingPathComponent("Contents/MacOS/SwipeWorld").resolvingSymlinksInPath()
         aot=bundle.appendingPathComponent("Contents/Frameworks/App.framework/Versions/A/App").resolvingSymlinksInPath()
         try require(binary.path.hasPrefix(bundle.path+"/") && aot.path.hasPrefix(bundle.path+"/"), "bundle-symlink-escape")
         try require(try digest(binary) == m["binary_sha256"] as? String, "binary-digest")

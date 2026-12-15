@@ -50,7 +50,7 @@ C = {
     'clear_d': '删除临时缩略图和表情文件；保留录制、下载、字体和 IPTV 数据',
     'thumb_d': '清除图片缓存并重新加载当前页面封面',
     'confirm_t': '确认清空本地缓存？', 'confirm_d': '将删除临时缩略图和表情文件；录制、下载、字体和 IPTV 数据会完整保留。',
-    'path': '/storage/emulated/0/Android/data/com.mystyle.purelive/files/Download/pure_live',
+    'path': '/storage/emulated/0/Android/data/com.tudoukey.swipeworld/files/Download/swipe_world',
 }
 
 
@@ -63,7 +63,7 @@ def v3_cache_groups(custom=False):
     rows = [v3tile(rx('ec16', 22), '当前缓存大小', None, size),
             v3tile(rx('ee45', 22), '刷新直播缩略图', C['thumb_d'], mr('refresh', 24, 'color:var(--onv)')),
             v3tile(rx('ec26', 22), '清空本地缓存', C['clear_d'], rx('ec26', 24, 'color:var(--error)'), long=True),
-            v3tile(rx('ed52', 22), '下载目录', 'D:/Videos/PureLive' if custom else '当前使用默认目录', long=True)]
+            v3tile(rx('ed52', 22), '下载目录', 'D:/Videos/SwipeWorld' if custom else '当前使用默认目录', long=True)]
     if custom:
         rows.append(v3tile(rx('f064', 22), '恢复默认', None))
     return v3gt('缓存与数据管理') + v3card(rows)
@@ -78,7 +78,7 @@ def v4_cache_groups(n=True, custom=False):
         link('刷新直播缩略图', C['thumb_d'], '', N(2), chev=False),
         link('清空本地缓存', C['clear_d'], '', N(3), 'chg', chev=False, cls='danger'),
     ])
-    path = 'D:/Videos/PureLive' if custom else C['path']
+    path = 'D:/Videos/SwipeWorld' if custom else C['path']
     b += sec('下载') + grp([
         link('下载目录', f'<span class="path">{path}</span>', '自定义' if custom else '默认', N(4), 'chg'),
         link('恢复默认下载目录', None, '', N(5), 'chg', chev=False, dis=not custom, why=None if custom else '现在用的就是默认目录'),

@@ -1,6 +1,6 @@
 # Y01.26 5.4.15全平台发布（构建号5119）：电视菜单与IPTV
 
-来源：[#46](https://github.com/wzgrx/PureLive/issues/46)。
+来源：[#46](https://github.com/tudoukey/SwipeWorld/issues/46)。
 
 在独立工作区基于5.4.14处理本轮反馈。先以受控测试确认旧实现失败，再做最小修正；只使用假请求、固定节目和测试数据，真实媒体另作匿名只读检查。电视菜单保留既有放大与外描边，给绘制留出边缘；节目单应响应详情、控制器和所选源变化，隔离迟到结果，避免每帧重新读取。RTP只补全导入和读取协议，不将解析成功写成原电视组播播放验收。
 
@@ -54,4 +54,4 @@ media_kit仅为这个内部RTP语法增加早返回，在Android content URI解�
 
 5.4.15同源十包、全量门禁、11项远端哈希和匿名下载、各端启动已核对；两更新JSON完成精确候选校验，旧库仅本次六项历史失败两文件例外已授权D-059；最终同步及通道回执见PR。
 
-已发布 [5.4.15](https://github.com/wzgrx/PureLive/releases/tag/v5.4.15)，PR #50 已合并。详见[完整验证、范围限制和本次旧库例外记录](verify.md)。
+已发布 [5.4.15](https://github.com/tudoukey/SwipeWorld/releases/tag/v5.4.15)，PR #50 已合并。详见[完整验证、范围限制和本次旧库例外记录](verify.md)。

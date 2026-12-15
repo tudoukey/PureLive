@@ -178,7 +178,7 @@ void main() {
     expect(await target.roomLiveOpen.claimPending(now), isNull);
   });
   test('two independently opened SQLite connections produce one receipt and one claim', () async {
-    final dir = await Directory.systemTemp.createTemp('purelive-live-open-race-');
+    final dir = await Directory.systemTemp.createTemp('swipeworld-live-open-race-');
     final one = await LiveStore.open(dir, cipher: const FakeCipher(), shared: true);
     final two = await LiveStore.open(dir, cipher: const FakeCipher(), shared: true);
     addTearDown(() async {
@@ -196,7 +196,7 @@ void main() {
     expect(claims.whereType<RoomLiveOpenClaim>(), hasLength(1));
   });
   test('scheduled occurrences also claim once across independent SQLite connections', () async {
-    final dir = await Directory.systemTemp.createTemp('purelive-schedule-race-');
+    final dir = await Directory.systemTemp.createTemp('swipeworld-schedule-race-');
     final one = await LiveStore.open(dir, cipher: const FakeCipher(), shared: true);
     final two = await LiveStore.open(dir, cipher: const FakeCipher(), shared: true);
     addTearDown(() async {

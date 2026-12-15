@@ -4,7 +4,7 @@
 - 设计：[docs/A-界面设计/A14-系统界面/A14.1-系统界面/README.md](README.md)（第 1 版，用户已确认；X1～X4 按建议 A）
 - 和 O03.2 一起做（权限、分享接收、剪贴板口令、播放代理，记录 [O03.2](../../../O-Android系统集成/O03-分享接收和快捷方式/O03.2-接回半成品/record.md)）
 - 范围：Android 的 c1～c15；c16（Windows、Linux 照 v3 不加系统通知、任务栏按钮、系统媒体控制）本来就不用改
-- 改动的目录：`apps/pure_live/android/`（插件、服务、资源）、`lib/app/`、`lib/platform/`、`lib/shared/`、`features/settings/`（接上权限）、`features/live_play/logic/background_playback.dart`（见“和合并有关的”）、`packages/live_ui`（一个图标）、翻译
+- 改动的目录：`apps/swipe_world/android/`（插件、服务、资源）、`lib/app/`、`lib/platform/`、`lib/shared/`、`features/settings/`（接上权限）、`features/live_play/logic/background_playback.dart`（见“和合并有关的”）、`packages/live_ui`（一个图标）、翻译
 - 构建：`flutter build apk --debug` 通过（只构建，没有安装）
 
 ## 逐条对照
@@ -13,7 +13,7 @@
 |---|---|---|---|
 | c1 | 保留播放通知内容、类别、两个按钮；录制前台服务；系统画中画；分享的几条路；权限先说明再请求 | ✅ | 没动的照旧；分享接收和权限说明是 O03.2 新接的 |
 | c2 | 通知小图标换成单色图：播放是电视，录制是录制圆点 | ✅ | `drawable/ic_stat_playback.xml`（设计的 GLYPH 转成矢量图）、`ic_stat_recording.xml`（Remix record-circle）；媒体通知 `androidNotificationIcon: 'drawable/ic_stat_playback'` |
-| c3 | 录制通知写清楚、系统计时、类别名“录制”、点了打开录制中心 | ✅ | 一个：“正在录制 · 晚风 / 深夜电台 · 原画”；几个：“正在录制 N 个直播间 / 晚风、星河长明”；`setUsesChronometer` 从最早的开始时间走；Dart 在任务变化时算出文字，有变化才发（`AndroidRecordKeepAlive.refresh`），不每秒刷新；类别 `pure_live_recording` 改名“录制”（3.x 是 “Recording”，同一个 id，升级后名字跟着变） |
+| c3 | 录制通知写清楚、系统计时、类别名“录制”、点了打开录制中心 | ✅ | 一个：“正在录制 · 晚风 / 深夜电台 · 原画”；几个：“正在录制 N 个直播间 / 晚风、星河长明”；`setUsesChronometer` 从最早的开始时间走；Dart 在任务变化时算出文字，有变化才发（`AndroidRecordKeepAlive.refresh`），不每秒刷新；类别 `swipe_world_recording` 改名“录制”（3.x 是 “Recording”，同一个 id，升级后名字跟着变） |
 | c4 | “停止录制”（几个时“全部停止”）和“录制中心” | ✅ | “停止录制”经前台服务 → `stopAll` → 录制中心同样的 `stopTask`（已录的保存）；“录制中心”和点通知都打开 `RoutePath.kRecordPage` |
 | c5 | 被系统停掉、录制失败时发“录制已停止” | ✅（有偏差） | 新类别“录制提醒”；Android 停掉服务（6 小时时限、被杀）一定发，别的失败只在应用不在前台时发（在前台时应用自己提示）；文字“系统给后台录制的时间用完了。已录下的 5:52:10 已保存，回到应用可以重新开始。”；按钮“打开录制中心”。**偏差**：点开只到录制中心，没有定位到那条任务（A10.1 的录制中心没有定位接口，不在本任务范围） |
 | c6 | 媒体按钮名称中文 | ✅ | `mediaControls`：播放、暂停、停止（图标仍用 audio_service 的） |
@@ -42,7 +42,7 @@
 ## 要在 K90 上看的（原生部分，测试代替不了）
 
 1. 状态栏：后台播放时是单色电视，录制时是录制圆点（不是白色圆块）；媒体卡片的按钮读屏念中文。
-2. 录制一个、两个直播间：通知标题和文字、顶上的计时（HyperOS 的样子）、“停止录制 / 全部停止”能停、“录制中心”和点通知打开录制中心；系统设置里的通知类别是“纯粹直播播放”“录制”“录制提醒”。
+2. 录制一个、两个直播间：通知标题和文字、顶上的计时（HyperOS 的样子）、“停止录制 / 全部停止”能停、“录制中心”和点通知打开录制中心；系统设置里的通知类别是“刷界播放”“录制”“录制提醒”。
 3. 后台录制中让系统停掉（或强行停止服务）：出现“录制已停止 · 主播”。
 4. 画中画点一下：有暂停 / 播放按钮，能用，图标跟着变；HyperOS 的画中画菜单可能不同。
 5. 桌面：图标里的电视变大；原生 Android 13 起打开主题图标会变色（HyperOS 可能不读单色层）；长按图标出现搜索直播、录制中心和最近看过的两个直播间，点了都能到。

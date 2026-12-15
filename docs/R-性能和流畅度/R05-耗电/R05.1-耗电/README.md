@@ -16,7 +16,7 @@
 
 | 方面 | 3.x（`v3.2.11`） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 播放时的刷新率 | 按三档，播放时不看帧率（默认省电：交给系统） | 默认省电：只声明视频帧率、系统选（`apps/pure_live/lib/platform/display_mode.dart:142-148`）；均衡空闲 60、操作 120，24/25/50 帧 120；最高一直最高 | 省电档耗电 ≤3.x 省电档 |
+| 播放时的刷新率 | 按三档，播放时不看帧率（默认省电：交给系统） | 默认省电：只声明视频帧率、系统选（`apps/swipe_world/lib/platform/display_mode.dart:142-148`）；均衡空闲 60、操作 120，24/25/50 帧 120；最高一直最高 | 省电档耗电 ≤3.x 省电档 |
 | 弹幕帧率 | 省电档上限 60（`lib/common/services/settings/danmaku_settings_controller.dart:158`） | 取刷新率的整数分之一（D03.1、D05.1） | 测弹幕多的房间 |
 | 纯音频 | 关视频输出，解码照旧 | 同 3.x（`packages/live_player/lib/src/mpv_engine.dart:232-233`） | 知道比视频省多少 |
 | 后台锁屏 | 唤醒锁 + Wi-Fi 锁 | 同 3.x（`features/live_play/logic/background_playback.dart` 的 `BackgroundKeepAlive`） | 知道每 30 分钟多少 |
@@ -26,7 +26,7 @@
 ## 方案
 
 - c1 统一条件：K90 无线 adb（不插线、不充电）、亮度固定 50%（关自动亮度）、音量 30%、Wi-Fi、关掉其他应用、手机降到室温再开始；同一个房间（选一个 24 小时轮播或长时间直播的哔哩哔哩房间，码率稳定），同一个清晰度。
-- c2 每一组：`adb shell dumpsys batterystats --reset` → 播放 30 分钟（不碰屏幕）→ 记 `dumpsys battery` 电量差、`dumpsys batterystats --charged com.mystyle.purelive.v4dev`（应用的估算耗电 mAh）、`dumpsys thermalservice` 的皮肤温度；每组测两次。
+- c2 每一组：`adb shell dumpsys batterystats --reset` → 播放 30 分钟（不碰屏幕）→ 记 `dumpsys battery` 电量差、`dumpsys batterystats --charged com.tudoukey.swipeworld.v4dev`（应用的估算耗电 mAh）、`dumpsys thermalservice` 的皮肤温度；每组测两次。
 - c3 组：4.x 省电、均衡、最高（帧率匹配开）；4.x 省电 + 帧率匹配关；4.x 纯音频（屏幕亮着）；4.x 后台播放锁屏；（可选）弹幕多的房间省电档；3.x 省电（v3bench 包）。
 - c4 结论和去向：省电档 > 3.x 省电档 5% 以上时找原因（刷新率投票、弹幕帧率、渲染）并在对应组开任务；纯音频和视频差 <15% 时在 G05 提议“纯音频超过一段时间改 `vid=no`”；把均衡、最高档的代价写进记录，交 A11.1 决定设置说明要不要提。
 

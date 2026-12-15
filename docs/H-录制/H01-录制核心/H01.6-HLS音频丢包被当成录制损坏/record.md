@@ -23,7 +23,7 @@
   - “a damaged attempt is joined and keeps its source (H01.6)”（原“…fails the join”）：视频 `Packet corrupt (stream = 0…)` → 停止后有 MP4、任务已停止、`inputDamagedKept`、`.ts` 还在。
   - “HLS audio drops at segment boundaries are not damage”：分段送来的输入描述（视频 #0:0、音频 #0:1，再到 `Output #0`）后 5 行 `[mpegts] Packet corrupt (stream = 1, …), dropping it.` → MP4、无错误、`.ts` 已删。
   - `dart test`：59 条全过；`dart analyze` 无问题。
-- `apps/pure_live/test/features/recorder/recorder_centre_test.dart`：已保存卡片显示新提醒；`flutter test test/features/recorder test/shared` 85 条全过。
+- `apps/swipe_world/test/features/recorder/recorder_centre_test.dart`：已保存卡片显示新提醒；`flutter test test/features/recorder test/shared` 85 条全过。
 
 ## 真机
 

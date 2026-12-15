@@ -49,7 +49,7 @@ final class XiaohongshuVideoCatalog
       site: site,
       page: page ?? Uri.parse('https://www.xiaohongshu.com/explore'),
       capture: _capture,
-      script: _snapshot.replaceFirst('__PURELIVE_OPTIONS__', jsonEncode(options)),
+      script: _snapshot.replaceFirst('__SWIPEWORLD_OPTIONS__', jsonEncode(options)),
       cancel: cancel,
     );
     _check(cancel);
@@ -307,8 +307,8 @@ final class _Snapshot {
 // App-owned scripts use only the official page stores and read operations.
 const _capture = r'''
 (()=>{
-if(window.__pureLiveXhsVideos)return;
-const s=window.__pureLiveXhsVideos={feedVersion:0,feed:null,byCategory:new Map(),categoryIds:new Map(),notes:new Map(),categoryRefused:false};
+if(window.__swipeWorldXhsVideos)return;
+const s=window.__swipeWorldXhsVideos={feedVersion:0,feed:null,byCategory:new Map(),categoryIds:new Map(),notes:new Map(),categoryRefused:false};
 function context(url,body){try{const u=new URL(url,location.href);if(u.protocol!=='https:'||!(u.hostname==='www.xiaohongshu.com'||u.hostname.endsWith('.xiaohongshu.com')))return null;
  if(!['/api/sns/web/v1/homefeed','/api/sns/web/v1/homefeed/initial_load','/api/sns/web/v1/homefeed/category','/api/sns/web/v1/feed'].includes(u.pathname))return null;
  let data={};if(typeof body==='string'&&body.length<65536)try{data=JSON.parse(body);}catch(_){}
@@ -349,9 +349,9 @@ XMLHttpRequest.prototype.send=function(body){const ctx=context(this.__plXhsUrl,b
 ''';
 
 const _snapshot = r'''
-const options=__PURELIVE_OPTIONS__;
+const options=__SWIPEWORLD_OPTIONS__;
 const unref=value=>value&&value.__v_isRef?value.value:value;
-const state=()=>window.__pureLiveXhsVideos;
+const state=()=>window.__swipeWorldXhsVideos;
 const deadline=Date.now()+40000;
 const pause=()=>new Promise(resolve=>setTimeout(resolve,100));
 let pinia=null,feed=null,noteStore=null;

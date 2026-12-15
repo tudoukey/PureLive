@@ -114,6 +114,8 @@ final class HuyaSite extends LiveSite
 
   static bool _on() => true;
 
+  // The player configuration is read from the upstream repository that
+  // publishes it; the repo name is that repository's, kept verbatim.
   static final List<Uri> _playConfigMirrors = const GitHubMirror(
     owner: 'liuchuancong',
     repo: 'pure_live',

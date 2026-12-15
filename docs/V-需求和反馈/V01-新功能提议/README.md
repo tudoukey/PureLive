@@ -22,13 +22,13 @@
 | 提议 | 来源 | 一句话 | 涉及的组 |
 |---|---|---|---|
 | V01.1 开播提醒 | 旧任务清单 T07e.3；功能清点“v3 没有的” | 关注的主播开播时发系统通知 | I04（关注刷新）、O01（通知）、H04（等开播的检测可共用）、A 组界面 |
-| V01.2 哔哩哔哩多账号 | 上游 pure_live_TV `6ba16c55` | 记住多个哔哩哔哩账号，不重新扫码就能切换 | K01、K02（账号和加密存储）、A12（账号界面） |
-| V01.3 按住弹幕让它停住 | 上游 flame_barrage `3eddae8`、pure_live `2d2ad2039` | 手指按住一条飞行弹幕时它停住，松手继续 | D03（引擎）、A08.4（画面弹幕点按） |
-| V01.4 同屏最大弹幕条数 | 上游 pure_live_TV `9a7bb104` | 直播间画面上同时飞的弹幕上限可调（现在固定 48） | D05（弹幕设置生效）、A08（设置界面） |
-| V01.5 小窗拖角改尺寸 | 上游 pure_live `f9e03f446`、`582e355f7`、`b2cca41c7`，media_core 的画中画系列 | 应用内小窗拖角改大小、尺寸设置；放大的小窗和画中画里弹幕跟着变大 | C02（小窗）、A07.8（小窗界面）、D03（小窗弹幕）、X01（Windows 画中画尺寸） |
-| V01.6 设备同步选择同步内容 | 上游 pure_live `9483ccf03` | 发送、接收前勾选同步哪几类数据（保留配对码） | J05（设备同步）、J03（备份格式）、A12.6（界面） |
-| V01.7 后台停止视频解码 | 上游 pure_live `15cec5bbf`（W01.3） | 退到后台继续播放时关掉视频输出省电，回到前台再开 | C02（后台播放）、G 组（会话）、R 组（耗电） |
-| V01.8 录像在应用内播放 | 上游 pure_live 录像播放页 45 个提交（W01.3） | 按房间列出录像、记住看到哪、倍速、选集、小窗 | H 组（录制）、A10（录制界面）、A07（播放控件） |
+| V01.2 哔哩哔哩多账号 | 上游 SwipeWorld_TV `6ba16c55` | 记住多个哔哩哔哩账号，不重新扫码就能切换 | K01、K02（账号和加密存储）、A12（账号界面） |
+| V01.3 按住弹幕让它停住 | 上游 flame_barrage `3eddae8`、swipe_world `2d2ad2039` | 手指按住一条飞行弹幕时它停住，松手继续 | D03（引擎）、A08.4（画面弹幕点按） |
+| V01.4 同屏最大弹幕条数 | 上游 SwipeWorld_TV `9a7bb104` | 直播间画面上同时飞的弹幕上限可调（现在固定 48） | D05（弹幕设置生效）、A08（设置界面） |
+| V01.5 小窗拖角改尺寸 | 上游 swipe_world `f9e03f446`、`582e355f7`、`b2cca41c7`，media_core 的画中画系列 | 应用内小窗拖角改大小、尺寸设置；放大的小窗和画中画里弹幕跟着变大 | C02（小窗）、A07.8（小窗界面）、D03（小窗弹幕）、X01（Windows 画中画尺寸） |
+| V01.6 设备同步选择同步内容 | 上游 swipe_world `9483ccf03` | 发送、接收前勾选同步哪几类数据（保留配对码） | J05（设备同步）、J03（备份格式）、A12.6（界面） |
+| V01.7 后台停止视频解码 | 上游 swipe_world `15cec5bbf`（W01.3） | 退到后台继续播放时关掉视频输出省电，回到前台再开 | C02（后台播放）、G 组（会话）、R 组（耗电） |
+| V01.8 录像在应用内播放 | 上游 swipe_world 录像播放页 45 个提交（W01.3） | 按房间列出录像、记住看到哪、倍速、选集、小窗 | H 组（录制）、A10（录制界面）、A07（播放控件） |
 | V01.9 定时 WebDAV 备份 | 用户 2026-10-24 | 应用运行时按间隔把备份上传到 WebDAV，成功后应用内通知 | J04（WebDAV）、A12（界面） |
 
 - **怎么走**（PROCESS 第 6 节、D-026）：
@@ -48,13 +48,13 @@
 
 | 文件 | 和哪个提议有关 |
 |---|---|
-| `apps/pure_live/lib/features/favorite/follow_refresher.dart`、`favorite_controller.dart:356`（`_scheduleAutoRefresh`，定时刷新）；开播提醒的判断 `features/favorite/live_alerts.dart`（O01.1）；`packages/live_core/lib/src/live_room.dart:383-395`（`effectiveLiveStatus`、`isLiveNow`） | V01.1：开播状态从哪来、什么时候刷新 |
+| `apps/swipe_world/lib/features/favorite/follow_refresher.dart`、`favorite_controller.dart:356`（`_scheduleAutoRefresh`，定时刷新）；开播提醒的判断 `features/favorite/live_alerts.dart`（O01.1）；`packages/live_core/lib/src/live_room.dart:383-395`（`effectiveLiveStatus`、`isLiveNow`） | V01.1：开播状态从哪来、什么时候刷新 |
 | `packages/live_record/lib/src/recorder.dart`（等开播的轮询 `_schedulePoll` `:1145`、`_doPoll` `:1191`，普通 `Timer`，没有前台服务） | V01.1：已有的“等开播”检测 |
-| `apps/pure_live/lib/app/recording_notice.dart`、`android/.../RecorderForegroundService.kt`（通知类别和提醒） | V01.1：发通知的现成做法 |
-| `packages/live_store/lib/src/secrets.dart`（`SecretRefs.cookie`，一个平台一份 Cookie）；`apps/pure_live/lib/features/account/account_platforms.dart:88-95` | V01.2 |
-| `apps/pure_live/lib/shared/danmaku/danmaku_overlay.dart`（`held` `:200`、`messageAt` `:292`、`maxVisible = 48` `:158`）；`features/live_play/player/player_view.dart:416-449`（点按、长按、`_danmakuHeld`） | V01.3、V01.4 |
-| `apps/pure_live/lib/features/live_play/logic/mini_window.dart:98-114`（应用内小窗尺寸）、`:191-230`（`CompactDanmakuMetrics`，缩放上限 1.0）；`features/live_play/mini/floating_window.dart` | V01.5 |
-| `apps/pure_live/lib/features/remote_receiver/remote_sync_service.dart:386-410`（`receive`、`fetch`、`apply` 整份恢复）；`shared/backup/backup_data.dart:120-150`（`RestorePartKind` 十类） | V01.6 |
+| `apps/swipe_world/lib/app/recording_notice.dart`、`android/.../RecorderForegroundService.kt`（通知类别和提醒） | V01.1：发通知的现成做法 |
+| `packages/live_store/lib/src/secrets.dart`（`SecretRefs.cookie`，一个平台一份 Cookie）；`apps/swipe_world/lib/features/account/account_platforms.dart:88-95` | V01.2 |
+| `apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`（`held` `:200`、`messageAt` `:292`、`maxVisible = 48` `:158`）；`features/live_play/player/player_view.dart:416-449`（点按、长按、`_danmakuHeld`） | V01.3、V01.4 |
+| `apps/swipe_world/lib/features/live_play/logic/mini_window.dart:98-114`（应用内小窗尺寸）、`:191-230`（`CompactDanmakuMetrics`，缩放上限 1.0）；`features/live_play/mini/floating_window.dart` | V01.5 |
+| `apps/swipe_world/lib/features/remote_receiver/remote_sync_service.dart:386-410`（`receive`、`fetch`、`apply` 整份恢复）；`shared/backup/backup_data.dart:120-150`（`RestorePartKind` 十类） | V01.6 |
 
 测试：无（提议不写代码）。
 
@@ -133,6 +133,6 @@
   - 接着做：按D-088暂停功能开发；历史已完成部分保留，不能按旧计划继续扩展；恢复须维护者明确决定。
   - 分支：ai/G02.12
   - 说明：九项统一发布；完整门禁、同源十包、原生证据、匿名下载及旧客户端兼容独立记录。
-  - 来源：https://github.com/wzgrx/PureLive/issues/109
+  - 来源：https://github.com/tudoukey/SwipeWorld/issues/109
 
 <!-- docs:生成结束 -->

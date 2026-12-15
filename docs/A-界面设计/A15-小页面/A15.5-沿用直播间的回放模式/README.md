@@ -1,6 +1,6 @@
 # 沿用直播间的回放模式
 
-已确认的本地设计：outputs/purelive-replay-existing-shell-20261103，使用frontend-design、art-direction，并以实际直播间横竖屏截图作为基底；40项网页原型检查仅证明设计交互，不替代原生功能。
+已确认的本地设计：outputs/swipeworld-replay-existing-shell-20261103，使用frontend-design、art-direction，并以实际直播间横竖屏截图作为基底；40项网页原型检查仅证明设计交互，不替代原生功能。
 
 | 原界面 | 本轮增加 |
 |---|---|

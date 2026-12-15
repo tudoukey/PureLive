@@ -10,7 +10,7 @@
 - 参考：
   - v3：`legacy/lib/core/danmaku/huya_danmaku.dart`、`pkg/tars/codec/`、`core/common/web_socket_util.dart`、`core/site/huya/huya_site.dart`（`getDanmaku`）、`core/site/huya/huya_utils.dart`（`getHuyaSuperChatMessageList`）、`modules/live_play/controllers/`（醒目留言的去向），测试 `test/huya_danmaku_protocol_test.dart`（8 个用例）；
   - 归档 v4（`archive/v4`，6ba709135）的 `packages/live_danmaku/lib/src/sites/huya.dart` 和规格 `spec/sites/huya.md` 第 7 节、回归条目 REG-HUYA-014、020、021；
-  - pure_live_TV `e1cca224` 的 `lib/platforms/huya/huya_danmaku.dart`（见“上游核对”）。
+  - SwipeWorld_TV `e1cca224` 的 `lib/platforms/huya/huya_danmaku.dart`（见“上游核对”）。
 
 ## 做法
 
@@ -129,7 +129,7 @@ SiteIds.huya: () => HuyaDanmakuConnection(proxy: proxyPolicy),
 
 ## 上游核对
 
-pure_live_TV `e1cca224` 的虎牙弹幕与 v3 基本相同：提示文字换成了多语言键（D01.1 已记录）；聊天一律白色，理由是电视上满屏的彩色字不好读。这是电视端的取舍，手机和桌面照 v3 显示颜色，没有采用，留给 X 决定。D01.1 的对照表提到“pure_live_TV 给留言板请求加了 3 s 超时”，其实 v3 的代码里已经有了（`huya_danmaku.dart:259`，`huya_utils.dart:47`），这里照 v3 保留，没有新的修复可采用。
+SwipeWorld_TV `e1cca224` 的虎牙弹幕与 v3 基本相同：提示文字换成了多语言键（D01.1 已记录）；聊天一律白色，理由是电视上满屏的彩色字不好读。这是电视端的取舍，手机和桌面照 v3 显示颜色，没有采用，留给 X 决定。D01.1 的对照表提到“SwipeWorld_TV 给留言板请求加了 3 s 超时”，其实 v3 的代码里已经有了（`huya_danmaku.dart:259`，`huya_utils.dart:47`），这里照 v3 保留，没有新的修复可采用。
 
 ## 升级条目
 

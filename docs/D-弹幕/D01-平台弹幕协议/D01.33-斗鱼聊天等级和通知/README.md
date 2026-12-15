@@ -1,6 +1,6 @@
 # D01.33 斗鱼聊天等级、粉丝牌和通知（接 D01.3）
 
-来源：[PR #28](https://github.com/wzgrx/PureLive/pull/28)，贡献提交 `06311f0b29bd297eddfdb55e746c8d647a371d72`，随本轮用户授权的 5.4.10 发布审查。
+来源：[PR #28](https://github.com/tudoukey/SwipeWorld/pull/28)，贡献提交 `06311f0b29bd297eddfdb55e746c8d647a371d72`，随本轮用户授权的 5.4.10 发布审查。
 
 PR #28 补齐 level、bnn、bl、oni 和 newblackres；审查发现禁言通知没有使用与普通聊天、贵宾通知相同的房间过滤，带其他 rid 的通知也会混进当前直播间。
 

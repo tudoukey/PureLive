@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；升级落地（2026-09-29，[UPGRADES](../../../specs/UPGRADES.md) 7-1～7-9，另按统一原则填开播时间和受限类型；`hd8k` 和 7-1 同一个根因，一并处理）。过程记在 [record.md](record.md)
 - 旧编号：M4.07、M4.U.7、T02c.1
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)（SOOP 的 BJ id 不分大小写、受限类型）；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；弹幕 [D01.8](../../../D-弹幕/D01-平台弹幕协议/D01.8-SOOP弹幕/README.md)（用 `SoopDanmakuArgs`）；分区页、搜索页按页加载 I03.1、I05.1（UPGRADES A-4）；直播间的受限说明、主页资料 C01.1、A07.7；海外平台走代理（Q 组）；决定 D-001、D-017、D-018（见 [DECISIONS.md](../../../DECISIONS.md)）
-- 代码：`packages/live_core/lib/src/sites/soop/`（`soop_api.dart` 879 行解析，`soop_site.dart` 388 行请求编排）；应用里在 `apps/pure_live/lib/app/platforms.dart:159` 建 `SoopSite`；样本 `fixtures/soop/`（31 组接口样本；另有 `danmaku/` 下 3 组弹幕样本归 D01.8）
+- 代码：`packages/live_core/lib/src/sites/soop/`（`soop_api.dart` 879 行解析，`soop_site.dart` 388 行请求编排）；应用里在 `apps/swipe_world/lib/app/platforms.dart:159` 建 `SoopSite`；样本 `fixtures/soop/`（31 组接口样本；另有 `danmaku/` 下 3 组弹幕样本归 D01.8）
 
 ## 目标
 

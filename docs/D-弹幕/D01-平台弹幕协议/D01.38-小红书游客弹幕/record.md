@@ -4,7 +4,7 @@
 
 阶段尚未合并，done保持0；issue #177保留开放，物理设备及其他操作系统新链路不能用此次模拟器结果替代。
 
-5.6.3+5142已正式交付，源码`cab17b098a40e1c999baee8bbf8d6a20ed894c0a`、PR187及分层验证见[Y01.43发布验证](https://github.com/wzgrx/PureLive/blob/master/docs/Y-发布和运营/Y01-版本签名和发布/Y01.43-5.6.3小红书与界面过滤优化发布/verify.md)。物理手机/iPad/Apple原机边界保留，状态待真机。
+5.6.3+5142已正式交付，源码`cab17b098a40e1c999baee8bbf8d6a20ed894c0a`、PR187及分层验证见[Y01.43发布验证](https://github.com/tudoukey/SwipeWorld/blob/master/docs/Y-发布和运营/Y01-版本签名和发布/Y01.43-5.6.3小红书与界面过滤优化发布/verify.md)。物理手机/iPad/Apple原机边界保留，状态待真机。
 
 2026-12-02：按网页版弹幕补齐房间事件。`text` 增加 `fans_group` 粉丝牌；`audience_join_v2` 显示“来了”，`light` 显示“潜水观看直播”，`praise` 显示“为主播点赞了”，`follow_emcee` 且 `is_follow=1` 显示“关注了主播”，`join_fans_group` 显示“加入粉丝团”；`gift_comment` 与 `gift_dock_and_effect` 转成礼物消息（“粉丝团灯牌 ×1”），同一 `transaction_id` 只保留一条。事件行使用服务端昵称，缺失时留空，不构造名字；仍只接受本房间 `roomType=LIVE` 的推送，未知通知不进入聊天。`live_danmaku/test/xiaohongshu_test.dart` 15 项通过。
 
@@ -22,7 +22,7 @@
 
 2026-12-02（同日，B站渐变样式）：按用户给的真实 B站粉丝牌截图，渐变改为左深右浅（左端主色暗 12%、右端主色），描边取主色亮 28%；深色模式主色整体再压暗 8%，色相和等级含义不变。`xiaohongshuFanBadgeColor` 增加 `dark` 参数，`ChatLineView._fans` 传入当前主题；白/黑字仍按渐变两端最差对比度选择。测试同步断言深色模式压暗、渐变方向和 4.5:1。
 
-2026-12-02（同日，通用与深色）：粉丝牌绘制从 `ChatLineView._fans` 抽到独立文件 `apps/pure_live/lib/features/live_play/danmaku/fan_badge.dart` 的 `FanBadgeView`。站点只传 `nativeColors` / `levelColor`：原生色优先，等级色只决定色相；不再分 `tinted` / `gradient`，所有站点统一走哔哩哔哩式左深右浅渐变、浅色细描边和 4.5:1 自动黑/白字。没有等级色和原生色时用默认 B 站蓝 `#0A164B → #4A6BCE`。深色模式等级色 HSL 明度压暗 8%；41+ 金底仍用黑字。若亮色等级色（如斗鱼橙）选黑字后左端不足 4.5:1，左端自动提亮到刚好达标。`chat_line_roles_test.dart` 已改为断言渐变、描边和两端对比度，`dart analyze` 无问题。
+2026-12-02（同日，通用与深色）：粉丝牌绘制从 `ChatLineView._fans` 抽到独立文件 `apps/swipe_world/lib/features/live_play/danmaku/fan_badge.dart` 的 `FanBadgeView`。站点只传 `nativeColors` / `levelColor`：原生色优先，等级色只决定色相；不再分 `tinted` / `gradient`，所有站点统一走哔哩哔哩式左深右浅渐变、浅色细描边和 4.5:1 自动黑/白字。没有等级色和原生色时用默认 B 站蓝 `#0A164B → #4A6BCE`。深色模式等级色 HSL 明度压暗 8%；41+ 金底仍用黑字。若亮色等级色（如斗鱼橙）选黑字后左端不足 4.5:1，左端自动提亮到刚好达标。`chat_line_roles_test.dart` 已改为断言渐变、描边和两端对比度，`dart analyze` 无问题。
 2026-12-02（同日，通用只收名字和等级）：把九档色从 `xiaohongshu_colors.dart` 提到 `packages/live_ui/lib/src/theme/fan_badge_colors.dart` 的 `fanBadgeLevelColor`，小红书函数保留为兼容包装。`FanBadgeView` 的 `levelColor` 改为可选的 `color`：不传 `color` 时按 `level` 取共享九档，`level` 和 `color` 都没有才落默认 B 站蓝；传 `color` 时用该色做浅端并派生深端、描边和字色。`ChatLineView._fans` 不再给小红书单独算色，只传名字和等级；斗鱼/虎牙继续传自己的 `color`。`dart analyze` 无问题。
 
 2026-12-02（同日，自有优先、通用无描边）：粉丝牌取色改为明确优先级：原生 RGB > 站点自己的等级色或显式 `color` > 通用九档兜底 > 默认 B 站蓝。`FanBadgeView` 的通用路径去掉浅色描边，只有原生粉丝牌自带 `border` 时保留；斗鱼/虎牙仍传自己的等级色，小红书仍只传名字和等级。`chat_line_roles_test.dart` 的非原生断言由 `border != null` 改为 `border == null`，原生 border 断言不变。`dart analyze` 无问题。

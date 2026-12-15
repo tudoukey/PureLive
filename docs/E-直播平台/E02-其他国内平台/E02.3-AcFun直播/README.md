@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 10-1～10-5）记在 [record.md](record.md)；弹幕由 D01.10 接上；卡片上的开播时间由 E06.1 第 3 条接到界面
 - 旧编号：M4.10、M4.U.10、T02b.3
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；弹幕 [D01.10](../../../D-弹幕/D01-平台弹幕协议/D01.10-AcFun弹幕/README.md)（用这里的 `AcfunDanmakuArgs`）；卡片开播时间 [E06.1](../../E06-平台层升级/E06.1-已批准升级的余项/README.md) 第 3 条；游标翻页由推荐页 I02.1、分区页 I03.1 接上；决定 D-001、D-017、D-018
-- 代码：`packages/live_core/lib/src/sites/acfun/`（`acfun_api.dart` 660 行解析，`acfun_site.dart` 675 行请求编排、访客会话和游标）；通用 HTML 片段读取器 `packages/live_core/lib/src/html.dart`（`HtmlElement.parseFragment`，`:42`）；样本 `fixtures/acfun/`（ls 共 14 项：13 组接口录制，另有弹幕样本目录 `danmaku/`；归档没有冻结输出，用 3.x 代码原样复制到临时包里补出各组的 `expected.json`）；应用在 `apps/pure_live/lib/app/platforms.dart:161` 建 `AcfunSite(http)`
+- 代码：`packages/live_core/lib/src/sites/acfun/`（`acfun_api.dart` 660 行解析，`acfun_site.dart` 675 行请求编排、访客会话和游标）；通用 HTML 片段读取器 `packages/live_core/lib/src/html.dart`（`HtmlElement.parseFragment`，`:42`）；样本 `fixtures/acfun/`（ls 共 14 项：13 组接口录制，另有弹幕样本目录 `danmaku/`；归档没有冻结输出，用 3.x 代码原样复制到临时包里补出各组的 `expected.json`）；应用在 `apps/swipe_world/lib/app/platforms.dart:161` 建 `AcfunSite(http)`
 
 ## 目标
 

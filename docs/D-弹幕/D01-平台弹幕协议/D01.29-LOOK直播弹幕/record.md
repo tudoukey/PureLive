@@ -13,7 +13,7 @@
 - 样本：`fixtures/looklive/danmaku/S05-live`，本模块只读匿名补录（2026-09-30 12:19 UTC，直连，声音推荐里在线最多的房间 447365581，320 s，140 行），见“样本”。`expected.json` 由 `fixtures/looklive/danmaku/web_expected.js` 生成（网页自己的解码代码，见“与网页代码的对照”）。
 - 参考：
   - 归档 v4（`archive/v4`，6ba709135）：**没有** LOOK 的弹幕实现；规格 `spec/sites/looklive.md` 第 7 节只写了“直播间聊天走网易云信 IM（需要云信的 appKey 和匿名登录流程），匿名接入待确认”；
-  - pure_live_TV `e1cca224`：`lib/platforms/looklive/` 的 `getDanmaku()` 是 `EmptyDanmaku`，没有可参考的实现；
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/looklive/` 的 `getDanmaku()` 是 `EmptyDanmaku`，没有可参考的实现；
   - E02.13 文档“留给其他模块”里 E06 平台层升级 记下的线索（`online.appKey`、`roomInfo.roomId`、`chat/address`、`nimanon_`），本模块逐条核实；
   - LOOK 官网公开页面加载的脚本（2026-09-30 取 `https://look.163.com/live?id=21623631`，静态目录 `s7.music.126.net/static_public/672de53804e2cd654a6450c0_672de53804e2cd654a6450c1/`）：`app.437aa9a876c6e88708b1.js`（下称 app）、按需加载的 `Live.f58eedd602695ad4f195.js`（Live）和 `Chatroom.e3d6b7d6edc11115bba6.js`（Chatroom，打包了云信 Web SDK 5.0.1 和 socket.io 0.9.11）；脚本约 1.8 MB，只作依据，不进仓库；
   - 2026-09-30 12:10～12:35 UTC 的只读实测：匿名、直连，不登录、不发言、不送礼，见“实测”。

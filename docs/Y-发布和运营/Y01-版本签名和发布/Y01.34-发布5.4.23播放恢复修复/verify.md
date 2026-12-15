@@ -1,6 +1,6 @@
 # 5.4.23验证
 
-构建源码`42ba4d0a423a87be6626a6907fc3dc7cd2829670`，构建号5127；[PR #114](https://github.com/wzgrx/PureLive/pull/114)已合并。十个安装包及SHA256SUMS.txt逐项与本地、GitHub摘要和匿名公开下载比对，完整性清单复核通过。
+构建源码`42ba4d0a423a87be6626a6907fc3dc7cd2829670`，构建号5127；[PR #114](https://github.com/tudoukey/SwipeWorld/pull/114)已合并。十个安装包及SHA256SUMS.txt逐项与本地、GitHub摘要和匿名公开下载比对，完整性清单复核通过。
 
 最终源码的116项播放器测试与完整all/14门禁通过。Android控制器实际factory竞态、悬挂open、排队音量、初始化超时与暂停期迟到操作均有修复前失败证据。r3的原生彩条/实际黑屏对照与修正Video组件身份后的画面恢复分别保留。
 

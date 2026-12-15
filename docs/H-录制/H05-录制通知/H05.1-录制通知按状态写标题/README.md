@@ -14,7 +14,7 @@
 
 | 方面 | 3.x（`v3.2.11`） | 做之前（4.0.0，A14.1 之后） | 现在（`79ecb5d2b` 之后） |
 |---|---|---|---|
-| 一个直播间时的标题 | 永远“直播录制进行中”（`lib/recorder/services/recorder_background_service.dart:117-121`） | 永远“正在录制 · 晚风”，准备中、重连中、整理文件时也是（`recording_notice.dart` 只有 `record_notify_one`） | 按状态：准备中“准备录制 · 晚风”、录制中“正在录制 · 晚风”、重连中“正在重连 · 晚风”、整理文件“正在整理录像 · 晚风”（`apps/pure_live/lib/app/recording_notice.dart:43`、`_oneTitleKey` `:59-64`） |
+| 一个直播间时的标题 | 永远“直播录制进行中”（`lib/recorder/services/recorder_background_service.dart:117-121`） | 永远“正在录制 · 晚风”，准备中、重连中、整理文件时也是（`recording_notice.dart` 只有 `record_notify_one`） | 按状态：准备中“准备录制 · 晚风”、录制中“正在录制 · 晚风”、重连中“正在重连 · 晚风”、整理文件“正在整理录像 · 晚风”（`apps/swipe_world/lib/app/recording_notice.dart:43`、`_oneTitleKey` `:59-64`） |
 | 几个直播间时 | 同上 | “正在录制 N 个直播间”，正文主播名 | 不变（`:49-54`） |
 | “录制已停止”提醒 | 没有这种提醒 | 有（A14.1 c5），小图标和前台通知同一个 `ic_stat_recording` | 自己的小图标 `ic_stat_record_stopped.xml`：“未录”的圆环和圆点，右下角开口放一个“!”（`RecorderForegroundService.kt:135`） |
 | 前台通知的小图标 | 应用图标前景 `ic_launcher_foreground`（3.x `RecorderForegroundService.kt:240`） | `ic_stat_recording`（A14.1 c2 时是圆环圆点） | A10.3 c10 改成实心圆挖出圆角方块（`ic_stat_recording.xml`，`RecorderForegroundService.kt:331`），不在本任务 |
@@ -22,10 +22,10 @@
 ## 结果
 
 - c1 按状态写标题：`recordNotificationContent` 一个活动任务时用 `_oneTitleKey(task.status)` 选键；新键三个（中英文都加）：`record_notify_one_preparing`“准备录制 · {name}”、`record_notify_one_reconnecting`“正在重连 · {name}”、`record_notify_one_processing`“正在整理录像 · {name}”（`assets/translations/zh.json:1369-1371`）；`running` 和其他状态照旧 `record_notify_one`“正在录制 · {name}”。文字一变，`RecordingNotices.changed` → `AndroidRecordKeepAlive.refresh` 就把新标题发给原生（只发变了的，`recording_platform.dart:216`），不用改原生。
-- c2 提醒的新图标：`apps/pure_live/android/app/src/main/res/drawable/ic_stat_record_stopped.xml`（24dp 单色矢量：开口圆环 + 中心圆点 + 右下角圆底“!”）；`RecorderForegroundService.alert` 的 `setSmallIcon` 改成它（`:135`）。它由 Kotlin 直接引用（`R.drawable`），发布版资源压缩会保留，不用加进 `res/raw/keep.xml`（那个文件只管 Dart 按名字查的图，见 `system_surfaces_test.dart:232`）。
+- c2 提醒的新图标：`apps/swipe_world/android/app/src/main/res/drawable/ic_stat_record_stopped.xml`（24dp 单色矢量：开口圆环 + 中心圆点 + 右下角圆底“!”）；`RecorderForegroundService.alert` 的 `setSmallIcon` 改成它（`:135`）。它由 Kotlin 直接引用（`R.drawable`），发布版资源压缩会保留，不用加进 `res/raw/keep.xml`（那个文件只管 Dart 按名字查的图，见 `system_surfaces_test.dart:232`）。
 - 提交 `79ecb5d2b`（2026-10-02，维护者补做，直接在 master）。改动 7 个文件、45 行：`recording_notice.dart`（+14）、`RecorderForegroundService.kt`（1 行）、`ic_stat_record_stopped.xml`（新）、两个翻译文件（各 +3）、测试（+8）、当时的云端记录 `docs/cloud/records/B04.md`（已不在仓库，内容见 `git show 79ecb5d2b`）。
 - 没有单独的 `record.md`：改动小，记录写在提交说明和上面这一节。
-- 测试：`apps/pure_live/test/platform/system_surfaces_test.dart` 新增 1 个 `one room says what it does: only writing is "正在录制" (U.2a2 X4)`（`:52-58`）：录制中、准备中、重连中、整理文件四种标题。
+- 测试：`apps/swipe_world/test/platform/system_surfaces_test.dart` 新增 1 个 `one room says what it does: only writing is "正在录制" (U.2a2 X4)`（`:52-58`）：录制中、准备中、重连中、整理文件四种标题。
 
 ## 验证
 

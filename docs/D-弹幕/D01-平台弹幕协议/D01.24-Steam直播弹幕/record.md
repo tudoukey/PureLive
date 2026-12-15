@@ -14,7 +14,7 @@
 - 参考：
   - 归档 v4（`archive/v4`，6ba709135）：`packages/live_danmaku/lib/src/sites/steambroadcast.dart`（`SteamBroadcastProtocol`、`SteamBroadcastConnector`）和它的测试；规格 `spec/sites/steambroadcast.md` 第 7 节、第 10 节“聊天越读越落后”；
   - Steam 直播页自己的脚本（2026-09-28 22:46 UTC 下载）：`community.fastly.steamstatic.com/public/javascript/broadcast_chat.js?v=7jUeAoOlKcEN`（聊天，`CBroadcastChat`）和 `broadcast_watch.js?v=90PM3UjdPfln`（直播页，`CBroadcastWatch`），见“网页客户端”；
-  - pure_live_TV `e1cca224`：`lib/platforms/steambroadcast/steam_broadcast_site.dart:40` 仍是 `EmptyDanmaku`，没有可参考的实现；
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/steambroadcast/steam_broadcast_site.dart:40` 仍是 `EmptyDanmaku`，没有可参考的实现；
   - `live_core` 的 `SteamBroadcastApi`（E03.14、E03.14）：`mpdUrl`、`roomHeaders`、`broadcast`（`getbroadcastmpd` 的解析）、`isSteamId`、`userAgent`、`link`；
   - 两次只读实测：匿名、直连（本机默认出口），不登录、不发言，见“实测”。
 

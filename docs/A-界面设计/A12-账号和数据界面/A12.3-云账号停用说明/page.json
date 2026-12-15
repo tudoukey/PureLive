@@ -20,7 +20,7 @@
     ]},
     {"h": "v3 的问题", "problems": [
       ["F1", "云端账号依赖 Firebase（谷歌服务）：国内网络、没有谷歌服务的设备连不上，备份页这一行常年是“正在连接 Firebase...”或“Firebase 初始化失败”", "<code>backup_page.dart:89-139</code>；I01.1 问题 10"],
-      ["F2", "Windows 上 GitHub 登录要先在浏览器授权，再把一段 <code>purelive://auth?credential=</code> 链接粘回来", "<code>firebase_email_auth.dart:300-330</code>"],
+      ["F2", "Windows 上 GitHub 登录要先在浏览器授权，再把一段 <code>swipeworld://auth?credential=</code> 链接粘回来", "<code>firebase_email_auth.dart:300-330</code>"],
       ["F3", "“管理用户”是给维护者用的运营功能（升降管理员、删账号、禁上传），放在普通用户的应用里", "<code>user_manage_page.dart</code>；<code>mine_page.dart:137-148</code>"],
       ["F4", "去掉 Firebase 以后，旧路由和旧版留下的入口要有落点，不然打开空白页或报错", "路由 <code>kSignIn</code>、<code>kMine</code>、<code>kUserManage</code>（<code>app_pages.dart:78-80</code>）"]
     ]},

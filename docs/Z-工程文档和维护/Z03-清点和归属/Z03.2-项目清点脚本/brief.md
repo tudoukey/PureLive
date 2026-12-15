@@ -17,10 +17,10 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 代码：`apps/pure_live/lib/` 283 个 Dart 文件（`app/`、`features/` 25 个目录、`shared/`、`platform/`、`routes/`、`tv/`、`i18n/`）；`packages/*/lib/` 共 315 个（`live_core` 91、`live_ui` 56、`live_danmaku` 46、`live_net` 21、`live_record` 17、`live_vod` 17、`live_media` 16、`live_store` 16、`live_iptv` 14、`live_player` 12、`live_cast` 9）；Kotlin 7 个（`apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/`：`AppChannelsPlugin.kt`、`MainActivity.kt`、`PermissionsPlugin.kt`、`RecorderForegroundService.kt`、`RecorderPlugin.kt`、`ShareIntakePlugin.kt`、`SystemAccessPlugin.kt`）；Windows 运行器 4 个 `.cpp`。
+- 代码：`apps/swipe_world/lib/` 283 个 Dart 文件（`app/`、`features/` 25 个目录、`shared/`、`platform/`、`routes/`、`tv/`、`i18n/`）；`packages/*/lib/` 共 315 个（`live_core` 91、`live_ui` 56、`live_danmaku` 46、`live_net` 21、`live_record` 17、`live_vod` 17、`live_media` 16、`live_store` 16、`live_iptv` 14、`live_player` 12、`live_cast` 9）；Kotlin 7 个（`apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/`：`AppChannelsPlugin.kt`、`MainActivity.kt`、`PermissionsPlugin.kt`、`RecorderForegroundService.kt`、`RecorderPlugin.kt`、`ShareIntakePlugin.kt`、`SystemAccessPlugin.kt`）；Windows 运行器 4 个 `.cpp`。
 - 设置：`packages/live_store/lib/src/settings/settings.dart` 的 `static const xxx = …Setting('键', section: '…')`，`Settings.all` 列全部（FEATURES.md 第 15 节：218 个，10 个 `SettingScope.internal`）。
 - 平台：`packages/live_core/lib/src/sites.dart:111` 的 `SiteIds.supported`（35 个，含 `iptv`）；弹幕实现 `packages/live_danmaku/lib/src/sites/`（29 个文件）。
-- 通道：`apps/pure_live/lib` 里 14 个名字：`pure_live/app`、`background_playback`、`device_controls`、`display_mode`、`multicast_lock`、`native_http`、`permissions`、`pip`、`predictive_back`、`recorder`、`secret_cipher`、`share_intake`、`system_access`、`text_codec`（都带 `pure_live/` 前缀）。
+- 通道：`apps/swipe_world/lib` 里 14 个名字：`swipe_world/app`、`background_playback`、`device_controls`、`display_mode`、`multicast_lock`、`native_http`、`permissions`、`pip`、`predictive_back`、`recorder`、`secret_cipher`、`share_intake`、`system_access`、`text_codec`（都带 `swipe_world/` 前缀）。
 - 功能点：`docs/inventory/FEATURES.md` 每行“依据”“备注”列里括号中的任务编号（例如 F-APP-01 的 `J02.1`、`I01.1`、`J06.1`、`S04.1`）。
 - 现有的归属文字：`docs/tasks.toml` 每个 `[[sub]]` 的 `code`（93 个写了路径）；`tools/docs/docs.py` 的 `sub_md`（`:438`）原样输出。
 - 可以照搬的写法：`tools/ui/inventory.py:97` 的 `assign`（前缀规则，第一条匹配的生效）；`tools/gate/check_*.py` 都只用标准库、在钩子里能直接跑。
@@ -75,7 +75,7 @@
 
 ## 环境和提交
 
-- 只需要 Python 3.11+；不需要 Flutter。门禁需要 `source ~/tools/purelive-env.sh`。
+- 只需要 Python 3.11+；不需要 Flutter。门禁需要 `source ~/tools/swipeworld-env.sh`。
 - 分支 `ai/Z03.2` 或本机工作区；提交信息以 `[Z03.2]` 开头（英文）；不推 master。
 - 提交前：`python3 -m unittest discover -s tools/gate/tests`；`python3 tools/docs/owners.py --check`；`python3 tools/docs/docs.py --check`；第 3 阶段再跑 `bash tools/gate/gate.sh --all`。
 

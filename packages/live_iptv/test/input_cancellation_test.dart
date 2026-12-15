@@ -26,7 +26,7 @@ void main() {
   late Directory folder;
   late MemoryIptvLibrary library;
   setUp(() {
-    folder = Directory.systemTemp.createTempSync('purelive-intake-cancel-');
+    folder = Directory.systemTemp.createTempSync('swipeworld-intake-cancel-');
     library = MemoryIptvLibrary();
   });
   tearDown(() async {

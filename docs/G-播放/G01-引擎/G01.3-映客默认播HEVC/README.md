@@ -17,7 +17,7 @@
 | 方面 | 3.x（`v3.2.11`） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
 | 映客的清晰度 | 只有 `FLV`（网宿的 H.264 转码）一档 | `InkeApi.flv`、`InkeApi.original`（`packages/live_core/lib/src/sites/inke/inke_api.dart:161-169`，“原画”是即构 FLV、HEVC，codec id 12）；`InkeSite.getPlayQualities`（`inke_site.dart:345-351`）：“优先 H.264”开 → `[FLV, 原画]`，关 → `[原画, FLV]` | 不变 |
-| 默认选哪档 | `lib/modules/live_play/controllers/player_controller.dart:611` `_setDefaultResolution`：先按名字找，找不到按 5 个名字的相对位置 | `apps/pure_live/lib/shared/rooms/play_quality.dart:7-16` `defaultQualityIndex`：同 3.x，名字完全相同就用（`:9-10`）；偏好 `preferResolution` 默认“原画”（`packages/live_store/lib/src/settings/settings.dart:270-275`）。直播间 `apps/pure_live/lib/features/live_play/logic/room_controller.dart:434`、多画面 `features/multiview/logic/multiview_controller.dart:544` 调它 | “优先 H.264”开时，名字匹配跳过 HEVC 档（还有非 HEVC 档可选时），退到按位置选（第一档，也就是平台排在前面的 H.264） |
+| 默认选哪档 | `lib/modules/live_play/controllers/player_controller.dart:611` `_setDefaultResolution`：先按名字找，找不到按 5 个名字的相对位置 | `apps/swipe_world/lib/shared/rooms/play_quality.dart:7-16` `defaultQualityIndex`：同 3.x，名字完全相同就用（`:9-10`）；偏好 `preferResolution` 默认“原画”（`packages/live_store/lib/src/settings/settings.dart:270-275`）。直播间 `apps/swipe_world/lib/features/live_play/logic/room_controller.dart:434`、多画面 `features/multiview/logic/multiview_controller.dart:544` 调它 | “优先 H.264”开时，名字匹配跳过 HEVC 档（还有非 HEVC 档可选时），退到按位置选（第一档，也就是平台排在前面的 H.264） |
 | 清晰度知不知道编码 | 不知道 | `LivePlayQuality`（`packages/live_core/lib/src/live_area.dart:134-160`）没有编码；编码在线路上（`LivePlayLine.codec`，`play_line.dart:63-64`），要解析地址后才知道；映客线路 `inke_api.dart:624-641`（FLV `avc`、即构按 `codecInfo=8192` 判 `hevc`） | 清晰度上加一个可选的编码提示（只加不改），由知道的平台填 |
 | “优先 H.264”设置 | 3.x 没有 | `Settings.preferH264` 默认开（`settings.dart:293`），注释“H.264 qualities first so HEVC is only played when chosen by hand” | 名副其实 |
 
@@ -30,7 +30,7 @@
 
 ## 验证
 
-- 自动测试：`apps/pure_live/test/features/live_play/live_play_controller_test.dart:317` 的“starting quality follows 3.x's preference rules”加 HEVC 的几种情况；`packages/live_core/test/sites/inke_site_test.dart`、`seventeenlive_site_test.dart`、`baidulive_site_test.dart`、`kuaishou_api_test.dart` 断言编码提示；直播间用例：映客房间、偏好“原画”、“优先 H.264”开 → 打开的是 FLV。
+- 自动测试：`apps/swipe_world/test/features/live_play/live_play_controller_test.dart:317` 的“starting quality follows 3.x's preference rules”加 HEVC 的几种情况；`packages/live_core/test/sites/inke_site_test.dart`、`seventeenlive_site_test.dart`、`baidulive_site_test.dart`、`kuaishou_api_test.dart` 断言编码提示；直播间用例：映客房间、偏好“原画”、“优先 H.264”开 → 打开的是 FLV。
 - 真机：K90 上进映客直播间看默认清晰度（任务书“真机验证”）；做之前“未开始”。
 
 ## 留下的问题

@@ -1,6 +1,6 @@
 # A08.16 验证边界
 
-来源：[PR #28](https://github.com/wzgrx/PureLive/pull/28)，贡献提交 `06311f0b29bd297eddfdb55e746c8d647a371d72`，随本轮用户授权的 5.4.10 发布审查。
+来源：[PR #28](https://github.com/tudoukey/SwipeWorld/pull/28)，贡献提交 `06311f0b29bd297eddfdb55e746c8d647a371d72`，随本轮用户授权的 5.4.10 发布审查。
 
 PR #28 补齐斗鱼聊天行等级和粉丝牌；审查发现仅固定为 40% 亮度仍可能在浅色背景上难以辨认。原回归实际测得一级粉丝牌只有 3.207:1，低于既有 G3 的 4.5:1。
 
@@ -13,6 +13,6 @@ PR 28 的可读性回归改前失败、改后通过，覆盖三种主题、两�
 
 ## 5.4.10 发布交付
 
-PR #31 合并 `7a823612a836d04a774a575d1e6dee5ff16b18b1`，保留 PR #28 贡献提交；实际构建与标签固定为 `7a20aaa8e04bd095cf4218f04b79f7294c3bf24a`。[5.4.10](https://github.com/wzgrx/PureLive/releases/tag/v5.4.10) 已公开，完整门禁、十包同源和 SHA256SUMS 远端哈希通过，各端首页与同提交 K90 冒烟分别记录于 Y01.21 和本地 outputs/purelive-5.4.10。
+PR #31 合并 `7a823612a836d04a774a575d1e6dee5ff16b18b1`，保留 PR #28 贡献提交；实际构建与标签固定为 `7a20aaa8e04bd095cf4218f04b79f7294c3bf24a`。[5.4.10](https://github.com/tudoukey/SwipeWorld/releases/tag/v5.4.10) 已公开，完整门禁、十包同源和 SHA256SUMS 远端哈希通过，各端首页与同提交 K90 冒烟分别记录于 Y01.21 和本地 outputs/swipeworld-5.4.10。
 
 最终候选实测覆盖 K90 竖/横屏首页与侧栏拖动、Windows KICK 原生播放与聊天。TV 焦点使用此前 K90 定向回执，相关布局代码在最终候选中未再改变。Sony Android 9、原反馈掌机、真实禁言事件、Apple 真机交互、Windows 覆盖安装和持续长时间播放仍需验证；未覆盖的任务保留待真机。斗鱼受影响账号原故障 #15 继续开放，V02.29 等待首次失败的固定诊断码。

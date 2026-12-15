@@ -3,7 +3,7 @@
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A12-账号和数据界面/A12.2-登录和Cookie/README.md](README.md)（第 1 版，用户已确认；待选 L1～L3 按建议 A）
 - 范围：七个平台和网易 CC 的 Cookie 页（同一个页面）、斗鱼页、哔哩哔哩扫码页和网页登录页、舍弃确认、页内退出确认、提示条。电视的账号设置在 A17.9，没有动。
-- 改动的目录：`apps/pure_live/lib/features/account/`、`packages/live_ui`（只做添加：`QrColors`、图标，随 A13.1 提交）、翻译文件、文档。
+- 改动的目录：`apps/swipe_world/lib/features/account/`、`packages/live_ui`（只做添加：`QrColors`、图标，随 A13.1 提交）、翻译文件、文档。
 - 依赖：没有新增。网页登录要的内置浏览器 `flutter_inappwebview`（6.2.0-beta.3，O03.1 已加入并写明理由：稳定版 6.1.5 的 Android 部分用了 AGP 9 不接受的写法）已经在 `pubspec.yaml`；`InAppWeb.detect()` 在 Android、iOS 上可用，Windows 有 WebView2 运行时才可用，Linux 没有。设计“拿不准的地方”里说的“v4 现在没有，先不显示”已经过时：手机上扫码页下面显示“网页登录”。没有改原生部分，没有构建 APK。
 - 敏感内容：测试和截图只用明显的假值（`SESSDATA=ok`、`yyuid=1234`、`xxxxxxxx`），没有真实 Cookie 写进任何文件。
 

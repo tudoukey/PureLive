@@ -98,14 +98,14 @@ final class KickChannel {
 /// One of Kick's top-level categories (`api/v1/categories`).
 typedef KickMainCategory = ({String slug, String name});
 
-/// Pure parsing of Kick's public web API, after pure_live_TV's `KickApi`
+/// Pure parsing of Kick's public web API, after SwipeWorld_TV's `KickApi`
 /// (e1cca224): each function takes a response text and status and returns
 /// the app's models or throws a `SiteError`.
 ///
 /// A bad row is left out; only an answer without any usable row fails
 /// (`ApiChanged`), so a change of format is not shown as an empty list.
 abstract final class KickApi {
-  /// Desktop Chrome 140, as pure_live_TV sends.
+  /// Desktop Chrome 140, as SwipeWorld_TV sends.
   static const String userAgent =
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
       'Chrome/140.0.0.0 Safari/537.36';
@@ -127,7 +127,7 @@ abstract final class KickApi {
     'referer': '$_web/',
   };
 
-  /// Headers of the media requests of channel [slug] (pure_live_TV's
+  /// Headers of the media requests of channel [slug] (SwipeWorld_TV's
   /// `mediaHeaders`): the IVS playback token names kick.com as its origin.
   static Map<String, String> mediaHeaders(String slug) => {
     'user-agent': userAgent,
@@ -135,17 +135,17 @@ abstract final class KickApi {
     'referer': '${roomPageUrl(slug)}/',
   };
 
-  /// Largest live list page asked for; 30 is pure_live_TV's page.
+  /// Largest live list page asked for; 30 is SwipeWorld_TV's page.
   static const int pageSize = 30;
 
   /// Subcategories asked for per top-level category: the most the API gives
   /// in one page (`limit` above 32 is answered with 32).
   static const int subcategoryLimit = 32;
 
-  /// Longest search keyword sent (pure_live_TV).
+  /// Longest search keyword sent (SwipeWorld_TV).
   static const int maxKeywordLength = 50;
 
-  /// Largest answer read (pure_live_TV's budget).
+  /// Largest answer read (SwipeWorld_TV's budget).
   static const int responseLimit = 4 * 1024 * 1024;
 
   /// The top-level categories in Chinese; others keep Kick's name.
@@ -356,7 +356,7 @@ abstract final class KickApi {
   }
 
   /// The danmaku arguments of [channel], or null without a chatroom id
-  /// (pure_live_TV: never subscribe to a guessed chatroom).
+  /// (SwipeWorld_TV: never subscribe to a guessed chatroom).
   static KickDanmakuArgs? danmakuArgs(KickChannel channel) => switch (channel.chatroomId) {
     final int chatroom => KickDanmakuArgs(
       chatroomId: chatroom,

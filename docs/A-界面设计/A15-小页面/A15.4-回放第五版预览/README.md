@@ -1,6 +1,6 @@
 # A15.4 回放第五版预览
 
-使用frontend-design和art-direction梳理层级，按维护者已查看的第五版原型实现原生Flutter布局。原型存于本机outputs/purelive-replay-redesign-v5-20261103；实际界面必须由新APK验收，不用HTML截图代替。
+使用frontend-design和art-direction梳理层级，按维护者已查看的第五版原型实现原生Flutter布局。原型存于本机outputs/swipeworld-replay-redesign-v5-20261103；实际界面必须由新APK验收，不用HTML截图代替。
 
 | 界面 | 入口 | 形态及状态 |
 |---|---|---|

@@ -6,7 +6,7 @@
   - `BaiduLiveDanmakuProtocol`：请求头、时序常量、播放列表和分片的解析，不做 I/O；
   - `BaiduLivePlaylist`（一次列表回答）、`BaiduLiveSegment`（一个分片的消息）、`BaiduLiveGift`（礼物消息的 `data`）。
 - 参数：`live_core` 新增的 `BaiduLiveDanmakuArgs`（只加，不改已有行为，见“参数”）。
-- 升级条目：30-3“百度弹幕（轮询消息列表）”。v3、归档 v4 和 pure_live_TV 都没有百度弹幕（`EmptyDanmaku`），这是新增功能，没有旧行为可对照。
+- 升级条目：30-3“百度弹幕（轮询消息列表）”。v3、归档 v4 和 SwipeWorld_TV 都没有百度弹幕（`EmptyDanmaku`），这是新增功能，没有旧行为可对照。
 - 样本（`fixtures/baidulive/`）：
   - `S02-room-chat`：本模块补录的房间命令（2026-09-30 12:23 UTC，教育频道当时人最多的直播 11548522172“奇门国学文化大讲堂”），下面 S03 的三个列表地址就来自它；签名的时间和有效期保留，用来测过期；
   - `danmaku/S03-live-chat`、`S04-live-online`、`S05-live-gift`：本模块补录（2026-09-30 12:23～12:30 UTC，直连、匿名、只读），教育、新闻、财经三个频道当时人最多的直播各 7 分钟，每 2 s 拉一次聊天、reliable、host 三个列表和每个新分片；
@@ -15,7 +15,7 @@
   - 五个目录的 `expected.json` 都由 `danmaku/web_expected.py` 生成（见“期望值的来源”）。
 - 参考：
   - 归档规格 `spec/sites/baidulive.md` 第 7 节（协议已查明，当时以“聊天量太小”暂不实现）、第 12 节“待确认 1”；归档没有百度弹幕的代码和样本；
-  - pure_live_TV `e1cca224`：`lib/platforms/baidulive/baidu_live_site.dart:45` 是 `EmptyDanmaku`，没有可参考的实现；
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/baidulive/baidu_live_site.dart:45` 是 `EmptyDanmaku`，没有可参考的实现；
   - 百度直播 PC 房间页的前端脚本 `https://mbdp02.bdstatic.com/static/live/media/pclive/scripts/chunks/pchome.live.fcb2dc0e.js`（2026-09-30 取）：类 `Se`（消息列表轮询：`loadM3u8File`、`parseM3u8Text`、`loadTsFile`、`parseTsFileText`）、类 `Te`（聊天：`start`、`initIM`、`initM3u8Message`、`handleMessage`、`addChatItem`）、常量表 `t.g`（`messageRefreshTime: 2e3`）、地址工具 `o`（把 `http`/`https` 换成页面的协议），以及房间数据里 `msgHlsUrl` 的取法（`video.msg_hls_url || chat_msg_hls_url`）；
   - `live_core` 的 `BaiduLiveApi`（E02.11、E02.11）：`userAgent`、`webOrigin`、`roomUrl`、房间命令的解析；
   - 实测：见“实测”。
@@ -161,7 +161,7 @@ v3、归档 v4、上游都没有百度弹幕的解码，所以期望值由 `fixt
 
 ## 与归档 v4 和上游的差异
 
-归档 v4 和 pure_live_TV 都没有实现，只有归档规格 §7 的协议说明。与它的不同：
+归档 v4 和 SwipeWorld_TV 都没有实现，只有归档规格 §7 的协议说明。与它的不同：
 
 | # | 差异 | 原因 |
 |---|---|---|

@@ -9,7 +9,7 @@
 | 要做的 | 现在的代码（改动前，master `595a2385e`，行号是那时的） | 为什么做不到 |
 |---|---|---|
 | 正则屏蔽 | `packages/live_danmaku/lib/src/filters/block_list.dart:35-40`（`DanmakuBlockList.blocks`：整名相同或 `text.toLowerCase().contains(word)`）；屏蔽词在构造时全部小写（`:23-26`） | 只有“包含”；就算按正则读，小写以后 `\D`、`\S`、`\W` 也会变成意思相反的 `\d`、`\s`、`\w` |
-| 添加时提示写法不对 | `apps/pure_live/lib/shared/danmaku/block_manager.dart:14`（`blockKeywordMaxLength = 40`）、`:243`（输入框 `maxLength`）、`_add` `:166-182`；长按面板第二页 `features/live_play/danmaku/message_panel.dart:74`、`:265`（`keywordMaxLength = 40`）、`_submit` `:250` | 两处都只判断空和重复，不知道正则；40 字放不下稍长的正则 |
+| 添加时提示写法不对 | `apps/swipe_world/lib/shared/danmaku/block_manager.dart:14`（`blockKeywordMaxLength = 40`）、`:243`（输入框 `maxLength`）、`_add` `:166-182`；长按面板第二页 `features/live_play/danmaku/message_panel.dart:74`、`:265`（`keywordMaxLength = 40`）、`_submit` `:250` | 两处都只判断空和重复，不知道正则；40 字放不下稍长的正则 |
 | 屏蔽纯表情、超长 | `message_filter.dart:104-110`（`accepts`：闸门 → 屏蔽表 → 重复 → 相似度）；`DanmakuFilterSettings`（`:11-50`）只有 3.x 的 8 项；`noEmojiMode` 只在画面上去掉表情图（`shared/danmaku/danmaku_overlay.dart:422-429`），整条照样显示 | 过滤链里没有这一步，也没有设置 |
 | 本场屏蔽计数 | `features/live_play/logic/room_controller.dart:1129`（`if (!_filter.accepts(message)) return;`） | `accepts` 只回答真假，分不出“被屏蔽”和“重复包、合并重复、相似”；控制器也没有地方记 |
 | 从直播间屏蔽正则后去掉已有的行 | `room_controller.dart:1249-1257`（`blockKeyword`：`line.text.toLowerCase().contains(lower)`） | 正则会被当成普通词去找，已有的匹配行留在列表里 |
@@ -47,14 +47,14 @@
 - `packages/live_danmaku/lib/src/filters/message_filter.dart`：三个新字段、`DanmakuVerdict`、`judge`、`shapeOf`。
 - `packages/live_danmaku/lib/live_danmaku.dart`：导出两个新文件。
 - `packages/live_store/lib/src/settings/settings.dart`：三个新设置，登记进 `Settings.all`（相似度设置后面）。
-- `apps/pure_live/lib/shared/danmaku/block_manager.dart`：`blockKeywordMaxLengthOf`、`blockKeywordProblem`（两处添加共用）、正则说明、写错提示、“按内容屏蔽”一组、`blockedCount` 第一行。
-- `apps/pure_live/lib/features/live_play/danmaku/message_panel.dart`：只改 `_KeywordPage`（长度跟着 `/`、提交前检查、错误显示在框下）和一个 import。
-- `apps/pure_live/lib/features/live_play/danmaku/chat_panel.dart`：把计数交给屏蔽管理标签。
-- `apps/pure_live/lib/features/live_play/logic/blocked_count.dart`（新）、`room_controller.dart`：`emotes`、`blocked`、`judge`、三个设置、`blockKeyword` 用同一个匹配。
-- `apps/pure_live/lib/shared/danmaku/emotes.dart`：`chatTextShaper`。
-- `apps/pure_live/lib/features/live_play/live_play_page.dart`、`tv/room/tv_live_play_page.dart`、`features/multiview/multiview_page.dart`：各加一行把表情库交给控制器。
-- `apps/pure_live/lib/features/multiview/logic/multiview_controller.dart`：三个设置、表情判断。
-- `apps/pure_live/lib/features/settings/settings_catalog.dart`：“弹幕屏蔽”一行带上三个设置和搜索词。
+- `apps/swipe_world/lib/shared/danmaku/block_manager.dart`：`blockKeywordMaxLengthOf`、`blockKeywordProblem`（两处添加共用）、正则说明、写错提示、“按内容屏蔽”一组、`blockedCount` 第一行。
+- `apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart`：只改 `_KeywordPage`（长度跟着 `/`、提交前检查、错误显示在框下）和一个 import。
+- `apps/swipe_world/lib/features/live_play/danmaku/chat_panel.dart`：把计数交给屏蔽管理标签。
+- `apps/swipe_world/lib/features/live_play/logic/blocked_count.dart`（新）、`room_controller.dart`：`emotes`、`blocked`、`judge`、三个设置、`blockKeyword` 用同一个匹配。
+- `apps/swipe_world/lib/shared/danmaku/emotes.dart`：`chatTextShaper`。
+- `apps/swipe_world/lib/features/live_play/live_play_page.dart`、`tv/room/tv_live_play_page.dart`、`features/multiview/multiview_page.dart`：各加一行把表情库交给控制器。
+- `apps/swipe_world/lib/features/multiview/logic/multiview_controller.dart`：三个设置、表情判断。
+- `apps/swipe_world/lib/features/settings/settings_catalog.dart`：“弹幕屏蔽”一行带上三个设置和搜索词。
 - 翻译 `zh.json`、`en.json`；`tools/docs/settings_audit_notes.py`、`docs/inventory/OWNERS.toml`（三个键归 D02）；`docs/A-界面设计/A08-弹幕界面/A08.3-弹幕屏蔽页/README.md` 补一条；重新生成的 `J01.2/settings.md` 等。
 
 ## 新设置和翻译
@@ -76,11 +76,11 @@
 - `packages/live_danmaku/test/block_pattern_test.dart`（17）：`/^\d+$/` 只拦纯数字；不分大小写、`\D` 不被小写；普通词照旧包含、`/` 和 `//` 是普通词；坏正则 `/[/` 跳过不抛、也不当普通词；只匹配前 200 字（普通词仍看整条）；超过 200 字和嵌套重复的不进表；`matchesText`；`check` 放过常见写法、分清四种问题、转义和方括号里的量词不算、多项式慢的被拒且很快；表情判断（emoji、肤色、国旗、数字不算、只有空白不算、消息自带代码）；两个开关默认关、开了拦、本地弹幕不拦、长度夹在 10～100；应用的判断函数生效；`judge` 分清五种结果。
 - `packages/live_danmaku/test/block_benchmark_test.dart`（2）：基准（见下）和“20 条正则一起检查很快”。
 - `packages/live_store/test/block_more_settings_test.dart`（3）：默认关、30、范围；备份往返、3.x 备份恢复后是默认值；正则屏蔽词存、备份、恢复、3.x 的 `shieldList` 导入都原样。
-- `apps/pure_live/test/features/live_play/room_block_count_test.dart`（5）：直播间里正则拦、只数屏蔽（重复包和合并不算）；两个开关默认关、开了拦并计数、长度改了下一条生效、下一个直播间从 0 开始；平台自带表情算表情；从直播间屏蔽正则后去掉已有的匹配行（不分大小写）；`BlockedCount` 每帧最多通知一次、释放后不通知。
-- `apps/pure_live/test/features/shield/block_patterns_test.dart`（4）：好正则加进去，坏的、嵌套重复的、太慢的在框下提示、不加进去、字留着，打字后提示消失；以 `/` 开头时上限 200、计数“4/200”，加完回到 40；“按内容屏蔽”的位置、默认关、滑块关着变灰、开关和滑块写进设置；直播间第一行“本场已屏蔽 N 条”跟着变，设置页没有。
-- `apps/pure_live/test/features/live_play/keyword_page_pattern_test.dart`（1）：长按面板第二页：以 `/` 开头的上限 200；坏正则提示、面板不关、没加；改对了屏蔽并关闭。
-- `apps/pure_live/test/features/multiview/multiview_blocks_test.dart`（1）：多画面里正则和两个开关同样生效。
-- `apps/pure_live/test/features/settings/settings_block_search_test.dart`（1）：设置搜索“正则”“只有表情”“超长”“屏蔽 字数”找到“弹幕屏蔽”。
+- `apps/swipe_world/test/features/live_play/room_block_count_test.dart`（5）：直播间里正则拦、只数屏蔽（重复包和合并不算）；两个开关默认关、开了拦并计数、长度改了下一条生效、下一个直播间从 0 开始；平台自带表情算表情；从直播间屏蔽正则后去掉已有的匹配行（不分大小写）；`BlockedCount` 每帧最多通知一次、释放后不通知。
+- `apps/swipe_world/test/features/shield/block_patterns_test.dart`（4）：好正则加进去，坏的、嵌套重复的、太慢的在框下提示、不加进去、字留着，打字后提示消失；以 `/` 开头时上限 200、计数“4/200”，加完回到 40；“按内容屏蔽”的位置、默认关、滑块关着变灰、开关和滑块写进设置；直播间第一行“本场已屏蔽 N 条”跟着变，设置页没有。
+- `apps/swipe_world/test/features/live_play/keyword_page_pattern_test.dart`（1）：长按面板第二页：以 `/` 开头的上限 200；坏正则提示、面板不关、没加；改对了屏蔽并关闭。
+- `apps/swipe_world/test/features/multiview/multiview_blocks_test.dart`（1）：多画面里正则和两个开关同样生效。
+- `apps/swipe_world/test/features/settings/settings_block_search_test.dart`（1）：设置搜索“正则”“只有表情”“超长”“屏蔽 字数”找到“弹幕屏蔽”。
 - 原有的 `settings_defaults_test.dart` 补了三个键（`newInV4`、`ranges`）；`settings_page_test.dart` 里“弹幕屏蔽”一行带的设置照实补上三个新设置。屏蔽管理原有的 7 个、直播间标签 13 个、长按面板的用例照旧通过。
 
 ## 基准
@@ -119,7 +119,7 @@
 ## 可能和别的任务冲突的文件
 
 - `packages/live_store/lib/src/settings/settings.dart`、`packages/live_store/test/settings_defaults_test.dart`、`tools/docs/settings_audit_notes.py`、`docs/inventory/OWNERS.toml`、`docs/J-设置和数据/J01-设置/J01.2-设置项逐条核对/settings.md`（A08.10 加 `showChatNames`；这里的三个键放在相似度设置后面，离 `showChatGifts` 远，冲突应只在生成文件里，合并时重新生成）。
-- `apps/pure_live/lib/features/live_play/danmaku/message_panel.dart`（A08.13 改“屏蔽关键词”对本地弹幕的显示；这里只动 `_KeywordPage` 和 import）。
-- `apps/pure_live/lib/features/live_play/logic/room_controller.dart`（E05.5 `LiveGift` 可能改 `_onMessage` 的礼物分支；这里只动聊天分支、构造函数和屏蔽部分）。
+- `apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart`（A08.13 改“屏蔽关键词”对本地弹幕的显示；这里只动 `_KeywordPage` 和 import）。
+- `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`（E05.5 `LiveGift` 可能改 `_onMessage` 的礼物分支；这里只动聊天分支、构造函数和屏蔽部分）。
 - 翻译文件 `zh.json`、`en.json`（各任务都加键，按键排序，冲突时合并两边的键）。
-- `apps/pure_live/lib/shared/danmaku/block_manager.dart`、`chat_panel.dart`（屏蔽管理组件）。
+- `apps/swipe_world/lib/shared/danmaku/block_manager.dart`、`chat_panel.dart`（屏蔽管理组件）。

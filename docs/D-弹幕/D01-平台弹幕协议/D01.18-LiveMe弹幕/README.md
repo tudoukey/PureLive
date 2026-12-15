@@ -28,10 +28,10 @@
 
 | 方面 | 3.x（`~/ref/v3ref/lib/...`） | 现在 | 要做到 |
 |---|---|---|---|
-| 弹幕 | 3.x 有 LiveMe 这个平台但没有弹幕：`LiveMeSite.getDanmaku() => EmptyDanmaku()`（`core/site/liveme/liveme_site.dart:38`）；直播间见到 `EmptyDanmaku` 只提示一次 `remote_danmaku_not_integrated`“此平台的远端弹幕尚未接入；可在设置中开启本地互动，仅在本机显示。”（`modules/live_play/controllers/danmaku_controller.dart:146～150`） | 不在弹幕平台表里（`apps/pure_live/lib/app/platforms.dart:190～195` 的注释写明 LiveMe 因登录受阻），`DanmakuRegistry.supports('liveme')` 为假（`packages/live_danmaku/lib/src/registry.dart:75`），`connectionFor` 给 `EmptyDanmakuConnection`（:79、:13）；直播间不连接（`apps/pure_live/lib/features/live_play/logic/room_controller.dart:816～822`），聊天区显示“LiveMe的直播间没有弹幕 / 醒目留言、弹幕设置、屏蔽管理照常可用”（`apps/pure_live/lib/features/live_play/danmaku/chat_list.dart:287～295`），列表里另有一行“该平台暂不支持弹幕” | 受阻：解除条件见“留下的问题” |
+| 弹幕 | 3.x 有 LiveMe 这个平台但没有弹幕：`LiveMeSite.getDanmaku() => EmptyDanmaku()`（`core/site/liveme/liveme_site.dart:38`）；直播间见到 `EmptyDanmaku` 只提示一次 `remote_danmaku_not_integrated`“此平台的远端弹幕尚未接入；可在设置中开启本地互动，仅在本机显示。”（`modules/live_play/controllers/danmaku_controller.dart:146～150`） | 不在弹幕平台表里（`apps/swipe_world/lib/app/platforms.dart:190～195` 的注释写明 LiveMe 因登录受阻），`DanmakuRegistry.supports('liveme')` 为假（`packages/live_danmaku/lib/src/registry.dart:75`），`connectionFor` 给 `EmptyDanmakuConnection`（:79、:13）；直播间不连接（`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:816～822`），聊天区显示“LiveMe的直播间没有弹幕 / 醒目留言、弹幕设置、屏蔽管理照常可用”（`apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart:287～295`），列表里另有一行“该平台暂不支持弹幕” | 受阻：解除条件见“留下的问题” |
 | 公告 | `liveme_chat_notice`“LiveMe 远端聊天尚待接入；热度、当前观看和累计观看分别展示。”（`assets/translations/zh.json:1868`，`core/site/liveme/liveme_site.dart:82`） | E03.8 改成“这里暂时看不到 LiveMe 直播间的聊天。人数分别是热度、正在观看和累计观看。”（`packages/live_core/lib/src/sites/liveme/liveme_api.dart:422`，:840 放进每个房间） | 仍然符合实际，不改 |
 | 参数 | 无 | 平台层有本场直播 id `LiveMeRoomData.videoId`（等于聊天室 id `TCRoomId`）；没有加 `LiveMeDanmakuArgs`（只有直播 id 进不了聊天室，还缺 uid、令牌、设备号） | 解除后再加 |
-| 账号 | 3.x 没有 LiveMe 登录和 Cookie 设置 | 账号页只有哔哩哔哩、斗鱼、虎牙、抖音、快手、YY、CC、Twitch、SOOP（`apps/pure_live/lib/features/account/account_platforms.dart:82～141`），没有 LiveMe | 条件 A 时由 K 组加 |
+| 账号 | 3.x 没有 LiveMe 登录和 Cookie 设置 | 账号页只有哔哩哔哩、斗鱼、虎牙、抖音、快手、YY、CC、Twitch、SOOP（`apps/swipe_world/lib/features/account/account_platforms.dart:82～141`），没有 LiveMe | 条件 A 时由 K 组加 |
 | 代码 | 无 | `packages/live_danmaku/lib/src/sites/liveme.dart` 没有创建，`live_danmaku.dart` 没有导出；`fixtures/liveme/` 只有 E03.8 的接口样本，没有弹幕样本 | — |
 
 ## 结果
@@ -47,7 +47,7 @@
 
 ## 验证
 
-- 自动测试：没有本平台的连接代码。“不登记、给空连接”由应用测试覆盖：`apps/pure_live/test/platforms_test.dart:47～67`（弹幕平台表里没有 `SiteIds.liveMe`）；没有弹幕的平台不连接、只提示一次由 `apps/pure_live/test/features/live_play/live_play_controller_test.dart:240`（“a platform without danmaku says so once”）和 `live_play_tabs_test.dart:187`（聊天区显示“……的直播间没有弹幕”）覆盖；`packages/live_danmaku/test/connection_test.dart:256` 起覆盖 `EmptyDanmakuConnection`。
+- 自动测试：没有本平台的连接代码。“不登记、给空连接”由应用测试覆盖：`apps/swipe_world/test/platforms_test.dart:47～67`（弹幕平台表里没有 `SiteIds.liveMe`）；没有弹幕的平台不连接、只提示一次由 `apps/swipe_world/test/features/live_play/live_play_controller_test.dart:240`（“a platform without danmaku says so once”）和 `live_play_tabs_test.dart:187`（聊天区显示“……的直播间没有弹幕”）覆盖；`packages/live_danmaku/test/connection_test.dart:256` 起覆盖 `EmptyDanmakuConnection`。
 - 真实接口：只读了公开的网页脚本、请求了一次精选目录和一个在播直播的 `msgfile`（404），没有连过 IM。
 - 真机：没有单独的真机记录；状态是“受阻”，不需要真机结果。要看的只有一条：进一个 LiveMe 直播间，聊天区显示“LiveMe的直播间没有弹幕”，不出现“连接中”。[真机清单](../../../S-质量和验证/S02-真机验证/CHECKLIST.md)里没有这一条。
 

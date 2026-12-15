@@ -1,6 +1,6 @@
 # A07.28 接A07.27：iPhone手势阶段诊断
 
-来源：[#41](https://github.com/wzgrx/PureLive/issues/41)。原iPhone 15 Pro Max/iOS18.7.8/5.4.14仍无提示，iPad和Android正常。完整播放界面的横屏安全区、左右拖动与模拟原生调用两项通过，不代替原机验收。
+来源：[#41](https://github.com/tudoukey/SwipeWorld/issues/41)。原iPhone 15 Pro Max/iOS18.7.8/5.4.14仍无提示，iPad和Android正常。完整播放界面的横屏安全区、左右拖动与模拟原生调用两项通过，不代替原机验收。
 
 范围：仅player_gestures.dart固定阶段日志及对应回归，不改手势判断、原生音量接口、系统边缘保护或超时。iOS记录attached、enabled-changed、down、start、system-edge、restore-panel、reading、baseline及每次拖动首次update；不含触点、数值、时间差之外的原始输入、房间、账号或媒体地址。实际日志仍按既有应用日志开关和等级处理，不上传。
 
@@ -24,4 +24,4 @@ iPhone #41在5.4.14仍无提示，完整播放界面横屏安全区内左右滑�
 
 固定阶段iOS手势诊断及完整房间模拟原生通道回归已交付，#41原iPhone无提示继续开放，不记为原机修复。
 
-已发布 [5.4.15](https://github.com/wzgrx/PureLive/releases/tag/v5.4.15)，PR #50 已合并。详见[完整验证、范围限制和本次旧库例外记录](../../../Y-发布和运营/Y01-版本签名和发布/Y01.26-5.4.15全平台发布/verify.md)。
+已发布 [5.4.15](https://github.com/tudoukey/SwipeWorld/releases/tag/v5.4.15)，PR #50 已合并。详见[完整验证、范围限制和本次旧库例外记录](../../../Y-发布和运营/Y01-版本签名和发布/Y01.26-5.4.15全平台发布/verify.md)。

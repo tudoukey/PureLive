@@ -169,7 +169,7 @@ class AppStatusView extends StatelessWidget {
       builder: (context, constraints) => constraints.hasBoundedHeight
           ? SingleChildScrollView(
               primary: false,
-              physics: const PureLiveScrollPhysics(),
+              physics: const SwipeWorldScrollPhysics(),
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: child,

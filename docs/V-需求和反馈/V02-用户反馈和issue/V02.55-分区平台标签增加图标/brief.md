@@ -10,8 +10,8 @@
 
 ## 范围
 
-- [areas_page.dart](../../../../apps/pure_live/lib/features/areas/areas_page.dart)
-- [tv_areas_pane.dart](../../../../apps/pure_live/lib/tv/pages/tv_areas_pane.dart)
+- [areas_page.dart](../../../../apps/swipe_world/lib/features/areas/areas_page.dart)
+- [tv_areas_pane.dart](../../../../apps/swipe_world/lib/tv/pages/tv_areas_pane.dart)
 
 ## 验收
 

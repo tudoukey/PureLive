@@ -1,6 +1,6 @@
 # A09.19 关注分类分页与刷新
 
-来源：[323](https://github.com/wzgrx/PureLive/issues/323)。当前实现及专项审查已完成，尚未通过本轮最终完整门禁、正常成品或合并发布。
+来源：[323](https://github.com/tudoukey/SwipeWorld/issues/323)。当前实现及专项审查已完成，尚未通过本轮最终完整门禁、正常成品或合并发布。
 
 ## 设计与行为
 

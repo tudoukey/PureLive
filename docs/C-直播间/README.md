@@ -7,7 +7,7 @@
 ## 范围
 
 - 管什么：
-  - **进房和房间状态**（C01）：取详情、合并卡片上的信息、选默认清晰度、取地址、打开播放会话、记观看历史、更新关注快照；房间阶段 `RoomStage`；每 60 秒刷新详情（开播自动播放、弹幕结束后重连）；重试；连弹幕、拉醒目留言、人数。代码 `apps/pure_live/lib/features/live_play/logic/room_controller.dart`。
+  - **进房和房间状态**（C01）：取详情、合并卡片上的信息、选默认清晰度、取地址、打开播放会话、记观看历史、更新关注快照；房间阶段 `RoomStage`；每 60 秒刷新详情（开播自动播放、弹幕结束后重连）；重试；连弹幕、拉醒目留言、人数。代码 `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`。
   - **一个房间拥有的东西和它们的生命周期**（C01）：`RoomRuntime`（控制器、播放会话、断流监视、后台策略、方向选择）、`PlayerStandby`（离开直播间时把播放器留给下一个房间）、原地换台的列表 `RoomPlaylist`，以及页面怎么建、怎么交接、怎么拆（`live_play_page.dart`）。
   - **小窗、画中画、后台**（C02）：应用内悬浮小窗 `FloatingRoom`、系统画中画的 Dart 一侧（`PictureInPicture`、`RoomMiniWindow`、离开应用时自动画中画）、离开应用 1.5 秒后暂停和后台播放（唤醒锁、Wi-Fi 锁、媒体通知，`RoomBackgroundPolicy`）。
   - **直播间工具**（C03）：右上角菜单里的定时关闭（含自动助眠）、房间音量、画面比例、获取直链、投屏入口、分享、在平台 App 打开（`externalRoomTarget`）、在新窗口播放、本地互动入口；Android 返回的接管（`RoomBackChannel`）。
@@ -15,8 +15,8 @@
   - 看得见的样子：布局、控制层、面板、小菜单、状态画面、切换直播间面板归 [A07](../A-界面设计/A07-直播间界面/README.md)；弹幕列表、醒目留言、弹幕设置页归 A08；通知和画中画窗口的外观归 A14。这里只管行为和数据。
   - 播放会话本身（打开、恢复、换线、卡住检测、空闲 45 秒释放引擎）归 G02（`packages/live_player`）；竖屏画面比例预判归 G04；纯音频和音量的播放层归 G05。
   - 弹幕协议、过滤、飞行弹幕引擎归 D；录制按钮背后的录制归 H；节目单和回看规则归 L01；DLNA 协议归 N02（`packages/live_cast`）；多画面归 N01。
-  - Android 原生一侧：`MainActivity.kt` 的 `pure_live/pip`、`pure_live/predictive_back`、`pure_live/background_playback`、`pure_live/device_controls` 通道归 [O](../O-Android系统集成/README.md)；播放时的刷新率（`logic/room_refresh_rate.dart`）归 R02。
-  - 电视的直播间（`apps/pure_live/lib/tv/room/`）归 X03、A17.4。
+  - Android 原生一侧：`MainActivity.kt` 的 `swipe_world/pip`、`swipe_world/predictive_back`、`swipe_world/background_playback`、`swipe_world/device_controls` 通道归 [O](../O-Android系统集成/README.md)；播放时的刷新率（`logic/room_refresh_rate.dart`）归 R02。
+  - 电视的直播间（`apps/swipe_world/lib/tv/room/`）归 X03、A17.4。
 
 ## 子分类怎么分
 
@@ -36,11 +36,11 @@
 
 | 问题 | 位置 | 和 3.x 比 | 建议 |
 |---|---|---|---|
-| 后台时未开播的房间开播会自动出声，通知栏也没有媒体通知可以停 | `apps/pure_live/lib/features/live_play/logic/room_controller.dart:775-778`；`logic/background_playback.dart:472-490` | 3.x 没有定时刷新，没有这个问题（4.x 新有） | [C01.5](C01-进房和房间逻辑/C01.5-后台时未开播的房间开播后/README.md)（2026-10-07 登记，第二档，小；原来归 C01.3） |
+| 后台时未开播的房间开播会自动出声，通知栏也没有媒体通知可以停 | `apps/swipe_world/lib/features/live_play/logic/room_controller.dart:775-778`；`logic/background_playback.dart:472-490` | 3.x 没有定时刷新，没有这个问题（4.x 新有） | [C01.5](C01-进房和房间逻辑/C01.5-后台时未开播的房间开播后/README.md)（2026-10-07 登记，第二档，小；原来归 C01.3） |
 | 主播换场后弹幕参数变了（TwitCasting、克拉克拉、SHOWROOM），直播间刷新不重连，弹幕停在旧的一场 | `logic/room_controller.dart:785`；`packages/live_core/lib/src/live_room.dart:619` | 3.x 这三个平台没有弹幕 | [C01.6](C01-进房和房间逻辑/C01.6-主播换场后弹幕参数变了要重连/README.md)（2026-10-07 登记；D 组 [D06](../D-弹幕/D06-弹幕功能余项/README.md) 的同一条也指向它） |
-| 改“YouTube 显示全部聊天”要重新进房才生效 | `apps/pure_live/lib/app/platforms.dart:227`；`logic/room_controller.dart:313-315` | 3.x YouTube 没有这个设置 | [C01.6](C01-进房和房间逻辑/C01.6-主播换场后弹幕参数变了要重连/README.md) 第 2 阶段 |
+| 改“YouTube 显示全部聊天”要重新进房才生效 | `apps/swipe_world/lib/app/platforms.dart:227`；`logic/room_controller.dart:313-315` | 3.x YouTube 没有这个设置 | [C01.6](C01-进房和房间逻辑/C01.6-主播换场后弹幕参数变了要重连/README.md) 第 2 阶段 |
 
-- **主要代码**：`apps/pure_live/lib/features/live_play/` 共 62 个文件约 21200 行；这一组主要是 `live_play_page.dart`（1366 行）、`logic/`（16 个文件 3462 行，其中 `room_controller.dart` 1064 行、`background_playback.dart` 517 行）、`mini/`（4 个文件 1370 行）、`buttons/room_menu_button.dart`（344 行）、`dialogs/`（4 个文件 1583 行）。电视的直播间（`apps/pure_live/lib/tv/room/tv_live_play_page.dart`）也用同一个 `LiveRoomController`，控制器的改动电视会跟着变。逐个文件的职责写在各子分类说明的代码地图里。
+- **主要代码**：`apps/swipe_world/lib/features/live_play/` 共 62 个文件约 21200 行；这一组主要是 `live_play_page.dart`（1366 行）、`logic/`（16 个文件 3462 行，其中 `room_controller.dart` 1064 行、`background_playback.dart` 517 行）、`mini/`（4 个文件 1370 行）、`buttons/room_menu_button.dart`（344 行）、`dialogs/`（4 个文件 1583 行）。电视的直播间（`apps/swipe_world/lib/tv/room/tv_live_play_page.dart`）也用同一个 `LiveRoomController`，控制器的改动电视会跟着变。逐个文件的职责写在各子分类说明的代码地图里。
 
 ## 当前重点和顺序
 

@@ -1,7 +1,7 @@
 # L01.4 内置列表初始化统一
 
 - 状态以[登记表](../../../tasks.toml)为准。
-- 来源：[issue #72](https://github.com/wzgrx/PureLive/issues/72)；保留 [issue #6](https://github.com/wzgrx/PureLive/issues/6) 已承诺的删除不复活语义。
+- 来源：[issue #72](https://github.com/tudoukey/SwipeWorld/issues/72)；保留 [issue #6](https://github.com/tudoukey/SwipeWorld/issues/6) 已承诺的删除不复活语义。
 
 ## 根因与目标
 

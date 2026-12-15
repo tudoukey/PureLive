@@ -2,7 +2,7 @@
 
 - 日期：2026-09-28
 - 目标包：`packages/live_net`（纯 Dart，只依赖 `meta`）
-- 参考仓库核对：pure_live_TV `9fb40418`、flame_barrage `3eddae8`、media_core `34b3cca`、flv_lzc `162030d`
+- 参考仓库核对：SwipeWorld_TV `9fb40418`、flame_barrage `3eddae8`、media_core `34b3cca`、flv_lzc `162030d`
 
 ## 对照
 
@@ -42,7 +42,7 @@
 | 12 | 用户取消请求也当作错误写进日志 | `custom_interceptor.dart`（dio 把取消当 `DioException`） | — | 取消不算失败，不记录 |
 | 13 | 为 `json;charset=utf-8` 这类响应头专门写了转换器 | `core/common/http_client.dart:217-228` | dio 按 Content-Type 决定是否解析 JSON | `getJson` 总是按 JSON 解析，不需要这个补丁 |
 
-上游核对：pure_live_TV 的 `shared/platform/race_http.dart` 仍有问题 5；新增的 `shared/common/browser_user_agents.dart` 是一张 2023 年的 UA 表，没有调用方，而且 `nextInt(length - 1)` 永远选不到最后一个。所以没有更新的修复可借鉴。
+上游核对：SwipeWorld_TV 的 `shared/platform/race_http.dart` 仍有问题 5；新增的 `shared/common/browser_user_agents.dart` 是一张 2023 年的 UA 表，没有调用方，而且 `nextInt(length - 1)` 永远选不到最后一个。所以没有更新的修复可借鉴。
 
 ## 保留的 v3 行为
 
@@ -81,7 +81,7 @@
 | `core/common/core_log.dart`、`log.dart` | I01.1 | 应用日志；本包只提供 `LoggingHttp.onFailure` |
 | `core/common/hls_*.dart` | G | 属于播放 |
 | `core/common/binary_writer.dart`、`convert_helper.dart` | E05.1 | 属于基础工具 |
-| 界面代理开关和播放代理开关分开（pure_live_TV `api_proxy_policy.dart`） | G、J02.1 | 本包的 `ProxyPolicy` 由应用按接口代理设置注入，每个客户端都经过它；播放代理由播放模块单独处理 |
+| 界面代理开关和播放代理开关分开（SwipeWorld_TV `api_proxy_policy.dart`） | G、J02.1 | 本包的 `ProxyPolicy` 由应用按接口代理设置注入，每个客户端都经过它；播放代理由播放模块单独处理 |
 
 ## 依赖变化
 

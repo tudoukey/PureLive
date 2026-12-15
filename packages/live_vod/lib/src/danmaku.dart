@@ -14,7 +14,7 @@ const Duration danmakuSegmentLength = Duration(minutes: 6);
 ///
 /// The wire reader follows `live_danmaku`'s `ProtoMessage` (M5.4); this
 /// package may not depend on `live_danmaku`, so the few lines it needs are
-/// here. pure_live_TV `b9d2f739` `bilibili_danmaku_api.dart` skipped unknown
+/// here. SwipeWorld_TV `b9d2f739` `bilibili_danmaku_api.dart` skipped unknown
 /// fields of a danmaku by re-reading the key instead of the value, so any
 /// string field it did not know (midHash, action, idStr) shifted the rest of
 /// the element: fixed by skipping by wire type.

@@ -109,7 +109,7 @@
 
 **实现**（详见 [record.md](record.md)；2026-10-01，开发提交 `587ccc3c7`“feat(ui): U.10a/U.10b platform accounts, login and cookie pages per the confirmed design”（登记表写的就是它，和 A12.2 同一个提交），合并提交 `59248e0b9`“Merge U.9 and U.10: IPTV management and accounts”）
 
-| 编号 | 做到 | 现在的代码（`apps/pure_live/lib/features/account/` 省略前缀） |
+| 编号 | 做到 | 现在的代码（`apps/swipe_world/lib/features/account/` 省略前缀） |
 |---|---|---|
 | c1 | ✅ | `account_list_view.dart:97` 的 `_open`：点任何一行都进该平台的页面（`RoutePath.kSettingsAccount` 加平台 id，或平台自己的路由）；哔哩哔哩没存 Cookie 时直接进 `RoutePath.kBiliBiliQRLogin`（K2 A）；退出只用行尾按钮（`:213-218`），先 `confirmSignOut`（`account_widgets.dart:200`） |
 | c2 | ✅ | `account_state.dart:115` 的 `accountStatus`、颜色 `AccountTone`（`:8`）和 `accountToneColor`（`account_widgets.dart:10`）：正常主色加粗、提醒黄、失效红、未设置和核验中灰；状态不限行数（`account_list_view.dart:195-206`）。各平台的文字见记录的状态表 |
@@ -129,6 +129,6 @@
 
 **验证**
 
-- 自动测试：`apps/pure_live/test/features/account/account_page_test.dart`（现在 22 个）中本任务 6 个，分组 `U.10a platform accounts`（`:208-332`）：两组九个平台的顺序、名字、各状态文字和颜色、不截断、退出按钮和箭头、没有标题栏菜单；点平台进页面、哔哩哔哩没登录直接进扫码页；列表退出（3.x 文字、取消、确认、提示）；哔哩哔哩启动核验失效自动退出；读不出的提醒和退出按钮；1280 宽一栏 ≤720 居中。另有 `:703` 的平台名统一测试（A07.9）。
+- 自动测试：`apps/swipe_world/test/features/account/account_page_test.dart`（现在 22 个）中本任务 6 个，分组 `U.10a platform accounts`（`:208-332`）：两组九个平台的顺序、名字、各状态文字和颜色、不截断、退出按钮和箭头、没有标题栏菜单；点平台进页面、哔哩哔哩没登录直接进扫码页；列表退出（3.x 文字、取消、确认、提示）；哔哩哔哩启动核验失效自动退出；读不出的提醒和退出按钮；1280 宽一栏 ≤720 居中。另有 `:703` 的平台名统一测试（A07.9）。
 - 真机：**记录里没有 K90 结果**，也没有 `verify.md`。[S02.3 记录](../../../S-质量和验证/S02-真机验证/S02.3-K90验证主流程/record.md)写明“账号页没在真机上看”。登记表已是“完成”，不符合 PROCESS 3.2（问题记在[子分类页](../README.md)“已知问题”）。要看的：设置 → 账号和标签 → 平台账号，两组九行和状态；哔哩哔哩没登录点它直接进扫码页；存了 Cookie 的平台点行尾退出、确认后变“未设置”。建议随 [S02.6](../../../S-质量和验证/S02-真机验证/S02.6-K90补验/README.md)（哔哩哔哩登录）和 [K02.1](../../../K-账号和登录/K02-登录状态/K02.1-Cookie和密码加密存储验证/README.md)（读不出 Cookie 的提醒要在 Keystore 出问题时才出现）一起看。
 - 留下的问题和去向：横屏手机顶栏 56 高（同组的备份等页是 48）→ 建议并入 A04.1；电脑上 Esc 不返回 → A05.1；网易CC 的 Cookie 接上请求 → UPGRADES C-22（未排）；哔哩哔哩多账号 → [V01.2](../../../V-需求和反馈/V01-新功能提议/V01.2-哔哩哔哩多账号/README.md) 提议。

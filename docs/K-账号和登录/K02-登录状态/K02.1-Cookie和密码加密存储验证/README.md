@@ -19,7 +19,7 @@
 
 | 方面 | 3.x（`v3.2.11`） | 现在 | 要做到 |
 |---|---|---|---|
-| Cookie 存储 | 明文存在 Hive box 里（`lib/common/services/settings/cookie_settings_controller.dart:10-35`） | `secrets` 表，AES-256-GCM，密钥在 Android Keystore（别名 `pure_live.secrets.v1`，`AppChannelsPlugin.kt:147-187`；Dart `platform/secret_cipher.dart:20`） | 真机上确认是密文、能解开 |
+| Cookie 存储 | 明文存在 Hive box 里（`lib/common/services/settings/cookie_settings_controller.dart:10-35`） | `secrets` 表，AES-256-GCM，密钥在 Android Keystore（别名 `swipe_world.secrets.v1`，`AppChannelsPlugin.kt:147-187`；Dart `platform/secret_cipher.dart:20`） | 真机上确认是密文、能解开 |
 | WebDAV 密码 | 明文，当前配置还另存一份（`web_dav_controller.dart:17-26`、`:62-65`） | 密钥库 `webdav/<名字>`，`webdav_profiles` 表没有密码列（`packages/live_store/lib/src/webdav.dart:89-97`） | 同上 |
 | 换设备或重装 | 明文，跟着数据走 | 解不开的进 `unreadable`（`secrets.dart:55-70`），账号页提示“{names}的 Cookie 无法在本机读取（换了设备或重装后会这样），请重新填写。”，行状态“无法在本机读取已保存的 Cookie，请重新填写” | 真机上看到这两句，退出能清掉 |
 | 日志 | 3.x 的日志可能带请求头 | 应用日志按名字遮掉 Cookie、`Authorization`、配对码等（`app/app_log.dart:103-120`） | 打开本地日志后日志文件里没有 Cookie 的值 |
@@ -27,7 +27,7 @@
 ## 方案
 
 - c1 准备：K90 上装 debug 测试包，清数据；用维护者自己的测试账号扫码登录哔哩哔哩；粘贴假的 YY、斗鱼（含 LTP0、dy_did）Cookie；加一个假的 WebDAV 服务器（带密码）；打开“本地日志”。
-- c2 查密文：用 `run-as` 读出 `files/pure_live.db`（和 `-wal`、`-journal`），看 `secrets` 表是二进制、`settings` 和 `webdav_profiles` 里没有 Cookie 和密码，全文件搜明文找不到；日志目录同样。
+- c2 查密文：用 `run-as` 读出 `files/swipe_world.db`（和 `-wal`、`-journal`），看 `secrets` 表是二进制、`settings` 和 `webdav_profiles` 里没有 Cookie 和密码，全文件搜明文找不到；日志目录同样。
 - c3 杀掉重开：账号页仍是“已登录：名字”，进一个哔哩哔哩直播间看到完整昵称。
 - c4 模拟换安装：备份库文件 → 卸载测试包（Keystore 里的密钥随之删除）→ 重新安装 → 把库放回去 → 打开：看提示、退出、重新登录。
 - c5 结论写进 `record.md`；发现问题开任务（保存失败没提示的问题已知，在 J02 子分类页）。

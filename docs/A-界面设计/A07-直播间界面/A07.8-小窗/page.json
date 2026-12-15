@@ -81,7 +81,7 @@
       ["Android 手机", "小窗按钮进系统画中画（可选离开应用时自动进入，J1）；“退出小窗播放”打开时离开直播间变应用内小窗，220 宽。"],
       ["宽屏：平板、折叠屏", "同手机；应用内小窗 360 宽，离底边 16。"],
       ["宽屏：Windows、Linux、macOS", "小窗按钮把主窗口缩成桌面小窗（同一组按钮，多置顶和音量）；应用内小窗同平板，鼠标悬停出按钮；在新窗口打开的直播间一样。Linux 部分 Wayland 桌面不能置顶（图钉变灰）。macOS 小窗时隐藏左上角三个窗口按钮。"],
-      ["电视", "不适用：电视的直播间一直全屏，pure_live_TV 没有画中画，设置里也去掉了画中画和小窗的选项（<code>features/settings/pages/video_settings_section.dart:13-16</code>）。"],
+      ["电视", "不适用：电视的直播间一直全屏，SwipeWorld_TV 没有画中画，设置里也去掉了画中画和小窗的选项（<code>features/settings/pages/video_settings_section.dart:13-16</code>）。"],
       ["苹果平台", "iOS、iPadOS 用系统画中画：里面只有画面，没有小窗弹幕、录制角标和我们的按钮（系统只画视频层），按钮是系统的；J1 的开关同样适用（还受系统“自动开启画中画”影响）；应用内小窗同 Android。macOS 同 Windows。"]
     ]}},
     {"h": "需要你选的", "choices": [

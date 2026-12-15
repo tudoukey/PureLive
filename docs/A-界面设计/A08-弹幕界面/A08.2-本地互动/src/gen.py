@@ -192,7 +192,7 @@ PACKS = [('📺', '哔哩哔哩'), ('🐟', '斗鱼'), ('🐯', '虎牙'), ('�
 HINT3 = '发送一条本地字幕'
 HINT4 = '发送本地弹幕，只有你看得到'
 SYNC = '所有选项实时保存，并同步用于竖屏、横屏、小窗、发送框和本地互动页。'
-HIST = ['📺 📺 舰队等级 · 听众 · Pure Live 送出 小电视 ×1', '🌶️ 📺 舰队等级 · 听众 · Pure Live 送出 辣条 ×1', '增加本地体验币 +500']  # newest first; 1000 + 500 - 10 - 100 = 1390
+HIST = ['📺 📺 舰队等级 · 听众 · SwipeWorld 送出 小电视 ×1', '🌶️ 📺 舰队等级 · 听众 · SwipeWorld 送出 辣条 ×1', '增加本地体验币 +500']  # newest first; 1000 + 500 - 10 - 100 = 1390
 
 
 def badge_text(s):
@@ -240,8 +240,8 @@ def v3_room(list_extra=(), fly='', overlay='', composer=True):
     return body
 
 
-LOCAL3_CHAT = ('#000', '<span class="e">📺</span> 舰队等级 · 听众 · Pure Live', '主播晚上好')
-LOCAL3_GIFT = ('#FF6392', 'Pure Live', '<span class="e">⚓</span> <span class="e">📺</span> 舰队等级 · 听众 · Pure Live 送出 大航海 ×1')
+LOCAL3_CHAT = ('#000', '<span class="e">📺</span> 舰队等级 · 听众 · SwipeWorld', '主播晚上好')
+LOCAL3_GIFT = ('#FF6392', 'SwipeWorld', '<span class="e">⚓</span> <span class="e">📺</span> 舰队等级 · 听众 · SwipeWorld 送出 大航海 ×1')
 
 
 def gfx3(x, y, full, text, color):
@@ -341,9 +341,9 @@ def v3_preview(h=112, expanded=False, bottom=False):
     o = f'<div class="pv" style="height:{h}px">' + f'<span class="tv">{mr("live_tv", 54 if expanded else 38)}</span>'
     if expanded:
         o += '<span class="badge3">' + mr('play_circle_filled', 12) + '实时预览</span>'
-    o += f'<span class="tx" style="left:{38 if expanded else 120}px;{tx_top}">Pure Live 本地弹幕预览</span>'
+    o += f'<span class="tx" style="left:{38 if expanded else 120}px;{tx_top}">SwipeWorld 本地弹幕预览</span>'
     if expanded:
-        o += f'<span class="tx" style="left:12px;bottom:38px;opacity:.45">Pure Live 本地弹幕预览</span>'
+        o += f'<span class="tx" style="left:12px;bottom:38px;opacity:.45">SwipeWorld 本地弹幕预览</span>'
     return o + '</div>'
 
 
@@ -419,7 +419,7 @@ def v3_sheet_body(long=False):
     return ('<div style="padding:12px 16px 16px">'
             '<div style="display:flex;align-items:center"><span class="t20" style="flex:1">本地互动体验</span><span class="ibx">' + mr('close', 24, 'color:var(--on)') + '</span></div>'
             '<div class="t12">资料、体验币、礼物和记录只保存在本机，不会向直播平台提交。</div><div style="height:12px"></div>'
-            '<div style="display:flex;align-items:center;gap:12px"><div class="tf3" style="flex:1"><label>本地昵称</label>Pure Live</div>'
+            '<div style="display:flex;align-items:center;gap:12px"><div class="tf3" style="flex:1"><label>本地昵称</label>SwipeWorld</div>'
             '<span class="chip3">' + mr('toll', 18) + f'{1390 if long else 1000} 电池 · 用户等级 1</span></div><div style="height:10px"></div>'
             f'<div class="t14m">本地头衔</div><div class="wrap" style="column-gap:8px;margin-top:-2px">{chips}</div>'
             '<div class="lt3"><div class="x"><div class="a">在画面显示本地字幕与礼物特效</div><div class="b">关闭后仍会保留在本地弹幕列表</div></div><span class="sw on"></span></div>'
@@ -480,7 +480,7 @@ def v3_settings_body(enabled=True):
                  f'<div class="wrap" style="gap:8px 10px">{gifts}</div></div></div>')
         chips = ''.join(f'<span class="ch3{" on" if i == 0 else ""}">' + (mr('check', 18) if i == 0 else '') + f'{t}</span>' for i, t in enumerate(TITLES))
         o.append('<div style="height:20px"></div><div class="gt12">本地用户资料</div><div class="card3">'
-                 '<div style="padding:10px 16px 4px"><div class="tf3" style="background:var(--scl)"><label style="background:#F6F7FC">本地昵称</label>Pure Live</div></div>'
+                 '<div style="padding:10px 16px 4px"><div class="tf3" style="background:var(--scl)"><label style="background:#F6F7FC">本地昵称</label>SwipeWorld</div></div>'
                  f'<div style="padding:8px 16px 14px"><div class="t14m">本地头衔</div><div class="wrap" style="column-gap:8px;margin-top:-2px">{chips}</div></div>'
                  + v3_switch('subtitles', '在画面显示本地字幕与礼物特效', '关闭后仍会保留在本地弹幕列表') + '<div class="dv"></div>'
                  + v3_switch('workspace_premium', '显示平台身份徽章', '在本地弹幕昵称前显示当前平台样式徽章') + '<div class="dv"></div>'
@@ -541,7 +541,7 @@ def v4_rows(local=(), k=6):
 
 
 def local_row(n=None, gift=False):
-    who = '<span class="ltag">本地</span><span class="bdg">' + e('📺') + ' 舰队等级 Lv.1</span><span class="u">听众 · Pure Live：</span>'
+    who = '<span class="ltag">本地</span><span class="bdg">' + e('📺') + ' 舰队等级 Lv.1</span><span class="u">听众 · SwipeWorld：</span>'
     msg = ('送出 ' + e('🌶️') + ' <b style="color:#D93636;font-weight:600">辣条</b> ×1') if gift else '主播晚上好'
     return f'<div class="row"{N(n, "tr")}>{who}{msg}</div>'
 
@@ -564,7 +564,7 @@ def gfx4(x, y, full, color=None, n=None):
     big = 44 if full else 30
     return (f'<div class="gfx" style="left:{x}px;top:{y}px;display:flex;align-items:center;gap:12px;text-align:left;padding:{"14px 22px 14px 16px" if full else "10px 18px 10px 12px"};'
             f'background:linear-gradient(90deg,{color}F0,rgba(0,0,0,.78));box-shadow:0 0 0 {4 if full else 3}px {color}59;white-space:nowrap">'
-            f'{e(em, big)}<div><div style="font-size:{19 if full else 16}px">Pure Live 送出 {name} ×1</div>'
+            f'{e(em, big)}<div><div style="font-size:{19 if full else 16}px">SwipeWorld 送出 {name} ×1</div>'
             f'<div style="font-size:12px;font-weight:500;opacity:.88">{e("📺")} 舰队等级 Lv.{4 if full else 1} · 听众</div></div></div>')
 
 
@@ -587,14 +587,14 @@ def panel_body(n=True, full=False, history=True, coins=1000, lv=1):
     tiles = ''.join(f'<div class="gt{" dim" if pr > coins else ""}"' + (N(nn(8)) if i == 0 else '') + f'>{e(em)}<span>{nm}</span><small>' + mr('toll', 13) + f'{pr}</small></div>'
                     for i, (em, nm, pr) in enumerate(BILI_GIFTS))
     o = ['<div class="desc">资料、体验币、礼物和记录只保存在本机，不会向直播平台提交。</div>',
-         '<div class="idc"><span class="av2">' + e('📺') + '</span><div style="flex:1;min-width:0"><div class="n">听众 · Pure Live</div>'
+         '<div class="idc"><span class="av2">' + e('📺') + '</span><div style="flex:1;min-width:0"><div class="n">听众 · SwipeWorld</div>'
          f'<div class="m">哔哩哔哩 · 用户等级 Lv.{lv} · {coins} 电池</div></div></div>',
          '<div class="pcmp">' + composer(n, cls='grow" style="display:flex;align-items:center;gap:6px').replace('class="grow"', 'class="grow"') + '</div>',
          '<div class="sec">本地礼物</div>',
          f'<div class="grid4" style="padding:0 16px">{tiles}</div>',
          f'<div class="rch"><span class="l">本地体验币</span><span class="ob"{N(nn(9))}>+500</span><span class="ob">+2000</span><span class="ob">+10000</span></div>',
          '<div class="sec" style="padding-top:20px">我的资料</div>',
-         f'<div class="tf"{N(nn(10))}><label>本地昵称</label>Pure Live<small>9 / 20</small></div>',
+         f'<div class="tf"{N(nn(10))}><label>本地昵称</label>SwipeWorld<small>9 / 20</small></div>',
          f'<div class="lab" style="padding-top:14px">本地头衔</div><div class="wrp"{N(nn(11), "tr")}>'
          + ''.join(f'<span class="tag2{" on" if i == 0 else ""}">' + (rx('eb7b', 16) if i == 0 else '') + f'{t}</span>' for i, t in enumerate(TITLES)) + '</div>']
     if full:
@@ -630,7 +630,7 @@ def v4_panel_full_page():
 def style_preview(placement='scroll'):
     top = {'scroll': 'top:30px;left:40px', 'bottom': 'bottom:10px;left:50%;transform:translateX(-50%)'}[placement]
     return ('<div class="pvn"><span class="tv">' + mr('live_tv', 38) + '</span><span class="badge3">' + mr('play_circle_filled', 12) + '实时预览</span>'
-            f'<span class="tx" style="{top}">Pure Live 本地弹幕预览</span></div>')
+            f'<span class="tx" style="{top}">SwipeWorld 本地弹幕预览</span></div>')
 
 
 def style_body(n=True, full=False, preview=True):
@@ -796,7 +796,7 @@ def v4_settings_body(enabled=True, n=True, maxw=None):
         return ''.join(o)
     chips = ''.join(f'<span class="tag2{" on" if i == 0 else ""}">' + (rx('eb7b', 16) if i == 0 else '') + f'{t}</span>' for i, t in enumerate(TITLES))
     o.append('<div style="height:20px"></div><div class="st">本地用户资料</div><div class="cardn" style="padding-bottom:6px">'
-             f'<div class="tf" style="margin:16px 16px 0"{N(nn(10))}><label style="background:var(--scl)">本地昵称</label>Pure Live<small>9 / 20</small></div>'
+             f'<div class="tf" style="margin:16px 16px 0"{N(nn(10))}><label style="background:var(--scl)">本地昵称</label>SwipeWorld<small>9 / 20</small></div>'
              f'<div class="lab" style="padding:14px 16px 0">本地头衔</div><div class="wrp" style="padding-bottom:8px"{N(nn(11), "tr")}>{chips}</div>'
              '<div class="dv"></div><div class="swt swtn">' + mr('toll') + '<div class="x"><div class="a">体验币与等级</div><div class="b">本地等级 Lv.1 · 1390 本地体验币</div></div></div></div>')
     o.append('<div style="height:20px"></div><div class="st">画面上</div><div class="cardn">'

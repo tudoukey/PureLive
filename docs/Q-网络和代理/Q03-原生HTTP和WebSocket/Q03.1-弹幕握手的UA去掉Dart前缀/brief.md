@@ -4,9 +4,9 @@
 
 - 来源：`docs/specs/UPGRADES.md` 附录 B-2：弹幕握手的 User-Agent 不再带 `Dart/3.13 (dart:io)` 前缀（用户 2026-09-30 “按建议全部处理”）。I01.1 只做了开关，默认关，余下“Android 真机逐平台验证后改为默认开”没有任务；V03.3（2026-10-03）开了本任务。
 - 现象：用户看不到；抓包能看到握手请求的 `User-Agent` 是 `Dart/3.13 (dart:io) Mozilla/5.0 …` 这样带前缀的。
-- 前置风险（D 组核对时发现，v2 文档已核对）：`apps/pure_live/lib/app/platforms.dart:214` 给 SOOP 也传了 `danmakuHandshake()` 的连接器。SOOP 自己的默认连接器是保留大小写的握手（`connectExactWebSocketViaRoute`），开关一打开就被 `connectIoSocket` 顶掉，SOOP 的边缘不回答小写的握手头，SOOP 弹幕连不上。**打开开关之前，SOOP 必须先不再传 `connector`。**
+- 前置风险（D 组核对时发现，v2 文档已核对）：`apps/swipe_world/lib/app/platforms.dart:214` 给 SOOP 也传了 `danmakuHandshake()` 的连接器。SOOP 自己的默认连接器是保留大小写的握手（`connectExactWebSocketViaRoute`），开关一打开就被 `connectIoSocket` 顶掉，SOOP 的边缘不回答小写的握手头，SOOP 弹幕连不上。**打开开关之前，SOOP 必须先不再传 `connector`。**
 - 为什么现在做：第三档，收益是请求更像浏览器；风险是 3.x 实测 Android 直连时自定义 `HttpClient` 会让握手挂到超时（Q01.1 记录），所以要在真机上逐平台确认。
-- 已经做过的：I01.1（`connectIoSocket(plainUserAgent:)`、编译参数 `PURE_LIVE_PLAIN_WS_UA`）。
+- 已经做过的：I01.1（`connectIoSocket(plainUserAgent:)`、编译参数 `SWIPE_WORLD_PLAIN_WS_UA`）。
 
 ## 目标和验收
 
@@ -22,12 +22,12 @@
 - `packages/live_net/lib/src/socket.dart:46-55`：说明直连时用默认客户端的原因（3.x 在 Android 上自定义直连客户端会挂起）。
 - `socket.dart:56-66` 的 `webSocketClientFor(route, plainUserAgent:)`：直连且 `plainUserAgent` 时新建 `HttpClient()`；`:64` 把 `client.userAgent` 设成 null，这样只发调用方给的 `user-agent` 头（调用方没给就没有 UA）。
 - `socket.dart:74-98` 的 `connectIoSocket(...)`：`WebSocket.connect(endpoint, headers:, protocols:, customClient: client).timeout(connectTimeout)`，握手完关掉客户端。
-- `apps/pure_live/lib/app/platforms.dart:245`：`const bool plainDanmakuUserAgent = bool.fromEnvironment('PURE_LIVE_PLAIN_WS_UA');`
+- `apps/swipe_world/lib/app/platforms.dart:245`：`const bool plainDanmakuUserAgent = bool.fromEnvironment('SWIPE_WORLD_PLAIN_WS_UA');`
 - `platforms.dart:247-258`：注释“YY and FC2 keep their own”（`:248`，漏了 SOOP）；`danmakuHandshake({bool plain = plainDanmakuUserAgent})` 开时返回调用 `connectIoSocket(..., plainUserAgent: true)` 的 `SocketConnector`，否则 null。
 - `platforms.dart:196-238` 的 `buildDanmakuRegistry`：`final connector = danmakuHandshake();`（`:200`），传给 21 个平台；SOOP 在 `:214`。YY（`YyDanmakuConnection.new`）、FC2、快手、niconico、YouTube、Steam、百度不用它。
 - 各平台的默认连接器（不传 `connector` 时）：SOOP 是 `_withoutPlainCookie(connector ?? connectExactWebSocketViaRoute)`（`packages/live_danmaku/lib/src/sites/soop.dart:162-166`；保留大小写的握手见 `packages/live_danmaku/lib/src/exact_websocket.dart:9-46`）；YY 是 `connectExactWebSocket`（`yy.dart:659`，没传）；FC2 是 `Fc2LiveControl.connect`（`fc2live.dart:441`，没传）；其余 20 个是 `connectIoSocket`（`socket_connection.dart:302`，以及 Picarto `picarto.dart:474`、TwitCasting `twitcasting.dart:183`、PandaTV `pandalive.dart:345`、LOOK `looklive.dart:683`、酷狗 `kugoulive.dart:919`、17LIVE `seventeenlive.dart:889`、BIGO `bigo.dart:460` 各自的 `connector ?? connectIoSocket`）。
 - 握手的 UA 从哪来：`live_danmaku` 里抖音、SOOP、Picarto、TwitCasting、克拉克拉、SHOWROOM、CHZZK、Kick、BIGO、PandaTV、京东、酷狗、六间房、LOOK、17LIVE 的连接代码里写了或转发了 UA；哔哩哔哩、斗鱼、虎牙、Twitch、AcFun、猫耳的连接代码里没有，要看平台适配器给的 `*DanmakuArgs.headers`。打开开关后没有 UA 的握手就真的不带 UA。
-- 测试：`packages/live_net/test/socket_test.dart:141-146` 只测“直连不建客户端、代理建客户端”，没有 `plainUserAgent` 的用例；`apps/pure_live/test/platforms_test.dart` 没有 `danmakuHandshake` 的用例。
+- 测试：`packages/live_net/test/socket_test.dart:141-146` 只测“直连不建客户端、代理建客户端”，没有 `plainUserAgent` 的用例；`apps/swipe_world/test/platforms_test.dart` 没有 `danmakuHandshake` 的用例。
 
 ## 3.x 基线
 
@@ -43,7 +43,7 @@
 
 ## 范围
 
-- 可以改：`apps/pure_live/lib/app/platforms.dart`（`plainDanmakuUserAgent`、`danmakuHandshake`、SOOP 的登记、注释）；`apps/pure_live/test/platforms_test.dart`；`packages/live_net/test/socket_test.dart`（补用例）；必要时 `packages/live_net/lib/src/socket.dart`（只为修真机上发现的挂起）；`docs/specs/UPGRADES.md` 的 B-2 一行；本文件夹的 `record.md`。
+- 可以改：`apps/swipe_world/lib/app/platforms.dart`（`plainDanmakuUserAgent`、`danmakuHandshake`、SOOP 的登记、注释）；`apps/swipe_world/test/platforms_test.dart`；`packages/live_net/test/socket_test.dart`（补用例）；必要时 `packages/live_net/lib/src/socket.dart`（只为修真机上发现的挂起）；`docs/specs/UPGRADES.md` 的 B-2 一行；本文件夹的 `record.md`。
 - 不能改：各平台弹幕协议（`packages/live_danmaku/lib/src/sites/`）和平台适配器（`packages/live_core`）——缺 UA 的平台只在报告里列出，补 UA 由维护者决定开在 E/D 组；YY、FC2、SOOP 的握手；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义。不加用户设置（这是实现细节）。
 
 ## 方案和阶段
@@ -57,18 +57,18 @@
 
 ## 测试
 
-- `apps/pure_live/test/platforms_test.dart`：
+- `apps/swipe_world/test/platforms_test.dart`：
   - `with the plain handshake on, SOOP, YY and FC2 keep their own connectors`：用 `danmakuHandshake(plain: true)` 建登记（需要时给 `buildDanmakuRegistry` 加一个只给测试用的 `connector` 参数，或把“哪些平台拿通用连接器”提成一个常量集合来断言），断言 SOOP 的连接用的是它自己的默认连接器——改之前会失败。
   - 改默认值后：默认构建下 `danmakuHandshake()` 不为 null（全开时）；按平台开时断言例外平台拿到 null。
 - `packages/live_net/test/socket_test.dart`：
   - `the default handshake sends dart:io's User-Agent prefix`：本机回环 `HttpServer` 升级 WebSocket，记下请求的 `user-agent`，`connectIoSocket(..., headers: {'user-agent': 'Mozilla/5.0 test'})` 时以 `Dart/` 开头。
   - `plainUserAgent sends only the caller's User-Agent`：同上，`plainUserAgent: true` 时等于 `Mozilla/5.0 test`；不给时请求里没有 `user-agent`。
   - 定时器至少 1 秒；不访问真实平台。
-- 改过的包跑 format、analyze、测试；`apps/pure_live` 跑全部 `flutter test`。
+- 改过的包跑 format、analyze、测试；`apps/swipe_world` 跑全部 `flutter test`。
 
 ## 真机验证（维护者在 K90 上做）
 
-准备：本机构建两个 profile 包（都是 `com.mystyle.purelive.v4dev`，先后安装）：默认构建、加 `--dart-define=PURE_LIVE_PLAIN_WS_UA=true` 的构建；阶段 1 的 c1 先合并，两个包里 SOOP 都用自己的握手。`adb -s 192.168.1.2:5555 logcat -s flutter` 看弹幕连接日志；抓握手时电脑上开代理工具（例如 Clash 的连接日志或 mitmproxy），K90 的应用代理指向它（Android 17 先给“本地网络”权限，O04.1）。
+准备：本机构建两个 profile 包（都是 `com.tudoukey.swipeworld.v4dev`，先后安装）：默认构建、加 `--dart-define=SWIPE_WORLD_PLAIN_WS_UA=true` 的构建；阶段 1 的 c1 先合并，两个包里 SOOP 都用自己的握手。`adb -s 192.168.1.2:5555 logcat -s flutter` 看弹幕连接日志；抓握手时电脑上开代理工具（例如 Clash 的连接日志或 mitmproxy），K90 的应用代理指向它（Android 17 先给“本地网络”权限，O04.1）。
 
 | 步骤 | 期望 |
 |---|---|
@@ -88,9 +88,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/Q03.1` 或本机工作区；提交信息以 `[Q03.1]` 开头（英文）；不推 master。
-- 提交前：改过的包跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/pure_live` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：改过的包跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

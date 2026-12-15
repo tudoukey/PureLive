@@ -19,9 +19,9 @@
 - `packages/live_core/lib/src/sites/picarto/picarto_api.dart:295-331` 的 `PicartoApi.searchRooms`：`title: name`、`nick: name`、`introduction: bio.isEmpty ? null : bio`（`:310` 解码 HTML 字符）。
 - `packages/live_core/lib/src/sites/chzzk/chzzk_api.dart:725-730`：CHZZK 频道搜索同样 `nick`、`title` 都是频道名，`introduction` 是频道说明（规则通用时也会受影响，见 README 待选 X1）。
 - 2026-10-03 粗查（README“v4 现在”的表）：`nick`、`title` 同一个表达式且带简介的还有快手主播搜索 `kuaishou/kuaishou_api.dart:190-206`（`_searchRoom`，简介是 `author['description']`）、SHOWROOM `showroom/showroom_api.dart:493-509`（`room`，简介是 `profile.description`）；映客 `inke/inke_api.dart:353-364`、PandaTV `pandalive/pandalive_api.dart:676-696`、微博 `weibo/weibo_api.dart:280-297` 没有简介，规则通用也不受影响。第 1 阶段要再核一遍（只查了字面相同的表达式）。
-- `apps/pure_live/lib/shared/rooms/room_cards.dart:82-99` 的 `AudiencePolicy.cardOf`：`title`（空时“未命名直播间”）、`anchorName`（`displayNick`，在播时加“· 已播 N”）。
+- `apps/swipe_world/lib/shared/rooms/room_cards.dart:82-99` 的 `AudiencePolicy.cardOf`：`title`（空时“未命名直播间”）、`anchorName`（`displayNick`，在播时加“· 已播 N”）。
 - `packages/live_ui/lib/src/widgets/room_card.dart:44-126` 的 `RoomCardData`（`title`、`anchorName` 等，没有简介）；`packages/live_ui/lib/src/widgets/live_room_card.dart:309-330` 的 `title()`、`anchorName()` 两行。
-- 搜索页：`apps/pure_live/lib/features/search/search_view.dart:569` 的 `RoomGridCard` → `apps/pure_live/lib/shared/rooms/room_grid.dart:131` 的 `policy.cardOf(...)`。
+- 搜索页：`apps/swipe_world/lib/features/search/search_view.dart:569` 的 `RoomGridCard` → `apps/swipe_world/lib/shared/rooms/room_grid.dart:131` 的 `policy.cardOf(...)`。
 
 ## 3.x 基线
 
@@ -37,7 +37,7 @@
 
 ## 范围
 
-- 可以改：`apps/pure_live/lib/shared/rooms/room_cards.dart`（`cardOf` 第二行的文字）；需要时 `packages/live_ui/lib/src/widgets/room_card.dart` 的 `RoomCardData` 加一个可选字段（只加不改）；对应测试；本文件夹（`page.json`、`src/`、效果图）。
+- 可以改：`apps/swipe_world/lib/shared/rooms/room_cards.dart`（`cardOf` 第二行的文字）；需要时 `packages/live_ui/lib/src/widgets/room_card.dart` 的 `RoomCardData` 加一个可选字段（只加不改）；对应测试；本文件夹（`page.json`、`src/`、效果图）。
 - 不能改：卡片的尺寸、行数、样式（A09.1）；长按菜单；平台层的搜索解析；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义。
 
 ## 方案和阶段
@@ -49,10 +49,10 @@
 
 ## 测试
 
-- 改之前会失败：`apps/pure_live/test/features/search/search_test.dart` 加用例：用 `fixtures/picarto/S03-search` 解析出的房间（有 `bio` 的那几个）建卡片，断言 `room-card-anchor-name` 的文字是简介第一行（现在是频道名）。
+- 改之前会失败：`apps/swipe_world/test/features/search/search_test.dart` 加用例：用 `fixtures/picarto/S03-search` 解析出的房间（有 `bio` 的那几个）建卡片，断言 `room-card-anchor-name` 的文字是简介第一行（现在是频道名）。
 - 加：没有简介的 Picarto 结果仍显示频道名；标题和主播名不同的房间（例如哔哩哔哩）不变；简介有换行时只取第一行。
-- `apps/pure_live/test/shared/shared_test.dart` 里 `cardOf` 的已有断言照旧通过。
-- 测试不访问真实平台，定时器至少 1 秒；`apps/pure_live` 跑 `flutter analyze`、全部 `flutter test`、`dart format --output=none --set-exit-if-changed .`；`python3 tools/gate/check_ui_structure.py`。
+- `apps/swipe_world/test/shared/shared_test.dart` 里 `cardOf` 的已有断言照旧通过。
+- 测试不访问真实平台，定时器至少 1 秒；`apps/swipe_world` 跑 `flutter analyze`、全部 `flutter test`、`dart format --output=none --set-exit-if-changed .`；`python3 tools/gate/check_ui_structure.py`。
 
 ## 真机验证（维护者在 K90 上做）
 
@@ -71,7 +71,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 效果图：`tools/ui/mock/README.md`；`python3 tools/ui/mock/render.py docs/A-界面设计/A09-浏览界面/A09.11-Picarto搜索卡片简介/src/`；评审页 `python3 tools/ui/mock/page.py docs/A-界面设计/A09-浏览界面/A09.11-Picarto搜索卡片简介/page.json`。
 - 分支 `ai/A09.11` 或本机工作区；提交信息以 `[A09.11]` 开头（英文）；不推 master。
 - 提交前：`dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。

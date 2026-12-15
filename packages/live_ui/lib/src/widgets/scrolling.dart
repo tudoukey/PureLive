@@ -5,14 +5,14 @@ import 'package:scroll_animator/scroll_animator.dart';
 
 /// Short enough to feel immediate on high-refresh displays while leaving the
 /// tab indicator and page transition enough frames to look linear.
-const Duration pureLiveTabTransitionDuration = Duration(milliseconds: 220);
+const Duration swipeWorldTabTransitionDuration = Duration(milliseconds: 220);
 
 /// Content lists: on a phone or tablet the damped edge of the refreshable
 /// lists everywhere (A03.5: past an end the list follows the finger ever
 /// more heavily, at most the 0.52 of 3.x's lists, and springs back with
 /// [AppMotion.refreshSpring]); on a desktop the hard edge its wheel and
 /// scroll bars expect.
-class PureLiveScrollPhysics extends ScrollPhysics {
+class SwipeWorldScrollPhysics extends ScrollPhysics {
   /// Creates the physics.
   const new({super.parent});
 
@@ -23,12 +23,12 @@ class PureLiveScrollPhysics extends ScrollPhysics {
 
   /// The physics for this platform over [parent].
   ScrollPhysics get _platform =>
-      _touch ? PureLiveDampedScrollPhysics(parent: parent) : ClampingScrollPhysics(parent: parent);
+      _touch ? SwipeWorldDampedScrollPhysics(parent: parent) : ClampingScrollPhysics(parent: parent);
 
   @override
   ScrollPhysics applyTo(ScrollPhysics? ancestor) {
     final parent = buildParent(ancestor);
-    return _touch ? PureLiveDampedScrollPhysics(parent: parent) : ClampingScrollPhysics(parent: parent);
+    return _touch ? SwipeWorldDampedScrollPhysics(parent: parent) : ClampingScrollPhysics(parent: parent);
   }
 
   // Used without [applyTo] (as another physics' parent, or the scroll
@@ -67,13 +67,13 @@ class PureLiveScrollPhysics extends ScrollPhysics {
 /// The damped edge (A03.5): iOS's deceleration and rubber band, which are
 /// 3.x's refreshable lists' (easy_refresh's `_ERScrollPhysics`), springing
 /// back with [AppMotion.refreshSpring].
-class PureLiveDampedScrollPhysics extends BouncingScrollPhysics {
+class SwipeWorldDampedScrollPhysics extends BouncingScrollPhysics {
   /// Creates the physics.
   const new({super.parent});
 
   @override
-  PureLiveDampedScrollPhysics applyTo(ScrollPhysics? ancestor) =>
-      PureLiveDampedScrollPhysics(parent: buildParent(ancestor));
+  SwipeWorldDampedScrollPhysics applyTo(ScrollPhysics? ancestor) =>
+      SwipeWorldDampedScrollPhysics(parent: buildParent(ancestor));
 
   @override
   SpringDescription get spring => AppMotion.refreshSpring;
@@ -83,13 +83,13 @@ class PureLiveDampedScrollPhysics extends BouncingScrollPhysics {
 /// platform (A03.5; a hard one before), and never left before the first or
 /// after the last item when the content shrinks while the route stays
 /// mounted.
-class PureLiveBoundedScrollPhysics extends PureLiveDampedScrollPhysics {
+class SwipeWorldBoundedScrollPhysics extends SwipeWorldDampedScrollPhysics {
   /// Creates the physics.
   const new({super.parent});
 
   @override
-  PureLiveBoundedScrollPhysics applyTo(ScrollPhysics? ancestor) =>
-      PureLiveBoundedScrollPhysics(parent: buildParent(ancestor));
+  SwipeWorldBoundedScrollPhysics applyTo(ScrollPhysics? ancestor) =>
+      SwipeWorldBoundedScrollPhysics(parent: buildParent(ancestor));
 
   @override
   double adjustPositionForNewDimensions({
@@ -111,7 +111,7 @@ class PureLiveBoundedScrollPhysics extends PureLiveDampedScrollPhysics {
   }
 }
 
-/// The pages of a `TabBarView`: [PureLiveBoundedScrollPhysics]'s damped
+/// The pages of a `TabBarView`: [SwipeWorldBoundedScrollPhysics]'s damped
 /// edges past the first and the last page, a firmer spring and Android
 /// ViewPager's fling rule (research 2026-10-02
 /// S3). A release turns the page by itself only when at least
@@ -119,14 +119,14 @@ class PureLiveBoundedScrollPhysics extends PureLiveDampedScrollPhysics {
 /// otherwise the page turns only when dragged past half, so the sideways
 /// part of an upward scroll does not turn it. The page settles with
 /// [AppMotion.pageSpring] in about 0.27 s, in step with a tapped tab
-/// ([pureLiveTabTransitionDuration]).
-class PureLivePageScrollPhysics extends PureLiveBoundedScrollPhysics {
+/// ([swipeWorldTabTransitionDuration]).
+class SwipeWorldPageScrollPhysics extends SwipeWorldBoundedScrollPhysics {
   /// Creates the physics.
   const new({super.parent});
 
   @override
-  PureLivePageScrollPhysics applyTo(ScrollPhysics? ancestor) =>
-      PureLivePageScrollPhysics(parent: buildParent(ancestor));
+  SwipeWorldPageScrollPhysics applyTo(ScrollPhysics? ancestor) =>
+      SwipeWorldPageScrollPhysics(parent: buildParent(ancestor));
 
   // The page physics `TabBarView` and `PageView` wrap this in read these
   // from their parent.
@@ -144,7 +144,7 @@ class PureLivePageScrollPhysics extends PureLiveBoundedScrollPhysics {
 /// A scroll controller that turns discrete mouse-wheel steps on Windows into
 /// one continuous movement (Chromium's ease-in-out curve); a plain controller
 /// elsewhere, so touch keeps Flutter's own scrolling.
-ScrollController createPureLiveScrollController({double initialScrollOffset = 0}) {
+ScrollController createSwipeWorldScrollController({double initialScrollOffset = 0}) {
   if (defaultTargetPlatform == TargetPlatform.windows) {
     return AnimatedScrollController(
       animationFactory: const ChromiumEaseInOut(),
@@ -158,7 +158,7 @@ ScrollController createPureLiveScrollController({double initialScrollOffset = 0}
 /// pages without a controller of their own scroll smoothly with the wheel on
 /// Windows. Per route: a controller at the app root would attach to several
 /// offstage routes and tab views.
-class PureLiveRouteScrollScope extends StatelessWidget {
+class SwipeWorldRouteScrollScope extends StatelessWidget {
   /// Wraps a route's [child].
   const new({required this.child, super.key});
 

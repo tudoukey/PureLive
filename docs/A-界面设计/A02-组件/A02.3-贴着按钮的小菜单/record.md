@@ -52,7 +52,7 @@
 ## 测试
 
 - `packages/live_ui`：新 `test/small_menu_test.dart` 12 条（横屏 7 档向上和滚动、3 档向上和右对齐、展开方向和淡入、减少动态效果、长列表当前项可见、标题行和说明行按实测高度、转屏关闭、`showAppMenu` 横屏向上并滚动、竖屏向下和左对齐、方向键和回车、返回键和 Esc、平板上下两种）；原有 `app_menu_test.dart` 不用改。全部 111 条通过；`dart format`、`flutter analyze` 无问题。
-- `apps/pure_live`：`live_play_popups_test.dart` 横屏一条加了“菜单底 = 外框顶 − 4、不出屏幕”；`flutter analyze` 无问题；全部 `flutter test` 741 条通过。
+- `apps/swipe_world`：`live_play_popups_test.dart` 横屏一条加了“菜单底 = 外框顶 − 4、不出屏幕”；`flutter analyze` 无问题；全部 `flutter test` 741 条通过。
 - 根目录 `python3 tools/gate/check_ui_structure.py` 通过。
 
 ## 改了哪些文件
@@ -60,7 +60,7 @@
 - 新增 `packages/live_ui/lib/src/widgets/anchored_menu.dart`（不从 `live_ui.dart` 导出，只给两个菜单函数用）。
 - `packages/live_ui/lib/src/widgets/stream_menu_button.dart`：`showSmallMenu` 改用新路由；按钮的菜单贴外框；标题行改为普通组件。
 - `packages/live_ui/lib/src/widgets/app_menu.dart`：`showAppMenu` 改用新路由；`appMenuGap` 仍是 4。
-- 新增 `packages/live_ui/test/small_menu_test.dart`；`apps/pure_live/test/features/live_play/live_play_popups_test.dart` 加断言。
+- 新增 `packages/live_ui/test/small_menu_test.dart`；`apps/swipe_world/test/features/live_play/live_play_popups_test.dart` 加断言。
 
 ## 和以前不同的地方（偏差）
 
@@ -90,7 +90,7 @@
 ## 可能和别的任务冲突的文件
 
 - `packages/live_ui/lib/src/widgets/app_menu.dart`、`stream_menu_button.dart`、新文件 `anchored_menu.dart`：A02.2（弹窗组件，依赖 A02.3）、A02.1、A07.12（直播间子弹窗，依赖 A02.3）会改到小菜单，应在本任务合并后再开。
-- `apps/pure_live/test/features/live_play/live_play_popups_test.dart`：只加了几行断言，A07.12 等改直播间弹窗的任务可能同时改这个测试文件。
+- `apps/swipe_world/test/features/live_play/live_play_popups_test.dart`：只加了几行断言，A07.12 等改直播间弹窗的任务可能同时改这个测试文件。
 
 ## K90 复查（2026-10-08，master ce7640a5b）
 

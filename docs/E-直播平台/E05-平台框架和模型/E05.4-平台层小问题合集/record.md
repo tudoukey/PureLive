@@ -20,8 +20,8 @@
 
 ## 根因
 
-- 1：`apps/pure_live/lib/shared/rooms/room_feed.dart:483`（改前）`hasMore = chunk.hasMore && chunk.rooms.isNotEmpty && unchanged < 2`：克拉克拉适配器去重后的空页（`hasMore: true`）被共用列表直接当成到底；“连续两页没有新房间才到底”（3.x）本来由 `unchanged < 2` 管，`chunk.rooms.isNotEmpty` 是 4.x 多加的。
-- 2：`apps/pure_live/lib/features/search/search_capability.dart:139`（改前）LOOK 写成 `roomLookup`，照搬 3.x `lib/modules/search/search_capability.dart:111-115`（3.x 自己就和实现不一致）；实现（`looklive_site.dart:225-260`）在推荐里按号码、名字、标题筛。
+- 1：`apps/swipe_world/lib/shared/rooms/room_feed.dart:483`（改前）`hasMore = chunk.hasMore && chunk.rooms.isNotEmpty && unchanged < 2`：克拉克拉适配器去重后的空页（`hasMore: true`）被共用列表直接当成到底；“连续两页没有新房间才到底”（3.x）本来由 `unchanged < 2` 管，`chunk.rooms.isNotEmpty` 是 4.x 多加的。
+- 2：`apps/swipe_world/lib/features/search/search_capability.dart:139`（改前）LOOK 写成 `roomLookup`，照搬 3.x `lib/modules/search/search_capability.dart:111-115`（3.x 自己就和实现不一致）；实现（`looklive_site.dart:225-260`）在推荐里按号码、名字、标题筛。
 - 3：`room_controller.dart:859`（改前）`_danmakuStage` 只看阶段，不看有没有参数；AcFun 付费直播 `_withBroadcast` 不带 `danmakuData`，`connect(null)` 在 `connection_base.dart:55` 抛 `ArgumentError`，落到“弹幕连接失败”。
 - 4：`baidulive_site.dart:319-321`（改前）刷新调 `BaiduLiveApi.liveRoom` 不带参数，`liveRoom` 的 `danmakuData: withData ? … : null` 把同一个回答里的新聊天地址丢掉；`refreshDetail` 用 `mergeFrom` 合并，旧的过期地址留着，弹幕结束后每次刷新都用它重连。
 - 5：多画面（`multiview_controller.dart:486-490`）对所有平台都用 `getRoomDetailForRecording` 建格子（34 个平台都实现了 `LiveSiteRecordRoomResolver`），`:876` 没有参数就不连；六间房、AcFun、克拉克拉等 9 家的录制详情特意不带参数（照 3.x 录制器“不需要弹幕”），于是多画面里没有弹幕。录制自己的弹幕走 `getRoomDetail`（`app/recording.dart:52`），不受影响；`live_record`、`live_store` 不存 `danmakuData`。
@@ -53,9 +53,9 @@
 
 ## 改了哪些文件
 
-- 阶段 1：`apps/pure_live/lib/shared/rooms/room_feed.dart`、`apps/pure_live/lib/features/search/search_capability.dart`；测试 `popular_test.dart`、`search_test.dart`。
-- 阶段 2：`apps/pure_live/lib/features/live_play/logic/room_controller.dart`（只改 `_danmakuStage`）；`packages/live_core/lib/src/sites/` 下 `baidulive/baidulive_api.dart`、`baidulive/baidulive_site.dart`、`sixroom`、`acfun`、`kilakila`、`chzzk`、`kick`、`missevan`、`picarto`、`soop`、`steambroadcast` 的 `*_site.dart`；测试 `live_play_controller_test.dart`、`live_play_support.dart`（`liveRoom` 加 `danmakuData` 参数）、`multiview_controller_test.dart` 和上面 10 个平台的 `*_site_test.dart`。
-- 阶段 3：新文件 `packages/live_core/lib/src/legacy_placeholders.dart`、`packages/live_core/test/legacy_placeholders_test.dart`；`live_core.dart`（导出占位名，去掉 `live_danmaku.dart`）；删 `packages/live_core/lib/src/live_danmaku.dart`；`live_site.dart`；注释：`apps/pure_live/lib/app/services.dart`、`packages/live_danmaku/lib/src/registry.dart`、`missevan_site.dart`、`fc2live_site.dart`、`douyu_site.dart`；`packages/live_core/test` 下 25 个文件删断言；`packages/live_danmaku/test/connection_test.dart` 一处说明文字。
+- 阶段 1：`apps/swipe_world/lib/shared/rooms/room_feed.dart`、`apps/swipe_world/lib/features/search/search_capability.dart`；测试 `popular_test.dart`、`search_test.dart`。
+- 阶段 2：`apps/swipe_world/lib/features/live_play/logic/room_controller.dart`（只改 `_danmakuStage`）；`packages/live_core/lib/src/sites/` 下 `baidulive/baidulive_api.dart`、`baidulive/baidulive_site.dart`、`sixroom`、`acfun`、`kilakila`、`chzzk`、`kick`、`missevan`、`picarto`、`soop`、`steambroadcast` 的 `*_site.dart`；测试 `live_play_controller_test.dart`、`live_play_support.dart`（`liveRoom` 加 `danmakuData` 参数）、`multiview_controller_test.dart` 和上面 10 个平台的 `*_site_test.dart`。
+- 阶段 3：新文件 `packages/live_core/lib/src/legacy_placeholders.dart`、`packages/live_core/test/legacy_placeholders_test.dart`；`live_core.dart`（导出占位名，去掉 `live_danmaku.dart`）；删 `packages/live_core/lib/src/live_danmaku.dart`；`live_site.dart`；注释：`apps/swipe_world/lib/app/services.dart`、`packages/live_danmaku/lib/src/registry.dart`、`missevan_site.dart`、`fc2live_site.dart`、`douyu_site.dart`；`packages/live_core/test` 下 25 个文件删断言；`packages/live_danmaku/test/connection_test.dart` 一处说明文字。
 
 ## 删掉的公开接口
 
@@ -69,7 +69,7 @@
 
 - 新增 5 个：列表“空页 + 还有下一页不到底、连续两页才到底”、LOOK 说明、直播间“没有参数不连弹幕”、多画面“录制详情的参数被连上”、占位名表；改了 11 个平台测试的期望（百度刷新、9 家录制详情、Kick 新增录制用例）和 AcFun 付费直播录制详情没有参数的断言。
 - 改之前失败的：列表、LOOK、直播间、百度、9 家录制详情、占位名（编译失败）共 14 个；多画面那条用假平台，改前也通过，守的是“多画面用录制详情建格子并连它的参数”这条路。
-- 全部通过：`packages/live_core` 3659 个，`packages/live_danmaku` 1594 个，`apps/pure_live` 全部（见阶段 3 提交前的运行）。
+- 全部通过：`packages/live_core` 3659 个，`packages/live_danmaku` 1594 个，`apps/swipe_world` 全部（见阶段 3 提交前的运行）。
 
 ## 真机上要看的
 

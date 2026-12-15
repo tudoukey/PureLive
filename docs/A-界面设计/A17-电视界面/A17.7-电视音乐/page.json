@@ -1,52 +1,52 @@
 {
   "id": "A17.7",
   "short": "电视音乐对比",
-  "title": "A17.7 电视音乐：pure_live_TV 与新设计对比",
+  "title": "A17.7 电视音乐：SwipeWorld_TV 与新设计对比",
   "version": 1,
   "date": "2026-10-01",
   "status": "待你确认",
-  "intro": "<p>电视上的“音乐”模式（哔哩哔哩的音乐区）：导航轨五项（正在播放、搜索、歌单、推荐、我的），推荐下有每日、动态、排行，我的下有关注、UP主、最近、云端；播放器（歌词、控制栏、音质、播放内核、队列、设置）、歌单（自建、喜欢的歌曲、同步的哔哩哔哩收藏夹、导入）、各种对话框，底部常驻的迷你播放条。手机版没有这个功能，基线是 pure_live_TV（<code>lib/modules/music</code>）。左边照 pure_live_TV 代码还原，右边是新设计；播放器和 A17.6 的视频播放器是同一个组件，卡片、状态页、小菜单、对话框和 A17.6、手机版是同一个组件的电视样式。每张图都标出当前焦点。</p>",
+  "intro": "<p>电视上的“音乐”模式（哔哩哔哩的音乐区）：导航轨五项（正在播放、搜索、歌单、推荐、我的），推荐下有每日、动态、排行，我的下有关注、UP主、最近、云端；播放器（歌词、控制栏、音质、播放内核、队列、设置）、歌单（自建、喜欢的歌曲、同步的哔哩哔哩收藏夹、导入）、各种对话框，底部常驻的迷你播放条。手机版没有这个功能，基线是 SwipeWorld_TV（<code>lib/modules/music</code>）。左边照 SwipeWorld_TV 代码还原，右边是新设计；播放器和 A17.6 的视频播放器是同一个组件，卡片、状态页、小菜单、对话框和 A17.6、手机版是同一个组件的电视样式。每张图都标出当前焦点。</p>",
   "notes": [
     {"kind": "info", "html": "<b>和 A17.6 一起看</b>：视频卡片、控制栏、小菜单、状态页、对话框、导航轨的写法在 A17.6 里定，这里只列音乐自己的问题和改动。字号、焦点、安全边距的说明见 A17.6。"}
   ],
   "sections": [
     {"h": "对比：正在播放", "cols": 2, "figs": [
-      {"img": "v3-now.jpg", "cap": "pure_live_TV", "sub": "队列一行 140 高，一屏 5 首；底部迷你播放条", "frame": "land"},
+      {"img": "v3-now.jpg", "cap": "SwipeWorld_TV", "sub": "队列一行 140 高，一屏 5 首；底部迷你播放条", "frame": "land"},
       {"img": "v4-now.jpg", "cap": "新设计", "sub": "同一个队列行组件（播放器队列面板也用）；播放模式写在标题行", "frame": "land"}
     ]},
     {"h": "对比：歌曲菜单（长按队列里的一首）", "cols": 2, "figs": [
-      {"img": "v3-song-menu.jpg", "cap": "pure_live_TV", "sub": "删除项写成提示文字“已从队列移除”", "frame": "land"},
+      {"img": "v3-song-menu.jpg", "cap": "SwipeWorld_TV", "sub": "删除项写成提示文字“已从队列移除”", "frame": "land"},
       {"img": "v4-song-menu.jpg", "cap": "新设计", "sub": "同一个对话框组件；写“从队列移除”", "frame": "land"}
     ]},
     {"h": "对比：播放器", "cols": 2, "figs": [
-      {"img": "v3-player.jpg", "cap": "pure_live_TV", "sub": "纯音频时：封面 + 歌词；控制栏是另一套小胶囊；焦点在“暂停”", "frame": "land"},
+      {"img": "v3-player.jpg", "cap": "SwipeWorld_TV", "sub": "纯音频时：封面 + 歌词；控制栏是另一套小胶囊；焦点在“暂停”", "frame": "land"},
       {"img": "v4-player.jpg", "cap": "新设计", "sub": "和视频播放器同一个控制栏；加“列表循环”；焦点在播放 / 暂停", "frame": "land"}
     ]},
     {"h": "对比：音质（播放内核同）", "cols": 2, "figs": [
-      {"img": "v3-player-quality.jpg", "cap": "pure_live_TV", "sub": "选项在控制条里往上展开，盖住歌词", "frame": "land"},
+      {"img": "v3-player-quality.jpg", "cap": "SwipeWorld_TV", "sub": "选项在控制条里往上展开，盖住歌词", "frame": "land"},
       {"img": "v4-player-quality.jpg", "cap": "新设计", "sub": "手机的清晰度小菜单，贴着按钮", "frame": "land"}
     ]},
     {"h": "对比：播放器里的队列", "cols": 2, "figs": [
-      {"img": "v3-player-queue.jpg", "cap": "pure_live_TV", "sub": "和正在播放页不同的行；播放模式是没有文字的图标", "frame": "land"},
+      {"img": "v3-player-queue.jpg", "cap": "SwipeWorld_TV", "sub": "和正在播放页不同的行；播放模式是没有文字的图标", "frame": "land"},
       {"img": "v4-player-queue.jpg", "cap": "新设计", "sub": "同一个队列行；“列表循环 ⌄”写出来", "frame": "land"}
     ]},
     {"h": "对比：歌单", "cols": 2, "figs": [
-      {"img": "v3-playlists.jpg", "cap": "pure_live_TV", "sub": "自建歌单 6 列，同步的收藏夹 4 列", "frame": "land"},
+      {"img": "v3-playlists.jpg", "cap": "SwipeWorld_TV", "sub": "自建歌单 6 列，同步的收藏夹 4 列", "frame": "land"},
       {"img": "v4-playlists.jpg", "cap": "新设计", "sub": "结构不变；收藏夹一组写明“哔哩哔哩收藏夹”", "frame": "land"}
     ]},
     {"h": "对比：歌单详情", "cols": 2, "figs": [
-      {"img": "v3-playlist.jpg", "cap": "pure_live_TV", "sub": "打开时焦点在“返回”", "frame": "land"},
+      {"img": "v3-playlist.jpg", "cap": "SwipeWorld_TV", "sub": "打开时焦点在“返回”", "frame": "land"},
       {"img": "v4-playlist.jpg", "cap": "新设计", "sub": "焦点在“播放全部”；歌曲行和队列同一个组件", "frame": "land"}
     ]},
     {"h": "对比：推荐 · 每日", "cols": 2, "figs": [
-      {"img": "v3-daily.jpg", "cap": "pure_live_TV", "sub": "音乐卡片（和视频卡片不是一个）", "frame": "land"},
+      {"img": "v3-daily.jpg", "cap": "SwipeWorld_TV", "sub": "音乐卡片（和视频卡片不是一个）", "frame": "land"},
       {"img": "v4-daily.jpg", "cap": "新设计", "sub": "A17.6 同一种视频卡片；收藏夹和重新生成放在标签栏右边", "frame": "land"}
     ]},
     {"h": "对比：加入歌单", "cols": 2, "figs": [
-      {"img": "v3-add.jpg", "cap": "pure_live_TV", "sub": "看不出歌已经在哪些歌单里；新建歌单后不会把歌加进去", "frame": "land"},
+      {"img": "v3-add.jpg", "cap": "SwipeWorld_TV", "sub": "看不出歌已经在哪些歌单里；新建歌单后不会把歌加进去", "frame": "land"},
       {"img": "v4-add.jpg", "cap": "新设计", "sub": "已在的写“已在”；“新建歌单并加入”", "frame": "land"}
     ]},
-    {"h": "没单独出图的界面", "html": "<p>同一类界面只画了一张代表，其余照下表套用同一个组件。</p>", "table": {"hdr": ["界面", "pure_live_TV", "新设计"], "rows": [
+    {"h": "没单独出图的界面", "html": "<p>同一类界面只画了一张代表，其余照下表套用同一个组件。</p>", "table": {"hdr": ["界面", "SwipeWorld_TV", "新设计"], "rows": [
       ["推荐 · 动态、排行", "音乐卡片网格（动态和视频模式共用）", "同每日：A17.6 的视频卡片"],
       ["搜索（搜索B站歌曲、MV、演唱会）", "输入框 +“搜索”+ 热搜榜，结果是音乐卡片", "和视频搜索同一个页面组件（A17.6），提示文字不同"],
       ["我的 · 关注（专辑 / UP主）", "里面又有一层标签“专辑（n）”“UP主（n）”；专辑可多选“保存到歌单”", "同一个标签栏；内层“UP主”改名（选择 Y2）"],
@@ -63,7 +63,7 @@
       ["迷你播放条", "底部常驻：头像、歌名、UP、时间、喜欢、加入歌单、上一首、播放 / 暂停、下一首、进度", "照旧"],
       ["空、加载、出错", "原始异常文字，没有重试；正在播放为空时只有一句话", "同一个状态组件；队列为空时给“去推荐”“去搜索”"]
     ]}},
-    {"h": "pure_live_TV 的问题", "problems": [
+    {"h": "SwipeWorld_TV 的问题", "problems": [
       ["M1", "同一个播放队列两种行：正在播放页（MusicSongRow，140 高、两行图标）和播放器队列面板（_QueueRow，选中时整行填主色）；歌单、最近、收藏夹又用 MusicSongRow", "<code>pages/playback/widgets/player_queue_panel.dart:13</code>、<code>widgets/music_song_row.dart:16</code>"],
       ["M2", "播放模式（列表循环、单曲循环、随机播放）只在队列面板标题栏的一个没有文字的图标里，按一下换一种；列表循环的图标和视频的“选集”相同", "<code>player_queue_panel.dart:303-309</code>"],
       ["M3", "音质、播放内核的选项在控制条里往上展开成一列（盖住歌词），和视频的画质菜单、手机的清晰度小菜单都不一样", "<code>player_control_bar_parts.dart:417-450</code>"],
@@ -141,7 +141,7 @@
     {"h": "需要你选的", "choices": [
       {"id": "Y1", "title": "播放模式放哪", "options": ["控制栏、正在播放页、队列面板各一个带文字的“列表循环 ⌄”。", "只在队列面板标题栏，加上文字。"]},
       {"id": "Y2", "title": "两个“UP主”", "options": ["分开叫：我的下的标签叫“B站关注”，关注里的叫“关注的UP主”。", "合并成一个“UP主”标签，分“本机关注”“哔哩哔哩关注”两组。"]},
-      {"id": "Y3", "title": "歌单网格列数", "options": ["照 pure_live_TV：自建歌单 6 列，收藏夹 4 列。", "都按计划书 5.5 节 4 列。"]}
+      {"id": "Y3", "title": "歌单网格列数", "options": ["照 SwipeWorld_TV：自建歌单 6 列，收藏夹 4 列。", "都按计划书 5.5 节 4 列。"]}
     ]},
     {"h": "性能要点", "list": [
       "播放器只有一个（视频和音乐共用 VOD 控制器），音乐在后台播放时只保留迷你播放条和通知，不保留播放器页面。",

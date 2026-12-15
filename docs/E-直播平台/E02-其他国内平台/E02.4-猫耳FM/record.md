@@ -5,7 +5,7 @@
 - 样本：`fixtures/missevan`，14 个真实接口录制（2026-09-27，直连，匿名），来自归档；另有弹幕样本 `danmaku/S06-live`（D01 用）。
 - 参考：
   - 归档 v4 的猫耳适配器和规格（`spec/sites/missevan.md`，回归条目 REG-MISSEVAN-001～005）；
-  - pure_live_TV `fbbe6521`：与 v3 相同，只是文字多语言化、改用 `copyWith`、去掉可空标注（对照笔记 `small_diffs.txt`、`sub_A.md`），没有行为修复。
+  - SwipeWorld_TV `fbbe6521`：与 v3 相同，只是文字多语言化、改用 `copyWith`、去掉可空标注（对照笔记 `small_diffs.txt`、`sub_A.md`），没有行为修复。
 
 照 E01.1 哔哩哔哩：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。
 

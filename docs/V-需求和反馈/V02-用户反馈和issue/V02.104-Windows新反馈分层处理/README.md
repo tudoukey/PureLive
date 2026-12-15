@@ -1,6 +1,6 @@
 # V02.104 Windows新反馈分层处理
 
-来源：[327](https://github.com/wzgrx/PureLive/issues/327)。
+来源：[327](https://github.com/tudoukey/SwipeWorld/issues/327)。
 
 将327启动迁移与GPU/VDD分开处理，不把报告者归因当已证根因。
 

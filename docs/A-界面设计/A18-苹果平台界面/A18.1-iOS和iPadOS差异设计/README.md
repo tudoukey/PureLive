@@ -17,7 +17,7 @@
 | A18.1-03 | 系统画中画 | 画面上栏的小窗按钮；（可选）离开应用时自动 | iPhone、iPad | 播放、暂停、按钮显示、藏到边上、系统不允许 |
 | A18.1-04 | 后台播放和锁屏“正在播放” | 播放中离开应用、锁屏 | 系统 | 开、关（设置“后台播放”） |
 | A18.1-05 | 分享出去（系统分享面板） | 直播间菜单“分享”、卡片长按“分享” | iPhone 底部面板；iPad 贴着按钮的气泡 | 正常、失败 |
-| A18.1-06 | 分享进来（共享扩展） | 其他应用的分享面板里选“纯粹直播” | 系统 | 直播间链接、分享口令、播放列表和节目单文件、不认识的内容 |
+| A18.1-06 | 分享进来（共享扩展） | 其他应用的分享面板里选“刷界” | 系统 | 直播间链接、分享口令、播放列表和节目单文件、不认识的内容 |
 | A18.1-07 | 剪贴板口令 | 回到前台 | iPhone、iPad | 剪贴板有新文字、没有；识别成功、不是口令 |
 | A18.1-08 | iPad 分屏和台前调度 | 系统 | 1/3、1/2、2/3、全屏、台前调度窗口 | 宽度跨过 600、840 时换排法 |
 | A18.1-09 | 外接键盘快捷键 | 按住 ⌘ 显示列表 | iPad（iPhone 接键盘同） | — |
@@ -26,7 +26,7 @@
 
 ## v3 在 iPhone、iPad 上的样子（按代码）
 
-**原生工程**（`ios/Runner/Info.plist`）：iPhone 支持竖屏和左右横屏，iPad 四个方向都支持（:93-104）；没写 `UIRequiresFullScreen`，iPad 可以分屏和台前调度；`UIApplicationSupportsIndirectInputEvents`（:87）让触控板和鼠标的指针事件进到 Flutter；`CADisableMinimumFrameDurationOnPhone`（:5）放开 120 赫兹，`AppDelegate.swift:16-41` 有 `pure_live/display_mode` 通道；**没有 `UIBackgroundModes`**（后台音频）；有共享扩展 `ShareExtension`，但 `ShareViewController.swift:11-32` 是 Xcode 模板（`SLComposeServiceViewController`，点“发布”只是结束），应用里只在 Android 接收分享（`main.dart:105-106`）。
+**原生工程**（`ios/Runner/Info.plist`）：iPhone 支持竖屏和左右横屏，iPad 四个方向都支持（:93-104）；没写 `UIRequiresFullScreen`，iPad 可以分屏和台前调度；`UIApplicationSupportsIndirectInputEvents`（:87）让触控板和鼠标的指针事件进到 Flutter；`CADisableMinimumFrameDurationOnPhone`（:5）放开 120 赫兹，`AppDelegate.swift:16-41` 有 `swipe_world/display_mode` 通道；**没有 `UIBackgroundModes`**（后台音频）；有共享扩展 `ShareExtension`，但 `ShareViewController.swift:11-32` 是 Xcode 模板（`SLComposeServiceViewController`，点“发布”只是结束），应用里只在 Android 接收分享（`main.dart:105-106`）。
 
 **安全区**：竖屏直播间是 `Scaffold` 的顶栏加 `SafeArea` 的正文（`live_play_content.dart:550-554`），内容从灵动岛下面开始、弹幕列表停在主屏指示条上面，和 Android 一样。横屏全屏时 `SystemUiMode.immersiveSticky` 隐藏状态栏（`player/utils/fullscreen.dart:291-297`），控制层**不避开安全区**：上栏、下栏只有 8 的边距（`video_controller_panel.dart:321`、`:1425`），锁定按钮在右边正中、离边 20（`:1009-1025`）——手机转到灵动岛在右边时，锁定按钮正好被灵动岛挡住；下栏贴着主屏指示条。
 
@@ -55,7 +55,7 @@
 | I3 | 竖屏直播的竖屏全屏只在 Android 有 | `live_play_content.dart:575-580` |
 | I4 | 全屏时左边缘滑动没有反应（Android 的返回键却能退出全屏），同一条退出链两个平台不一样 | `live_play_back_scope.dart:120-121` |
 | I5 | iPad 上分享直接失败：系统分享面板不知道从哪个按钮弹出，提示“分享失败，请重试”（标题还是英文 Error） | `share_command_handler.dart:64-66`、`:217-220` |
-| I6 | 从别的应用分享到纯粹直播没用：弹出 Xcode 模板的发布框，点“发布”什么也不做；应用只在 Android 接收分享 | `ShareViewController.swift:11-32`；`main.dart:105-106` |
+| I6 | 从别的应用分享到刷界没用：弹出 Xcode 模板的发布框，点“发布”什么也不做；应用只在 Android 接收分享 | `ShareViewController.swift:11-32`；`main.dart:105-106` |
 | I7 | 每次回到前台都读剪贴板，iOS 每次都弹“是否允许粘贴” | `desktop_manager.dart:596-625`；`main.dart:53` |
 | I8 | 外接键盘没有 Cmd 组合键，⌘F、⌘, 这些 iPad 用户习惯的键都没用，按住 ⌘ 的快捷键列表是空的 | `video_keyboard.dart:53-80` |
 | I9 | iPad 2/3 分屏、台前调度的中等宽度时直播间按 680 分栏，画面只剩一小块（A07.5 的 W1） | `live_play_content.dart` 的 680 分界 |
@@ -72,7 +72,7 @@
 | c5 | 增强 | 后台播放：“后台播放”开关 iOS 也显示（同一个设置组件，A11.3）；打开时离开应用继续出声，锁屏和控制中心显示“正在播放” | I2 |
 | c6 | 修改 | 竖屏全屏 iPhone 也有，做法同 Android（A07.2），上方两行从灵动岛下面开始 | I3 |
 | c7 | 修改 | 分享出去：iPhone 从底部弹系统分享面板（同 v3）；iPad 从点的那个按钮旁边弹系统的分享气泡（菜单里点“分享”时从右上角的菜单按钮弹出） | I5 |
-| c8 | 修改 | 分享进来：在别的应用的分享面板选“纯粹直播”直接打开应用，按 Android 收到分享的做法处理（直播间链接进直播间，口令弹 A06.3 的“口令导入”，播放列表和节目单文件导入，不认识的内容提示），不再弹空白的发布框 | I6 |
+| c8 | 修改 | 分享进来：在别的应用的分享面板选“刷界”直接打开应用，按 Android 收到分享的做法处理（直播间链接进直播间，口令弹 A06.3 的“口令导入”，播放列表和节目单文件导入，不认识的内容提示），不再弹空白的发布框 | I6 |
 | c9 | 修改 | 剪贴板口令：回到前台时只查剪贴板“有没有新文字”（不读内容，系统不弹提示），有就在底部出一条提示“剪贴板里有新内容，要识别分享口令吗？[识别]”，6 秒后自动消失；点“识别”才读（系统问一次“允许粘贴”，用户在系统设置里选“允许”后不再问）（选择 Q1） | I7 |
 | c10 | 增强 | 外接键盘：v3 的单键照旧；加一组 Cmd 组合键，和 macOS 菜单栏同一套（A18.2），按住 ⌘ 时系统列出（选择 Q3） | I8 |
 | c11 | 修改 | iPad 分屏和台前调度只按窗口宽度换排法（计划书 5.1）：小于 600 用手机排法（底部导航、直播间上下排），600 以上侧边导航，直播间 840 以上才左右分栏；窗口变宽变窄时播放不中断；台前调度窗口左上角的系统窗口按钮（iPadOS 26 起）给它留出位置，和 macOS 同一个做法 | I9 |
@@ -156,7 +156,7 @@
 ## 交给其他任务的
 
 - A11.3：“后台播放”开关 iOS 也显示（c5）。
-- R02.1、A11.4：“界面刷新率”v3 只在 Android、Windows 显示（`general_settings_page.dart:24`），iOS 原生已经有 `pure_live/display_mode`，iPhone Pro 上也应显示。
+- R02.1、A11.4：“界面刷新率”v3 只在 Android、Windows 显示（`general_settings_page.dart:24`），iOS 原生已经有 `swipe_world/display_mode`，iPhone Pro 上也应显示。
 - A07.2：iPhone 也有竖屏全屏（c6，A07.2 已写“iPhone 同 Android 手机”）。
 - A07.1、A07.4、A07.5：iOS 上栏显示小窗按钮、不显示投屏；菜单里没有“投屏”（随 A07.8 的 c5）。
 - A06.3：iOS 的更新按钮是“去下载页”（c13，本页已定，A06.3 改说明即可）。
@@ -209,7 +209,7 @@
 ## 实现和验证
 
 - 实现：**还没开发**（登记表“已确认”，第三档，没有阶段记录）。按 D-004，苹果平台排在所有客户端最后，[specs/UI.md](../../../specs/UI.md) 第 5.6 节“暂时只设计、不构建”。开发的要求、阶段、测试和真机步骤都在 [brief.md](brief.md)；前提是苹果平台的工程（[X04](../../../X-多端客户端/X04-iOS和iPadOS/README.md)、[X05](../../../X-多端客户端/X05-macOS/README.md)）。
-- 现在的代码：4.x 没有 `ios/` 工程（X04.1 未开始）。代码里已经有的 iOS 分支：“后台播放”iOS 也显示（`apps/pure_live/lib/features/settings/settings_catalog.dart:790`，即本页 c5 交给 A11.3 的那一半）、竖屏全屏 iOS 也有（`features/live_play/player/player_controls.dart:70` 的 `RoomPlatform.mobile`，c6）、弹性滚动（`packages/live_ui/lib/src/widgets/scrolling.dart:18`）。v3 的几个问题 4.x 照样有：iOS 回到前台直接读剪贴板（`app/intake/clipboard_rooms.dart:93`，只有 Android 有 `stamp`）、iPad 分享不给弹出位置（`platform/plugins.dart:95`）、直播间快捷键没有 Cmd 组合（`features/live_play/live_play_page.dart:737-750`）、全屏时不让返回（`:731` 的 `PopScope`）。
+- 现在的代码：4.x 没有 `ios/` 工程（X04.1 未开始）。代码里已经有的 iOS 分支：“后台播放”iOS 也显示（`apps/swipe_world/lib/features/settings/settings_catalog.dart:790`，即本页 c5 交给 A11.3 的那一半）、竖屏全屏 iOS 也有（`features/live_play/player/player_controls.dart:70` 的 `RoomPlatform.mobile`，c6）、弹性滚动（`packages/live_ui/lib/src/widgets/scrolling.dart:18`）。v3 的几个问题 4.x 照样有：iOS 回到前台直接读剪贴板（`app/intake/clipboard_rooms.dart:93`，只有 Android 有 `stamp`）、iPad 分享不给弹出位置（`platform/plugins.dart:95`）、直播间快捷键没有 Cmd 组合（`features/live_play/live_play_page.dart:737-750`）、全屏时不让返回（`:731` 的 `PopScope`）。
 - 开发前要知道的：本机没有 Mac，原生部分（系统画中画、后台音频、共享扩展、`UIKeyCommand`）只能在 Mac 上做和验；mpv 画面能否交给系统画中画没核对；“交给其他任务的”里 R02.1 / A11.4 的 iPhone Pro 刷新率、A14.1 的苹果系统界面还没有任务。
 - 验证：没有自动测试，也没有设备结果（项目里没有苹果设备）。
 - 留下的问题和去向：见[子分类页](../README.md)“已知问题”。

@@ -5,7 +5,7 @@
   python3 tools/coverage/report.py OUT --json     the same numbers as JSON
 
 OUT is the directory `tools/coverage/run.sh` wrote: `<name>.lcov` and
-`<name>.log` for every member (name = last path segment, e.g. `pure_live`,
+`<name>.log` for every member (name = last path segment, e.g. `swipe_world`,
 `live_core`). The report lists, per member: test files, the test count the
 runner printed (`+N: All tests passed!`), line coverage (LH/LF) of the files the
 tests loaded, and the library files the tests never loaded (they are missing
@@ -24,7 +24,7 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-APP = 'apps/pure_live'
+APP = 'apps/swipe_world'
 LOW = 30.0
 LOWEST = 10
 MIN_LINES = 50

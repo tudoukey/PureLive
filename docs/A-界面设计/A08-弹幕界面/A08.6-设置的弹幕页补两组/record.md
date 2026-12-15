@@ -23,10 +23,10 @@
 ## 改了哪些文件
 
 - `packages/live_store/lib/src/settings/settings.dart`（`showChatGifts`，加进 `Settings.all`）、`lib/src/live_store.dart`（`legacyShowGiftsKey`、`_adoptGiftSwitch`：打开存储时接管一次）
-- `apps/pure_live/lib/shared/danmaku/chat_list_settings.dart`（新）、`pip_danmaku_settings.dart`（新）
-- `apps/pure_live/lib/features/live_play/danmaku/danmaku_settings_panel.dart`、`chat_list.dart`、`logic/room_controller.dart`
-- `apps/pure_live/lib/features/settings/danmaku_page.dart`、`playback_tiles.dart`（`PipDanmakuPage` 正文、去掉不再用的 `highlight`）、`settings_section_view.dart`、`settings_catalog.dart`（搜索行）
-- 测试：`packages/live_store/test/chat_gifts_test.dart`（新）；`apps/pure_live/test/features/settings/settings_danmaku_test.dart`、`settings_playback_test.dart`、`test/features/live_play/live_play_more_test.dart`、`live_play_more_page_test.dart`
+- `apps/swipe_world/lib/shared/danmaku/chat_list_settings.dart`（新）、`pip_danmaku_settings.dart`（新）
+- `apps/swipe_world/lib/features/live_play/danmaku/danmaku_settings_panel.dart`、`chat_list.dart`、`logic/room_controller.dart`
+- `apps/swipe_world/lib/features/settings/danmaku_page.dart`、`playback_tiles.dart`（`PipDanmakuPage` 正文、去掉不再用的 `highlight`）、`settings_section_view.dart`、`settings_catalog.dart`（搜索行）
+- 测试：`packages/live_store/test/chat_gifts_test.dart`（新）；`apps/swipe_world/test/features/settings/settings_danmaku_test.dart`、`settings_playback_test.dart`、`test/features/live_play/live_play_more_test.dart`、`live_play_more_page_test.dart`
 
 ## 新设置、翻译键、门禁基线
 
@@ -39,7 +39,7 @@
 - 新增 6 个：`chat_gifts_test.dart` 3 个（默认值和备份、meta 的 `0` 接管一次后删掉、`1` 只删 meta）；`settings_danmaku_test.dart` 2 个（两组在页上，列表样式、礼物、小窗开关都写同一个设置，关小窗其余收起；竖屏 393×852 滑到两组在“更多”之前）；`live_play_more_test.dart` 1 个（设置在别处改了，打开着的直播间马上去掉 / 恢复礼物行）。
 - 改了 6 个：`settings_danmaku_test.dart` 第一个用例的顺序加上“弹幕列表、小窗弹幕”，搜索用例加“礼物”“列表样式”；`settings_playback_test.dart` 小窗弹幕页 3 个用例改成同一个组件的键和 3.x 顺序（“恢复默认”仍在最后）；两个礼物用例的“记住了”从查 meta 改成查设置（存储方式本身改了）。
 - 改之前失败：app 10 个（含上面改的断言）、live_store 3 个（编译不过）。
-- 全部通过：`packages/live_store` 全部、`apps/pure_live` 全部 `flutter test`；`dart analyze --fatal-infos`、格式、`check_ui_structure.py`、`docs.py --check`。
+- 全部通过：`packages/live_store` 全部、`apps/swipe_world` 全部 `flutter test`；`dart analyze --fatal-infos`、格式、`check_ui_structure.py`、`docs.py --check`。
 
 ## 真机上要看的
 

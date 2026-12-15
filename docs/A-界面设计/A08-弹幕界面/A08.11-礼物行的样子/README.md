@@ -19,7 +19,7 @@
 ## 3.x 的样子和改之前的问题
 
 - 3.x 没有平台礼物（V03.5 第 0 节第 7 条），没有可还原的样子。
-- 改之前（`apps/pure_live/lib/features/live_play/danmaku/chat_list.dart` master `f28cee592` 的 `case ChatLineKind.gift`）：礼物图标 `AppIcons.chatGift`（第三色）+ 名字（名字角色）+ 一句第三色的文字（`message`，E05.5 以后是“名称 ×数量”）；一条一行、不画礼物图、不显示价值和档位；长按、双击没有动作（`chatLineActionable` 只认聊天和本地礼物）。
+- 改之前（`apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart` master `f28cee592` 的 `case ChatLineKind.gift`）：礼物图标 `AppIcons.chatGift`（第三色）+ 名字（名字角色）+ 一句第三色的文字（`message`，E05.5 以后是“名称 ×数量”）；一条一行、不画礼物图、不显示价值和档位；长按、双击没有动作（`chatLineActionable` 只认聊天和本地礼物）。
 
 ## 第 1 版设计（方案 A，V03.5 第 6.3 节）
 
@@ -86,7 +86,7 @@
 
 ## 结果
 
-- 新文件 `apps/pure_live/lib/features/live_play/danmaku/gift_line.dart`：`GiftLine`（紧凑和卡片、档位竖条、连击跳动）、`GiftIcon`（16×16、`ResizeImage`、图标兜底）、`GiftLineRoom`（平台和主播名）、`giftShownCount`、`giftShownValue`、`giftShownTier`、`giftValueText`、`giftNotes`、`giftVerb`、`giftName`、`giftCountText`、`giftSentence`、`giftPlatformInk`、`giftTierMarkWidth`、`giftLineOf`。
+- 新文件 `apps/swipe_world/lib/features/live_play/danmaku/gift_line.dart`：`GiftLine`（紧凑和卡片、档位竖条、连击跳动）、`GiftIcon`（16×16、`ResizeImage`、图标兜底）、`GiftLineRoom`（平台和主播名）、`giftShownCount`、`giftShownValue`、`giftShownTier`、`giftValueText`、`giftNotes`、`giftVerb`、`giftName`、`giftCountText`、`giftSentence`、`giftPlatformInk`、`giftTierMarkWidth`、`giftLineOf`。
 - `chat_list.dart`：礼物分支换成 `giftLineOf`；`chatLineActionable` 认平台礼物；`chatCopyText` 用 `chatMessageWords`（礼物是 `giftSentence`）；行缓存记住做这一行时的消息；`ChatLineView.giftRoom`；`ChatList` 每次把房间的平台和主播名传下去。
 - `message_panel.dart`：卡片写礼物的话和价值，关键词先填礼物名。
 - `chat_text.dart`：`chatInline`、`ChatInline`（G14），`chat_list.dart`、`local_chat_line.dart`、`gift_line.dart` 用它。

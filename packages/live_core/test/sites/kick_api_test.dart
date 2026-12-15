@@ -1,7 +1,7 @@
 // KickApi over the recorded answers (fixtures/kick, 2026-10-01, anonymous,
 // curl over HTTP/2: Kick refuses HTTP/1.1) and synthetic edge cases.
 // Kick was retired in 3.x 3.2.11 and has no v3 output to compare with; the
-// cases follow pure_live_TV's KickApi (e1cca224) and the recorded shapes.
+// cases follow SwipeWorld_TV's KickApi (e1cca224) and the recorded shapes.
 import 'dart:convert';
 
 import 'package:live_core/live_core.dart';

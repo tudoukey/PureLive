@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：功能（新功能提议）
-- 来源：上游 flame_barrage `3eddae8`（弹幕引擎加了 `pauseItemAt`、`resumeAllPaused`、`pausedCount`）和上游 pure_live `2d2ad2039`（2026-10-02，“tap-to-hold 按住定住弹幕”：长按开始时手指下那一条定住、同时弹出消息菜单，松手或取消时恢复；没开点击互动时不定住），W01.1 列为“可以借鉴的新功能”；旧任务清单 T06c.5
+- 来源：上游 flame_barrage `3eddae8`（弹幕引擎加了 `pauseItemAt`、`resumeAllPaused`、`pausedCount`）和上游 swipe_world `2d2ad2039`（2026-10-02，“tap-to-hold 按住定住弹幕”：长按开始时手指下那一条定住、同时弹出消息菜单，松手或取消时恢复；没开点击互动时不定住），W01.1 列为“可以借鉴的新功能”；旧任务清单 T06c.5
 - 旧编号：T06c.5
 - 相关：决定 D-026；画面弹幕点按和长按 [A08.4](../../../A-界面设计/A08-弹幕界面/A08.4-画面弹幕点按和长按/README.md)（已完成）；飞行弹幕引擎 [D03](../../../D-弹幕/D03-飞行弹幕引擎/README.md)；双击飞行弹幕时面板一闪 [A07.14](../../../A-界面设计/A07-直播间界面/A07.14-双击飞行弹幕面板一闪/README.md)（改同一段代码）；任务书 [brief.md](brief.md)
 
@@ -14,7 +14,7 @@
 
 ## 3.x 和现状
 
-| 方面 | 3.x（`v3.2.11:lib/`） | 4.x 现在（`apps/pure_live/lib/`） | 上游 pure_live `2d2ad2039` | 提议 |
+| 方面 | 3.x（`v3.2.11:lib/`） | 4.x 现在（`apps/swipe_world/lib/`） | 上游 swipe_world `2d2ad2039` | 提议 |
 |---|---|---|---|---|
 | 点按、长按飞行弹幕 | `modules/live_play/widgets/video_player/video_controller.dart:262`（`triggerItemAt`，找手指下那一条）、`video_controller_panel.dart` 的手势：开了“点击互动”时长按弹出消息菜单，菜单开着时整个弹幕层暂停 | `features/live_play/player/player_view.dart:416-438` 的 `_danmakuAt`：要开“点按”（`enableDanmakuTapInteraction`）或“长按”（`enableDanmakuLongPressInteraction`）；`:444-449` 打开面板期间 `_danmakuHeld = true`，**整个弹幕层停住**（`shared/danmaku/danmaku_overlay.dart:200` 的 `held`），关面板才继续 | 长按开始：`pauseItemAt` 定住手指下那一条 + 弹出菜单；`onLongPressEnd`、`onLongPressCancel` 时 `resumeAllPaused` | 按住只定住那一条，其他照飞；松手继续 |
 | 引擎 | flame_barrage（3.x 没接 `pauseItemAt`） | 自己的引擎：`danmaku_overlay.dart`（1022 行），`messageAt`（`:292`）能找到手指下那一条，但**没有单条暂停** | flame_barrage 0.0.8 的 `pauseItemAt`（`lib/src/core/barrage_engine.dart:441`） | 引擎加“按住的那一条停住”（每条已有自己的时钟，见 `_clockOf` `:298`） |
@@ -45,11 +45,11 @@
 ### 上游怎么做的（读过的提交）
 
 - flame_barrage `3eddae8`（`~/ref/flame_barrage`，`lib/src/core/barrage_engine.dart` 的 `pauseItemAt`、`resumeAllPaused`；`lib/src/systems/barrage_motion_system.dart:34` 起）：被按住的那一条每帧把经过的时间“吃掉”（`lastUpdateTime = now`，到期时间往后推），所以既不走也不过期，放开时不跳；**同轨后面的照飞，从它身上穿过去**，没有特别处理。
-- 上游 pure_live `2d2ad2039`：长按开始时 `pauseItemAt` 定住手指下那一条并弹出菜单，菜单开着时其他弹幕照飞；`onLongPressEnd`、`onLongPressCancel` 时 `resumeAllPaused`；没开点击互动时不定住。
+- 上游 swipe_world `2d2ad2039`：长按开始时 `pauseItemAt` 定住手指下那一条并弹出菜单，菜单开着时其他弹幕照飞；`onLongPressEnd`、`onLongPressCancel` 时 `resumeAllPaused`；没开点击互动时不定住。
 
 ### 和现有手势的冲突分析
 
-现在直播间画面（`apps/pure_live/lib/features/live_play/player/player_view.dart` 的画面 `GestureDetector`）上一根手指能做的事：
+现在直播间画面（`apps/swipe_world/lib/features/live_play/player/player_view.dart` 的画面 `GestureDetector`）上一根手指能做的事：
 
 | 手势 | 现在的结果 | 依据 |
 |---|---|---|
@@ -83,7 +83,7 @@
 
 ## 验证（做了以后怎么验证）
 
-- 自动测试：`apps/pure_live/test/shared/danmaku_overlay_test.dart` 加“按住的那一条 2 秒内位置不变、其他继续前进、放开后从原位继续”；`player_view` 的组件测试加“按下定住、松手放开、长按到面板打开时全部停住、关面板后都继续”。
+- 自动测试：`apps/swipe_world/test/shared/danmaku_overlay_test.dart` 加“按住的那一条 2 秒内位置不变、其他继续前进、放开后从原位继续”；`player_view` 的组件测试加“按下定住、松手放开、长按到面板打开时全部停住、关面板后都继续”。
 - 真机：K90 上开“长按”互动，按住一条飞得快的弹幕 2 秒再松手；按住到面板出来；横屏全屏同样。
 
 ## 留下的问题

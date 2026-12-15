@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 22-1～22-8）记在 [record.md](record.md)；评论弹幕 22-7 由 D01.19 调查后受阻
 - 旧编号：M4.22、M4.U.22、T02c.9
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；弹幕 [D01.19](../../../D-弹幕/D01-平台弹幕协议/D01.19-TikTok弹幕/README.md)（受阻：要签名）；同档 FLV、HLS 两条线路互为备用 G01.1、G02.1；“优先 H.264”设置 J01.1、A11.3，硬解评估 G01.2；直播间说明受限原因 C01.1，录制 H02.1；画质 id 迁移 J02.1；决定 D-001、D-017
-- 代码：`packages/live_core/lib/src/sites/tiktok/`（`tiktok_api.dart` 964 行纯解析和链接规则，`tiktok_site.dart` 352 行请求编排）；应用在 `apps/pure_live/lib/app/platforms.dart:174` 建适配器（传入 `preferH264`），弹幕表里没有登记（`:190-195` 的说明）；样本 `fixtures/tiktok/`（4 组接口录制，另有生成 3.x 冻结输出的 `legacy_expected.dart`；没有弹幕样本）
+- 代码：`packages/live_core/lib/src/sites/tiktok/`（`tiktok_api.dart` 964 行纯解析和链接规则，`tiktok_site.dart` 352 行请求编排）；应用在 `apps/swipe_world/lib/app/platforms.dart:174` 建适配器（传入 `preferH264`），弹幕表里没有登记（`:190-195` 的说明）；样本 `fixtures/tiktok/`（4 组接口录制，另有生成 3.x 冻结输出的 `legacy_expected.dart`；没有弹幕样本）
 
 ## 目标
 

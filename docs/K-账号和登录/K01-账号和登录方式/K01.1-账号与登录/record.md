@@ -1,7 +1,7 @@
 # K01.1 页面：账号与登录
 
 - 日期：2026-10-01
-- 目录：`apps/pure_live/lib/features/account/`（路由 `kSettingsAccount`、`kBiliBiliQRLogin`、`kBiliBiliWebLogin`、`kHuyaCookie`、`kDouyuAccountCookie`、`kDouyinCookie`、`kDouyuCookie`、`kTwitchCookie`、`kYyCookie`、`kSoop`、`kKuaishouCookie`，类名 `AccountPage`）、`apps/pure_live/lib/features/auth/`（路由 `kSignIn`、`kMine`、`kUserManage`，类名 `AuthPage`）；类名和构造参数不变，路由表没改
+- 目录：`apps/swipe_world/lib/features/account/`（路由 `kSettingsAccount`、`kBiliBiliQRLogin`、`kBiliBiliWebLogin`、`kHuyaCookie`、`kDouyuAccountCookie`、`kDouyinCookie`、`kDouyuCookie`、`kTwitchCookie`、`kYyCookie`、`kSoop`、`kKuaishouCookie`，类名 `AccountPage`）、`apps/swipe_world/lib/features/auth/`（路由 `kSignIn`、`kMine`、`kUserManage`，类名 `AuthPage`）；类名和构造参数不变，路由表没改
 - v3 来源：标签 `v3.2.11` 的 `lib/modules/account/`（31 个文件，约 2400 行：账号列表、8 个 Cookie 页、哔哩哔哩扫码和网页登录、`account_cookie_editor.dart`）、`lib/common/services/settings/bilibili_account_service.dart`（启动时核验哔哩哔哩账号）、`lib/modules/auth/`（13 个文件，约 3400 行，Firebase 云端账号）
 - 用到的模块：E01.1（`BilibiliSite.qrCode`、`qrPoll`、`account`）、E01.2（`DouyuApi` 会话函数、`DouyuSite.renewSession`）、E01.4（`DouyinSite.account`）、E01.3/M4.08（`HuyaApi.viewerUidFromCookie`、`TwitchApi.chatLogin`）、J02.1（`store.secrets` 加密 Cookie、`SecretRefs.douyuLtp0/douyuDid`、设置 `bilibiliUid`、`douyuCookieSavedAt`、`douyuForceRenew`）、A01.1（设置卡片、`PlatformLogo`、`QrCodeWidget`）、I01.1（provider、`AppNavigator`、`i18n`）
 
@@ -97,7 +97,7 @@ v3 其他打开本页的地方：设置的平台设置页（`platform_settings_p
 
 ## 测试
 
-`apps/pure_live/test/pages/account/account_page_test.dart`，11 个（加速流程，只测主要路径；内存库 `LiveStore.memory()`，核验、扫码、续期、时钟用页面 provider 替换）：
+`apps/swipe_world/test/pages/account/account_page_test.dart`，11 个（加速流程，只测主要路径；内存库 `LiveStore.memory()`，核验、扫码、续期、时钟用页面 provider 替换）：
 
 | 用例 | 内容 |
 |---|---|

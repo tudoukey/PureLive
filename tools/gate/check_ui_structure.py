@@ -1,4 +1,4 @@
-"""UI structure check for apps/pure_live (docs/specs/UI.md §5.2, §8).
+"""UI structure check for apps/swipe_world (docs/specs/UI.md §5.2, §8).
 
 Five rules:
 
@@ -30,11 +30,11 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-LIB = ROOT / 'apps/pure_live/lib'
+LIB = ROOT / 'apps/swipe_world/lib'
 LIVE_UI = ROOT / 'packages/live_ui/lib'
 BASELINE = Path(__file__).with_name('ui_baseline.json')
 
-FEATURE_IMPORT = re.compile(r"""^\s*(?:import|export)\s+'package:pure_live/features/([a-z0-9_]+)/([^']+)'""", re.M)
+FEATURE_IMPORT = re.compile(r"""^\s*(?:import|export)\s+'package:swipe_world/features/([a-z0-9_]+)/([^']+)'""", re.M)
 RAW_STYLE = re.compile(r'\bColor\(0x|\bColors\.[a-z]|\bIcons\.[a-z]|\bRemix(?:Icons)?\.[a-z]')
 RAW_ICON = re.compile(r'\bIcons\.[a-z]|\bRemix(?:Icons)?\.[a-z]')
 MATERIAL = re.compile(r"""^\s*import\s+'package:flutter/material\.dart'""", re.M)
@@ -48,10 +48,10 @@ ICON_NAME = re.compile(r'static const IconData (\w+) =')
 TEXT_ROLE_SKIP_LIB = ('features/live_play/', 'tv/')
 TEXT_ROLE_SKIP_FILES = {
     # Danmaku templates: the size is the template's data, not a text style.
-    'apps/pure_live/lib/shared/danmaku/danmaku_templates.dart',
+    'apps/swipe_world/lib/shared/danmaku/danmaku_templates.dart',
     # The desktop title bar: window chrome 32 high that ignores text scaling
     # like the system's own (A16.1).
-    'apps/pure_live/lib/app/desktop/title_bar.dart',
+    'apps/swipe_world/lib/app/desktop/title_bar.dart',
     'packages/live_ui/lib/src/widgets/video_state_view.dart',
     'packages/live_ui/lib/src/widgets/record_glyph.dart',
     'packages/live_ui/lib/src/widgets/pip_danmaku_preview.dart',

@@ -7,7 +7,7 @@
   - v3 不请求、只供升级候选和 D01 用的：平台分类 `S01-categories-p1`～`p4`，分区房间 `S02-category-lives-*`，弹幕凭据 `S08-chat-token`，弹幕帧 `danmaku/S09-live`。
 - 参考：
   - 归档 v4 的 CHZZK 适配器和规格（`spec/sites/chzzk.md`，回归条目 REG-CHZZK-001～004）；
-  - pure_live_TV `e1cca224`：与 v3 逐行相同，只是改了导入路径、可空字段改写空串、详情用 `copyWith`（对照笔记 `small_diffs.txt`、`sub_B.md` 的 chzzk 一节），没有行为修复。
+  - SwipeWorld_TV `e1cca224`：与 v3 逐行相同，只是改了导入路径、可空字段改写空串、详情用 `copyWith`（对照笔记 `small_diffs.txt`、`sub_B.md` 的 chzzk 一节），没有行为修复。
 
 照 E01.1 哔哩哔哩：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。用户能看到的状态、分组、画质名称、公告和列表内容都按 v3；关注刷新和列表的请求不比 v3 多。
 

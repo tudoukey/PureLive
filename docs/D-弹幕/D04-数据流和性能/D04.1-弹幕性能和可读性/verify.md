@@ -1,7 +1,7 @@
 # D04.1 弹幕性能和可读性：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.mystyle.purelive.v4dev`，合并后的 master，提交 ……（包含合并提交 `f9c7b3a97` 的任一提交）。第 1、2 步用 **profile** 构建（`cd apps/pure_live && flutter run --profile`，连着电脑开 DevTools）；其余可以用平时的测试包。
+- 构建：`com.tudoukey.swipeworld.v4dev`，合并后的 master，提交 ……（包含合并提交 `f9c7b3a97` 的任一提交）。第 1、2 步用 **profile** 构建（`cd apps/swipe_world && flutter run --profile`，连着电脑开 DevTools）；其余可以用平时的测试包。
 - 日期：YYYY-MM-DD；验证人：……
 - 准备：一个人多、弹幕刷屏的直播间（哔哩哔哩或斗鱼的英雄联盟比赛、热门主播）；设置 → 界面刷新率选“最高（设备上限）”（120 Hz）；开发者选项“显示刷新率”打开。截图和 DevTools 导出放本文件夹的 `verify/`。
 

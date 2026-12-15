@@ -29,7 +29,7 @@ SOOP 直播间的弹幕照 3.x 的协议连上和显示；修掉 3.x 只连 TLS 
 
 | 方面 | 3.x（`~/ref/v3ref/lib/core/danmaku/soop_danmaku.dart`） | 现在（`packages/live_danmaku/lib/src/sites/soop.dart`） | 要做到 |
 |---|---|---|---|
-| 入口 | `SoopDanmaku`（:26），`SoopSite.getDanmaku()`（`core/site/soop/soop_site.dart:41`） | `SoopDanmakuConnection`（:158）继承 `DanmakuSocketConnection`；应用登记在 `apps/pure_live/lib/app/platforms.dart:214`，传应用的 `ProxyPolicy`（注释 :213 写明 B-6） | 一致（已做） |
+| 入口 | `SoopDanmaku`（:26），`SoopSite.getDanmaku()`（`core/site/soop/soop_site.dart:41`） | `SoopDanmakuConnection`（:158）继承 `DanmakuSocketConnection`；应用登记在 `apps/swipe_world/lib/app/platforms.dart:214`，传应用的 `ProxyPolicy`（注释 :213 写明 B-6） | 一致（已做） |
 | 心跳和加入延时 | `heartbeatTime = 20 * 1000`（:43），加入前等 200 ms（:120） | `heartbeatInterval`（:29）、`joinDelay`（:32）、`socketPolicy`（:172） | 一致 |
 | 端口 | 只连 TLS 端口（`buildDanmakuWebSocketUrl`，`soop_site.dart:590`），本机网络下 TLS 在 ClientHello 后被断开，9 次都失败 | TLS 失败后换明文端口，约 2.8 s 就绪 | 修好（3.x 问题 1） |
 | 握手 | `connectCaseSensitiveWebSocket`（:82），先 TCP 10 s 再等回答 10 s，始终直连 | 共用的 `ExactWebSocket`，整个握手 10 s；B-6 起经 `CONNECT` 隧道走代理 | 修好（3.x 问题 4、5） |
@@ -58,6 +58,6 @@ SOOP 直播间的弹幕照 3.x 的协议连上和显示；修掉 3.x 只连 TLS 
 - TLS 不通的网络上，每次进房先出现一次“正在尝试重连”，1～2 s 后连上；以后断线也先试 TLS（有意差异 1）：没有任务，是为了在能连 TLS 的网络上和 3.x 一样。
 - 代理不允许 `CONNECT` 到 9000、9001 端口时会连不上，要给 SOOP 单独设直连；代理的用户名、密码不支持（应用的代理设置没有这项）：没有任务。
 - 文字是 `-1` 或含 `|` 的聊天没录到真实样本（30 分钟 3.9 万条里一条也没有），只用合成帧测过：没有任务。
-- 握手 UA 开关的隐患（2026-10-07 读代码发现）：`apps/pure_live/lib/app/platforms.dart:214` 把 `danmakuHandshake()` 的连接器也传给了 SOOP；开关 `PURE_LIVE_PLAIN_WS_UA` 打开时它是 `dart:io` 的 `connectIoSocket`（`:249-258`），会顶替 `connectExactWebSocketViaRoute`，请求头名字变小写，SOOP 服务器不回答（REG-SOOP-001，3.x 问题 2）。默认关，现在不受影响；注释 `:247` 只写了“YY and FC2 keep their own”。去向 [Q03.1](../../../Q-网络和代理/Q03-原生HTTP和WebSocket/Q03.1-弹幕握手的UA去掉Dart前缀/README.md)：打开开关前 SOOP 登记处不传 `connector`（或把 SOOP 和 YY、FC2 一样排除）。
+- 握手 UA 开关的隐患（2026-10-07 读代码发现）：`apps/swipe_world/lib/app/platforms.dart:214` 把 `danmakuHandshake()` 的连接器也传给了 SOOP；开关 `SWIPE_WORLD_PLAIN_WS_UA` 打开时它是 `dart:io` 的 `connectIoSocket`（`:249-258`），会顶替 `connectExactWebSocketViaRoute`，请求头名字变小写，SOOP 服务器不回答（REG-SOOP-001，3.x 问题 2）。默认关，现在不受影响；注释 `:247` 只写了“YY and FC2 keep their own”。去向 [Q03.1](../../../Q-网络和代理/Q03-原生HTTP和WebSocket/Q03.1-弹幕握手的UA去掉Dart前缀/README.md)：打开开关前 SOOP 登记处不传 `connector`（或把 SOOP 和 YY、FC2 一样排除）。
 - 星气球、进场、观众名单不显示（3.x 也不显示）：没有任务，要做先在 V01 提议（D-026）。
 - 真机：建议在真机清单第 5 节第 7 条（有代理时的海外平台）加上 SOOP 的弹幕，和 Twitch、Kick 一起由 [S02.4](../../../S-质量和验证/S02-真机验证/S02.4-K90验证数据和其他/README.md) 验证（见报告）；目前没有结果。

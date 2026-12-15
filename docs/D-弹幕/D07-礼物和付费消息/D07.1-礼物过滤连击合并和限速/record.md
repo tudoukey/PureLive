@@ -18,8 +18,8 @@
 
 ## 根因
 
-- 礼物不过屏蔽、不去重：`DanmakuMessageFilter.accepts` 第一行 `if (message.type != LiveMessageType.chat) return true;`（`packages/live_danmaku/lib/src/filters/message_filter.dart:105`），控制器的礼物分支也不调过滤（`apps/pure_live/lib/features/live_play/logic/room_controller.dart:1148-1151`）。
-- 一条礼物一行、和聊天共用 500 行：控制器直接 `chat.add(ChatLine.gift(message))`（同上 `:1151`），`ChatFeed` 只有 500 行的总上限（`apps/pure_live/lib/features/live_play/danmaku/chat_feed.dart:107`），没有改一行的办法。
+- 礼物不过屏蔽、不去重：`DanmakuMessageFilter.accepts` 第一行 `if (message.type != LiveMessageType.chat) return true;`（`packages/live_danmaku/lib/src/filters/message_filter.dart:105`），控制器的礼物分支也不调过滤（`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:1148-1151`）。
+- 一条礼物一行、和聊天共用 500 行：控制器直接 `chat.add(ChatLine.gift(message))`（同上 `:1151`），`ChatFeed` 只有 500 行的总上限（`apps/swipe_world/lib/features/live_play/danmaku/chat_feed.dart:107`），没有改一行的办法。
 - 哔哩哔哩连击的数字停在第一下：连接只报一个 `batch_combo_id` 的第一条（`packages/live_danmaku/lib/src/sites/bilibili.dart:170`、`:182-188` 的 `_isRepeatedCombo`），后面的 `SEND_GIFT`、`COMBO_SEND` 都丢了。
 - （行号是 master `f28cee592` 的。）
 
@@ -34,8 +34,8 @@
 
 ## 改了哪些文件
 
-- 阶段 1：`packages/live_danmaku/lib/src/filters/message_filter.dart`、`message_gate.dart`；`apps/pure_live/lib/features/live_play/logic/room_controller.dart`（礼物分支调过滤、`blockKeyword`）；测试 `packages/live_danmaku/test/message_filter_test.dart`、`apps/pure_live/test/features/live_play/live_play_more_test.dart`。
-- 阶段 2：`apps/pure_live/lib/features/live_play/logic/gift_combiner.dart`（新）；`danmaku/chat_feed.dart`（`ChatLine.revision`、`replacement`、`latest`；`ChatFeed.giftCapacity`、`replace`、`linesAfter`、`giftLines`、`replacements`；`added` 不再等于编号计数）；`danmaku/chat_list.dart`（只加 3 行：定住时把旧行换成 `latest`）；`room_controller.dart`（`ChatFeed(giftCapacity: 150)`、礼物交给 `GiftCombiner`、关掉开关时清掉）；`packages/live_danmaku/lib/src/sites/bilibili.dart`；测试 `gift_combiner_test.dart`（新）、`chat_list_follow_test.dart`、`live_play_more_test.dart`、`chat_benchmark_test.dart`、`packages/live_danmaku/test/sites/bilibili_test.dart`。
+- 阶段 1：`packages/live_danmaku/lib/src/filters/message_filter.dart`、`message_gate.dart`；`apps/swipe_world/lib/features/live_play/logic/room_controller.dart`（礼物分支调过滤、`blockKeyword`）；测试 `packages/live_danmaku/test/message_filter_test.dart`、`apps/swipe_world/test/features/live_play/live_play_more_test.dart`。
+- 阶段 2：`apps/swipe_world/lib/features/live_play/logic/gift_combiner.dart`（新）；`danmaku/chat_feed.dart`（`ChatLine.revision`、`replacement`、`latest`；`ChatFeed.giftCapacity`、`replace`、`linesAfter`、`giftLines`、`replacements`；`added` 不再等于编号计数）；`danmaku/chat_list.dart`（只加 3 行：定住时把旧行换成 `latest`）；`room_controller.dart`（`ChatFeed(giftCapacity: 150)`、礼物交给 `GiftCombiner`、关掉开关时清掉）；`packages/live_danmaku/lib/src/sites/bilibili.dart`；测试 `gift_combiner_test.dart`（新）、`chat_list_follow_test.dart`、`live_play_more_test.dart`、`chat_benchmark_test.dart`、`packages/live_danmaku/test/sites/bilibili_test.dart`。
 - 文档：本任务的 README（定稿）、本记录、verify.md；`docs/tasks.toml`（D07.1、D07.4 的说明）；`docs/inventory/OWNERS.toml`（`gift_combiner.dart` 归 D07）；重新生成的 OWNERS.md、TASKS 和 J01.2 设置表（只是行号）。
 
 ## 给 A08.11 的接口（礼物行的样子）
@@ -52,7 +52,7 @@
 
 - 新增：`gift_combiner_test.dart` 17 个（5 秒窗口、送礼人 + 礼物、连击键、最后 20 行、平台累计数和新连击、`totalOf`、换行的编号和通知、价值和档位、没有 `LiveGift` 的礼物、每秒 10 行、超出时付费累计免费丢、值钱的照加、150 行、去掉以后不再合并；斗鱼 `S13-live`、虎牙 `S18-gift` 按录制时间回放，哔哩哔哩过解析器）；`message_filter_test.dart` 6 个（屏蔽用户和屏蔽词、编号闸门和年龄、累计数不算重复、重复折叠和相似度不管礼物、醒目留言不过滤、斗鱼 125 条录制的 `dgb` 全部通过）；`live_play_more_test.dart` 2 个（控制器过滤和屏蔽词去行；合并、开关关着不过滤不合并）；`chat_list_follow_test.dart` 1 个（跟随时到最下面、定住时原地改数字、不算新弹幕）；基准 3 个。
 - 改了：`bilibili_test.dart` 的“一个连击只报一次”改成“每条都报、`COMBO_SEND` 带累计数”；“其他类型不过滤”的用例去掉礼物。
-- `packages/live_danmaku` 和 `apps/pure_live` 的全部测试在门禁里跑过（见文末）。
+- `packages/live_danmaku` 和 `apps/swipe_world` 的全部测试在门禁里跑过（见文末）。
 
 ## 基准
 

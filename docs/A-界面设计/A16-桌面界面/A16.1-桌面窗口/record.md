@@ -3,7 +3,7 @@
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A16-桌面界面/A16.1-桌面窗口/README.md](README.md)（第 1 版，用户已确认；T1～T4 按建议 A）；计划书 [specs/UI.md](../../../specs/UI.md) 第 3 节（第 7 条）、第 5.3 节（桌面窗口最小 360×400）、第 9.3 节（Windows 不用 Mica）；跨任务：A18.2 → A16.1（托盘菜单录制中的行）
 - 范围：自绘标题栏、窗口大小和位置、托盘、关闭时的选择、在新窗口打开（含新窗口和主窗口共用数据）、第二次启动、桌面小窗置顶的入口
-- 改动的目录：`apps/pure_live/lib/app/desktop/`（`desktop_window.dart`、`title_bar.dart`、`tray.dart`，新文件 `close_dialog.dart`、`shared_data.dart`）、`apps/pure_live/lib/app/`（`bootstrap.dart`、`data_root.dart`、`launch_args.dart`、`recording.dart`）、`lib/main.dart`、`lib/platform/recording_platform.dart`（只加一个参数）、`lib/routes/route_observer.dart`（只加“最上面的页面”）、`lib/features/home/menu_button.dart`（首页菜单“新建独立播放窗口”的条件，c12）、`packages/live_ui`（只做添加）、`packages/live_store`（只做添加，见下）、翻译文件、Windows 原生、文档
+- 改动的目录：`apps/swipe_world/lib/app/desktop/`（`desktop_window.dart`、`title_bar.dart`、`tray.dart`，新文件 `close_dialog.dart`、`shared_data.dart`）、`apps/swipe_world/lib/app/`（`bootstrap.dart`、`data_root.dart`、`launch_args.dart`、`recording.dart`）、`lib/main.dart`、`lib/platform/recording_platform.dart`（只加一个参数）、`lib/routes/route_observer.dart`（只加“最上面的页面”）、`lib/features/home/menu_button.dart`（首页菜单“新建独立播放窗口”的条件，c12）、`packages/live_ui`（只做添加）、`packages/live_store`（只做添加，见下）、翻译文件、Windows 原生、文档
 - 没有改 `features/settings/`（设置行是 A11.4 的）和 `features/live_play/`（直播间菜单在 A07.2～A07.5 手里，只提供接口，见“给其他任务的接口”）
 - 原生：改了 Windows 运行器（见“Windows 原生改动”），需要在 Windows 上构建；没有改 Android 原生，`flutter build apk --debug` 通过（没有安装）
 
@@ -11,17 +11,17 @@
 
 | 编号 | 要求 | 做到 | 说明 |
 |---|---|---|---|
-| c1 | 保留：标题栏高 32、图标 16 + “纯粹直播”13 号 600、拖动、双击最大化、三个按钮 46×32、关闭悬停红底、改大小时“[宽 × 高]”、全屏和小窗时藏起来；托盘左键显示、右键菜单；点 ✕ 时问；只开一个、再点图标带到前面；新窗口是独立进程、带着直播间 | ✅ | 拖动和双击改成自己的手势区（原来用 window_manager 的 `DragToMoveArea`，测试里没法换掉），行为相同。“只开一个”是原有的 `main.cpp` 互斥量，找主窗口的方法改了（c11） |
-| c2 | Linux 同一个标题栏；系统里的窗口名“纯粹直播”；只开一个 | ⚠️ 代码完成 | 标题栏、托盘、关闭、新窗口都只看“有没有桌面外壳 / 有没有托盘 / 能不能开新窗口”，不看平台名；窗口名由 `WindowOptions.title` 设成“纯粹直播”（Linux 上同样生效）。**桌面外壳现在只在 Windows 启动**（`DesktopShell.supported`，Linux 版 M12.6 暂停）；仓库里没有 `linux/` 运行器，“只开一个”（GApplication 不用 `NON_UNIQUE`、激活时带到前面）要等 M12.6 加运行器时做 |
+| c1 | 保留：标题栏高 32、图标 16 + “刷界”13 号 600、拖动、双击最大化、三个按钮 46×32、关闭悬停红底、改大小时“[宽 × 高]”、全屏和小窗时藏起来；托盘左键显示、右键菜单；点 ✕ 时问；只开一个、再点图标带到前面；新窗口是独立进程、带着直播间 | ✅ | 拖动和双击改成自己的手势区（原来用 window_manager 的 `DragToMoveArea`，测试里没法换掉），行为相同。“只开一个”是原有的 `main.cpp` 互斥量，找主窗口的方法改了（c11） |
+| c2 | Linux 同一个标题栏；系统里的窗口名“刷界”；只开一个 | ⚠️ 代码完成 | 标题栏、托盘、关闭、新窗口都只看“有没有桌面外壳 / 有没有托盘 / 能不能开新窗口”，不看平台名；窗口名由 `WindowOptions.title` 设成“刷界”（Linux 上同样生效）。**桌面外壳现在只在 Windows 启动**（`DesktopShell.supported`，Linux 版 M12.6 暂停）；仓库里没有 `linux/` 运行器，“只开一个”（GApplication 不用 `NON_UNIQUE`、激活时带到前面）要等 M12.6 加运行器时做 |
 | c3 | 最大化以后中间换成“向下还原”（`filter_none`）；三个按钮悬停显示名称 | ✅ | `DesktopWindow.maximized` 跟着 window_manager 的最大化 / 还原事件；名称用 `Tooltip`（停 0.5 秒出现），`DesktopFrame` 用 `Overlay.wrap` 给标题栏一个自己的浮层（v3 因为标题栏在导航器外面没有名称）。文字“最小化 / 最大化 / 向下还原 / 关闭” |
 | c4 | 底色跟页面：浅色、深色都是表面色；启动页同一个底色 | ✅ | 一律 `colorScheme.surface`、字 `onSurface`（深色不再纯黑）；启动页顶部本来就是表面色（A06.4 c3 的渐变在右下角），所以标题栏不再单独画渐变 |
 | c5 | 去掉 Mica | ✅ | v4 本来就没有（运行器和 Dart 都没开），这次没有改动 |
 | c6 | 记住大小、位置、最大化；位置不在任何显示器上回到正中；第一次 1280×720 居中；最小 360×400 | ✅（有偏差） | 最大化记在 `meta` 的 `window.maximized`（新），启动时先摆好位置再最大化；位置不在显示器上时调 `center()`（原来是不设位置，停在运行器的 10,10）。只有主窗口记，新窗口不记（数据共用，免得把主窗口的大小改掉）。偏差：大小仍存在 3.x 的 `window_width` / `window_height`，这两个设置的下限是 400×300（live_store 只做添加，没有改），窗口拖到 360 宽时记成 400 宽，见“需要决定的事”1 |
 | c7 | 标题“关闭窗口”、“退出应用，还是最小化到托盘继续运行？”、左“最小化到托盘”、右“退出应用”；没有托盘时“最小化”到任务栏 | ✅ | `close_dialog.dart` 的 `CloseWindowDialog`：宽 440，左文字按钮、右红底白字（`colorScheme.error`），两端对齐；没有托盘时问题换成“…最小化到任务栏继续运行？”。点外面、Esc 等于取消 |
 | c8 | “不再询问”下面一行小字告诉在哪里改 | ✅（设置行交给 A11.4） | “以后可以在“设置 → 通用 → 关闭窗口时”里改”，12 号次要色，和“不再询问”左对齐。设置里显示记住的选择是 A11.4 的 |
-| c9 | 正在录制时退出先确认：红色提示（勾了不再询问也问）；托盘“退出应用”同样先问；托盘提示和菜单第一行显示“正在录制 N 个直播间” | ✅ | 录制个数 = 本窗口录制器里“准备中、录制中、重连中、合并中”的任务（`AppRecording.activeCount`）。勾了不再询问、记住“最小化”时直接最小化（录制照常，不问）；记住“退出”时照样弹框，“不再询问”保持勾着。托盘退出：先显示窗口再问（对话框没有“不再询问”，见偏差 2）。托盘提示“纯粹直播 · 正在录制 2 个”，菜单第一行灰色“正在录制 2 个直播间”加分隔线；个数变化时只改提示，菜单在打开前刷新（照 v3）。退出时先停录制器（最多等 3 秒），已录的部分照录制器原有的方式保存 |
+| c9 | 正在录制时退出先确认：红色提示（勾了不再询问也问）；托盘“退出应用”同样先问；托盘提示和菜单第一行显示“正在录制 N 个直播间” | ✅ | 录制个数 = 本窗口录制器里“准备中、录制中、重连中、合并中”的任务（`AppRecording.activeCount`）。勾了不再询问、记住“最小化”时直接最小化（录制照常，不问）；记住“退出”时照样弹框，“不再询问”保持勾着。托盘退出：先显示窗口再问（对话框没有“不再询问”，见偏差 2）。托盘提示“刷界 · 正在录制 2 个”，菜单第一行灰色“正在录制 2 个直播间”加分隔线；个数变化时只改提示，菜单在打开前刷新（照 v3）。退出时先停录制器（最多等 3 秒），已录的部分照录制器原有的方式保存 |
 | c10 | 只有主窗口有托盘；新窗口 ✕ 直接关，录制时先问 | ✅ | 新窗口录制时弹同一个对话框（没有托盘的写法：“最小化”到任务栏 / “退出应用”，没有“不再询问”） |
-| c11 | 标题栏“纯粹直播 · 晚风”，任务栏和 Alt+Tab“晚风 - 纯粹直播”；主窗口进直播间也这样 | ✅ | 主播名取最上面的页面（直播间路由的参数 `LiveRoom.nick`）；菜单、对话框盖在上面不算页面。`route_observer.dart` 加了 `topPage`。换直播间（路由替换）跟着变；主播名为空（只有房间号打开、详情还没回来）时只显示“纯粹直播”——直播间页面在 A07.2～A07.5 手里，没有加“详情回来后更新”的钩子。Windows 运行器找主窗口不再按标题（标题会变），改按窗口属性（见“Windows 原生改动”） |
+| c11 | 标题栏“刷界 · 晚风”，任务栏和 Alt+Tab“晚风 - 刷界”；主窗口进直播间也这样 | ✅ | 主播名取最上面的页面（直播间路由的参数 `LiveRoom.nick`）；菜单、对话框盖在上面不算页面。`route_observer.dart` 加了 `topPage`。换直播间（路由替换）跟着变；主播名为空（只有房间号打开、详情还没回来）时只显示“刷界”——直播间页面在 A07.2～A07.5 手里，没有加“详情回来后更新”的钩子。Windows 运行器找主窗口不再按标题（标题会变），改按窗口属性（见“Windows 原生改动”） |
 | c12 | 两个入口都跟设置“新建独立播放窗口”；直播间菜单叫“在新窗口打开”、图标 `add_to_photos`、放在“在哔哩哔哩打开”后面；Linux 也有 | ⚠️ 首页完成、直播间菜单交出 | 首页菜单改成 `DesktopWindow.canOpenNewWindow` 加设置（原来 `Platform.isWindows`），点了调 `DesktopWindow.openNewWindow()`。直播间菜单的改动在 `features/live_play/`，按任务书不动，接口和文字已备好（下节）；`AppIcons.newWindow` 改图标是 A01.3 的（只做添加，没有改它的值） |
 | c13 | 图标和名字不再打开浏览器；点图标、右键标题栏弹系统窗口菜单 | ✅ | 图标 24×24 点击区、悬停圆角 4 浅底；左键、右键都弹菜单；名字和空白处右键弹菜单（`windowManager.popUpWindowMenu()`，Windows 用系统菜单，Linux 用 GTK 的 `gdk_window_show_window_menu`） |
 | c14 | 新窗口和主窗口共用同一份关注、历史和设置（T3 选 A） | ✅ | 没有退到“拿不准的地方”第 5 条。做法见下面“共用数据” |
@@ -89,7 +89,7 @@ A11.4（设置 → 通用）：
 | `common/utils/window_size_controller.dart` | `desktop_window.dart`（`_saveGeometry`、`resizing`、`maximized`） |
 | `common/utils/windows_multi_instance_launcher.dart`、`common/utils/app_path_manager.dart:140-141` | `app/launch_args.dart`（`startWindowProcess`）、`app/data_root.dart`、`app/desktop/shared_data.dart`、`live_store` 的 `syncExternal` |
 | `common/base/desktop_components.dart` | 没有对应（3.x 的桌面通用小部件，宽屏页面已由各任务重做） |
-| `windows/runner/main.cpp` | `apps/pure_live/windows/runner/main.cpp` |
+| `windows/runner/main.cpp` | `apps/swipe_world/windows/runner/main.cpp` |
 
 ## 新设置
 
@@ -120,7 +120,7 @@ A11.4（设置 → 通用）：
 
 ## Windows 原生改动（请在 Windows 上构建）
 
-- `windows/runner/main.cpp`：主窗口创建后加窗口属性 `PureLive.PrimaryWindow`；第二次启动时 `EnumWindows` 找类名 `FLUTTER_RUNNER_WIN32_WINDOW` 且带这个属性的窗口带到前面（原来 `FindWindowW` 按标题“纯粹直播”找，进了直播间标题变成“晚风 - 纯粹直播”就找不到了）；找不到时退回按标题找。
+- `windows/runner/main.cpp`：主窗口创建后加窗口属性 `SwipeWorld.PrimaryWindow`；第二次启动时 `EnumWindows` 找类名 `FLUTTER_RUNNER_WIN32_WINDOW` 且带这个属性的窗口带到前面（原来 `FindWindowW` 按标题“刷界”找，进了直播间标题变成“晚风 - 刷界”就找不到了）；找不到时退回按标题找。
 - `windows/runner/win32_window.cpp`：`WM_DESTROY` 时 `RemovePropW` 去掉这个属性。
 
 ## 门禁
@@ -131,7 +131,7 @@ A11.4（设置 → 通用）：
 ## 测试
 
 - 新增 `test/desktop_window_test.dart` 26 个：
-  - 标题栏 9 个：1280×800 按钮顺序、图标、位置（各 46×32 贴右边）、图标 16、名字 13 号 600；三个按钮的名称、最大化后“向下还原”和它的名称（出现在按钮下方、页面上面）；关闭悬停红底白叉；点图标、右键名字和空白处弹窗口菜单，单击名字不做事，双击最大化，拖动移动窗口；改大小时“[1280 × 800]”，全屏和小窗时藏起来；浅色、深色底色是表面色（深色不是纯黑），启动页同色；直播间里“ · 晚风”、任务栏名“晚风 - 纯粹直播”，对话框盖上去不变，退出直播间恢复，没有主播名时不显示；最小窗口 360×400 加 1.5 倍系统字体不溢出、一行；1920×1080 按钮贴右。
+  - 标题栏 9 个：1280×800 按钮顺序、图标、位置（各 46×32 贴右边）、图标 16、名字 13 号 600；三个按钮的名称、最大化后“向下还原”和它的名称（出现在按钮下方、页面上面）；关闭悬停红底白叉；点图标、右键名字和空白处弹窗口菜单，单击名字不做事，双击最大化，拖动移动窗口；改大小时“[1280 × 800]”，全屏和小窗时藏起来；浅色、深色底色是表面色（深色不是纯黑），启动页同色；直播间里“ · 晚风”、任务栏名“晚风 - 刷界”，对话框盖上去不变，退出直播间恢复，没有主播名时不显示；最小窗口 360×400 加 1.5 倍系统字体不溢出、一行；1920×1080 按钮贴右。
   - 关闭对话框 5 个：文字、两端按钮、红底白字、小字位置和颜色、勾选后返回；Esc 和点外面取消；录制中红色提示（位置、颜色、底色）、“不再询问”保持勾着；没有托盘时的文字和“最小化”、不显示“不再询问”；360×400 深色 1.5 倍字体不溢出。
   - 关闭流程 6 个：主窗口问、执行、存选择、取消不做事；不再询问直接做（有托盘藏起、没有托盘最小化）；录制中退出照样问、记住最小化时不问；窗口拒绝时放回原值并提示，记住的动作失败后下次重问；新窗口直接关、录制时问且没有“不再询问”、最小化到任务栏；托盘退出（不录制直接退，录制时先显示窗口再问）。
   - 托盘 1 个：菜单各行、文字、提示。
@@ -141,7 +141,7 @@ A11.4（设置 → 通用）：
 - `launch_args_test.dart`：两个交接文件的测试（“只导入启动器写的交接文件”“新窗口带着数据和 Cookie”）删掉，换成“新窗口共用数据文件夹，日志和录制任务列表是自己的、旧的 `--config-file` 不再读取”1 个。原因：c14 改成共用数据，交接文件去掉了。
 - `live_store` 新增 `test/shared_store_test.dart` 6 个（两个进程打开同一个文件：自己的写入不算、设置变化只报告一次、关注监听者刷新、登录和退出登录、写入和重读交错不丢新值、两边同时写不失败），共 39 → 45 个。
 - `live_ui` 新增 1 个（关闭红和录制提示的对比度），`AppIcons` 对照表加 4 个图标；共 67 → 68 个。
-- `apps/pure_live` 全部测试 413 个通过（这次之前 388 个：加 26 + 1、删 2）；`flutter analyze` 无问题；`check_ui_structure.py` 通过。`plugins_test.dart` 原有的标题栏测试没有改，照样通过。
+- `apps/swipe_world` 全部测试 413 个通过（这次之前 388 个：加 26 + 1、删 2）；`flutter analyze` 无问题；`check_ui_structure.py` 通过。`plugins_test.dart` 原有的标题栏测试没有改，照样通过。
 - 附录 A：第 15 条（Windows 在新窗口打开直播间）写成了测试；“小窗可选置顶”A07.8 已有测试。
 
 ## 没有在真机上看的

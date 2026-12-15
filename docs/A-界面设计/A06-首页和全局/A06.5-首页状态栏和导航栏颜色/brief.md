@@ -17,12 +17,12 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- `apps/pure_live/lib/features/splash/splash_page.dart:95-98`：`AnnotatedRegion<SystemUiOverlayStyle>(value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: colors.surface.withValues(alpha: 0)))`。Flutter 的常量见 Flutter SDK 3.47.5 的 `packages/flutter/lib/src/services/system_chrome.dart:316-330`：两者都是 `systemNavigationBarColor: Color(0xFF000000)`、`systemNavigationBarIconBrightness: Brightness.light`。
-- `apps/pure_live/lib/features/home/home_page.dart:58-67`：第一帧后 `SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(statusBarColor: 透明, systemNavigationBarColor: Theme.of(context).navigationBarTheme.backgroundColor))`（主题没设 `navigationBarTheme`，这里是 null），再 `setEnabledSystemUIMode(SystemUiMode.edgeToEdge)`。全应用只有这一处调 `setSystemUIOverlayStyle`。
+- `apps/swipe_world/lib/features/splash/splash_page.dart:95-98`：`AnnotatedRegion<SystemUiOverlayStyle>(value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: colors.surface.withValues(alpha: 0)))`。Flutter 的常量见 Flutter SDK 3.47.5 的 `packages/flutter/lib/src/services/system_chrome.dart:316-330`：两者都是 `systemNavigationBarColor: Color(0xFF000000)`、`systemNavigationBarIconBrightness: Brightness.light`。
+- `apps/swipe_world/lib/features/home/home_page.dart:58-67`：第一帧后 `SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(statusBarColor: 透明, systemNavigationBarColor: Theme.of(context).navigationBarTheme.backgroundColor))`（主题没设 `navigationBarTheme`，这里是 null），再 `setEnabledSystemUIMode(SystemUiMode.edgeToEdge)`。全应用只有这一处调 `setSystemUIOverlayStyle`。
 - `AppBar` 自己按底色设状态栏图标（Flutter SDK 的 `packages/flutter/lib/src/material/app_bar.dart:886-900`，不含导航栏）。
-- 直播间：`apps/pure_live/lib/features/live_play/live_play_page.dart:550`、`:571` 进全屏（`immersiveSticky`）；`:595-606` 的 `_restoreSystemUi` 退出时回 `edgeToEdge`。
-- 主题：`apps/pure_live/lib/app/app.dart` 的 `MaterialApp`（主题由 `packages/live_ui` 给出；设置项 `themeMode`、`themeColorSwitch`、`pureBlackTheme`）。
-- 原生：`apps/pure_live/android/app/src/main/res/values/styles.xml:17`、`values-night/styles.xml:17` 的 `android:navigationBarColor` 透明；`apps/pure_live/android/app/build.gradle.kts` 的 `targetSdk = 37`（Android 15 起强制边到边，导航栏底色设置不生效，图标深浅和 `systemNavigationBarContrastEnforced` 仍生效）。
+- 直播间：`apps/swipe_world/lib/features/live_play/live_play_page.dart:550`、`:571` 进全屏（`immersiveSticky`）；`:595-606` 的 `_restoreSystemUi` 退出时回 `edgeToEdge`。
+- 主题：`apps/swipe_world/lib/app/app.dart` 的 `MaterialApp`（主题由 `packages/live_ui` 给出；设置项 `themeMode`、`themeColorSwitch`、`pureBlackTheme`）。
+- 原生：`apps/swipe_world/android/app/src/main/res/values/styles.xml:17`、`values-night/styles.xml:17` 的 `android:navigationBarColor` 透明；`apps/swipe_world/android/app/build.gradle.kts` 的 `targetSdk = 37`（Android 15 起强制边到边，导航栏底色设置不生效，图标深浅和 `systemNavigationBarContrastEnforced` 仍生效）。
 
 ## 3.x 基线
 
@@ -40,7 +40,7 @@
 
 ## 范围
 
-- 可以改：`apps/pure_live/lib/features/splash/splash_page.dart`（只改 `AnnotatedRegion` 的值）、`apps/pure_live/lib/features/home/home_page.dart`（那一段系统栏设置）、`apps/pure_live/lib/app/`（加一个启动时和主题变化时设系统栏的小函数）；对应测试；本文件夹。
+- 可以改：`apps/swipe_world/lib/features/splash/splash_page.dart`（只改 `AnnotatedRegion` 的值）、`apps/swipe_world/lib/features/home/home_page.dart`（那一段系统栏设置）、`apps/swipe_world/lib/app/`（加一个启动时和主题变化时设系统栏的小函数）；对应测试；本文件夹。
 - 不能改：直播间全屏的进出逻辑（A07.4）；主题颜色（A11.2）；原生 `styles.xml`（除非真机证明必须，先写进 README 再改）；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义。不加设置项。
 
 ## 方案和阶段
@@ -52,9 +52,9 @@
 
 ## 测试
 
-- 阶段 2 改之前会失败的测试：在 `apps/pure_live/test/features/splash/` 里取启动页的 `AnnotatedRegion<SystemUiOverlayStyle>`，断言 `systemNavigationBarColor` 不是不透明黑色、`systemNavigationBarIconBrightness` 在浅色主题是 `Brightness.dark`（现在是 `Brightness.light`）。
+- 阶段 2 改之前会失败的测试：在 `apps/swipe_world/test/features/splash/` 里取启动页的 `AnnotatedRegion<SystemUiOverlayStyle>`，断言 `systemNavigationBarColor` 不是不透明黑色、`systemNavigationBarIconBrightness` 在浅色主题是 `Brightness.dark`（现在是 `Brightness.light`）。
 - 启动时设样式的函数：用 `TestDefaultBinaryMessengerBinding` 截 `SystemChrome.setSystemUIOverlayStyle` 的平台消息，断言浅色、深色主题各发的值。
-- 测试里的定时器至少 1 秒；不访问真实平台。`apps/pure_live` 跑 `flutter analyze`、全部 `flutter test`、`dart format --output=none --set-exit-if-changed .`；`python3 tools/gate/check_ui_structure.py`。
+- 测试里的定时器至少 1 秒；不访问真实平台。`apps/swipe_world` 跑 `flutter analyze`、全部 `flutter test`、`dart format --output=none --set-exit-if-changed .`；`python3 tools/gate/check_ui_structure.py`。
 
 ## 真机验证（维护者在 K90 上做）
 
@@ -75,9 +75,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/A06.5` 或本机工作区；提交信息以 `[A06.5]` 开头（英文）；不推 master。
-- 提交前：`dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`（`apps/pure_live`）；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`（`apps/swipe_world`）；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

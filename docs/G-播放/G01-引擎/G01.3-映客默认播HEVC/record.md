@@ -17,14 +17,14 @@
 
 ## 根因
 
-- 默认档先按名字找（`apps/pure_live/lib/shared/rooms/play_quality.dart:9-10`，3.x `_setDefaultResolution` 的规则），偏好默认“原画”；映客的“原画”只有即构的 HEVC 线路（`inke_api.dart:169`）。“优先 H.264”只在平台里把 H.264 档排前面（`inke_site.dart:350`），名字一匹配就把排序绕过去了；清晰度本身也不知道自己的编码（编码只在解析后的线路上，`LivePlayLine.codec`），选档时没法判断。
+- 默认档先按名字找（`apps/swipe_world/lib/shared/rooms/play_quality.dart:9-10`，3.x `_setDefaultResolution` 的规则），偏好默认“原画”；映客的“原画”只有即构的 HEVC 线路（`inke_api.dart:169`）。“优先 H.264”只在平台里把 H.264 档排前面（`inke_site.dart:350`），名字一匹配就把排序绕过去了；清晰度本身也不知道自己的编码（编码只在解析后的线路上，`LivePlayLine.codec`），选档时没法判断。
 
 ## 改了哪些文件
 
 - `packages/live_core/lib/src/live_area.dart`：`LivePlayQuality` 加 `codec`。
 - `packages/live_core/lib/src/sites/inke/inke_api.dart`：`flv` 填 `avc`（网宿 H.264 转码，线路也是 `avc`，`:628`），`original` 填 `hevc`（REG-INKE-002：录到和探测过的即构线路都是 `codecInfo=8192`）。
-- `apps/pure_live/lib/shared/rooms/play_quality.dart`：`defaultQualityIndex(…, {preferH264})`。
-- `apps/pure_live/lib/features/live_play/logic/room_controller.dart`、`apps/pure_live/lib/features/multiview/logic/multiview_controller.dart`：传 `Settings.preferH264`。
+- `apps/swipe_world/lib/shared/rooms/play_quality.dart`：`defaultQualityIndex(…, {preferH264})`。
+- `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`、`apps/swipe_world/lib/features/multiview/logic/multiview_controller.dart`：传 `Settings.preferH264`。
 
 ## 新设置、翻译键、门禁基线
 
@@ -34,7 +34,7 @@
 
 - 新增 6 个：`live_play_controller_test.dart`“with 优先 H.264 the name match skips an HEVC quality (G01.3)”和“G01.3: the starting quality of an Inke-like room”一组 3 个（开着默认打开 FLV、关着按名字选原画、手动选原画照播）；`multiview_controller_test.dart` 一个（开着跳过、关着照旧）；`live_site_test.dart` 一个（编码提示不进 `selectionId`，标记未确认时带上）。改了 1 个：`inke_site_test.dart` 断言两档的编码提示。
 - 改之前：新增的全部失败（先是没有 `codec`/`preferH264` 参数编译失败；加了字段后多画面用例、映客清晰度断言失败）；原有偏好规则用例（`:317`）没改，照样通过。
-- 全部通过：`packages/live_core` 3643 个，`apps/pure_live` 897 个；所有成员 `dart analyze --fatal-infos` 无问题。
+- 全部通过：`packages/live_core` 3643 个，`apps/swipe_world` 897 个；所有成员 `dart analyze --fatal-infos` 无问题。
 
 ## 录制选档（任务书“留下的问题”）
 

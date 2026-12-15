@@ -16,7 +16,7 @@
 - 不包括（归哪里）：
   - 菜单、面板、小菜单的样子 → A07.6、A07.12；切换直播间面板 → A07.13（换台的逻辑在 [C01](../C01-进房和房间逻辑/README.md)）。
   - DLNA 协议和设备控制 → N02（`packages/live_cast`）；分享口令的格式和系统分享面板 → O03（`shared/rooms/share_code.dart`、`platform/plugins.dart`）。
-  - 返回的原生部分（`MainActivity.kt` 的 `pure_live/predictive_back`、`onBackPressed`）和在厂商系统上的验证 → O06。
+  - 返回的原生部分（`MainActivity.kt` 的 `swipe_world/predictive_back`、`onBackPressed`）和在厂商系统上的验证 → O06。
   - 录制按钮和录制面板 → A07.6、H02；关注按钮 → A07.12。
 
 ## 现状：做到哪、怎么工作的
@@ -45,7 +45,7 @@
 
 ## 代码地图
 
-`apps/pure_live/lib/features/live_play/` 下：
+`apps/swipe_world/lib/features/live_play/` 下：
 
 | 文件 | 职责 |
 |---|---|
@@ -56,11 +56,11 @@
 | `dialogs/stream_dialogs.dart`（434 行） | `StreamUse`（:16）、`showStreamPanel`（:27）、`RoomStreamPanel`（:50，清晰度 → 线路 → 复制 :140 或接收器）、`castDiscovery`（:282）、`CastDevices`（:290，`_discover` :335 先申请本地网络权限） |
 | `dialogs/player_dialogs.dart`（156 行） | 画面比例 `showVideoFitMenu`（:49，存 3.x 的 `videoFitIndex` 下标）、`advanceVideoFit`（:41）；本直播间画面方向 `showRoomOrientationMenu`（:83） |
 | `dialogs/iptv_guide.dart`（568 行） | 节目单 `IptvGuideView`（:78）、入口 `showIptvGuide`（:57）、`loadChannelGuide`（:19）；回看和返回直播调用控制器的 `playCatchup`、`backToLive` |
-| `logic/predictive_back.dart`（72 行） | `RoomBackChannel`（:15）：`hold`（:31）、`release`（:42）、通道 `pure_live/predictive_back`，只处理 `backInvoked`（:68-71） |
-| `apps/pure_live/lib/shared/rooms/room_menu.dart` | `shareRoom`（:236：有系统分享面板时用它，否则复制口令），共享模块，列出供定位 |
-| `apps/pure_live/lib/app/launch_args.dart` | `launchNewWindow`（:115，Windows 新窗口），列出供定位 |
+| `logic/predictive_back.dart`（72 行） | `RoomBackChannel`（:15）：`hold`（:31）、`release`（:42）、通道 `swipe_world/predictive_back`，只处理 `backInvoked`（:68-71） |
+| `apps/swipe_world/lib/shared/rooms/room_menu.dart` | `shareRoom`（:236：有系统分享面板时用它，否则复制口令），共享模块，列出供定位 |
+| `apps/swipe_world/lib/app/launch_args.dart` | `launchNewWindow`（:115，Windows 新窗口），列出供定位 |
 
-测试（`apps/pure_live/test/features/live_play/`）：
+测试（`apps/swipe_world/test/features/live_play/`）：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
@@ -92,7 +92,7 @@
 
 ## 测试和验证
 
-- 自动测试：`cd apps/pure_live && flutter test test/features/live_play/room_extras_test.dart test/features/live_play/live_play_more_test.dart test/features/live_play/live_play_more_page_test.dart test/features/live_play/live_play_popups_test.dart`。外部 App 是否真的打开、DLNA 设备、原生返回的分派只能在真机看。
+- 自动测试：`cd apps/swipe_world && flutter test test/features/live_play/room_extras_test.dart test/features/live_play/live_play_more_test.dart test/features/live_play/live_play_more_page_test.dart test/features/live_play/live_play_popups_test.dart`。外部 App 是否真的打开、DLNA 设备、原生返回的分派只能在真机看。
 - 真机：[CHECKLIST](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 1 节第 5（返回）、9（定时关闭）、13（投屏）、14（获取直链、分享、外部打开、切换直播间）、15（房间音量、画面比例）条。
 
 ## 路线

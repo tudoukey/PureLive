@@ -1,7 +1,7 @@
 # I03.1 分区：分区列表、分区房间、热门分区（平台显示）
 
 - 日期：2026-10-01
-- 目录：`apps/pure_live/lib/features/areas/`、`lib/pages/area_rooms/`、`lib/pages/hot_areas/`
+- 目录：`apps/swipe_world/lib/features/areas/`、`lib/pages/area_rooms/`、`lib/pages/hot_areas/`
 - 路由（I01.1 的表，没改）：`/areas`（也是首页的“分区”标签）、`/favoriteAreas`（同一个 `AreasPage`，按路径分开）、`/area_rooms`（参数 `[LiveSite, LiveArea]`）、`/hot_areas`
 - v3 来源（标签 `v3.2.11`）：`lib/modules/areas/`（11 个文件）、`lib/modules/area_rooms/`（3 个）、`lib/modules/hot_areas/`（3 个），以及它们用到的 `common/base/`（分页控制器、`BasePageView`）、`plugins/area_pic_mapper.dart`、`common/utils/category_artwork.dart`、`common/widgets/room_card.dart` 的长按菜单
 
@@ -110,7 +110,7 @@
 
 ## 测试
 
-`apps/pure_live/test/areas_test.dart`，11 个（加速流程，只测主要路径）：
+`apps/swipe_world/test/areas_test.dart`，11 个（加速流程，只测主要路径）：
 
 - 分区（5）：筛选；借图（同名、别名、包含、两态图标不外借、对齐）；刷新按 id 保留分类、失败保留分区；整页面测试（首选平台、分类切换、筛选、长按关注、心形和数量、关注分区页）；关注分区页标签按 id 保留。
 - 分区房间（4）：整页显示、无新房间到底、去重、隐藏不能播放、默认请求 30 个；SOOP 60 个、游标不前进时停止；刷新失败保留房间、重试；整页面测试（进分区、隐藏和显示、到底、关注分区和提示）。

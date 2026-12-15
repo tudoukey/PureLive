@@ -159,7 +159,7 @@ public class TextureHW: NSObject, FlutterTexture, ResizableTextureProtocol {
   }
 
   public func render(_ size: CGSize) {
-    // PureLive: iOS ends an app that draws with OpenGL ES in the background;
+    // SwipeWorld: iOS ends an app that draws with OpenGL ES in the background;
     // with background play the sound goes on and the picture waits.
     guard renderContext != nil, !AppVisibility.away else { return }
     let textureContext = textureContexts.nextAvailable()
@@ -219,7 +219,7 @@ public class TextureHW: NSObject, FlutterTexture, ResizableTextureProtocol {
   }
 }
 
-/// PureLive: whether the app is in the background, for the render threads
+/// SwipeWorld: whether the app is in the background, for the render threads
 /// (`UIApplication.applicationState` is main-thread only).
 enum AppVisibility {
   private static let lock = NSLock()

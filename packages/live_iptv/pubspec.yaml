@@ -1,5 +1,5 @@
 name: live_iptv
-description: IPTV of Pure Live — playlist and programme guide parsing, imports and syncs, guide matching, catch-up URLs and the IPTV platform adapter.
+description: IPTV of SwipeWorld — playlist and programme guide parsing, imports and syncs, guide matching, catch-up URLs and the IPTV platform adapter.
 publish_to: none
 version: 0.1.0
 

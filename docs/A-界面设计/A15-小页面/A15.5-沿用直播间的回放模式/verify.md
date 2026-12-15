@@ -1,10 +1,10 @@
 # 验证记录
 
-冻结运行代码 `9b1799e0625309b71c7d743dbb3b1321085b0093`，版本5.6.2-preview.3、构建基数5136；分ABI versionCode为arm64 7136、x64 9136，均com.mystyle.purelive.v4dev，同既有测试签名。安装后读取base.apk，x64 SHA-256与候选一致。
+冻结运行代码 `9b1799e0625309b71c7d743dbb3b1321085b0093`，版本5.6.2-preview.3、构建基数5136；分ABI versionCode为arm64 7136、x64 9136，均com.tudoukey.swipeworld.v4dev，同既有测试签名。安装后读取base.apk，x64 SHA-256与候选一致。
 
 ## 自动回归
 
-定向组合219/219、最后面板布局/导航22/22、完整应用静态分析通过。完整all/14推送前另行执行，以/tmp/purelive-shell-gate-final.log实际gate: passed为准。
+定向组合219/219、最后面板布局/导航22/22、完整应用静态分析通过。完整all/14推送前另行执行，以/tmp/swipeworld-shell-gate-final.log实际gate: passed为准。
 
 ## 最终候选原生
 
@@ -18,7 +18,7 @@
 
 ## 交付与边界
 
-预览目标：https://github.com/wzgrx/PureLive/releases/tag/preview-replay-shell-20261103.3 。发布前链接不代表已交付；附件packages.json、SHA256SUMS、native-qa.json和实际截图供核对。
+预览目标：https://github.com/tudoukey/SwipeWorld/releases/tag/preview-replay-shell-20261103.3 。发布前链接不代表已交付；附件packages.json、SHA256SUMS、native-qa.json和实际截图供核对。
 
 物理手机/TV、听音、性能、账号/VIP和全部CDN未验。系统PiP与桌面小窗保留原链路并有既有mock回归，最终候选未另做原生运行；最终原生只重跑B站，虎牙/斗鱼自动回归不能代替其原生设备验证。状态保持待真机。
 

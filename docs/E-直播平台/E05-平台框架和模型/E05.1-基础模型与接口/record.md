@@ -2,7 +2,7 @@
 
 - 日期：2026-09-28
 - 目标包：`packages/live_core`（纯 Dart，依赖 `live_net`、`meta`）
-- 参考仓库核对：pure_live_TV `9fb40418`
+- 参考仓库核对：SwipeWorld_TV `9fb40418`
 
 ## 对照
 
@@ -27,7 +27,7 @@
 | 3 | 同一个状态存了三份：`status`、`liveStatus`、`isRecord`。构造函数里 `status` 默认 false，所以适配器只要忘了设状态，房间就成了“未开播” | `live_room.dart:283-292,317-355` | 状态没有唯一来源 | 只保留 `liveStatus`（null 表示“这次响应没说”）；`status` 和 `isRecord` 写 JSON 时从它推出 |
 | 4 | `copyWith` 清不掉字段，“回到直播”只能先复制再改字段 | `live_room.dart:891-897` | 可空字段用 null 表示“不改” | 回看信息单独成值对象 `CatchUp`，用 `withoutInterval()` 去掉播放区间 |
 | 5 | `toJson` 不写 `link`，但 `fromJson` 会读，备份里丢了房间链接 | `live_room.dart:559-597` | 遗漏 | 加上 `link`（3.x 读得懂这个字段） |
-| 6 | 弹幕颜色只认 4、6、8 位十六进制：蓝色 `0x0000FF`、深灰 `0x0A0A0A` 这类 1–3、5、7 位的值和负数都变成白色 | `live_message.dart:128-150` | 按字符串长度解析 | 改用位运算。pure_live_TV 也修了（补足 6 位后取最后 6 位），效果相同 |
+| 6 | 弹幕颜色只认 4、6、8 位十六进制：蓝色 `0x0000FF`、深灰 `0x0A0A0A` 这类 1–3、5、7 位的值和负数都变成白色 | `live_message.dart:128-150` | 按字符串长度解析 | 改用位运算。SwipeWorld_TV 也修了（补足 6 位后取最后 6 位），效果相同 |
 | 7 | 平台接口的 `id` 和 `name` 是可变字段；方法名拼错（`getCategores`、`getPlayQualites`）；`getRoomDetail` 多带一个没用的 `platform` 参数，默认实现返回的房间号是空的 | `core/interface/live_site.dart:195-270` | — | 改为 getter；修正方法名；去掉多余参数；默认实现用传入的房间号 |
 | 8 | 接口依赖 dio 的 `CancelToken`，取消时抛 dio 的异常 | `live_search.dart`、`live_quality_discovery.dart`、`live_directory.dart` | 模型层依赖具体的 HTTP 库 | 改用 `live_net` 的 `CancelToken`，取消时抛 `TransportFailure(cancelled)` |
 | 9 | 出错时适配器返回一个“看起来像未开播”的房间，或者一句中文。临时出错会被当成下播，录制因此停止 | 各适配器（诊断报告） | 错误没有类型 | 引入 `SiteError`：NotFound、NeedsLogin、RateLimited、RiskControl、RegionBlocked、StreamUnavailable、UnsupportedLink、ApiChanged、NetworkFailure。各平台在 E 改用 |
@@ -80,8 +80,8 @@
 
 ## 上游核对
 
-- pure_live_TV 的模型改用了 freezed，`AudienceMetricType` 的顺序也变了（`unknown` 在前，还加了 `watching`），和 3.x 的 JSON 不兼容。v4 以 3.x 的格式为准，电视端并入时用同一个模型。
-- pure_live_TV 另外有按弹幕类型取颜色的表（`LiveMessageColor.fromType`），留到 D01 评估。
+- SwipeWorld_TV 的模型改用了 freezed，`AudienceMetricType` 的顺序也变了（`unknown` 在前，还加了 `watching`），和 3.x 的 JSON 不兼容。v4 以 3.x 的格式为准，电视端并入时用同一个模型。
+- SwipeWorld_TV 另外有按弹幕类型取颜色的表（`LiveMessageColor.fromType`），留到 D01 评估。
 
 ## 测试
 

@@ -1,7 +1,7 @@
 # A08.14 长按弹幕面板加“+1（本地）”：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.mystyle.purelive.v4dev`，提交 ……（profile / debug）
+- 构建：`com.tudoukey.swipeworld.v4dev`，提交 ……（profile / debug）
 - 日期：……；验证人：……
 
 | 步骤 | 期望 | 结果 | 截图 |

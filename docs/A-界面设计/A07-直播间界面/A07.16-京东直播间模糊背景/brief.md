@@ -18,10 +18,10 @@
 ## 现状（读代码得出，写文件:行）
 
 - 平台层：`packages/live_core/lib/src/sites/jdlive/jdlive_api.dart:86-88` 的 `JdLiveRoom.background`（`:480` 从播放接口的 `blurredImg` 取）；`:84` 的 `cover` 只用卡片的 `indexImage`；`jdlive_site.dart:333` 的 `getRoomDetail` 返回的 `LiveRoom.data` 是 `JdLiveRoom`（`jdlive_api.dart:593`：`data: withData ? room : null`；刷新用的 `getRoomDetailForRefresh` 不带 data）。
-- 沉浸背景：`apps/pure_live/lib/features/live_play/player/player_view.dart:494-497` 的 `_cover`（`room.cover`，空则 `room.avatar`），`:522` `AmbientBackdrop(cover: _cover)`。
+- 沉浸背景：`apps/swipe_world/lib/features/live_play/player/player_view.dart:494-497` 的 `_cover`（`room.cover`，空则 `room.avatar`），`:522` `AmbientBackdrop(cover: _cover)`。
 - `packages/live_ui/lib/src/widgets/ambient_backdrop.dart:17-49`：渐变底、封面按 `ambientCoverDecodeWidth`（24）解码放大 1.14 倍、15% 黑罩。
-- 纯音频、恢复中：`apps/pure_live/lib/features/live_play/player/player_status.dart:321`、`:351` 的 `_DimmedCover(url: room.cover)`（`:451` 定义）。
-- 换台预览：`apps/pure_live/lib/features/live_play/player/room_swipe.dart:237` 用下一个房间的封面（列表里的房间，没有 `data`），不在本任务范围。
+- 纯音频、恢复中：`apps/swipe_world/lib/features/live_play/player/player_status.dart:321`、`:351` 的 `_DimmedCover(url: room.cover)`（`:451` 定义）。
+- 换台预览：`apps/swipe_world/lib/features/live_play/player/room_swipe.dart:237` 用下一个房间的封面（列表里的房间，没有 `data`），不在本任务范围。
 - 应用里没有任何地方读 `JdLiveRoom`。
 
 ## 3.x 基线
@@ -38,7 +38,7 @@
 
 ## 范围
 
-- 可以改：`apps/pure_live/lib/features/live_play/logic/`（加取背景的函数）、`player/player_view.dart`（`_cover`）、`player/player_status.dart`（`_DimmedCover` 的地址）；对应测试；本文件夹（`page.json`、`src/`、效果图）。
+- 可以改：`apps/swipe_world/lib/features/live_play/logic/`（加取背景的函数）、`player/player_view.dart`（`_cover`）、`player/player_status.dart`（`_DimmedCover` 的地址）；对应测试；本文件夹（`page.json`、`src/`、效果图）。
 - 不能改：`packages/live_core` 的京东解析和 `LiveRoom` 模型（按 X1 建议 A，不加字段）；`AmbientBackdrop` 的样子；卡片和列表的封面；其他平台；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义。
 
 ## 方案和阶段
@@ -50,10 +50,10 @@
 
 ## 测试
 
-- 改之前会失败：`apps/pure_live/test/features/live_play/live_play_layouts_test.dart` 加用例“京东竖屏全屏、房间没有封面、`data` 是带 `background` 的 `JdLiveRoom`：`ambient-backdrop-cover` 的地址是 background”（现在没有封面图）。
+- 改之前会失败：`apps/swipe_world/test/features/live_play/live_play_layouts_test.dart` 加用例“京东竖屏全屏、房间没有封面、`data` 是带 `background` 的 `JdLiveRoom`：`ambient-backdrop-cover` 的地址是 background”（现在没有封面图）。
 - 加：有封面时也用 background（X2 建议 A）；其他平台的房间 `data` 不是 `JdLiveRoom` 时用封面；纯音频（`live-play-audio-cover`）用 background。
 - `JdLiveRoom` 用 `fixtures/jdlive/S02-play-live` 的播放接口样本（`JdLiveApi.play`）构造，不访问真实平台；定时器至少 1 秒。
-- `apps/pure_live` 跑 `flutter analyze`、全部 `flutter test`、`dart format --output=none --set-exit-if-changed .`；`python3 tools/gate/check_ui_structure.py`。
+- `apps/swipe_world` 跑 `flutter analyze`、全部 `flutter test`、`dart format --output=none --set-exit-if-changed .`；`python3 tools/gate/check_ui_structure.py`。
 
 ## 真机验证（维护者在 K90 上做）
 
@@ -73,7 +73,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 效果图工具：`tools/ui/mock/README.md`（每台机器准备一次），`python3 tools/ui/mock/render.py docs/A-界面设计/A07-直播间界面/A07.16-京东直播间模糊背景/src/`，评审页 `python3 tools/ui/mock/page.py docs/A-界面设计/A07-直播间界面/A07.16-京东直播间模糊背景/page.json`。
 - 分支 `ai/A07.16` 或本机工作区；提交信息以 `[A07.16]` 开头（英文）；不推 master。
 - 提交前：`dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。

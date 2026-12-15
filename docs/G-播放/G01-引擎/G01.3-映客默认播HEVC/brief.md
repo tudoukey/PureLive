@@ -18,12 +18,12 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 选默认档：`apps/pure_live/lib/shared/rooms/play_quality.dart:7-16` `defaultQualityIndex(qualities, preferred)`：`indexWhere((q) => q.quality == preferred)`（`:9`），找到就用（`:10`）；找不到按 `['原画', '蓝光8M', '蓝光4M', '超清', '流畅']` 的相对位置（`:11-15`）。调用：直播间 `apps/pure_live/lib/features/live_play/logic/room_controller.dart:431-434`（`_preferredQuality` `:408-412` 按网络取 `preferResolution` 或 `preferResolutionCellular`）；多画面 `features/multiview/logic/multiview_controller.dart:543-544`。
+- 选默认档：`apps/swipe_world/lib/shared/rooms/play_quality.dart:7-16` `defaultQualityIndex(qualities, preferred)`：`indexWhere((q) => q.quality == preferred)`（`:9`），找到就用（`:10`）；找不到按 `['原画', '蓝光8M', '蓝光4M', '超清', '流畅']` 的相对位置（`:11-15`）。调用：直播间 `apps/swipe_world/lib/features/live_play/logic/room_controller.dart:431-434`（`_preferredQuality` `:408-412` 按网络取 `preferResolution` 或 `preferResolutionCellular`）；多画面 `features/multiview/logic/multiview_controller.dart:543-544`。
 - 设置：`packages/live_store/lib/src/settings/settings.dart:270-275` `preferResolution` 默认“原画”；`:286` 允许的值；`:293` `preferH264` 默认开。
 - 清晰度模型：`packages/live_core/lib/src/live_area.dart:134-160` `LivePlayQuality({quality, data, id, sort, isPlaybackUnconfirmed})`，没有编码；编码在线路上 `LivePlayLine.codec`（`packages/live_core/lib/src/play_line.dart:63-64`）。
 - 映客：`packages/live_core/lib/src/sites/inke/inke_api.dart:161-169`（`flv` `id: 'flv'`、`original` `quality: '原画', id: 'origin', sort: 1`）；`inke_site.dart:345-351`（排序）；线路编码 `inke_api.dart:611-641`。
 - 同一根因的平台：17LIVE `packages/live_core/lib/src/sites/seventeenlive/seventeenlive_api.dart:820-832`（H.264 转码 `h264QualityId` 排第一，其余可能 HEVC，REG-17LIVE-001）；百度 `baidulive/baidulive_api.dart:1286-1310`（`ordered` 按编码排，`variant.codec`）；快手 `kuaishou/kuaishou_api.dart:345-347`、`:673-705`（`hevcOnly` 的档排后）。
-- 测试：`apps/pure_live/test/features/live_play/live_play_controller_test.dart:317-324`；`packages/live_core/test/sites/inke_site_test.dart`、`seventeenlive_api_test.dart`、`baidulive_api_test.dart`、`kuaishou_api_test.dart`。
+- 测试：`apps/swipe_world/test/features/live_play/live_play_controller_test.dart:317-324`；`packages/live_core/test/sites/inke_site_test.dart`、`seventeenlive_api_test.dart`、`baidulive_api_test.dart`、`kuaishou_api_test.dart`。
 
 ## 3.x 基线
 
@@ -38,7 +38,7 @@
 
 ## 范围
 
-- 可以改：`packages/live_core/lib/src/live_area.dart`（只加字段）；映客、17LIVE、百度、快手的 `*_api.dart`（只填编码提示）；`apps/pure_live/lib/shared/rooms/play_quality.dart`；两个调用处（`room_controller.dart`、`multiview_controller.dart`，只加参数）；对应测试；本文件夹。
+- 可以改：`packages/live_core/lib/src/live_area.dart`（只加字段）；映客、17LIVE、百度、快手的 `*_api.dart`（只填编码提示）；`apps/swipe_world/lib/shared/rooms/play_quality.dart`；两个调用处（`room_controller.dart`、`multiview_controller.dart`，只加参数）；对应测试；本文件夹。
 - 不能改：各平台的排序规则和清晰度名字；`preferH264` 的默认值（G01.2）；`selectionId`、存档的清晰度编号；录制的选档（`packages/live_record`）；清晰度菜单（A07.6）；版本号、`assets/version.json`、`assets/releases.json`；签名配置。
 
 ## 方案和阶段
@@ -74,9 +74,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/G01.3` 或本机工作区；提交信息以 `[G01.3]` 开头（英文）；不推 master。
-- 提交前：改过的包（`packages/live_core`、`apps/pure_live`）跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/pure_live` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：改过的包（`packages/live_core`、`apps/swipe_world`）跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

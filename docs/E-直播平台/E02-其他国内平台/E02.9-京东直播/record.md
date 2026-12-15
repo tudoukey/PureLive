@@ -8,7 +8,7 @@
   - 京东直播没有弹幕（v3 是 `EmptyDanmaku`，归档也没有弹幕样本），所以没有 `danmaku` 目录。
 - 参考：
   - 归档 v4 的京东直播适配器和规格（`spec/sites/jdlive.md`）。规格没有 REG-JDLIVE 条目，只有 §10“踩过的坑”两条；与本平台相关的通用条目见“回归条目的覆盖”。
-  - pure_live_TV `lib/platforms/jdlive/`：与 v3 逐行相同，只改了导入路径和两处可空标注（`totalViewers: total ?? ''`、`detail.roomId` 不再判空，对照笔记 `small_diffs.txt`），没有行为修复。`sub_A.md` 的 jdlive 一节对比的是 TV 和归档 v4：TV（即 v3）用列表卡片补详情的名字，归档 v4 没有；归档 v4 修了翻页判断。
+  - SwipeWorld_TV `lib/platforms/jdlive/`：与 v3 逐行相同，只改了导入路径和两处可空标注（`totalViewers: total ?? ''`、`detail.roomId` 不再判空，对照笔记 `small_diffs.txt`），没有行为修复。`sub_A.md` 的 jdlive 一节对比的是 TV 和归档 v4：TV（即 v3）用列表卡片补详情的名字，归档 v4 没有；归档 v4 修了翻页判断。
 
 照 E01.1 哔哩哔哩：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。用户能看到的状态、分组、画质名称、公告和列表内容都按 v3；关注刷新和列表的请求不比 v3 多。
 
@@ -139,7 +139,7 @@
 - **有分类、分区和搜索**（v3、上游 TV）。归档 v4 没有分类，没有搜索。
 - **图片只收 `https` 的 `*.360buyimg.com`**（v3）。归档 v4 收任何 http(s) 地址。样本里的图片都是 https，结果相同。
 - **编码不写**。归档 v4 按一次实测写了 AVC；接口本身不说（同 LiveMe）。
-- 上游 pure_live_TV 与 v3 相同，没有要采用的修复。
+- 上游 SwipeWorld_TV 与 v3 相同，没有要采用的修复。
 
 ## 后续升级候选（由用户决定）
 

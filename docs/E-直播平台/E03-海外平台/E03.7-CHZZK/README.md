@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 20-1～20-10）记在 [record.md](record.md)；弹幕由 D01.17 接上
 - 旧编号：M4.20、M4.U.20、T02c.7
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；弹幕 [D01.17](../../../D-弹幕/D01-平台弹幕协议/D01.17-CHZZK弹幕/README.md)（用 `ChzzkDanmakuArgs`）；分类页 I03.1 直接显示平台的分区；卡片的受限标记 A09.1；英文界面的公告 Z05.2；决定 D-001、D-017
-- 代码：`packages/live_core/lib/src/sites/chzzk/`（`chzzk_api.dart` 1112 行纯解析，`chzzk_site.dart` 392 行请求编排）；应用在 `apps/pure_live/lib/app/platforms.dart:171` 建适配器；主列表用共享的 `HlsMasterPlaylist`（E03.5 移植）；样本 `fixtures/chzzk/`（22 组接口录制，另有弹幕帧 `danmaku/` 和生成 3.x 冻结输出的 `legacy_expected.dart`）
+- 代码：`packages/live_core/lib/src/sites/chzzk/`（`chzzk_api.dart` 1112 行纯解析，`chzzk_site.dart` 392 行请求编排）；应用在 `apps/swipe_world/lib/app/platforms.dart:171` 建适配器；主列表用共享的 `HlsMasterPlaylist`（E03.5 移植）；样本 `fixtures/chzzk/`（22 组接口录制，另有弹幕帧 `danmaku/` 和生成 3.x 冻结输出的 `legacy_expected.dart`）
 
 ## 目标
 

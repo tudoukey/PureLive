@@ -1,5 +1,5 @@
 name: live_record
-description: Recording core of Pure Live — record tasks and their scheduling, stream selection through live_media's relay, FFmpeg capture and MP4 finalization behind an injected runner, segment naming, retry and status.
+description: Recording core of SwipeWorld — record tasks and their scheduling, stream selection through live_media's relay, FFmpeg capture and MP4 finalization behind an injected runner, segment naming, retry and status.
 publish_to: none
 version: 0.1.0
 

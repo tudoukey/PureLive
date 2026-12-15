@@ -4,7 +4,7 @@
 - 目标：`packages/live_core/lib/src/sites/kick/`（`kick_api.dart` 纯解析，`kick_site.dart` 请求编排）
 - 升级条目：UPGRADES X-1“恢复 Kick”（先在 Android 恢复，Windows 等 WinHTTP 通道）。
 - 参考：
-  - pure_live_TV `lib/platforms/kick/`（e1cca224 加回，本地副本到 b9d2f73）：`KickApi`（接口、身份校验、图片和媒体主机白名单）、`KickHls`（主播放列表）、`KickLink`（链接和保留路径）、`KickSite`（目录分页、详情、恢复）；
+  - SwipeWorld_TV `lib/platforms/kick/`（e1cca224 加回，本地副本到 b9d2f73）：`KickApi`（接口、身份校验、图片和媒体主机白名单）、`KickHls`（主播放列表）、`KickLink`（链接和保留路径）、`KickSite`（目录分页、详情、恢复）；
   - v3 在 3.2.11 下线了 Kick（Cloudflare 拦 dart:io），3.x 源码里只剩 `SiteIds.retired` 和平台版本表的第 17 版（`kick`），没有可运行的适配器，也没有 `expected.json`；
   - v3 的审计记录 `legacy/docs/KICK_PUBLIC_CHAT_AUDIT_2026_09_23.md`（聊天房间 id 与频道 id 不同、只读 Pusher）。
 - 样本：`fixtures/kick`，18 个接口样本 + 2 段弹幕录制（D01.31），2026-10-01 匿名只读录制。
@@ -40,7 +40,7 @@
 - **成人内容**：Kick 标了 `is_mature` 的直播匿名也能看，不设 `restriction`（设成 `adult` 会在发现页默认隐藏），房间公告写“该直播已被 Kick 标记为成人内容（18+）。”（上游的 `kick_mature_notice`）。
 - **错误**：403 是 `RiskControl`（Cloudflare 的拒绝写明“需要 Android 系统 TLS”），404 `NotFound`，429 `RateLimited`，5xx 和传输失败 `NetworkFailure`，主播放列表 403/404 是 `StreamUnavailable`（下播或令牌过期），其余 `ApiChanged`。
 
-## 与上游 pure_live_TV 的差异
+## 与上游 SwipeWorld_TV 的差异
 
 | 项 | 上游 | 这里 | 原因 |
 |---|---|---|---|
@@ -60,7 +60,7 @@
 
 - 3.x 版本表第 17 版是 `kick`（`LegacyRules.catalogAdditions` 里写的是字面量 `'kick'`）。现在 `kick` 是支持的平台，3.x 平台列表版本低于 17 的用户迁移时会补上 Kick；3.2.11 之后的 3.x 已经把它从列表里删了，这些用户要在设置里自己打开（新装用户的默认列表 `SiteIds.supported` 里有）。
 - 3.x 的 Kick 关注、历史（房间号是 slug）不再算“已下线”：Android 上照常显示、刷新、进房；身份不分大小写。Windows 上 Kick 没有登记，关注只显示存的信息，刷新记为失败（等 WinHTTP）。
-- 平台显示顺序：放在 CHZZK 之后（3.x 版本表里 Kick 紧跟 CHZZK）。图标用 pure_live_TV 的 `assets/images/kick.png`（与现有平台图标同源）。
+- 平台显示顺序：放在 CHZZK 之后（3.x 版本表里 Kick 紧跟 CHZZK）。图标用 SwipeWorld_TV 的 `assets/images/kick.png`（与现有平台图标同源）。
 
 ## 放到其他模块的部分
 

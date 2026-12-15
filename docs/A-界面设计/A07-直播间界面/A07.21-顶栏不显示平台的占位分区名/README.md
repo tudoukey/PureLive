@@ -14,7 +14,7 @@
 
 ## 方案
 
-- `apps/pure_live/lib/shared/rooms/platform_texts.dart` 加 `roomAreaShown(platform, area)`：去掉首尾空白，是该平台的占位名就返回空；顶栏（`room_header.dart`）和详情（`room_details.dart`）都用它。存的数据不变。
+- `apps/swipe_world/lib/shared/rooms/platform_texts.dart` 加 `roomAreaShown(platform, area)`：去掉首尾空白，是该平台的占位名就返回空；顶栏（`room_header.dart`）和详情（`room_details.dart`）都用它。存的数据不变。
 
 ## 验证
 

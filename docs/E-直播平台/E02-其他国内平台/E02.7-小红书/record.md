@@ -5,7 +5,7 @@
 - 样本：`fixtures/xiaohongshu`，4 个真实录制（2026-09-27，直连，匿名），来自归档：在播、已结束、不存在三张分享页（`S01-room-*`）和一个失效短链（`S02-shortlink-expired`）。小红书没有弹幕，归档里也没有 `danmaku` 样本。
 - 参考：
   - 归档 v4 的小红书适配器和规格（`spec/sites/xiaohongshu.md`）。规格**没有 REG 回归条目**，只有第 10 节“踩过的坑”两条；
-  - pure_live_TV `lib/platforms/xiaohongshu/`：与 v3 逐行相同，只是改了导入路径、`title: share.title ?? ''` 等去掉可空，没有行为修复（对照笔记 `small_diffs.txt`、`sub_A.md` 的 xiaohongshu 一节）。
+  - SwipeWorld_TV `lib/platforms/xiaohongshu/`：与 v3 逐行相同，只是改了导入路径、`title: share.title ?? ''` 等去掉可空，没有行为修复（对照笔记 `small_diffs.txt`、`sub_A.md` 的 xiaohongshu 一节）。
 
 照 E01.1 哔哩哔哩：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。用户能看到的状态、画质名称、线路顺序和列表内容都按 v3；修好但会改变这些内容的地方，列入“后续升级候选”；关注刷新和列表的请求不比 v3 多。
 

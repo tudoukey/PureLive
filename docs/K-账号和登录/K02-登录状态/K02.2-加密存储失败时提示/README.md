@@ -16,11 +16,11 @@
 
 | 方面 | 3.x（`v3.2.11`） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| Cookie 存哪 | Hive 明文（没有加密，不会因为加密失败） | `packages/live_store/lib/src/secrets.dart:152-196` `SecretStore.writeAll`：先 `_cipher.seal`（`:166-169`），失败就抛，数据库不写；Android 是 `AndroidKeystoreCipher.seal`（`apps/pure_live/lib/platform/secret_cipher.dart:28-32`，通道返回空时 `StateError`，原生异常是 `PlatformException`） | 失败时界面提示，数据不变 |
-| 粘贴 Cookie 保存 | — | `apps/pure_live/lib/features/account/cookie_editor.dart:219-240` `_save`：`try { if (await widget.onSave()) _markSaved(); } finally { … _busy = false }`（`:234-239`），异常抛到区域外，没有提示；`platform_cookie_view.dart:95-125` 的 `_save` 联网核验时先把状态设成“核验中”（`:105`），`_actions.save` 抛错后状态不回去；斗鱼 `douyu_cookie_view.dart:194` 同一个编辑框 | 编辑框捕获保存失败：提示、保留输入、核验状态还原 |
-| 扫码登录 | 3.x 的扫码页 `lib/modules/auth/…`（Cookie 明文保存，不会在保存时失败） | `apps/pure_live/lib/features/account/bilibili_qr_login.dart`：`_poll` 收到“已确认”→ `_key = null`、`_set(verifying)`、`await _complete(...)`（`:136-145`）；`_complete`（`:214-238`）里 `_actions.save` 抛错 → 落到 `_poll` 的 `on Object`（`:151-161`）：`_failures++`、`_schedule`，下一次 `_poll` 因为 `_key == null` 直接返回（`:119-120`），**页面停在“核验中”** | `_complete` 抛错时 `_fail(...)`（显示失败、可以刷新二维码） |
+| Cookie 存哪 | Hive 明文（没有加密，不会因为加密失败） | `packages/live_store/lib/src/secrets.dart:152-196` `SecretStore.writeAll`：先 `_cipher.seal`（`:166-169`），失败就抛，数据库不写；Android 是 `AndroidKeystoreCipher.seal`（`apps/swipe_world/lib/platform/secret_cipher.dart:28-32`，通道返回空时 `StateError`，原生异常是 `PlatformException`） | 失败时界面提示，数据不变 |
+| 粘贴 Cookie 保存 | — | `apps/swipe_world/lib/features/account/cookie_editor.dart:219-240` `_save`：`try { if (await widget.onSave()) _markSaved(); } finally { … _busy = false }`（`:234-239`），异常抛到区域外，没有提示；`platform_cookie_view.dart:95-125` 的 `_save` 联网核验时先把状态设成“核验中”（`:105`），`_actions.save` 抛错后状态不回去；斗鱼 `douyu_cookie_view.dart:194` 同一个编辑框 | 编辑框捕获保存失败：提示、保留输入、核验状态还原 |
+| 扫码登录 | 3.x 的扫码页 `lib/modules/auth/…`（Cookie 明文保存，不会在保存时失败） | `apps/swipe_world/lib/features/account/bilibili_qr_login.dart`：`_poll` 收到“已确认”→ `_key = null`、`_set(verifying)`、`await _complete(...)`（`:136-145`）；`_complete`（`:214-238`）里 `_actions.save` 抛错 → 落到 `_poll` 的 `on Object`（`:151-161`）：`_failures++`、`_schedule`，下一次 `_poll` 因为 `_key == null` 直接返回（`:119-120`），**页面停在“核验中”** | `_complete` 抛错时 `_fail(...)`（显示失败、可以刷新二维码） |
 | 网页登录 | — | `bilibili_web_login.dart:79-99` `_page`：`_saving = true` 后 `await _complete(...)`（`:95`），`_complete`（`:105-127`）里保存抛错 → `setState(_saving = false)` 不执行，页面一直转圈 | 捕获、显示红条原因、`_saving` 复位 |
-| 退出时清网页 Cookie | `lib/common/services/settings/bilibili_account_service.dart:152-175` `logout`：清掉账号后 `_browserCookieClearer()`（`:171`，`CookieManager.instance().deleteAllCookies()` `:200`，清全部网站），失败提示 `bilibili_logout_cleanup_failed`（`:173`） | `apps/pure_live/lib/features/account/account_services.dart:116-124` `signOut` 只删存储里的 Cookie 和 uid；WebView 里的只在打开网页登录页时清（`bilibili_web_login.dart:55`、`:67-77` `_clearCookies`，三个哔哩哔哩域名） | 退出哔哩哔哩时清这三个域名的 WebView Cookie（不像 3.x 清全部网站）；清失败只记日志 |
+| 退出时清网页 Cookie | `lib/common/services/settings/bilibili_account_service.dart:152-175` `logout`：清掉账号后 `_browserCookieClearer()`（`:171`，`CookieManager.instance().deleteAllCookies()` `:200`，清全部网站），失败提示 `bilibili_logout_cleanup_failed`（`:173`） | `apps/swipe_world/lib/features/account/account_services.dart:116-124` `signOut` 只删存储里的 Cookie 和 uid；WebView 里的只在打开网页登录页时清（`bilibili_web_login.dart:55`、`:67-77` `_clearCookies`，三个哔哩哔哩域名） | 退出哔哩哔哩时清这三个域名的 WebView Cookie（不像 3.x 清全部网站）；清失败只记日志 |
 
 ## 方案
 
@@ -31,7 +31,7 @@
 
 ## 验证
 
-- 自动测试：`apps/pure_live/test/features/account/` 里加：假的 `SecretCipher` 在 `seal` 时抛错 → 粘贴保存有提示、编辑框保留、状态还原；扫码确认后保存抛错 → 阶段是 `failed`、错误键是 `account_save_failed`；网页登录同样；退出哔哩哔哩时清 WebView 的回调被调一次（其他平台不调）。
+- 自动测试：`apps/swipe_world/test/features/account/` 里加：假的 `SecretCipher` 在 `seal` 时抛错 → 粘贴保存有提示、编辑框保留、状态还原；扫码确认后保存抛错 → 阶段是 `failed`、错误键是 `account_save_failed`；网页登录同样；退出哔哩哔哩时清 WebView 的回调被调一次（其他平台不调）。
 - 真机：加密失败在 K90 上不好造（K02.1 的步骤里看能不能用 `adb shell` 删掉 Keystore 里应用的密钥模拟）；扫码失败、退出清 Cookie 能直接看（任务书“真机验证”）。
 
 ## 留下的问题

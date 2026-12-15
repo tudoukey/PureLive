@@ -83,7 +83,7 @@
 
 ### 设计时 v4 的偏差（实现时已改掉）
 
-v4 当时的文件是 `apps/pure_live/lib/features/live_play/danmaku/chat_panel.dart`：
+v4 当时的文件是 `apps/swipe_world/lib/features/live_play/danmaku/chat_panel.dart`：
 
 - 弹幕设置标签最上面是“在聊天列表显示礼物”“弹幕列表样式”，后面是 v4 自己的设置面板（`shared/danmaku/danmaku_settings.dart`），混进了相似过滤、平台过滤，**没有小窗弹幕**。
 - 屏蔽管理只有输入框和两组小标签，**没有平台弹幕过滤和相似弹幕过滤**；点标签本身就删除，没有撤销。
@@ -187,7 +187,7 @@ v4 当时的文件是 `apps/pure_live/lib/features/live_play/danmaku/chat_panel.
 |---|---|
 | Android 手机 | 竖屏在画面和信息行下面；横屏全屏时没有这四个标签（照 v3），弹幕设置用 A07.6 的右侧面板（同一组件） |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 在右侧聊天栏（A07.5），内容和操作一样；栏 <340 时条数角标；电脑右键 = 长按，悬停有说明，回车添加 |
-| 电视 | 没有弹幕列表和醒目留言（pure_live_TV 也没有）；弹幕设置和“弹幕关键词过滤”在播放设置侧面板，同一组件的电视样式，A17.4 出图 |
+| 电视 | 没有弹幕列表和醒目留言（SwipeWorld_TV 也没有）；弹幕设置和“弹幕关键词过滤”在播放设置侧面板，同一组件的电视样式，A17.4 出图 |
 | 苹果平台差异 | iPhone：键盘弹出时输入框保持可见，避开主屏指示条；iPad、macOS 同宽屏 |
 
 ## 待选和决定
@@ -206,7 +206,7 @@ v4 当时的文件是 `apps/pure_live/lib/features/live_play/danmaku/chat_panel.
 5. “小窗显示弹幕”关闭时子项收起（v3 同），没有照 A07.6 的“变灰不消失”：一组 11 项全变灰太长。如果要统一成变灰，在评审时说。
 6. “在聊天列表显示礼物”是 v4 加的（v3 没有），这里随 E1 放在“弹幕列表”一组。
 
-结论：第 1 条照 A07.5 实现（宽 840 以上分栏，标签区在右栏，`live_play_tabs_test.dart` 固定 852×393 和 1280×800）；第 2 条加了平台能力标记 `LiveSite.hasSuperChats`（只有哔哩哔哩、虎牙、斗鱼为真）；第 3 条：网易 CC 在 4.x 同样没有弹幕协议（`packages/live_danmaku/lib/src/sites/` 里没有 CC），房间进入“平台不提供”状态（`ChatConnection.unsupported`，`apps/pure_live/lib/features/live_play/logic/room_controller.dart:817`），列表中间写“{平台}的直播间没有弹幕 / 醒目留言、弹幕设置、屏蔽管理照常可用”；第 5 条照设计（收起）；第 6 条照 E1 放在“弹幕列表”一组。
+结论：第 1 条照 A07.5 实现（宽 840 以上分栏，标签区在右栏，`live_play_tabs_test.dart` 固定 852×393 和 1280×800）；第 2 条加了平台能力标记 `LiveSite.hasSuperChats`（只有哔哩哔哩、虎牙、斗鱼为真）；第 3 条：网易 CC 在 4.x 同样没有弹幕协议（`packages/live_danmaku/lib/src/sites/` 里没有 CC），房间进入“平台不提供”状态（`ChatConnection.unsupported`，`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:817`），列表中间写“{平台}的直播间没有弹幕 / 醒目留言、弹幕设置、屏蔽管理照常可用”；第 5 条照设计（收起）；第 6 条照 E1 放在“弹幕列表”一组。
 
 ### 需要改工具的地方
 
@@ -215,7 +215,7 @@ v4 当时的文件是 `apps/pure_live/lib/features/live_play/danmaku/chat_panel.
 ## 实现和验证
 
 - 实现：c1～c17 都做了（c17 中“信息行放不下时只留在线和时长”属于 A07.5 的排法，没在这里改）。逐条对照、偏差和测试见 [record.md](record.md)。要点：
-  - c2 的连接状态来自 `LiveRoomController.chatConnection`（空闲、连接中、已连接、超时、失败、平台不提供），“重新连接”调 `reconnectDanmaku()`；连接失败（不是超时）时标题用最后一条系统消息，也给“重新连接”（设计图只画了超时）。现在的代码：`apps/pure_live/lib/features/live_play/danmaku/chat_list.dart:253-296`（`_emptyState`）、`:848`（`ChatListState`）。
+  - c2 的连接状态来自 `LiveRoomController.chatConnection`（空闲、连接中、已连接、超时、失败、平台不提供），“重新连接”调 `reconnectDanmaku()`；连接失败（不是超时）时标题用最后一条系统消息，也给“重新连接”（设计图只画了超时）。现在的代码：`apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart:253-296`（`_emptyState`）、`:848`（`ChatListState`）。
   - c3：“开启弹幕显示”直接打开 `enableDanmakuDisplay`（`chat_list.dart:384-392`）。c4：“N 条新弹幕”用 `onPrimary`（`:450-472`）。
   - c5～c7：`features/live_play/danmaku/super_chats.dart`（新的在上，`InkOnColor.contrastOn` 至少 4.5:1，一个 `Timer.periodic` `:75`，平台不提供 `:88-93`）；平台能力 `packages/live_core/lib/src/live_site.dart:64`、`:70`。
   - c8～c10：`RoomDanmakuSettings(inTab: true)`、`PipDanmakuSettings`（`features/live_play/danmaku/danmaku_settings_panel.dart:76`、`:143`）；`PanelGroupTitle` 加了右侧说明；小窗数值“12.0 px”“90 px/s”“0.35 秒”，帧率跟随时手动帧率变灰并显示实际帧率（`resolvedDanmakuFps` 的 `pip`，`shared/danmaku/danmaku_templates.dart:210`）。
@@ -231,6 +231,6 @@ v4 当时的文件是 `apps/pure_live/lib/features/live_play/danmaku/chat_panel.
   - D01.32：哔哩哔哩访客昵称提示条 `ChatNameHintBar`（`chat_list.dart:529`）放在列表上面；D02.1：屏蔽管理顶上一次性说明打码昵称清理。
   - A08.3：撤销放回原来的位置（`restoreBlockEntry`，`block_manager.dart:392`），直播间标签一起变。
   - A08.2：本地弹幕行和输入框接上（`ChatLineView` 的本地分支 `chat_list.dart:609`、`LocalComposerBelow`）。
-- 自动测试：`apps/pure_live/test/features/live_play/live_play_tabs_test.dart`（13 个，见记录“测试”）；`live_core` 1 个（`hasSuperChats`）、`live_ui` 1 个（对比度选墨）。合并时 `apps/pure_live` 310 个通过。照实改的旧断言：`live_play_room_test`（第一条之前显示状态、`ensureVisible` 后再点“卡片”）、`live_play_more_page_test`（礼物开关）。
+- 自动测试：`apps/swipe_world/test/features/live_play/live_play_tabs_test.dart`（13 个，见记录“测试”）；`live_core` 1 个（`hasSuperChats`）、`live_ui` 1 个（对比度选墨）。合并时 `apps/swipe_world` 310 个通过。照实改的旧断言：`live_play_room_test`（第一条之前显示状态、`ensureVisible` 后再点“卡片”）、`live_play_more_page_test`（礼物开关）。
 - 真机：没有单独的 `verify.md`。S02.2 冒烟（2026-10-02，K90，`288fec0ec` 的 arm64 profile）“进直播间：……四个标签、系统提示、本地弹幕输入框”通过（[S02.2 记录](../../../S-质量和验证/S02-真机验证/S02.2-K90冒烟/record.md)）；连接超时、平台不提供、醒目留言卡片、屏蔽管理的撤销、设置标签的小窗弹幕在真机上没有记录，对应 [CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 2 节第 1、4、5、7 条。
 - 留下的问题：设置的弹幕页缺“弹幕列表”“小窗弹幕”两组 → [A08.6](../README.md)；直播间的统一弹幕颜色仍是居中对话框 → [A08.7](../README.md)；电视（A17.4）。

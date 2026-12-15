@@ -120,7 +120,7 @@ void main() {
     expect(suppliedConfiguration!.enableHardwareAcceleration, isTrue);
     await engine.open(EngineMedia(uri: Uri.parse('https://example.invalid/generated.mp4')));
     expect(native!.decoderWrites, [expectedDecoder]);
-    final output = Platform.environment['PURELIVE_ISSUE300_ENGINE_RECEIPT'];
+    final output = Platform.environment['SWIPEWORLD_ISSUE300_ENGINE_RECEIPT'];
     if (output != null) {
       final file = File(output);
       expect(file.existsSync(), isFalse);

@@ -36,7 +36,7 @@
 
 ## 代码
 
-- `apps/pure_live/lib/features/account/platform_web_login.dart`：`platformWebLogins`（各平台的登录页、读 Cookie 的地址、标志 Cookie、是否电脑版）、`PlatformWebLoginView`（每个页面加载和每 1.5 秒检查一次 Cookie）、`desktopFitScript`、`clearWebCookies`、`siteDomain`。
+- `apps/swipe_world/lib/features/account/platform_web_login.dart`：`platformWebLogins`（各平台的登录页、读 Cookie 的地址、标志 Cookie、是否电脑版）、`PlatformWebLoginView`（每个页面加载和每 1.5 秒检查一次 Cookie）、`desktopFitScript`、`clearWebCookies`、`siteDomain`。
 - `cookie_editor.dart` 的 `onWebLogin`：按钮、取回的 Cookie 填进输入框后走原来的保存。`platform_cookie_view.dart`、`douyu_cookie_view.dart` 接上。
 
 ## 测试

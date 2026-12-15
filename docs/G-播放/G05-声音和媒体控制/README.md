@@ -25,7 +25,7 @@
 - 内部怎么工作：
   - 纯音频：直播间 `setAudioOnly`（`room_controller.dart:591-601`）→ 会话 `setAudioOnly`（发状态、取消画面看门狗）→ 引擎 `_applyAudioOnly`；打开时如果是纯音频，`EngineMedia.audioOnly` 让引擎打开后立即关视频（`mpv_engine.dart:181-185`）。
   - 音量：打开时 `PlaybackRequest.volume = _volume()`；会话在引擎创建后和每次打开时设音量（`session.dart:228`、`:418`）。
-  - 媒体会话：`RoomMediaNotification.show`（`background_playback.dart` 第 156 行起的方法）第一次调用时 `AudioService.init`（通道 `com.mystyle.purelive.audio`、图标 `drawable/ic_stat_playback`），把直播间的 `play`、`pause`、`stop` 接到处理器；`update` 按播放状态换按钮；`hide` 在离开直播间时清掉。只在后台播放或助眠打开时显示（C01.2 确认的改动；3.x 一直显示）。
+  - 媒体会话：`RoomMediaNotification.show`（`background_playback.dart` 第 156 行起的方法）第一次调用时 `AudioService.init`（通道 `com.tudoukey.swipeworld.audio`、图标 `drawable/ic_stat_playback`），把直播间的 `play`、`pause`、`stop` 接到处理器；`update` 按播放状态换按钮；`hide` 在离开直播间时清掉。只在后台播放或助眠打开时显示（C01.2 确认的改动；3.x 一直显示）。
 - 完成度（和 3.x 对照）：
   - 一致：纯音频不重开、切回等画面；每房间音量键名和规则；全局静音；后台继续的规则；通知内容和按钮。
   - 确认过的改动：手机上音量面板改系统媒体音量（A07）；媒体通知只在后台播放或助眠时显示（C01.2）；按钮文字中文（U.14 c6）；状态栏图标单色（U.14 c2）。
@@ -38,13 +38,13 @@
 | `packages/live_player/lib/src/session.dart` | `setAudioOnly`（`:309-314`）、`setVolume`（`:332-337`）；打开时设音量（`:228`）、新引擎设音量（`:418`）；纯音频时不开画面看门狗（`:735`） |
 | `packages/live_player/lib/src/mpv_engine.dart` | `setVolume`（`:225`，0～1 换成 mpv 的 0～100）、`setAudioOnly` / `_applyAudioOnly`（`:228-258`）、打开时按 `media.audioOnly` 关视频（`:181-185`）；Android 的 `ao=audiotrack,aaudio,opensles,`（`mpv_options.dart:114-126`） |
 | `packages/live_player/lib/src/policies.dart`（32 行） | `shouldContinueInBackground`（`:7`）、`roomVolumeKey`（`:12`）、`roomVolume`（`:17`） |
-| `apps/pure_live/lib/features/live_play/logic/room_controller.dart` | 助眠进房即纯音频（`:320-324`）、`_volume`（`:551`，手机固定 1）、`setVolume`、`saveVolume`（`:575-588`）、`setAudioOnly`（`:591`）、`setSleepTimer` |
-| `apps/pure_live/lib/features/live_play/logic/background_playback.dart`（517） | `DeviceControls`（媒体音量、窗口亮度，`pure_live/device_controls`）、`BackgroundKeepAlive`（唤醒锁和 Wi-Fi 锁）、`_RoomAudioHandler`、`mediaControls`、`RoomMediaNotification`、`RoomBackgroundPolicy`（离开应用 1.5 秒后暂停，除非后台播放或助眠） |
-| `apps/pure_live/lib/features/live_play/dialogs/room_dialogs.dart` | `RoomVolumePanel`（`:275`，手机上是系统媒体音量，电脑上是房间音量） |
-| `apps/pure_live/lib/features/multiview/logic/multiview_controller.dart:766-780` | 多画面每格的音量（用 `defaultMobileVolume`） |
-| `apps/pure_live/pubspec.yaml:20` | `audio_service ^0.18.19`（没有 `audio_session`） |
+| `apps/swipe_world/lib/features/live_play/logic/room_controller.dart` | 助眠进房即纯音频（`:320-324`）、`_volume`（`:551`，手机固定 1）、`setVolume`、`saveVolume`（`:575-588`）、`setAudioOnly`（`:591`）、`setSleepTimer` |
+| `apps/swipe_world/lib/features/live_play/logic/background_playback.dart`（517） | `DeviceControls`（媒体音量、窗口亮度，`swipe_world/device_controls`）、`BackgroundKeepAlive`（唤醒锁和 Wi-Fi 锁）、`_RoomAudioHandler`、`mediaControls`、`RoomMediaNotification`、`RoomBackgroundPolicy`（离开应用 1.5 秒后暂停，除非后台播放或助眠） |
+| `apps/swipe_world/lib/features/live_play/dialogs/room_dialogs.dart` | `RoomVolumePanel`（`:275`，手机上是系统媒体音量，电脑上是房间音量） |
+| `apps/swipe_world/lib/features/multiview/logic/multiview_controller.dart:766-780` | 多画面每格的音量（用 `defaultMobileVolume`） |
+| `apps/swipe_world/pubspec.yaml:20` | `audio_service ^0.18.19`（没有 `audio_session`） |
 
-测试：`packages/live_player/test/options_test.dart`（后台规则和房间音量，移植 3.x 用例）、`session_test.dart`（纯音频时不判画面停住）；`apps/pure_live/test/features/live_play/` 的纯音频、音量面板、媒体通知按钮（`mediaControls`）用例。
+测试：`packages/live_player/test/options_test.dart`（后台规则和房间音量，移植 3.x 用例）、`session_test.dart`（纯音频时不判画面停住）；`apps/swipe_world/test/features/live_play/` 的纯音频、音量面板、媒体通知按钮（`mediaControls`）用例。
 
 ## 3.x 基线
 
@@ -57,7 +57,7 @@
 
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
-| **没有音频焦点**：来电、别的应用播放声音时直播不暂停也不压低；拔耳机、蓝牙耳机断开时继续从扬声器外放。3.x 用 `audio_session` 做了这三件事（`live_audio_handler.dart:98-176`），4.x 没有引 `audio_session`，`_RoomAudioHandler` 只接了通知按钮。功能清点（`inventory/FEATURES.md`）里没有这一项，G02.1 的“留下的问题”提过 | `apps/pure_live/lib/features/live_play/logic/background_playback.dart:251-271`、`apps/pure_live/pubspec.yaml:20` | 比 3.x 少：通勤拔耳机时外放、来电时直播声音和通话叠在一起（Android 会给通话自动降低媒体音量，但不暂停） | [G05.1](G05.1-音频焦点/README.md)（2026-10-07 登记，第二档，中）；功能清点已补 F-MINI-05（缺失） |
+| **没有音频焦点**：来电、别的应用播放声音时直播不暂停也不压低；拔耳机、蓝牙耳机断开时继续从扬声器外放。3.x 用 `audio_session` 做了这三件事（`live_audio_handler.dart:98-176`），4.x 没有引 `audio_session`，`_RoomAudioHandler` 只接了通知按钮。功能清点（`inventory/FEATURES.md`）里没有这一项，G02.1 的“留下的问题”提过 | `apps/swipe_world/lib/features/live_play/logic/background_playback.dart:251-271`、`apps/swipe_world/pubspec.yaml:20` | 比 3.x 少：通勤拔耳机时外放、来电时直播声音和通话叠在一起（Android 会给通话自动降低媒体音量，但不暂停） | [G05.1](G05.1-音频焦点/README.md)（2026-10-07 登记，第二档，中）；功能清点已补 F-MINI-05（缺失） |
 | `defaultMobileVolume` 在直播间不起作用：手机上播放器音量固定 1（照 3.x 适配器），这个设置只被多画面读 | `room_controller.dart:555`、`multiview_controller.dart:778` | 设置页的“手机默认音量”只影响多画面，用户可能以为影响直播间 | 照 3.x（3.x 也是这样）；设置说明文字是否要写清，交给 A11.3 |
 | 纯音频时 mpv 仍在解码视频（Android 只关输出，`setVideoOutputEnabled(false)`） | `mpv_engine.dart:232-233` | 纯音频省电不如 `vid=no`；但切回视频不用重开、更快（3.x 的取舍） | 照 3.x；R05.1 测耗电时一起看纯音频 |
 | 媒体通知只在后台播放或助眠时显示，前台播放时耳机按键依赖 Flutter 的媒体键（C02.1 c6） | `background_playback.dart:393` 起 | 前台时蓝牙耳机按键能不能暂停要看系统把按键给谁 | 没有 K90 记录；建议并入 S02.6 |
@@ -72,7 +72,7 @@
 
 ## 测试和验证
 
-- 自动测试：`cd packages/live_player && flutter test test/options_test.dart test/session_test.dart`；`cd apps/pure_live && flutter test test/features/live_play/`。缺的：音频焦点（功能没做）；媒体会话只测了按钮列表，没测处理器的回调（要 audio_service 的平台通道）。
+- 自动测试：`cd packages/live_player && flutter test test/options_test.dart test/session_test.dart`；`cd apps/swipe_world && flutter test test/features/live_play/`。缺的：音频焦点（功能没做）；媒体会话只测了按钮列表，没测处理器的回调（要 audio_service 的平台通道）。
 - 真机：[S02 的真机清单](../../S-质量和验证/S02-真机验证/CHECKLIST.md)第 1 节第 9 条（纯音频、定时关闭、自动助眠）、第 10 条（后台播放和通知，S02.2 通过）、第 15 条（房间音量记住）；音频焦点做了以后加一条“播放中来电、拔耳机”。
 
 ## 路线

@@ -105,7 +105,7 @@
 | P5 搜索主播 | 正常 | “王者荣耀”3 个（在播 1） |
 | P6 在播详情 | 正常 | 试了 3 个，在播 3 个：PPCC8888（地下城与勇士） 标题取自卡片；3xc2wcxgimebrjq（龙岛异兽起源） 标题取自卡片；AR9CR7M13（NBA2k系列） 标题取自卡片 |
 | P7 未开播详情 | 正常 | tianci666（未开播）→ offline；kpl704668133（小写的用户 id（平台答 KPL704668133））→ live |
-| P8 不存在的房间 | 正常 | purelive_fixture_404 → NotFound |
+| P8 不存在的房间 | 正常 | swipeworld_fixture_404 → NotFound |
 | P9 清晰度 | 正常 | PPCC8888 4 档（蓝光 质臻、蓝光 4M、超清、高清）；3xc2wcxgimebrjq 1 档（超清）；AR9CR7M13 4 档（蓝光 质臻、蓝光 4M、超清、高清） |
 | P10 线路 | 正常 | PPCC8888“蓝光 质臻”：1 条，FLV 1；3xc2wcxgimebrjq“超清”：1 条，FLV 1；AR9CR7M13“蓝光 质臻”：1 条，FLV 1 |
 | P11 租期 | 正常 | 3/3 条有租期，最短 1429 分钟后续期 |
@@ -138,7 +138,7 @@
 | P5 搜索主播 | 正常 | “王者荣耀”3 个（在播 1） |
 | P6 在播详情 | 正常 | 试了 3 个，在播 3 个：Huo88866666（地下城与勇士） 标题取自卡片；3xhyw85s928dbha（原神） 标题取自卡片；3xc4v52gbmdkg9e（生死狙击） 标题取自卡片 |
 | P7 未开播详情 | 正常 | tianci666（未开播）→ offline；kpl704668133（小写的用户 id（平台答 KPL704668133））→ live |
-| P8 不存在的房间 | 正常 | purelive_fixture_404 → NotFound |
+| P8 不存在的房间 | 正常 | swipeworld_fixture_404 → NotFound |
 | P9 清晰度 | 正常 | Huo88866666 2 档（蓝光 质臻、超清）；3xhyw85s928dbha 4 档（蓝光 质臻、蓝光 4M、超清、高清）；3xc4v52gbmdkg9e 2 档（蓝光 质臻、超清） |
 | P10 线路 | 正常 | Huo88866666“蓝光 质臻”：1 条，FLV 1；3xhyw85s928dbha“蓝光 质臻”：1 条，FLV 1；3xc4v52gbmdkg9e“蓝光 质臻”：1 条，FLV 1 |
 | P11 租期 | 正常 | 3/3 条有租期，最短 1429 分钟后续期 |

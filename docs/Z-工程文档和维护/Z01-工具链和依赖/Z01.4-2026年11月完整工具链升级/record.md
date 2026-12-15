@@ -67,7 +67,7 @@ Apple矩阵第一轮的target局部变量覆盖选择参数，任务提前退出
 
 ## 最新内核客户端与构建环境实测
 
-392b56b7e源码完整all/14门禁通过。专用purelive-env.sh先备份后切到新版SDK/JDK/Clang/CMake/Android CLI，逐项核对实际执行版本，旧目录和缓存保留。工作区直接依赖已是当前官方版本；六项间接依赖保留SDK/上游可解算范围，未强行提升不兼容主版本。
+392b56b7e源码完整all/14门禁通过。专用swipeworld-env.sh先备份后切到新版SDK/JDK/Clang/CMake/Android CLI，逐项核对实际执行版本，旧目录和缓存保留。工作区直接依赖已是当前官方版本；六项间接依赖保留SDK/上游可解算范围，未强行提升不兼容主版本。
 
 Android自有API27正常客户端进入本地生成HLS房间，视频连续变化且横屏全屏正常。真实FfmpegKitRunner把生成PCM转换成有效RIFF/WAVE，退出码0；测试脚本最初误查cache，实际Directory.systemTemp为code_cache，保留更正记录及真实输出，恢复正常测试包并保留生成数据。
 
@@ -83,7 +83,7 @@ Apple五slice已通过目标选择并实际编译FFmpeg9.1。macOS arm64在mpv�
 
 306461c5源码完整all/14通过。Android三ABI正式签名分包构建成功，包名、实际ABI拆分版本码6146/7146/9146、原证书、字体/通知资源、ZIP/ELF16KB及mpv/FFmpeg原生字节来源全部通过。外部校验脚本在Python3.15移除load_module后改为标准spec.loader.exec_module再验证；不重建未变化的包，不把脚本兼容错误当成产品构建失败。构建首次Maven传输中断及NativeAssets缓存重试原日志保留，最终三包构建成功。
 
-Apple45632843349已通过iconv配置，三个iOS目标最终链接缺AVAudioSession/EAGLContext，两个Mac目标编译原生剪贴板引用缺失的Swift生成头。对照mpv0.42固定源码修正：AudioUnit明确链接AVFAudio、iOS GL明确链接OpenGLES；仅在Cocoa和Swift均启用时加入mpv自身的Mac剪贴板源及后端。PureLive的剪贴板由Flutter实现；保留Cocoa、CoreAudio、OpenGL和VideoToolbox能力，未为修构建而关闭播放后端。形成严格应用到固定上游的独立补丁，单独验证应用/反向检查，并在每个slice来源清单中写补丁SHA，组合时强制一致。仍须同源五slice重建通过后才替换Apple清单。
+Apple45632843349已通过iconv配置，三个iOS目标最终链接缺AVAudioSession/EAGLContext，两个Mac目标编译原生剪贴板引用缺失的Swift生成头。对照mpv0.42固定源码修正：AudioUnit明确链接AVFAudio、iOS GL明确链接OpenGLES；仅在Cocoa和Swift均启用时加入mpv自身的Mac剪贴板源及后端。SwipeWorld的剪贴板由Flutter实现；保留Cocoa、CoreAudio、OpenGL和VideoToolbox能力，未为修构建而关闭播放后端。形成严格应用到固定上游的独立补丁，单独验证应用/反向检查，并在每个slice来源清单中写补丁SHA，组合时强制一致。仍须同源五slice重建通过后才替换Apple清单。
 
 Android与Windows实际Flutter录制API生成RIFF/WAVE通过。Linux以实际FfmpegCommand生成捕获/分段/合并参数，调用分发库C API处理本地H264/AAC HLS并得到有效MP4，两步退出码均0；测试只加48视频帧退出条件。独立-t3诊断在新库中空输出保留，应用录制命令没有-t，实际应用命令流另行验收，不宣称泛用CLI短时长行为已修复。
 
@@ -106,13 +106,13 @@ f1ef3a25完整all/14通过并启动45640631098。macOS已编译全部对象，�
 
 8bdd395b完整all/14通过，五架构播放器45645231513及组装全部成功，发布转存45648036392成功。两个公开归档已完整重新下载；五个thin Mach-O分别与原产物SHA一致，0.42.0/n9.1版本及实际LC_BUILD_VERSION最低iOS15/macOS12通过。仅四个Apple清单别名从旧0.6.8更新为此已验收归档；其余平台清单保持原已验证输入。播放六个自建包及Windows官方包分别列明来源；完整元数据采用追加文件保留原始记录。
 
-Android另建全空、自有API27虚拟设备，先确认没有任何PureLive安装或数据，再安装实际压缩混淆签名包。正常首页/HLS持续视频通过；独立的minified release录制目标运行真实FfmpegKitRunner，生成16078字节有效WAVE、退出码0，再恢复正常签名包及生成数据。未操作实体手机或用户正式安装。仅省略pub步骤的测试构建暴露旧IntegrationTest注册残留，恢复标准构建的pub/插件再生成步骤后通过；产品打包保留标准再生成，不手动删插件或放宽编译检查。
+Android另建全空、自有API27虚拟设备，先确认没有任何SwipeWorld安装或数据，再安装实际压缩混淆签名包。正常首页/HLS持续视频通过；独立的minified release录制目标运行真实FfmpegKitRunner，生成16078字节有效WAVE、退出码0，再恢复正常签名包及生成数据。未操作实体手机或用户正式安装。仅省略pub步骤的测试构建暴露旧IntegrationTest注册残留，恢复标准构建的pub/插件再生成步骤后通过；产品打包保留标准再生成，不手动删插件或放宽编译检查。
 
 Linux5.6.5分发的webrtc插件已含glibc2.38/GLIBCXX3.4.32，与新完整包下限相同，更新README属于补充真实要求。当前全部本地预检仍不能替代最终冻结源码十包；下一步对本次完整输入执行最终all/14和同源构建。
 
 
 ## 2026-11-26正式交付
-5.7.0+5146正式交付：冻结程序源码`73f6e420162c0f149fa68c295511d7a378337f34`，PR#250合并`c9126f2510a8fadf09ab09ac7bda61d72f41aad0`，十包与SHA256SUMS本地/草稿/匿名公开完整下载一致。旧更新源PRhttps://github.com/wzgrx/pure_live/pull/44，仅两JSON。基线5项、最终5项归档版本页失败；旧解析/比较/选包和全部历史保留通过，现代完整all14仍执行。原设备/账号反馈保留独立验收状态。
+5.7.0+5146正式交付：冻结程序源码`73f6e420162c0f149fa68c295511d7a378337f34`，PR#250合并`c9126f2510a8fadf09ab09ac7bda61d72f41aad0`，十包与SHA256SUMS本地/草稿/匿名公开完整下载一致。旧更新源PRhttps://github.com/tudoukey/SwipeWorld/pull/44，仅两JSON。基线5项、最终5项归档版本页失败；旧解析/比较/选包和全部历史保留通过，现代完整all14仍执行。原设备/账号反馈保留独立验收状态。
 
 归档基线失败：
 - features/version/version_page_test.dart: reads the repository update files as 3.x does
@@ -134,8 +134,8 @@ Windows实际正式便携、Linux正式归档、Android压缩签名包均在生�
 
 ### 最终证据及覆盖界限
 
-- [正式发布十包与校验文件](https://github.com/wzgrx/PureLive/releases/tag/v5.7.0)、[源码合并PR250](https://github.com/wzgrx/PureLive/pull/250)、[旧更新源PR44](https://github.com/wzgrx/pure_live/pull/44)。十包和SHA256SUMS.txt均完成匿名完整下载，合计1,041,131,877字节，与本地冻结产物逐字节摘要一致。发布标签固定到73f6e420162c0f149fa68c295511d7a378337f34。
-- [同源Apple客户端构建与启动验证](https://github.com/wzgrx/PureLive/actions/runs/45652031236)整体成功，包含两次精确Mac包启动复验；[最终附件转存](https://github.com/wzgrx/PureLive/actions/runs/45666892511)成功。Apple录制与音频播放探针通过，iOS分享图仅覆盖系统确认弹窗，不等同真实房间交接；Apple视频渲染和实体设备未在本轮验收。
+- [正式发布十包与校验文件](https://github.com/tudoukey/SwipeWorld/releases/tag/v5.7.0)、[源码合并PR250](https://github.com/tudoukey/SwipeWorld/pull/250)、[旧更新源PR44](https://github.com/tudoukey/SwipeWorld/pull/44)。十包和SHA256SUMS.txt均完成匿名完整下载，合计1,041,131,877字节，与本地冻结产物逐字节摘要一致。发布标签固定到73f6e420162c0f149fa68c295511d7a378337f34。
+- [同源Apple客户端构建与启动验证](https://github.com/tudoukey/SwipeWorld/actions/runs/45652031236)整体成功，包含两次精确Mac包启动复验；[最终附件转存](https://github.com/tudoukey/SwipeWorld/actions/runs/45666892511)成功。Apple录制与音频播放探针通过，iOS分享图仅覆盖系统确认弹窗，不等同真实房间交接；Apple视频渲染和实体设备未在本轮验收。
 - Android实际正式签名混淆x64包在全空自有模拟器完成首页和连续HLS视频，另外的真实录制探针输出有效WAVE；三个发布ABI的签名、版本、ZIP/ELF16KB和原生字节来源分别核对。实体ARM手机及TV未验收。
 - Windows实际正式便携包和Linux正式归档在独立生成数据环境完成首页与连续HLS视频。Windows安装器编译和同源负载检查通过，未运行安装器更改正式安装。Linux完整客户端glibc2.38/GLIBCXX3.4.32要求与5.6.5分发插件相同。
 - 工作区直接依赖已到兼容的当前官方版本；cli_util、coverage、cross_file、material_color_utilities、package_config、vector_graphics_compiler六个间接依赖仍受SDK/上游约束，未强制跨不兼容版本。原账号、原设备、PiP和其他未复现反馈保留各自验收状态。

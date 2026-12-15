@@ -1,5 +1,5 @@
 name: live_net
-description: Network layer of Pure Live — HTTP and WebSocket transport for platform adapters and the app.
+description: Network layer of SwipeWorld — HTTP and WebSocket transport for platform adapters and the app.
 publish_to: none
 version: 0.1.0
 

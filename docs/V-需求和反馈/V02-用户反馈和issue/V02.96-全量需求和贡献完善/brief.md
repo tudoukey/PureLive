@@ -4,7 +4,7 @@
 
 用户明确要求所有当前开放PR由维护者补充完善后合入，35条开放问题和需求全部实现，搜索栏支持直接粘贴链接跳转/使用，最后统一发布一个版本。清单见本任务README，基线提交为 `bc3415b33e54775abde347010bc2485f04b9cdab`。
 
-先读AGENTS.md、docs/PROCESS.md、docs/specs/ENGINEERING.md、docs/specs/UI.md，以及本任务README与record.md。搜索和系统输入先读apps/pure_live/lib/features/search/search_view.dart、tv/pages/tv_search_page.dart、app/intake/share_intake.dart、app/intake/clipboard_rooms.dart；平台读取packages/live_core/lib/src/sites，存储读取packages/live_store，回放读取packages/live_vod，弹幕读取apps/pure_live/lib/shared/danmaku。
+先读AGENTS.md、docs/PROCESS.md、docs/specs/ENGINEERING.md、docs/specs/UI.md，以及本任务README与record.md。搜索和系统输入先读apps/swipe_world/lib/features/search/search_view.dart、tv/pages/tv_search_page.dart、app/intake/share_intake.dart、app/intake/clipboard_rooms.dart；平台读取packages/live_core/lib/src/sites，存储读取packages/live_store，回放读取packages/live_vod，弹幕读取apps/swipe_world/lib/shared/danmaku。
 
 ## 阶段与验收
 

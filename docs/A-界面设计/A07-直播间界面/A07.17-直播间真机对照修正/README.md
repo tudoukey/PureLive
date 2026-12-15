@@ -15,8 +15,8 @@
 
 ## 3.x 的样子和问题
 
-- 01 信息行：`AudienceStrip`（`apps/pure_live/lib/features/live_play/layout/room_info_bar.dart:193-240`）是 `Wrap`（间距 14），哔哩哔哩有三个数（在线 1.0万、热度 162万、看过 7.8万）加时长时，K90 上放不下，时长折到第二行，信息行变高，和右边的画质、线路按钮对不齐（截图 `shots/k-room.jpg`）。设计 A07.1 v4-room 是一行。
-- 02 手机横屏：`roomPageLayout`（`apps/pure_live/lib/features/live_play/logic/room_layout.dart:66-70`）高度小于 480 且横着时用 `landscape` 分栏（A07.5 第 149 行：聊天栏 300，没有出过图、没在真机上看过）。K90 横着是 869×400：右栏里信息行折成三行，“去登录”提示条加本地弹幕输入框把弹幕列表压到只剩一行（截图 `shots/k-now.jpg`）。
+- 01 信息行：`AudienceStrip`（`apps/swipe_world/lib/features/live_play/layout/room_info_bar.dart:193-240`）是 `Wrap`（间距 14），哔哩哔哩有三个数（在线 1.0万、热度 162万、看过 7.8万）加时长时，K90 上放不下，时长折到第二行，信息行变高，和右边的画质、线路按钮对不齐（截图 `shots/k-room.jpg`）。设计 A07.1 v4-room 是一行。
+- 02 手机横屏：`roomPageLayout`（`apps/swipe_world/lib/features/live_play/logic/room_layout.dart:66-70`）高度小于 480 且横着时用 `landscape` 分栏（A07.5 第 149 行：聊天栏 300，没有出过图、没在真机上看过）。K90 横着是 869×400：右栏里信息行折成三行，“去登录”提示条加本地弹幕输入框把弹幕列表压到只剩一行（截图 `shots/k-now.jpg`）。
 - 03 竖屏流：画面按“高”的高度排，底下又有本地弹幕输入框（A08.2），弹幕列表只露两行；设计 A07.2 v4-stream-mid 同一位置能看到 5 行；画面上方还有约 35 px 黑边（画面没有贴到顶）（截图 `shots/vertical-vs-design.jpg`）。
 
 - 04 竖屏全屏（R2-01）：底部本地弹幕输入框的提示被截成“发送本地弹幕，只有…”，设计用短的“发送一条本地字幕”。
@@ -41,5 +41,5 @@
   - [v4-landscape.jpg](v4-landscape.jpg)：869×400 手机横放，c2 的排法。
   - [v4-stream.jpg](v4-stream.jpg)：393×852 竖屏流，输入框收成弹幕列表右下角的星形按钮。
   - [v4-details.jpg](v4-details.jpg)：详情，“已开播”短格式、链接不带 `https://`、没关注时实心关注按钮。
-- 测试：`apps/pure_live/test/features/live_play/room_on_phone_test.dart`（393×852、882×800 的 300 栏、869×400、竖屏流）。
+- 测试：`apps/swipe_world/test/features/live_play/room_on_phone_test.dart`（393×852、882×800 的 300 栏、869×400、竖屏流）。
 - 真机：K90 哔哩哔哩热门房间（三个数）、手机横放、抖音竖屏直播，各截一张和设计对照（record.md“真机上要看的”）。

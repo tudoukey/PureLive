@@ -21,7 +21,7 @@
 
 - `check_latest`：63 项，8 项落后，6 项查询失败（GitHub 匿名接口 403，pub.dev 握手失败）；用 `gh api` 和 pub.dev 接口补查：mpv 0.41.0、FFmpeg 9.0.2、Kotlin 2.4.21、yaml、pinyindart 都是最新。
 - 升了：
-  - Gradle 9.8.1 → 9.8.2（`gradle-wrapper.properties` 的 sha256 取自 services.gradle.org，和下载的包一致；本机 `GRADLE_USER_HOME=~/.gradle-purelive-v4`，wrapper 下载中断时把核对过的包放进 `wrapper/dists/gradle-9.8.2-all/5xecsnx1v1ypz0za8yyzm2yym/`）。
+  - Gradle 9.8.1 → 9.8.2（`gradle-wrapper.properties` 的 sha256 取自 services.gradle.org，和下载的包一致；本机 `GRADLE_USER_HOME=~/.gradle-swipeworld-v4`，wrapper 下载中断时把核对过的包放进 `wrapper/dists/gradle-9.8.2-all/5xecsnx1v1ypz0za8yyzm2yym/`）。
   - go_router 18.1.0、hive_ce 2.22.0、material_ui 1.7.0（10-15 留到发布后的那几项）。
   - tray_manager 0.7.0 → 0.8.0（随之 nativeapi 0.5.2）：托盘图标的尺寸改用 nativeapi 自己的 `Size`，应用直接依赖 `nativeapi: ^0.5.2`；Windows 的 `getBounds()` 改成逻辑像素，我们没用托盘的位置。
   - open_filex 4.7.0 → 5.0.0：iOS 最低 13（我们 15），加了 Swift Package Manager 支持（我们的 iOS 用 SPM）。
@@ -33,7 +33,7 @@
 ## 2026-10-14
 
 - `GITHUB_TOKEN=$(gh auth token) dart run tools/check_latest/bin/check_latest.dart`：Flutter 3.47.7、Kotlin 2.4.21、sqlite3 3.7.1、hive_ce 2.21.0、test 1.33.0、media_kit 上游（libmpv android 1.3.0）、tray_manager 0.8.0、screen_retriever 0.3.0 有新版。
-- 升了：Flutter 3.47.6 → 3.47.7（Dart 还是 3.13.5）；Kotlin 2.4.20 → 2.4.21：AGP 9.4.1 自带 Kotlin 2.4.20，`android.builtInKotlin=true` 下改用较新的版本要在 `apps/pure_live/android/settings.gradle.kts` 声明 `org.jetbrains.kotlin.android` 2.4.21（`apply false`），构建缓存里出现 `kotlin-compiler-embeddable/2.4.21`；sqlite3 ^3.7.1、hive_ce ^2.21.0（live_store）；全部成员 `test: ^1.33.0`。
+- 升了：Flutter 3.47.6 → 3.47.7（Dart 还是 3.13.5）；Kotlin 2.4.20 → 2.4.21：AGP 9.4.1 自带 Kotlin 2.4.20，`android.builtInKotlin=true` 下改用较新的版本要在 `apps/swipe_world/android/settings.gradle.kts` 声明 `org.jetbrains.kotlin.android` 2.4.21（`apply false`），构建缓存里出现 `kotlin-compiler-embeddable/2.4.21`；sqlite3 ^3.7.1、hive_ce ^2.21.0（live_store）；全部成员 `test: ^1.33.0`。
 - `test_api` 的覆盖从 0.7.14 改成 0.7.15：test 1.33.0 和 test_core 0.6.21 锁死 0.7.15，第一次门禁纯 Dart 成员的 `dart test` 编译失败（`Suite`、`MessageType` 找不到）——pub get 时覆盖强行用了 0.7.14 没报错，根因在这里；3.47.7 的 flutter_test 还是锁 0.7.12，换成 0.7.15 后 `flutter test` 照常。
 - 验证：`flutter build apk --profile --target-platform android-arm64` 通过（146.7 MB）；`tools/gate/gate.sh --all` 通过。
 - media_kit 上游 803c4a2 → 6b188ae：上游只改了 `native_bundles.json` 里 Predidit 的 libmpv 包到 v1.3.0；我们的 arm64、arm、x86_64 早就换成自己编的 mpv 0.41.0 + FFmpeg 9.0.2，所以只有 x86 一项跟着换（SHA-256 下载核对过，和上游一致），K90 用的 arm64 不变，不用真机复测。

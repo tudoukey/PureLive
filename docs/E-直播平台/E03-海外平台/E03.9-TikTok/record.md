@@ -8,7 +8,7 @@
   - 媒体地址的 `sign`、图片的 `x-signature` 已由归档脱敏（`meta.json` 的 `scrubbed`）。归档没有 TikTok 的弹幕样本（v3 和归档 v4 都没有 TikTok 弹幕），所以没有 `danmaku` 目录。
 - 参考：
   - 归档 v4 的 TikTok 适配器和规格（`spec/sites/tiktok.md`；没有回归条目，§10 有两条“踩过的坑”）；
-  - pure_live_TV `e1cca224`：`lib/platforms/tiktok/` 与 v3 逐行相同，只是改了导入路径、人数和粉丝缺值写空串（对照笔记 `small_diffs.txt`、`sub_B.md` 的 tiktok 一节），没有行为修复。`sub_B.md` 建议“v4 补读 `hevcStreamData`”指的是归档 v4，v3 本来就读，这里照 v3。
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/tiktok/` 与 v3 逐行相同，只是改了导入路径、人数和粉丝缺值写空串（对照笔记 `small_diffs.txt`、`sub_B.md` 的 tiktok 一节），没有行为修复。`sub_B.md` 建议“v4 补读 `hevcStreamData`”指的是归档 v4，v3 本来就读，这里照 v3。
 
 照 E01.1 哔哩哔哩：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。用户能看到的状态、分组、画质名称、公告和列表内容都按 v3；修好但会改变这些内容的地方，列入“后续升级候选”；关注刷新和列表的请求不比 v3 多。
 
@@ -130,7 +130,7 @@
 - **保留空目录和目录范围说明**。归档 v4 没有目录能力。
 - **严格校验照 v3**（问题 18）。归档 v4 只看用到的字段，缺了就用默认值。
 - **短链的跳转目标交给所有平台解析**（v3）。归档 v4 要求目标还在 tiktok.com。
-- 上游 pure_live_TV 与 v3 相同，没有要采用的修复。
+- 上游 SwipeWorld_TV 与 v3 相同，没有要采用的修复。
 
 ## 后续升级候选（由用户决定）
 

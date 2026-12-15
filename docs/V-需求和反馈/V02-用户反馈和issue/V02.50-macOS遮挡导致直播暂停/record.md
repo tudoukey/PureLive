@@ -1,6 +1,6 @@
 # V02.50 macOS遮挡导致直播暂停
 
-来源：https://github.com/wzgrx/PureLive/issues/58。
+来源：https://github.com/tudoukey/SwipeWorld/issues/58。
 
 ## 范围与方案
 

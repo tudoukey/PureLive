@@ -14,10 +14,10 @@
 
 | 方面 | 3.x（`v3.2.11`） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 点前台通知 | 回到应用当时的页面（`CLEAR_TOP` 打开 `MainActivity`，`android/app/src/main/kotlin/com/mystyle/pure_live/RecorderForegroundService.kt:229-240`），不进录制中心 | 打开录制中心顶上：`buildNotification` 的 `setContentIntent(openRecordings(this, 0))`（`apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/RecorderForegroundService.kt:334`） | 只有一个活动任务时带它的 id，录制中心定位 |
+| 点前台通知 | 回到应用当时的页面（`CLEAR_TOP` 打开 `MainActivity`，`android/app/src/main/kotlin/com/mystyle/swipe_world/RecorderForegroundService.kt:229-240`），不进录制中心 | 打开录制中心顶上：`buildNotification` 的 `setContentIntent(openRecordings(this, 0))`（`apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/RecorderForegroundService.kt:334`） | 只有一个活动任务时带它的 id，录制中心定位 |
 | “录制中心”按钮 | 没有按钮 | `openRecordings(this, 4)`（`:336`），同上不定位 | 同上 |
 | “录制已停止”提醒 | 没有 | 已定位：`openRecordings(context, taskRequest(id), id)`（`:133`），`EXTRA_TASK`（`:176`） | 不变 |
-| 通知的文字从哪来 | 固定 | Dart 的 `recordNotificationContent`（`apps/pure_live/lib/app/recording_notice.dart:22-55`）→ `AndroidRecordKeepAlive` 的 `extra`（`apps/pure_live/lib/platform/recording_platform.dart:368-379`）→ 原生 `RecordWords.from`（`RecorderForegroundService.kt:41-57`） | 同一条路多带一个 `task` |
+| 通知的文字从哪来 | 固定 | Dart 的 `recordNotificationContent`（`apps/swipe_world/lib/app/recording_notice.dart:22-55`）→ `AndroidRecordKeepAlive` 的 `extra`（`apps/swipe_world/lib/platform/recording_platform.dart:368-379`）→ 原生 `RecordWords.from`（`RecorderForegroundService.kt:41-57`） | 同一条路多带一个 `task` |
 | 录制中心收任务 id | — | 已有：`ShareIntakePlugin.kt:268-270` 只给录制中心带 `task`；`share_channel.dart:27-37`；`share_intake.dart:123-124`；`RecorderPage` 的 `recorderTaskOf`（`features/recorder/recorder_page.dart:110`）、`_seek`/`_reveal`（`:166`、`:176`） | 不变 |
 
 ## 方案
@@ -29,7 +29,7 @@
 
 ## 验证
 
-- 自动测试：`apps/pure_live/test/platform/system_surfaces_test.dart`：一个活动任务（录制中、重连中、整理中都算）时 `task` 是它的 id、两个时为 `null`、只有等待开播的任务时为 `null`；`AndroidRecordKeepAlive` 用假的 `MethodChannel`：活动任务从 a 换成 b 时再发一次 `update`、参数里 `task` 是 b。录制中心按 id 定位已有测试（`test/features/recorder/recorder_centre_test.dart:777-817`），不用改。原生没有单元测试。
+- 自动测试：`apps/swipe_world/test/platform/system_surfaces_test.dart`：一个活动任务（录制中、重连中、整理中都算）时 `task` 是它的 id、两个时为 `null`、只有等待开播的任务时为 `null`；`AndroidRecordKeepAlive` 用假的 `MethodChannel`：活动任务从 a 换成 b 时再发一次 `update`、参数里 `task` 是 b。录制中心按 id 定位已有测试（`test/features/recorder/recorder_centre_test.dart:777-817`），不用改。原生没有单元测试。
 - 真机：待开发；步骤在任务书“真机验证”。
 
 ## 留下的问题

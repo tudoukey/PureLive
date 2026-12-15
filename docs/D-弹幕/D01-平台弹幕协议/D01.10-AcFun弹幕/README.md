@@ -28,12 +28,12 @@ AcFun 直播间能看到弹幕和实时在线人数（3.x 进房只提示一次�
 
 | 方面 | 3.x | 现在 | 要做到 |
 |---|---|---|---|
-| 弹幕 | 3.x 有这个平台但没有弹幕：`AcfunSite.getDanmaku() => EmptyDanmaku()`（`~/ref/v3ref/lib/core/site/acfun/acfun_site.dart:34`；`EmptyDanmaku` 在 `lib/core/danmaku/empty_danmaku.dart:9`，`start` 什么都不做 :39）；直播间见到 `EmptyDanmaku` 就提示一次 `remote_danmaku_not_integrated`“此平台的远端弹幕尚未接入；可在设置中开启本地互动，仅在本机显示。”（`modules/live_play/controllers/danmaku_controller.dart:146-150`） | `AcfunDanmakuConnection`（`packages/live_danmaku/lib/src/sites/acfun.dart:36`）继承 `DanmakuSocketConnection`；应用登记在 `apps/pure_live/lib/app/platforms.dart:216`，传应用的 `ProxyPolicy` | 有聊天和在线人数（已做） |
+| 弹幕 | 3.x 有这个平台但没有弹幕：`AcfunSite.getDanmaku() => EmptyDanmaku()`（`~/ref/v3ref/lib/core/site/acfun/acfun_site.dart:34`；`EmptyDanmaku` 在 `lib/core/danmaku/empty_danmaku.dart:9`，`start` 什么都不做 :39）；直播间见到 `EmptyDanmaku` 就提示一次 `remote_danmaku_not_integrated`“此平台的远端弹幕尚未接入；可在设置中开启本地互动，仅在本机显示。”（`modules/live_play/controllers/danmaku_controller.dart:146-150`） | `AcfunDanmakuConnection`（`packages/live_danmaku/lib/src/sites/acfun.dart:36`）继承 `DanmakuSocketConnection`；应用登记在 `apps/swipe_world/lib/app/platforms.dart:216`，传应用的 `ProxyPolicy` | 有聊天和在线人数（已做） |
 | 协议 | 无 | `AcfunDanmakuProtocol`（:379，分帧、加解密、推送解码）、`AcfunDanmakuLink`（:611，一条连接的序号、`instanceId`、会话密钥、要发的帧）、`AcfunDanmakuPacket`（:342） | 与归档 v4 录制逐字节一致 |
 | 时序 | 无 | `defaultPolicy`（:48-51）：心跳 10 s、加入超时 10 s；保活每 5 次心跳（:55）；`maxRefreshes = 3`（:59） | 280 s 实测不断开 |
 | 开始前的请求 | 无 | 不发；参数不能用时 `refresh` 一次（2 个请求） | 归档 v4 每次开始 3 个请求（登录、`startPlay`、礼物表） |
 | 在线人数来源 | 列表和详情的 `onlineCount` | 弹幕的 `watchingCount` 是同一个数（录制结束时 70～71 对接口 71，实测 60～61 对列表 60） | 进房后实时更新 |
-| 付费直播 | 无弹幕 | 进房没有票据，也就没有弹幕参数；直播间照样 `connect(null)`，基类抛 `ArgumentError`（`packages/live_danmaku/lib/src/connection_base.dart:55`），聊天区提示“弹幕服务器连接失败”（`apps/pure_live/lib/features/live_play/logic/room_controller.dart:839-844`） | 见“留下的问题” |
+| 付费直播 | 无弹幕 | 进房没有票据，也就没有弹幕参数；直播间照样 `connect(null)`，基类抛 `ArgumentError`（`packages/live_danmaku/lib/src/connection_base.dart:55`），聊天区提示“弹幕服务器连接失败”（`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:839-844`） | 见“留下的问题” |
 
 ## 结果
 

@@ -22,7 +22,7 @@ void main() {
     }
   });
 
-  test("backups carry it; a file without it (3.x's) leaves the default; pure_live_TV's 0 is 48", () async {
+  test("backups carry it; a file without it (3.x's) leaves the default; SwipeWorld_TV's 0 is 48", () async {
     final backup = BackupService(store);
     await store.settings.set(Settings.danmakuMaxVisibleCount, 20);
     final file = await backup.exportAll();

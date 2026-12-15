@@ -6,7 +6,7 @@
   "route": "proxy:127.0.0.1:7897",
   "request": {
     "method": "GET",
-    "url": "https://sec.bigo.sg/v1/webjs/t?callback=jsonp_purelive_t",
+    "url": "https://sec.bigo.sg/v1/webjs/t?callback=jsonp_swipeworld_t",
     "headers": {
       "Origin": "https://www.bigo.tv",
       "Referer": "https://www.bigo.tv/",

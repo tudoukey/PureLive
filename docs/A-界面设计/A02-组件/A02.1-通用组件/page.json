@@ -131,8 +131,8 @@
     {"h": "各客户端", "table": {"hdr": ["客户端", "怎么做"], "rows": [
       ["Android 手机", "竖屏如图；横屏手机状态左图右文；下拉刷新、上拉加载。"],
       ["宽屏（平板、Windows、Linux、iPad、macOS）", "设置内容最宽 720 居中；悬停、键盘焦点框；标签用滚轮横滚；Windows、Linux、macOS 列表用翻页栏（照 v3），平板下拉刷新；右键等于长按。"],
-      ["电视", "同一组件的电视样式（A17.1）：焦点放大 1.05 倍加近白描边、字号大一级；设置行整行聚焦，开关用确认键、计数和滑块用左右键；二维码用于手机扫码登录（pure_live_TV 有扫码登录）。"],
-      ["苹果平台差异", "列表回弹（照 v3 的 <code>PureLiveScrollPhysics</code>）；开关用同一个 Material 3 开关（v3 的 <code>CupertinoSwitchListTile</code> 没用上）；iPad 指针悬停同宽屏；macOS 用 Cmd。"]
+      ["电视", "同一组件的电视样式（A17.1）：焦点放大 1.05 倍加近白描边、字号大一级；设置行整行聚焦，开关用确认键、计数和滑块用左右键；二维码用于手机扫码登录（SwipeWorld_TV 有扫码登录）。"],
+      ["苹果平台差异", "列表回弹（照 v3 的 <code>SwipeWorldScrollPhysics</code>）；开关用同一个 Material 3 开关（v3 的 <code>CupertinoSwitchListTile</code> 没用上）；iPad 指针悬停同宽屏；macOS 用 Cmd。"]
     ]}},
     {"h": "需要你选的", "choices": [
       {"id": "C1", "title": "状态页的按钮", "options": ["第一个浅色实心（次色容器）、第二个文字按钮，和画面上的状态（A07.7）同样的层次；A09.2、A09.3、A09.7 跟着改。", "照 v3 都是文字按钮加图标（只把图标改对）。"]},

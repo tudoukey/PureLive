@@ -5,20 +5,20 @@
 ## 范围
 
 - 包括：
-  - 房间卡片和网格：`packages/live_ui` 的 `LiveRoomCard`、`RoomRow`、`RoomCardSkeleton`、`CardDialog`、`FollowPill`、`GridColumns`（样子由 A09.1 定），应用侧 `apps/pure_live/lib/shared/rooms/` 的网格外壳（`room_grid.dart`、`paging.dart`）、卡片长按对话框和关注 / 取消关注（`room_menu.dart`）、设置房间标签（`room_tags_dialog.dart`）。
+  - 房间卡片和网格：`packages/live_ui` 的 `LiveRoomCard`、`RoomRow`、`RoomCardSkeleton`、`CardDialog`、`FollowPill`、`GridColumns`（样子由 A09.1 定），应用侧 `apps/swipe_world/lib/shared/rooms/` 的网格外壳（`room_grid.dart`、`paging.dart`）、卡片长按对话框和关注 / 取消关注（`room_menu.dart`）、设置房间标签（`room_tags_dialog.dart`）。
   - 页面：热门 `features/popular/`、关注 `features/favorite/favorite_page.dart`、分区 `features/areas/`、分区房间 `features/area_rooms/`、平台显示 `features/hot_areas/`、搜索和网页搜索 `features/search/`（`search_view.dart`、`search_widgets.dart`、`search_scope.dart`、`web_search_view.dart`）、观看记录 `features/history/`（`history_page.dart`、`history_limit_dialog.dart`）、标签管理 `features/tags/`。
   - 这些页面的状态（骨架、空、出错、需要登录、刷新中）、横幅（平台说明、移动流量提示）、回到顶部 / 底部、电脑翻页栏怎么摆。
 - 不包括（归哪里）：
   - 数据和逻辑：热门的平台目录和翻页来源（`features/popular/popular_catalog.dart`、`shared/rooms/room_feed.dart`）→ [I02](../../I-浏览和发现/I02-热门/README.md)；分区目录、分区图片、关注分区的存取（`area_catalog.dart`、`area_artwork.dart` 的取图规则、`areas_common.dart` 的 `followedAreasProvider`）→ [I03](../../I-浏览和发现/I03-分区/README.md)；关注的核验、刷新、分组和排序（`favorite_controller.dart`、`favorite_rules.dart`、`follow_refresher.dart`）→ [I04](../../I-浏览和发现/I04-关注/README.md)；搜索的请求、并发、排序、范围存取、历史（`search_model.dart`、`search_capability.dart`、`search_ranking.dart`、`search_history.dart`、`SearchScopeStore`）→ [I05](../../I-浏览和发现/I05-搜索/README.md)；观看记录的刷新和分组规则（`history_refresh.dart`、`history_sections.dart`）→ [I06](../../I-浏览和发现/I06-观看历史/README.md)；标签和分组的存储 → [I07](../../I-浏览和发现/I07-标签和分组/README.md)；人数口径 `AudiencePolicy`、平台名、出错文字（`room_cards.dart`、`room_texts.dart`）是 I 组和 E 组的数据，A09 只用它们。
   - 平台层（搜索结果、目录、房间资料怎么解析）→ [E](../../E-直播平台/README.md)；分享口令 `share_code.dart`、剪贴板口令对话框 `room_prompt.dart` → O03、A06.3；应用内网页 `shared/in_app_web.dart` → O03.1（网页搜索只用它）。
   - 首页外壳（底部导航、侧边导航、顶栏左右的菜单按钮 `MenuButton` 和搜索菜单 `CommonAppBarActions`，`features/home/`）→ [A06](../A06-首页和全局/README.md)；卡片外观的设置页（预设、圆角、显示项）→ A11.2；通用组件本身（状态页、横幅、小菜单、面板、提示条）→ [A02](../A02-组件/README.md)；下拉刷新和列表手感 → A03.1；高度分档、折叠屏 → A04.1；读屏和 Esc → A05.1。
-  - 电视的直播浏览（`apps/pure_live/lib/tv/`，`TvRoomCard`）→ A17.3；弹幕屏蔽页 → A08.3。
+  - 电视的直播浏览（`apps/swipe_world/lib/tv/`，`TvRoomCard`）→ A17.3；弹幕屏蔽页 → A08.3。
 
 ## 现状：做到哪、怎么工作的
 
 - 用户看得到的（A09.1～A09.10 登记为完成；A09.11 未开始）：
   - **房间卡片**（热门、关注、分区房间、搜索、观看记录、设置里的卡片预览共用 `LiveRoomCard`，`packages/live_ui/lib/src/widgets/live_room_card.dart:36`）：16:9 封面，左上平台标（平台图标 + 中文名；“自动”= 列表里混有多个平台时才显示，由页面传 `mixedPlatforms`），左下受限标记（付费、需登录、订阅专享、私密、仅限 App、地区受限、密码房、年龄限制、轮播、已封禁、平台已下线），右上“录播”或历史的删除按钮，右下人数（12 号等宽数字）或“正在核验 / 状态待确认”；未开播时封面压暗加“未开播”；加载中和失败同一个直播图标占位；下面头像、标题一行（600）、主播名一行（在播时后面加“· 已播 N”）。卡片底色浅色 `surfaceContainerLowest`、深色 `surfaceContainer`，圆角跟卡片设置（默认 20）。点按进直播间，长按或右键打开居中对话框（`CardDialog`），电脑悬停变浅灰并提示完整标题，键盘焦点 3 像素主色描边。第一次加载是和真卡同尺寸的静态骨架（`RoomGridSkeleton`）。
-  - **长按对话框**（`apps/pure_live/lib/shared/rooms/room_menu.dart:60` 的 `showRoomMenu`）：平台图标、主播名、“平台 · 房间号”、完整标题、“分享”“设置标签”两个带字按钮，下面是 `FollowPill`（“＋ 关注”主色 / “✓ 已关注”灰）和“关闭”；取消关注先确认（红色“取消关注”，`confirmUnfollowRoom` `:158`），之后提示条带“撤销”；没关注时点“设置标签”先问“先关注再设置标签”。观看记录在这里多一行观看时间和“从观看记录删除”。设置标签（`RoomTagPicker`，`room_tags_dialog.dart:32`）写明直播间、原地“＋ 新建标签”、“确认”一直可用，对话框内容宽 400 以上排两列（`roomTagTwoColumnWidth` `:20`）。
+  - **长按对话框**（`apps/swipe_world/lib/shared/rooms/room_menu.dart:60` 的 `showRoomMenu`）：平台图标、主播名、“平台 · 房间号”、完整标题、“分享”“设置标签”两个带字按钮，下面是 `FollowPill`（“＋ 关注”主色 / “✓ 已关注”灰）和“关闭”；取消关注先确认（红色“取消关注”，`confirmUnfollowRoom` `:158`），之后提示条带“撤销”；没关注时点“设置标签”先问“先关注再设置标签”。观看记录在这里多一行观看时间和“从观看记录删除”。设置标签（`RoomTagPicker`，`room_tags_dialog.dart:32`）写明直播间、原地“＋ 新建标签”、“确认”一直可用，对话框内容宽 400 以上排两列（`roomTagTwoColumnWidth` `:20`）。
   - **网格**：列数 = 按窗口宽度分档的最小卡宽（房间卡片紧凑 160、中等和展开 180、大和超大 200，2～8 列；分区卡片 110 / 130 / 150，3～10 列，`packages/live_ui/lib/src/theme/grid_columns.dart:58`、`:66`）随页面自己的宽度连续变化；393 宽手机 2 列，852 横屏 4 列，1280 宽 5～6 列（首页有侧边栏时 5 列）。各页边距统一 6（`roomGridPadding`，`shared/rooms/room_grid.dart:26`）。
   - **热门**：平台标签放在标题位置（可横滑，电脑滚轮能滚），末尾 ⌄ 打开“全部平台”面板（竖屏底部、宽 600 起右侧 360，当前平台打勾，右上“平台显示”，`features/popular/popular_page.dart:155`、`PlatformPicker` `:225`）；每个平台一页网格，左右滑切平台；平台说明是带 ⓘ 的浅色条（点开全文）、移动流量提示；平台全关时说明原因并给“平台显示”按钮；空、出错（按原因一句话）、需要登录各有说明。
   - **关注**：状态标签“已开播 / 录播 / 未开播”带数量在标题位置；宽 840 以上平台标签并到顶栏右边、状态标签按文字宽（`favoriteOneRowWidth`，`features/favorite/favorite_page.dart:27`），窄时平台标签在下一行；分组标签行 48 高；“全部”里卡片标平台；未开播页是紧凑行 `RoomRow`（宽屏按最小 320 排多列，`favoriteRowMinWidth` `:34`），行尾在“正在核验”或有标记时多一个小标签；紧凑模式关时大号卡片最小 300（`:31`）。刷新照 3.x：下拉、再点底部“关注”、电脑翻页栏的“刷新”；刷新后部分失败提示几个。
@@ -55,7 +55,7 @@
 | `packages/live_ui/lib/src/widgets/page_title.dart`（55） | `PageTitle`（`:11`，两行标题，网页搜索、观看记录） | A09.8 c2、A09.9 c2 |
 | `packages/live_ui/lib/src/widgets/adaptive_panel.dart` | `showAdaptivePanel`（全部平台、搜索范围：竖屏底部、宽 600 起右侧 360） | A02.2、A09.2 c2、A09.7 c6 |
 
-应用侧（`apps/pure_live/lib/`）：
+应用侧（`apps/swipe_world/lib/`）：
 
 | 文件 | 职责 | 设计 |
 |---|---|---|
@@ -87,13 +87,13 @@
 | 测试文件 | 覆盖什么 |
 |---|---|
 | `packages/live_ui/test/live_room_card_test.dart`（14）、`room_card_test.dart`（4） | A09.1：卡片各状态、平台标三种模式、12 号等宽、颜色角色深浅两套、点按 / 长按 / 右键、悬停和焦点、紧凑行、骨架、`RoomRow`、`FollowPill`、房间和分区的列数表、面板位置；卡片高度和外观 JSON |
-| `apps/pure_live/test/shared/shared_test.dart`（8）、`room_lists_test.dart`（2） | 长按对话框结构和顺序、Esc、关注后关闭并提示、先问再关注、原地新建标签、红色取消关注和撤销、横屏两列 |
-| `apps/pure_live/test/features/popular/popular_test.dart`（19） | A09.2：全部平台面板（竖屏底部、宽屏右侧）、393 / 852 / 1280 的列数和边距、空状态文字、标签在标题位置、翻页栏 |
-| `apps/pure_live/test/features/favorite/favorite_test.dart`（16） | A09.3：竖屏两行 / 宽 1000 一行、“全部”标平台、未开播紧凑行、都没开播的说明和按钮、数量不截断、标签筛选、撤销取消关注 |
-| `apps/pure_live/test/features/areas/areas_test.dart`（14） | A09.4～A09.6：次级分类标签、卡片只写名字、长按对话框、取消关注先确认、抖音分类、只有一个分类；分区房间的副标题、关注胶囊、隐藏不能播放的房间；关注分区只列有关注的平台、“去分区”；平台显示 720、把手、开关对齐 |
-| `apps/pure_live/test/features/search/search_test.dart`（27）、`web_search_test.dart`（4 个用例声明） | A09.7：搜索框、竖屏和一行排法、列数和标平台、往下滑收起、排序菜单、搜索范围面板、骨架和空状态、WebView2、滚轮横滚、右键 = 长按、Esc；A09.8：参数、系统浏览器页、提示条位置、失败页 |
-| `apps/pure_live/test/features/history/history_page_test.dart`（17） | A09.9：标题和条数、四个按钮、列数、Esc 先关筛选、右键菜单、空页面、保留数量对话框 |
-| `apps/pure_live/test/features/tags/tags_page_test.dart`（7） | A09.10：一行一个、按钮顺序和 48、置顶不能点、详情和编辑对话框、横屏和宽屏 720 |
+| `apps/swipe_world/test/shared/shared_test.dart`（8）、`room_lists_test.dart`（2） | 长按对话框结构和顺序、Esc、关注后关闭并提示、先问再关注、原地新建标签、红色取消关注和撤销、横屏两列 |
+| `apps/swipe_world/test/features/popular/popular_test.dart`（19） | A09.2：全部平台面板（竖屏底部、宽屏右侧）、393 / 852 / 1280 的列数和边距、空状态文字、标签在标题位置、翻页栏 |
+| `apps/swipe_world/test/features/favorite/favorite_test.dart`（16） | A09.3：竖屏两行 / 宽 1000 一行、“全部”标平台、未开播紧凑行、都没开播的说明和按钮、数量不截断、标签筛选、撤销取消关注 |
+| `apps/swipe_world/test/features/areas/areas_test.dart`（14） | A09.4～A09.6：次级分类标签、卡片只写名字、长按对话框、取消关注先确认、抖音分类、只有一个分类；分区房间的副标题、关注胶囊、隐藏不能播放的房间；关注分区只列有关注的平台、“去分区”；平台显示 720、把手、开关对齐 |
+| `apps/swipe_world/test/features/search/search_test.dart`（27）、`web_search_test.dart`（4 个用例声明） | A09.7：搜索框、竖屏和一行排法、列数和标平台、往下滑收起、排序菜单、搜索范围面板、骨架和空状态、WebView2、滚轮横滚、右键 = 长按、Esc；A09.8：参数、系统浏览器页、提示条位置、失败页 |
+| `apps/swipe_world/test/features/history/history_page_test.dart`（17） | A09.9：标题和条数、四个按钮、列数、Esc 先关筛选、右键菜单、空页面、保留数量对话框 |
+| `apps/swipe_world/test/features/tags/tags_page_test.dart`（7） | A09.10：一行一个、按钮顺序和 48、置顶不能点、详情和编辑对话框、横屏和宽屏 720 |
 
 ## 3.x 基线
 
@@ -114,7 +114,7 @@
 | `filterAreas` 没有入口（A09.4 去掉了分区筛选按钮，函数留着） | `features/areas/area_catalog.dart:114` | 死代码 | 下次改分区时删掉，或者确认要恢复筛选（需要维护者决定） |
 | 平台显示页“显示”组标题右边的“恢复默认”是 v4 加的，设计没画也没列为偏差 | `features/hot_areas/hot_areas_page.dart:54`、`:79-84`（`_reset`，确认框“恢复默认”） | 设计和实现不一致（小） | A09.6 记录“保留的 v4 内容”，维护者看一眼，不要就删这一个按钮 |
 | 分区、关注分区、平台显示、标签管理、分区房间在电脑上按 Esc 不返回（只有搜索、网页搜索、观看记录处理了） | `features/search/search_view.dart`、`web_search_view.dart`、`history/history_page.dart` 用 `EscapeBack`；其余页面没有 | 规范 5.4 的 Esc 返回链不全 | A05.1 c3 |
-| 电视的卡片是另一个组件 `TvRoomCard`，不是 `LiveRoomCard` 的电视样式 | `apps/pure_live/lib/tv/widgets/tv_room_grid.dart:126` | 违反“同一功能各客户端同一组件” | A17.3 |
+| 电视的卡片是另一个组件 `TvRoomCard`，不是 `LiveRoomCard` 的电视样式 | `apps/swipe_world/lib/tv/widgets/tv_room_grid.dart:126` | 违反“同一功能各客户端同一组件” | A17.3 |
 | Picarto 搜索、CHZZK 频道搜索（还有快手主播搜索、SHOWROOM，见 A09.11 的粗查表）的卡片两行都是主播名，平台给的简介没地方显示 | `shared/rooms/room_cards.dart:82-99` | 已批准升级 11-5 只做了一半 | A09.11 |
 | 规范第 7 节表里“卡片长按（v3 是居中对话框，A09.1 的 A1 待定）”没跟着 A09.1 的决定改 | `docs/specs/UI.md:174` | 规范和实现不一致的说法 | 写进本单元报告（规范不在本单元范围） |
 | 代码注释里还用旧编号（`U.4a c15`、`U.5a c12`、`U.4c c6` 等），本子分类的文件里约 74 处；`search_widgets.dart:16` 的注释里还有一个换坏的路径“docs/TASKS.md/ U.5a c12” | `shared/rooms/room_grid.dart:25`、`features/favorite/favorite_page.dart:29` 等 | 按注释找文档要先查 [MAPPING.md](../../MAPPING.md) | Z 组一次性替换（单元 2 已建议） |
@@ -130,7 +130,7 @@
 
 ## 测试和验证
 
-- 自动测试：`cd packages/live_ui && flutter test test/live_room_card_test.dart test/room_card_test.dart`；`cd apps/pure_live && flutter test test/features/popular test/features/favorite test/features/areas test/features/search test/features/history test/features/tags test/shared/shared_test.dart test/shared/room_lists_test.dart`（上表）。覆盖了每个确认的改动和 393×852、852×393、1280×800 三种尺寸的列数；缺的：没有截图对照（深色主题下的卡片颜色只断言颜色值）；应用内网页（平台视图）在测试里跑不起来，网页搜索的真实网页没覆盖；没有滚动帧时间的基准（规范 9.4 的“热门快速滚动”）。
+- 自动测试：`cd packages/live_ui && flutter test test/live_room_card_test.dart test/room_card_test.dart`；`cd apps/swipe_world && flutter test test/features/popular test/features/favorite test/features/areas test/features/search test/features/history test/features/tags test/shared/shared_test.dart test/shared/room_lists_test.dart`（上表）。覆盖了每个确认的改动和 393×852、852×393、1280×800 三种尺寸的列数；缺的：没有截图对照（深色主题下的卡片颜色只断言颜色值）；应用内网页（平台视图）在测试里跑不起来，网页搜索的真实网页没覆盖；没有滚动帧时间的基准（规范 9.4 的“热门快速滚动”）。
 - 真机：[S02 的真机清单](../../S-质量和验证/S02-真机验证/CHECKLIST.md)第 4 节第 1 条（关注冷启动、下拉、再点“关注”）、第 2 条（搜索）、第 3 条（网页搜索，S02.6）、第 4 条（热门、分区、关注分区）、第 5 条（观看记录）、第 9 条（卡片长按：关注、设标签、分享）。已有结果：S02.2 冒烟（2026-10-02，`288fec0ec`）首页“关注”和“热门”通过；S02.3 搜索、分区、分区房间通过，观看记录没看。
 
 ## 路线

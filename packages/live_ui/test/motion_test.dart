@@ -20,7 +20,7 @@ void _k90(WidgetTester tester) {
 
 /// Three tab pages under [physics], each a list scrolling up and down.
 Future<TabController> _pages(WidgetTester tester, ScrollPhysics physics) async {
-  final tabs = TabController(length: 3, vsync: tester, animationDuration: pureLiveTabTransitionDuration);
+  final tabs = TabController(length: 3, vsync: tester, animationDuration: swipeWorldTabTransitionDuration);
   addTearDown(tabs.dispose);
   await tester.pumpWidget(
     MaterialApp(
@@ -112,7 +112,7 @@ void main() {
   // What the pages had before A03.2: a hard edge and Flutter's spring and
   // fling thresholds.
   const before = ClampingScrollPhysics();
-  const after = PureLivePageScrollPhysics();
+  const after = SwipeWorldPageScrollPhysics();
 
   group('tab pages (S3)', () {
     testWidgets('the pages read the spring and the fling rule through TabBarView', (tester) async {
@@ -122,7 +122,7 @@ void main() {
       expect(physics.minFlingVelocity, 400);
       expect(physics.minFlingDistance, 25);
       // Still bounded, as the tab strip's physics.
-      expect(after.applyTo(null), isA<PureLiveBoundedScrollPhysics>());
+      expect(after.applyTo(null), isA<SwipeWorldBoundedScrollPhysics>());
     });
 
     testWidgets('300 dp/s does not turn the page; it did before', (tester) async {

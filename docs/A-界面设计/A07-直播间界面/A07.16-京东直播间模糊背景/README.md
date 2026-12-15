@@ -23,9 +23,9 @@
 
 ## v4 现在
 
-- 平台层（E02.9，28-3 已做）：`packages/live_core/lib/src/sites/jdlive/jdlive_api.dart:86-88` 的 `JdLiveRoom.background`（播放接口的 `blurredImg`，`:480`），`cover` 只用卡片的 `indexImage`；`getRoomDetail`（`jdlive_site.dart:333`）给的 `LiveRoom.data` 就是带 `background` 的 `JdLiveRoom`。应用里没有读它的代码（`apps/pure_live/lib` 搜 `JdLiveRoom` 没有结果）。
-- 沉浸背景：`apps/pure_live/lib/features/live_play/player/player_view.dart:494-497` 的 `_cover`（房间封面，没有就头像），`:522` 画 `AmbientBackdrop(cover: _cover)`；`packages/live_ui/lib/src/widgets/ambient_backdrop.dart:17` 的 `AmbientBackdrop` 把封面按 24 像素宽解码再放大（`ambientCoverDecodeWidth`，一次模糊）、放大 1.14 倍、盖 15% 黑。
-- 纯音频、恢复中：`apps/pure_live/lib/features/live_play/player/player_status.dart:321`、`:351` 的 `_DimmedCover(url: room.cover)`。
+- 平台层（E02.9，28-3 已做）：`packages/live_core/lib/src/sites/jdlive/jdlive_api.dart:86-88` 的 `JdLiveRoom.background`（播放接口的 `blurredImg`，`:480`），`cover` 只用卡片的 `indexImage`；`getRoomDetail`（`jdlive_site.dart:333`）给的 `LiveRoom.data` 就是带 `background` 的 `JdLiveRoom`。应用里没有读它的代码（`apps/swipe_world/lib` 搜 `JdLiveRoom` 没有结果）。
+- 沉浸背景：`apps/swipe_world/lib/features/live_play/player/player_view.dart:494-497` 的 `_cover`（房间封面，没有就头像），`:522` 画 `AmbientBackdrop(cover: _cover)`；`packages/live_ui/lib/src/widgets/ambient_backdrop.dart:17` 的 `AmbientBackdrop` 把封面按 24 像素宽解码再放大（`ambientCoverDecodeWidth`，一次模糊）、放大 1.14 倍、盖 15% 黑。
+- 纯音频、恢复中：`apps/swipe_world/lib/features/live_play/player/player_status.dart:321`、`:351` 的 `_DimmedCover(url: room.cover)`。
 
 ## 各版的经过
 
@@ -67,9 +67,9 @@
 
 ## 待选和决定
 
-- X1：取背景的函数放哪。**定：A**（D-003）。A（建议）放在应用里（`apps/pure_live/lib/features/live_play/logic/` 加 `roomBackdropOf(LiveRoom)`，认 `JdLiveRoom`），不改模型；B 在 `LiveRoom` 加通用的 `backdrop` 字段（E05 模型扩展，要考虑 3.x JSON 兼容和关注存储）。理由：只有京东一个平台给模糊图，A 改动小、不动存储。
+- X1：取背景的函数放哪。**定：A**（D-003）。A（建议）放在应用里（`apps/swipe_world/lib/features/live_play/logic/` 加 `roomBackdropOf(LiveRoom)`，认 `JdLiveRoom`），不改模型；B 在 `LiveRoom` 加通用的 `backdrop` 字段（E05 模型扩展，要考虑 3.x JSON 兼容和关注存储）。理由：只有京东一个平台给模糊图，A 改动小、不动存储。
 - X2：见过卡片时也优先用模糊图吗。**定：A**（D-003）。A（建议）是：模糊图是平台对当前画面做的，比卡片封面更接近正在播的画面；B 只在没有封面时用。
 
 ## 实现和验证（开发后补）
 
-- 2026-10-08 做完（待真机）：`apps/pure_live/lib/features/live_play/logic/room_backdrop.dart` 的 `roomBackdropOf(room, {orAvatar})`（京东模糊图 → 封面 → 头像）；沉浸背景（`player_view.dart` `_cover`）、纯音频和语音直播的封面（`player_status.dart` `AudioOnlyCover`）用它；恢复中、未开播等状态的暗封面用 `orAvatar: false`（其他平台照旧只用封面）。根因、测试和真机步骤见 [record.md](record.md)。
+- 2026-10-08 做完（待真机）：`apps/swipe_world/lib/features/live_play/logic/room_backdrop.dart` 的 `roomBackdropOf(room, {orAvatar})`（京东模糊图 → 封面 → 头像）；沉浸背景（`player_view.dart` `_cover`）、纯音频和语音直播的封面（`player_status.dart` `AudioOnlyCover`）用它；恢复中、未开播等状态的暗封面用 `orAvatar: false`（其他平台照旧只用封面）。根因、测试和真机步骤见 [record.md](record.md)。

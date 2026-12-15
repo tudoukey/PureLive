@@ -28,24 +28,24 @@
 
 ## 改了哪些文件
 
-- `apps/pure_live/lib/features/live_play/local_interaction/logic/local_gift_tier.dart`（新）：`LocalGiftTier`、`LocalGiftEffectLevel`。
-- `apps/pure_live/lib/features/live_play/local_interaction/logic/local_catalog.dart`：`giftTierMedium`、`giftTierBig`。
-- `apps/pure_live/lib/features/live_play/local_interaction/logic/local_interaction.dart`：`LocalGiftData.tier`、`giftEffectLevel`、`sendGift` 的 `effect`。
-- `apps/pure_live/lib/features/live_play/local_interaction/logic/local_gift_queue.dart`：`LocalGiftShow.tier`。
-- `apps/pure_live/lib/features/live_play/local_interaction/logic/local_room_session.dart`：队列的 `durationOf`；导出 `local_gift_tier.dart`。
-- `apps/pure_live/lib/features/live_play/local_interaction/effects/local_gift_flyer.dart`（新）、`effects/local_gift_vehicle.dart`（新，MIT 声明）。
-- `apps/pure_live/lib/features/live_play/local_interaction/local_gift_effect.dart`：`LocalGiftLayer.tiered`（默认），大横幅按档。
-- `apps/pure_live/lib/features/live_play/local_interaction/local_interaction_panel.dart`：`LocalGiftEffectsChoice`（替换“显示本地礼物特效”开关）；`local_interaction_settings_page.dart` 用它。
+- `apps/swipe_world/lib/features/live_play/local_interaction/logic/local_gift_tier.dart`（新）：`LocalGiftTier`、`LocalGiftEffectLevel`。
+- `apps/swipe_world/lib/features/live_play/local_interaction/logic/local_catalog.dart`：`giftTierMedium`、`giftTierBig`。
+- `apps/swipe_world/lib/features/live_play/local_interaction/logic/local_interaction.dart`：`LocalGiftData.tier`、`giftEffectLevel`、`sendGift` 的 `effect`。
+- `apps/swipe_world/lib/features/live_play/local_interaction/logic/local_gift_queue.dart`：`LocalGiftShow.tier`。
+- `apps/swipe_world/lib/features/live_play/local_interaction/logic/local_room_session.dart`：队列的 `durationOf`；导出 `local_gift_tier.dart`。
+- `apps/swipe_world/lib/features/live_play/local_interaction/effects/local_gift_flyer.dart`（新）、`effects/local_gift_vehicle.dart`（新，MIT 声明）。
+- `apps/swipe_world/lib/features/live_play/local_interaction/local_gift_effect.dart`：`LocalGiftLayer.tiered`（默认），大横幅按档。
+- `apps/swipe_world/lib/features/live_play/local_interaction/local_interaction_panel.dart`：`LocalGiftEffectsChoice`（替换“显示本地礼物特效”开关）；`local_interaction_settings_page.dart` 用它。
 - `packages/live_store/lib/src/settings/settings.dart`：新设置。
 - `packages/live_ui/lib/src/theme/live_colors.dart`：`GiftEffectColors`。
 - 翻译（zh、en，按键名排序）：新 `local_gift_effects_all`（“全部”）、`local_gift_effects_big_only`（“只要大礼物”）、`local_gift_effects_off`（“关”）；改 `local_gift_effects_desc`（“小礼物从画面上方飘过，中礼物横幅，大礼物横幅加座驾动效”）。没有删键（D-024）；没有新图标。
-- 测试：新 `apps/pure_live/test/features/live_play/local_gift_effects_test.dart`、`local_gift_effects_benchmark_test.dart`、`packages/live_store/test/local_gift_effects_test.dart`；改 `local_gift_combo_test.dart`（辣条是小档：时间 4 秒；“有动态时横幅的数字跳”改用小电视）、`local_interaction_test.dart`（#8 的时间；清空记录前先滚到按钮，面板高了一点）、`local_history_test.dart`（同样先滚到“只看本直播间”）、`packages/live_store/test/settings_defaults_test.dart`。
+- 测试：新 `apps/swipe_world/test/features/live_play/local_gift_effects_test.dart`、`local_gift_effects_benchmark_test.dart`、`packages/live_store/test/local_gift_effects_test.dart`；改 `local_gift_combo_test.dart`（辣条是小档：时间 4 秒；“有动态时横幅的数字跳”改用小电视）、`local_interaction_test.dart`（#8 的时间；清空记录前先滚到按钮，面板高了一点）、`local_history_test.dart`（同样先滚到“只看本直播间”）、`packages/live_store/test/settings_defaults_test.dart`。
 - 文档：本文件夹 README（h1～h14、实现）、本记录；D08 子分类 README（代码地图、已知问题、测试）；A08.2 README“实现和验证”补一条；`docs/tasks.toml`；生成的文件（docs.py、owners.py、settings_audit.py）。
 - 没改：弹幕层（`danmaku_overlay.dart`）、平台礼物（D07）、平台适配（D07.7 在做）、3.x 键的含义、依赖（`pubspec` 没动）、版本号。
 
 ## 测试
 
-- `apps/pure_live/test/features/live_play/local_gift_effects_test.dart`（20 个）：
+- `apps/swipe_world/test/features/live_play/local_gift_effects_test.dart`（20 个）：
   - 分档 4 个：价格 10/50/99 小、100/500/999 中、1000 起大，标了 `big` 的大，价格不知道的中；所有平台的礼物：标了 `big` 的都是大档、100 以下都是小档，通用礼物“城堡”是大档；三档的时间 4/3/4 秒，座驾 2～3 秒、比大档横幅短；座驾按礼物固定、三种都用得到；三选一哪档显示、存的值读错时按“全部”。
   - 三选一和旧开关 3 个（内存库）：没存新键时开 = 全部、关 = 关；选“只要大礼物”存新键并打开旧开关，选“关”关掉旧开关；旧开关被 3.x 打开 = 全部，被关掉 = 关；旧的写法还能用；送出时 `effect` 按档和三选一（`ticker`/`full`/`none`，城堡没标 `big` 也是 `full`）。
   - 座驾画法 1 个：三种座驾在三个尺寸上每一帧（120 Hz × 2.8 秒）都画得出、不抛异常、粒子 1～64 个；2.8 秒以后和释放以后什么都不画。
@@ -61,9 +61,9 @@
     - 系统字体 2 倍，竖屏小画面和横屏全屏各 1 个：飘屏在上下两条中间、高度 < 60（字最多 1.3 倍）；座驾就是那块地方；横幅在里面；没有溢出。
     - 互动面板：三个选择片，默认“全部”；点“只要大礼物”存下、旧开关开；点“关”旧开关关。
   - 设置页 1 个：旧开关关着时选中的是“关”；点“全部”两个键都写。
-- `apps/pure_live/test/features/live_play/local_gift_effects_benchmark_test.dart`（2 个）：见下面“帧时间”。
+- `apps/swipe_world/test/features/live_play/local_gift_effects_benchmark_test.dart`（2 个）：见下面“帧时间”。
 - `packages/live_store/test/local_gift_effects_test.dart`（3 个）：键、默认值、三个值、读错的值按 `all`、同步；备份带上新键和旧开关、恢复回来；D08.5 以前的备份只有旧开关，新键没存。
-- 跑过：`apps/pure_live` 的 `test/features/live_play/`、`test/features/settings/`、`test/shared/`、`test/i18n_test.dart`；`packages/live_store`、`packages/live_ui` 全部；`flutter analyze`（应用和两个包）没有问题。
+- 跑过：`apps/swipe_world` 的 `test/features/live_play/`、`test/features/settings/`、`test/shared/`、`test/i18n_test.dart`；`packages/live_store`、`packages/live_ui` 全部；`flutter analyze`（应用和两个包）没有问题。
 
 ## 门禁
 
@@ -94,9 +94,9 @@ D08.5 room at 120 Hz, landscape fullscreen 852x393, 480 frames each:
 
 ## 真机上要看的
 
-K90（`com.mystyle.purelive.v4dev`，profile 构建；每次点按前确认前台是测试包；不碰 3.x 和正式包）：
+K90（`com.tudoukey.swipeworld.v4dev`，profile 构建；每次点按前确认前台是测试包；不碰 3.x 和正式包）：
 
-1. 进一个在播的哔哩哔哩直播间 → 右上角菜单 → 本地互动体验，送一个“辣条”（10）：画面上方（控制层下面一点）一条“🌶 Pure Live 送出 辣条 ×1”从右边飞进来，中间慢、读得清，4 秒左右从左边飞出去；没有横幅。
+1. 进一个在播的哔哩哔哩直播间 → 右上角菜单 → 本地互动体验，送一个“辣条”（10）：画面上方（控制层下面一点）一条“🌶 SwipeWorld 送出 辣条 ×1”从右边飞进来，中间慢、读得清，4 秒左右从左边飞出去；没有横幅。
 2. 送一个“小电视”（100）：画面中间原来的横幅，3 秒，和以前一样。
 3. 加币后送一个“大航海”（1980）：大横幅，后面一架飞机从左下爬升着飞过、拖着白色尾迹，2～3 秒；横幅再停 1 秒多才走。换到斗鱼直播间送“超级火箭”：火箭从下面升起、喷火冒烟；快手“守护”：流星从右上划到左下、炸开。平台弹幕照常飞、不卡。
 4. 连点辣条 5 下：同一条飘屏，“×N”每次跳一下，飘屏越飞越慢、停在画面里，最后一下以后 4 秒走；连点大航海：飞机不重新飞，横幅数字跳。

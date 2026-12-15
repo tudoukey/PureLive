@@ -22,11 +22,11 @@
 
 ### 核对方法
 
-1. **功能清点**：对每个功能点，（1）读它“依据”列写的 v4 文件和类，用脚本把依据里的路径和标识符逐个在 `apps/pure_live/lib`、`packages/` 里找（找不到的 3 处：F-APP-22 的 `features/settings/log_page.dart` 实际在 `features/backup/log_page.dart`；F-RT-06、F-RT-07 的 `features/live_play/dialogs/room_switcher.dart` 已被 A07.13 换成 `switch_room/room_switch_panel.dart`）；（2）读对应任务的 `record.md`（逐条对照、没验证的、要在 K90 上看的）；（3）对照真机记录：S02.2（K90 冒烟）、S02.3（K90 验证）用的构建是 `288fec0ec`（2026-10-02 01:34），用 `git log --ancestry-path 288fec0ec..HEAD` 查出之后才合并的任务（C02.1、C03.1、G04.1 的 `7b37e6f5f`，H01.3 的 `d145aa930`，J04.1 的 `c168fdb99`，E06.1），这些任务的改动没有上过真机。
+1. **功能清点**：对每个功能点，（1）读它“依据”列写的 v4 文件和类，用脚本把依据里的路径和标识符逐个在 `apps/swipe_world/lib`、`packages/` 里找（找不到的 3 处：F-APP-22 的 `features/settings/log_page.dart` 实际在 `features/backup/log_page.dart`；F-RT-06、F-RT-07 的 `features/live_play/dialogs/room_switcher.dart` 已被 A07.13 换成 `switch_room/room_switch_panel.dart`）；（2）读对应任务的 `record.md`（逐条对照、没验证的、要在 K90 上看的）；（3）对照真机记录：S02.2（K90 冒烟）、S02.3（K90 验证）用的构建是 `288fec0ec`（2026-10-02 01:34），用 `git log --ancestry-path 288fec0ec..HEAD` 查出之后才合并的任务（C02.1、C03.1、G04.1 的 `7b37e6f5f`，H01.3 的 `d145aa930`，J04.1 的 `c168fdb99`，E06.1），这些任务的改动没有上过真机。
 2. **状态的规则**（写进了清点的“怎么读”和 D-029）：“完成”要有 K90 结果，或者关键部分不靠原生、系统服务、联网，单元测试能覆盖；代码已合并、关键部分靠原生或系统服务、K90 上没看过的是“没验证”，并写明由哪个任务验证。
-3. **设置项**：脚本解析 `packages/live_store/lib/src/settings/settings.dart` 的每个 `static const xxx = …Setting('键', …)`（218 个），和 `Settings.all`（`:1413`）对数；在 `apps/pure_live/lib`、`packages/*/lib`（不含测试）里找 `Settings.<名字>`，区分设置页（`features/settings/`）内外；3.x 的键从 `git archive v3.2.11 lib` 里取 `hive*('键', …)`、`RecorderKeys`、`HivePrefUtil` 的键，和 v4 比键名；默认值按 3.x 的 `hive*('键', 默认值)` 调用比了一遍（括号按层次配对，跨行的调用也算；结果留给 J01.2）。
+3. **设置项**：脚本解析 `packages/live_store/lib/src/settings/settings.dart` 的每个 `static const xxx = …Setting('键', …)`（218 个），和 `Settings.all`（`:1413`）对数；在 `apps/swipe_world/lib`、`packages/*/lib`（不含测试）里找 `Settings.<名字>`，区分设置页（`features/settings/`）内外；3.x 的键从 `git archive v3.2.11 lib` 里取 `hive*('键', …)`、`RecorderKeys`、`HivePrefUtil` 的键，和 v4 比键名；默认值按 3.x 的 `hive*('键', 默认值)` 调用比了一遍（括号按层次配对，跨行的调用也算；结果留给 J01.2）。
 4. **已批准升级**：222 条主表和附录 B（26 条）、附录 C（22 条）逐行看状态列；状态列里引用的标识符（类、方法、文件、翻译键；复核时数是 88 个，另 2 个 `liveDetailToM`、`msgfile` 是平台的接口名）用脚本在代码里找，都在；凡是写“余下 → …”“未排”的，读代码确认余下的部分是不是还没做（例：6-1 查 `app/platforms.dart:160` 建 `YySite` 时没传 `flvFirst`；23-2 查 `YouTubeSite` 实现了 `LiveSiteDirectoryPager`、推荐页按 `popularSourceFor` 走 `DirectorySource`，余项其实已经做完）；旧编号按 [MAPPING.md](../../../MAPPING.md) 和各平台记录的“升级落地”“附录 C 落地”“后续升级”几节换成新编号（T02.U → 这一行的平台任务，M5.F → 那个平台的弹幕任务 D01.x，T02.D2 → 平台任务，M13 → 实际做的页面任务）。
-5. **登记表**：对每个没完成的任务，看它要做的点在清点和升级表里的现状；V02.1 用 `gh api repos/wzgrx/pure_live/issues/36`、`/37` 查了 issue 的状态和回复。
+5. **登记表**：对每个没完成的任务，看它要做的点在清点和升级表里的现状；V02.1 用 `gh api repos/tudoukey/SwipeWorld/issues/36`、`/37` 查了 issue 的状态和回复。
 
 ### 改动清单：功能清点（26 项状态变了）
 
@@ -121,7 +121,7 @@
 - 设置项：独立写了一遍解析（218 个、`Settings.all` 170 + 19 + 29、10 个本机记录、分节数量、20 个新加、读取 210 / 4 / 4）全部对上；默认值初比改正（见上）。
 - 已批准升级：222 条主表、附录 B 26 条、附录 C 22 条的状态分类重新数过；状态列 88 个代码标识符都在代码里（另 2 个 `liveDetailToM`、`msgfile` 是平台接口名）；“模块”和状态列引用的任务编号都在登记表里；各任务涉及的条目数（217、28、24、12、22、23、1、6、14）重新数过；B-2 的行号 `socket.dart:56` 改成 `:74` 的 `connectIoSocket`、`:56` 的 `webSocketClientFor`。
 - 新任务的文档：C01.4、E06.3、Q03.1、S02.6 里有几处行号偏了一两行或指到相邻的方法（`live_site.dart`、`resolver.dart`、`yy_api.dart`、`socket.dart`、3.x 的 `web_socket_util.dart` 和 `multiview_controller.dart`），已改正；A06.5、A07.16、A09.11、H05.3、Z05.2 的 README 和任务书是接手后写的。
-- V02.1：`gh api repos/wzgrx/pure_live/issues/36`、`/37` 再查一次，两个 issue 都是维护者 2026-10-02 15:05 回复“已经修复”后关闭。
+- V02.1：`gh api repos/tudoukey/SwipeWorld/issues/36`、`/37` 再查一次，两个 issue 都是维护者 2026-10-02 15:05 回复“已经修复”后关闭。
 
 ### 和上一次（丢失的）结论的差别
 
@@ -149,5 +149,5 @@
 
 - 上面“S02 的共用资料”两条已处理：CHECKLIST 第 5 节第 8 条写的是“K90 是 Android 17、在 K90 上验证”，“由谁验证”是 O04.1；S02.4 的 README 把 F-AND-04 标给 O04.1、F-APP-01、F-APP-02 标给 S04.1 和 J06.1，任务书按新标题（加“播放代理”）重写。
 - 本任务开的 S02.6 在 docs v2 里扩充了范围：各组核对出的“登记完成但没有真机结果”的国内部分并进去，加了两个阶段、规模改“大”（见 [S02.6](../../../S-质量和验证/S02-真机验证/S02.6-K90补验/README.md)，登记表 2026-10-07 已改）。
-- V02.1 的 issue 状态 2026-10-07 用 `gh --repo wzgrx/pure_live issue view 36`、`37` 只读再核对一次，没有变化。
+- V02.1 的 issue 状态 2026-10-07 用 `gh --repo tudoukey/SwipeWorld issue view 36`、`37` 只读再核对一次，没有变化。
 

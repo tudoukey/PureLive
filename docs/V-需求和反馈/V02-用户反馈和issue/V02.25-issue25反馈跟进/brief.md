@@ -4,7 +4,7 @@
 
 ## 背景与验收
 
-来源：issue [25](https://github.com/wzgrx/PureLive/issues/25)。
+来源：issue [25](https://github.com/tudoukey/SwipeWorld/issues/25)。
 
 background_playback.dart:286 仅 Android 支持 DeviceControls，AppDelegate 未注册设备通道，因此 iPad 不安装亮度/音量拖动处理。screen_wake.dart:23 仅首次持有请求开启，平台异常被吞后和恢复前台时没有补申请；后者是确认的实现缺口，iPad 实际失效仍需真机确认。
 
@@ -12,10 +12,10 @@ background_playback.dart:286 仅 Android 支持 DeviceControls，AppDelegate 未
 
 ## 可改范围
 
-- apps/pure_live/ios/Runner/
-- apps/pure_live/lib/features/live_play/logic/background_playback.dart
+- apps/swipe_world/ios/Runner/
+- apps/swipe_world/lib/features/live_play/logic/background_playback.dart
 - packages/live_player/lib/src/screen_wake.dart
-- apps/pure_live/test/
+- apps/swipe_world/test/
 - packages/live_player/test/
 
 ## 阶段与测试
@@ -26,4 +26,4 @@ background_playback.dart:286 仅 Android 支持 DeviceControls，AppDelegate 未
 4. 写逐端真机步骤；不能验证的停在待真机，不据模拟器推定真机通过。分支 ai/V02.21，不推 master，不改版本与更新文件。
 
 
-原生工程接线包括 apps/pure_live/ios/Runner.xcodeproj/project.pbxproj。苹果通道只用公开的 UIScreen、AVAudioSession、MPVolumeView API；物理音量不能用模拟器验收。
+原生工程接线包括 apps/swipe_world/ios/Runner.xcodeproj/project.pbxproj。苹果通道只用公开的 UIScreen、AVAudioSession、MPVolumeView API；物理音量不能用模拟器验收。

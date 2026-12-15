@@ -6,7 +6,7 @@
       "message": "type 'Null' is not a subtype of type 'String'"
     },
     "getRoomDetail": {
-      "roomId": "purelive_fixture_404",
+      "roomId": "swipeworld_fixture_404",
       "title": "",
       "nick": "",
       "avatar": "",

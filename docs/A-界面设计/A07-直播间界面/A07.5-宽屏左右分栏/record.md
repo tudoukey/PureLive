@@ -3,7 +3,7 @@
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A07-直播间界面/A07.5-宽屏左右分栏/README.md](README.md)（第 2 版，用户已确认；H1～H3 按建议 A）
 - 和 A07.2、A07.4 一起做，控制层是同一个组件的“内嵌”排法；共用部分（显示状态、尺寸分档、一个播放器、`live_ui` 新增、输入框位置）见 [A07.4 的记录](../A07.4-横屏全屏/record.md)。
-- 改动的目录：`apps/pure_live/lib/features/live_play/`、`packages/live_store`（只加一个设置）、翻译文件、文档。
+- 改动的目录：`apps/swipe_world/lib/features/live_play/`、`packages/live_store`（只加一个设置）、翻译文件、文档。
 
 ## 逐条对照
 

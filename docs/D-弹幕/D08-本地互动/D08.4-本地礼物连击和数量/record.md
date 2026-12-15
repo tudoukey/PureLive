@@ -28,28 +28,28 @@
 
 ## 改了哪些文件
 
-- `apps/pure_live/lib/features/live_play/local_interaction/logic/local_catalog.dart`：`giftCounts`、`giftComboWindow`、`giftBannerLimit`。
-- `apps/pure_live/lib/features/live_play/local_interaction/logic/local_interaction.dart`：`LocalGiftCombo`；`sendGift` 的 `count`、`combo`（`_recordGift`、`_growGift`、`_sameEntry`）；`LocalGiftData` 的 `id`、`count`、`price`。
-- `apps/pure_live/lib/features/live_play/local_interaction/logic/local_gift_queue.dart`（新）：`LocalGiftShow`（挪过来）、`LocalGiftQueue`、`LocalOneShotTimer`。
-- `apps/pure_live/lib/features/live_play/local_interaction/logic/local_room_session.dart`：`sendGift(gift, count:)` 的连击判断；`giftEffect` 是 `LocalGiftQueue`；`timer` 参数；时钟默认用 `interaction.now`。
-- `apps/pure_live/lib/features/live_play/logic/room_controller.dart`：`addLocal` 返回那一行；`replaceLocal`。
-- `apps/pure_live/lib/features/live_play/danmaku/gift_count_pulse.dart`（新）：`GiftCountPulse`、`GiftCountJump`。
-- `apps/pure_live/lib/features/live_play/danmaku/gift_line.dart`：改用 `GiftCountPulse`（`GiftLine` 变成无状态的，样子、时间不变）。
-- `apps/pure_live/lib/features/live_play/danmaku/chat_list.dart`：本地行传 `merged`。
-- `apps/pure_live/lib/features/live_play/local_interaction/local_chat_line.dart`：“×N”读数量、连击时跳。
-- `apps/pure_live/lib/features/live_play/local_interaction/local_gift_effect.dart`：`LocalGiftLayer` 的 `clearance`、`presenter`（`LocalGiftPresenter`）、缩小；`LocalGiftBanner` 的数字。
-- `apps/pure_live/lib/features/live_play/player/player_view.dart`：`_bannerClearance`。
-- `apps/pure_live/lib/features/live_play/local_interaction/local_interaction_panel.dart`：礼物格的长按、右键菜单；“再发一次”的数量。
+- `apps/swipe_world/lib/features/live_play/local_interaction/logic/local_catalog.dart`：`giftCounts`、`giftComboWindow`、`giftBannerLimit`。
+- `apps/swipe_world/lib/features/live_play/local_interaction/logic/local_interaction.dart`：`LocalGiftCombo`；`sendGift` 的 `count`、`combo`（`_recordGift`、`_growGift`、`_sameEntry`）；`LocalGiftData` 的 `id`、`count`、`price`。
+- `apps/swipe_world/lib/features/live_play/local_interaction/logic/local_gift_queue.dart`（新）：`LocalGiftShow`（挪过来）、`LocalGiftQueue`、`LocalOneShotTimer`。
+- `apps/swipe_world/lib/features/live_play/local_interaction/logic/local_room_session.dart`：`sendGift(gift, count:)` 的连击判断；`giftEffect` 是 `LocalGiftQueue`；`timer` 参数；时钟默认用 `interaction.now`。
+- `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`：`addLocal` 返回那一行；`replaceLocal`。
+- `apps/swipe_world/lib/features/live_play/danmaku/gift_count_pulse.dart`（新）：`GiftCountPulse`、`GiftCountJump`。
+- `apps/swipe_world/lib/features/live_play/danmaku/gift_line.dart`：改用 `GiftCountPulse`（`GiftLine` 变成无状态的，样子、时间不变）。
+- `apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart`：本地行传 `merged`。
+- `apps/swipe_world/lib/features/live_play/local_interaction/local_chat_line.dart`：“×N”读数量、连击时跳。
+- `apps/swipe_world/lib/features/live_play/local_interaction/local_gift_effect.dart`：`LocalGiftLayer` 的 `clearance`、`presenter`（`LocalGiftPresenter`）、缩小；`LocalGiftBanner` 的数字。
+- `apps/swipe_world/lib/features/live_play/player/player_view.dart`：`_bannerClearance`。
+- `apps/swipe_world/lib/features/live_play/local_interaction/local_interaction_panel.dart`：礼物格的长按、右键菜单；“再发一次”的数量。
 - `packages/live_store/lib/src/local_events.dart`：`LocalEvent.withCount`、`LocalEventStore.updateCount`、注释。
 - `packages/live_ui/lib/src/widgets/app_menu.dart`：点不了的行（文字、图标、第二行）灰掉。
 - 翻译（zh、en，按键名排序）3 个：`local_gift_count_cost`（“共 {coins} {currency}”）、`local_gift_count_hint`（“选择数量”）、`local_gift_count_title`（“{gift} · 选择数量”）。没有删键（D-024）；没有新图标。
-- 测试：新 `apps/pure_live/test/features/live_play/local_gift_combo_test.dart`；改 `local_interaction_test.dart`（横幅第一行不再带“×1”，数字单独一个）、`packages/live_store/test/local_events_test.dart`、`packages/live_ui/test/app_menu_test.dart`。
+- 测试：新 `apps/swipe_world/test/features/live_play/local_gift_combo_test.dart`；改 `local_interaction_test.dart`（横幅第一行不再带“×1”，数字单独一个）、`packages/live_store/test/local_events_test.dart`、`packages/live_ui/test/app_menu_test.dart`。
 - 文档：本文件夹 README（g1～g14、实现）、本记录；D08 子分类 README（代码地图、已知问题、测试）；A08.2 README“实现和验证”补一条；`docs/tasks.toml`；生成的文件（docs.py、settings_audit.py：只有行号变了）。
 - 没改：平台礼物（D07 的 `GiftCombiner`、`gift_combo.dart`、飞过的礼物）；弹幕层；3.x 键；版本号。`shared/danmaku/gift_combo.dart` 里的函数是平台礼物的（`LiveGift` 的 `comboKey`、`comboTotal`），本地礼物的连击只看“同一个礼物、3 秒内”，用不上它们；共用的是 `ChatFeed.replace` 和跳动的小部件。
 
 ## 测试
 
-- `apps/pure_live/test/features/live_play/local_gift_combo_test.dart`（11 个）：
+- `apps/swipe_world/test/features/live_play/local_gift_combo_test.dart`（11 个）：
   - 队列 2 个（假定时器）：一次一个、按顺序、5 个满了第 6 个是 null；等着的连击在原位改数量（`serial` 不变、`revision` + 1）、正在播的连击重新计时（旧定时器停掉）；播完的改不了；空了又能加；`durationOf` 给每个横幅自己的时间、`clear`。
   - 记录和币 1 个：×520 币不够什么都不扣、`count: 0` 不送；一个连击 ×1 + ×10 = ×11：每次扣自己的币（110）、经验 110、记录一条（11 个、110 币）、“🌶️ 送出 辣条 ×11”、3.x 的一行；存进数据库也是一行；下一个连击另起一条；连击中间清空记录，后面另起一条、连击的数量照样往上加。
   - 直播间 8 个（整个直播间页、假时钟）：
@@ -62,8 +62,8 @@
     - 系统字体 2 倍，竖屏小画面和横屏全屏各 1 个：大礼物横幅 ×11 整个在两条中间、不比画面宽、没有溢出（去掉缩小时竖屏这个会失败，试过）。
 - `packages/live_store/test/local_events_test.dart` 新增 1 个：连击那一条按 id 改数量和币，时间、直播间不变，只有一行；清空以后改不到。
 - `packages/live_ui/test/app_menu_test.dart` 新增 1 个：点不了的一行文字、图标、第二行都是 38% 的灰，点了不关菜单；能点的不变。
-- 改：`local_interaction_test.dart` 的 #8（横幅第一行“Pure Live 送出 辣条”、数字“×1”单独一个）。
-- 跑过：`apps/pure_live` 的 `test/features/live_play/`（全部）、`test/i18n_test.dart`；`packages/live_store`、`packages/live_ui` 全部；`flutter analyze`（应用和两个包）没有问题。
+- 改：`local_interaction_test.dart` 的 #8（横幅第一行“SwipeWorld 送出 辣条”、数字“×1”单独一个）。
+- 跑过：`apps/swipe_world` 的 `test/features/live_play/`（全部）、`test/i18n_test.dart`；`packages/live_store`、`packages/live_ui` 全部；`flutter analyze`（应用和两个包）没有问题。
 
 ## 门禁
 
@@ -71,7 +71,7 @@
 
 ## 真机上要看的
 
-K90（`com.mystyle.purelive.v4dev`，每次点按前确认前台是测试包；不碰 3.x 和正式包）：
+K90（`com.tudoukey.swipeworld.v4dev`，每次点按前确认前台是测试包；不碰 3.x 和正式包）：
 
 1. 进一个在播的直播间 → 右上角菜单 → 本地互动体验，在礼物里快速连点同一个礼物 5 下：画面中间只有一个横幅，右边的数字 ×1 → ×5 每次跳一下（变大再缩回）；最后一下以后 3 秒横幅才走；关掉面板看列表：只有一行“送出 🌶 辣条 ×5”，数字涨的时候跳一下；身份卡的币少了 5 份；记录“礼物”里只有一条 ×5。
 2. 停 4 秒以上再点同一个礼物：新横幅从 ×1 开始，列表新的一行。
@@ -82,7 +82,7 @@ K90（`com.mystyle.purelive.v4dev`，每次点按前确认前台是测试包；�
 7. 竖屏小画面送大礼物：横幅在上下两条中间，放不下时整个变小，不被裁掉。
 8. 系统字体调到最大：横幅变小但完整；长按菜单的四行完整。
 9. 系统设置 → 无障碍 → 移除动画（或开发者选项的动画缩放关掉）：横幅不放大进场，数字不跳，列表的数字也不跳；连击、排队照样。
-10. “本地弹幕显示到画面”开着时连点 5 下：只有第一下飞过一条“Pure Live 送出 辣条 ×1”，后面的不再飞。
+10. “本地弹幕显示到画面”开着时连点 5 下：只有第一下飞过一条“SwipeWorld 送出 辣条 ×1”，后面的不再飞。
 11. 关掉“显示本地礼物特效”：没有横幅；连击照样合成一行、一条记录。
 12. 记录里 ×66 那条点“再发一次”：再扣 66 份。
 13. TalkBack 开着时选中一个礼物格：读名字和价格，提示可以长按选择数量。

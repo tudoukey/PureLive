@@ -5,7 +5,7 @@
 ## 范围
 
 - 包括：
-  - `packages/live_core/lib/src/sites/{bilibili,douyu,huya,douyin,kuaishou}/` 的全部代码（解析 `*_api.dart`、请求编排 `*_site.dart`、抖音签名 `douyin_sign.dart`），和它们在 `apps/pure_live/lib/app/platforms.dart:141-150` 的构造参数。
+  - `packages/live_core/lib/src/sites/{bilibili,douyu,huya,douyin,kuaishou}/` 的全部代码（解析 `*_api.dart`、请求编排 `*_site.dart`、抖音签名 `douyin_sign.dart`），和它们在 `apps/swipe_world/lib/app/platforms.dart:141-150` 的构造参数。
   - 每个平台的链接规则（`LiveSiteLinks` 的方法写在 `*_site.dart` 里，公共部分在 E04）。
   - 登录相关的平台接口：哔哩哔哩扫码三个接口（`bilibili_site.dart:545-582`）、斗鱼续期（`douyu_site.dart:472-506`）、抖音账号（`douyin_site.dart:743`）；Cookie 只读，存储在 J、K 组。
   - 样本 `fixtures/<平台>/` 和测试 `packages/live_core/test/sites/<平台>_*_test.dart`。
@@ -45,7 +45,7 @@
 | `sites/huya/huya_api.dart`（1307）、`huya_site.dart`（853） | 分类和列表（`:190-214`）、搜索和 UA（`:237-268`）、`profileRoom` 详情（`:286-361`）、醒目留言（`:366`）、播放 UA（`:402`）、画质和取流（`:412-602`）、签名和 WUP 令牌（`:645-750`）、匿名 uid（`:774-784`）、链接（`:813-829`）；`packages/live_core/lib/src/tars.dart`（TARS/WUP）；[E01.3](E01.3-虎牙/README.md) |
 | `sites/douyin/douyin_api.dart`（1265）、`douyin_site.dart`（867）、`douyin_sign.dart`（437） | `ttwid`（`:171`）、分类和分区（`:211-283`，滑块后退到 amemv）、推荐（`:326`）、搜索（`:376-468`）、详情三条路 enter / 房间页 / reflow（`:502-560`）、弹幕参数（`:604`）、开播时间（`:624-638`）、取流（`:686-717`）、账号（`:743`）、链接（`:761-804`）；签名纯 Dart；[E01.4](E01.4-抖音/README.md) |
 | `sites/kuaishou/kuaishou_api.dart`（862）、`kuaishou_site.dart`（453） | 游客会话和上报（`:24`、`:105-123`）、分类和分区（`:210-247`）、推荐（`:291`）、搜索（`:305-321`）、详情（`:328-365`）、取流（`:373-395`）、链接（`:433`）；[E01.5](E01.5-快手/README.md) |
-| `apps/pure_live/lib/app/platforms.dart` | 构造参数（`:141-150`）、弹幕表（`:202-211`）、抖音旧关注的身份迁移（`:265-277`） |
+| `apps/swipe_world/lib/app/platforms.dart` | 构造参数（`:141-150`）、弹幕表（`:202-211`）、抖音旧关注的身份迁移（`:265-277`） |
 
 测试和样本：
 
@@ -70,7 +70,7 @@
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
 | 没有定期巡检，平台改接口后要等用户反馈 | — | 上一轮一次就发现 3 处失效 | [E01.6](E01.6-国内五大平台巡检和修复/README.md)（第一档，用 E07.1 的工具） |
-| 哔哩哔哩轮播在直播间里不能播（平台层已有） | `apps/pure_live/lib/features/live_play/logic/room_controller.dart:387-392` | 轮播房间只能看“轮播”两个字 | E06.2 第 1 阶段 |
+| 哔哩哔哩轮播在直播间里不能播（平台层已有） | `apps/swipe_world/lib/features/live_play/logic/room_controller.dart:387-392` | 轮播房间只能看“轮播”两个字 | E06.2 第 1 阶段 |
 | 哔哩哔哩禁言通知（C-3）、斗鱼进房补醒目留言（C-5）、虎牙贵族通知（C-11）受阻：没录到样本或找不到接口 | 弹幕层 | 少几种通知 | UPGRADES 写“未排”，录到样本后归 D01.2、D01.3、D01.4 |
 | 快手登录后的直播搜索（C-17） | `kuaishou_site.dart:305` | 游客搜不到直播 | 未排：要用户的登录 Cookie（V03.3“需要维护者决定”） |
 | 付费、私密房间没有真实样本（斗鱼、虎牙、抖音、快手），按网页代码或接口含义实现 | 各 `*_api.dart` 的受限类型 | 受限类型可能不准 | 巡检时遇到就录样本（E01.6） |

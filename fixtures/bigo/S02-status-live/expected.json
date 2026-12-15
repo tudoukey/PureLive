@@ -1,7 +1,7 @@
 {
   "generator": "BigoApi._jsonp + BigoTokenCodec.buildData (3.x's codec, fixed salt and nonce)",
   "value": {
-    "jsonp_purelive_s": {
+    "jsonp_swipeworld_s": {
       "code": 0,
       "info": "success",
       "token": "DOmOJRj8G2MasRYxGhnGwdhhGCcQoWQGUo7TlgKp88ZTniqMFVN03y"

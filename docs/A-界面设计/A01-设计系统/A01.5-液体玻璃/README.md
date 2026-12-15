@@ -18,12 +18,12 @@
 | 文件 | 内容 |
 |---|---|
 | `packages/live_ui/lib/src/widgets/glass.dart` | `GlassSurface`（`BackdropFilter` 模糊 24 + 上浅下深的 `surfaceContainer` 半透明渐变 + `_GlassRimPainter` 高光边 + 浅阴影；`blur: false` 不模糊）、`GlassMetrics`（模糊 24、胶囊高 68、圆角 34、边距 12、遮住的高度 80）、`GlassBarInset` 和 `EdgeInsets.withGlassBar` |
-| `apps/pure_live/lib/features/home/home_views.dart` | `HomeMobileView(glass:, glassBlur:)`：开着时 `Scaffold(extendBody: true)`，底栏是 `GlassSurface` 里透明背景的 `NavigationBar`（高 68），页面外面套 `GlassBarInset(安全区 + 80)` |
-| `apps/pure_live/lib/features/home/home_page.dart` | 读 `Settings.liquidGlass`，`liquidGlassBlurs` 决定模糊不模糊 |
-| `apps/pure_live/lib/app/bootstrap.dart` | `deviceMemoryBytes`（启动时读一次 `/proc/meminfo`）、`liquidGlassBlurs` |
+| `apps/swipe_world/lib/features/home/home_views.dart` | `HomeMobileView(glass:, glassBlur:)`：开着时 `Scaffold(extendBody: true)`，底栏是 `GlassSurface` 里透明背景的 `NavigationBar`（高 68），页面外面套 `GlassBarInset(安全区 + 80)` |
+| `apps/swipe_world/lib/features/home/home_page.dart` | 读 `Settings.liquidGlass`，`liquidGlassBlurs` 决定模糊不模糊 |
+| `apps/swipe_world/lib/app/bootstrap.dart` | `deviceMemoryBytes`（启动时读一次 `/proc/meminfo`）、`liquidGlassBlurs` |
 | `room_grid.dart`、`favorite_page.dart`、`area_card.dart`、`recorder_page.dart` | 首页四个入口的列表底部加上 `GlassBarInset`（没有玻璃底栏时是 0，不变） |
 | `packages/live_store/lib/src/settings/settings.dart` | `liquidGlass`（theme 分节，默认 false） |
-| `apps/pure_live/lib/features/settings/settings_catalog.dart` | 外观里的开关，图标 `AppIcons.liquidGlass`（水滴） |
+| `apps/swipe_world/lib/features/settings/settings_catalog.dart` | 外观里的开关，图标 `AppIcons.liquidGlass`（水滴） |
 
 小窗避开底栏的距离（`inAppMiniBottomClearance` 的 80）不用改：胶囊 68 + 边距 12 正好 80。
 

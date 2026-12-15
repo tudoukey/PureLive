@@ -1,66 +1,66 @@
 {
   "id": "A17.6",
   "short": "电视点播对比",
-  "title": "A17.6 电视点播：pure_live_TV 与新设计对比",
+  "title": "A17.6 电视点播：SwipeWorld_TV 与新设计对比",
   "version": 1,
   "date": "2026-10-01",
   "status": "待你确认",
-  "intro": "<p>电视上的“视频”模式（哔哩哔哩点播）：首页（动态、推荐、热门）、分区、影视和番剧、视频详情、播放器（选集、画质、评论、弹幕设置）、UP 主空间、评论、动态、我的（UP 主、稍后再看、收藏夹、历史记录、我的追番）、搜索。手机版没有这个功能，基线是 pure_live_TV（<code>lib/modules/video</code>、<code>lib/modules/vod</code>）。左边照 pure_live_TV 代码还原（默认深色主题，按它的 1920 设计稿画），右边是新设计（计划书 5.5 节：画布 960×540，安全边距 48 / 28，焦点放大 1.05 加 3 像素近白描边，正文不低于 14）。和手机共用的部分（状态页、小菜单、对话框、弹幕设置、关注按钮）用手机版同一个组件的电视样式。每张图都标出当前焦点。</p>",
+  "intro": "<p>电视上的“视频”模式（哔哩哔哩点播）：首页（动态、推荐、热门）、分区、影视和番剧、视频详情、播放器（选集、画质、评论、弹幕设置）、UP 主空间、评论、动态、我的（UP 主、稍后再看、收藏夹、历史记录、我的追番）、搜索。手机版没有这个功能，基线是 SwipeWorld_TV（<code>lib/modules/video</code>、<code>lib/modules/vod</code>）。左边照 SwipeWorld_TV 代码还原（默认深色主题，按它的 1920 设计稿画），右边是新设计（计划书 5.5 节：画布 960×540，安全边距 48 / 28，焦点放大 1.05 加 3 像素近白描边，正文不低于 14）。和手机共用的部分（状态页、小菜单、对话框、弹幕设置、关注按钮）用手机版同一个组件的电视样式。每张图都标出当前焦点。</p>",
   "notes": [
-    {"kind": "info", "html": "<b>只修具体问题</b>：页面结构、分区和顺序、遥控器操作照 pure_live_TV；改动只针对下面列出的问题。左侧导航轨（时钟、模式按钮、设置）是 A17.2 外壳的事，这里只画位置。"},
-    {"kind": "warn", "html": "<b>字号</b>：pure_live_TV 的字号按 1920 宽的设计稿写，1080p 电视上卡片副标题只有 9 逻辑像素（18 物理像素）；新设计按计划书 5.5 节用逻辑像素，正文 14、标题 15–20，所以同一屏放的内容比 pure_live_TV 少，网格固定 4 列。"}
+    {"kind": "info", "html": "<b>只修具体问题</b>：页面结构、分区和顺序、遥控器操作照 SwipeWorld_TV；改动只针对下面列出的问题。左侧导航轨（时钟、模式按钮、设置）是 A17.2 外壳的事，这里只画位置。"},
+    {"kind": "warn", "html": "<b>字号</b>：SwipeWorld_TV 的字号按 1920 宽的设计稿写，1080p 电视上卡片副标题只有 9 逻辑像素（18 物理像素）；新设计按计划书 5.5 节用逻辑像素，正文 14、标题 15–20，所以同一屏放的内容比 SwipeWorld_TV 少，网格固定 4 列。"}
   ],
   "sections": [
     {"h": "对比：首页（推荐）", "cols": 2, "figs": [
-      {"img": "v3-home.jpg", "cap": "pure_live_TV", "sub": "视频模式 · 首页 · 推荐，焦点在第一张卡片", "frame": "land"},
+      {"img": "v3-home.jpg", "cap": "SwipeWorld_TV", "sub": "视频模式 · 首页 · 推荐，焦点在第一张卡片", "frame": "land"},
       {"img": "v4-home.jpg", "cap": "新设计", "sub": "同一页，焦点在第一张卡片", "frame": "land"}
     ]},
     {"h": "导航轨展开", "html": "<p>焦点移到导航轨时展开显示文字（计划书 5.5 节），内容区压暗；“影视”换了图标，不再和左上角的“视频”模式按钮相同。导航轨本身在 A17.2 定。</p>", "cols": 1, "figs": [
       {"img": "v4-home-rail.jpg", "cap": "新设计", "sub": "焦点在“首页”，导航轨展开", "frame": "land"}
     ]},
     {"h": "对比：视频详情", "cols": 2, "figs": [
-      {"img": "v3-detail.jpg", "cap": "pure_live_TV", "sub": "打开时焦点在“返回”上，播放要往下找", "frame": "land"},
+      {"img": "v3-detail.jpg", "cap": "SwipeWorld_TV", "sub": "打开时焦点在“返回”上，播放要往下找", "frame": "land"},
       {"img": "v4-detail.jpg", "cap": "新设计", "sub": "打开时焦点在“继续 P1 · 01:46”", "frame": "land"}
     ]},
     {"h": "对比：番剧（影视详情）", "cols": 2, "figs": [
-      {"img": "v3-season.jpg", "cap": "pure_live_TV", "sub": "选集只写标题，看不出第几话", "frame": "land"},
+      {"img": "v3-season.jpg", "cap": "SwipeWorld_TV", "sub": "选集只写标题，看不出第几话", "frame": "land"},
       {"img": "v4-season.jpg", "cap": "新设计", "sub": "“第 1 话”加标题，会员集带标，焦点在第 1 话", "frame": "land"}
     ]},
     {"h": "对比：播放器（控制栏）", "cols": 2, "figs": [
-      {"img": "v3-player.jpg", "cap": "pure_live_TV", "sub": "13 个按钮一行，右边被截掉；焦点在“播放”", "frame": "land"},
+      {"img": "v3-player.jpg", "cap": "SwipeWorld_TV", "sub": "13 个按钮一行，右边被截掉；焦点在“播放”", "frame": "land"},
       {"img": "v4-player.jpg", "cap": "新设计", "sub": "两组按钮一屏放下；焦点在播放 / 暂停", "frame": "land"}
     ]},
     {"h": "对比：画质菜单", "cols": 2, "figs": [
-      {"img": "v3-player-quality.jpg", "cap": "pure_live_TV", "sub": "菜单在右上角，离按钮很远", "frame": "land"},
+      {"img": "v3-player-quality.jpg", "cap": "SwipeWorld_TV", "sub": "菜单在右上角，离按钮很远", "frame": "land"},
       {"img": "v4-player-quality.jpg", "cap": "新设计", "sub": "手机的清晰度小菜单（A07.6），贴着按钮", "frame": "land"}
     ]},
     {"h": "对比：播放器里的评论", "cols": 2, "figs": [
-      {"img": "v3-player-comments.jpg", "cap": "pure_live_TV", "sub": "只有热门，没有空和出错状态", "frame": "land"},
+      {"img": "v3-player-comments.jpg", "cap": "SwipeWorld_TV", "sub": "只有热门，没有空和出错状态", "frame": "land"},
       {"img": "v4-player-comments.jpg", "cap": "新设计", "sub": "和评论页同一个评论组件，右侧面板（宽 400）", "frame": "land"}
     ]},
     {"h": "对比：UP 主空间", "cols": 2, "figs": [
-      {"img": "v3-space.jpg", "cap": "pure_live_TV", "sub": "投稿用另一种卡片；已关注时按钮写“取消关注”", "frame": "land"},
+      {"img": "v3-space.jpg", "cap": "SwipeWorld_TV", "sub": "投稿用另一种卡片；已关注时按钮写“取消关注”", "frame": "land"},
       {"img": "v4-space.jpg", "cap": "新设计", "sub": "同一种视频卡片；“✓ 已关注”；焦点在第一个投稿", "frame": "land"}
     ]},
     {"h": "对比：我的 · 历史记录", "cols": 2, "figs": [
-      {"img": "v3-history.jpg", "cap": "pure_live_TV", "sub": "“我的”自绘的居中标签；长按直接删除", "frame": "land"},
+      {"img": "v3-history.jpg", "cap": "SwipeWorld_TV", "sub": "“我的”自绘的居中标签；长按直接删除", "frame": "land"},
       {"img": "v4-history.jpg", "cap": "新设计", "sub": "和首页同一个标签栏；长按先确认", "frame": "land"}
     ]},
     {"h": "对比：长按卡片（稍后再看里）", "cols": 2, "figs": [
-      {"img": "v3-card-menu.jpg", "cap": "pure_live_TV", "sub": "封面变成两个没有文字的图标；删不掉稍后再看", "frame": "land"},
+      {"img": "v3-card-menu.jpg", "cap": "SwipeWorld_TV", "sub": "封面变成两个没有文字的图标；删不掉稍后再看", "frame": "land"},
       {"img": "v4-card-menu.jpg", "cap": "新设计", "sub": "和手机卡片长按同一个对话框（A09.1），写明动作", "frame": "land"}
     ]},
     {"h": "对比：没登录、加载失败", "cols": 2, "figs": [
-      {"img": "v3-login.jpg", "cap": "pure_live_TV", "sub": "登录门（焦点在卡片上）", "frame": "land"},
+      {"img": "v3-login.jpg", "cap": "SwipeWorld_TV", "sub": "登录门（焦点在卡片上）", "frame": "land"},
       {"img": "v4-login.jpg", "cap": "新设计", "sub": "同一个状态组件，焦点在“扫码登录”", "frame": "land"},
-      {"img": "v3-error.jpg", "cap": "pure_live_TV", "sub": "分区：原始异常文字，没有重试；标签用 emoji（图中灰块代替）", "frame": "land"},
+      {"img": "v3-error.jpg", "cap": "SwipeWorld_TV", "sub": "分区：原始异常文字，没有重试；标签用 emoji（图中灰块代替）", "frame": "land"},
       {"img": "v4-error.jpg", "cap": "新设计", "sub": "一句原因 + “重试”；标签只写文字", "frame": "land"}
     ]},
     {"h": "对比：搜索", "cols": 2, "figs": [
-      {"img": "v3-search.jpg", "cap": "pure_live_TV", "sub": "视频搜索的按钮写“搜索直播”", "frame": "land"},
+      {"img": "v3-search.jpg", "cap": "SwipeWorld_TV", "sub": "视频搜索的按钮写“搜索直播”", "frame": "land"},
       {"img": "v4-search.jpg", "cap": "新设计", "sub": "按钮写“搜索”；焦点在热搜第一个", "frame": "land"}
     ]},
-    {"h": "没单独出图的界面", "html": "<p>同一类界面只画了一张代表，其余照下表套用同一个组件。</p>", "table": {"hdr": ["界面", "pure_live_TV", "新设计"], "rows": [
+    {"h": "没单独出图的界面", "html": "<p>同一类界面只画了一张代表，其余照下表套用同一个组件。</p>", "table": {"hdr": ["界面", "SwipeWorld_TV", "新设计"], "rows": [
       ["首页 · 动态、热门", "动态用另一种卡片（MusicVideoCard），热门同推荐", "同首页推荐：同一种视频卡片、同一个标签栏"],
       ["分区（10 个分区排行）", "emoji 标签，卡片左上角是名次", "同首页，标签只写文字，名次在左上角"],
       ["影视（番剧、国创、纪录片、电影、电视剧）", "番剧卡片，评分在右下角，滚到底自动加载", "同一外框的番剧卡片，加载更多用骨架卡片"],
@@ -75,7 +75,7 @@
       ["播放器：解析中、缓冲中、暂停、出错", "封面压暗 + 转圈；“缓冲中…”；右下角暂停图标；出错只有一行字", "同一个画面状态组件（A07.7）：转圈 + 文字；出错写原因 + “重试”“下一集”"],
       ["提示条", "已加入稍后再看、请先登录B站账号、已点赞、三连成功、已经是第一个了等", "文字照旧，位置照计划书第 7 节（画面中下部）"]
     ]}},
-    {"h": "pure_live_TV 的问题", "problems": [
+    {"h": "SwipeWorld_TV 的问题", "problems": [
       ["P1", "子页面打开时焦点在“返回”按钮上，遥控器本来就有返回键；进详情要先按几次才到播放，番剧页、UP 主空间、评论页也一样", "<code>core/widgets/tv_page_scaffold.dart:121</code>"],
       ["P2", "字号按 1920 设计稿写：卡片副标题 18、按钮和提示 14，在 1080p 电视上只有 9 和 7 逻辑像素，远看吃力", "<code>video_card.dart:271-290</code>、<code>tv_button.dart:157-182</code>"],
       ["P3", "同一个视频四种卡片：首页的 VideoCard、动态的 MusicVideoCard、UP 主空间的 UgcSpaceUploadCard（没有播放量和时长）、番剧卡片；圆角 24 / 18 / 14、标题字号 22 / 16 / 14 各不相同", "<code>ugc_dynamics_page.dart:114</code>、<code>ugc_space_upload_card.dart:7</code>"],
@@ -176,10 +176,10 @@
       ["苹果平台差异", "不适用。"]
     ]}},
     {"h": "需要你选的", "choices": [
-      {"id": "X1", "title": "视频、音乐模式从哪进（随 A17.2 定）", "options": ["照 pure_live_TV：导航轨顶上的模式按钮选“直播 / 视频 / 音乐”，导航轨换成该模式的分区。", "导航轨上各一项“视频”“音乐”，进去后用顶部标签切分区（v4 现在 X03.1 留的占位写法）。"]},
+      {"id": "X1", "title": "视频、音乐模式从哪进（随 A17.2 定）", "options": ["照 SwipeWorld_TV：导航轨顶上的模式按钮选“直播 / 视频 / 音乐”，导航轨换成该模式的分区。", "导航轨上各一项“视频”“音乐”，进去后用顶部标签切分区（v4 现在 X03.1 留的占位写法）。"]},
       {"id": "X2", "title": "快退、快进 10 秒按钮", "options": ["去掉这两个按钮，功能留在 ←→ 键和进度条上，控制栏一屏放下。", "保留成两个图标按钮，控制栏放不下时横向滚动。"]},
       {"id": "X3", "title": "分区标签的图标", "options": ["只写文字（和影视标签一致）。", "换成 Material 图标（动画、游戏、音乐……各一个）。"]},
-      {"id": "X4", "title": "视频模式导航顺序", "options": ["照 pure_live_TV：搜索、我的、首页、分区、影视。", "和音乐模式统一成内容在前：首页、分区、影视、搜索、我的。"]}
+      {"id": "X4", "title": "视频模式导航顺序", "options": ["照 SwipeWorld_TV：搜索、我的、首页、分区、影视。", "和音乐模式统一成内容在前：首页、分区、影视、搜索、我的。"]}
     ]},
     {"h": "性能要点", "list": [
       "卡片封面按显示尺寸解码（4 列时宽约 184 逻辑像素，按 2 倍解码 368），网格懒加载，滚到倒数第二行时加载下一页。",

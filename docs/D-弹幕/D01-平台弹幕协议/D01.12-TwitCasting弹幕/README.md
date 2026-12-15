@@ -28,7 +28,7 @@ TwitCasting（日本个人直播）直播间能看到评论（3.x 进房只提�
 
 | 方面 | 3.x | 现在 | 要做到 |
 |---|---|---|---|
-| 评论 | 3.x 有这个平台但没有弹幕：`TwitcastingSite.getDanmaku() => EmptyDanmaku()`（`~/ref/v3ref/lib/core/site/twitcasting/twitcasting_site.dart:22`；`EmptyDanmaku` 在 `lib/core/danmaku/empty_danmaku.dart:9`），直播间提示一次 `remote_danmaku_not_integrated`（`modules/live_play/controllers/danmaku_controller.dart:146-150`） | `TwitcastingDanmakuConnection`（`packages/live_danmaku/lib/src/sites/twitcasting.dart:174`）继承 `DanmakuSocketConnection`；应用登记在 `apps/pure_live/lib/app/platforms.dart:218`（传 `LiveHttp`、代理、握手 UA 开关的 `connector`） | 有评论（已做） |
+| 评论 | 3.x 有这个平台但没有弹幕：`TwitcastingSite.getDanmaku() => EmptyDanmaku()`（`~/ref/v3ref/lib/core/site/twitcasting/twitcasting_site.dart:22`；`EmptyDanmaku` 在 `lib/core/danmaku/empty_danmaku.dart:9`），直播间提示一次 `remote_danmaku_not_integrated`（`modules/live_play/controllers/danmaku_controller.dart:146-150`） | `TwitcastingDanmakuConnection`（`packages/live_danmaku/lib/src/sites/twitcasting.dart:174`）继承 `DanmakuSocketConnection`；应用登记在 `apps/swipe_world/lib/app/platforms.dart:218`（传 `LiveHttp`、代理、握手 UA 开关的 `connector`） | 有评论（已做） |
 | 协议 | 无 | `TwitcastingDanmakuProtocol`（:24）：取地址 `request`（:45）、`socketUrl`（:58）、`redact`（:92）、`decode`（:98）、`comment`（:127）；每次握手前取地址的 `_Resolver`（:234） | 与归档 v4 解码一致 |
 | 时序 | 无 | `defaultPolicy`（:191-194）：检测节拍 10 s（:30）、无消息 30 s（:34）、没有加入计时器 | 比归档 v4 的 90 s 更快发现断线 |
 | 签名过期 | 无 | 每次握手前重取地址（归档 v4 重连沿用旧地址，一小时后就连不上） | 修好 |
@@ -51,7 +51,7 @@ TwitCasting（日本个人直播）直播间能看到评论（3.x 进房只提�
 
 ## 留下的问题
 
-- 主播重新开播后直播号会变，旧连接不会自己结束（服务端只剩 `[]` 保活）：直播间每 60 s 刷新详情，但只在弹幕连接已结束（`DanmakuStatus.closed`）时重连（`apps/pure_live/lib/features/live_play/logic/room_controller.dart:785`，B-24 由 C01.1 做的），而且刷新用的 `getRoomDetailForRefresh` 不带弹幕参数，TwitCasting 的换场次没有覆盖。→ [C01.6](../../../C-直播间/C01-进房和房间逻辑/C01.6-主播换场后弹幕参数变了要重连/README.md)（2026-10-07 登记：刷新发现换场时按进房详情取新参数重连）。
+- 主播重新开播后直播号会变，旧连接不会自己结束（服务端只剩 `[]` 保活）：直播间每 60 s 刷新详情，但只在弹幕连接已结束（`DanmakuStatus.closed`）时重连（`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:785`，B-24 由 C01.1 做的），而且刷新用的 `getRoomDetailForRefresh` 不带弹幕参数，TwitCasting 的换场次没有覆盖。→ [C01.6](../../../C-直播间/C01-进房和房间逻辑/C01.6-主播换场后弹幕参数变了要重连/README.md)（2026-10-07 登记：刷新发现换场时按进房详情取新参数重连）。
 - 断线期间的评论不补拉（网页要页面令牌请求 `eventpolling.php`）：没有任务。
 - 口令直播能否匿名取地址没有验证（口令直播即私密直播，现在本来就不能播放，直播间按受限类型说明，见 UPGRADES 12-5）：没有任务。
 - 礼物（含带留言的付费礼物 `isPaidGift`）不显示：要地址加 `gift=1` 并解码 `gift` 事件，B-21 的礼物显示（C01.2）只覆盖已上报礼物的平台；没有任务，要做先在 V01 提议（D-026）。

@@ -2,7 +2,7 @@
 
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A07-直播间界面/A07.1-竖屏普通布局/README.md](README.md)（用户已确认）；计划书 [specs/UI.md](../../../specs/UI.md) 第 4–7、9 节
-- 范围：`packages/live_ui`（只做添加）、`packages/live_store`（只加一个设置）、`apps/pure_live/lib/features/live_play/`、翻译文件、门禁基线
+- 范围：`packages/live_ui`（只做添加）、`packages/live_store`（只加一个设置）、`apps/swipe_world/lib/features/live_play/`、翻译文件、门禁基线
 - 协调员补充（开工后）：直播间里点按钮弹出来的界面（录制选项、画质和线路列表、弹幕设置面板、右上角菜单及其子对话框）这次**保持原样**，等弹窗设计确认后另开任务（A07.6）；菜单里照原任务新增“画面比例”，选择界面用现有的简单列表样式。
 - 不往手机安装，没有改原生部分，没有构建 APK。
 
@@ -156,7 +156,7 @@
 
 - `live_ui`：新增 `test/design_system_test.dart` 6 个（`AppIcons` 映射、`DanmakuIcon` 三态、`RecordGlyph` 两态和减少动态效果、`RecordingBadge`、`ListenableSelector`、颜色角色）；包内共 45 个，全部通过。
 - `live_store`：32 个全部通过。
-- `apps/pure_live`：新增 `test/features/live_play/live_play_room_test.dart` 14 个（11 个界面 + 3 个逻辑）：
+- `apps/swipe_world`：新增 `test/features/live_play/live_play_room_test.dart` 14 个（11 个界面 + 3 个逻辑）：
   - 顶栏顺序、名字字号字重、关注三种状态和取消确认；
   - 竖屏上栏、下栏从左到右的按钮和图标，渐变，E4，E6；
   - 全屏上栏、下栏（已关注、画质、线路、比例）；
@@ -169,7 +169,7 @@
   - E3 重连和换线路、E5 纯音频；
   - `ReconnectWatch`、画面方向的记住与不记住、按名字找分区、时间文字、上栏按钮位置。
 - 录制按钮三种状态和录制角标在 `test/features/recorder/recorder_page_test.dart`（替换了 S02.1 的旧断言）。
-- 全部测试：`apps/pure_live` 258 个通过；第二次全量运行时 `services_test.dart` 的日志文件用例（`AppLog` 打开文件的时机）失败一次，和本任务无关，单独重跑三次都通过。`flutter analyze` 无问题；`check_ui_structure.py`、`check_deps.py`、`check_fixtures.py` 通过。
+- 全部测试：`apps/swipe_world` 258 个通过；第二次全量运行时 `services_test.dart` 的日志文件用例（`AppLog` 打开文件的时机）失败一次，和本任务无关，单独重跑三次都通过。`flutter analyze` 无问题；`check_ui_structure.py`、`check_deps.py`、`check_fixtures.py` 通过。
 
 ### 和新设计冲突、照实改了的原有断言
 

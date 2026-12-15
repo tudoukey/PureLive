@@ -16,7 +16,7 @@
   - 归档 v4（`archive/v4`，6ba709135）：`packages/live_danmaku/lib/src/sites/niconico.dart`（`NiconicoChatProtocol`、`NiconicoChatConnector`）、`test/niconico_test.dart`；规格 `spec/sites/niconico.md` 第 7 节；
   - 评论服务器的 protobuf 定义：n-air-app（niconico 的官方直播工具）公开的 `nicolive-comment-protobuf`（2026-09-29 读取，版本 2026.629.180145）：`service/edge/payload.proto`（`ChunkedEntry`、`MessageSegment`、`ChunkedMessage`）、`data/message.proto`（`NicoliveMessage`）、`data/atoms.proto`（`Chat`、`Chat.Modifier`、`Statistics`）、`data/state.proto`（`NicoliveState`）、`data/origin.proto`、`data/atoms/notifications.proto`、`data/atoms/forwarded.proto`；
   - 颜色值：niconico 评论命令的颜色表。二十个名字的顺序来自上面的 `ColorName`，数值取 ZenzaWatch 的 `NicoChat.COLORS`，SRNicoNico、Hohoema 等客户端相同；Saccubus 的基本色相同、`marineblue` 是旧值 `#33FFFC`，没有采用；
-  - pure_live_TV `e1cca224`：`lib/platforms/niconico/niconico_site.dart:36` 仍是 `EmptyDanmaku`，没有可参考的实现；
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/niconico/niconico_site.dart:36` 仍是 `EmptyDanmaku`，没有可参考的实现；
   - 2026-09-28 21:19～21:35 UTC 的只读实测（匿名、经本机代理、不登录、不发言），见“实测”。
 
 ## 做法

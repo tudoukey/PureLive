@@ -21,7 +21,7 @@
 ## 范围和规则
 
 - 只看、截图、记录，不改代码。
-- 每次点按前确认前台是测试包（`source ~/tools/pl-adb.sh`，用它的 `tap`、`key`、`swipe`、`tapl`；不用裸 `adb shell input`）。不碰 `com.mystyle.purelive`。
+- 每次点按前确认前台是测试包（`source ~/tools/pl-adb.sh`，用它的 `tap`、`key`、`swipe`、`tapl`；不用裸 `adb shell input`）。不碰 `com.tudoukey.swipeworld`。
 - 开始前看一眼有没有别的 adb 客户端在操作手机（`adb logcat -d | grep "adbd service requested"`）。
 
 ## 方案和阶段

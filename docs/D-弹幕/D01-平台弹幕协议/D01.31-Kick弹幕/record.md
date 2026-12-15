@@ -6,7 +6,7 @@
   - `KickDanmakuProtocol`：地址、握手请求头、订阅和心跳帧、参数检查、帧的解读，不做 I/O；
   - `KickFrame`：一帧的含义（会话建立、加入、服务器 ping、错误、消息）。
 - 参数：`live_core` 的 `KickDanmakuArgs(chatroomId, channelId, slug)`（E03.16），进房详情给出，不多发请求。
-- 规格来源：pure_live_TV `kick_danmaku.dart`（e1cca224）；v3 的审计记录 `KICK_PUBLIC_CHAT_AUDIT_2026_09_23.md`；本次录制 `fixtures/kick/danmaku`（以录到的帧为准）。审核、通知类事件没有录到，按公开客户端库（kick-wss 等）写的形状实现，用合成帧测试。
+- 规格来源：SwipeWorld_TV `kick_danmaku.dart`（e1cca224）；v3 的审计记录 `KICK_PUBLIC_CHAT_AUDIT_2026_09_23.md`；本次录制 `fixtures/kick/danmaku`（以录到的帧为准）。审核、通知类事件没有录到，按公开客户端库（kick-wss 等）写的形状实现，用合成帧测试。
 
 ## 协议
 
@@ -61,7 +61,7 @@
 
 ## 登记方式
 
-`SiteIds.kick: () => KickDanmakuConnection(proxy: proxy, connector: connector)`（`apps/pure_live/lib/app/platforms.dart`，各平台都登记；Windows 上 Kick 没有平台适配器，进不了房间，不会用到）。
+`SiteIds.kick: () => KickDanmakuConnection(proxy: proxy, connector: connector)`（`apps/swipe_world/lib/app/platforms.dart`，各平台都登记；Windows 上 Kick 没有平台适配器，进不了房间，不会用到）。
 
 ## 样本
 

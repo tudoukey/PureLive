@@ -40,8 +40,8 @@
 应用：
 
 - 状态里没有恢复原因：`PlaybackState.error` 只在 `status == error` 时保留（`packages/live_player/lib/src/state.dart:187-188`）；应用里没有记录恢复的地方（`room_controller.dart` 的 `developer.log` 只记详情、弹幕等失败；`developer.log` 在 profile、release 里到不了 logcat）。
-- 应用日志：`apps/pure_live/lib/app/app_log.dart:256` 的 `AppLog.instance.info(tag, message)`；`debugPrint` 进应用日志是 debug 级、默认不保存，所以两样都要。
-- “正在重连（第 N 次）”：`apps/pure_live/lib/features/live_play/logic/reconnect_watch.dart:16`（只看 `state.recovering`，本任务不改它）。
+- 应用日志：`apps/swipe_world/lib/app/app_log.dart:256` 的 `AppLog.instance.info(tag, message)`；`debugPrint` 进应用日志是 debug 级、默认不保存，所以两样都要。
+- “正在重连（第 N 次）”：`apps/swipe_world/lib/features/live_play/logic/reconnect_watch.dart:16`（只看 `state.recovering`，本任务不改它）。
 
 上游参考：本机 `~/ref/media_core` 的 `packages/media_core_live/lib/src/live_playback_pipeline.dart:200-228`（`_reconcileMirroredPlayback`：每个位置事件对账，只升不降；`_seedPlaybackState` `:221`：引擎接上前已在播时补发）。两个提交的具体改动用 `git -C ~/ref/media_core show 44710e1`、`git -C ~/ref/media_core show 2edc721` 看（AGPL-3.0，只借鉴思路，不照搬代码，ENGINEERING 第 5 节）。
 
@@ -56,18 +56,18 @@
 1. `AGENTS.md`、`docs/PROCESS.md`（第 5 节分阶段、第 8 节合并审查、第 14 节规则）。
 2. `docs/specs/ENGINEERING.md`（第 4 节分层：`live_player` 的会话不引 Flutter；第 5 节上游许可证）。
 3. 本文件夹的 `README.md`（“根因”一节）；`docs/G-播放/G02-会话和恢复/README.md`（会话怎么工作）；`docs/G-播放/G02-会话和恢复/G02.1-播放器/record.md`（保留的 3.x 行为）。
-4. 代码：`packages/live_player/lib/src/session.dart`（全文）、`state.dart`、`engine.dart`、`mpv_engine.dart`；`packages/live_player/test/session_test.dart`、`test/support/fake_engine.dart`；`apps/pure_live/lib/features/live_play/logic/room_controller.dart`、`reconnect_watch.dart`；`apps/pure_live/lib/app/app_log.dart`。
+4. 代码：`packages/live_player/lib/src/session.dart`（全文）、`state.dart`、`engine.dart`、`mpv_engine.dart`；`packages/live_player/test/session_test.dart`、`test/support/fake_engine.dart`；`apps/swipe_world/lib/features/live_play/logic/room_controller.dart`、`reconnect_watch.dart`；`apps/swipe_world/lib/app/app_log.dart`。
 
 ## 范围
 
-- 可以改：`packages/live_player/lib/src/session.dart`、`state.dart`（只添加字段）、`mpv_engine.dart`（阶段 1 的诊断日志、c5 读属性时）、`packages/live_player/test/`；`apps/pure_live/lib/features/live_play/logic/room_controller.dart`（只加恢复日志）、`apps/pure_live/test/features/live_play/`；本任务文件夹的 `record.md`。
+- 可以改：`packages/live_player/lib/src/session.dart`、`state.dart`（只添加字段）、`mpv_engine.dart`（阶段 1 的诊断日志、c5 读属性时）、`packages/live_player/test/`；`apps/swipe_world/lib/features/live_play/logic/room_controller.dart`（只加恢复日志）、`apps/swipe_world/test/features/live_play/`；本任务文件夹的 `record.md`。
 - 不能改：A07 的转圈和重连提示怎么画；`ReconnectWatch` 的判断；`SessionTimings` 的默认值（12 秒、18 秒等，属于 G03.1 按数字决定）；`third_party/media_kit`（根因修在分支里另开任务）；`PlaybackState` 现有字段的含义；其他组的界面和逻辑；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义。
 
 ## 方案和阶段
 
 | 阶段 | 做什么（对应 c 编号） | 改哪些文件 | 怎么算做完 |
 |---|---|---|---|
-| 1 | c1 进度心跳、c2 看门狗兜底、c3 排除情况、c4 恢复原因和日志；另加根因诊断：`MpvEngine` 在 `EngineBuffering(true)` 之后 3 秒仍是真时读一次 `core-idle`、`paused-for-cache`、`time-pos`，写一行 debug 级日志（只在 debug、profile 构建） | `session.dart`（`_onEvent` 的 `EnginePosition`、`EngineFrame` 分支，新私有方法 `_onProgress`，`_armBufferingWatchdog` 的到点判断，`_recover`/`_retryRound` 设 `recoveryCause`）；`state.dart`（`recoveryCause`、`copyWith`）；`mpv_engine.dart`（诊断）；`room_controller.dart`（听 `session.states`，`recovery` 变大时写日志）；测试 | 新用例全部通过、改之前第一条会失败；`packages/live_player` 和 `apps/pure_live` 的全部测试通过；门禁通过 |
+| 1 | c1 进度心跳、c2 看门狗兜底、c3 排除情况、c4 恢复原因和日志；另加根因诊断：`MpvEngine` 在 `EngineBuffering(true)` 之后 3 秒仍是真时读一次 `core-idle`、`paused-for-cache`、`time-pos`，写一行 debug 级日志（只在 debug、profile 构建） | `session.dart`（`_onEvent` 的 `EnginePosition`、`EngineFrame` 分支，新私有方法 `_onProgress`，`_armBufferingWatchdog` 的到点判断，`_recover`/`_retryRound` 设 `recoveryCause`）；`state.dart`（`recoveryCause`、`copyWith`）；`mpv_engine.dart`（诊断）；`room_controller.dart`（听 `session.states`，`recovery` 变大时写日志）；测试 | 新用例全部通过、改之前第一条会失败；`packages/live_player` 和 `apps/swipe_world` 的全部测试通过；门禁通过 |
 | 2 | c5 评估 Android 画面停住检测（只在开销小时实现：每 2 秒最多读一次 mpv 属性，且只在播放中、画面可见、非纯音频时读）；c6 根据真机日志写根因结论 | `mpv_engine.dart`、`session.dart`（如果实现）、`record.md` | `record.md` 写清结论和数据（读属性的耗时、K90 上的行为、根因证据）；实现了的话有测试 |
 
 阶段 2 很小，可以和阶段 1 一起合并；登记表现在没有分阶段，如果分两次合并，先在登记表加 `stages`。
@@ -92,12 +92,12 @@
   - `a seek jump is no progress`：点播，位置一次跳 60 秒，状态保持缓冲。
   - `a stale generation's positions are ignored`：换线后旧代的位置不对账。
   - `recoveryCause clears once playing again`：恢复后发 `playing()`，`recoveryCause` 为空、`recovery == 0`。
-- 应用：`apps/pure_live/test/features/live_play/live_play_room_test.dart` 加一个：会话恢复时应用日志（`AppLog.instance` 的内存列表）多一行 `playback: recovering #1 <代码>`。
+- 应用：`apps/swipe_world/test/features/live_play/live_play_room_test.dart` 加一个：会话恢复时应用日志（`AppLog.instance` 的内存列表）多一行 `playback: recovering #1 <代码>`。
 - 定时器都用 `fake_async`，时限按 `SessionTimings` 默认值；不访问真实平台。
 
 ## 真机验证（维护者在 K90 上做）
 
-准备：先装 master 的 profile 包记基线，再装本任务分支的 profile 包（`com.mystyle.purelive.v4dev`）；设置 → 数据 → 日志管理里打开“启用本地日志”（`enableLocalLog`），结束后在同一页导出；或者直接看 `adb -s 192.168.1.2:5555 logcat -s flutter`。
+准备：先装 master 的 profile 包记基线，再装本任务分支的 profile 包（`com.tudoukey.swipeworld.v4dev`）；设置 → 数据 → 日志管理里打开“启用本地日志”（`enableLocalLog`），结束后在同一页导出；或者直接看 `adb -s 192.168.1.2:5555 logcat -s flutter`。
 
 | 步骤 | 期望 |
 |---|---|
@@ -117,9 +117,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/G02.2` 或本机工作区；提交信息以 `[G02.2]` 开头（英文）；不推 master。
-- 提交前：`packages/live_player` 和 `apps/pure_live` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；根目录 `python3 tools/gate/check_ui_structure.py`、`python3 tools/gate/check_deps.py`、`python3 tools/docs/docs.py --check`。
+- 提交前：`packages/live_player` 和 `apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；根目录 `python3 tools/gate/check_ui_structure.py`、`python3 tools/gate/check_deps.py`、`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

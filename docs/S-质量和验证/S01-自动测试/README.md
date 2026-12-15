@@ -4,21 +4,21 @@
 
 ## 范围
 
-- 包括：13 个工作区成员的 `test/`（根 `pubspec.yaml` 的 `workspace:` 列表：`apps/pure_live`、11 个 `packages/live_*`、`tools/check_latest`）的稳定性；测试用的公共支撑（假对象、样本、等待辅助）；覆盖清单；时间炸弹检查 `tools/timeshift/run.sh`；测试规则（D-017）的执行情况。
+- 包括：13 个工作区成员的 `test/`（根 `pubspec.yaml` 的 `workspace:` 列表：`apps/swipe_world`、11 个 `packages/live_*`、`tools/check_latest`）的稳定性；测试用的公共支撑（假对象、样本、等待辅助）；覆盖清单；时间炸弹检查 `tools/timeshift/run.sh`；测试规则（D-017）的执行情况。
 - 不包括（归哪里）：
   - 门禁脚本和检查器本身（`tools/gate/`）归 Z02；本子分类只关心它跑测试那一步（`tools/gate/gate.sh:113-128`）的结果。
   - 某个功能的具体测试由功能任务写（修 bug 时先写改之前会失败的测试，PROCESS 第 8 节第 2 条）。
-  - 基准测试 `apps/pure_live/integration_test/`（profile 模式、在手机上跑）归 R01。
+  - 基准测试 `apps/swipe_world/integration_test/`（profile 模式、在手机上跑）归 R01。
   - 平台样本的录制和脱敏规则（`fixtures/`）归各平台任务（E 组），隐私检查归 Z02。
 
 ## 现状：做到哪、怎么工作的
 
-- **怎么跑**：`bash tools/gate/gate.sh --all` 依次跑依赖方向、样本隐私、界面结构、文档检查，再对每个成员跑 `dart format --output=none --set-exit-if-changed`、`dart analyze --fatal-infos` 和测试（有 `sdk: flutter` 的成员用 `flutter test`，其余 `dart test`，`gate.sh:120-124`），最后跑 `tools/gate/tests/` 的 Python 测试；日志里有 `gate: passed` 才算通过。不带参数时只跑相对 `origin/master` 改过的成员。同一时间只跑一个（`flock` 锁 `pure_live-gate.lock`）。跑应用测试前会先取 FFmpeg 包（`tools/ffmpeg_kit/fetch.sh linux`，应用的构建钩子要用）。
+- **怎么跑**：`bash tools/gate/gate.sh --all` 依次跑依赖方向、样本隐私、界面结构、文档检查，再对每个成员跑 `dart format --output=none --set-exit-if-changed`、`dart analyze --fatal-infos` 和测试（有 `sdk: flutter` 的成员用 `flutter test`，其余 `dart test`，`gate.sh:120-124`），最后跑 `tools/gate/tests/` 的 Python 测试；日志里有 `gate: passed` 才算通过。不带参数时只跑相对 `origin/master` 改过的成员。同一时间只跑一个（`flock` 锁 `swipe_world-gate.lock`）。跑应用测试前会先取 FFmpeg 包（`tools/ffmpeg_kit/fetch.sh linux`，应用的构建钩子要用）。
 - **数量**（2026-10-03 统计，2026-10-07 在 `c10e46829` 上复核没变；按 `test(`、`testWidgets(` 调用粗数，循环生成的不算；运行器实际报的数更多，例如 S02.1 记录里 `live_core` 是 3590 个）：
 
 | 成员 | 测试文件 | 调用处 | `lib/` 行数 |
 |---|---:|---:|---:|
-| `apps/pure_live` | 78 | 约 848 | 84083 |
+| `apps/swipe_world` | 78 | 约 848 | 84083 |
 | `live_core` | 77 | 约 2922 | 54691 |
 | `live_danmaku` | 38 | 约 1165 | 21497 |
 | `live_ui` | 18 | 约 178 | 14260 |
@@ -41,14 +41,14 @@
 |---|---|
 | `tools/gate/gate.sh` | 门禁入口；`--all` 跑全部成员和 `tools/gate/tests/`；`--hook` 给 Claude Code 的停止钩子用 |
 | `tools/timeshift/run.sh`、`tools/timeshift/shift.c` | 时间炸弹检查：编译一个改时钟的共享库，按天数拨快后逐个文件跑三个纯 Dart 包的测试 |
-| `apps/pure_live/test/support.dart` | 应用测试的公共服务：`testServices()`（内存存储、假平台）、`loadStrings()`（读翻译） |
-| `apps/pure_live/test/features/live_play/live_play_support.dart` | 直播间测试的假平台、假弹幕、假引擎（`FakeSite`、`FakeDanmaku`、`FakeEngine`），基准测试也复用它 |
-| `apps/pure_live/test/features/live_play/local_interaction_support.dart` | 本地互动测试的辅助（`settleLocal`） |
-| `apps/pure_live/test/features/settings/settings_harness.dart` | 设置页测试的外壳和 `settleSettings` |
-| `apps/pure_live/test/features/remote_receiver/remote_sync_test.dart:237` | `_until`：按条件等真实服务（S01.1） |
-| `apps/pure_live/test/features/live_play/live_play_more_test.dart:73-83` | `settle`（固定 20 毫秒）和 `until`（最多 10 秒按条件等） |
-| `apps/pure_live/test/features/version/update_dialogs_test.dart:159` | 另一份 `_until`（和上面两处重复） |
-| `apps/pure_live/test/shared/fake_qr_camera.dart` | 扫码页测试用的假相机 |
+| `apps/swipe_world/test/support.dart` | 应用测试的公共服务：`testServices()`（内存存储、假平台）、`loadStrings()`（读翻译） |
+| `apps/swipe_world/test/features/live_play/live_play_support.dart` | 直播间测试的假平台、假弹幕、假引擎（`FakeSite`、`FakeDanmaku`、`FakeEngine`），基准测试也复用它 |
+| `apps/swipe_world/test/features/live_play/local_interaction_support.dart` | 本地互动测试的辅助（`settleLocal`） |
+| `apps/swipe_world/test/features/settings/settings_harness.dart` | 设置页测试的外壳和 `settleSettings` |
+| `apps/swipe_world/test/features/remote_receiver/remote_sync_test.dart:237` | `_until`：按条件等真实服务（S01.1） |
+| `apps/swipe_world/test/features/live_play/live_play_more_test.dart:73-83` | `settle`（固定 20 毫秒）和 `until`（最多 10 秒按条件等） |
+| `apps/swipe_world/test/features/version/update_dialogs_test.dart:159` | 另一份 `_until`（和上面两处重复） |
+| `apps/swipe_world/test/shared/fake_qr_camera.dart` | 扫码页测试用的假相机 |
 | `packages/live_player/test/support/fake_engine.dart` | 播放会话测试的假引擎 |
 | `packages/live_record/test/support/fakes.dart` | 录制测试的假 FFmpeg、假平台 |
 | `packages/live_media/test/support/synthetic_flv.dart` | 合成 FLV 数据 |
@@ -76,8 +76,8 @@
 
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
-| 应用测试里有 48 个文件用固定的短等待（`Future<void>.delayed(const Duration(milliseconds: …))`，最多的是 `search_test.dart` 14 处、`live_play_more_page_test.dart` 9 处），之后直接断言的在机器忙时可能来不及 | `apps/pure_live/test/features/` | 门禁偶发失败；S01.1 就是这一类 | S01.2 列出“固定等待后直接断言”的地方，按 S01.1 的做法改成按条件等 |
-| 按条件等的辅助写了三份（`remote_sync_test.dart:237`、`update_dialogs_test.dart:159`、`live_play_more_test.dart:77`） | 同上 | 重复，以后还会再抄 | S01.2 建议并到 `apps/pure_live/test/support.dart` |
+| 应用测试里有 48 个文件用固定的短等待（`Future<void>.delayed(const Duration(milliseconds: …))`，最多的是 `search_test.dart` 14 处、`live_play_more_page_test.dart` 9 处），之后直接断言的在机器忙时可能来不及 | `apps/swipe_world/test/features/` | 门禁偶发失败；S01.1 就是这一类 | S01.2 列出“固定等待后直接断言”的地方，按 S01.1 的做法改成按条件等 |
+| 按条件等的辅助写了三份（`remote_sync_test.dart:237`、`update_dialogs_test.dart:159`、`live_play_more_test.dart:77`） | 同上 | 重复，以后还会再抄 | S01.2 建议并到 `apps/swipe_world/test/support.dart` |
 | 覆盖不均：`live_player`（2357 行，约 36 处）、`live_record`（4785 行，约 43 处）、`live_store`（4637 行，约 46 处）的测试相对少；应用的 `features/about/`、`auth/`、`hot_areas/` 没有自己的测试目录 | 各包 `test/` | 改动这些地方时回归靠真机 | S01.2 出清单，缺口开到对应组 |
 | 时间炸弹检查只跑三个纯 Dart 包，`live_iptv`（节目单时间）、`live_record`、应用都没跑 | `tools/timeshift/run.sh:19` | 节目单、录制命名用到“现在”的测试可能到期失败 | S01.2 评估要不要加进去 |
 | 3.x 数据导入只用造的 Hive 文件测（`packages/live_store/test/migration_test.dart`），没有真实 3.x 文件的样本 | `live_store` | 真实数据的边角情况测不到 | S04.1、J06.1 覆盖安装时取一份脱敏的真实文件做样本（不进仓库前先脱敏） |
@@ -90,7 +90,7 @@
 
 ## 测试和验证
 
-- 自动：`bash tools/gate/gate.sh --all`（推送前必跑）；单个包 `cd packages/<包> && dart test`，应用 `cd apps/pure_live && flutter test`；时间炸弹 `bash tools/timeshift/run.sh`（发布前）。
+- 自动：`bash tools/gate/gate.sh --all`（推送前必跑）；单个包 `cd packages/<包> && dart test`，应用 `cd apps/swipe_world && flutter test`；时间炸弹 `bash tools/timeshift/run.sh`（发布前）。
 - 查随机失败：同一个测试文件并行跑多次（S01.1 用的是 6～8 个并行），机器忙时复现；`flutter test --concurrency=1 <文件>` 单独跑对照。
 - 本子分类不需要真机。
 

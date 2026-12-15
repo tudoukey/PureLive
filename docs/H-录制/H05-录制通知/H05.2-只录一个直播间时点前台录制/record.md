@@ -20,10 +20,10 @@
 
 ## 改了哪些文件
 
-- `apps/pure_live/lib/app/recording_notice.dart`：`RecordNotificationContent` 加 `task`，三个分支各写一处。
-- `apps/pure_live/lib/platform/recording_platform.dart`：`extra` 加 `'task'`。
-- `apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/RecorderForegroundService.kt`：`RecordWords.task`、`from`、`buildNotification`。
-- `apps/pure_live/test/platform/system_surfaces_test.dart`：2 个用例。
+- `apps/swipe_world/lib/app/recording_notice.dart`：`RecordNotificationContent` 加 `task`，三个分支各写一处。
+- `apps/swipe_world/lib/platform/recording_platform.dart`：`extra` 加 `'task'`。
+- `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/RecorderForegroundService.kt`：`RecordWords.task`、`from`、`buildNotification`。
+- `apps/swipe_world/test/platform/system_surfaces_test.dart`：2 个用例。
 
 ## 新设置、翻译键、门禁基线
 
@@ -32,7 +32,7 @@
 ## 测试
 
 - 新增 2 个：`one room names its task; several or none name none (H05.2)`（改之前编不过：`task` 不存在，整个文件失败）；`the keep-alive sends the task again when the recording changes (H05.2)`（`a` → `b` → `null` 各发一次 `update`）。
-- `apps/pure_live` 全部 986 个测试通过；`dart analyze --fatal-infos` 无问题。
+- `apps/swipe_world` 全部 986 个测试通过；`dart analyze --fatal-infos` 无问题。
 - 原生没有单元测试；按本次的规则没有在本机构建 APK（`flutter build apk --debug` 没跑），Kotlin 的改动靠下次构建和真机确认。
 
 ## 真机上要看的

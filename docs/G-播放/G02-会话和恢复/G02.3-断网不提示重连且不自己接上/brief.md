@@ -16,8 +16,8 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- `apps/pure_live/lib/features/live_play/logic/reconnect_watch.dart:6-40`：`ReconnectWatch` 只看 `PlaybackState.recovery`。
-- 失败原因翻译键 `error_codec`（`apps/pure_live/assets/translations/zh.json:489`），代码里是拼出来的键（D-016），开工先 `grep -rn "error_" apps/pure_live/lib packages --include=*.dart` 找到按原因拼键的地方。
+- `apps/swipe_world/lib/features/live_play/logic/reconnect_watch.dart:6-40`：`ReconnectWatch` 只看 `PlaybackState.recovery`。
+- 失败原因翻译键 `error_codec`（`apps/swipe_world/assets/translations/zh.json:489`），代码里是拼出来的键（D-016），开工先 `grep -rn "error_" apps/swipe_world/lib packages --include=*.dart` 找到按原因拼键的地方。
 - 恢复：`packages/live_media` 的播放会话（重试轮次、换线路、`recovery` 计数），`packages/live_player` 的 mpv 事件（`end-file` 原因、`paused-for-cache`）。
 
 ## 3.x 基线
@@ -31,7 +31,7 @@
 
 ## 范围
 
-- 可以改：`packages/live_media`、`packages/live_player` 的恢复和失败分类、`apps/pure_live/lib/features/live_play/logic/`、翻译文件（新键 zh、en）、测试。
+- 可以改：`packages/live_media`、`packages/live_player` 的恢复和失败分类、`apps/swipe_world/lib/features/live_play/logic/`、翻译文件（新键 zh、en）、测试。
 - 不能改：界面样子（A07.10 已定）；清晰度、线路选择的规则。
 
 ## 方案和阶段
@@ -63,8 +63,8 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`；分支 `ai/G02.3`；提交以 `[G02.3]` 开头；不推 master。
-- 提交前：改过的包 format、analyze、测试；`apps/pure_live` 全部 `flutter test`。
+- `source ~/tools/swipeworld-env.sh`；分支 `ai/G02.3`；提交以 `[G02.3]` 开头；不推 master。
+- 提交前：改过的包 format、analyze、测试；`apps/swipe_world` 全部 `flutter test`。
 
 ## 停下时
 

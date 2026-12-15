@@ -2,10 +2,10 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：平台
-- 来源：不是 3.x 平台的逐个重构：3.x 在 v3.2.11 下线了 Kick，v4 按 UPGRADES X-1“恢复 Kick”（先在 Android 和电视版恢复，Windows 等 WinHTTP 通道）重新接入，参考 pure_live_TV 的 `lib/platforms/kick/`；2026-10-01 平台层和聊天（D01.31）一起完成，记在 [record.md](record.md)
+- 来源：不是 3.x 平台的逐个重构：3.x 在 v3.2.11 下线了 Kick，v4 按 UPGRADES X-1“恢复 Kick”（先在 Android 和电视版恢复，Windows 等 WinHTTP 通道）重新接入，参考 SwipeWorld_TV 的 `lib/platforms/kick/`；2026-10-01 平台层和聊天（D01.31）一起完成，记在 [record.md](record.md)
 - 旧编号：M4.34、T02c.16
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)（`SiteIds.caseInsensitiveRoomIds` 加 `kick`，封禁）；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；聊天 [D01.31](../../../D-弹幕/D01-平台弹幕协议/D01.31-Kick弹幕/README.md)（Pusher，用 `KickDanmakuArgs`）；Android 原生 HTTP 通道在 I01.1；Windows 的 WinHTTP 通道 [X01.2](../../../X-多端客户端/X01-Windows/X01.2-Windows专属功能/README.md)；真机验证 [S02.4](../../../S-质量和验证/S02-真机验证/S02.4-K90验证数据和其他/README.md)；3.x 版本表第 17 版的迁移 [J02.1](../../../J-设置和数据/J02-存储和加密/J02.1-存储和迁移/record.md)；决定 D-017、D-018
-- 代码：`packages/live_core/lib/src/sites/kick/`（`kick_api.dart` 654 行解析、画质、链接，`kick_site.dart` 281 行请求编排）；应用侧 `apps/pure_live/lib/platform/native_http.dart:23` 和 `apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/AppChannelsPlugin.kt:196` 的原生通道白名单含 `kick.com`，`apps/pure_live/lib/app/bootstrap.dart:179` 把 `AndroidNativeHttp` 作 `kickApi` 传入，`apps/pure_live/lib/app/platforms.dart:172` 只在有 `kickApi` 时登记 Kick、`:225` 建聊天连接；样本 `fixtures/kick/`（18 组，另有聊天录制 `danmaku/`）
+- 代码：`packages/live_core/lib/src/sites/kick/`（`kick_api.dart` 654 行解析、画质、链接，`kick_site.dart` 281 行请求编排）；应用侧 `apps/swipe_world/lib/platform/native_http.dart:23` 和 `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/AppChannelsPlugin.kt:196` 的原生通道白名单含 `kick.com`，`apps/swipe_world/lib/app/bootstrap.dart:179` 把 `AndroidNativeHttp` 作 `kickApi` 传入，`apps/swipe_world/lib/app/platforms.dart:172` 只在有 `kickApi` 时登记 Kick、`:225` 建聊天连接；样本 `fixtures/kick/`（18 组，另有聊天录制 `danmaku/`）
 
 ## 目标
 
@@ -31,14 +31,14 @@
 
 | 方面 | 3.x（`~/ref/v3ref`，即 v3.2.11） | 现在 | 说明 |
 |---|---|---|---|
-| 适配器 | 没有：v3.2.0 加入 Kick（`README.md:75`），v3.2.11 下线时删掉了 `lib/core/site/kick/` 整个目录，`lib/core/site/` 下没有 Kick | `packages/live_core/lib/src/sites/kick/` 两个文件 | 没有 3.x 代码可对照，也没有 `expected.json`；照 pure_live_TV（e1cca224 加回，本地副本到 b9d2f73）重写 |
+| 适配器 | 没有：v3.2.0 加入 Kick（`README.md:75`），v3.2.11 下线时删掉了 `lib/core/site/kick/` 整个目录，`lib/core/site/` 下没有 Kick | `packages/live_core/lib/src/sites/kick/` 两个文件 | 没有 3.x 代码可对照，也没有 `expected.json`；照 SwipeWorld_TV（e1cca224 加回，本地副本到 b9d2f73）重写 |
 | 下线的理由 | `RELEASE_NOTES.md:16`：kick.com 的全部接口被 Cloudflare 按 TLS 指纹拦截，只能靠 Android 和 Windows 的系统 TLS 通道绕过，Linux、macOS、iOS 用不了；`docs/PLATFORM_COMPATIBILITY.md:6` 同样写明 | Android 走系统 TLS 恢复；Windows 不登记 | UPGRADES X-1 |
 | 平台登记 | `lib/core/sites.dart:115-131` 把 `kick` 放进 `retiredSiteIds`，`:154` 把 `kick.com` 放进 `_retiredHosts`：关注打开时提示“该平台已下线”，分享的 kick.com 链接同样提示 | `SiteIds.kick` 是支持的平台（`packages/live_core/lib/src/sites.dart:66`、`:135`），不分大小写（`:233`）；Android 上照常显示、刷新、进房 | 3.x 的 Kick 关注、历史（房间号是 slug）都能对上 |
 | 版本表 | `lib/common/services/settings/favorite_room_controller.dart:73` 第 17 版仍是 `'kick'`（“retired in 3.2.11; keeps later versions aligned”） | `packages/live_store/lib/src/legacy/legacy_rules.dart:77` 照写；3.x 平台列表版本低于 17 的用户迁移时补上 Kick | 3.2.11 之后已把它从列表删掉的用户要在设置里自己打开；新装的默认列表里有 |
 | 聊天 | 3.x 下线前有只读 Pusher 聊天（`docs/KICK_PUBLIC_CHAT_AUDIT_2026_09_23.md`：聊天房间 id 与频道 id 不同，弹幕会话启动时再查一次频道） | 进房时一起给聊天参数，弹幕连接不再请求频道（D01.31） | |
 | 人数 | `docs/PLATFORM_COMPATIBILITY.md:65` `show_view_count=false` 时保持未知 | 同样留空；`packages/live_core/lib/src/audience.dart:154` 的 `kick` 一行是在线人数 | |
 
-## 与上游 pure_live_TV 的差异
+## 与上游 SwipeWorld_TV 的差异
 
 | 项 | 上游 | 现在 | 原因 |
 |---|---|---|---|
@@ -53,7 +53,7 @@
 
 ## 结果
 
-- 完成（2026-10-01，提交 `6c68f0010`）：平台层和聊天（D01.31）一起做；Android 原生通道白名单加 `kick.com`，`PlatformDeps.kickApi` 有值才登记 Kick；平台显示顺序放在 CHZZK 之后（3.x 版本表里 Kick 紧跟 CHZZK），图标用 pure_live_TV 的 `assets/images/kick.png`。
+- 完成（2026-10-01，提交 `6c68f0010`）：平台层和聊天（D01.31）一起做；Android 原生通道白名单加 `kick.com`，`PlatformDeps.kickApi` 有值才登记 Kick；平台显示顺序放在 CHZZK 之后（3.x 版本表里 Kick 紧跟 CHZZK），图标用 SwipeWorld_TV 的 `assets/images/kick.png`。
 - 样本 18 组，2026-10-01 用 curl 匿名只读录制（`dart:io` 被拦）；JWT 签名、主播放列表的 `USER-IP`、会话编号、分片令牌已换成同形值，门禁 `fixture privacy` 通过。
 - 测试：`packages/live_core/test/sites/kick_api_test.dart` 20 个 `test(` 写法、`kick_site_test.dart` 17 个；改了 `sites_links_test`（支持 35 个、Kick 不再下线）、`live_room_upgrades_test`、`live_room_test`；聊天 `packages/live_danmaku/test/sites/kick_test.dart`。
 

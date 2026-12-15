@@ -13,7 +13,7 @@
 - 参考：
   - 归档 v4（`archive/v4`，6ba709135）：`packages/live_danmaku/lib/src/sites/showroom.dart`（`ShowroomProtocol`、`ShowroomConnector`）和它的运行时 `runtime/socket_connector.dart`；规格 `spec/sites/showroom.md` 第 7 节（来自 2026-09-27 实测）；
   - 网页客户端：房间页 `https://www.showroom-live.com/r/<房间键>` 加载的 `client-cdn.showroom-live.com/assets/96f27c9d…/_nuxt/3Q1w5SdD.js`（2026-09-28 21:43 UTC 下载），里面的评论连接（`initBcsvrAdapter`）、消息类型表和它用的 reconnecting-websocket 库，见“网页客户端”；
-  - pure_live_TV `e1cca224`：`lib/platforms/showroom/showroom_site.dart:45` 仍是 `EmptyDanmaku`，没有可参考的实现；
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/showroom/showroom_site.dart:45` 仍是 `EmptyDanmaku`，没有可参考的实现；
   - 2026-09-28 21:40～22:00 UTC（北京时间 29 日 05:40～06:00）的只读实测：匿名、直连、不登录、不发言，见“实测”。
 
 ## 做法

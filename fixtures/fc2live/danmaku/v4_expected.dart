@@ -1,7 +1,7 @@
 // Writes fixtures/fc2live/danmaku/S06-live/expected.json: what the archived
 // v4 FC2 Live comment decoder read from the recording
 // (docs/modules/M5.22-fc2live.md, "与归档 v4 的对照"). 3.x had no FC2
-// comments, and pure_live_TV has none either (`EmptyDanmaku`), so the
+// comments, and SwipeWorld_TV has none either (`EmptyDanmaku`), so the
 // archived v4 is the only earlier implementation; it recorded this sample
 // itself.
 //

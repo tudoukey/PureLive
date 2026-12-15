@@ -20,10 +20,10 @@
 
 ## 现状（读代码得出，写文件:行）
 
-路径相对 `apps/pure_live/lib/`（另写明的除外）。
+路径相对 `apps/swipe_world/lib/`（另写明的除外）。
 
 - 常亮：`packages/live_player/lib/src/screen_wake.dart:9`（`ScreenWake`，全应用一个计数）；`packages/live_player/lib/src/video_view.dart:79`（`keepScreenOn` 且播放或缓冲时请求）；直播间 `features/live_play/player/player_view.dart:503` 读 `Settings.enableScreenKeepOn`；应用内小窗 `features/live_play/mini/floating_window.dart:187`。多画面 `features/multiview/widgets/cell_view.dart:92` 的 `LiveVideoView` 用默认值（一直常亮，同 3.x）。
-- 返回：`features/live_play/logic/predictive_back.dart:15` 的 `RoomBackChannel`；`live_play_page.dart:262` 打开时 `hold`，`:646` 的 `_nativeBack`：有对话框或弹层先关，再面板、详情、全屏、桌面小窗，最后退出直播间；直播间是第一页时 `SystemNavigator.pop`。原生 `apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/MainActivity.kt:92`（通道名）；HyperOS 的返回键走 `onBackPressed`（O06 子分类说明写的 `MainActivity.kt:624-671`）。
+- 返回：`features/live_play/logic/predictive_back.dart:15` 的 `RoomBackChannel`；`live_play_page.dart:262` 打开时 `hold`，`:646` 的 `_nativeBack`：有对话框或弹层先关，再面板、详情、全屏、桌面小窗，最后退出直播间；直播间是第一页时 `SystemNavigator.pop`。原生 `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/MainActivity.kt:92`（通道名）；HyperOS 的返回键走 `onBackPressed`（O06 子分类说明写的 `MainActivity.kt:624-671`）。
 - 断网重连：`features/live_play/logic/reconnect_watch.dart`（A07.10 后暂停不再误报）；弹幕的重连在 `packages/live_danmaku` 的 `DanmakuSocketConnection`。
 - 投屏：`features/live_play/dialogs/stream_dialogs.dart:146`（`StreamUse.cast`）、`:336`（搜索前 `SystemAccess.requestLocalNetwork()`，被拒提示 `local_network_denied_cast`）；`packages/live_cast` 的 `DlnaCastController`；标题“主播名 - 标题”是 E06.1 第 5 条加的。
 - 多画面：`features/multiview/logic/multiview_controller.dart:155-162`（手机 `maxCells` 是 4）；`multiview_page.dart:402`（沉浸 `immersiveSticky`）、`:413`（退出 `edgeToEdge`）。
@@ -63,7 +63,7 @@
 ## 范围
 
 - 可以改：本文件夹（`verify.md`、`verify/`、README 的结果）；CHECKLIST 的“结果”一列；`docs/inventory/FEATURES.md` 里这些功能点的状态和统计表；上面验收第 4、6 条列的任务的“验证”一节（只加结果行）。
-- 不能改：代码、测试、构建文件；任何任务的设计正文；版本号、`assets/version.json`、`assets/releases.json`；签名配置；用户的 3.x 安装（`com.mystyle.purelive`）和它的数据。发现问题只记录和开任务，不在本任务里修。
+- 不能改：代码、测试、构建文件；任何任务的设计正文；版本号、`assets/version.json`、`assets/releases.json`；签名配置；用户的 3.x 安装（`com.tudoukey.swipeworld`）和它的数据。发现问题只记录和开任务，不在本任务里修。
 
 ## 方案和阶段
 
@@ -80,8 +80,8 @@
 ## 测试
 
 - 不写自动测试。准备：
-  - 构建：`flutter build apk --profile --target-platform android-arm64`（`apps/pure_live`），包名 `com.mystyle.purelive.v4dev`；在 `verify.md` 记下提交号。可以和 S02.5 用同一个包。
-  - 装机：`adb connect 192.168.1.2:5555`；`adb install -r <apk>`；`export PL_APP=com.mystyle.purelive.v4dev; source ~/tools/pl-adb.sh`，每次点按前 `need_pl`（K90 上有个自动操作小红书的应用会抢前台，用 `adb shell am start -n com.mystyle.purelive.v4dev/com.mystyle.purelive.MainActivity` 调回来）。
+  - 构建：`flutter build apk --profile --target-platform android-arm64`（`apps/swipe_world`），包名 `com.tudoukey.swipeworld.v4dev`；在 `verify.md` 记下提交号。可以和 S02.5 用同一个包。
+  - 装机：`adb connect 192.168.1.2:5555`；`adb install -r <apk>`；`export PL_APP=com.tudoukey.swipeworld.v4dev; source ~/tools/pl-adb.sh`，每次点按前 `need_pl`（K90 上有个自动操作小红书的应用会抢前台，用 `adb shell am start -n com.tudoukey.swipeworld.v4dev/com.tudoukey.swipeworld.MainActivity` 调回来）。
   - 断网：只断测试包的网（子分类说明第 5 步的 `iptables` 命令），不关 Wi-Fi。
   - 截图：`shot <名字>`，缩到宽 540 再看、提交前转成 jpg。
 
@@ -100,7 +100,7 @@
 | 7. 纯音频；设置 1 分钟定时关闭；开“自动助眠”后进房 | 纯音频显示封面不黑屏；到时暂停并提示；助眠进房即纯音频，到时暂停（CHECKLIST 1.9） |
 | 8. 进抖音竖屏主播：看画面高度；拖三档面板；进竖屏全屏，上滑退出；“竖屏全屏上下滑换台”开着时在画面中间上下滑；设置 → 视频 → 竖屏直播适配 → 诊断与恢复 | 起播时不跳；三档面板跟手；上滑退出竖屏全屏；上下滑按当前分组换台、还在竖屏全屏；诊断里有“平台预判”“解码尺寸”（A07.2、A07.3、C02.1） |
 | 9. 设置“离开直播间时小窗播放”开，从竖屏主播的直播间返回首页；点小窗；再进系统画中画 | 首页右下小窗继续播，是竖的；点回直播间不重新加载；画中画窗口也是竖的；小窗弹幕按小窗设置显示（A07.8、C02.1） |
-| 10. 进一个直播间看 20 秒后返回，45 秒内进另一个；离开后等 60 秒看 `adb shell dumpsys meminfo com.mystyle.purelive.v4dev` | 第二次起播比第一次快；离开 45 秒后 PSS 回落（记下前后数字）（C02.1） |
+| 10. 进一个直播间看 20 秒后返回，45 秒内进另一个；离开后等 60 秒看 `adb shell dumpsys meminfo com.tudoukey.swipeworld.v4dev` | 第二次起播比第一次快；离开 45 秒后 PSS 回落（记下前后数字）（C02.1） |
 | 11. 快手直播间菜单 →“在快手打开”（装了快手 App 时）；切换直播间面板点刷新；（有键盘时）按媒体键 | 跳到快手 App 对应直播间；刷新后“刚刚”；媒体键暂停和继续（C03.1、C02.1；没有快手 App 或键盘就跳过） |
 | 12. 从推荐页的快手卡片进直播间，停留超过 1 分钟；关注它后回到关注页 | 标题是卡片上的直播标题（不是主播简介），1 分钟后的定时刷新不改标题，关注页里也不被简介替换（E06.1 A-3） |
 
@@ -108,7 +108,7 @@
 
 | 步骤 | 期望 |
 |---|---|
-| 13. 首页 → 多画面 → 2×2，放 4 个国内直播；点格子；进沉浸、全屏再退出；按返回；同时 `adb shell dumpsys gfxinfo com.mystyle.purelive.v4dev` 记掉帧 | 4 路同时播放不卡；点格子声音跟过去；沉浸隐藏系统栏、退出后恢复；返回安全退出、没有残留声音 |
+| 13. 首页 → 多画面 → 2×2，放 4 个国内直播；点格子；进沉浸、全屏再退出；按返回；同时 `adb shell dumpsys gfxinfo com.tudoukey.swipeworld.v4dev` 记掉帧 | 4 路同时播放不卡；点格子声音跟过去；沉浸隐藏系统栏、退出后恢复；返回安全退出、没有残留声音 |
 | 14. 横过手机：多画面的右栏收起把手；全屏时“退出全屏”按钮在 K90（20:9）黑边里的位置 | 把手能收起和展开右栏；退出按钮看得见、点得到（A13.2） |
 | 15. 网络电视：第一次进来看默认节目单的导入卡；导入一个 m3u（系统文件选择器）；导入一个坏地址看失败卡；播放一个频道；打开节目单，点一个可回看的节目，再“返回直播” | 系统选择器标题对；导入卡和失败卡的文字和按钮对；能播；节目单滚到正在播的；回看能播，提示“正在为您加载回看节目”；返回直播正常（A13.1、A07.7） |
 
@@ -120,7 +120,7 @@
 | 17. 平台账号 → 哔哩哔哩 → 网页登录，用短信登录；退出后再进网页登录页 | 登录完成回到账号页显示用户名；存了 Cookie 的平台行尾能退出、确认后变“未设置”；退出后网页登录页是未登录状态 |
 | 18. 登录哔哩哔哩后进一个游客只拿到“超清”的直播间（游客时清晰度菜单只有“超清”或提示平台实际返回超清的）；再扫码登录一次，杀掉应用重开 | 能选“原画”并播放，不再提示画质受限；重开后仍是登录状态（记给 K02.1） |
 | 19. 搜索 → 网页搜索 → 哔哩哔哩，进到一个直播间的网页；进入后返回 | 询问是否进入，进入后正常播放；返回回到网页（A09.8） |
-| 20. 在直播间分享一次（得到口令）→ 分享面板选“复制”→ 杀掉测试包 → 重新打开；再切到别的应用、切回来；设置 → 通用 → 关掉“识别剪贴板中的分享口令”（`settings_catalog.dart:1457`）后复制另一个口令切回来；用文件管理器把一个 m3u 文件“打开方式”选纯粹直播；复制一个哔哩哔哩直播间链接后直接进工具箱 | 重开后约 1 秒弹“进入直播间”，点进入能播；同一口令切回来不再问；关掉设置后不问；HyperOS 不应每次回前台都提示“已读取剪贴板”；m3u 导入网络电视并提示结果；工具箱和口令提示不会对同一个链接各弹一次（I08 已知问题，有就开 O03 任务） |
+| 20. 在直播间分享一次（得到口令）→ 分享面板选“复制”→ 杀掉测试包 → 重新打开；再切到别的应用、切回来；设置 → 通用 → 关掉“识别剪贴板中的分享口令”（`settings_catalog.dart:1457`）后复制另一个口令切回来；用文件管理器把一个 m3u 文件“打开方式”选刷界；复制一个哔哩哔哩直播间链接后直接进工具箱 | 重开后约 1 秒弹“进入直播间”，点进入能播；同一口令切回来不再问；关掉设置后不问；HyperOS 不应每次回前台都提示“已读取剪贴板”；m3u 导入网络电视并提示结果；工具箱和口令提示不会对同一个链接各弹一次（I08 已知问题，有就开 O03 任务） |
 | 21. 搜索框粘贴一个哔哩哔哩直播链接 | 直接进房（CHECKLIST 4.2） |
 | 22. 刷新设置：开“开启关注自动刷新”、间隔改 5 分钟；回到关注页放 6 分钟；切到别的应用 20 秒回来；10 秒内再切走切回；测完关掉定时 | 定时到了卡片的开播状态静默更新；回前台刷新一次；15 秒内不重复；同一时间只有一轮（I04.1） |
 | 23. 平台显示与授权 → 标签管理：加两个标签（空名、同名、16 个字各试一次）；拖动排序；置顶；删除一个；卡片长按“设置标签”勾选并就地新建一个；回关注页按标签筛选 | 三种错误都报；拖完按新顺序显示、不跳回；第一个的置顶是实心图钉、不能点；删除前说明有几个直播间会去掉这个标签；筛选结果对（I07.1、A09.10） |
@@ -149,15 +149,15 @@
 | 36. 开后台播放后按 Home、开始录制，看状态栏和通知栏的小图标；系统设置 → 通知里看本应用的通知类别 | 播放是自己的小图标（不是白方块）；录制是实心圆里挖出一个方块；通知类别名“录制”“录制提醒”（c2、c3） |
 | 37. 进系统画中画，点窗口里的暂停，再点播放 | 图标跟着变，画面暂停和继续（c7） |
 | 38. 桌面看图标；（有的话）打开系统的主题图标 | 图标铺满圆；主题图标是单色层（c8） |
-| 39. 浅色、深色主题各冷启动一次（`adb shell am force-stop com.mystyle.purelive.v4dev` 后点图标） | 启动画面底色浅 `#FAF8FF`、深 `#121318`，图标没有白圈，接着应用的启动页不闪白（c9） |
+| 39. 浅色、深色主题各冷启动一次（`adb shell am force-stop com.tudoukey.swipeworld.v4dev` 后点图标） | 启动画面底色浅 `#FAF8FF`、深 `#121318`，图标没有白圈，接着应用的启动页不闪白（c9） |
 | 40. 从别的应用分享一段不含直播链接的文字给本应用；再分享一个直播链接 | 前者“分享的内容里没有能打开的直播间链接”；后者先“正在打开分享的直播间…”再进房（c10、c11） |
 | 41. 系统设置里关掉测试包的通知；打开设置里的“后台播放”；去设置打开通知后回来 | 说明写“通知权限已关闭”和“去设置”；回来后开关自动打开（c13） |
-| 42. 清除测试包数据（`adb shell pm clear com.mystyle.purelive.v4dev`，先用 S02.4 的完整备份留底）后第一次点录制；录制目录换到公共目录 | 先问通知权限（“以后再说”也能录）；公共目录先说明“所有文件访问”（c14）；测完恢复备份 |
+| 42. 清除测试包数据（`adb shell pm clear com.tudoukey.swipeworld.v4dev`，先用 S02.4 的完整备份留底）后第一次点录制；录制目录换到公共目录 | 先问通知权限（“以后再说”也能录）；公共目录先说明“所有文件访问”（c14）；测完恢复备份 |
 | 43. 看过两个直播间后，桌面长按图标 | “搜索直播”“录制中心”和最近两个直播间，点了能进（c15） |
 
 ## 风险和注意
 
-- 只点测试包：每次输入前确认前台；不要打开、不要截图 3.x 的 `com.mystyle.purelive`。
+- 只点测试包：每次输入前确认前台；不要打开、不要截图 3.x 的 `com.tudoukey.swipeworld`。
 - 第 20 步的口令是测试包自己生成的；不能用 3.x 生成（D-019）。
 - 第 4 步要求同一 Wi-Fi 有 DLNA 设备；第 17、18 步要维护者自己的哔哩哔哩账号，Cookie 不进仓库、截图里打码。
 - 第 5 步关 Wi-Fi 时 adb 会断，只能维护者手持手机做；其余断网一律只断测试包（`iptables`），做完 `iptables -S OUTPUT` 确认没有残留。
@@ -167,7 +167,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 本机工作区；只提交文档：提交信息以 `[S02.6]` 开头（英文），例如 `[S02.6] stage 1 device results: wake lock, back, reconnect, cast`；不推 master。
 - 提交前：`python3 tools/docs/docs.py`、`python3 tools/docs/docs.py --check`。
 

@@ -3,7 +3,7 @@
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A08-弹幕界面/A08.3-弹幕屏蔽页/README.md](README.md)（第 1 版，用户已确认；M1、M2 按建议 A）；计划书 [specs/UI.md](../../../specs/UI.md) 第 3、5、7–10 节
 - 一并处理的跨任务待同步：A08.1 → A08.3（用 A08.1 的屏蔽管理组件，E4）；A08.3 → A11.3（设置入口改名“弹幕屏蔽”，只改了翻译文字，见 c5）
-- 改动的目录：`apps/pure_live/lib/features/shield/`、`apps/pure_live/lib/shared/danmaku/block_manager.dart`、翻译文件、门禁基线、文档。没有改原生部分，没有构建 APK
+- 改动的目录：`apps/swipe_world/lib/features/shield/`、`apps/swipe_world/lib/shared/danmaku/block_manager.dart`、翻译文件、门禁基线、文档。没有改原生部分，没有构建 APK
 
 ## 逐条对照
 

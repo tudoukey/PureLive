@@ -2,7 +2,7 @@
 
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A09-浏览界面/A09.4-分区/README.md](README.md)（用户已确认；X1、X2、X4 按 A；X3 由协调员 2026-10-01 改为对话框，见下）
-- 改动的目录：`apps/pure_live/lib/features/areas/`、翻译文件
+- 改动的目录：`apps/swipe_world/lib/features/areas/`、翻译文件
 
 ## 逐条对照
 

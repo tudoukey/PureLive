@@ -20,8 +20,8 @@
 - 卡片封面：`packages/live_ui/lib/src/widgets/live_room_card.dart:352-362`：`AspectRatio(16/9)` 里的 `Stack`，第一个子组件 `ClipRRect(borderRadius: radius, child: coverImage())`（注释“The only clip of the card (U.4a, performance)”）；下播时上面一层 `DecoratedBox(color: offlineDim, borderRadius: radius)`（`:363-366`，本来就是装饰圆角）；平台、回放、人数等小块在上面。
 - `coverImage()`（`:240-255`）：地址为空时占位；否则 `LayoutBuilder` 算解码宽度 `(width × dpr).round().clamp(240, 720)`，返回 `LiveNetworkImage(url:, memCacheWidth:, placeholder:, error:)`。
 - `LiveNetworkImage`（`packages/live_ui/lib/src/widgets/network_image.dart`）：`CachedNetworkImage(imageUrl:, cacheKey: config.imageCacheKey(url), httpHeaders: config.imageHeaders?.call(url), cacheManager: config.imageCacheManager, fit: cover, memCacheWidth:, filterQuality: low, fadeInDuration: zero, fadeOutDuration: zero, useOldImageOnUrlChange: true, placeholder:, errorWidget:)`。即使淡入时长是 0，octo_image 仍给图套一层 `FadeTransition`（不透明度 1），它是重绘边界，所以裁剪变成独立的层。
-- 基准：`apps/pure_live/integration_test/perf_test.dart:246-268` 的 P4 场景，对三种画法各测一次；`CornerGrid`（`:287`）用本机 300 张不同的封面（`ResizeImage(MemoryImage)`，解码宽度同卡片），`clipOverFade`（`:312`）= `ClipRRect` + `FadeTransition(kAlwaysCompleteAnimation)` + `Image`，`clip`（`:319`）= 只有 `ClipRRect`，`decoration`（`:323`）= `BoxDecoration(borderRadius:, image: DecorationImage(...))`。
-- 跑法和判定：R01.1 的 [verify.md](../R01.1-基准测试和渲染开销/verify.md) 第 1 部分；结果在 `apps/pure_live/build/perf/perf-<时间>.json` 的各场景 `rasterMs.p90`。
+- 基准：`apps/swipe_world/integration_test/perf_test.dart:246-268` 的 P4 场景，对三种画法各测一次；`CornerGrid`（`:287`）用本机 300 张不同的封面（`ResizeImage(MemoryImage)`，解码宽度同卡片），`clipOverFade`（`:312`）= `ClipRRect` + `FadeTransition(kAlwaysCompleteAnimation)` + `Image`，`clip`（`:319`）= 只有 `ClipRRect`，`decoration`（`:323`）= `BoxDecoration(borderRadius:, image: DecorationImage(...))`。
+- 跑法和判定：R01.1 的 [verify.md](../R01.1-基准测试和渲染开销/verify.md) 第 1 部分；结果在 `apps/swipe_world/build/perf/perf-<时间>.json` 的各场景 `rasterMs.p90`。
 - 旧位置：R01.1 记录和 V03.2 调研写的 `room_card.dart:396` 已过时（`packages/live_ui/lib/src/widgets/room_card.dart` 现在是 126 行的数据类）。
 
 ## 3.x 基线
@@ -34,7 +34,7 @@
 1. `AGENTS.md`、`docs/PROCESS.md`（第 3.3 节阶段、第 10 节真机、第 14 节规则）。
 2. `docs/specs/UI.md` 第 9 节；`docs/specs/ENGINEERING.md`（`live_ui` 的依赖规则）。
 3. 本文件夹的 `README.md`；`docs/R-性能和流畅度/R01-基准和测量/README.md`；`docs/R-性能和流畅度/R01-基准和测量/R01.1-基准测试和渲染开销/record.md`（“偏差和原因”第 2 条、“要在 K90 上看的”）和 `verify.md`；`docs/V-需求和反馈/V03-审查和调研/V03.2-流畅度、刷新率、分辨率调研/README.md` 第 4 节。
-4. 代码：`packages/live_ui/lib/src/widgets/live_room_card.dart`、`network_image.dart`；`apps/pure_live/integration_test/perf_test.dart`、`perf/frame_report.dart`。
+4. 代码：`packages/live_ui/lib/src/widgets/live_room_card.dart`、`network_image.dart`；`apps/swipe_world/integration_test/perf_test.dart`、`perf/frame_report.dart`。
 
 ## 范围
 
@@ -56,7 +56,7 @@
   - `the cover is rounded by decoration, not by a clip`：pump 一张有封面的卡片（测试用内存图片或假的缓存管理器），断言封面区域没有 `ClipRRect`（或层树里没有 `ClipRRectLayer`），有带 `borderRadius` 和 `DecorationImage` 的 `DecoratedBox`；改之前会失败。
   - `placeholder and error still show`：地址为空、图片失败时显示占位。
   - `offline dim keeps its rounded corners`：下播卡片的变暗层还在。
-- 现有的卡片测试（`packages/live_ui/test/` 里 `LiveRoomCard` 的用例、`apps/pure_live/test/features/popular/popular_test.dart`）不改断言照样通过。
+- 现有的卡片测试（`packages/live_ui/test/` 里 `LiveRoomCard` 的用例、`apps/swipe_world/test/features/popular/popular_test.dart`）不改断言照样通过。
 - 定时器至少 1 秒；不访问真实网络。
 
 ## 真机验证（维护者在 K90 上做）
@@ -70,16 +70,16 @@
 
 ## 风险和注意
 
-- 基准会把 profile 基准包装成 `com.mystyle.purelive.v4dev`，覆盖手机上现有的测试包；跑完重装。只点测试包（D-019）。
+- 基准会把 profile 基准包装成 `com.tudoukey.swipeworld.v4dev`，覆盖手机上现有的测试包；跑完重装。只点测试包（D-019）。
 - 两次结果差得多时（例如另一个场景也波动 >1 毫秒），说明手机状态不稳（温度、后台），等手机凉下来再跑，不要用一次的数字下结论。
 - 装饰圆角会失去 `CachedNetworkImage` 的 `useOldImageOnUrlChange`（换地址时保留旧图），要在底层自己保留，或接受换地址时短暂露出占位——在记录里写清。
 - 可能冲突的文件：`live_room_card.dart`（A09 浏览界面的任务、A02 组件任务）。
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/R01.2` 或本机工作区；提交信息以 `[R01.2]` 开头（英文）；不推 master。
-- 提交前（改了代码时）：`packages/live_ui` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`apps/pure_live` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前（改了代码时）：`packages/live_ui` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 - 构建 profile 包和跑基准时不要同时跑门禁；跑完 `./gradlew --stop`。
 
 ## 停下时（额度或时间不够）

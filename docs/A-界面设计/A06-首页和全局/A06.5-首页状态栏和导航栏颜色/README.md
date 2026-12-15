@@ -32,12 +32,12 @@
 
 **v4 现在**
 
-- 没有 3.x `MobileManager` 那样的启动时全局设置（全 `apps/pure_live/lib` 搜 `setSystemUIOverlayStyle` 只有首页一处）。
-- 启动页 `apps/pure_live/lib/features/splash/splash_page.dart:95-98`：`AnnotatedRegion<SystemUiOverlayStyle>`，值是 `SystemUiOverlayStyle.light`（深色主题）或 `.dark`（浅色主题）`.copyWith(statusBarColor: 透明)`。Flutter 的这两个常量（Flutter SDK 3.47.5 的 `packages/flutter/lib/src/services/system_chrome.dart:316-330`）都带 `systemNavigationBarColor: Color(0xFF000000)` 和 `systemNavigationBarIconBrightness: Brightness.light`，所以启动页期间导航栏是黑底、浅色图标，浅色主题也一样。
-- 首页 `apps/pure_live/lib/features/home/home_page.dart:58-67`：照 3.x 设状态栏透明、导航栏颜色取 `navigationBarTheme.backgroundColor`（v4 的主题同样没设，是 null），然后 `edgeToEdge`。导航栏图标深浅没人设，启动页留下的“浅色图标”可能一直保留。
+- 没有 3.x `MobileManager` 那样的启动时全局设置（全 `apps/swipe_world/lib` 搜 `setSystemUIOverlayStyle` 只有首页一处）。
+- 启动页 `apps/swipe_world/lib/features/splash/splash_page.dart:95-98`：`AnnotatedRegion<SystemUiOverlayStyle>`，值是 `SystemUiOverlayStyle.light`（深色主题）或 `.dark`（浅色主题）`.copyWith(statusBarColor: 透明)`。Flutter 的这两个常量（Flutter SDK 3.47.5 的 `packages/flutter/lib/src/services/system_chrome.dart:316-330`）都带 `systemNavigationBarColor: Color(0xFF000000)` 和 `systemNavigationBarIconBrightness: Brightness.light`，所以启动页期间导航栏是黑底、浅色图标，浅色主题也一样。
+- 首页 `apps/swipe_world/lib/features/home/home_page.dart:58-67`：照 3.x 设状态栏透明、导航栏颜色取 `navigationBarTheme.backgroundColor`（v4 的主题同样没设，是 null），然后 `edgeToEdge`。导航栏图标深浅没人设，启动页留下的“浅色图标”可能一直保留。
 - 页面的 `AppBar` 按自己的底色设状态栏图标（Flutter SDK 的 `packages/flutter/lib/src/material/app_bar.dart:886-900`，只管状态栏，不管导航栏）。
-- 直播间全屏：`apps/pure_live/lib/features/live_play/live_play_page.dart:550`、`:571` 进 `immersiveSticky`，`:595-606` 的 `_restoreSystemUi` 退回 `edgeToEdge`，不碰样式。
-- 原生 `apps/pure_live/android/app/src/main/res/values/styles.xml:17`、`values-night/styles.xml:17` 同 3.x（导航栏透明）。
+- 直播间全屏：`apps/swipe_world/lib/features/live_play/live_play_page.dart:550`、`:571` 进 `immersiveSticky`，`:595-606` 的 `_restoreSystemUi` 退回 `edgeToEdge`，不碰样式。
+- 原生 `apps/swipe_world/android/app/src/main/res/values/styles.xml:17`、`values-night/styles.xml:17` 同 3.x（导航栏透明）。
 
 ## 各版的经过
 
@@ -85,6 +85,6 @@
 ## 实现和验证（开发后补）
 
 - 根因（读代码，Flutter SDK 3.47.5）：Flutter 每帧按页面顶部和底部的 `AnnotatedRegion` 设系统栏（`rendering/view.dart` 的 `_updateSystemChrome`）；底部没有区域时只用顶部的样式，`AppBar` 的样式不含导航栏字段（`null` 表示不改）。启动页整页的区域用 `SystemUiOverlayStyle.light/dark`（`system_chrome.dart:316-330`，黑色导航栏、浅色图标），离开后没有任何区域或调用再设导航栏图标；首页那一段（3.x 照搬）只设状态栏透明和 `null` 的导航栏颜色。所以浅色主题下导航栏图标一直是启动页留下的浅色（Android 15 起底色不生效，但图标深浅生效），Android 14 及以下还有一块黑色导航栏。
-- 改动：新文件 `apps/pure_live/lib/app/system_bars.dart`：`systemBarsStyle(brightness)`（状态栏、导航栏、分隔线透明，图标跟主题）和 `SystemBarsScope`（整页的 `AnnotatedRegion`）；`app/app.dart` 的 `MaterialApp.builder` 用它包住所有页面，主题变化时随之重建；启动页的区域改用 `systemBarsStyle`；首页去掉那一段 `setSystemUIOverlayStyle`，只留 `edgeToEdge`。不碰全屏进出（A07.4）、原生 `styles.xml`、`systemNavigationBarContrastEnforced`（三键导航的系统遮罩照旧）。
+- 改动：新文件 `apps/swipe_world/lib/app/system_bars.dart`：`systemBarsStyle(brightness)`（状态栏、导航栏、分隔线透明，图标跟主题）和 `SystemBarsScope`（整页的 `AnnotatedRegion`）；`app/app.dart` 的 `MaterialApp.builder` 用它包住所有页面，主题变化时随之重建；启动页的区域改用 `systemBarsStyle`；首页去掉那一段 `setSystemUIOverlayStyle`，只留 `edgeToEdge`。不碰全屏进出（A07.4）、原生 `styles.xml`、`systemNavigationBarContrastEnforced`（三键导航的系统遮罩照旧）。
 - 测试：`test/features/splash/splash_page_test.dart`（浅色、深色下启动页的样式：导航栏和分隔线透明、图标跟主题）、`test/features/home/home_test.dart`（Android 目标平台下 `SystemChrome.latestStyle`：浅色、深色切换不重启都对）；改之前都失败。
 - 真机：照 [brief.md](brief.md)“真机验证”1～5 看，截图放 `verify/`；三键导航的系统遮罩如果难看，再决定要不要关。

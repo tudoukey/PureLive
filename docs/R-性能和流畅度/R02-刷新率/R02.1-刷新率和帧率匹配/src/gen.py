@@ -2,7 +2,7 @@
 diagram of which rate is used when.
 v3 (tag v3.2.11): general_settings_page.dart:24-39 (row), :173-209 (texts);
 common/widgets/adaptive_refresh_rate_scope.dart (policy);
-android/app/src/main/kotlin/com/mystyle/pure_live/MainActivity.kt:304-377.
+android/app/src/main/kotlin/com/mystyle/swipe_world/MainActivity.kt:304-377.
 The refresh-rate row and dialog are U.6d's confirmed design (d3, d4); this
 task adds one switch and the playback policy.
     python3 docs/ui/compare/U.2i/src/gen.py && python3 tools/ui/mock/render.py docs/ui/compare/U.2i/src/ --annotate"""

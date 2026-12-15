@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 13-1～13-4）记在 [record.md](record.md)；弹幕由 D01.13 接上
 - 旧编号：M4.13、M4.U.13、T02b.4
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)（分区身份带命名空间）、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；弹幕 [D01.13](../../../D-弹幕/D01-平台弹幕协议/D01.13-猫耳FM弹幕/README.md)（用这里的 `MissevanDanmakuArgs` 和游客会话地址）；画质 id 迁移在 J02.1；决定 D-001、D-017、D-018
-- 代码：`packages/live_core/lib/src/sites/missevan/`（`missevan_api.dart` 634 行解析，`missevan_site.dart` 293 行请求编排）；样本 `fixtures/missevan/`（ls 共 16 项：14 组接口录制（含游客会话 `S05-user-info`），另有 `legacy_expected.dart` 补出 3.x 冻结输出和弹幕样本目录 `danmaku/`）；应用在 `apps/pure_live/lib/app/platforms.dart:164` 建 `MissevanSite(http)`；分区图标的拼图表在 `apps/pure_live/lib/features/areas/area_artwork.dart:9`
+- 代码：`packages/live_core/lib/src/sites/missevan/`（`missevan_api.dart` 634 行解析，`missevan_site.dart` 293 行请求编排）；样本 `fixtures/missevan/`（ls 共 16 项：14 组接口录制（含游客会话 `S05-user-info`），另有 `legacy_expected.dart` 补出 3.x 冻结输出和弹幕样本目录 `danmaku/`）；应用在 `apps/swipe_world/lib/app/platforms.dart:164` 建 `MissevanSite(http)`；分区图标的拼图表在 `apps/swipe_world/lib/features/areas/area_artwork.dart:9`
 
 ## 目标
 

@@ -7,9 +7,9 @@
 
 ## 目标
 
-- 新仓库 `wzgrx/PureLive`（公开、独立，不是分支）：代码从 5.0.0 这一版开始一个干净的提交，README 写新版本和全部平台；发布页 v5.0.0 上传六个包和 `SHA256SUMS.txt`；`assets/version.json`、`assets/releases.json` 在新仓库的 master。
+- 新仓库 `tudoukey/SwipeWorld`（公开、独立，不是分支）：代码从 5.0.0 这一版开始一个干净的提交，README 写新版本和全部平台；发布页 v5.0.0 上传六个包和 `SHA256SUMS.txt`；`assets/version.json`、`assets/releases.json` 在新仓库的 master。
 - 应用从 5.0.0 起读新仓库的更新文件（`update_feed.dart` 的 `updateRepository`）。
-- 旧仓库 `wzgrx/pure_live` 保留：它的 `assets/version.json` 改成 5.0.0、下载地址指向新仓库的发布页，3.x、4.x 的设备照常收到提示；README 开头写“已搬到 wzgrx/PureLive”。
+- 旧仓库 `tudoukey/SwipeWorld` 保留：它的 `assets/version.json` 改成 5.0.0、下载地址指向新仓库的发布页，3.x、4.x 的设备照常收到提示；README 开头写“已搬到 tudoukey/SwipeWorld”。
 
 ## 版本
 

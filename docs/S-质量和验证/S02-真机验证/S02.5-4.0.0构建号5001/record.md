@@ -2,9 +2,9 @@
 
 ## 2026-10-08 第一次（K90，阶段 1 的一部分）
 
-- 构建：master `a94404124`（代码和 `1ac3515f8` 相同）的 profile 测试包 `com.mystyle.purelive.v4dev`；K90 自动旋转关、竖屏。
+- 构建：master `a94404124`（代码和 `1ac3515f8` 相同）的 profile 测试包 `com.tudoukey.swipeworld.v4dev`；K90 自动旋转关、竖屏。
 - 房间：哔哩哔哩热门“德云色 绝区零1.6剧情启动！”（横屏流，弹幕多，有醒目留言）。
-- 只断测试包网络的方法（以后 1A-06、1B-04、4B 都用它）：`adb shell cmd connectivity set-chain3-enabled true`；`adb shell cmd connectivity set-package-networking-enabled false com.mystyle.purelive.v4dev`；恢复时 `... true ...`；测完 `set-chain3-enabled false`。
+- 只断测试包网络的方法（以后 1A-06、1B-04、4B 都用它）：`adb shell cmd connectivity set-chain3-enabled true`；`adb shell cmd connectivity set-package-networking-enabled false com.tudoukey.swipeworld.v4dev`；恢复时 `... true ...`；测完 `set-chain3-enabled false`。
 - K90 开着小米“选择朗读”无障碍服务（`SelectToSpeakService`），Flutter 因此认为在用读屏（`accessibleNavigation`），影响带操作的提示条（见 A02.4）。
 
 | 编号 | 结果 |

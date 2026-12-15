@@ -39,8 +39,8 @@
 
 | 方面 | 3.x（文件:行） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 设置开关 | `enableDanmakuTapInteraction`、`enableDanmakuLongPressInteraction` 默认开，每条弹幕按开关带回调（`lib/modules/live_play/widgets/video_player/video_controller.dart:217-220`） | 同名设置（默认开），在 `apps/pure_live/lib/features/live_play/player/player_view.dart:416-421` 读；长按手势只在长按开关开着时挂上（`:658-665`） | 照 3.x（做到） |
-| 命中 | 弹幕层 `triggerItemAt`，手势层把点的位置转给弹幕层（`video_controller.dart:258-263`、`:984-995`） | `DanmakuOverlayState.messageAt`（`apps/pure_live/lib/shared/danmaku/danmaku_overlay.dart:292`，按这一帧的位置、四周放宽 4、叠着时取后进来的）；`_danmakuAt`（`player_view.dart:416-439`） | 照 3.x，点按在按下的那一刻问（做到） |
+| 设置开关 | `enableDanmakuTapInteraction`、`enableDanmakuLongPressInteraction` 默认开，每条弹幕按开关带回调（`lib/modules/live_play/widgets/video_player/video_controller.dart:217-220`） | 同名设置（默认开），在 `apps/swipe_world/lib/features/live_play/player/player_view.dart:416-421` 读；长按手势只在长按开关开着时挂上（`:658-665`） | 照 3.x（做到） |
+| 命中 | 弹幕层 `triggerItemAt`，手势层把点的位置转给弹幕层（`video_controller.dart:258-263`、`:984-995`） | `DanmakuOverlayState.messageAt`（`apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart:292`，按这一帧的位置、四周放宽 4、叠着时取后进来的）；`_danmakuAt`（`player_view.dart:416-439`） | 照 3.x，点按在按下的那一刻问（做到） |
 | 控制条范围 | `shouldHandleVideoSurfaceTap`（`lib/modules/live_play/widgets/video_player/video_controller_panel.dart:75`，用在 `:205`、`:235`） | `danmakuTapAllowed`（`player_view.dart:830`），条高按三种排布（内嵌、横屏、竖屏全屏，`:427-433`）；锁定时不问（`:417`） | 照 3.x（做到） |
 | 打开什么 | 暂停弹幕 → `DanmakuMessageActions.show`（模态底部面板）→ 关了 `resume`（`video_controller.dart:132-149`） | `_openMessage`（`player_view.dart:443-450`）：弹幕层 `held` 置真 → `showRoomMessageActions`（`features/live_play/danmaku/message_panel.dart:20`）→ 关了恢复 | 和列表长按同一个面板（做到） |
 | 长按后的点按 | 长按后 1 秒内的点按不再开第二次（`video_controller.dart:132-149`） | 不需要：手势竞争里长按赢了就不会再有点按 | — |
@@ -78,7 +78,7 @@
 
 ## 验证
 
-- 自动测试：`apps/pure_live/test/features/live_play/live_play_page_test.dart` 2 个：点一条飞着的弹幕出面板三项、弹幕停住、关了继续，长按出同一个面板；点按开关关时只切换控制层，另测控制条范围不命中。弹幕层的命中和停住在 `apps/pure_live/test/shared/danmaku_overlay_test.dart`（D03.1）。开发前列的测试项（原“测试和验证”）：弹幕层按位置命中；开关关时点弹幕只切换控制层；命中后出面板三项、弹幕层暂停、关了继续；控制条范围不命中。
+- 自动测试：`apps/swipe_world/test/features/live_play/live_play_page_test.dart` 2 个：点一条飞着的弹幕出面板三项、弹幕停住、关了继续，长按出同一个面板；点按开关关时只切换控制层，另测控制条范围不命中。弹幕层的命中和停住在 `apps/swipe_world/test/shared/danmaku_overlay_test.dart`（D03.1）。开发前列的测试项（原“测试和验证”）：弹幕层按位置命中；开关关时点弹幕只切换控制层；命中后出面板三项、弹幕层暂停、关了继续；控制条范围不命中。
 - 真机：**没验证**。记录“没验证的”写的是“K90：真机上点小字弹幕好不好点中”，对应 [CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 2 节第 6 条（“打开设置里的‘点按 / 长按’，在画面上点或长按一条飞过的弹幕 → 出现同样的三项”）。登记表却是“完成”（见[子分类页](../README.md)“已知问题”和本单元报告的建议）。
 
 ## 留下的问题

@@ -2,7 +2,7 @@
 
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A09-浏览界面/A09.7-搜索/README.md](README.md)（用户已确认；X1～X4 按 A）；卡片见 [A09.1 记录](../A09.1-房间卡片/record.md)
-- 改动的目录：`apps/pure_live/lib/features/search/`（`search_view.dart`、`search_widgets.dart`、`search_scope.dart`、`search_capability.dart`）、`packages/live_ui`（只做添加，见下）、翻译文件。没有改原生部分，没有构建 APK，没有往手机安装
+- 改动的目录：`apps/swipe_world/lib/features/search/`（`search_view.dart`、`search_widgets.dart`、`search_scope.dart`、`search_capability.dart`）、`packages/live_ui`（只做添加，见下）、翻译文件。没有改原生部分，没有构建 APK，没有往手机安装
 
 ## 逐条对照
 
@@ -68,7 +68,7 @@
 
 和新设计冲突、照实改的旧测试：“搜索范围 3/3”按钮去掉了（X3 A 合进说明行和面板），改为检查说明行文字；范围对话框改成面板（没有“确认”，关闭即生效）；网页搜索不再由搜索页直接开浏览器，改为检查传给网页搜索页的参数。
 
-live_ui `app_menu_test.dart` +2（小菜单当前项、`PageTitle`）。全部：`apps/pure_live` 417 个、`live_ui` 69 个通过。
+live_ui `app_menu_test.dart` +2（小菜单当前项、`PageTitle`）。全部：`apps/swipe_world` 417 个、`live_ui` 69 个通过。
 
 ## 没做的
 

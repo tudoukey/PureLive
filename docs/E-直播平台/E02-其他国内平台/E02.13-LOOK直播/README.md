@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 32-1～32-7）记在 [record.md](record.md)；聊天由 D01.29 接上
 - 旧编号：M4.32、M4.U.32、T02b.13
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)（-10 原以为是受限，核实后是禁播）；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；聊天 [D01.29](../../../D-弹幕/D01-平台弹幕协议/D01.29-LOOK直播弹幕/README.md)（用 `LookLiveDanmakuArgs`）；卡片“仅限 App”标记在 A09.1；决定 D-001、D-017、D-018
-- 代码：`packages/live_core/lib/src/sites/looklive/`（`looklive_api.dart` 1021 行解析和 weapi 加密，`looklive_site.dart` 377 行请求编排）；样本 `fixtures/looklive/`（ls 共 11 项：9 组接口录制，另有 `legacy_expected.dart` 补出 3.x 冻结输出和弹幕样本目录 `danmaku/`）；应用在 `apps/pure_live/lib/app/platforms.dart:184` 建 `LookLiveSite(http)`
+- 代码：`packages/live_core/lib/src/sites/looklive/`（`looklive_api.dart` 1021 行解析和 weapi 加密，`looklive_site.dart` 377 行请求编排）；样本 `fixtures/looklive/`（ls 共 11 项：9 组接口录制，另有 `legacy_expected.dart` 补出 3.x 冻结输出和弹幕样本目录 `danmaku/`）；应用在 `apps/swipe_world/lib/app/platforms.dart:184` 建 `LookLiveSite(http)`
 
 ## 目标
 
@@ -56,7 +56,7 @@
 
 ## 留下的问题
 
-- 搜索说明和适配器不符：适配器对非房间号的关键词会在两个推荐列表的第 1 页里按主播名、标题筛选，但应用的搜索能力表把 LOOK 记为 `roomLookup`（`apps/pure_live/lib/features/search/search_capability.dart:139`，提示“只能用房间号或直播链接查找”），FEATURES.md 第 14 节也写“只能按房间号查”；应改为 `showcaseSnapshot`（“只在平台当前推荐的直播里按昵称筛选”）。没有任务管。
+- 搜索说明和适配器不符：适配器对非房间号的关键词会在两个推荐列表的第 1 页里按主播名、标题筛选，但应用的搜索能力表把 LOOK 记为 `roomLookup`（`apps/swipe_world/lib/features/search/search_capability.dart:139`，提示“只能用房间号或直播链接查找”），FEATURES.md 第 14 节也写“只能按房间号查”；应改为 `showcaseSnapshot`（“只在平台当前推荐的直播里按昵称筛选”）。没有任务管。
 - -10、-4、-2、购票的真实房间都没找到（房间号很稀疏），按官网脚本和合成用例测；`code` 424、555（私密房密码框）的回答形状没录到。
 - 类型 19（音乐节）、51、`liveType` 不是 1、2 的房间没有样本；`liveType` 不是 1、2 的房间接口仍照 3.x 报 `ApiChanged`。
 - 搜索只能筛两个推荐列表的第 1 页（平台没有匿名搜索接口）。

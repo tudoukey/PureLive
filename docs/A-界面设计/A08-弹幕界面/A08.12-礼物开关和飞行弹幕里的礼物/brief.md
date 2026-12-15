@@ -17,7 +17,7 @@
 
 ## 现状（读代码得出）
 
-- 设置组件 `apps/pure_live/lib/shared/danmaku/chat_list_settings.dart`（`showChatGifts` 一行 `:68-74`）、弹幕设置正文 `shared/danmaku/danmaku_settings_content.dart`（“显示”组）。
+- 设置组件 `apps/swipe_world/lib/shared/danmaku/chat_list_settings.dart`（`showChatGifts` 一行 `:68-74`）、弹幕设置正文 `shared/danmaku/danmaku_settings_content.dart`（“显示”组）。
 - 飞行弹幕：`room_controller.dart:1131`（只有聊天进 `_flying`）；`shared/danmaku/danmaku_overlay.dart`（队列：等待 120 条、最多等 5 秒、每帧进 4 条 `:221-228`；`LiveMessagePlacement`；表情图 `ChatEmoteSegment`）。
 - 多画面 `features/multiview/logic/multiview_controller.dart:1002` 丢掉礼物；小窗 `features/live_play/mini/compact_danmaku.dart`。
 - 设置存储 `packages/live_store/lib/src/settings/settings.dart`；搜索 `features/settings/settings_catalog.dart`。
@@ -47,8 +47,8 @@
 ## 测试
 
 - `packages/live_store/test/`：三个设置默认关、备份往返、3.x 备份不带它们。
-- `apps/pure_live/test/features/live_play/`：只显示值钱时普通礼物不进列表；换算成元的文字；开飞行弹幕后值钱的礼物进 `flying`、普通的不进；每秒第 4 条不上画面；很值钱的放顶部；连击只飞两次。
-- `apps/pure_live/test/shared/danmaku_overlay_test.dart`：礼物样式录进 Picture，不增加每帧开销。
+- `apps/swipe_world/test/features/live_play/`：只显示值钱时普通礼物不进列表；换算成元的文字；开飞行弹幕后值钱的礼物进 `flying`、普通的不进；每秒第 4 条不上画面；很值钱的放顶部；连击只飞两次。
+- `apps/swipe_world/test/shared/danmaku_overlay_test.dart`：礼物样式录进 Picture，不增加每帧开销。
 - 多画面、小窗各一个用例。
 - `live_play_tabs_test.dart`、`settings_danmaku_test.dart`：设置行的位置、变灰、搜索。
 
@@ -68,7 +68,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`；`apps/pure_live` 全部 `flutter test`；`python3 tools/docs/owners.py --check`；推送前 `bash tools/gate/gate.sh --all`。
+- `source ~/tools/swipeworld-env.sh`；`apps/swipe_world` 全部 `flutter test`；`python3 tools/docs/owners.py --check`；推送前 `bash tools/gate/gate.sh --all`。
 - 分支 `ai/A08.12`；提交信息以 `[A08.12]` 开头（英文）；不推 master。
 
 ## 停下时（额度或时间不够）

@@ -46,7 +46,7 @@ final class BaiduLiveSite extends LiveSite
         LivePlayUrlResolver,
         LivePlayRecoveryResolver {
   /// Creates the adapter. Like 3.x, the feed names this client
-  /// `pc-<clock>purelivedev` and every room command a new
+  /// `pc-<clock>swipeworlddev` and every room command a new
   /// `pc-<clock>baidulive`; `deviceId` replaces both (tests), [now] the
   /// clock. [preferH264] reads "优先 H.264" (on by default, the setting
   /// shared with 8-8, 14-5, 22-3 and 33-2) at each call: on, a room's
@@ -67,7 +67,7 @@ final class BaiduLiveSite extends LiveSite
   static bool _on() => true;
 
   /// The feed's device id, made once per adapter (3.x).
-  late final String _feedDevice = _deviceId ?? 'pc-${_now().microsecondsSinceEpoch.toRadixString(36)}purelivedev';
+  late final String _feedDevice = _deviceId ?? 'pc-${_now().microsecondsSinceEpoch.toRadixString(36)}swipeworlddev';
 
   /// Rooms remembered, by room id, oldest first.
   final LinkedHashMap<String, BaiduLiveRoom> _known = LinkedHashMap();

@@ -47,7 +47,7 @@ index 8175494..8338d91 100755
 -  local git_command="$(get_git_command "$repo_url" "$remote_name" "$to_dir.tmp" "$remote_type")"
 +  local valid_remote=() remote_type="" remote_name="" git_command=""
  	for i in $(seq 1 "$RETRIES_NO"); do
-+    # PureLive: resolve the ref on every try; a failed ls-remote left it empty for all 50.
++    # SwipeWorld: resolve the ref on every try; a failed ls-remote left it empty for all 50.
 +    if [[ -z $git_command ]]; then
 +      # shellcheck disable=2248,2207
 +      valid_remote=($(get_valid_remote "$repo_url" "$desired_branch"))

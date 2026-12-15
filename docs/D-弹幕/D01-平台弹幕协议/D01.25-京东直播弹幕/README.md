@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：平台
-- 来源：已批准升级 28-6“聊天（弹幕）”（[specs/UPGRADES.md](../../../specs/UPGRADES.md)）；3.x、归档 v4、pure_live_TV 都没有京东直播的聊天，这是新增功能，规格来自官网直播页脚本和录下的真实帧
+- 来源：已批准升级 28-6“聊天（弹幕）”（[specs/UPGRADES.md](../../../specs/UPGRADES.md)）；3.x、归档 v4、SwipeWorld_TV 都没有京东直播的聊天，这是新增功能，规格来自官网直播页脚本和录下的真实帧
 - 旧编号：M5.24、T06a.25
 - 相关：决定 D-001、D-017；框架 [D01.1](../D01.1-弹幕框架和过滤/README.md)；平台本身、新加的 `JdLiveDanmakuArgs` 和公告 [E02.9](../../../E-直播平台/E02-其他国内平台/E02.9-京东直播/README.md)（弹幕参数见它的 [record.md](../../../E-直播平台/E02-其他国内平台/E02.9-京东直播/record.md)）；下播后重连 [C01.1](../../../C-直播间/C01-进房和房间逻辑/C01.1-直播间主要流程/README.md)（B-24）；3.x 存下的旧公告由 [J02.1](../../../J-设置和数据/J02-存储和加密/J02.1-存储和迁移/record.md) 导入时清掉；详细记录 [record.md](record.md)
 
@@ -25,7 +25,7 @@
 
 | 方面 | 3.x（`~/ref/v3ref/lib/...`） | 现在 | 要做到 |
 |---|---|---|---|
-| 聊天 | `JdLiveSite.getDanmaku() => EmptyDanmaku()`（`core/site/jdlive/jd_live_site.dart:41`）；进房时弹幕区一条状态“此平台的远端弹幕尚未接入……”（`modules/live_play/controllers/danmaku_controller.dart:146～150`） | `JdLiveDanmakuConnection`（`packages/live_danmaku/lib/src/sites/jdlive.dart:384`）：时序 `defaultPolicy`（:407，节拍 20 s、无消息 200 s，没有加入计时）、`target`（:417）、`onOpen`（:432）即就绪、`onData`（:436）上报并在结束帧时关闭；握手 `_Resolver`（:455，`connect` :477、`_auth` :498）；应用登记在 `apps/pure_live/lib/app/platforms.dart:232` | 有聊天和人数（已做） |
+| 聊天 | `JdLiveSite.getDanmaku() => EmptyDanmaku()`（`core/site/jdlive/jd_live_site.dart:41`）；进房时弹幕区一条状态“此平台的远端弹幕尚未接入……”（`modules/live_play/controllers/danmaku_controller.dart:146～150`） | `JdLiveDanmakuConnection`（`packages/live_danmaku/lib/src/sites/jdlive.dart:384`）：时序 `defaultPolicy`（:407，节拍 20 s、无消息 200 s，没有加入计时）、`target`（:417）、`onOpen`（:432）即就绪、`onData`（:436）上报并在结束帧时关闭；握手 `_Resolver`（:455，`connect` :477、`_auth` :498）；应用登记在 `apps/swipe_world/lib/app/platforms.dart:232` | 有聊天和人数（已做） |
 | 协议 | 无 | `JdLiveDanmakuProtocol`（:61）：加密常量（:66～79）、主播名（:83）、统计间隔 3.5 s（:89）、服务端空闲 180 s（:93）、无消息 200 s（:99）、`content`（:118）、`encrypt`（:131）、`request`（:140）、`auth`（:175）、`decode`（:237）、掩码 `_text`（:265）、`audience`（:292）、`chat`（:320）；`JdLiveChatAuth`（:16） | 与网页脚本的读法逐帧一致 |
 | 参数 | 无 | `live_core` 新加 `JdLiveDanmakuArgs(liveId)`（`packages/live_core/lib/src/sites/jdlive/jdlive_api.dart:179`）：进房和录制详情里直播中、不是仅限 App 的场次才有 | — |
 | 人数 | 列表只有累计观看（`pv`） | `audience.dart:228` 改为 `roomRealtime`（有累计）；进房后弹幕报正在观看 | 进房后有正在观看人数 |

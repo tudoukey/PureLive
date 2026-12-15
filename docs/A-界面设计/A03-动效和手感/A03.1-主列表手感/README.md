@@ -15,11 +15,11 @@
 
 | 方面 | 3.x（文件:行） | 改之前（4.0） | 现在（文件:行） |
 |---|---|---|---|
-| 刷新类列表的物理 | 套在 `EasyRefresh(child:)` 里（`lib/common/base/base_page_view_extension.dart:46`、`modules/history/history_page.dart:202`），列表自己不写 physics，用 easy_refresh 3.5.1 的 `_ERScrollPhysics`（继承 `BouncingScrollPhysics`，摩擦 0.135，越界阻力 0.52(1−x)²，不画拉伸） | `PureLiveScrollPhysics`（Android 是 Clamping + Material 3 拉伸） | `AppRefreshView` 的 `_RefreshScrollPhysics`（`packages/live_ui/lib/src/widgets/refresh_view.dart:448`），照 `_ERScrollPhysics` 移植，没有加依赖 |
+| 刷新类列表的物理 | 套在 `EasyRefresh(child:)` 里（`lib/common/base/base_page_view_extension.dart:46`、`modules/history/history_page.dart:202`），列表自己不写 physics，用 easy_refresh 3.5.1 的 `_ERScrollPhysics`（继承 `BouncingScrollPhysics`，摩擦 0.135，越界阻力 0.52(1−x)²，不画拉伸） | `SwipeWorldScrollPhysics`（Android 是 Clamping + Material 3 拉伸） | `AppRefreshView` 的 `_RefreshScrollPhysics`（`packages/live_ui/lib/src/widgets/refresh_view.dart:448`），照 `_ERScrollPhysics` 移植，没有加依赖 |
 | 下拉头 | `ClassicHeader`（`lib/plugins/global.dart:17-38`）：箭头 + 文字，触发距离 = 头部高度；字写反了（往下拉写“上拉刷新”，A02.1 P19）；关注页是 `MaterialHeader(clamping: true)`、触发 72（`modules/favorite/room_grid_view.dart:129-134`） | Material `RefreshIndicator` 圆圈（8 处） | 经典头 `_RefreshHeader`（`refresh_view.dart:544`）：“下拉刷新 → 松开刷新 → 正在刷新... → 刷新成功 / 刷新失败”，第二行“上次刷新时间 H:mm”；触发 = 头部高度（至少 70，`:83`） |
 | 快滑到顶 | 停住，不带出刷新头（`hitOver: false`） | 停 + 拉伸 | 停住（照 3.x） |
 | 上拉加载 | `ClassicFooter`（`global.dart:40-62`），离底 70 加载，到底“没有更多数据了” | 列表尾，离底 600 加载 | 列表尾照旧（离底 600）；还有更多时 `stopAtEnd` 让快滑停在列表尾（`AppRefreshView` 的参数） |
-| 其他列表 | Clamping，无效果 | Clamping + 拉伸 | 不变（`apps/pure_live/lib/app/app.dart:283-302` 的 `AppScrollBehavior`） |
+| 其他列表 | Clamping，无效果 | Clamping + 拉伸 | 不变（`apps/swipe_world/lib/app/app.dart:283-302` 的 `AppScrollBehavior`） |
 | 搜索平台条 | — | `overscroll: false`（唯一没有拉伸的横条） | 有拉伸（`features/search/search_widgets.dart`） |
 
 ## 结果
@@ -40,7 +40,7 @@
   7. 改了任务书没列的 `features/areas/area_card.dart`（给 `AreaGrid` 加 `physics` 参数，默认值不变）。
   8. 不算安全区（这几处列表都在标题栏或标签栏下面）。
   9. 3.x 的 WebDAV、备份页没有下拉刷新（4.0 加的），现在和其他列表一样。
-- 根因：3.x 的列表套在 `EasyRefresh` 里、自己不写 physics，实际用 `_ERScrollPhysics`；4.0 换成 `PureLiveScrollPhysics`（Android 上 Clamping + 拉伸）和 Material `RefreshIndicator`：减速快得多、列表在顶部不跟手、下拉的是圆圈；3.x 的字还是反的。
+- 根因：3.x 的列表套在 `EasyRefresh` 里、自己不写 physics，实际用 `_ERScrollPhysics`；4.0 换成 `SwipeWorldScrollPhysics`（Android 上 Clamping + 拉伸）和 Material `RefreshIndicator`：减速快得多、列表在顶部不跟手、下拉的是圆圈；3.x 的字还是反的。
 - 新翻译键（中 / 英）：`refresh_pull_to_refresh` 下拉刷新、`refresh_release_to_refresh` 松开刷新、`refresh_refreshing` 正在刷新...（3.x 键名）、`refresh_succeeded` 刷新成功、`refresh_failed` 刷新失败、`refresh_last_updated_at` 上次刷新时间 {time}（3.x 键名）；`AppIcons` 加 `refreshPull`、`refreshSucceeded`、`refreshFailed`。没有新设置。
 - 后来：A03.2 把弹簧常量 `appRefreshSpring` 挪进 `packages/live_ui/lib/src/theme/motion.dart`，改名 `AppMotion.refreshSpring`（`:41`），数值不变；“要回到 3.x 的软弹簧”现在改那一处。
 - 提交：合并提交 `42638dc3c`（2026-10-02，“Merge P02: refreshable lists feel like 3.x”）；记录 `6e9e0da7e`（登记表写的是这个）、`00a4508e5`（完成）。
@@ -84,8 +84,8 @@
 - 自动测试：新增 18 个、另有 6 处已有测试加了断言（改之前都会失败）：
   - `packages/live_ui/test/refresh_view_test.dart`（13）：各速度滑行；没有拉伸和光晕；下拉曲线和 3.x 一样；不够头部高度弹回；松开刷新、刷新中停住、刷新成功、1 秒后收回；失败写原因；快滑到顶停、到底弹回、`stopAtEnd`；手指拉过底弹回；`show()`；刷新中列表变长头部不动；手指按在头部上也能拖；字放大后头部变高。
   - `design_system_test.dart`：三个新图标。
-  - `apps/pure_live/test/features/popular/popular_test.dart`（+1）、`history/history_page_test.dart`（+1）、`web_dav/web_dav_page_test.dart`（+1）、`settings/settings_page_test.dart`（+1，设置页仍有拉伸）；`favorite_test.dart`、`areas_test.dart`、`backup_page_test.dart`、`search_test.dart`、`i18n_test.dart` 加断言。
-  - 合并时 `live_ui` 126 条、`apps/pure_live` 781 条通过；`python3 tools/gate/check_ui_structure.py` 通过。
+  - `apps/swipe_world/test/features/popular/popular_test.dart`（+1）、`history/history_page_test.dart`（+1）、`web_dav/web_dav_page_test.dart`（+1）、`settings/settings_page_test.dart`（+1，设置页仍有拉伸）；`favorite_test.dart`、`areas_test.dart`、`backup_page_test.dart`、`search_test.dart`、`i18n_test.dart` 加断言。
+  - 合并时 `live_ui` 126 条、`apps/swipe_world` 781 条通过；`python3 tools/gate/check_ui_structure.py` 通过。
 - 真机：待真机，步骤在 [verify.md](verify.md)；手感要请用户本人和 3.x 对比。
 
 ## 留下的问题

@@ -20,12 +20,12 @@
 - `tools/check_latest/bin/check_latest.dart:8-12`：参数 `--root`、`--json`、`--report-only`（落后也返回 0）、`--skip-pub`；`:46-53` 打印结果，`behind > 0` 且没加 `--report-only` 时退出码 1。
 - `tools/check_latest/lib/check_latest.dart:159` 的 `collect`：工具链 Flutter、Gradle、AGP、Kotlin、JDK、NDK、compileSdk、build-tools、mpv、FFmpeg（`:175-224`），media_kit 上游最新提交（`:225-229`），然后每个 pub 依赖（`:230-235`，`pub.dev/api/packages/<名>`）；`Fetcher`（`:129`）每个请求 60 秒超时，带 `GITHUB_TOKEN` 时加授权头。
 - 版本写在几处（除 `toolchain.env` 外）：
-  - Gradle：`apps/pure_live/android/gradle/wrapper/gradle-wrapper.properties`（`gradle-9.8.0-all.zip`）。
-  - AGP：`apps/pure_live/android/settings.gradle.kts:23`（`com.android.application` `9.4.1`）。
-  - compileSdk、targetSdk、minSdk：`apps/pure_live/android/app/build.gradle.kts`（`compileSdk = 37`、`targetSdk = 37`、`minSdk = 26`）；NDK 用 `flutter.ndkVersion`。
+  - Gradle：`apps/swipe_world/android/gradle/wrapper/gradle-wrapper.properties`（`gradle-9.8.0-all.zip`）。
+  - AGP：`apps/swipe_world/android/settings.gradle.kts:23`（`com.android.application` `9.4.1`）。
+  - compileSdk、targetSdk、minSdk：`apps/swipe_world/android/app/build.gradle.kts`（`compileSdk = 37`、`targetSdk = 37`、`minSdk = 26`）；NDK 用 `flutter.ndkVersion`。
   - Dart SDK 约束：根 `pubspec.yaml` 的 `sdk: ^3.13.0` 和各成员的 `environment`。
   - FFmpeg 原生包：`tools/ffmpeg_kit/bundles.txt`（5 个包和 SHA-256，`native-ffmpeg-9.0.2-b2`）；包要按 ffmpeg_kit_extended_flutter 锁的原生接口版本编（`tools/ffmpeg_kit/rebuild/`），升这个插件时连包一起看。
-  - 本机：`~/tools/purelive-env.sh`（`FLUTTER_ROOT=~/tools/flutter-sdk/3.47.5`、`JAVA_HOME=~/tools/temurin27`）；Windows 主机的 Flutter 在 `C:\Users\123\claude-work\flutter`。
+  - 本机：`~/tools/swipeworld-env.sh`（`FLUTTER_ROOT=~/tools/flutter-sdk/3.47.5`、`JAVA_HOME=~/tools/temurin27`）；Windows 主机的 Flutter 在 `C:\Users\123\claude-work\flutter`。
 - 被覆盖压住的依赖（根 `pubspec.yaml:26-64`，每项有原因）：`wakelock_plus 1.8.1`、`xml 7.1.0`、`test_api 0.7.14`、`code_assets 2.1.0`、`nm 0.6.0`、`dbus 0.8.0`；`media_kit`、`media_kit_video` 指向 `third_party/`。
 
 ## 3.x 基线
@@ -80,7 +80,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 检查：`GITHUB_TOKEN=$(gh auth token) dart run tools/check_latest/bin/check_latest.dart --report-only`。
 - 分支 `ai/Z01.2` 或本机工作区；提交信息以 `[Z01.2]` 开头（英文）；不推 master。
 - 提交前：`bash tools/gate/gate.sh --all`；`python3 tools/docs/docs.py --check`。

@@ -105,7 +105,7 @@
 | P5 搜索主播 | 正常 | “王者荣耀”3 个（在播 1） |
 | P6 在播详情 | 正常 | 试了 3 个，在播 3 个：3x9j6auuxyhc2gi（暗区突围） 标题取自卡片；chun99499（热血传奇） 标题取自卡片；3xpnqve66dz9dxy（龙岛异兽起源） 标题取自卡片 |
 | P7 未开播详情 | 正常 | tianci666（未开播）→ offline；kpl704668133（小写的用户 id（平台答 KPL704668133））→ live |
-| P8 不存在的房间 | 正常 | purelive_fixture_404 → NotFound |
+| P8 不存在的房间 | 正常 | swipeworld_fixture_404 → NotFound |
 | P9 清晰度 | 正常 | 3x9j6auuxyhc2gi 4 档（蓝光 8M、蓝光 4M、超清、高清）；chun99499 2 档（蓝光 质臻、超清）；3xpnqve66dz9dxy 4 档（蓝光Plus、蓝光、超清、高清） |
 | P10 线路 | 正常 | 3x9j6auuxyhc2gi“蓝光 8M”：1 条，FLV 1；chun99499“蓝光 质臻”：1 条，FLV 1；3xpnqve66dz9dxy“蓝光Plus”：1 条，FLV 1 |
 | P11 租期 | 正常 | 3/3 条有租期，最短 1429 分钟后续期 |

@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# Guarded adb helpers for checking Pure Live test builds on a phone (Z04.1).
+# Guarded adb helpers for checking SwipeWorld test builds on a phone (Z04.1).
 #
 #   source tools/device/pl-adb.sh
 #   export PL_DEVICE=<serial or ip:port>      # or D=...; no default

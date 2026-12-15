@@ -18,9 +18,9 @@
 
 - 三个任务都登记了（2026-10-03，v1 时新增本子分类），都还没做过一次；做法只有 PROCESS 第 12 节的一张表，没有具体步骤。
 - 需要维护的现状（2026-10-07）：
-  - 本机仓库 `~/projects/pure_live` 有 26 个本地分支：`master`、`archive/v4`、`local-v2-before-cloud` 和 23 个 `worktree-agent-*`；对应 23 个工作区在 `.claude/worktrees/` 下，共约 14 GB。已合并进 master 的只有 4 个：`archive/v4` 和三个暂停任务的工作区分支——A03.3（`worktree-agent-a770fdd52c3109749`）、A04.1（`worktree-agent-a39fe9339ffb138a9`）、E06.2（`worktree-agent-af6f5e80c4e19804f`）。**这三个分支“已合并”只是因为半成品没提交**，登记表 `branch` 写着“未提交”；按“已合并就删”清理会把半成品一起删掉。
+  - 本机仓库 `~/projects/swipe_world` 有 26 个本地分支：`master`、`archive/v4`、`local-v2-before-cloud` 和 23 个 `worktree-agent-*`；对应 23 个工作区在 `.claude/worktrees/` 下，共约 14 GB。已合并进 master 的只有 4 个：`archive/v4` 和三个暂停任务的工作区分支——A03.3（`worktree-agent-a770fdd52c3109749`）、A04.1（`worktree-agent-a39fe9339ffb138a9`）、E06.2（`worktree-agent-af6f5e80c4e19804f`）。**这三个分支“已合并”只是因为半成品没提交**，登记表 `branch` 写着“未提交”；按“已合并就删”清理会把半成品一起删掉。
   - 远程 `origin` 除 `master`、`archive/v4` 外还有 `claude/nice-bell-erx7d9`（2026-10-02，云端会话留下的，D-014 后不用云端会话）；`upstream/master` 是上游对照用的（W01）。
-  - 本机中间文件：`~/ref/notes/`（97 个文件、6.5 MB，构建和门禁日志）、`~/.cache/pure_live/`（73 MB，FFmpeg 包缓存，要留）、`~/.gradle-purelive-v4/`（16 GB，Gradle 缓存）、各工作区的 `apps/pure_live/build/`、会话 scratchpad；4.0.0 两次发布的安装包在 `~/ref/release/`（要留）。
+  - 本机中间文件：`~/ref/notes/`（97 个文件、6.5 MB，构建和门禁日志）、`~/.cache/swipe_world/`（73 MB，FFmpeg 包缓存，要留）、`~/.gradle-swipeworld-v4/`（16 GB，Gradle 缓存）、各工作区的 `apps/swipe_world/build/`、会话 scratchpad；4.0.0 两次发布的安装包在 `~/ref/release/`（要留）。
   - STATUS 里待真机 18 个任务（大多是 4.0.0 构建号 5001 里的，S02.5 排了一次看完的顺序）。
   - 决定 29 条（D-001～D-029），其中 D-014 的编号部分被 D-025 取代；还没有做过复查。
 - 3.x 对照：3.x 有 `MAINTENANCE_POLICY.md`（`git show v3.2.11:MAINTENANCE_POLICY.md`，维护范围、issue 受理边界、bug 来源分类、发布证据），但没有定期清理和复查的日程。
@@ -48,7 +48,7 @@
 
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
-| 23 个工作区、约 14 GB，多数是做完的代理工作区，没人清理 | `~/projects/pure_live/.claude/worktrees/` | 占空间；分不清哪些还有用 | Z07.1 |
+| 23 个工作区、约 14 GB，多数是做完的代理工作区，没人清理 | `~/projects/swipe_world/.claude/worktrees/` | 占空间；分不清哪些还有用 | Z07.1 |
 | 三个暂停任务的工作区分支看起来“已合并”，半成品在未提交的改动里 | 登记表 A03.3、A04.1、E06.2 的 `branch` | 按“已合并就删”会丢半成品 | Z07.1 的规则：先看登记表 `branch`，有登记的一律不动，先问维护者 |
 | 远程有云端会话留下的分支 `claude/nice-bell-erx7d9` | `origin` | 没用的远程分支 | Z07.1（删远程分支要维护者确认） |
 | 发布后更新文档没有固定步骤，4.0.0 两次发布后 STATUS 的“待真机”攒到 18 个 | `docs/STATUS.md` | 用户已经在用的功能没有真机结果 | Z07.2（和 S02.5） |

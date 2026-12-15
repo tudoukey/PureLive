@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；升级落地（2026-09-29，[UPGRADES](../../../specs/UPGRADES.md) 逐条表里没有本平台的行，只按统一原则补开播时间、受限类型、房间身份大小写和翻页去重）；国内平台完善（2026-10-01，H.265 档和“优先 H.264”；附录 C 的 C-14～C-17 是本平台的候选）；E06.1 的详情标题（UPGRADES A-3，2026-10-02）。过程记在 [record.md](record.md) 和 [E06.1 的记录 2](../../E06-平台层升级/E06.1-已批准升级的余项/record-2.md)
 - 旧编号：M4.05、M4.U.5、T02a.5
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)（`fillFromDetail` 取卡片标题）、[E05.3](../../E05-平台框架和模型/E05.3-房间详情补齐时连封面一起补/README.md)（同一处补封面）；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；弹幕 [D01.6](../../../D-弹幕/D01-平台弹幕协议/D01.6-快手弹幕/README.md)；快手 App 跳转 C03.1；分区按页加载 I03.1（A-2）；Cookie 存储 J02.1、Cookie 页 K01.1；H.265 中转在 G 组；巡检 [E01.6](../E01.6-国内五大平台巡检和修复/README.md)；决定 D-001、D-017、D-018（见 [DECISIONS.md](../../../DECISIONS.md)）
-- 代码：`packages/live_core/lib/src/sites/kuaishou/`（`kuaishou_api.dart` 862 行解析，`kuaishou_site.dart` 453 行请求编排和游客会话）；应用里在 `apps/pure_live/lib/app/platforms.dart:150` 建 `KuaishouSite`；样本 `fixtures/kuaishou/`（24 组接口样本；另有 `danmaku/` 下 2 组弹幕样本归 D01.6）
+- 代码：`packages/live_core/lib/src/sites/kuaishou/`（`kuaishou_api.dart` 862 行解析，`kuaishou_site.dart` 453 行请求编排和游客会话）；应用里在 `apps/swipe_world/lib/app/platforms.dart:150` 建 `KuaishouSite`；样本 `fixtures/kuaishou/`（24 组接口样本；另有 `danmaku/` 下 2 组弹幕样本归 D01.6）
 
 ## 目标
 

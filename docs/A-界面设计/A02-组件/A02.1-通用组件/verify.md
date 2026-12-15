@@ -1,7 +1,7 @@
 # A02.1 通用组件：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.mystyle.purelive.v4dev`，提交 ……（含合并提交 `349a4fce5` 或更新；profile 或 debug）
+- 构建：`com.tudoukey.swipeworld.v4dev`，提交 ……（含合并提交 `349a4fce5` 或更新；profile 或 debug）
 - 日期：……；验证人：……
 - 准备：关注里有几个直播间（含哔哩哔哩）；能开关飞行模式；浅色主题开始。每次点按前确认前台是测试包；截图缩到宽 540 放在 `verify/`。
 - 步骤来自 [record-2.md](record-2.md)“要在 K90 上看的地方”和 [brief.md](brief.md) 的真机表。

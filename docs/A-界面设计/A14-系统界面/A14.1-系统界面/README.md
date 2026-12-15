@@ -18,7 +18,7 @@
 | A14.1-c | 画中画窗口里的系统按钮 | 直播间小窗按钮进画中画后点一下画中画（A07.8） | 系统画中画 | 按钮显示、隐藏 |
 | A14.1-d | 启动图标 | 桌面、应用列表、最近任务；Windows 的 exe、任务栏、标题栏、托盘；电视桌面横幅 | 各桌面的形状（圆、方圆、圆角方）、主题图标 | — |
 | A14.1-e | 系统启动画面 | 冷启动，应用第一帧之前 | Android 12 起：底色加图标；11 及以下：底色；Windows、Linux 没有 | 浅色、深色（跟系统） |
-| A14.1-f | 分享接收 | 别的应用里“分享”选“纯粹直播”；用纯粹直播打开 m3u 文件或 `purelive://` 链接 | 系统分享面板 → 应用里 | 直播间链接（直接进房间）、分享口令（A06.3 的对话框）、播放列表 / 节目单文件（导入）、认不出（提示条）、平台已下线（提示条）、解析失败（提示条） |
+| A14.1-f | 分享接收 | 别的应用里“分享”选“刷界”；用刷界打开 m3u 文件或 `swipeworld://` 链接 | 系统分享面板 → 应用里 | 直播间链接（直接进房间）、分享口令（A06.3 的对话框）、播放列表 / 节目单文件（导入）、认不出（提示条）、平台已下线（提示条）、解析失败（提示条） |
 | A14.1-g | 桌面快捷方式 | Android 长按图标；Windows 安装时“创建桌面快捷方式” | 桌面 | v3：Android 长按只有系统项；Windows 安装程序默认勾选一次 |
 | A14.1-h | 权限请求说明 | 打开“后台播放”“新直播间自动助眠”；录制、下载、代理等 | 对话框 → 系统权限框 | 说明、系统框、拒绝、永久拒绝 |
 | A14.1-i | Windows、Linux 的系统通知、任务栏缩略图按钮、系统媒体控制 | — | — | v3 都没有 |
@@ -27,14 +27,14 @@
 
 **播放通知**（`lib/player/core/live_audio_service.dart`、`live_audio_handler.dart`，用 audio_service）
 
-- 只在 Android（和 macOS）建；通知类别“纯粹直播播放”（`audio_channel_name`），常驻，暂停后可以划掉，点通知回到应用，颜色固定蓝色（`live_audio_service.dart:51-63`）。没有指定小图标，用 audio_service 默认的 `mipmap/ic_launcher`（`audio_service.dart` 的 `androidNotificationIcon` 默认值）。
-- 内容：标题是直播间标题，副标题是主播名，专辑名“纯粹直播”，封面是直播间封面（`:157-170`）。
+- 只在 Android（和 macOS）建；通知类别“刷界播放”（`audio_channel_name`），常驻，暂停后可以划掉，点通知回到应用，颜色固定蓝色（`live_audio_service.dart:51-63`）。没有指定小图标，用 audio_service 默认的 `mipmap/ic_launcher`（`audio_service.dart` 的 `androidNotificationIcon` 默认值）。
+- 内容：标题是直播间标题，副标题是主播名，专辑名“刷界”，封面是直播间封面（`:157-170`）。
 - 按钮：暂停 / 播放、停止，紧凑通知两个都显示（`live_audio_handler.dart:193-196`）；按钮名称用 audio_service 的默认英文“Play / Pause / Stop”。Android 13 起由系统画成媒体卡片，audio_service 把“停止”放进自定义按钮位。
 - 定时关闭、新直播间自动助眠到点时停止（`live_audio_handler.dart:203-214`）。
 
 **录制通知**（`android/.../RecorderForegroundService.kt`）
 
-- 录制开始时起一个 `dataSync` 前台服务（`:130-184`）；通知类别 id `pure_live_recording`，名称“Recording”、说明“Active live-stream recording”（英文，`:33-35`、`:216-227`），重要性低、不显示角标。
+- 录制开始时起一个 `dataSync` 前台服务（`:130-184`）；通知类别 id `swipe_world_recording`，名称“Recording”、说明“Active live-stream recording”（英文，`:33-35`、`:216-227`），重要性低、不显示角标。
 - 通知：小图标 `ic_launcher_foreground`（`:240`）；标题“直播录制进行中”，内容“录制与封装由独立后台服务保护，点按返回应用”（`recorder_background_service.dart:117-121`）；常驻、只响一次；点了回到应用（`:229-238`）；没有按钮。几个直播间同时录也只有这一条，文字不变。
 - Android 15 起后台 `dataSync` 服务每天累计 6 小时，到时系统回调 `onTimeout`，服务马上停（`:188-198`）；应用把正在录的任务标成失败，原因“Android 后台数据同步时限已到，录制正在收尾……”（`recorder_controller.dart:1036-1054`），没有通知。
 
@@ -44,14 +44,14 @@
 
 **启动图标和系统启动画面**（`android/app/src/main/res/`）
 
-- 应用名“纯粹直播”（英文“PureLive”，`values*/strings.xml`）。
+- 应用名“刷界”（英文“SwipeWorld”，`values*/strings.xml`）。
 - 自适应图标：白色底层 + 前景图 `ic_launcher_foreground`，前景再往里缩 16%（`mipmap-anydpi-v26/ic_launcher.xml:4-8`）。前景图里的电视只占画布宽的 42%，再缩 16% 后约占可见圆直径的 43%。旧版图标 `mipmap-*/ic_launcher.png`。没有单色层。电视桌面用 `banner.png`。
 - 系统启动画面：`LaunchTheme` 的底是 `launch_background`（浅色白、深色黑，没有图），`NormalTheme` 用系统背景色（`values/styles.xml:4-18`、`values-night/styles.xml`、`drawable-v21/launch_background.xml`）。Android 12 起系统自动在这个底上画应用图标（带白色底层的圆）。接着进应用自己的启动页（A06.4，青色渐变）。
 - Windows：exe 和任务栏是 `app_icon.ico`，标题栏和托盘是 `assets/icons/icon.png`（A16.1）；窗口在第一帧准备好才显示，没有启动画面。
 
 **分享接收**（`AndroidManifest.xml` 的 `SEND`、`SEND_MULTIPLE`、`VIEW`；`main.dart:105-131`）
 
-- 分享面板里出现“纯粹直播”（文字和播放列表类文件：m3u、xml、json、gz 等）。
+- 分享面板里出现“刷界”（文字和播放列表类文件：m3u、xml、json、gz 等）。
 - 收到后依次判断（`shared_media_intake.dart:70-130`）：分享口令 → 弹“分享”对话框（A06.3）；m3u / txt / 节目单文件 → 导入（提示条在 A13.1）；含直播间链接 → 解析后直接进直播间（短链接要联网，`shared_live_link_opener.dart:30-63`）；平台已下线 → “该平台已下线，无法再打开，可在关注列表中取消关注”；解析失败 → “无法解析此链接”；都不是 → “不支持的文件格式，仅限 M3U 或 TXT”（`:146-148`）。
 - 分享面板的“直接分享”目标声明了（`res/xml/share_targets.xml`），但从来没发布过，不出现。Windows、Linux 没有系统分享接收。
 
@@ -93,7 +93,7 @@
 | S11 | 通知权限被永久拒绝后，点“去开启”什么都不发生（系统不再弹框），“后台播放”开关弹回关，没有任何说明 | `live_audio_service.dart:210-217`；`video_settings_page.dart:371` |
 | S12 | 录制不申请通知权限：Android 13 起通知关着时录制照常但通知看不见、停不了；录制目录要“所有文件访问权限”时直接跳到系统页面，没有说明 | `RecorderForegroundService.kt`；`recorder_controller.dart:671-686` |
 
-## v4 现在的偏差（`apps/pure_live/`）
+## v4 现在的偏差（`apps/swipe_world/`）
 
 - 播放通知照 v3（`lib/features/live_play/logic/background_playback.dart:152-230`），连颜色都没设；录制通知照 v3（`android/.../RecorderForegroundService.kt:98`、`:201-220`），类别名仍是英文“Recording”。
 - 画中画照 v3，没有按钮（`MainActivity.kt:319-327`）。
@@ -144,7 +144,7 @@
 
 | 编号 | 类型 | 内容 | 对应问题 |
 |---|---|---|---|
-| c1 | 保留 | 播放通知的内容（直播间标题、主播名、封面）、类别“纯粹直播播放”、暂停 / 播放和停止两个按钮、点通知回到直播间；录制用前台服务；画中画用系统的；分享接收的几条路（口令、播放列表文件、直播间链接）和已有的提示；权限先说明再请求，说明文字照 v3；Windows 安装时的桌面快捷方式 | — |
+| c1 | 保留 | 播放通知的内容（直播间标题、主播名、封面）、类别“刷界播放”、暂停 / 播放和停止两个按钮、点通知回到直播间；录制用前台服务；画中画用系统的；分享接收的几条路（口令、播放列表文件、直播间链接）和已有的提示；权限先说明再请求，说明文字照 v3；Windows 安装时的桌面快捷方式 | — |
 | c2 | 修改 | 通知小图标换成单色图：播放是电视图形，录制是录制圆点 | S1 |
 | c3 | 修改 | 录制通知写清楚：一个直播间时“正在录制 · 晚风”，下面是标题和清晰度；几个时“正在录制 N 个直播间”，下面是主播名；顶上的计时由系统走（不每秒刷新）；类别名“录制”；点通知打开录制中心 | S2 |
 | c4 | 增强 | 录制通知加两个按钮：“停止录制”（几个时“全部停止”）和“录制中心”（选择 X1） | S2 |
@@ -179,7 +179,7 @@
 | 12 | 搜索直播（新） | 直接打开搜索页。 |
 | 13 | 录制中心（新） | 直接打开录制中心。 |
 | 14 | 最近看过的直播间（新） | 直接进这个直播间；最多两个，跟历史记录走。 |
-| 15 | 纯粹直播（分享面板） | 把链接、口令或播放列表文件交给应用：链接直接进直播间，口令弹“打开分享的直播间”（A06.3），播放列表进导入。 |
+| 15 | 刷界（分享面板） | 把链接、口令或播放列表文件交给应用：链接直接进直播间，口令弹“打开分享的直播间”（A06.3），播放列表进导入。 |
 | 16 | 取消 | 不开权限，开关保持关。 |
 | 17 | 去开启 / 去设置 | 弹系统的权限框；永久拒绝后打开系统设置。 |
 
@@ -190,8 +190,8 @@
 | Android 手机 | 上面的图（通知栏、画中画、桌面、分享面板都是系统画的，HyperOS 等样子不同，内容一样）。 |
 | Android 平板、折叠屏 | 同手机。 |
 | Windows | 不加系统通知、任务栏缩略图按钮、系统媒体控制（v3 没有）；图标：exe、任务栏、标题栏、托盘同一张图（A16.1）；安装时可选桌面快捷方式（照 v3）；没有启动画面，窗口在第一帧准备好后才显示（照 v3），窗口底色用表面色（A16.1 的 c5）；没有分享接收（剪贴板口令在 A06.4）。 |
-| Linux | 同 Windows；v3 没有桌面文件（.desktop）和图标，打包时补上（名称“纯粹直播”，同一张图）。 |
-| 电视 | 启动图标是横幅（`banner.png`），系统启动画面同手机的做法；通知、画中画、长按快捷方式不适用（pure_live_TV 没有画中画）；细节在 A17.2。 |
+| Linux | 同 Windows；v3 没有桌面文件（.desktop）和图标，打包时补上（名称“刷界”，同一张图）。 |
+| 电视 | 启动图标是横幅（`banner.png`），系统启动画面同手机的做法；通知、画中画、长按快捷方式不适用（SwipeWorld_TV 没有画中画）；细节在 A17.2。 |
 | 苹果平台 | iOS 的媒体控制在锁屏和控制中心（系统画，内容同 Android）；iOS 不能在后台长时间录制；画中画、分享接收（分享扩展）在 A18.1；启动画面（LaunchScreen）用同样的底色和图标；macOS 同 Windows（菜单栏图标在 A18.2）。 |
 
 ## 待选（建议 A）
@@ -226,13 +226,13 @@
 
 定稿：用户确认第 1 版，X1～X4 由维护者按建议 A 定（D-003）。这一轮只做 Android；c16（Windows、Linux 照 3.x 不加系统通知）本来不用改。
 
-| 编号 | 做到 | 现在的代码（Dart 在 `apps/pure_live/lib/`，原生在 `apps/pure_live/android/app/src/main/`） |
+| 编号 | 做到 | 现在的代码（Dart 在 `apps/swipe_world/lib/`，原生在 `apps/swipe_world/android/app/src/main/`） |
 |---|---|---|
-| c1 | ✅ | 保留的照旧：播放通知类别 id `com.mystyle.purelive.audio`（`features/live_play/logic/background_playback.dart:311`）、点通知回到直播间、录制前台服务（`AndroidManifest.xml:142`）、系统画中画、`res/xml/share_targets.xml`；分享接收和权限说明是 O03.2 新接的 |
-| c2 | ✅ | 播放 `res/drawable/ic_stat_playback.xml`（`background_playback.dart:316` 的 `androidNotificationIcon`，`res/raw/keep.xml` 留住）；录制 `res/drawable/ic_stat_recording.xml`（`kotlin/com/mystyle/purelive/RecorderForegroundService.kt:331`），后来随 A10.3 改成实心圆挖方块 |
-| c3 | ✅ | 文字 `app/recording_notice.dart:22` 的 `recordNotificationContent`（一个：“正在录制 · 主播名”+“标题 · 清晰度”；几个：“正在录制 N 个直播间”+ 主播名；计时起点取最早开始的）；有变化才发 `platform/recording_platform.dart:216` 的 `AndroidRecordKeepAlive.refresh`；原生 `buildNotification`（`RecorderForegroundService.kt:323`），系统计时 `setUsesChronometer`（`:341`）；类别 `pure_live_recording`（`:97`）名字改成“录制”（`record_channel_name`）；点通知打开录制中心（`:334`） |
+| c1 | ✅ | 保留的照旧：播放通知类别 id `com.tudoukey.swipeworld.audio`（`features/live_play/logic/background_playback.dart:311`）、点通知回到直播间、录制前台服务（`AndroidManifest.xml:142`）、系统画中画、`res/xml/share_targets.xml`；分享接收和权限说明是 O03.2 新接的 |
+| c2 | ✅ | 播放 `res/drawable/ic_stat_playback.xml`（`background_playback.dart:316` 的 `androidNotificationIcon`，`res/raw/keep.xml` 留住）；录制 `res/drawable/ic_stat_recording.xml`（`kotlin/com/mystyle/swipeworld/RecorderForegroundService.kt:331`），后来随 A10.3 改成实心圆挖方块 |
+| c3 | ✅ | 文字 `app/recording_notice.dart:22` 的 `recordNotificationContent`（一个：“正在录制 · 主播名”+“标题 · 清晰度”；几个：“正在录制 N 个直播间”+ 主播名；计时起点取最早开始的）；有变化才发 `platform/recording_platform.dart:216` 的 `AndroidRecordKeepAlive.refresh`；原生 `buildNotification`（`RecorderForegroundService.kt:323`），系统计时 `setUsesChronometer`（`:341`）；类别 `swipe_world_recording`（`:97`）名字改成“录制”（`record_channel_name`）；点通知打开录制中心（`:334`） |
 | c4 | ✅ | 两个按钮 `RecorderForegroundService.kt:335-336`（“停止录制 / 全部停止”、“录制中心”）；“停止录制”→ `RecorderPlugin.kt:159` 的 `onStopRequested` → `recording_platform.dart:300` → `RecordingNotices.stopAll`（`recording_notice.dart:165`，已录的保存） |
-| c5 | ✅（偏差 1，后来补上） | `RecordingNotices.changed`（`recording_notice.dart:147`）：后台被停掉（`lastErrorStage == 'background'`）一定发，其他失败只在应用不在前台时发，每次失败只发一次；文字 `recordStoppedContent`（`:76`，原因 + 已保存时长）；原生 `alert`（`RecorderForegroundService.kt:130`），新类别“录制提醒”（`pure_live_recording_alerts` `:98`），按钮“打开录制中心” |
+| c5 | ✅（偏差 1，后来补上） | `RecordingNotices.changed`（`recording_notice.dart:147`）：后台被停掉（`lastErrorStage == 'background'`）一定发，其他失败只在应用不在前台时发，每次失败只发一次；文字 `recordStoppedContent`（`:76`，原因 + 已保存时长）；原生 `alert`（`RecorderForegroundService.kt:130`），新类别“录制提醒”（`swipe_world_recording_alerts` `:98`），按钮“打开录制中心” |
 | c6 | ✅ | `background_playback.dart:276` 的 `mediaControls`：播放、暂停、停止（`media_play`、`media_pause`、`media_stop`；图标仍用 audio_service 的） |
 | c7 | ✅ | `PictureInPicture.bindPlayback`（`background_playback.dart:72`，`RoomBackgroundPolicy._syncNotification` `:434` 调，变化才发）；原生 `MainActivity.kt:545` 的 `setPictureInPicturePlaying` 和 `:532` 的 `pictureInPictureActions`（一个 `RemoteAction`，图标 `ic_pip_play.xml` / `ic_pip_pause.xml`）；进画中画、自动画中画、更新参数都带上；离开房间 `unbindPlayback`（`:515`） |
 | c8 | ✅ | `res/mipmap-anydpi-v26/ic_launcher.xml`：前景内缩 16% → 2%（电视约占可见圆的六成），`<monochrome>` 用 `res/drawable/ic_launcher_monochrome.xml` |
@@ -253,7 +253,7 @@
 
 **验证**
 
-- 自动测试：`apps/pure_live/test/platform/system_surfaces_test.dart`（新，记录时 9 个，现在 12 个用例声明：后来加了 H05.1 的按状态标题、发布版留住的资源、插件请求码不重复）：录制通知文字、保活没变不发、“停止录制”停全部、“录制已停止”的文字和何时发、媒体按钮中文、画中画按钮、资源文件（小图标、图标内缩和单色层、启动画面颜色和图标、快捷方式两种语言）。分享提示、权限、快捷方式数据在 O03.2 的 `apps/pure_live/test/intake_test.dart`（15 个）、`apps/pure_live/test/shared/permission_prompts_test.dart`（7 个）。原生画出来的样子测试代替不了。
+- 自动测试：`apps/swipe_world/test/platform/system_surfaces_test.dart`（新，记录时 9 个，现在 12 个用例声明：后来加了 H05.1 的按状态标题、发布版留住的资源、插件请求码不重复）：录制通知文字、保活没变不发、“停止录制”停全部、“录制已停止”的文字和何时发、媒体按钮中文、画中画按钮、资源文件（小图标、图标内缩和单色层、启动画面颜色和图标、快捷方式两种语言）。分享提示、权限、快捷方式数据在 O03.2 的 `apps/swipe_world/test/intake_test.dart`（15 个）、`apps/swipe_world/test/shared/permission_prompts_test.dart`（7 个）。原生画出来的样子测试代替不了。
 - 真机（K90，[S02.2 记录](../../../S-质量和验证/S02-真机验证/S02.2-K90冒烟/record.md)、[S02.3 记录](../../../S-质量和验证/S02-真机验证/S02.3-K90验证主流程/record.md)，2026-10-02，提交 `288fec0ec` 的 arm64 profile）：
 
   | 记录“要在 K90 上看的” | 结果 |

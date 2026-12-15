@@ -6,4 +6,4 @@
 
 5.6.2+5141同源包、完整门禁及原设备边界随Y01.42收尾；iPhone原机仍待复验。
 
-5.6.2+5141正式交付与完整分层证据见[Y01.42验证](https://github.com/wzgrx/PureLive/blob/master/docs/Y-发布和运营/Y01-版本签名和发布/Y01.42-恢复需求与回放正式发布/verify.md)。原设备与Apple真机仍需各自验收，未覆盖范围不因发布自动转为完成。
+5.6.2+5141正式交付与完整分层证据见[Y01.42验证](https://github.com/tudoukey/SwipeWorld/blob/master/docs/Y-发布和运营/Y01-版本签名和发布/Y01.42-恢复需求与回放正式发布/verify.md)。原设备与Apple真机仍需各自验收，未覆盖范围不因发布自动转为完成。

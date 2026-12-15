@@ -1,6 +1,6 @@
 // Writes expected.json for fixtures/chzzk/danmaku (docs/modules/M5.16-chzzk.md).
 //
-// 3.x had no CHZZK danmaku (`EmptyDanmaku`), and pure_live_TV has none
+// 3.x had no CHZZK danmaku (`EmptyDanmaku`), and SwipeWorld_TV has none
 // either, so the reference is the archived v4 (archive/v4, 6ba709135):
 // `ChzzkProtocol` of packages/live_danmaku/lib/src/sites/chzzk.dart, copied
 // below as it was, and what `ChzzkConnector` sent (its token request, the

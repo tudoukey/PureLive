@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：平台
-- 来源：已批准升级 31-6“聊天”（[specs/UPGRADES.md](../../../specs/UPGRADES.md)）；3.x、归档 v4、pure_live_TV 都没有六间房的聊天，这是新增功能，规格只能来自平台自己：房间页 `v.6.cn/<房间号>` 的 rspack 脚本和匿名实测
+- 来源：已批准升级 31-6“聊天”（[specs/UPGRADES.md](../../../specs/UPGRADES.md)）；3.x、归档 v4、SwipeWorld_TV 都没有六间房的聊天，这是新增功能，规格只能来自平台自己：房间页 `v.6.cn/<房间号>` 的 rspack 脚本和匿名实测
 - 旧编号：M5.27、T06a.28
 - 相关：决定 D-001、D-017；框架 [D01.1](../D01.1-弹幕框架和过滤/README.md)；平台本身、`SixRoomDanmakuArgs` 和公告 [E02.12](../../../E-直播平台/E02-其他国内平台/E02.12-六间房/README.md)（弹幕参数见它的 [record.md](../../../E-直播平台/E02-其他国内平台/E02.12-六间房/record.md)）；表情图片的显示 [D03.2](../../D03-飞行弹幕引擎/D03.2-飞行弹幕里的表情图片/README.md)；3.x 存下的旧公告由 [J02.1](../../../J-设置和数据/J02-存储和加密/J02.1-存储和迁移/record.md) 导入时清掉；详细记录 [record.md](record.md)
 
@@ -26,7 +26,7 @@
 
 | 方面 | 3.x（`~/ref/v3ref/lib/...`） | 现在 | 要做到 |
 |---|---|---|---|
-| 聊天 | `SixRoomSite.getDanmaku() => EmptyDanmaku()`（`core/site/sixroom/sixroom_site.dart:40`）；进房时弹幕区一条状态“此平台的远端弹幕尚未接入……”（`modules/live_play/controllers/danmaku_controller.dart:146～150`） | `SixRoomDanmakuConnection`（`packages/live_danmaku/lib/src/sites/sixroom.dart:422`）：时序（:444）、`target`（:454）检查参数和定游客号、`onOpen`（:470）发登录、`onData`（:479）处理拒绝、加入和消息、心跳帧（:512）；握手 `_Handshake`（:526，`call` :535）；一次运行的 `_Chat`（:561）；应用登记在 `apps/pure_live/lib/app/platforms.dart:235` | 有公聊（已做） |
+| 聊天 | `SixRoomSite.getDanmaku() => EmptyDanmaku()`（`core/site/sixroom/sixroom_site.dart:40`）；进房时弹幕区一条状态“此平台的远端弹幕尚未接入……”（`modules/live_play/controllers/danmaku_controller.dart:146～150`） | `SixRoomDanmakuConnection`（`packages/live_danmaku/lib/src/sites/sixroom.dart:422`）：时序（:444）、`target`（:454）检查参数和定游客号、`onOpen`（:470）发登录、`onData`（:479）处理拒绝、加入和消息、心跳帧（:512）；握手 `_Handshake`（:526，`call` :535）；一次运行的 `_Chat`（:561）；应用登记在 `apps/swipe_world/lib/app/platforms.dart:235` | 有公聊（已做） |
 | 协议 | 无 | `SixRoomDanmakuProtocol`（:67）：心跳 16 s、登录时限 6 s、被拒上限 3（:72～80）、请求头（:85）、心跳帧（:89）、会结束的 flag（:96）、消息类型（:113～123）、`[AI表情]`（:128）、解压上限和嵌套上限（:131、:134）、`serverRequest`（:145）、`servers`（:168）、`guestId`（:202）、`login`（:206）、`fields`（:210）、`payload`（:218）、`decode`（:240）、`messages`（:286）、`shownToGuests`（:318）、`chat`（:356）、`fly`（:369） | 与网页脚本的 Python 移植逐帧一致 |
 | 参数 | 无 | `SixRoomDanmakuArgs(roomId, userId)`（`packages/live_core/lib/src/sites/sixroom/sixroom_api.dart:250`）：只在进房详情里有（`sixroom_site.dart:407`），刷新（:412）和录制详情（:416）不带 | — |
 | 公告 | `sixroom_chat_notice`“六间房远端聊天尚待接入；大厅 count 保留为平台热度……”（`sixroom_site.dart:89`，`assets/translations/zh.json:1948`） | `SixRoomApi.chatNotice`（`sixroom_api.dart:318`）只留“人数是平台的热度，不是正在观看的人数。”；没有留 `legacyChatNotice`（E02.12 已换掉，对照测试列为有意差异） | 3.x 存下的旧公告导入时清掉（J02.1） |
@@ -51,7 +51,7 @@
 - 飞屏（付费，1000 或 2000 六币）当普通聊天行，不带价格：没有任务（record.md 候选 1：做成醒目留言要先录到带价格的样本）。
 - 表情代码 `/狂笑` 显示成文字：没有任务（record.md 候选 2）。网页的 `FaceSymbols` 有 63 个代码，图片在 `//vr1.xiu123.cn/images/face/face_v5/`，v3 没有打包六间房的表情；要做时加资源并在本平台协议层填 `LiveMessage.emotes`（显示 D03.2 已做）。
 - 未开播的房间也有参数、能登录，只是没有房间消息：没有任务，要不要连由直播间按房间状态决定（现在只在直播中或画面受限时连）。
-- 录制详情（`sixroom_site.dart:416`）不带弹幕参数。**影响的是多画面**：多画面用录制详情建格子（`apps/pure_live/lib/features/multiview/logic/multiview_controller.dart:486-490`），参数为空就不连（`:865`），所以多画面里的六间房没有弹幕；录制本身不受影响（录制的弹幕走 `getRoomDetail`，`apps/pure_live/lib/app/recording.dart:52`；2026-10-07 H、I 组更正）。→ [E05.4](../../../E-直播平台/E05-平台框架和模型/E05.4-平台层小问题合集/README.md) 第 2 阶段（录制详情也带 `SixRoomDanmakuArgs`，AcFun、克拉克拉同样）。
+- 录制详情（`sixroom_site.dart:416`）不带弹幕参数。**影响的是多画面**：多画面用录制详情建格子（`apps/swipe_world/lib/features/multiview/logic/multiview_controller.dart:486-490`），参数为空就不连（`:865`），所以多画面里的六间房没有弹幕；录制本身不受影响（录制的弹幕走 `getRoomDetail`，`apps/swipe_world/lib/app/recording.dart:52`；2026-10-07 H、I 组更正）。→ [E05.4](../../../E-直播平台/E05-平台框架和模型/E05.4-平台层小问题合集/README.md) 第 2 阶段（录制详情也带 `SixRoomDanmakuArgs`，AcFun、克拉克拉同样）。
 - 礼物（201）不显示：没有任务。B-21 的礼物显示（C01.2）只显示已上报礼物的平台，本平台要先在协议层解 201。
 - 3.x 存下的旧公告：已由 J02.1 处理，真机核对在 [J06.1](../../../J-设置和数据/J06-3.x数据迁移/J06.1-3.x数据迁移的真机验证/README.md)。
 - 没有真机结果：没有任务；真机清单没有本平台弹幕的条目（见“验证”）。

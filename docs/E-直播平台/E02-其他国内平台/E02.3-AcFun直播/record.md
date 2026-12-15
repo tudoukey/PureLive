@@ -5,7 +5,7 @@
 - 样本：`fixtures/acfun`，13 个真实接口录制，来自归档，另有弹幕样本 `danmaku/S07-live`（D01 用）。归档没有 `expected.json`，这次按 SOOP（E03.1）的做法补上，方法见下文。
 - 参考：
   - 归档 v4 的 AcFun 适配器和规格（`spec/sites/acfun.md`，其中 7 条回归条目 REG-ACFUN-001～007）；
-  - pure_live_TV `fbbe6521`：与 v3 相同，只是文字多语言化、改用不可变模型（`copyWith`），没有行为修复；
+  - SwipeWorld_TV `fbbe6521`：与 v3 相同，只是文字多语言化、改用不可变模型（`copyWith`），没有行为修复；
   - 对照笔记 `~/ref/notes/tvcore/sub_A.md` 的 acfun 一节，其中指出归档 v4 的两个风险，都已核实并避开（见“保持 v3 行为”第 1、2 条）。
 
 按 E01.1 的做法：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。用户能看到的状态、分组、画质名称和列表内容都按 v3；关注刷新和列表的请求不比 v3 多。
@@ -106,7 +106,7 @@
 10. **个人主页 `www.acfun.cn/u/{id}` 不算房间**，与 v3 一样（v3 的测试特意排除它）；归档 v4 认它。（E06 平台层升级 的 10-1 已认，也认手机主页。）
 11. **媒体请求头带 `Origin`**（v3 的 `PlaybackHeaderResolver`）；归档 v4 只有 UA 和 `Referer`。
 12. **进房和录制都在读详情时请求 `startPlay`**，关注刷新不请求，与 v3 相同。
-13. 显示名仍是“AcFun 直播”；归档 v4 是“AcFun”。上游 pure_live_TV 与 v3 相同，没有要采用的修复。
+13. 显示名仍是“AcFun 直播”；归档 v4 是“AcFun”。上游 SwipeWorld_TV 与 v3 相同，没有要采用的修复。
 
 ## 后续升级候选（由用户决定）
 

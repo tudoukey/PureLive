@@ -5,7 +5,7 @@
 ## 范围
 
 - 包括：
-  - `apps/pure_live/lib/features/live_play/local_interaction/logic/`：`local_interaction.dart`（`LocalInteraction`，29 个 3.x `localInteraction.*` 设置上的一层：资料、币、经验、记录、样式）、`local_catalog.dart`（`LocalCatalog`：6 个样式模板、颜色、平台资源包（每个平台一个，35 个，D08.6）、27 个平台各 3 个礼物和通用 4 个、等级规则）、`local_room_session.dart`（每个直播间一个 `LocalRoomSession`：发弹幕、送礼、礼物横幅的计时）。
+  - `apps/swipe_world/lib/features/live_play/local_interaction/logic/`：`local_interaction.dart`（`LocalInteraction`，29 个 3.x `localInteraction.*` 设置上的一层：资料、币、经验、记录、样式）、`local_catalog.dart`（`LocalCatalog`：6 个样式模板、颜色、平台资源包（每个平台一个，35 个，D08.6）、27 个平台各 3 个礼物和通用 4 个、等级规则）、`local_room_session.dart`（每个直播间一个 `LocalRoomSession`：发弹幕、送礼、礼物横幅的计时）。
   - 本地消息进直播间的入口：`features/live_play/logic/room_controller.dart` 的 `addLocal`（`:1159`，和 D04 共用这个文件）。
   - `localInteraction.*` 一组设置的含义、默认值、迁移（`packages/live_store/lib/src/settings/settings.dart` 的 `localInteraction` 一节，键名不变，D-018），以及以后新加的本地记录表（D08.1）。
 - 不包括（归哪里）：
@@ -49,7 +49,7 @@ LiveRoomController.addLocal（room_controller.dart:1159）：进 ChatFeed，要�
 | `features/live_play/local_interaction/local_pack_badge.dart`、`packages/live_ui/lib/src/icons/platform_logo.dart` 的 `PlatformLogos.colors` | D08.6：`LocalPackBadge`（平台图标，没有平台的旧消息用 emoji），设置页选择片和预览、身份卡、列表徽章胶囊、礼物横幅、记录都用它；平台颜色只有 `PlatformLogos.colors` 一张表（资源包的 `accent`、礼物行的 `giftPlatformInk`）；本地消息数据多存 `platform`（`LocalProfile.platform`） |
 | `packages/live_store/lib/src/settings/settings.dart` 的 `localInteractionPhrases` | D08.2：常用语，一个列表设置（最多 20 条，`StringListSetting` 的 `maxItems`、`tidy`），默认空，随设置进备份和设备同步；`LocalInteraction` 的 `phrases`、`addPhrase`…`movePhrase`、`recentChats`（最近 5 条取自 `local_events`），每条 40 字（`LocalCatalog.clipDanmaku`） |
 
-测试：`local_history_test.dart`（D08.1）、`local_plus_one_test.dart`（A08.14）、`local_phrases_test.dart`（D08.2，21 个）和 `packages/live_store/test/local_phrases_test.dart`；`local_growth_test.dart`（D08.3，28 个：规则、计时、跨日、上限、等级、界面）和 `packages/live_store/test/local_growth_test.dart`；`local_gift_combo_test.dart`（D08.4，11 个：队列、连击窗口、数量和币、记录、横屏躲开控制层、减少动态、2 倍字）；`local_gift_effects_test.dart`（D08.5，20 个：分档、三选一和旧开关、座驾每一帧、三档在直播间里的样子和时间、连击保住动效、排队、减少动态、只要大礼物和关、右边面板、2 倍字、面板和设置页）和 `local_gift_effects_benchmark_test.dart`（帧时间）、`packages/live_store/test/local_gift_effects_test.dart`；`local_platform_packs_test.dart`（D08.6，11 个：每个平台的包和颜色、3.x 礼物 id、档位和座驾、字体里的 emoji、图标徽章和旧消息、设置页 1 倍和 2 倍字、Kick 直播间竖屏和横屏、旧 id 的记录）；`apps/pure_live/test/features/live_play/local_interaction_test.dart`（15 个：资料库、3.x 键和默认值、送礼扣币、记录 30 条、样式、各处输入框、面板、横幅 3 秒）；`packages/live_store/test/migration_test.dart`、`backup_test.dart`、`settings_defaults_test.dart`（键和迁移）。
+测试：`local_history_test.dart`（D08.1）、`local_plus_one_test.dart`（A08.14）、`local_phrases_test.dart`（D08.2，21 个）和 `packages/live_store/test/local_phrases_test.dart`；`local_growth_test.dart`（D08.3，28 个：规则、计时、跨日、上限、等级、界面）和 `packages/live_store/test/local_growth_test.dart`；`local_gift_combo_test.dart`（D08.4，11 个：队列、连击窗口、数量和币、记录、横屏躲开控制层、减少动态、2 倍字）；`local_gift_effects_test.dart`（D08.5，20 个：分档、三选一和旧开关、座驾每一帧、三档在直播间里的样子和时间、连击保住动效、排队、减少动态、只要大礼物和关、右边面板、2 倍字、面板和设置页）和 `local_gift_effects_benchmark_test.dart`（帧时间）、`packages/live_store/test/local_gift_effects_test.dart`；`local_platform_packs_test.dart`（D08.6，11 个：每个平台的包和颜色、3.x 礼物 id、档位和座驾、字体里的 emoji、图标徽章和旧消息、设置页 1 倍和 2 倍字、Kick 直播间竖屏和横屏、旧 id 的记录）；`apps/swipe_world/test/features/live_play/local_interaction_test.dart`（15 个：资料库、3.x 键和默认值、送礼扣币、记录 30 条、样式、各处输入框、面板、横幅 3 秒）；`packages/live_store/test/migration_test.dart`、`backup_test.dart`、`settings_defaults_test.dart`（键和迁移）。
 
 ## 3.x 基线
 
@@ -79,7 +79,7 @@ LiveRoomController.addLocal（room_controller.dart:1159）：进 ChatFeed，要�
 
 ## 测试和验证
 
-- 自动：`cd apps/pure_live && flutter test test/features/live_play/local_interaction_test.dart`；存储改动跑 `packages/live_store` 的测试。规则（币、经验、等级）和计时的单元测试在 `local_growth_test.dart`（D08.3，假时钟）。
+- 自动：`cd apps/swipe_world && flutter test test/features/live_play/local_interaction_test.dart`；存储改动跑 `packages/live_store` 的测试。规则（币、经验、等级）和计时的单元测试在 `local_growth_test.dart`（D08.3，假时钟）。
 - 真机：S02.6 阶段 4 先把现在的本地互动走一遍（V03.6 E1），D08 的每个任务再按自己的 `verify.md` 看。
 
 ## 路线

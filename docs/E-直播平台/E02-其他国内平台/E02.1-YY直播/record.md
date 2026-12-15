@@ -5,7 +5,7 @@
 - 样本：`fixtures/yy`，31 个真实接口录制，来自归档，另有弹幕样本 `danmaku/S08-live`（D01 用）。
 - 参考：
   - 归档 v4 的 YY 适配器和规格（`spec/sites/yy.md`，其中 10 条回归条目 REG-YY-001～010）；
-  - pure_live_TV `9fb40418`：文字多语言化，分类改用 `copyWith`，**stream-manager 的正文改为 `utf8.encode(jsonEncode(...))`**（见问题 1），没有别的行为修复。
+  - SwipeWorld_TV `9fb40418`：文字多语言化，分类改用 `copyWith`，**stream-manager 的正文改为 `utf8.encode(jsonEncode(...))`**（见问题 1），没有别的行为修复。
 
 ## 3.x 的冻结输出从哪来
 

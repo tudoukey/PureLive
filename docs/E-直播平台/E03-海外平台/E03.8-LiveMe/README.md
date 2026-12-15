@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 21-1～21-9）记在 [record.md](record.md)；弹幕 21-9 由 D01.18 调查后受阻
 - 旧编号：M4.21、M4.U.21、T02c.8
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)（新增的 `ShortLinkSession.send` 在这里）；弹幕 [D01.18](../../../D-弹幕/D01-平台弹幕协议/D01.18-LiveMe弹幕/README.md)（受阻：要登录）；卡片标“付费”“私密”A09.1，发现页默认隐藏 I02.1、A09.5；直播间说明受限原因 C01.1；画质 id 迁移 J02.1；决定 D-001、D-017
-- 代码：`packages/live_core/lib/src/sites/liveme/`（`liveme_api.dart` 1080 行纯解析，含链接 `LiveMeLink` 和签名 `LiveMeSigner`；`liveme_site.dart` 406 行请求编排）；应用在 `apps/pure_live/lib/app/platforms.dart:173` 建适配器，弹幕表里没有登记（`:190-195` 的说明）；样本 `fixtures/liveme/`（12 组接口录制，另有生成 3.x 冻结输出的 `legacy_expected.dart`；没有弹幕样本）
+- 代码：`packages/live_core/lib/src/sites/liveme/`（`liveme_api.dart` 1080 行纯解析，含链接 `LiveMeLink` 和签名 `LiveMeSigner`；`liveme_site.dart` 406 行请求编排）；应用在 `apps/swipe_world/lib/app/platforms.dart:173` 建适配器，弹幕表里没有登记（`:190-195` 的说明）；样本 `fixtures/liveme/`（12 组接口录制，另有生成 3.x 冻结输出的 `legacy_expected.dart`；没有弹幕样本）
 
 ## 目标
 

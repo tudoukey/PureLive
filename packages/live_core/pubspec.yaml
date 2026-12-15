@@ -1,5 +1,5 @@
 name: live_core
-description: Domain model and platform interfaces of Pure Live — rooms, areas, qualities, danmaku messages and site capabilities.
+description: Domain model and platform interfaces of SwipeWorld — rooms, areas, qualities, danmaku messages and site capabilities.
 publish_to: none
 version: 0.1.0
 

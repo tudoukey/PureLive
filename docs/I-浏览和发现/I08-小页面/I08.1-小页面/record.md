@@ -1,7 +1,7 @@
 # I08.1 页面：工具箱、远程接收、关于、版本、启动页
 
 - 日期：2026-10-01
-- 目录：`apps/pure_live/lib/features/toolbox/`、`remote_receiver/`、`about/`、`version/`、`splash/`（路由、类名和构造参数不变）
+- 目录：`apps/swipe_world/lib/features/toolbox/`、`remote_receiver/`、`about/`、`version/`、`splash/`（路由、类名和构造参数不变）
 - v3 来源：标签 `v3.2.11` 的 `lib/modules/toolbox/`（611 行）、`remote_receiver/`（1758 行）、`about/`（1164 行）、`version/`（587 行）、`splash/`（172 行），以及它们用到的 `common/utils/version_util.dart`、`release_asset_urls.dart`、`githup_mirror.dart`、`plugins/update.dart`、`plugins/race_http.dart`、`common/models/release_model.dart`、`routes/app_pages.dart` 的启动页路由、`modules/home/home_page.dart` 的启动时检查更新
 - 用到的包：`live_core`（`LinkParser`、平台登记、`LiveSiteCalls`）、`live_net`（`GitHubMirror`、`raceJson`、`raceFirst`）、`live_store`（设置、`BackupService`）、`live_ui`（设置卡片积木、`QrCodeWidget`、`AppStatusView`、`PlatformLogo`、文字样式）
 
@@ -18,7 +18,7 @@
 | `version/markdown_text.dart` | 更新日志的 Markdown：标题、列表（含缩进和编号）、引用、分隔线、表格、代码块，行内粗体、代码、链接（外部浏览器打开）；可选中复制 |
 | `about/about_page.dart` | `AboutPage` 按路径分两页：`kAbout` 是关于（标志动画、名字、版本、在线更新、历史版本、开源许可证、项目主页、项目声明），`kVersionHistory` 是历史版本 |
 | `about/release_history_view.dart` | 历史版本：手机上是列表、点开是对话框；宽于 760 时左列表右详情；刷新（失败保留旧列表并提示）、发布页面、每个文件的复制链接和下载 |
-| `remote_receiver/remote_sync_protocol.dart` | 同步协议，和 3.x 一字不差（端口、路径、配对码请求头、二维码 `purelive://ip:port/sync?code=`、数据包），3.x 和 v4 设备可以互相同步 |
+| `remote_receiver/remote_sync_protocol.dart` | 同步协议，和 3.x 一字不差（端口、路径、配对码请求头、二维码 `swipeworld://ip:port/sync?code=`、数据包），3.x 和 v4 设备可以互相同步 |
 | `remote_receiver/remote_sync_service.dart` | 同步服务（页面打开期间运行）：39888 起找空闲端口开 HTTP 服务；读、写设置都要配对码和本机用户同意；设置按 3.x 备份格式（`BackupService.exportAll/restoreAll`），账号 Cookie 只在打开开关时带；发送、接收对方设备；UDP 广播（39889）互相发现 |
 | `remote_receiver/remote_receiver_page.dart` | 页面：本机（二维码、地址和复制、配对码、同步账号开关、服务状态）、发现的设备（接收/发送）、手动输入（地址或二维码文字） |
 | `splash/splash_page.dart` | 启动页：主题色渐变、标志淡入放大、“欢迎使用”、进度条，1 秒后（或点一下）进首页；`splashInitialLocation(settings)` 按设置 `showSplashPage` 给出起始路由 |

@@ -6,7 +6,7 @@
   "route": "direct",
   "request": {
     "method": "GET",
-    "url": "https://fx1.service.kugou.com/pt_search/pcsearch/v1/type_all.jsonp?keywords=qzxqzxpurelivezz&nums=200,0,0,0&callback=pureLive1",
+    "url": "https://fx1.service.kugou.com/pt_search/pcsearch/v1/type_all.jsonp?keywords=qzxqzxswipeworldzz&nums=200,0,0,0&callback=swipeWorld1",
     "headers": {
       "Referer": "https://fanxing.kugou.com/",
       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"

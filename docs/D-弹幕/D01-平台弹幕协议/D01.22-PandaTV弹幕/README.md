@@ -18,7 +18,7 @@ PandaTV（韩国秀场直播）直播间能看到聊天。修掉归档 v4 实现
 |---|---|
 | 参数 | `PandaLiveDanmakuArgs(userId, channel, token)`（`packages/live_core/lib/src/sites/pandalive/pandalive_api.dart:82`，E03.12）：进房和录制详情在 `live/play` 接受且在播时带上；`channel` 是回答的 `channel`（主播编号），`token` 是聊天令牌（约 30 分钟），`userId` 用来重新调用 `live/play`。连接再检查一次（`checked` :190）：主播 id 按平台层规则，频道 1～19 位数字，令牌 1～4096 个不含空白的可打印 ASCII（不合规的令牌丢掉、第一次握手就取新的）；主播 id 或频道不合规以 `connectionFailed` 结束，不请求、不握手（`target` :369） |
 | 地址 | `PandaLiveApi.chatServer`（`pandalive_api.dart:242`：`wss://chat-ws.neolive.kr/connection/websocket`，Centrifugo 3.1.1 JSON 协议）；`live/play` 回答里的 `chatServer.url` 是空的，不用 |
-| 握手 | 请求头 `origin: https://www.pandalive.co.kr` 和平台层的 Chrome 140 UA（`socketHeaders` :91；实测不带也能连）；默认 `dart:io` 握手；按平台 `pandalive` 走代理（`apps/pure_live/lib/app/platforms.dart:229`） |
+| 握手 | 请求头 `origin: https://www.pandalive.co.kr` 和平台层的 Chrome 140 UA（`socketHeaders` :91；实测不带也能连）；默认 `dart:io` 握手；按平台 `pandalive` 走代理（`apps/swipe_world/lib/app/platforms.dart:229`） |
 | 令牌 | `live/play` 的 `token`：HS256 JWT，`exp` = 签发 + 1800 s（`tokenExpiry` :168）。第一次握手用进房带来的，一分钟内到期时先取新的；其余每次握手（重连、换 socket）前由 `_Handshake`（:483）POST `live/play`（`playRequest` :133，就是进房的那个请求：同样的地址、表单、请求头、不跟随跳转，超时同握手 10 s）取新的令牌和频道；取到没用掉的令牌留给下次。请求失败当作这次握手失败走退避；`live/play` 拒绝（`result: false`，如 `castEnd`、`needAdult`，或 `media.isLive` 为假，`PandaLiveChatRefusal` :34）以 `connectionFailed`（`live/play: <代码>`）结束 |
 | 加入 | 打开后发 connect `{"params":{"token":…,"name":"js"},"id":1}`（`connect` :114）和 subscribe `{"method":1,"params":{"channel":…},"id":2}`（`subscribe` :120）（`onOpen` :385～406）；connect 回复带 `expires`、`ttl`，subscribe 的无错回复到了才就绪；加入超时 8 s（`joinTimeout` :77） |
 | 心跳 | 每 25 s（`heartbeatInterval` :73）发 `{"method":7,"id":<从 3 往上数>}`（`ping` :127、`heartbeatFrame` :467），每个 socket 重新数；服务端回答每个 ping；无消息 90 s 换连接；策略 `defaultPolicy` :355 |
@@ -33,7 +33,7 @@ PandaTV（韩国秀场直播）直播间能看到聊天。修掉归档 v4 实现
 
 | 方面 | 3.x（`~/ref/v3ref/...`） | 现在 | 要做到 |
 |---|---|---|---|
-| 聊天 | 3.x 有 PandaTV 这个平台但没有聊天：`PandaLiveSite.getDanmaku() => EmptyDanmaku()`（`lib/core/site/pandalive/pandalive_site.dart:39`），直播间只提示一次 `remote_danmaku_not_integrated`（`lib/modules/live_play/controllers/danmaku_controller.dart:146～150`） | `PandaLiveDanmakuConnection`（`pandalive.dart:333`）继承 `DanmakuSocketConnection`；协议 `PandaLiveDanmakuProtocol`（:63）；应用登记在 `apps/pure_live/lib/app/platforms.dart:229` | 有聊天（已做） |
+| 聊天 | 3.x 有 PandaTV 这个平台但没有聊天：`PandaLiveSite.getDanmaku() => EmptyDanmaku()`（`lib/core/site/pandalive/pandalive_site.dart:39`），直播间只提示一次 `remote_danmaku_not_integrated`（`lib/modules/live_play/controllers/danmaku_controller.dart:146～150`） | `PandaLiveDanmakuConnection`（`pandalive.dart:333`）继承 `DanmakuSocketConnection`；协议 `PandaLiveDanmakuProtocol`（:63）；应用登记在 `apps/swipe_world/lib/app/platforms.dart:229` | 有聊天（已做） |
 | 公告 | `pandalive_chat_notice`“PandaTV 远端聊天尚待接入；user 字段按平台当前在线人数展示，playCnt 不作为并发人数。”（`assets/translations/zh.json:1898`） | `PandaLiveApi.chatNotice`（`pandalive_api.dart:198`）改成“人数分别是正在观看和本场累计观看。”，去掉“看不到聊天” | 已做 |
 | 人数 | 列表和进房有在线人数 | `packages/live_core/lib/src/audience.dart:204～208` 是 `roomList`、有累计，本任务没改；网页另拉 `cache-api` 的 `channel_user_count`，本实现不拉 | 不变 |
 

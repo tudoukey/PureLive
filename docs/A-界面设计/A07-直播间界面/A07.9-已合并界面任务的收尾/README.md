@@ -91,21 +91,21 @@ c2 的连带调整：
 
 ## 待选和决定
 
-- 平台名的写法：任务书写“v3 和账号页不一致时用 v3 的”，但 SOOP 这一条 v3 自己就不一致（只有 `site_soop` 写“Soop”，其余 5 处“SOOP”）；按 v3 多数的写法和官方写法用“SOOP”，账号页不用改。要“Soop”时改回 `site_soop` 一处，并把账号页和那 5 处一起改。→ 维护者按记录接受了 SOOP（现在 `apps/pure_live/assets/translations/zh.json:2124`）。
+- 平台名的写法：任务书写“v3 和账号页不一致时用 v3 的”，但 SOOP 这一条 v3 自己就不一致（只有 `site_soop` 写“Soop”，其余 5 处“SOOP”）；按 v3 多数的写法和官方写法用“SOOP”，账号页不用改。要“Soop”时改回 `site_soop` 一处，并把账号页和那 5 处一起改。→ 维护者按记录接受了 SOOP（现在 `apps/swipe_world/assets/translations/zh.json:2124`）。
 - 账号页内确认原来多说一句“将删除本机保存的 Cookie”，现在照 v3 不说；页底“Cookie 只加密保存在本机”的说明还在。
 
 ## 实现和验证
 
 **实现**（详见 [record.md](record.md)；2026-10-02，每条一次提交：`c1f4c121c`（投屏只在 Android）、`ef295adfc`（多画面 48）、`8f6a925b6`（账号退出）、`6d90f6649`（平台名）；合并提交 `a88f26dfc`“Merge U.2, U.8 and U.10 follow-ups”；登记表记的是记录提交 `085fb71a3`）
 
-- c1：`apps/pure_live/lib/features/live_play/buttons/room_menu_button.dart:148` 的 `castSupported`、`:158` 的 `roomMenuGroups`（`cast` 必填，调用处 `:332`）；上栏 `player/player_controls.dart:96` 的 `topBarSlots` 也用它。
-- c2：`apps/pure_live/lib/features/multiview/` 的选中格控制区和工具条（A13.2 的文件）。
-- c3：`apps/pure_live/lib/features/account/account_widgets.dart:200` 的 `confirmSignOut`，`cookie_editor.dart:244`、`account_list_view.dart:118` 都调它；删掉 `account_sign_out_title`、`account_sign_out_message`（v4 自己加的）。
-- c4：`apps/pure_live/assets/translations/zh.json`（`site_soop`、`account_site_cc`、`audience_metric_support_detail`）和 `en.json`（`site_soop`）；`account_platforms.dart` 的名字键注释改成“和平台列表同一个写法”。
+- c1：`apps/swipe_world/lib/features/live_play/buttons/room_menu_button.dart:148` 的 `castSupported`、`:158` 的 `roomMenuGroups`（`cast` 必填，调用处 `:332`）；上栏 `player/player_controls.dart:96` 的 `topBarSlots` 也用它。
+- c2：`apps/swipe_world/lib/features/multiview/` 的选中格控制区和工具条（A13.2 的文件）。
+- c3：`apps/swipe_world/lib/features/account/account_widgets.dart:200` 的 `confirmSignOut`，`cookie_editor.dart:244`、`account_list_view.dart:118` 都调它；删掉 `account_sign_out_title`、`account_sign_out_message`（v4 自己加的）。
+- c4：`apps/swipe_world/assets/translations/zh.json`（`site_soop`、`account_site_cc`、`audience_metric_support_detail`）和 `en.json`（`site_soop`）；`account_platforms.dart` 的名字键注释改成“和平台列表同一个写法”。
 - 没有改 `packages/`、`shared/`，没有原生改动；门禁 `live_play` 仍是 8，`multiview`、`account` 仍是 0。
 
 **验证**
 
-- 自动测试：`apps/pure_live/test/features/live_play/live_play_layouts_test.dart`“the room menu on each platform”（Android、iOS、Windows、Linux、macOS 各打开一次顶栏菜单和全屏上栏菜单，固定整份菜单和全屏上栏的投屏按钮只在 Android）；`live_play_popups_test.dart` 的 `roomMenuGroups` 补 `cast:`；`test/features/multiview/multiview_page_test.dart`“tap targets (specs/UI.md 5.4)”（393、1+3、360、740×360、1280×800）；`test/features/account/account_page_test.dart` 四处退出同一套文字、平台名中英文一致。新增 3 个、改了 5 个；当时全部 465 个里 464 个通过——没过的 `test/features/iptv/iptv_page_test.dart`“one page: counts, playlists, guides…”是时间炸弹（页面时钟固定在 2026-10-01 20:00，导入的播放列表记真实时间），和这次无关，属于 A13.1 的测试。
+- 自动测试：`apps/swipe_world/test/features/live_play/live_play_layouts_test.dart`“the room menu on each platform”（Android、iOS、Windows、Linux、macOS 各打开一次顶栏菜单和全屏上栏菜单，固定整份菜单和全屏上栏的投屏按钮只在 Android）；`live_play_popups_test.dart` 的 `roomMenuGroups` 补 `cast:`；`test/features/multiview/multiview_page_test.dart`“tap targets (specs/UI.md 5.4)”（393、1+3、360、740×360、1280×800）；`test/features/account/account_page_test.dart` 四处退出同一套文字、平台名中英文一致。新增 3 个、改了 5 个；当时全部 465 个里 464 个通过——没过的 `test/features/iptv/iptv_page_test.dart`“one page: counts, playlists, guides…”是时间炸弹（页面时钟固定在 2026-10-01 20:00，导入的播放列表记真实时间），和这次无关，属于 A13.1 的测试。
 - 真机：[S02.3](../../../S-质量和验证/S02-真机验证/S02.3-K90验证主流程/record.md) 看了 Android 直播间菜单（切换直播间、定时关闭、房间音量、画面比例 / 投屏、获取直链、分享、在平台打开 / 本地互动体验），通过。多画面点击区域、账号退出、平台名没有在真机上单独看；电脑菜单没有投屏只有测试。
 - 留下的问题和去向：`iptv_page_test` 的时间炸弹 → A13.1（时间炸弹的规则见 D-017）；多画面在真机上看 → S02.6（CHECKLIST 第 1 节第 16 条）。

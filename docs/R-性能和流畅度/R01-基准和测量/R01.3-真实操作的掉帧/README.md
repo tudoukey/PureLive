@@ -14,7 +14,7 @@
 
 - Perfetto（`linux.ftrace` 的调度、`gfx`/`view` atrace、SurfaceView 的出帧时间）看主线程、raster 线程和其他线程在卡顿时做什么。
 - VM Service 的 CPU 采样（profile 包，`flutter attach`）看 Dart 里是哪些函数和调用链。
-- 应用内按帧记录：`apps/pure_live/lib/app/frame_log.dart`，只有带 `--dart-define=PL_FRAME_LOG=true` 的测量包才有，每帧的 build、raster、从垂直同步到出帧的总时长，超过 8.33 毫秒（120 Hz）记为超时。
+- 应用内按帧记录：`apps/swipe_world/lib/app/frame_log.dart`，只有带 `--dart-define=PL_FRAME_LOG=true` 的测量包才有，每帧的 build、raster、从垂直同步到出帧的总时长，超过 8.33 毫秒（120 Hz）记为超时。
 - 前后对比用同一台手机、同样的操作、交替各跑三次；原版对照包是 `fefb26091` 只加帧日志。
 
 ## 改了什么

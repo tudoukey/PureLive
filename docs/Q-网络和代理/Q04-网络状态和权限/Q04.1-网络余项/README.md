@@ -19,13 +19,13 @@
 
 ## 为什么不做（D-029）
 
-- **缺失项已经由别的任务做完**：O03.2 c5（2026-10-02 合并）加了 `PlaybackProxyPolicy`（`apps/pure_live/lib/app/platforms.dart:35-48`，读 `enableProxy`、`proxyHost`、`proxyPort`），在 `apps/pure_live/lib/app/bootstrap.dart:232-236` 交给 `MediaOpener`（直播间、多画面、小窗共用；mpv 的 `http-proxy` 和中继的上游都用它），录制仍走应用代理；测试在 `apps/pure_live/test/platforms_test.dart`。F-NET-02 因此从“缺失”改成“没验证”（代码已合并，媒体请求真的走代理要真机看）。
+- **缺失项已经由别的任务做完**：O03.2 c5（2026-10-02 合并）加了 `PlaybackProxyPolicy`（`apps/swipe_world/lib/app/platforms.dart:35-48`，读 `enableProxy`、`proxyHost`、`proxyPort`），在 `apps/swipe_world/lib/app/bootstrap.dart:232-236` 交给 `MediaOpener`（直播间、多画面、小窗共用；mpv 的 `http-proxy` 和中继的上游都用它），录制仍走应用代理；测试在 `apps/swipe_world/test/platforms_test.dart`。F-NET-02 因此从“缺失”改成“没验证”（代码已合并，媒体请求真的走代理要真机看）。
 - **两项的真机验证都并入 S02.4**：CHECKLIST 第 5 节第 6 条（播放代理指向局域网代理，进海外直播间；关掉再进）、第 7 条（有代理时进 Twitch、Kick，含 F-NET-04 和原生通道 F-AND-09）。单独留一个任务只为“验证”，会和 S02.4 重复。
 - V03.3（2026-10-03）核对时按这个结论把本任务改成“不做”，原因写进 D-029（同一批还有 C01.3、D06.1）。
 
 ## 结果
 
-- 没有代码改动。F-NET-02 的实现见 O03.2 记录；F-NET-04 的实现是 I01.1 时加的 `apps/pure_live/lib/platform/twitch_webview_http.dart`（`TwitchWebViewHttp`，在 `bootstrap.dart:175-178` 作为 Twitch GraphQL 的回退）。
+- 没有代码改动。F-NET-02 的实现见 O03.2 记录；F-NET-04 的实现是 I01.1 时加的 `apps/swipe_world/lib/platform/twitch_webview_http.dart`（`TwitchWebViewHttp`，在 `bootstrap.dart:175-178` 作为 Twitch GraphQL 的回退）。
 - 功能清点里两项现在都是“没验证”，“依据”列写明由 S02.4 验证。
 
 ## 验证

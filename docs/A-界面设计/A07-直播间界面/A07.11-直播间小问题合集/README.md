@@ -19,7 +19,7 @@
 
 ## 3.x 和现状
 
-| 方面 | 3.x（`git show v3.2.11:lib/...`） | 现在（文件:行，`apps/pure_live/lib/` 省略） | 要做到 |
+| 方面 | 3.x（`git show v3.2.11:lib/...`） | 现在（文件:行，`apps/swipe_world/lib/` 省略） | 要做到 |
 |---|---|---|---|
 | c1 单击和双击 | 画面的 `GestureDetector` 同时有 `onTap`、`onDoubleTap`（`modules/live_play/widgets/video_player/video_controller_panel.dart:196-249`），单击要等双击超时，慢半拍 | `features/live_play/player/player_view.dart:333-366`（`_onTap`：立即生效，`kDoubleTapTimeout`、`kDoubleTapSlop` 内第二下撤销第一下再切全屏）；`:207`（`_controlsSettling`：刚出现的控制层 300 毫秒内不接点击） | 立即响应，双击照旧 |
 | c2 录制角标 | 3.x 画面上没有录制角标（A07.1 新加） | `player_view.dart:717-724`（控制层隐藏时 `left: 12 + padding.left`，全屏时） | 横屏左边刘海不挡 |
@@ -41,17 +41,17 @@
   - c5 B-15 已由 A07.12 做（红色“取消关注”、提示条“已取消关注 X · 撤销”）；B-16 开播时长用卡片同一个 `elapsedText`（删掉 `formatOnAir`）；B-17 把手读屏“最低 / 中间 / 最高”；B-18 电量 9 号 → 11 号、框 35×15 → 最少 36×17；B-19 宽屏聊天栏、网络电视节目单的收起把手放进播放器控制层，随控制层显隐、隐藏时不接点击。
   - c6 D04.1 的做法提成共用的 `SavedFileCheck`（构建时用上次的结果，后台 `File.exists()`，同一时间一次，变了才重建），录制面板和录制中心任务卡都用。
   - c7 `chatSegments` 用 `Expando` 把“消息 + 表情表”的解析结果挂在消息上，聊天列表和飞行弹幕层拿到同一个不可改的列表；`EmoteTable.of` 预编译表里代码的正则。
-  - c8 “无法打开画中画”改成提示条（“无法打开画中画：系统设置里关掉了“纯粹直播”的画中画”，带“去设置”和 ✕，不自动消失）；“屏蔽关键词…”改成长按弹幕面板的第二页（左上 ←、单行、预填并全选、字数 40、“屏蔽”）；多做一处：录制面板“查看原因”在状态卡下面展开（可选中、“收起”），录制中心页面里仍是对话框。
+  - c8 “无法打开画中画”改成提示条（“无法打开画中画：系统设置里关掉了“刷界”的画中画”，带“去设置”和 ✕，不自动消失）；“屏蔽关键词…”改成长按弹幕面板的第二页（左上 ←、单行、预填并全选、字数 40、“屏蔽”）；多做一处：录制面板“查看原因”在状态卡下面展开（可选中、“收起”），录制中心页面里仍是对话框。
   - c9 聊天区四个标签用 `TabLabel`（角标、焦点框，窄栏时整个标签缩小）；录制面板清晰度芯片用 `AppChip`（圆角 8、选中带勾）；顶栏头像用可点的 `CommonAvatar`（悬停、按下变暗、焦点框，提示“直播间详情”）。
 - 根因（核对过）：B-8 Flutter 的单击识别器要等双击识别器放弃（`kDoubleTapTimeout` 300 毫秒），3.x 也一样；B-10 角标 `Positioned(left: 12)` 没加 `padding.left`；B-11 两条第二行是 `Row` + `Spacer`，7 个按钮加边距 352，分屏或“显示大小”调大后只有 300 左右；B-12 `_page` 按 `_display` 换整棵树，`ChatPanel`、`ChatList`、`PortraitPanelLayout` 的 State 被销毁；B-16 `formatOnAir` 写 `H:MM`；B-17 `Semantics.value` 是像素；B-18 `fontSize: 9`；B-19 把手是页面里叠在画面右缘的 `Positioned`，一直在；c6 `onPlay` 在 `build` 里调 `existsSync`；c7 飞行层对同一条消息再解析一次、每次现编正则；c8 三个函数都是根导航器上的居中对话框。
 - 提交：2026-10-02，合并提交 `df67f1147`“Merge B09: instant single tap, kept chat and panel state across layouts, no centred dialogs in full screen”；登记表记的是记录提交 `d3272b9b1`。改了任务书可改目录以外的 `features/recorder/recorder_task_card.dart`、`shared/record/`、`shared/danmaku/emotes.dart`（c6、c7 的补充条目要求）；`features/favorite/` 没动；没有改 `packages/live_ui`、没有原生改动。
 - 新设置：无。新翻译键：`portrait_panel_stop_low`、`portrait_panel_stop_middle`、`portrait_panel_stop_high`、`pip_disabled_toast`、`live_play_room_details`；删掉不再用的 `pip_disabled_title`、`pip_disabled_body`（A07.8 加的，3.x 没有）。
-- 测试：当时 `apps/pure_live` 全部 863 个通过；改之前跑过、会失败的新测试：c1 单击立即显示、c1 双击不按到按钮、c2 角标、c3 溢出、c6 只用 `exists`。
+- 测试：当时 `apps/swipe_world` 全部 863 个通过；改之前跑过、会失败的新测试：c1 单击立即显示、c1 双击不按到按钮、c2 角标、c3 溢出、c6 只用 `exists`。
 
 ## 验证
 
 - 自动测试：
-  - `apps/pure_live/test/features/live_play/live_play_layouts_test.dart`（+7）：单击后同一帧控制层出现、隔 1 秒两下是两次单击、100 毫秒内两下进出全屏；双击落在暂停键位置不暂停；锁定时没有双击；左边刘海 40 时角标 `left` = 52；360、300、280 宽、文字 1.3 倍竖屏全屏不溢出、第二行可滚动、退出全屏在屏幕内；三档面板读“中间 / 最高 / 最低”、拖到最高档进竖屏全屏再返回仍是最高；宽屏把手在播放器右缘中间、4 秒后随控制层淡出且不接点击；电量字 ≥ 11。
+  - `apps/swipe_world/test/features/live_play/live_play_layouts_test.dart`（+7）：单击后同一帧控制层出现、隔 1 秒两下是两次单击、100 毫秒内两下进出全屏；双击落在暂停键位置不暂停；锁定时没有双击；左边刘海 40 时角标 `left` = 52；360、300、280 宽、文字 1.3 倍竖屏全屏不溢出、第二行可滚动、退出全屏在屏幕内；三档面板读“中间 / 最高 / 最低”、拖到最高档进竖屏全屏再返回仍是最高；宽屏把手在播放器右缘中间、4 秒后随控制层淡出且不接点击；电量字 ≥ 11。
   - `live_play_page_test.dart`（+1）：点飞行弹幕同一帧打开面板，100 毫秒内再点一下面板关上、进全屏。
   - `chat_list_follow_test.dart`（+1）：往上翻 → 进全屏 → 来 20 条 → 返回，位置不变、显示“20 条新弹幕”；“醒目留言”标签进出全屏仍在；回到底部后仍跟随。
   - `test/features/recorder/recorder_centre_test.dart`（+1）：`IOOverrides` 换掉 `File`，只调用 `exists`。

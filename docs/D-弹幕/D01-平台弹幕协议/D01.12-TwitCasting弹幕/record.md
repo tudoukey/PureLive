@@ -16,7 +16,7 @@
 - 参考：
   - 归档 v4（`archive/v4`，6ba709135）：`packages/live_danmaku/lib/src/sites/twitcasting.dart`（`TwitcastingProtocol`、`TwitcastingConnector`）和它的运行时 `runtime/socket_connector.dart`；规格 `spec/sites/twitcasting.md` 第 7 节（来自 2026-09-27 实测）；
   - 网页播放器脚本 `https://twitcasting.tv/js/v1/PlayerPage2.js?1790573736`（2026-09-29 下载，见“网页播放器”）；
-  - pure_live_TV `e1cca224`：`lib/platforms/twitcasting/twitcasting_site.dart` 仍是 `EmptyDanmaku`，没有可参考的实现；
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/twitcasting/twitcasting_site.dart` 仍是 `EmptyDanmaku`，没有可参考的实现；
   - 2026-09-29 只读实测：匿名、直连，不登录、不发言，见“实测”。
 
 ## 做法

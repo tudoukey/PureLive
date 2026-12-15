@@ -10,4 +10,4 @@
 
 对照Flutter上游[滚动卡顿168788](https://github.com/flutter/flutter/issues/168788)、[其他设备闲置唤醒帧时序190371](https://github.com/flutter/flutter/issues/190371)、[不同Mali芯片GLES卡死193428](https://github.com/flutter/flutter/issues/193428)。这些仅为候选现象，当前无同签名trace，不宣布同根因，也不据此关闭渲染器或修改用户系统/内核设置。
 
-已回复[本帖新证据](https://github.com/wzgrx/PureLive/issues/318#issuecomment-7408871403)。原OPD2405最终源码性能验收尚未完成，保留开放；独立研究输出issue318-opd2405-recording-r1保存录像、来源、帧与明确边界。现有图片预算、缓存和绘制边界优化继续按最终候选验证，不由硬件名称直接宣告修好。
+已回复[本帖新证据](https://github.com/tudoukey/SwipeWorld/issues/318#issuecomment-7408871403)。原OPD2405最终源码性能验收尚未完成，保留开放；独立研究输出issue318-opd2405-recording-r1保存录像、来源、帧与明确边界。现有图片预算、缓存和绘制边界优化继续按最终候选验证，不由硬件名称直接宣告修好。

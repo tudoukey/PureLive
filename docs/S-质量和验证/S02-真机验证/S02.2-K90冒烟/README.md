@@ -9,7 +9,7 @@
 
 ## 要做的
 
-1. WSL 构建 `flutter build apk --debug`，装到 K90（`192.168.1.2:5555`，包名 `com.mystyle.purelive.v4dev`）；每次输入前先确认前台应用，不碰 3.x。（实际用的是 `288fec0ec` 的 arm64 profile 包。）
+1. WSL 构建 `flutter build apk --debug`，装到 K90（`192.168.1.2:5555`，包名 `com.tudoukey.swipeworld.v4dev`）；每次输入前先确认前台应用，不碰 3.x。（实际用的是 `288fec0ec` 的 arm64 profile 包。）
 2. 快速走：当时 TASKS 第 5 节（现在的 [CHECKLIST.md](../CHECKLIST.md)）5.1 第 1～6 条、5.2 第 1 条、5.3 第 1 条（录 2 分钟即可）、5.4 第 1～2 条。
 3. 有问题的截图、抓开发版的 `adb logcat`，写进本 README 的“发现”表；按根因归到已有任务，或登记新任务。
 
@@ -28,7 +28,7 @@
 
 ## 结果
 
-- 设备 Redmi K90 Pro Max（Android 17，HyperOS，1200×2608），测试包 `com.mystyle.purelive.v4dev`（`288fec0ec` 的 arm64 profile），用户的 3.x 没动；冷启动 `am start -W` 198 毫秒，没有本应用的错误日志。
+- 设备 Redmi K90 Pro Max（Android 17，HyperOS，1200×2608），测试包 `com.tudoukey.swipeworld.v4dev`（`288fec0ec` 的 arm64 profile），用户的 3.x 没动；冷启动 `am start -W` 198 毫秒，没有本应用的错误日志。
 - 11 项通过：首页关注（状态标签带数字、平台标签、新卡片、底部四个导航）；热门（卡片、热度、“到底部”按钮）；进直播间（画面、带表情图的飞行弹幕、信息行、清晰度和线路按钮、四个标签、本地弹幕输入框）；控制层上下栏；清晰度小菜单（A07.6，游客选原画时提示“平台实际返回 超清”）；横屏全屏和返回逐级退出；设置总览和视频页；打开后台播放的说明、通知权限、电池页（O03.2）；后台播放的媒体通知（O03.2、A14.1 c6）；录制面板、计时、录制通知（A14.1 c3、c4）；停止录制后 75 秒的 MP4（H.264 1280×720 30 帧 + AAC）和录制中心“已保存”卡片（A10.1）。
 - 发现 1 个问题（上表）。
 

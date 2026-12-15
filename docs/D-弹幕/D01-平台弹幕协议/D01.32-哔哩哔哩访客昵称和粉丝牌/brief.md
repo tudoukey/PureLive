@@ -21,9 +21,9 @@
 合并后的代码（2026-10-07 核对）：
 
 - 解析：`packages/live_danmaku/lib/src/sites/bilibili.dart`：`_chat`（`:574`）调 `_medal`（`:615`）、`_avatar`（`:635`）、`_userName`（`:706`）；头像放进 `DanmakuSender`（`:607`，类在 `packages/live_danmaku/lib/src/sender.dart:8`）；打码判断 `isMaskedName`（`:344`，正则 `\*{2,}|＊{2,}` `:341`）。
-- 房间：`apps/pure_live/lib/features/live_play/logic/room_controller.dart`：`ChatNameHint`（`:67`）、`maskedChatsForExpiredLogin = 3`（`:259`）、`nameHint`（`:265`）、`_onLoginChanged`（`:281`，Cookie 变化后重取 `danmakuData` 再 `_syncDanmaku(force: true)`）、订阅 `cookieChanges`（`:309`）、打码和全名计数（`:870-886`，只在翻转时通知）。
-- 列表：`apps/pure_live/lib/features/live_play/danmaku/chat_list.dart`：`_nameHint`（`:366`）、`ChatNameHintBar`（`:529`，`secondaryContainer` 底、信息图标、两行省略、文字按钮）、`_fans`（`:720`）、卡片头像（`:764-815`）。
-- 翻译：`apps/pure_live/assets/translations/zh.json:221`、`:223`、`:225`（en.json 同名键）。
+- 房间：`apps/swipe_world/lib/features/live_play/logic/room_controller.dart`：`ChatNameHint`（`:67`）、`maskedChatsForExpiredLogin = 3`（`:259`）、`nameHint`（`:265`）、`_onLoginChanged`（`:281`，Cookie 变化后重取 `danmakuData` 再 `_syncDanmaku(force: true)`）、订阅 `cookieChanges`（`:309`）、打码和全名计数（`:870-886`，只在翻转时通知）。
+- 列表：`apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart`：`_nameHint`（`:366`）、`ChatNameHintBar`（`:529`，`secondaryContainer` 底、信息图标、两行省略、文字按钮）、`_fans`（`:720`）、卡片头像（`:764-815`）。
+- 翻译：`apps/swipe_world/assets/translations/zh.json:221`、`:223`、`:225`（en.json 同名键）。
 
 ## 3.x 基线
 
@@ -40,7 +40,7 @@
 
 ## 范围
 
-- 可以改：`packages/live_danmaku`（哔哩哔哩解析、`sender.dart`）；`apps/pure_live/lib/features/live_play/danmaku/`；`features/live_play/logic/room_controller.dart`（只在需要时）；翻译文件；对应测试。
+- 可以改：`packages/live_danmaku`（哔哩哔哩解析、`sender.dart`）；`apps/swipe_world/lib/features/live_play/danmaku/`；`features/live_play/logic/room_controller.dart`（只在需要时）；翻译文件；对应测试。
 - 不能改：`packages/live_core`（`LiveMessage` 不加字段，见“风险”）；其他组的界面和逻辑；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义；不做任何昵称“还原”（D-013）。
 
 ## 方案和阶段
@@ -53,7 +53,7 @@
 
 ## 测试
 
-- 已有（合并时）：`packages/live_danmaku/test/sites/bilibili_test.dart`（访客录制逐字段、登录态样本、粉丝牌边界、头像地址）；`apps/pure_live/test/features/live_play/live_play_controller_test.dart` 三个（访客、登录失效、其他平台）；`apps/pure_live/test/features/live_play/chat_names_test.dart` 三个（提示和登录重连、失效、粉丝牌和头像）。
+- 已有（合并时）：`packages/live_danmaku/test/sites/bilibili_test.dart`（访客录制逐字段、登录态样本、粉丝牌边界、头像地址）；`apps/swipe_world/test/features/live_play/live_play_controller_test.dart` 三个（访客、登录失效、其他平台）；`apps/swipe_world/test/features/live_play/chat_names_test.dart` 三个（提示和登录重连、失效、粉丝牌和头像）。
 - 真机看出问题要修时：先在上面对应的文件里写一个改之前会失败的用例。
 - 测试里的定时器至少 1 秒；不访问真实平台。
 
@@ -69,9 +69,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 修补走分支 `ai/D01.32` 或本机工作区；提交信息以 `[D01.32]` 开头（英文）；不推 master。
-- 提交前：`packages/live_danmaku` 跑 `dart format --output=none --set-exit-if-changed .`、`dart analyze`、`dart test`；`apps/pure_live` 跑 format、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`packages/live_danmaku` 跑 `dart format --output=none --set-exit-if-changed .`、`dart analyze`、`dart test`；`apps/swipe_world` 跑 format、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

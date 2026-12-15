@@ -8,7 +8,7 @@
   - 归档没有 CC 的弹幕样本（归档规格 §7：匿名进房收不到弹幕），所以没有 `danmaku` 目录可复制。
 - 参考：
   - 归档 v4 的 CC 适配器和规格（`spec/sites/cc.md`，回归条目 REG-CC-001～008）；
-  - pure_live_TV：CC 与 v3 相同，只是文字多语言化、去掉可空标注（对照笔记 `small_diffs.txt`、`sub_A.md`），没有行为修复。`sub_A.md` 说的“v4 改用 `video_play_url` 修好了画质选择”指的是归档 v4。
+  - SwipeWorld_TV：CC 与 v3 相同，只是文字多语言化、去掉可空标注（对照笔记 `small_diffs.txt`、`sub_A.md`），没有行为修复。`sub_A.md` 说的“v4 改用 `video_play_url` 修好了画质选择”指的是归档 v4。
 
 照 E01.1 哔哩哔哩：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。
 

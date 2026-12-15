@@ -32,7 +32,7 @@
   3. **备份设置**：备份目录（`Remix.folder_open_line`，副标题是路径或“请先设置备份目录”，`:239-255`）。
   4. **日志管理**：启用本地日志（`Remix.file_text_line` + 开关，更新中“正在更新本地日志状态…”）→ 在浏览器中查看日志（`Remix.global_line`，副标题是地址，右边 `Remix.arrow_right_s_line`；日志开着才有）→ 打开日志目录（`Remix.folder_open_line`，“查看并管理日志文件”）（`:257-313`）。
 - **进行中**：一次只做一件事，正在做的行尾 20 的转圈，其他行 `onTap` 为空（`:28-51`）。
-- **创建 / 导出**（`plugins/backup_recovery_service.dart:14-73`）：先要存储权限；每次弹系统目录选择器（起始在备份目录）；文件名 `purelive_<日期>.txt`、`purelive_favorites_<日期>_<uuid>.txt`；第一次成功后记住目录。
+- **创建 / 导出**（`plugins/backup_recovery_service.dart:14-73`）：先要存储权限；每次弹系统目录选择器（起始在备份目录）；文件名 `swipeworld_<日期>.txt`、`swipeworld_favorites_<日期>_<uuid>.txt`；第一次成功后记住目录。
 - **恢复 / 导入**（`:75-108`）：系统文件选择器（只看 .txt），选完立刻覆盖，提示“恢复备份成功 / 失败”。
 - **扫码页**（`scan_page.dart:130-264`）：顶栏“扫描二维码”，右边手电筒（`Icons.flash_off` 灰 / `flash_on` 黄 / `flash_auto` / `no_flash` 灰）、切换相机（`Icons.camera_rear` / `camera_front`）；相机画面底部黑 72% 圆角 12 的提示“扫描电视端显示的服务器二维码”；扫到合法地址就发送（`:266-295`）：正在同步（转圈 + “正在同步”16 粗）→ 成功（`Icons.check_circle_outline` 44 绿 + “同步成功”+ “重试”按钮）或失败（`Icons.error_outline` 红 + “同步失败”+ “重试”）；相机出错：黑底 `Icons.no_photography_outlined` 44 + “相机当前不可用，请检查相机权限后重试。”+ “重试”。
 - **按宽度分支**：只有行在窄于 360 或字体大于 1.5 倍时把右侧控件放到下面（`widget_extensions.dart:235-257`）。没有快捷键。
@@ -53,7 +53,7 @@
 | B10 | 日志管理和备份无关 | `backup_page.dart:257-313` |
 | B11 | 副标题 45% 黑，约 3.3:1 | `widget_extensions.dart:203` |
 
-## v4 现在的偏差（`apps/pure_live/lib/features/backup/`）
+## v4 现在的偏差（`apps/swipe_world/lib/features/backup/`）
 
 I01.1 已经做了：去掉 Firebase 行；组的顺序改成本地备份在前、云端在后，仅导出关注列表挪到恢复备份前面，图标换成 `heart_add_line`、`heart_pulse_line`、`tv_2_line`；加“目录中的备份”、恢复预览、默认目录、改回默认目录、打开备份目录；“同步TV数据”在所有平台都先弹输入地址对话框（框里有扫码按钮）；日志管理移到设置。新设计保留其中修 v3 问题的部分，组和行的顺序、图标回到 v3。
 
@@ -135,7 +135,7 @@ I01.1 已经做了：去掉 Firebase 行；组的顺序改成本地备份在前�
 |---|---|
 | Android 手机 | 竖屏如图；横屏同一列表，最宽 720 居中；“同步TV数据”打开扫码页 |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 同一页；悬停说明、右键等于 ⋮；电脑多“打开备份目录”，“同步TV数据”打开输入地址对话框 |
-| 电视 | A17.9：pure_live_TV 有云端备份（设备同步）、本地备份（创建备份、手机扫码导入 / 导出）、备份管理；内容和顺序对齐这里 |
+| 电视 | A17.9：SwipeWorld_TV 有云端备份（设备同步）、本地备份（创建备份、手机扫码导入 / 导出）、备份管理；内容和顺序对齐这里 |
 | 苹果平台差异 | iOS 滑动返回、没有“打开备份目录”；macOS 在访达里打开 |
 
 ## 待选（A 是建议）
@@ -159,14 +159,14 @@ I01.1 已经做了：去掉 Firebase 行；组的顺序改成本地备份在前�
 
 **实现**（详见 [record.md](record.md)；2026-10-02，开发提交 `ccf5c3c93`“feat(backup): backup and restore per the U.11a design”，和 A10.2、A12.5、A12.6 一起在 `f5351b91c`“Merge U.7b and U.11a-c”合并；登记表写的是记录提交 `965d41956`）
 
-| 编号 | 做到 | 现在的代码（`apps/pure_live/lib/` 省略前缀） |
+| 编号 | 做到 | 现在的代码（`apps/swipe_world/lib/` 省略前缀） |
 |---|---|---|
 | c1 | ✅ | 入口不变：首页 ≡ 菜单（`features/home/menu_button.dart:81`）、设置 → 数据（`features/settings/settings_model.dart:102`）；`features/backup/backup_page.dart:274` 的 `build`：先“云端和其他设备”后“本地备份”；创建备份 → 恢复备份 → 仅导出关注列表 → 仅导入关注列表，图标回到 v3（`:326-362`）；一次只做一件事（`_run` `:116`） |
 | c2 | ✅ | “云端和其他设备”（`:289-325`）：云端账号（已停用）→ 说明页（A12.3 X1）、WebDAV、设备同步、同步TV数据（所有客户端都有）；没有 Firebase |
 | c3 | ✅ | “目录中的备份 · N”（`:363-408`）：每行“时间 · 大小 · 完整备份 / 仅关注列表”，点一下预览后恢复；`_BackupFileRow`（`:470`）的 ⋮、右键、长按打开同一个 `showAppMenu`（`:500-546`）：恢复全部设置、仅恢复关注列表、（线）红色删除，仅关注的文件没有“恢复全部设置”；删除先确认（`_delete` `:181`）；读不了目录时说明并能重试 |
 | c4 | ✅ | 恢复前预览 `restoreWithPreview`（`shared/backup/backup_preview_dialog.dart:140`），差别由 `previewRestore`（`shared/backup/backup_data.dart:248`）算 |
-| c5 | ✅ | 直接存到备份目录（`_create` `:126-148`）；默认目录 `defaultBackupFolder`（`shared/backup/backup_files.dart:73`，Android 先试 `Download/PureLive`）；“备份目录”组（`:410-440`）：没设过写“备份目录（默认）”、设过才有“改回默认目录”（`_resetFolder` `:228`）、电脑多“打开备份目录”（`backupOpensFolderProvider` `:41`）；没有系统选择器时用应用内的 `showFileBrowser`（`features/backup/file_browser.dart:15`） |
-| c6 | ✅ | 提示“已备份到 purelive_….txt”（`:137-139`），列表同时多一条（`_loadFiles` `:96`） |
+| c5 | ✅ | 直接存到备份目录（`_create` `:126-148`）；默认目录 `defaultBackupFolder`（`shared/backup/backup_files.dart:73`，Android 先试 `Download/SwipeWorld`）；“备份目录”组（`:410-440`）：没设过写“备份目录（默认）”、设过才有“改回默认目录”（`_resetFolder` `:228`）、电脑多“打开备份目录”（`backupOpensFolderProvider` `:41`）；没有系统选择器时用应用内的 `showFileBrowser`（`features/backup/file_browser.dart:15`） |
+| c6 | ✅ | 提示“已备份到 swipeworld_….txt”（`:137-139`），列表同时多一条（`_loadFiles` `:96`） |
 | c7 | ✅ | 正在做的行转圈，其他备份行（含同步TV数据、备份文件、备份目录）变灰（`_usable` `:270`）；云端账号、WebDAV、设备同步照常能进 |
 | c8 | ✅ | 扫码页 `shared/qr_scan.dart:141` 的 `QrScanPage`：顶栏手电筒三种图标、切换相机，颜色跟顶栏前景色（`:224-240`）；“手动输入地址”；同步电视的状态在 `features/backup/tv_sync.dart:151` 的 `TvSyncScanPage`（发送中、成功“完成 / 再扫一次”、失败写原因“重试 / 输入地址”，`:213-233`）；相机不可用写原因和“重试”“输入地址”；手机（`QrScan.available`）直接进扫码页，电脑和没相机时弹输入地址对话框（`_syncTv` `:250-268`、`askTvAddress` `tv_sync.dart:64`） |
 | c9 | ✅（偏差 2） | 日志页搬到 `features/backup/log_page.dart:28`，路由 `RoutePath.kLogs`（`routes/app_router.dart:84`）；设置 → 数据最后一行“日志管理”（`features/settings/settings_model.dart:115`） |
@@ -180,6 +180,6 @@ I01.1 已经做了：去掉 Firebase 行；组的顺序改成本地备份在前�
 
 **验证**
 
-- 自动测试：`apps/pure_live/test/features/backup/backup_page_test.dart`（现在 18 个；当时 7 → 18）：数据 4 个（3.x 备份的预览、仅关注文件恢复关注、搜索记录、文件名和电视地址）；页面 10 个（四组九行和图标、没有 Firebase 和日志组；创建后列出并写文件名；恢复预览时其他备份操作变灰；⋮ / 右键 / 长按同一菜单和删除确认；读不了目录；选目录和改回默认；不是备份的文件；手机扫码、电脑输入地址；横屏 720 和 48 顶栏；宽屏 720 和“打开备份目录”）；扫码页 4 个（顶栏、发送中到完成、失败、相机不可用）。`test/shared/fake_qr_camera.dart` 是假相机；`test/plugins_test.dart:106` 测电视地址对话框的扫码按钮；`test/shared/backup_extras_test.dart`（4）测网络电视和多画面段；`test/features/settings/settings_data_test.dart:152` 测日志入口。日志页本身没有组件测试。
-- 真机：**记录里没有 K90 结果**，也没有 `verify.md`。登记表已是“完成”，不符合 PROCESS 3.2（问题记在[子分类页](../README.md)“已知问题”）。要看的：[CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 5 节第 1 条（创建完整备份，文件在 `Download/PureLive`；恢复一个 3.x 导出的备份，先预览再确认），归 [S02.4](../../../S-质量和验证/S02-真机验证/S02.4-K90验证数据和其他/README.md)；另看扫码页的手电筒和相机权限被拒时的说明。扫码同步电视要有电视端（A17.9）。
+- 自动测试：`apps/swipe_world/test/features/backup/backup_page_test.dart`（现在 18 个；当时 7 → 18）：数据 4 个（3.x 备份的预览、仅关注文件恢复关注、搜索记录、文件名和电视地址）；页面 10 个（四组九行和图标、没有 Firebase 和日志组；创建后列出并写文件名；恢复预览时其他备份操作变灰；⋮ / 右键 / 长按同一菜单和删除确认；读不了目录；选目录和改回默认；不是备份的文件；手机扫码、电脑输入地址；横屏 720 和 48 顶栏；宽屏 720 和“打开备份目录”）；扫码页 4 个（顶栏、发送中到完成、失败、相机不可用）。`test/shared/fake_qr_camera.dart` 是假相机；`test/plugins_test.dart:106` 测电视地址对话框的扫码按钮；`test/shared/backup_extras_test.dart`（4）测网络电视和多画面段；`test/features/settings/settings_data_test.dart:152` 测日志入口。日志页本身没有组件测试。
+- 真机：**记录里没有 K90 结果**，也没有 `verify.md`。登记表已是“完成”，不符合 PROCESS 3.2（问题记在[子分类页](../README.md)“已知问题”）。要看的：[CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 5 节第 1 条（创建完整备份，文件在 `Download/SwipeWorld`；恢复一个 3.x 导出的备份，先预览再确认），归 [S02.4](../../../S-质量和验证/S02-真机验证/S02.4-K90验证数据和其他/README.md)；另看扫码页的手电筒和相机权限被拒时的说明。扫码同步电视要有电视端（A17.9）。
 - 留下的问题和去向：电视端接收页 → [A17.9](../../A17-电视界面/A17.9-电视设置/README.md)；日志页补测试 → S01；Esc 返回 → A05.1。

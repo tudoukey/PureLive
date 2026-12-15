@@ -1,13 +1,13 @@
 # E03 海外平台
 
-16 个海外平台的适配器：SOOP、Twitch、Picarto、TwitCasting、niconico、SHOWROOM、CHZZK、LiveMe、TikTok、YouTube、BIGO、PandaTV、FC2、Steam、17LIVE，以及 3.2.11 下线、4.x 恢复的 Kick。在国内要用户开代理（应用代理走请求，播放代理走媒体，`apps/pure_live/lib/app/platforms.dart:13-48`）；几个平台的取流是“配方”（会话型输入）而不是地址。
+16 个海外平台的适配器：SOOP、Twitch、Picarto、TwitCasting、niconico、SHOWROOM、CHZZK、LiveMe、TikTok、YouTube、BIGO、PandaTV、FC2、Steam、17LIVE，以及 3.2.11 下线、4.x 恢复的 Kick。在国内要用户开代理（应用代理走请求，播放代理走媒体，`apps/swipe_world/lib/app/platforms.dart:13-48`）；几个平台的取流是“配方”（会话型输入）而不是地址。
 
 ## 范围
 
 - 包括：`packages/live_core/lib/src/sites/{soop,twitch,picarto,twitcasting,niconico,showroom,chzzk,liveme,tiktok,youtube,bigo,pandalive,fc2live,steambroadcast,seventeenlive,kick}/`，它们在 `platforms.dart` 的构造（Twitch `:152-158`、SOOP `:159`、Picarto `:162`、TwitCasting `:163`、niconico `:168`、SHOWROOM `:170`、CHZZK `:171`、Kick `:172`、LiveMe `:173`、TikTok `:174`、YouTube `:175`、BIGO `:176`、PandaTV `:177`、FC2 `:178`、Steam `:179`、17LIVE `:185`），样本和测试；3.x 关注身份的迁移规则（niconico、YouTube 按主播，`platforms.dart:265-277`）。
 - 不包括（归哪里）：
   - 弹幕协议 → [D01](../../D-弹幕/D01-平台弹幕协议/README.md)（D01.8 SOOP、D01.9 Twitch、D01.11 Picarto、D01.12 TwitCasting、D01.15 niconico、D01.16 SHOWROOM、D01.17 CHZZK、D01.18 LiveMe（受阻）、D01.19 TikTok（受阻）、D01.20 YouTube、D01.21 BIGO、D01.22 PandaTV、D01.23 FC2、D01.24 Steam、D01.30 17LIVE、D01.31 Kick）。
-  - 会话型输入的打开（niconico 座位、FC2 控制连接、BIGO 分片解扰）在 `packages/live_media/lib/src/inputs/recipes.dart` → G 组；录制 → H 组；Twitch 的 Android TLS 和浏览器令牌后备、Kick 的原生 HTTP 通道（`apps/pure_live/lib/platform/native_http.dart:16`）→ Q 组。
+  - 会话型输入的打开（niconico 座位、FC2 控制连接、BIGO 分片解扰）在 `packages/live_media/lib/src/inputs/recipes.dart` → G 组；录制 → H 组；Twitch 的 Android TLS 和浏览器令牌后备、Kick 的原生 HTTP 通道（`apps/swipe_world/lib/platform/native_http.dart:16`）→ Q 组。
   - 平台层新数据接到界面（Twitch Cookie 提示和编码、Picarto 实际档名、FC2 控制连接接手、17LIVE 名字颜色和徽章）→ [E06.2](../E06-平台层升级/E06.2-平台层新数据接到界面/README.md)；Kick 的 Windows 通道 → X01.2。
 
 ## 现状：做到哪、怎么工作的
@@ -33,7 +33,7 @@
 | 17LIVE | 只搜直播中 | 新增 | 房间号 | 三个地区分区；名字颜色和徽章（界面 E06.2） |
 | Kick | 一页频道 | 完成 | slug（不分大小写） | 只在 Android：API 走系统 TLS |
 
-- 内部怎么工作：和 E01、E02 一样分解析、编排两层。取流有三种：普通线路（地址 + 请求头 + 租期）；带中转的 HLS（播放层的 `LoopbackRelay` 加每个路径的 Cookie）；配方 `LivePlayUrlResolution.owned(...)`（niconico、FC2、BIGO：平台层只给参数，播放和录制各自用 `RecipeOpener` 打开，`apps/pure_live/lib/app/recording.dart:31-36`）。代理：请求按平台走应用代理，媒体走播放代理（3.x 同样分开），niconico、FC2 的 WebSocket 按 `proxy` 策略连。
+- 内部怎么工作：和 E01、E02 一样分解析、编排两层。取流有三种：普通线路（地址 + 请求头 + 租期）；带中转的 HLS（播放层的 `LoopbackRelay` 加每个路径的 Cookie）；配方 `LivePlayUrlResolution.owned(...)`（niconico、FC2、BIGO：平台层只给参数，播放和录制各自用 `RecipeOpener` 打开，`apps/swipe_world/lib/app/recording.dart:31-36`）。代理：请求按平台走应用代理，媒体走播放代理（3.x 同样分开），niconico、FC2 的 WebSocket 按 `proxy` 策略连。
 - 完成度（和 3.x 对照）：3.x 的功能都在；UPGRADES 第 7、8、11、12、17、19～27、33 节和 X-1（Kick 恢复）在 2026-09-29～10-01 落地；3.x 里只有 Twitch、SOOP 等少数有弹幕，D01 补全了 14 个。
 
 ## 代码地图
@@ -57,7 +57,7 @@
 | 17LIVE | `seventeenlive/`（1179） | 49 / 38 | 11（`fixtures/17live/`） | 721 | [E03.15](E03.15-17LIVE/README.md) |
 | Kick | `kick/`（935） | 20 / 17 | 18 | — | [E03.16](E03.16-Kick/README.md) |
 
-应用：`apps/pure_live/lib/app/platforms.dart`（构造、代理策略 `:13-48`、`PlatformDeps.twitchFallbacks` `:121`、`kickApi` `:126`）；`apps/pure_live/lib/app/bootstrap.dart:175-179`（Twitch 后备和 Kick 的原生通道在启动时给）；`packages/live_media/lib/src/inputs/recipes.dart`（配方打开器）。
+应用：`apps/swipe_world/lib/app/platforms.dart`（构造、代理策略 `:13-48`、`PlatformDeps.twitchFallbacks` `:121`、`kickApi` `:126`）；`apps/swipe_world/lib/app/bootstrap.dart:175-179`（Twitch 后备和 Kick 的原生通道在启动时给）；`packages/live_media/lib/src/inputs/recipes.dart`（配方打开器）。
 
 ## 3.x 基线
 
@@ -71,7 +71,7 @@
 |---|---|---|---|
 | 平台层新数据没接到界面：Twitch Cookie 失效提示和编码、Picarto 恢复后的档名、FC2 控制连接接手、17LIVE 名字颜色和徽章 | `platforms.dart:152-158`、`:178`；直播间 | 已批准的升级用户看不到 | [E06.2](../E06-平台层升级/E06.2-平台层新数据接到界面/README.md) |
 | Steam 27-7：每档的线路都是整个主列表，档位只在画质 `data` 里（`SteamBroadcastVariant.selectIn`，`steambroadcast_api.dart:82`），播放没用它限定变体，选“720p”实际仍自适应；UPGRADES 写“完成（G01.1）” | `steambroadcast_api.dart:82`、`:1024-1030` | 界面显示的档位和实际播放的不一定一致 | UPGRADES 27-7 已改“部分完成”；按档播放 → [G01.4](../../G-播放/G01-引擎/G01.4-Steam选清晰度实际仍是自适应/README.md)（2026-10-07 登记） |
-| PandaTV 目录说明的中文还是旧说法（没提“新人主播”），UPGRADES 25-7 写“中文界面完成” | `apps/pure_live/assets/translations/zh.json:1152`（`pandalive_directory_scope`） | 说明和实际不符 | Z05.2 一并核对 |
+| PandaTV 目录说明的中文还是旧说法（没提“新人主播”），UPGRADES 25-7 写“中文界面完成” | `apps/swipe_world/assets/translations/zh.json:1152`（`pandalive_directory_scope`） | 说明和实际不符 | Z05.2 一并核对 |
 | GitHub 归档分支 `archive/v4` 的 17LIVE 搜索样本里还有主播私人账户记录的原值（令牌、密码散列、邮箱、电话、IP） | 远端分支 `archive/v4` 的 `fixtures/17live/` | 隐私 | 写进本组报告：要维护者决定（重写归档分支或删掉那几个文件），没有任务管 |
 | LiveMe、TikTok 弹幕受阻（要登录 IM、要网页安全 SDK 签名） | D01.18、D01.19 | 没有弹幕 | 受阻 |
 | TikTok 没有推荐和分区（22-8）、SHOWROOM 付费标注（19-5）、CHZZK 累计观看（20-3）、Steam 国内 CDN（27-3）、SOOP 密码房输入密码（7-8） | 各平台 | — | 受阻（UPGRADES 写明原因） |

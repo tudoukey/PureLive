@@ -92,7 +92,7 @@ def framework(root, name, binary, platform):
     run(['install_name_tool', '-id', '@rpath/Mpv.framework/Mpv', folder / 'Mpv'])
     run(['strip', '-x', folder / 'Mpv'])
     data = {
-        'CFBundleExecutable': 'Mpv', 'CFBundleIdentifier': 'com.purelive.libmpv',
+        'CFBundleExecutable': 'Mpv', 'CFBundleIdentifier': 'com.swipeworld.libmpv',
         'CFBundleName': 'Mpv', 'CFBundlePackageType': 'FMWK',
         'CFBundleShortVersionString': '0.42.0', 'CFBundleVersion': '1',
         'CFBundleSupportedPlatforms': [platform],

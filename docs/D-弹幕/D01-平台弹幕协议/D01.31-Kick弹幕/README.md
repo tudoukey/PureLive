@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：平台
-- 来源：恢复（已批准升级 X-1“恢复 Kick”，[specs/UPGRADES.md](../../../specs/UPGRADES.md)）：v3.2.11 的代码里没有 Kick 平台，但 v3.2.11 的文档 `docs/KICK_PUBLIC_CHAT_AUDIT_2026_09_23.md` 记录过 3.2.0 时一版走 Pusher 的只读聊天；4.x 恢复 Kick 平台（[E03.16](../../../E-直播平台/E03-海外平台/E03.16-Kick/record.md)，仅 Android）时一起恢复聊天。协议照 pure_live_TV 的 `kick_danmaku.dart`（e1cca224）和那份审计，以本次录到的帧为准
+- 来源：恢复（已批准升级 X-1“恢复 Kick”，[specs/UPGRADES.md](../../../specs/UPGRADES.md)）：v3.2.11 的代码里没有 Kick 平台，但 v3.2.11 的文档 `docs/KICK_PUBLIC_CHAT_AUDIT_2026_09_23.md` 记录过 3.2.0 时一版走 Pusher 的只读聊天；4.x 恢复 Kick 平台（[E03.16](../../../E-直播平台/E03-海外平台/E03.16-Kick/record.md)，仅 Android）时一起恢复聊天。协议照 SwipeWorld_TV 的 `kick_danmaku.dart`（e1cca224）和那份审计，以本次录到的帧为准
 - 旧编号：M5.34、T06a.31
 - 相关：决定 D-001、D-004（现在只做 Android；Windows 上没有 Kick）、D-017；框架 [D01.1](../D01.1-弹幕框架和过滤/README.md)；平台本身和 `KickDanmakuArgs` [E03.16 记录](../../../E-直播平台/E03-海外平台/E03.16-Kick/record.md)；礼物在聊天列表的显示 [C01.2](../../../C-直播间/C01-进房和房间逻辑/C01.2-直播间第二部分/README.md)（B-21）；表情图片的显示 [D03.2](../../D03-飞行弹幕引擎/D03.2-飞行弹幕里的表情图片/README.md)；真机验证归 [S02.4](../../../S-质量和验证/S02-真机验证/S02.4-K90验证数据和其他/README.md)（Twitch 和 Kick，要代理）；Windows 恢复归 [X01.2](../../../X-多端客户端/X01-Windows/X01.2-Windows专属功能/README.md)（X-1 的余项）；详细记录 [record.md](record.md)
 
@@ -25,7 +25,7 @@ Kick（海外直播）直播间能看到公开聊天、撤回、订阅和突袭�
 
 | 方面 | 3.x（`~/ref/v3ref/...`） | 现在 | 要做到 |
 |---|---|---|---|
-| 平台和聊天 | v3.2.11 没有 Kick 的适配器：`kick` 在下线平台表里（`lib/core/sites.dart:131`，`isRetired` :134；关注的平台版本表 `lib/common/services/settings/favorite_room_controller.dart:73` 写明 3.2.11 下线），分享链接只回答“已下线”。审计文档 `docs/KICK_PUBLIC_CHAT_AUDIT_2026_09_23.md` 记录的 3.2.0 实现在连接时再请求一次 `api/v2/channels/<slug>` 取聊天房间 id，只订 `chatrooms.<id>.v2` | `KickDanmakuConnection`（`packages/live_danmaku/lib/src/sites/kick.dart:361`）：时序 `socketPolicy`（:368）、`target`（:377）检查参数、`onData`（:397）建立后订阅两个频道、回 pong、错误重连、确认后才上报、心跳帧（:418）；弹幕登记在 `apps/pure_live/lib/app/platforms.dart:225`（各平台都登记）；平台本身只在有原生 HTTP 通道时登记（`platforms.dart:172`，Windows 没有，进不了房间） | 有聊天（已做） |
+| 平台和聊天 | v3.2.11 没有 Kick 的适配器：`kick` 在下线平台表里（`lib/core/sites.dart:131`，`isRetired` :134；关注的平台版本表 `lib/common/services/settings/favorite_room_controller.dart:73` 写明 3.2.11 下线），分享链接只回答“已下线”。审计文档 `docs/KICK_PUBLIC_CHAT_AUDIT_2026_09_23.md` 记录的 3.2.0 实现在连接时再请求一次 `api/v2/channels/<slug>` 取聊天房间 id，只订 `chatrooms.<id>.v2` | `KickDanmakuConnection`（`packages/live_danmaku/lib/src/sites/kick.dart:361`）：时序 `socketPolicy`（:368）、`target`（:377）检查参数、`onData`（:397）建立后订阅两个频道、回 pong、错误重连、确认后才上报、心跳帧（:418）；弹幕登记在 `apps/swipe_world/lib/app/platforms.dart:225`（各平台都登记）；平台本身只在有原生 HTTP 通道时登记（`platforms.dart:172`，Windows 没有，进不了房间） | 有聊天（已做） |
 | 协议 | 无 | `KickDanmakuProtocol`（:21）：地址（:23～25）、请求头（:28）、心跳 30 s（:32）、加入超时 10 s（:36）、ping 和 pong（:39、:42）、两个频道名（:45、:48）、订阅帧（:51）、`read`（:65）、`chatEvent`（:98）、`broadcastEvent`（:114）、`message`（:128）、`kicks`（:160）、醒目留言时长（:208）；`KickFrame`（:327） | 与上游读法对照，多了撤回、通知、Kicks、下播、等级 |
 | 聊天房间 id | 连接时再请求 | 进房详情给出 `KickDanmakuArgs(chatroomId, channelId, slug)`（`packages/live_core/lib/src/sites/kick/kick_api.dart:22`，进房时才带，`kick_site.dart:205`），不多发请求 | — |
 

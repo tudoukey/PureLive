@@ -35,7 +35,7 @@
 - **服务器抽屉**（`:116-176`）：右侧，直角，`surfaceContainer`；顶上空 56；每个配置：名字（最多两行）下面一行右对齐的编辑（`Icons.edit`）、删除（`Icons.delete`）；选中的高亮；最后“添加新配置”（`Icons.add`）。
 - **配置对话框**（`:579-759`）：圆角 16；标题行 `Remix.add_box_line` / `edit_box_line` 24 主色 +“添加新配置”/“编辑配置: {name}”20 号粗；四个输入框（描边，前缀图标 20）：配置名称 `Remix.bookmark_line`（编辑时不能改）、地址 `Remix.global_line`、用户名 `Remix.user_3_line`、密码 `Remix.lock_password_line`（隐藏）；按钮：描边“取消”、实心“添加 / 更新”（都是圆角 8、高 48）。
 - **确认**（`:178-246`）：删除——“确定要删除吗？”/“确定要删除配置 "{name}" 吗？”或“确定要从 WebDAV 删除“{name}”吗？”/ 红色“删除”；恢复——“恢复备份”/“确定要使用“{name}”恢复并覆盖本机设置吗？恢复将应用备份中的全部配置。”；仅关注——“仅恢复关注列表”/“确定只从“{name}”恢复关注列表吗？ 其他本机设置将保持不变。”。
-- **使用帮助**（`web_dav_help.dart`）：标题“WebDAV 设置帮助”；组标题 16/600；卡片圆角 20；开始前说明 → 连接参数（服务器地址 + 复制、用户名、应用密码）→ 注册坚果云账号（两步、两张截图）→ 在网页端登录 → 生成独立应用密码（四步四张截图）→ 在 Pure Live 中填写配置 → 常见问题（五条）→ 当前服务限制 → 快速参考 → “打开官方 WebDAV 帮助”。截图点开是黑底大图，右上角关闭。
+- **使用帮助**（`web_dav_help.dart`）：标题“WebDAV 设置帮助”；组标题 16/600；卡片圆角 20；开始前说明 → 连接参数（服务器地址 + 复制、用户名、应用密码）→ 注册坚果云账号（两步、两张截图）→ 在网页端登录 → 生成独立应用密码（四步四张截图）→ 在 SwipeWorld 中填写配置 → 常见问题（五条）→ 当前服务限制 → 快速参考 → “打开官方 WebDAV 帮助”。截图点开是黑底大图，右上角关闭。
 - **提示条**（`web_dav_controller.dart:29-44`）：浮动 `SnackBar`，普通 `surfaceContainerHighest` 底 + `onSurfaceVariant` 字，失败 `errorContainer` 底。
 - **宽度分支**：帮助页参数行窄于 360 或字体大于 1.5 倍时竖排（`web_dav_help.dart:158-197`）；其他没有。
 
@@ -56,7 +56,7 @@
 | W11 | 路径前空 48；宽屏每行拉满 | `web_dav_page.dart:343`、`:472-550` |
 | W12 | 结果提示浅灰底，成功和普通消息分不出 | `web_dav_controller.dart:29-44` |
 
-## v4 现在的偏差（`apps/pure_live/lib/features/web_dav/`）
+## v4 现在的偏差（`apps/swipe_world/lib/features/web_dav/`）
 
 顶栏标题下写当前服务器，右边服务器（`Remix.server_line`）、刷新、⋮（仅上传关注列表、自动备份、使用帮助教程）；下拉刷新；带文字的上传按钮；没有配置和空目录有说明；出错写原因；文件写时间和大小，备份文件用 `Remix.file_shield_2_line`；点文件弹底部操作面板；恢复用备份页的预览；抽屉有标题、地址、同一行的编辑删除；配置对话框有测试连接、显示密码；返回键在子目录先回上一级。这一版保留修 v3 问题的部分，点文件改成和备份页一样（R2），返回键照 v3（R4）。自动备份设置对话框见 A12.7。
 
@@ -139,7 +139,7 @@
 |---|---|
 | Android 手机 | 竖屏如图；横屏同一列表 |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 列表和路径最宽 720 居中，抽屉在右；悬停说明，右键等于 ⋮，Esc 依次关闭 |
-| 电视 | 不适用（pure_live_TV 已去掉 WebDAV，`backup_settings_section.dart:69`） |
+| 电视 | 不适用（SwipeWorld_TV 已去掉 WebDAV，`backup_settings_section.dart:69`） |
 | 苹果平台差异 | iOS 滑动返回和返回键同一行为 |
 
 ## 待选（A 是建议）
@@ -164,16 +164,16 @@
 
 **实现**（详见 [record.md](record.md)；2026-10-02，开发提交 `2c6563bb1`“feat(web_dav): WebDAV per the U.11b design”，和 A10.2、A12.4、A12.6 一起在 `f5351b91c` 合并；登记表写的是记录提交 `965d41956`。一并把中英文的“WebDav”统一成“WebDAV”）
 
-| 编号 | 做到 | 现在的代码（`apps/pure_live/lib/features/web_dav/` 省略前缀） |
+| 编号 | 做到 | 现在的代码（`apps/swipe_world/lib/features/web_dav/` 省略前缀） |
 |---|---|---|
 | c1 | ✅ | 路径、文件夹打开、文件菜单三项、上传按钮、服务器抽屉、配置四个字段和校验、删除确认、帮助内容都保留；配置对话框标题前加回 v3 的图标（`web_dav_config_dialog.dart:110`），编辑时名称不能改 |
 | c2 | ✅ | `web_dav_page.dart:382-423`：`settingsPageAppBar` 标题“WebDAV”下一行当前服务器名（没有时“还没有服务器”）；顶栏服务器（开抽屉）、刷新、⋮ 小菜单（仅上传关注列表——不能上传时变灰、使用帮助教程）；下拉刷新（`_pullLoad` `:135`，`AppRefreshView`） |
 | c3 | ✅ | “备份到当前目录”带文字的按钮，上传中转圈 +“正在上传备份”；目录出错时不显示（`:426-435`） |
-| c4 | ✅ | 点备份文件 = 预览后恢复（`_open` `:324`，`purelive_favorites` 开头的只恢复关注，`:327`）；`_EntryRow`（`:662`）的 ⋮、右键、长按打开同一个 `showAppMenu`（`_fileMenu` `:331`）：恢复全部设置、仅恢复关注列表、（线）红色删除；文件夹只有删除 |
+| c4 | ✅ | 点备份文件 = 预览后恢复（`_open` `:324`，`swipeworld_favorites` 开头的只恢复关注，`:327`）；`_EntryRow`（`:662`）的 ⋮、右键、长按打开同一个 `showAppMenu`（`_fileMenu` `:331`）：恢复全部设置、仅恢复关注列表、（线）红色删除；文件夹只有删除 |
 | c5 | ✅ | `restoreWithPreview`（`_restore` `:284-299`）；恢复、删除时路径下一行字和进度条（`:443-453`），列表变灰（`:736`） |
 | c6 | ✅ | 出错状态（`:490-502`）：“无法加载目录”+ 原因（`webDavFailureText`，`web_dav_config_dialog.dart:11`：账号密码、网络、目录不存在、服务器错误）+“重试”+“编辑配置” |
 | c7 | ✅ | 没有配置（`:465-478`）：说明 +“创建新配置”+“使用帮助教程”；空目录（`:505-521`）：“这个目录是空的”“点右下角按钮把当前数据备份到这里”，可下拉刷新 |
-| c8 | ✅ | 文件行“时间 · 大小”，文件夹只写时间（`:687-691`，`formatFileTime`、`formatFileSize` 来自 `shared/backup/backup_files.dart:116-127`）；名字以 `purelive` 开头的用备份文件图标（`:686`、`:700-705`） |
+| c8 | ✅ | 文件行“时间 · 大小”，文件夹只写时间（`:687-691`，`formatFileTime`、`formatFileSize` 来自 `shared/backup/backup_files.dart:116-127`）；名字以 `swipeworld` 开头的用备份文件图标（`:686`、`:700-705`） |
 | c9 | ✅ | 测试连接、显示密码（`web_dav_config_dialog.dart:43`、`:156`）；成功用语义色 `LiveSemanticColors.success`（`:104`） |
 | c10 | ✅ | 抽屉 `_drawer`（`:597-657`）：标题“WebDAV 服务器”、名字和地址、当前服务器实心图标和选中底色、编辑和红色删除同一行、“添加新配置” |
 | c11 | ✅ | 路径从左开始，长了跳到最后一级（`_breadcrumbs` `:547-595`）；路径和列表在一个最宽 720 的居中列里（`:438-439`，`readableContentMaxWidth`） |
@@ -188,6 +188,6 @@
 
 **验证**
 
-- 自动测试：`apps/pure_live/test/features/web_dav/web_dav_page_test.dart`（现在 10 个；当时 3 → 9，A03.1 加了 1 个下拉刷新）：PROPFIND 解析；加服务器先测试、上传、点文件预览后恢复；下拉刷新时行不消失；顶栏三个按钮、⋮ 两项和帮助页、路径从左、文件行图标和“时间 · 大小”；⋮ / 右键 / 长按同一菜单、文件夹只有删除、删除红色带线；出错原因和“编辑配置”；抽屉；上传失败“重试”；子目录里返回直接离开（R4）；宽屏 720 居中。`web_dav_auth_test.dart`（5）测 Digest（J04.1）。只用 `dav.test`、`example.com` 这类假地址。
+- 自动测试：`apps/swipe_world/test/features/web_dav/web_dav_page_test.dart`（现在 10 个；当时 3 → 9，A03.1 加了 1 个下拉刷新）：PROPFIND 解析；加服务器先测试、上传、点文件预览后恢复；下拉刷新时行不消失；顶栏三个按钮、⋮ 两项和帮助页、路径从左、文件行图标和“时间 · 大小”；⋮ / 右键 / 长按同一菜单、文件夹只有删除、删除红色带线；出错原因和“编辑配置”；抽屉；上传失败“重试”；子目录里返回直接离开（R4）；宽屏 720 居中。`web_dav_auth_test.dart`（5）测 Digest（J04.1）。只用 `dav.test`、`example.com` 这类假地址。
 - 真机：**记录里没有 K90 结果**，也没有 `verify.md`。登记表已是“完成”，不符合 PROCESS 3.2（问题记在[子分类页](../README.md)“已知问题”）。要看的：[CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 5 节第 2 条（坚果云：添加服务器、测试连接、上传、点文件预览后恢复、删除），归 [S02.4](../../../S-质量和验证/S02-真机验证/S02.4-K90验证数据和其他/README.md)；坚果云的各种错误码是否都落到四类原因里（设计“拿不准的地方”第 4 条）也在那时看。
-- 留下的问题和去向：Esc 返回链（抽屉、页面）→ A05.1；电视不做 WebDAV（pure_live_TV 已去掉，A17.9）。
+- 留下的问题和去向：Esc 返回链（抽屉、页面）→ A05.1；电视不做 WebDAV（SwipeWorld_TV 已去掉，A17.9）。

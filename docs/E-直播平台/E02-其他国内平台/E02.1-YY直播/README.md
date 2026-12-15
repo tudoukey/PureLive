@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 6-1～6-8）、国内平台完善（2026-10-01）和附录 C 落地（C-18～C-21）都记在 [record.md](record.md)；真机问题修复（[S02.1](../../../S-质量和验证/S02-真机验证/S02.1-真机问题修复/README.md)，2026-10-01）补了一项预置分区名
 - 旧编号：M4.06、M4.U.6、T02b.1
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；弹幕 [D01.7](../../../D-弹幕/D01-平台弹幕协议/D01.7-YY直播弹幕/README.md)；应用打开 FLV 优先在 [E06.3](../../E06-平台层升级/E06.3-YY优先用FLV/README.md)；FLV 续签和线路切换在 G 组（G01.1、G02.1）；决定 D-001、D-017、D-018
-- 代码：`packages/live_core/lib/src/sites/yy/`（`yy_api.dart` 965 行解析，`yy_site.dart` 520 行请求编排）；样本 `fixtures/yy/`（ls 共 36 项：34 组接口录制，另有 `legacy_expected.dart`（3.x 解析部分的逐行转写，用来生成冻结输出）和弹幕样本目录 `danmaku/`）；应用在 `apps/pure_live/lib/app/platforms.dart:160` 建 `YySite(http, cookies: cookies)`
+- 代码：`packages/live_core/lib/src/sites/yy/`（`yy_api.dart` 965 行解析，`yy_site.dart` 520 行请求编排）；样本 `fixtures/yy/`（ls 共 36 项：34 组接口录制，另有 `legacy_expected.dart`（3.x 解析部分的逐行转写，用来生成冻结输出）和弹幕样本目录 `danmaku/`）；应用在 `apps/swipe_world/lib/app/platforms.dart:160` 建 `YySite(http, cookies: cookies)`
 
 ## 目标
 

@@ -16,10 +16,10 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- `apps/pure_live/lib/features/popular/popular_page.dart:152-160`（`_pickPlatform`、`showAdaptivePanel`）、`:170-200`（顶栏：`ScrollableTabBar` + ⌄）、`:225` `PlatformPicker`。
-- `packages/live_ui/lib/src/widgets/scrollable_tab_bar.dart:7`（`ScrollableTabBar`，查有没有渐隐参数；分区页 `apps/pure_live/lib/features/areas/areas_page.dart` 怎么用的）。
+- `apps/swipe_world/lib/features/popular/popular_page.dart:152-160`（`_pickPlatform`、`showAdaptivePanel`）、`:170-200`（顶栏：`ScrollableTabBar` + ⌄）、`:225` `PlatformPicker`。
+- `packages/live_ui/lib/src/widgets/scrollable_tab_bar.dart:7`（`ScrollableTabBar`，查有没有渐隐参数；分区页 `apps/swipe_world/lib/features/areas/areas_page.dart` 怎么用的）。
 - `packages/live_ui/lib/src/widgets/jump_buttons.dart:13`、`:39`、`:73-74`。
-- `apps/pure_live/lib/features/search/search_scope.dart`（平台条和“全部”芯片）。
+- `apps/swipe_world/lib/features/search/search_scope.dart`（平台条和“全部”芯片）。
 
 ## 3.x 基线
 
@@ -43,9 +43,9 @@
 
 ## 测试
 
-- `apps/pure_live/test/features/popular/popular_test.dart`：393 宽时标签条有渐隐；面板初始高度约半屏。
+- `apps/swipe_world/test/features/popular/popular_test.dart`：393 宽时标签条有渐隐；面板初始高度约半屏。
 - `packages/live_ui/test/` 的跳转按钮测试：未滚动不显示、滚动后显示。
-- `apps/pure_live/test/features/search/search_test.dart`：“全部”芯片的图标。
+- `apps/swipe_world/test/features/search/search_test.dart`：“全部”芯片的图标。
 
 ## 真机验证（K90 或模拟器）
 
@@ -62,7 +62,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`；分支 `ai/A09.12` 或本机工作区；提交信息以 `[A09.12]` 开头（英文）；不推 master。
+- `source ~/tools/swipeworld-env.sh`；分支 `ai/A09.12` 或本机工作区；提交信息以 `[A09.12]` 开头（英文）；不推 master。
 - 提交前：改过的包跑 format、analyze、测试；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时

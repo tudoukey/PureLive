@@ -10,8 +10,8 @@
 ## 目标和验收
 
 1. 13 个工作区成员每个都有：测试文件数、运行器报的用例数（`+N`）、行覆盖率（`LH/LF`）。
-2. 应用 `apps/pure_live/lib/` 按目录（`features/<每个目录>`、`shared/`、`app/`、`platform/`、`routes/`、`tv/`）有行覆盖率；列出覆盖率为 0 的文件、低于 30% 的目录。
-3. 列出“固定短等待之后直接断言”的位置（文件:行），至少覆盖 `apps/pure_live/test/` 全部；标出已经用按条件等的（`_until`、`until`、`settleSettings`）。
+2. 应用 `apps/swipe_world/lib/` 按目录（`features/<每个目录>`、`shared/`、`app/`、`platform/`、`routes/`、`tv/`）有行覆盖率；列出覆盖率为 0 的文件、低于 30% 的目录。
+3. 列出“固定短等待之后直接断言”的位置（文件:行），至少覆盖 `apps/swipe_world/test/` 全部；标出已经用按条件等的（`_until`、`until`、`settleSettings`）。
 4. 时间炸弹：说明 `live_iptv`、`live_record`、`live_store` 的测试里有没有用到“现在”且没固定的地方，建议要不要加进 `tools/timeshift/run.sh`。
 5. 每个缺口给出建议的去向（组、是否新任务、规模）；结果写进本文件夹 `README.md` 的“结果”一节（替换“方案”或加在后面），表格形式。
 6. 没有改任何测试和代码；仓库里不留覆盖率文件。
@@ -19,7 +19,7 @@
 ## 现状（读代码得出）
 
 - 门禁跑测试：`tools/gate/gate.sh:113-128`，Flutter 成员 `flutter test`、其余 `dart test`，不带覆盖率。
-- 已知的等待写法：`apps/pure_live/test/features/live_play/live_play_more_test.dart:73`（`settle([int ms = 20])` 固定 20 毫秒）和 `:77`（`until`，最多 10 秒）；`remote_sync_test.dart:237` 和 `update_dialogs_test.dart:159` 各一份 `_until`；`settings_harness.dart:112` 的 `settleSettings`。48 个测试文件里有 `Future<void>.delayed(const Duration(milliseconds: …))`，最多的是 `features/search/search_test.dart`（14 处）、`live_play/live_play_more_page_test.dart`（9 处）、`live_play_popups_test.dart`、`live_play_page_test.dart`（各 8 处）。
+- 已知的等待写法：`apps/swipe_world/test/features/live_play/live_play_more_test.dart:73`（`settle([int ms = 20])` 固定 20 毫秒）和 `:77`（`until`，最多 10 秒）；`remote_sync_test.dart:237` 和 `update_dialogs_test.dart:159` 各一份 `_until`；`settings_harness.dart:112` 的 `settleSettings`。48 个测试文件里有 `Future<void>.delayed(const Duration(milliseconds: …))`，最多的是 `features/search/search_test.dart`（14 处）、`live_play/live_play_more_page_test.dart`（9 处）、`live_play_popups_test.dart`、`live_play_page_test.dart`（各 8 处）。
 - 没有测试目录的应用功能：`lib/features/about/`、`auth/`、`hot_areas/`（`area_rooms/` 的可能在 `test/features/areas/` 里，要核对）。
 - `.gitignore` 没有忽略 `coverage/`：覆盖率输出必须写到仓库外。
 
@@ -47,11 +47,11 @@
 
 两个阶段可以一次做完（规模“小”）。
 
-命令（WSL，`source ~/tools/purelive-env.sh`；根目录先 `bash tools/ffmpeg_kit/fetch.sh linux`、`flutter pub get`）。输出放仓库外，例如 `OUT=${TMPDIR:-/tmp}/s012`：
+命令（WSL，`source ~/tools/swipeworld-env.sh`；根目录先 `bash tools/ffmpeg_kit/fetch.sh linux`、`flutter pub get`）。输出放仓库外，例如 `OUT=${TMPDIR:-/tmp}/s012`：
 
 ```bash
 # Flutter 成员（应用、live_ui）
-cd apps/pure_live && flutter test --coverage --coverage-path="$OUT/app.lcov" ; cd -
+cd apps/swipe_world && flutter test --coverage --coverage-path="$OUT/app.lcov" ; cd -
 cd packages/live_ui && flutter test --coverage --coverage-path="$OUT/live_ui.lcov" ; cd -
 # 纯 Dart 成员：先收集，再转成 lcov
 dart pub global activate coverage 1.15.1
@@ -63,7 +63,7 @@ done
 
 - 汇总：读每个 `.lcov` 的 `SF:`、`LF:`、`LH:`，按文件和目录加总（写一个临时 Python 脚本放 `$OUT`，不进仓库）。
 - 用例数：取每次运行最后一行的 `+N`（全部通过时是 `+N: All tests passed!`）。
-- 固定等待：`grep -rn "delayed(const Duration(milliseconds" apps/pure_live/test` 和 `grep -rn "await settle()" apps/pure_live/test`，逐个看后面几行是不是直接 `expect`。
+- 固定等待：`grep -rn "delayed(const Duration(milliseconds" apps/swipe_world/test` 和 `grep -rn "await settle()" apps/swipe_world/test`，逐个看后面几行是不是直接 `expect`。
 - `live_core` 很大，单独跑可能要十几分钟；不要和门禁、正式包构建同时跑。
 
 ## 测试
@@ -84,7 +84,7 @@ done
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter 3.47.5、Dart 3.13.4；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter 3.47.5、Dart 3.13.4；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/S01.2` 或本机工作区；提交信息以 `[S01.2]` 开头（英文），例如 `[S01.2] test coverage inventory by package and directory`；不推 master。
 - 提交前：`python3 tools/docs/docs.py --check`（只改了文档）。
 

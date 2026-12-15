@@ -338,7 +338,7 @@ void main() {
       final setup = _setup(['S02-search-p1', 'S02-search-p2', 'S02-search-empty']);
       final first = await setup.site.searchRooms('andre');
       final second = await setup.site.searchRooms(' andre ', page: 2);
-      final none = await setup.site.searchRooms('qzxqzxqzxpurelive');
+      final none = await setup.site.searchRooms('qzxqzxqzxswipeworld');
       expect((first.length, second.length, none.length), (20, 20, 0));
       expect(first.every((room) => room.data == null), isTrue);
       expect(_described(setup.http.requests), [

@@ -3,7 +3,7 @@
 ## 背景
 
 - 来源：X05 子分类说明的“路线”（docs v2 时登记）。
-- 现象：4.x 没有 macOS 包；更新通道已经认 `macos-universal.dmg`、`macos-universal.zip`（`apps/pure_live/lib/features/version/update_feed.dart:224`、`:227`），`assets/version.json` 的 `platforms.macos` 还是 3.2.10。
+- 现象：4.x 没有 macOS 包；更新通道已经认 `macos-universal.dmg`、`macos-universal.zip`（`apps/swipe_world/lib/features/version/update_feed.dart:224`、`:227`），`assets/version.json` 的 `platforms.macos` 还是 3.2.10。
 - 为什么现在做：第三档，**以后**；在 X05.1 之后。
 - **前置条件**：X05.1 完成（能在 Mac 上构建运行）；维护者定了签名方式（有没有 Apple 开发者账号）；有 Mac。
 - 已经做过的：更新通道的 macOS 文件名和平台名（`update_feed.dart:224`、`:227`、`:308`）。
@@ -18,14 +18,14 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- `apps/pure_live/lib/features/version/update_feed.dart:224`（`macosDmg`）、`:227`（`macosZip`）、`:308`（`currentUpdatePlatform` 返回 `macos`）。
-- 更新下载：`apps/pure_live/lib/features/version/update_download.dart`（下载完成后的按钮，A18.2 c10 要改的地方）。
+- `apps/swipe_world/lib/features/version/update_feed.dart:224`（`macosDmg`）、`:227`（`macosZip`）、`:308`（`currentUpdatePlatform` 返回 `macos`）。
+- 更新下载：`apps/swipe_world/lib/features/version/update_download.dart`（下载完成后的按钮，A18.2 c10 要改的地方）。
 - `assets/version.json` 的 `platforms.macos`（3.2.10，发布时改）。
 - `.gitignore` 没有苹果签名文件（X04.1、X05.1 开工时补 `*.p12`、`*.mobileprovision`、`*.p8`）。
 
 ## 3.x 基线
 
-- `git show v3.2.11:.github/workflows/build_pure_live_release.yml:512-565`：3.x 构建和打包 macOS 的步骤（文件名、是否签名，开工时逐行核对）。
+- `git show v3.2.11:.github/workflows/build_swipe_world_release.yml:512-565`：3.x 构建和打包 macOS 的步骤（文件名、是否签名，开工时逐行核对）。
 - 要保留：3.x 的更新文件名（`macos-universal.dmg`、`.zip`），3.x 用户的应用内更新靠它找包。
 
 ## 先读
@@ -36,7 +36,7 @@
 
 ## 范围
 
-- 可以改：构建和打包脚本（放 `tools/` 下，维护者定目录）；`apps/pure_live/lib/features/version/update_download.dart`（c10）；`docs/PROCESS.md` 第 11 节；本文件夹的文档。
+- 可以改：构建和打包脚本（放 `tools/` 下，维护者定目录）；`apps/swipe_world/lib/features/version/update_download.dart`（c10）；`docs/PROCESS.md` 第 11 节；本文件夹的文档。
 - 不能改：Android 和 Windows 的签名、发布流程；版本号（只在发布时改）；`assets/version.json`、`assets/releases.json`（发布时最后改）。
 - 绝对不能：证书、`.p12`、App Store Connect 的 API 密钥、公证用的应用专用密码进 git、文档或日志。
 
@@ -66,7 +66,7 @@
 ## 风险和注意
 
 - 公证要求 hardened runtime，mpv、FFmpeg 的动态库也要签名，否则公证失败。
-- 3.x 的包名 `com.mystyle.pureLive` 和签名身份要和 3.x 的包一致才能覆盖（X05.1 的方案先定）。
+- 3.x 的包名 `com.tudoukey.swipeWorld` 和签名身份要和 3.x 的包一致才能覆盖（X05.1 的方案先定）。
 - 可能冲突的文件：`update_download.dart`（A15.2、A06.3 的更新界面）。
 
 ## 环境和提交

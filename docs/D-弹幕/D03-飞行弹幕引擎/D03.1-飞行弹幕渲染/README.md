@@ -6,7 +6,7 @@
 - 客户端：只做 Android（用户 2026-10-01 决定）；Windows、电视、苹果以后
 - 对应：[TASKS.md](../../../TASKS.md)、计划书第 9.1、9.3、9.4 节；TASK_FILES 里没有这个任务的条目，v3 文件见下
 - 评审页：源文件 [page.json](page.json)，效果图源文件 [src/gen.py](src/gen.py)
-- 图片：v3 按 `v3.2.11` 代码还原（默认设置）；画面是示意图片；弹幕内容是示例；`[笑哭]` 是哔哩哔哩表情（`apps/pure_live/assets/emo/`）
+- 图片：v3 按 `v3.2.11` 代码还原（默认设置）；画面是示意图片；弹幕内容是示例；`[笑哭]` 是哔哩哔哩表情（`apps/swipe_world/assets/emo/`）
 
 这个任务主要是技术设计：样子照 v3，修的是 v4 现在的实现和 v3 的帧率问题。
 
@@ -65,7 +65,7 @@
 
 ## v4 现在的实现
 
-`apps/pure_live/lib/shared/danmaku/danmaku_overlay.dart`（一个 CustomPainter，不用 Flame），直播间、小窗、多画面、电视共用（`player_view.dart:269-273`、`mini/compact_danmaku.dart:149`、`multiview_page.dart:861`、`tv/room/tv_live_play_page.dart:464`）。`packages/live_danmaku` 只管连接和过滤，不管画。
+`apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`（一个 CustomPainter，不用 Flame），直播间、小窗、多画面、电视共用（`player_view.dart:269-273`、`mini/compact_danmaku.dart:149`、`multiview_page.dart:861`、`tv/room/tv_live_play_page.dart:464`）。`packages/live_danmaku` 只管连接和过滤，不管画。
 
 - 按时间走：位置 = 速度 × (这一帧的时间 − 出现时间)，时间是 Ticker 的微秒（`:402-405`）；外面套了 RepaintBoundary 和 ClipRect（`player_view.dart:269-273`）。
 - 每条弹幕收到时排版两次（填充、描边），不缓存（`:200-226`）；每帧对每条画两段文字（`:424-431`）。
@@ -146,7 +146,7 @@ v3 和 v4 都按时间算（像素/秒 × 经过的时间），所以 60、90、
 | Android 手机 | 竖屏画面内、横屏全屏、竖屏全屏同一个弹幕层（图） |
 | Android 平板 | 同一个组件，弹幕层跟着画面大小（以后出图） |
 | Windows | 以后（同一个组件；刷新率只读，R02.1） |
-| 电视 | 暂缓（A17.4，同一个组件的电视参数；pure_live_TV 另有的 8 个弹幕参数等这里定了再看） |
+| 电视 | 暂缓（A17.4，同一个组件的电视参数；SwipeWorld_TV 另有的 8 个弹幕参数等这里定了再看） |
 | 苹果平台 | 暂缓 |
 
 ## 待选
@@ -176,7 +176,7 @@ Windows 以后照同一套测。
 
 ## 实现和验证
 
-- 实现（详见 [record.md](record.md)“逐条对照”）：c1～c11 全部做到，弹幕层 `apps/pure_live/lib/shared/danmaku/danmaku_overlay.dart` 整个重写，仍是自己的 CustomPainter（方案 A），没有 Flame。现在的代码位置（2026-10-07 核对）：
+- 实现（详见 [record.md](record.md)“逐条对照”）：c1～c11 全部做到，弹幕层 `apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart` 整个重写，仍是自己的 CustomPainter（方案 A），没有 Flame。现在的代码位置（2026-10-07 核对）：
 
 | 编号 | 做到的 | 现在的位置 |
 |---|---|---|
@@ -199,7 +199,7 @@ Windows 以后照同一套测。
 - 之后改过这个文件的任务：D04.1 c4（可变刷新率下两帧时间相同时不走、下一帧不补双步，`_tick` `:399-417`，提交 `a640d9b84`）；A07.10（`running` 改由 `danmakuRunning` 按“暂停时的弹幕”决定，`shared/danmaku/danmaku_settings.dart:44`）；A07.11 c7（表情每条消息只解析一次，聊天列表和弹幕层共用，`shared/danmaku/emotes.dart:122`）。
 - 提交：代码 `0451ac8c6`（`feat(danmaku): U.2h flying layer, F.2a settings, F.2b tap and long press, F.1a keep-on`，和 D05.1、A08.4、O05.1 同一个），合并 `1071b4e25`（2026-10-02）；登记表写的 `b8462638a` 是记录提交。
 - 验证：
-  - 自动测试：`apps/pure_live/test/shared/danmaku_overlay_test.dart` 现在 13 个（D03.1 加 11 个，D04.1 加 R5 一个，A07.10 加 `danmakuRunning` 一个）：轨道 26 和居中、60/90/120/144 Hz 下每秒都是 120 像素、整数分之一的表、手动 30 帧、改样式不清屏、透明度进颜色和只排版一次、排队和 5 秒过期、字体和纯文字和表情图、命中和停住、暂停时本地弹幕照常、撤回、R5 的位移序列。直播间 `apps/pure_live/test/features/live_play/live_play_page_test.dart` 3 个（帧率和字体传到弹幕层、暂停不进新弹幕、点按弹幕，见 D05.1、A08.4）。
+  - 自动测试：`apps/swipe_world/test/shared/danmaku_overlay_test.dart` 现在 13 个（D03.1 加 11 个，D04.1 加 R5 一个，A07.10 加 `danmakuRunning` 一个）：轨道 26 和居中、60/90/120/144 Hz 下每秒都是 120 像素、整数分之一的表、手动 30 帧、改样式不清屏、透明度进颜色和只排版一次、排队和 5 秒过期、字体和纯文字和表情图、命中和停住、暂停时本地弹幕照常、撤回、R5 的位移序列。直播间 `apps/swipe_world/test/features/live_play/live_play_page_test.dart` 3 个（帧率和字体传到弹幕层、暂停不进新弹幕、点按弹幕，见 D05.1、A08.4）。
   - 真机：[S02.2 冒烟](../../../S-质量和验证/S02-真机验证/S02.2-K90冒烟/record.md)（2026-10-02，构建 `288fec0ec`）在 K90 上看到“飞行弹幕带表情图”，通过。上面“以后在 K90 上怎么测”的五项（高密度帧时间、速度、均匀、内存、Picture 还是图片）**都没做**；登记表是“完成”，但设计要求的性能数字没有。
 - 留下的问题和去向：
   - K90 上的 profile 数字（每秒 200 条时界面线程 P90 ≤ 3 毫秒、光栅时间、PSS）：并入 [D04.1 的真机验证](../../D04-数据流和性能/D04.1-弹幕性能和可读性/verify.md)第 1、7 步；不达标时再按 H-B 的 B 换成图片缓存（开新任务）。

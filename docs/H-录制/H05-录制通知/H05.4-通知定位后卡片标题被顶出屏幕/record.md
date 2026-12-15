@@ -7,7 +7,7 @@
 
 ## 根因
 
-- `apps/pure_live/lib/features/recorder/recorder_page.dart:182-186`（改前）`_reveal` 用 `Scrollable.ensureVisible(alignment: 0.2)`：目标位置 = 卡片顶边 − (视口高 − 卡片高) × 0.2，**不管卡片是不是已经整张在屏幕里都会滚**。
+- `apps/swipe_world/lib/features/recorder/recorder_page.dart:182-186`（改前）`_reveal` 用 `Scrollable.ensureVisible(alignment: 0.2)`：目标位置 = 卡片顶边 − (视口高 − 卡片高) × 0.2，**不管卡片是不是已经整张在屏幕里都会滚**。
   - 视口比卡片矮时（视口高 − 卡片高为负），目标位置大于卡片顶边，第一张卡片也会往下滚，标题行跑到筛选栏下面。组件测试复现：窗口 393×320（列表视口 197，录制中的卡片 271 高）时滚了 26.8，窗口恢复成 393×852 后位置不变，标题行仍被盖住。
   - K90 上第一张卡片本该不滚，最可能是打开那一刻窗口还矮：从直播间按 Home 时开着“离开时自动小窗”（`autoPipOnLeave`）会进系统小窗，点通知后应用从小窗回到全屏，录制中心在小窗尺寸下先排了一次版。没有在真机上确认是不是这个时机，见“真机”第 1 步。
   - 同一个原因的另一面：第一屏里已经整张可见的第二张卡片也会被滚 118（393×852），卡片停在视口 20% 处。
@@ -20,7 +20,7 @@
 
 ## 测试
 
-- `apps/pure_live/test/features/recorder/recorder_centre_test.dart` 的“opened at a task”组加 4 个：
+- `apps/swipe_world/test/features/recorder/recorder_centre_test.dart` 的“opened at a task”组加 4 个：
   - `H05.4: the first card is already in view: the list stays at the top`（录制中的卡片在第一张；改前也通过，作守卫）；
   - `H05.4: a window shorter than the card when it opens keeps the head in view once it grows`（改前滚了 26.8，失败）；
   - `H05.4: a card whole on the first screen is highlighted without scrolling`（第二张，改前滚了 118，失败）；

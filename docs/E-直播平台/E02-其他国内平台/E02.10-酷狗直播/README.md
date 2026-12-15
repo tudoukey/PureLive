@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 29-1～29-8）记在 [record.md](record.md)；聊天由 D01.26 接上，PK 对方聊天的弹幕层在 [E06.1](../../E06-平台层升级/E06.1-已批准升级的余项/README.md)（UPGRADES B-16）
 - 旧编号：M4.29、M4.U.29、T02b.10
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；聊天 [D01.26](../../../D-弹幕/D01-平台弹幕协议/D01.26-酷狗直播弹幕/README.md)；PK 标签接到界面 [E06.2](../../E06-平台层升级/E06.2-平台层新数据接到界面/README.md)（阶段“酷狗 PK”）；英文界面的公告 Z05.2；“优先 H.264”设置在 J01.1、A11.3；决定 D-001、D-017、D-018
-- 代码：`packages/live_core/lib/src/sites/kugoulive/`（`kugoulive_api.dart` 952 行解析和链接，`kugoulive_site.dart` 372 行请求编排）；样本 `fixtures/kugoulive/`（ls 共 16 项：14 组接口录制，另有 `legacy_expected.dart` 补出 3.x 冻结输出和弹幕样本目录 `danmaku/`）；应用在 `apps/pure_live/lib/app/platforms.dart:181` 建 `KugouLiveSite(http, preferH264: preferH264)`
+- 代码：`packages/live_core/lib/src/sites/kugoulive/`（`kugoulive_api.dart` 952 行解析和链接，`kugoulive_site.dart` 372 行请求编排）；样本 `fixtures/kugoulive/`（ls 共 16 项：14 组接口录制，另有 `legacy_expected.dart` 补出 3.x 冻结输出和弹幕样本目录 `danmaku/`）；应用在 `apps/swipe_world/lib/app/platforms.dart:181` 建 `KugouLiveSite(http, preferH264: preferH264)`
 
 ## 目标
 

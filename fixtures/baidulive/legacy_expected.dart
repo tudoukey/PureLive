@@ -1647,7 +1647,7 @@ abstract final class BaiduLiveLink {
 final class BaiduLiveSite {
   BaiduLiveSite({required BaiduLiveApi api})
     : _api = api,
-      _deviceId = 'pc-${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}purelivedev';
+      _deviceId = 'pc-${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}swipeworlddev';
 
   final BaiduLiveApi _api;
   final String _deviceId;

@@ -21,7 +21,7 @@
 | A08.2-f | 本地弹幕和礼物（列表行、画面上飞过） | 发出后 | 同直播间 | 徽章、等级开或关；画面弹幕开或关 |
 | A08.2-g | 设置 → 本地用户与互动 | 设置总览“本地用户与互动”组（J） | 竖屏、宽屏 | 总开关开、关 |
 | A08.2-h | 提示条 | 发送后“发送成功，将在 2 秒后同步显示”；点礼物“体验币余额不足” | 全部 | — |
-| — | 电视 | pure_live_TV 只有一个没用到的路由常量（`app_routes.dart:171`），没有页面 | — | 不适用 |
+| — | 电视 | SwipeWorld_TV 只有一个没用到的路由常量（`app_routes.dart:171`），没有页面 | — | 不适用 |
 
 ## 3.x 的样子和问题
 
@@ -29,12 +29,12 @@
 
 文件在 `git show v3.2.11:lib/modules/` 下：直播间里的在 `live_play/` 里——本地互动的 `local_interaction_controller.dart`、`local_interaction_sheet.dart`、`local_danmaku_style_editor.dart` 在 `live_play/widgets/local_interaction/`，`content_first_panel_layout.dart` 在 `live_play/widgets/`，`danmaku/…`、`video_player/…`、`button/…` 在 `live_play/widgets/` 下，`danmaku_list_view.dart`、`danmaku_message_actions.dart` 在 `live_play/widgets/danmaku/`，`video_controller_panel.dart` 在 `live_play/widgets/video_player/`，`live_play_controller.dart` 在 `live_play/controllers/`，`pages/…` 是 `live_play/pages/`；设置页是 `settings/pages/…`、`settings/settings_page.dart`。
 
-- **数据和默认值**（`widgets/local_interaction/local_interaction_controller.dart`）：总开关默认开（:86）；昵称“Pure Live”（:87，最多 20 字 :821-830）；头衔“听众”（:88，四个：听众、守夜人、应援团、守护者 :718）；在画面显示（:89）、平台徽章（:90）、等级（:91）、礼物特效（:92）默认都开；体验币 1000（:94）；等级 = 经验 ÷ 500 + 1（:724）；记录最多 30 条、新的在前（:905-908）。本地弹幕样式默认“清爽”：白色、19、130 px/s、600、描边 1.5 黑（:97-114）。6 个模板（:116-192）、12 种弹幕颜色（:194-207）、7 种描边阴影颜色（:209）、4 种字体（:211）、3 个位置（:212）。34 个平台资源包，各有主题色、等级称呼、币名、徽章 emoji（:248-521）；8 个平台各有 3 个礼物（每个平台一个高价值礼物是大特效），其他平台用通用的爱心 10、鲜花 50、火箭 500、城堡 2000（:214-237、:523-716）。
+- **数据和默认值**（`widgets/local_interaction/local_interaction_controller.dart`）：总开关默认开（:86）；昵称“SwipeWorld”（:87，最多 20 字 :821-830）；头衔“听众”（:88，四个：听众、守夜人、应援团、守护者 :718）；在画面显示（:89）、平台徽章（:90）、等级（:91）、礼物特效（:92）默认都开；体验币 1000（:94）；等级 = 经验 ÷ 500 + 1（:724）；记录最多 30 条、新的在前（:905-908）。本地弹幕样式默认“清爽”：白色、19、130 px/s、600、描边 1.5 黑（:97-114）。6 个模板（:116-192）、12 种弹幕颜色（:194-207）、7 种描边阴影颜色（:209）、4 种字体（:211）、3 个位置（:212）。34 个平台资源包，各有主题色、等级称呼、币名、徽章 emoji（:248-521）；8 个平台各有 3 个礼物（每个平台一个高价值礼物是大特效），其他平台用通用的爱心 10、鲜花 50、火箭 500、城堡 2000（:214-237、:523-716）。
 - **本地弹幕**：名字是“徽章 emoji 徽章名 · 头衔 · 昵称”（:857-874）；礼物消息是“礼物 emoji 徽章 · 头衔 · 昵称 送出 礼物名 ×1”，名字另存为昵称（:876-903）。在弹幕列表里和别人一样是卡片“名字: 内容”（`danmaku/danmaku_list_view.dart:504-519`），等级只在长按弹幕的面板里显示“Lv.N”（`danmaku_message_actions.dart:19`），长按没有“屏蔽用户”（:30）。画面上飞过的只有内容，带本地样式，画面弹幕关着时不飞（`video_player/video_controller.dart:183-223`）。
 - **弹幕列表下的输入框**（`danmaku_list_view.dart:386-436`）：表面容器（低）底，左右 10/8 边距；输入框 48 高、圆角 22、描边，前面星形 `Icons.auto_awesome_rounded` 19（主色），提示“发送一条本地字幕”；后面实心圆按钮 `Icons.send_rounded`（说明“发送本地弹幕”）。发出后等 2 秒（`live_play_controller.dart:105`），提示“发送成功，将在 2 秒后同步显示”（:255-266）。
 - **全屏输入框**（`video_controller_panel.dart:1584-1750`）：下栏左右两组按钮中间，最宽 420（:1443-1463），48 高、黑 54% 底、圆角 20、白 24% 描边；星形 18，颜色是当前本地弹幕颜色（默认白，:1719）；发送 18 白；输入的字用本地样式（颜色、粗细、斜体、字间距、阴影，13 号，:1670-1686）；获得焦点时边框是主色 1.3（:1741-1744），控制栏不隐藏（:1612-1628）；点星形时控制栏也保持显示（:1704-1718）。竖屏全屏时在下栏上方一行，旁边是清晰度线路（:1508-1527）。发送同样等 2 秒并提示（:1643-1655）。
 - **本地互动面板**（`local_interaction_sheet.dart`，菜单 `button/live_play_menu_button.dart:145-166`、:203-204）：模态底部面板（可滚动、有拖动条，表面容器底、顶角 24）。从上到下：标题“本地互动体验”（20 号 600）和关闭；说明“资料、体验币、礼物和记录只保存在本机，不会向直播平台提交。”；本地昵称输入框 + 标签“[币图标] 1000 电池 · 用户等级 1”；“本地头衔”4 个选择片；开关“在画面显示本地字幕与礼物特效 / 关闭后仍会保留在本地弹幕列表”；展开项“本地弹幕样式”（星形，副标题是同步说明），展开后是紧凑的样式编辑器；发送框（提示“发送一条本地字幕”）+ 实心发送按钮；“本地礼物”每行 4 个格（emoji 28、名字、价钱，格比 0.9，最高容器底、圆角 14）；“本地体验币”+500 +2000 +10000（描边按钮）；展开项“本地互动记录”（最近 10 条，空时“还没有互动记录”）。点礼物余额不够提示“体验币余额不足”（:160-165）。面板里发的弹幕不等 2 秒、不提示（:160-162）。宽屏时是 640 宽居中的底部面板；全屏没有菜单打不开。
-- **本地弹幕样式**（`local_danmaku_style_editor.dart`）：竖屏是 86% 高的模态底部面板（:33-43），横屏是右半边的对话框（宽为可用宽度一半、最高 680、边距窄屏 8 宽屏 20、圆角 16，`content_first_panel_layout.dart:24-51`），宽 ≥340 时左预览右设置（:115-138）。标题行：星形、“本地弹幕样式”、恢复默认 `Icons.restart_alt_rounded`（只有图标，:90-99）、关闭。预览：深色渐变卡片 112 高（紧凑 82）、圆角 16、中间淡电视图标，文字“Pure Live 本地弹幕预览”按当前速度滚动，横屏分栏时左上角“实时预览”（:170-282）。设置（:376-666）：样式模板（清爽、醒目、霓虹、极简、底部字幕、赛博，各带颜色点）→ 显示位置（滚动、顶部固定、底部固定）→ 字体与颜色（系统、圆润、衬线、等宽；弹幕颜色 12 个圆，36，选中主色粗边加勾）→ 字体大小 14–32、滚动速度 60–260、不透明度 35–100%、字间距 -0.5–3（宽 ≥340 两列）→ 文字效果（粗体、斜体、描边、阴影 / 微光）→ 描边开着时：描边颜色、描边宽度 0.5–4 → 阴影开着时：阴影颜色、模糊强度 0–6、阴影偏移 0–4 → 位置不是滚动时：固定弹幕停留时间 2–10 秒 → 同步说明“所有选项实时保存，并同步用于竖屏、横屏、小窗、发送框和本地互动页。”。改任一项后模板变成自定义（:817）；“恢复默认”就是套用“清爽”（:819）。
+- **本地弹幕样式**（`local_danmaku_style_editor.dart`）：竖屏是 86% 高的模态底部面板（:33-43），横屏是右半边的对话框（宽为可用宽度一半、最高 680、边距窄屏 8 宽屏 20、圆角 16，`content_first_panel_layout.dart:24-51`），宽 ≥340 时左预览右设置（:115-138）。标题行：星形、“本地弹幕样式”、恢复默认 `Icons.restart_alt_rounded`（只有图标，:90-99）、关闭。预览：深色渐变卡片 112 高（紧凑 82）、圆角 16、中间淡电视图标，文字“SwipeWorld 本地弹幕预览”按当前速度滚动，横屏分栏时左上角“实时预览”（:170-282）。设置（:376-666）：样式模板（清爽、醒目、霓虹、极简、底部字幕、赛博，各带颜色点）→ 显示位置（滚动、顶部固定、底部固定）→ 字体与颜色（系统、圆润、衬线、等宽；弹幕颜色 12 个圆，36，选中主色粗边加勾）→ 字体大小 14–32、滚动速度 60–260、不透明度 35–100%、字间距 -0.5–3（宽 ≥340 两列）→ 文字效果（粗体、斜体、描边、阴影 / 微光）→ 描边开着时：描边颜色、描边宽度 0.5–4 → 阴影开着时：阴影颜色、模糊强度 0–6、阴影偏移 0–4 → 位置不是滚动时：固定弹幕停留时间 2–10 秒 → 同步说明“所有选项实时保存，并同步用于竖屏、横屏、小窗、发送框和本地互动页。”。改任一项后模板变成自定义（:817）；“恢复默认”就是套用“清爽”（:819）。
 - **礼物特效**（`pages/live_play_page.dart:47-92`、`live_play_controller.dart:594-597`）：盖在整页中间，从 0.72 放大到 1（420 毫秒，回弹曲线），礼物色 94% 到黑 78% 的横向渐变、圆角 24、白 45% 描边、礼物色模糊发光；普通礼物最宽 320、16 号，大特效最宽 440、20 号；内容就是整条礼物消息；3 秒后消失，新的顶替旧的；只看“显示本地礼物特效”。
 - **设置页**（`settings/pages/local_interaction_settings_page.dart`，入口 `settings/settings_page.dart:124-133`）：标题“本地用户与互动”。组“本地用户与互动”：启用本地互动体验。关掉时下面全部隐藏（:49-50）。开着时：组“平台体验资源包”（说明、34 个平台选择片、预览卡“徽章 平台名 / 等级称呼 Lv.1 · 1000 币名 / 礼物片”，:55-85、:211-245）→ 组“本地用户资料”（本地昵称、本地头衔、在画面显示本地字幕与礼物特效、显示平台身份徽章、显示本地体验等级、显示本地礼物特效、体验币与等级“1000 · Lv.1”，:87-159）→ 组“本地弹幕样式”（完整编辑器，:161-167）→ 说明“启用后可从直播间右上角菜单进入本地互动面板。”（:168-172）→ 组“本地体验币与记录”（说明、+500 +2000 +10000、“清空本地互动记录”，记录空时不可点，:174-201）。
 
@@ -207,7 +207,7 @@
 |---|---|
 | Android 手机 | 竖屏：输入框在弹幕列表最下面，面板在画面下方；横屏全屏：输入框在下栏中间，面板在右侧；窄横屏：星形按钮 |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 输入框在聊天栏最下面；面板盖在聊天栏上；回车发送、Esc 关面板、悬停显示按钮名称；设置页内容最宽 720 |
-| 电视 | 不适用（pure_live_TV 没有这个功能，遥控器输入文字不便） |
+| 电视 | 不适用（SwipeWorld_TV 没有这个功能，遥控器输入文字不便） |
 | 苹果平台差异 | iOS 键盘弹出时输入行贴键盘上方；macOS 回车发送；其余同手机和宽屏 |
 
 ## 待选和决定
@@ -233,7 +233,7 @@
 ## 实现和验证
 
 - 实现：c1～c16 和 K1～K4 都做了；逻辑和界面一起做（v4 原来没有这个功能）。逐条对照、各客户端、“v3 的每一项在哪”见 [record.md](record.md)。现在的代码：
-  - 输入框：`apps/pure_live/lib/features/live_play/local_interaction/local_composer.dart`（`LocalDanmakuComposer` `:49`，`place` 为列表下、面板、画面；窄于 `localComposerCollapseWidth` 180（`:26`）收成星形；画面上最宽 `localComposerVideoMaxWidth` 420（`:29`）；焦点边框 `localVideoFocusColor` `:314`；接在列表下的 `LocalComposerBelow` `:437`）。全屏下栏里 A07.4 放的是 `LocalDanmakuComposer.onVideo(onHold: actions.onMenu)`（`features/live_play/player/player_controls.dart:678`、`:734`）。
+  - 输入框：`apps/swipe_world/lib/features/live_play/local_interaction/local_composer.dart`（`LocalDanmakuComposer` `:49`，`place` 为列表下、面板、画面；窄于 `localComposerCollapseWidth` 180（`:26`）收成星形；画面上最宽 `localComposerVideoMaxWidth` 420（`:29`）；焦点边框 `localVideoFocusColor` `:314`；接在列表下的 `LocalComposerBelow` `:437`）。全屏下栏里 A07.4 放的是 `LocalDanmakuComposer.onVideo(onHold: actions.onMenu)`（`features/live_play/player/player_controls.dart:678`、`:734`）。
   - 面板：`local_interaction_panel.dart`（`LocalInteractionPanel` `:24`、`LocalIdentityCard` `:151`、`LocalRechargeRow` `:322`、`LocalProfileEditor` `:368`、`LocalHistory` `:447`），由 `RoomPanelKind.localInteraction` / `localStyle` 打开（`features/live_play/live_play_page.dart:832`、`:837`），菜单第三组在 `buttons/room_menu_button.dart:253`。
   - 样式：`local_style_panel.dart`（`LocalDanmakuStylePanel` `:19`，设置页用 `showLocalDanmakuStyleSheet` `:72`）。
   - 礼物特效：`local_gift_effect.dart`（`LocalGiftLayer` `:13`、`LocalGiftBanner` `:54`），挂在 `player/player_view.dart:699`。
@@ -241,11 +241,11 @@
   - 设置页：`local_interaction_settings_page.dart`（`LocalInteractionSettingsPage` `:24`，最宽 720），路由 `RoutePath.kLocalInteraction`（`routes/route_path.dart:141`），设置总览入口 `features/settings/settings_model.dart:90`（提交 `0eb94e4b1`）。
   - 逻辑（不引 material）：`local_interaction/logic/local_catalog.dart`（资料库）、`local_interaction.dart`（`LocalInteraction` `:113`）、`local_room_session.dart`（`LocalRoomSession` `:32`）。
 - 设置：`packages/live_store` 注册了 29 个 `localInteraction.*`（键名、默认值、范围照 3.x）；已经在 `legacy_values` 里的由 `LegacyMigration.adoptLegacyValues` 接过来；v4 备份带上这一节。
-- emoji 字体：`apps/pure_live/assets/fonts/emoji/NotoColorEmoji-Subset.ttf`（56 KB，40 个 emoji，COLRv1）、`OFL.txt`、`NOTICE.txt`；字体族 `PureLiveEmoji`；iOS、macOS 不用它（`local_interaction_scope.dart:58` 的 `_bundledEmoji`）。
+- emoji 字体：`apps/swipe_world/assets/fonts/emoji/NotoColorEmoji-Subset.ttf`（56 KB，40 个 emoji，COLRv1）、`OFL.txt`、`NOTICE.txt`；字体族 `SwipeWorldEmoji`；iOS、macOS 不用它（`local_interaction_scope.dart:58` 的 `_bundledEmoji`）。
 - 偏差：礼物横幅的缩放用减速曲线（`easeOutCubic`，420 毫秒），不用 v3 的回弹（规范 8.6“不回弹”）；描边组的条件说明“打开‘描边’后可调”是照阴影组补的。
 - 新文字：中英各新增 12 条、改了 6 条已有文字（键名见记录“新增的文字”）。门禁：`live_play` 直接写的颜色和图标仍是 9，新图标全部走 `AppIcons`（新增 18 个）、画面颜色走 `OnVideoColors`（新增 6 个）。
 - 提交：`08b956982`（`live_store` 注册设置）、`8787b3be5`（`live_ui` 图标、画面颜色、emoji 子集）、`08b4dc6ab`（逻辑）、`02d6d5187`（面板、输入框、样式、礼物横幅、设置页）、`b97a92410`（测试）；合并 `459754622`（2026-10-01）；登记表写的是记录提交 `e704b933a`；设置总览入口 `0eb94e4b1`。
-- 自动测试：`apps/pure_live/test/features/live_play/local_interaction_test.dart`（15 个，内容见记录“测试”）；改了 `live_play_popups_test`（菜单第三组）、`home_test`（路由表）、`live_store` 的 `migration_test` 和 `backup_test`、`live_ui` 图标对照表。合并时 `apps/pure_live` 293 个、`live_store` 33 个、`live_ui` 45 个通过。
+- 自动测试：`apps/swipe_world/test/features/live_play/local_interaction_test.dart`（15 个，内容见记录“测试”）；改了 `live_play_popups_test`（菜单第三组）、`home_test`（路由表）、`live_store` 的 `migration_test` 和 `backup_test`、`live_ui` 图标对照表。合并时 `apps/swipe_world` 293 个、`live_store` 33 个、`live_ui` 45 个通过。
 - 真机：没有单独的 `verify.md`。S02.2 冒烟（2026-10-02，K90，`288fec0ec`）“进直播间……本地弹幕输入框”通过；S02.3 看过右上角菜单里的“本地互动体验”（只看了菜单）。发本地弹幕、送礼特效、样式面板、设置页在真机上没有记录，对应 [CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 2 节第 8 条。Windows 上的礼物 emoji（Windows 10 可能空白）没看过。
 - 留下的问题：
   - 本地礼物在列表里那一行没有长按菜单（3.x 的礼物和弹幕同一种卡片可以长按）：A08.13 补上（长按、双击复制）。
@@ -255,7 +255,7 @@
   - 常用语和最近发过由 [D08.2](../../../D-弹幕/D08-本地互动/D08.2-常用语和最近发送/README.md) 加（2026-10-09，照本设计的样子，只加不换）：三处输入框获得焦点时上方一排标签（`LocalComposerChips`：最近发过的 5 条带“最近”小图标，然后是常用语；横着滑；点一下直接发，长按放进输入框）；竖屏和宽屏的列表下面、互动面板里，这一排是输入框的一部分（上面的列表让出位置）；全屏下栏高度固定，这一排浮在输入框上方、和输入框一样宽、字最多放大 1.3 倍；窄于 180 收成按钮时，点开的输入行上方同样有。长按自己的本地弹幕，“再发一次”下面有“存为常用语”（存过的写“已在常用语里”、点不了）。设置页“画面上”下面加一组“常用语”：说明、每条一行（左边把手拖动排序、点文字修改、右边删除，删除给 4 秒撤销）、“添加常用语”和“n / 20”。
   - 身份卡的等级进度由 [D08.3](../../../D-弹幕/D08-本地互动/D08.3-本地成长/README.md) 加（2026-10-09，照本设计的样子，只加不换）：c3 的身份卡在状态行下面加一行“Lv.3 · 新人”和“还差 120 经验到 Lv.4”（字大时换行）、一条 6 高的平台色进度条，开着“本地成长”时再一行“今天已签到 · 看直播 +30/300 · 弹幕 +5/50”；卡片右上角加“更多”（⋮，`AppMenuButton`），“+500/+2000/+10000”（写成“+500 电池”，按直播间的币名）从面板里单独的一行挪进这个菜单（D-001：功能不少，只是位置变）。设置页“体验币与等级”下面是同一条进度（`LocalLevelBar`），再下面是开关“本地成长”（图标 `AppIcons.localGrowth`）；设置页的加币按钮不动。升级时短提示“本地等级升到 Lv.N”。
   - 礼物的连击、数量和横幅排队由 [D08.4](../../../D-弹幕/D08-本地互动/D08.4-本地礼物连击和数量/README.md) 加（2026-10-09，照本设计的样子，只加不换）：c9 的横幅把“×N”从第一行里拿出来放在右边、大一号（小礼物 24、大礼物 30，粗 800），3 秒内再送同一个礼物不换横幅，数字从 1.8 倍缩回（200 毫秒，借 flame_barrage `ComboAnimation`），计时重新 3 秒；不同的礼物排队，一次只有一个横幅，最多 5 个；横幅躲开控制层上下两条（和 A08.12 飞过的礼物用同一个 `giftClearance`）、全屏时躲开两边的挖孔，放不下时整个缩小（系统字体大、竖屏小画面）。c10 的列表行同一个连击只有一行，“×N”和平台礼物行一样放大到 1.2 倍再回来（`GiftCountPulse`，A08.11 的同一个）。c11 的礼物格长按（电脑右键）弹出贴着它的小菜单“×1 / ×10 / ×66 / ×520”，每项下面一行“共 N 电池”，币不够的变灰、点不了。减少动态时横幅不放大、数字不跳。
-  - 礼物特效分三档由 [D08.5](../../../D-弹幕/D08-本地互动/D08.5-三档礼物特效/README.md) 加（2026-10-09，c9 的横幅还是中档的样子，只加不换）：按一个的价格，小礼物（< 100）不出横幅，一行“🌶 Pure Live 送出 辣条 ×N”（礼物色的细长胶囊）从画面上方右边飞到左边，4 秒，中间慢；中礼物（100～999）是原来的横幅，3 秒；大礼物（≥ 1000 或标了大）是大横幅，后面一架火箭、飞机或流星（纯代码画，借 flame_barrage，没有模糊）2.8 秒飞过，横幅 4 秒。三档都在躲开控制层、挖孔和右边面板的那块地方里，排队一次一个。“画面上”的“显示本地礼物特效”开关（设置页和互动面板一样）换成三选一“全部 / 只要大礼物 / 关”（字大时换行）。减少动态时三档都是不动的横幅；应用内小窗和画中画没有特效。
+  - 礼物特效分三档由 [D08.5](../../../D-弹幕/D08-本地互动/D08.5-三档礼物特效/README.md) 加（2026-10-09，c9 的横幅还是中档的样子，只加不换）：按一个的价格，小礼物（< 100）不出横幅，一行“🌶 SwipeWorld 送出 辣条 ×N”（礼物色的细长胶囊）从画面上方右边飞到左边，4 秒，中间慢；中礼物（100～999）是原来的横幅，3 秒；大礼物（≥ 1000 或标了大）是大横幅，后面一架火箭、飞机或流星（纯代码画，借 flame_barrage，没有模糊）2.8 秒飞过，横幅 4 秒。三档都在躲开控制层、挖孔和右边面板的那块地方里，排队一次一个。“画面上”的“显示本地礼物特效”开关（设置页和互动面板一样）换成三选一“全部 / 只要大礼物 / 关”（字大时换行）。减少动态时三档都是不动的横幅；应用内小窗和画中画没有特效。
   - 平台资源包由 [D08.6](../../../D-弹幕/D08-本地互动/D08.6-平台体验资源包的图标和资源/README.md) 改（2026-10-09，用户反馈“平台资源体验包，没有同步更新图标和资源”，样子不变，只把徽章换成图）：c12 的资源包从 34 个变成每个平台一个（35 个，加 Kick）；徽章不再是 emoji 或两个字母，而是应用里别处用的平台图标（`LocalPackBadge`）：设置页选择片 18（选中时仍是勾）、预览卡标题前 24、身份卡左边 40 的圆角方块（代替圆形的 emoji）、列表里的徽章胶囊“图标 舰队等级 Lv.1”、礼物横幅第二行、记录每条时间前 14；更新前的消息（不知道平台）照旧是 emoji。主题色改成和图标一个颜色（`PlatformLogos.colors`，哔哩哔哩从蓝变粉等 13 个）。27 个平台有自己的币名、等级名、徽章名和 3 个礼物（K4 的 emoji 子集字体从 40 个加到 74 个）。
   - Windows 10 的 COLRv1 emoji：在 X01（Windows）验证，有问题就让 `_bundledEmoji` 对 Windows 也返回假。
   - 本地互动的逻辑没有登记归属（见[子分类页](../README.md)“已知问题”）。

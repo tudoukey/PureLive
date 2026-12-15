@@ -25,7 +25,7 @@ const _liveSamples = ['S04-room-live', 'S05-stream-live'];
 /// The chat-limited room's entry (M4.U.29).
 const _chatLimitSamples = ['S04-room-chatlimit', 'S05-stream-chatlimit'];
 
-/// 1 µs after the epoch: the search callback is `pureLive1`, as recorded;
+/// 1 µs after the epoch: the search callback is `swipeWorld1`, as recorded;
 /// the stream request's `_` (milliseconds) is 0, left out of matching.
 final DateTime _clock = DateTime.fromMicrosecondsSinceEpoch(1, isUtc: true);
 
@@ -90,7 +90,7 @@ Object? _legacyValue(String sample, String key) => _outcome(sample, key)['value'
 Map<String, Object?> _described(LiveRequest request) => {
   'url': '${request.url}'
       .replaceFirstMapped(RegExp(r'([?&])_=\d+'), (match) => '${match[1]}_=<ms>')
-      .replaceFirstMapped(RegExp(r'([?&])callback=pureLive\d+'), (match) => '${match[1]}callback=<callback>'),
+      .replaceFirstMapped(RegExp(r'([?&])callback=swipeWorld\d+'), (match) => '${match[1]}callback=<callback>'),
   'headers': {for (final MapEntry(:key, :value) in request.headers.entries) key.toLowerCase(): value},
 };
 
@@ -418,7 +418,7 @@ void main() {
         if (failing) return _response(request, '', status: 500);
         // The platform echoes the callback it is given.
         final callback = request.url.queryParameters['callback']!;
-        return _response(request, body.replaceFirst('pureLive1(', '$callback('));
+        return _response(request, body.replaceFirst('swipeWorld1(', '$callback('));
       });
       var now = DateTime.utc(2026, 9, 27, 17, 52, 27);
       final site = KugouLiveSite(http, now: () => now);
@@ -472,8 +472,8 @@ void main() {
 
     test('no result', () async {
       final (:site, :http) = _setup(['S06-search-empty']);
-      expect(await site.searchRooms('qzxqzxpurelivezz'), isEmpty);
-      _expectLegacyRequests(http.requests, _outcome('S06-search-empty', 'searchRooms(qzxqzxpurelivezz)'));
+      expect(await site.searchRooms('qzxqzxswipeworldzz'), isEmpty);
+      _expectLegacyRequests(http.requests, _outcome('S06-search-empty', 'searchRooms(qzxqzxswipeworldzz)'));
     });
 
     test('a room number or link: the refresh detail, one request, page 1 only', () async {

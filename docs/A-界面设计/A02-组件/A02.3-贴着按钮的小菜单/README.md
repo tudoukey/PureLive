@@ -71,7 +71,7 @@
 
 ## 待选和决定
 
-- 维护者可以看一眼（不必须）：图标按钮（画面比例等）的菜单贴 48 的点击区，看起来离图标比清晰度菜单离外框远一点；要统一成贴图标的 40 圆形区域时，改 `apps/pure_live/lib/features/live_play/player/bar_parts.dart` 两处的 anchor（[record.md](record.md)“需要维护者决定的”）。
+- 维护者可以看一眼（不必须）：图标按钮（画面比例等）的菜单贴 48 的点击区，看起来离图标比清晰度菜单离外框远一点；要统一成贴图标的 40 圆形区域时，改 `apps/swipe_world/lib/features/live_play/player/bar_parts.dart` 两处的 anchor（[record.md](record.md)“需要维护者决定的”）。
 
 ## 实现和验证（开发后补）
 
@@ -80,6 +80,6 @@
 - 偏差：贴外框不贴点击区（“按钮顶 − 4”按看得见的按钮理解）；屏幕尺寸变化时菜单直接关掉（键盘弹出收起不算）；没有照搬折叠屏铰链的避让；宽度规则照旧（最小 128、最大 280 或调用处给的固定宽度，按 56 一档取整）。
 - 没有新设置、没有新翻译键、没有改 Android 原生代码。
 - 提交：开发提交 `39b570ee6`（`fix(live_ui): small menus placed by measured height, unfolding from the button`，登记表写的是这个）；合并提交 `66492c34c`（2026-10-02）；记录 `e0f833068`。
-- 自动测试：新 `packages/live_ui/test/small_menu_test.dart` 12 条（改之前 8 条失败：数字见“3.x 的样子和问题”的 P1、P2）；`apps/pure_live/test/features/live_play/live_play_popups_test.dart` 横屏一条加了“菜单底 = 外框顶 − 4、不出屏幕”。合并时 `live_ui` 111 条、`apps/pure_live` 741 条通过；`python3 tools/gate/check_ui_structure.py` 通过。
+- 自动测试：新 `packages/live_ui/test/small_menu_test.dart` 12 条（改之前 8 条失败：数字见“3.x 的样子和问题”的 P1、P2）；`apps/swipe_world/test/features/live_play/live_play_popups_test.dart` 横屏一条加了“菜单底 = 外框顶 − 4、不出屏幕”。合并时 `live_ui` 111 条、`apps/swipe_world` 741 条通过；`python3 tools/gate/check_ui_structure.py` 通过。
 - 真机：待真机，步骤在 [verify.md](verify.md)。
 - 留下的问题：图标按钮贴 48 点击区（见“待选和决定”）；折叠屏铰链（A04.1）。

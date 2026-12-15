@@ -24,8 +24,8 @@
 合并后的代码（2026-10-03）：
 
 - 对话框 `packages/live_ui/lib/src/widgets/app_dialog.dart`：`AppDialog`（`:42`）、宽度常量（`:18-24`）、`DialogActionButton`（`:214`）、`DialogCancelButton`（`:281`）、`DialogOptionRow`（`:309`）、`dialogFieldDecoration`（`:414`）、`showAppDialog`（`:450`）、`showAppConfirmDialog`（`:466`）、`showAppMessageDialog`（`:508`）、`showAppOptionDialog`（`:585`）、`showAppInputDialog`（`:638`）；`dialog_buttons_theme.dart:6`、`dialog_keys.dart:12`、`card_dialog.dart:38`。
-- 面板 `adaptive_panel.dart`：`showAdaptivePanel`（`:23`）、`PanelHeader`（`:79`）、`PanelFrame`（`:155`）；直播间 `apps/pure_live/lib/shared/panels/side_panel.dart:24`（`RoomSidePanel`）。
-- 提示条 `app_toast.dart`：`AppToast`（`:23`）、`showAppToast`（`:123`）、`AppToaster`（`:145`）；主题 `live_theme.dart:370-378`；接线 `apps/pure_live/lib/app/app.dart:70,78-79`、`routes/app_navigator.dart:33,38`。
+- 面板 `adaptive_panel.dart`：`showAdaptivePanel`（`:23`）、`PanelHeader`（`:79`）、`PanelFrame`（`:155`）；直播间 `apps/swipe_world/lib/shared/panels/side_panel.dart:24`（`RoomSidePanel`）。
+- 提示条 `app_toast.dart`：`AppToast`（`:23`）、`showAppToast`（`:123`）、`AppToaster`（`:145`）；主题 `live_theme.dart:370-378`；接线 `apps/swipe_world/lib/app/app.dart:70,78-79`、`routes/app_navigator.dart:33,38`。
 - 用在页面：`AppDialog` 20 个文件、`showAppConfirmDialog` 16 个文件、`DialogActionButton` 19 个文件、`AppToast` 8 个文件、`showAdaptivePanel` 4 个文件、`RoomSidePanel` 10 个文件。应用里（除电视）已经没有 `AlertDialog(`、`SimpleDialog(`、`showModalBottomSheet`；剩下的 `Dialog(` 是版本的三个（`features/version/release_history_view.dart:256`、`update_prompt.dart:202`、`update_download.dart:606`，A06.3 版式）和桌面关闭窗口（`app/desktop/close_dialog.dart:224`，A16.1）；原生 `SnackBar` 只剩启动失败页（`app/launch_failure.dart:119`）；`showGeneralDialog` 只剩本地发送星标行（`features/live_play/local_interaction/local_composer.dart:344`）。
 - 直播间：A07.12、A07.13 已把记录末尾表里的弹窗换成面板和小菜单。
 
@@ -60,7 +60,7 @@
 
 ## 测试
 
-- 已有：`packages/live_ui/test/popups_test.dart`（对话框在 393×852、852×393、1280×800 的宽度和居中、字号、按钮顺序、键盘、危险确认焦点、横屏只滚内容区、输入、消息、大字体竖排、深浅主题；面板位置和标题栏；提示条位置、时长、操作、`persistent`、反色、不重复）；`apps/pure_live` 15 个测试文件改了查找。
+- 已有：`packages/live_ui/test/popups_test.dart`（对话框在 393×852、852×393、1280×800 的宽度和居中、字号、按钮顺序、键盘、危险确认焦点、横屏只滚内容区、输入、消息、大字体竖排、深浅主题；面板位置和标题栏；提示条位置、时长、操作、`persistent`、反色、不重复）；`apps/swipe_world` 15 个测试文件改了查找。
 - 真机修补时：先写能复现的 widget 测试（改之前失败），竖屏、横屏、宽屏各一个；定时器至少 1 秒（提示条的 3 秒、4 秒用 `tester.pump(Duration(seconds: …))`）；不访问真实平台。
 
 ## 真机验证（维护者在 K90 上做）
@@ -82,9 +82,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/A02.2` 或本机工作区；提交信息以 `[A02.2]` 开头（英文）；不推 master。
-- 提交前：改过的包跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`apps/pure_live` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：改过的包跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

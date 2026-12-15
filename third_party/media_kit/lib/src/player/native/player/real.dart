@@ -1165,7 +1165,7 @@ class NativePlayer extends PlatformPlayer {
   /// future completes with its reply. Requests run in the order they were
   /// made, so a sequence awaited one by one keeps its order.
   ///
-  /// Pure Live (docs/R-性能和流畅度/R01-基准和测量/R01.3-真实操作的掉帧): the Android
+  /// SwipeWorld (docs/R-性能和流畅度/R01-基准和测量/R01.3-真实操作的掉帧): the Android
   /// video output's `vo`/`wid` changes rebuild the decoder; made
   /// synchronously on the UI isolate they held the first frame of a room for
   /// about 0.3 s.

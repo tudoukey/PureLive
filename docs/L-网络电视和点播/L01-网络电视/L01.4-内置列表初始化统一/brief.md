@@ -2,7 +2,7 @@
 
 ## 先读与范围
 
-先读 `AGENTS.md`、`docs/PROCESS.md` 第 5、8、14 节、`docs/specs/ENGINEERING.md`、`docs/specs/UI.md`、本目录 README，以及 `packages/live_iptv/lib/src/importer.dart`、`iptv_site.dart`、`apps/pure_live/lib/features/iptv/iptv_page.dart`、`iptv_data.dart`、对应导入和管理页测试。
+先读 `AGENTS.md`、`docs/PROCESS.md` 第 5、8、14 节、`docs/specs/ENGINEERING.md`、`docs/specs/UI.md`、本目录 README，以及 `packages/live_iptv/lib/src/importer.dart`、`iptv_site.dart`、`apps/swipe_world/lib/features/iptv/iptv_page.dart`、`iptv_data.dart`、对应导入和管理页测试。
 
 可修改上述内置导入入口、管理页小范围初始化状态、必要翻译与测试；不得修改版本、更新通道、签名、3.x 设置键、自定义列表、默认节目单流程或恢复预算。
 

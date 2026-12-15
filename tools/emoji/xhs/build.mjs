@@ -3,9 +3,9 @@ import path from 'node:path';
 import { DETAIL_URL, IMAGE_WIDTH, convertImage, originalName } from './lib.mjs';
 
 const root = path.resolve(import.meta.dirname, '../../..');
-const out = path.join(root, 'apps/pure_live/assets/emo/images/xiaohongshu');
+const out = path.join(root, 'apps/swipe_world/assets/emo/images/xiaohongshu');
 const sources = path.join(import.meta.dirname, 'sources');
-const tablePath = path.join(root, 'apps/pure_live/assets/emo/json/xiaohongshu.json');
+const tablePath = path.join(root, 'apps/swipe_world/assets/emo/json/xiaohongshu.json');
 
 async function fetchBytes(url) {
   const response = await fetch(url, {

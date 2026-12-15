@@ -2,7 +2,7 @@
 
 ## 2026-10-24
 
-- 用户确认方案：不做后台；应用运行时检查；成功后应用内通知；失败本次运行首次弹一次；设置随备份同步；远程目录默认 `purelive`。
+- 用户确认方案：不做后台；应用运行时检查；成功后应用内通知；失败本次运行首次弹一次；设置随备份同步；远程目录默认 `swipeworld`。
 - 已写：
   - 6 个设置和默认值测试条目；
   - `autoBackupFileName` / `isAutoBackupFile`；
@@ -17,7 +17,7 @@
 - 已验证：
   - 用 Dart 3.13.5 对改动文件做了 120 列格式化检查，稳定无变化。
   - `python3 tools/docs/docs.py --check`、`python3 tools/docs/owners.py --check` 通过。
-  - GitHub Actions `Test` 运行 [40103225026](https://github.com/LuomingXu/PureLive/actions/runs/40103225026) 通过：定向 WebDAV/备份/i18n 测试和 `tools/gate/gate.sh --all` 都通过，日志结尾 `gate: passed (all, 14 members)`。
+  - GitHub Actions `Test` 运行 [40103225026](https://github.com/LuomingXu/SwipeWorld/actions/runs/40103225026) 通过：定向 WebDAV/备份/i18n 测试和 `tools/gate/gate.sh --all` 都通过，日志结尾 `gate: passed (all, 14 members)`。
 - CI 期间修正的既有问题：
   - `chat_line_roles_test.dart`、`live_danmaku/test/sites/bilibili_test.dart` 未格式化；
   - 备份列表测试依赖文件 mtime，Linux 上同毫秒写入导致“新到旧”排序不稳定，改成显式设置 mtime；
@@ -31,7 +31,7 @@ PR #51 固定 1e50f03226b932bcb2587e0894a4ca753b106f56，与发行修复在本�
 
 四项有效回归在 PR 原代码失败：混合全部/仅关注文件按前缀排序而非时间、Depth1 异常列表导致同级/子目录文件被纳入清理、已运行窗口 hidden 不暂停、初始 hidden 不暂停。按文件内时间排序并用名称消除并列；仅清理配置目录的直接子文件；同时处理 hidden 生命周期。手动文件及其他目录文件保持。生命周期测试使用 resumed→inactive→hidden 及反向合法序列，早期无效跳转的失败记录不作为根因证据。
 
-本地 WebDAV/备份服务和界面 55 项及输入协调 12 项通过后，仍要求最终完整 all/14、同源十包。自动备份默认关，24 小时、purelive 目录、保留 7 份、不含账号。只上传不自动恢复；后台不启动新检查，已开始的请求可能继续完成。主窗口唯一调度，暂不声明全部桌面/手机实机多窗口或远端供应商验收。无真实服务器、账号或 Cookie 进入测试或仓库。
+本地 WebDAV/备份服务和界面 55 项及输入协调 12 项通过后，仍要求最终完整 all/14、同源十包。自动备份默认关，24 小时、swipeworld 目录、保留 7 份、不含账号。只上传不自动恢复；后台不启动新检查，已开始的请求可能继续完成。主窗口唯一调度，暂不声明全部桌面/手机实机多窗口或远端供应商验收。无真实服务器、账号或 Cookie 进入测试或仓库。
 
 
 ## 5.4.15 发布后验证状态

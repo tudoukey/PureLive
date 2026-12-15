@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；升级落地（2026-09-29，[UPGRADES](../../../specs/UPGRADES.md) 3-1 回放，另按统一原则填开播时间和受限类型）；国内平台完善（2026-10-01，加“优先 H.264”）和附录 C 落地（C-9～C-11，C-9、C-10 改在弹幕包）。过程都记在 [record.md](record.md)
 - 旧编号：M4.03、M4.U.3、T02a.3
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；弹幕 [D01.4](../../../D-弹幕/D01-平台弹幕协议/D01.4-虎牙弹幕/README.md)（复用这里的 Tars 编解码）；回放点播的播放在 G 组（G02.1 点播会话），直播间按点播播放在 C01.1；巡检 [E01.6](../E01.6-国内五大平台巡检和修复/README.md)；决定 D-001、D-017、D-018（见 [DECISIONS.md](../../../DECISIONS.md)）
-- 代码：`packages/live_core/lib/src/sites/huya/`（`huya_api.dart` 1307 行解析、签名和 Tars 载荷，`huya_site.dart` 853 行请求编排）；通用 Tars 编解码 `packages/live_core/lib/src/tars.dart`（448 行）；应用里在 `apps/pure_live/lib/app/platforms.dart:148` 建 `HuyaSite`，启动时 `apps/pure_live/lib/app/bootstrap.dart:255` 读播放 UA；样本 `fixtures/huya/`（25 组接口样本；另有 `danmaku/` 下 6 组弹幕样本归 D01.4）
+- 代码：`packages/live_core/lib/src/sites/huya/`（`huya_api.dart` 1307 行解析、签名和 Tars 载荷，`huya_site.dart` 853 行请求编排）；通用 Tars 编解码 `packages/live_core/lib/src/tars.dart`（448 行）；应用里在 `apps/swipe_world/lib/app/platforms.dart:148` 建 `HuyaSite`，启动时 `apps/swipe_world/lib/app/bootstrap.dart:255` 读播放 UA；样本 `fixtures/huya/`（25 组接口样本；另有 `danmaku/` 下 6 组弹幕样本归 D01.4）
 
 ## 目标
 

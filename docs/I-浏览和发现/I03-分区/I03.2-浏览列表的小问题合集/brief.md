@@ -29,7 +29,7 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 1：`apps/pure_live/lib/app/network.dart:73-87` `MobileDataNotice`（`onMobileData`、`dismissed`、`precheck(probe)`：断网抛 `Offline`，记是不是移动数据）；`apps/pure_live/lib/shared/rooms/room_feed.dart`：构造参数 `precheck`（`:260`、`:280`），只在 `refresh`（`:413-455`）里 `await precheck?.call()`（`:427`）；`open`（`:348`）、`ensure`（`:355-365`）、`_fill`（`:375-407`）不调。`Offline` 的文字：`shared/rooms/room_texts.dart:141`。横幅：`shared/rooms/room_grid.dart:221-245` `MobileDataBanner`，`:641` 在有内容时显示。传了 `precheck` 的只有 `features/popular/popular_catalog.dart:57`；`features/area_rooms/area_rooms_page.dart:72-81`、`tv/pages/tv_area_rooms_page.dart:54` 没传；分区目录 `features/areas/area_catalog.dart`（`ensureLoaded` `:59`、`refresh`）不查。网络探测 `networkProbeProvider`（热门用的 `_probe`）。
+- 1：`apps/swipe_world/lib/app/network.dart:73-87` `MobileDataNotice`（`onMobileData`、`dismissed`、`precheck(probe)`：断网抛 `Offline`，记是不是移动数据）；`apps/swipe_world/lib/shared/rooms/room_feed.dart`：构造参数 `precheck`（`:260`、`:280`），只在 `refresh`（`:413-455`）里 `await precheck?.call()`（`:427`）；`open`（`:348`）、`ensure`（`:355-365`）、`_fill`（`:375-407`）不调。`Offline` 的文字：`shared/rooms/room_texts.dart:141`。横幅：`shared/rooms/room_grid.dart:221-245` `MobileDataBanner`，`:641` 在有内容时显示。传了 `precheck` 的只有 `features/popular/popular_catalog.dart:57`；`features/area_rooms/area_rooms_page.dart:72-81`、`tv/pages/tv_area_rooms_page.dart:54` 没传；分区目录 `features/areas/area_catalog.dart`（`ensureLoaded` `:59`、`refresh`）不查。网络探测 `networkProbeProvider`（热门用的 `_probe`）。
 - 2：`features/areas/areas_page.dart`：`_catalogs`（`:52`）、`_catalog`（`:75-76`）、`dispose` 释放全部（`:62-72`）、`_sync`（`:85-110`）去掉不在列表的；`features/home/home_page.dart:133-138` 只建当前标签的页面（`_page`），切走就销毁。热门的做法：`popular_catalog.dart:91` `popularCatalogProvider`。
 - 3：`features/areas/area_artwork.dart`：`load()`（`:84`，`_loading ??= _read()`）、`_read`（`:86-101`，`putIfAbsent`）、`learn`（`:104-121`，`:117` 整份写回 `metaKey`）；`features/areas/areas_common.dart:16-21`（`pictures.load().ignore()`，不等）；调用 `area_catalog.dart:85`。
 - 4：`area_rooms_page.dart:65-81`（`initState` 读 `Settings.showUnplayableInDiscover` 一次，`:71`）、`_showHidden`（`:83-86`）。
@@ -37,7 +37,7 @@
 - 6：`features/favorite/follow_refresher.dart`：已下线的跳过（`:64`，`SiteIds.isRetired`），`_load`（`:90-105`）`site == null` 返回 null（`:91-93`）→ `failed++`（`:77-79`）。
 - 7：`features/history/history_refresh.dart:13-20` `siteHistoryLoader`（`:15` 抛 `StateError`）、`refreshHistoryRooms`（`:47` 起）。
 - 8：`features/tags/tag_editor_dialog.dart:9-13`；`shared/rooms/room_tags_dialog.dart:12-16`；`packages/live_store/lib/src/tags.dart`（`TagStore`，没有上限常量）。
-- 测试：`apps/pure_live/test/features/popular/popular_test.dart`（`feed(...)` 辅助 `:150-161`，`:201` “a failed refresh keeps the rooms”）、`test/features/areas/areas_test.dart`、`test/features/favorite/`、`test/features/history/`、`test/features/tags/`。
+- 测试：`apps/swipe_world/test/features/popular/popular_test.dart`（`feed(...)` 辅助 `:150-161`，`:201` “a failed refresh keeps the rooms”）、`test/features/areas/areas_test.dart`、`test/features/favorite/`、`test/features/history/`、`test/features/tags/`。
 
 ## 3.x 基线
 
@@ -54,7 +54,7 @@
 
 ## 范围
 
-- 可以改：`apps/pure_live/lib/shared/rooms/room_feed.dart`（`precheck` 的位置、`retry`）；`features/area_rooms/area_rooms_page.dart`；`tv/pages/tv_area_rooms_page.dart`（只传 `precheck`）；`features/areas/`（`areas_page.dart`、`areas_common.dart`、`area_artwork.dart`、`area_catalog.dart`）；`features/favorite/follow_refresher.dart`；`features/history/history_refresh.dart`；`features/tags/tag_editor_dialog.dart`、`shared/rooms/room_tags_dialog.dart`、`packages/live_store/lib/src/tags.dart`（只加常量）；对应测试；`docs/inventory/FEATURES.md` 的 F-NET-03（完成后改回“完成”）；本文件夹。
+- 可以改：`apps/swipe_world/lib/shared/rooms/room_feed.dart`（`precheck` 的位置、`retry`）；`features/area_rooms/area_rooms_page.dart`；`tv/pages/tv_area_rooms_page.dart`（只传 `precheck`）；`features/areas/`（`areas_page.dart`、`areas_common.dart`、`area_artwork.dart`、`area_catalog.dart`）；`features/favorite/follow_refresher.dart`；`features/history/history_refresh.dart`；`features/tags/tag_editor_dialog.dart`、`shared/rooms/room_tags_dialog.dart`、`packages/live_store/lib/src/tags.dart`（只加常量）；对应测试；`docs/inventory/FEATURES.md` 的 F-NET-03（完成后改回“完成”）；本文件夹。
 - 不能改：`room_feed.dart:483`（E05.4 改）；横幅的样子和文字；设置键名和含义（D-018）；搜索页（I05）；版本号、`assets/version.json`、`assets/releases.json`；签名配置。
 
 ## 方案和阶段
@@ -93,9 +93,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/I03.2` 或本机工作区；提交信息以 `[I03.2]` 开头（英文）；不推 master。
-- 提交前：改过的包（`apps/pure_live`、加常量时 `packages/live_store`）跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/pure_live` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：改过的包（`apps/swipe_world`、加常量时 `packages/live_store`）跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

@@ -39,7 +39,7 @@
 
 ## 验证
 
-- 自动测试：`cd apps/pure_live && flutter test test/features/account/`。
+- 自动测试：`cd apps/swipe_world && flutter test test/features/account/`。
 - 真机：**没有 K90 结果**（S02.3 记录写明“账号页没在真机上看”）。扫码登录后杀掉重开仍登录（Keystore 解密）→ [K02.1](../../K02-登录状态/K02.1-Cookie和密码加密存储验证/README.md)；网页登录、登录后原画 → [S02.6](../../../S-质量和验证/S02-真机验证/S02.6-K90补验/README.md) 第 3 阶段。登记表按当时“构建通过 + 单元测试”记成“完成”。
 
 ## 留下的问题

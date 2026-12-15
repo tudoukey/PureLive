@@ -12,7 +12,7 @@
 
 首个5.6.0冻结提交6fb03c8的完整门禁发现跨功能目录引用和新增原始图标/颜色，检查失败并中止；日志和源码bundle保留在仓库外source-attempt1-ui-structure，未启动任何官方构建或Apple任务。
 
-共用原生播放器、斗鱼/虎牙控制器、进度和时间格式移至`apps/pure_live/lib/shared/rooms/archive/`；原斗鱼导入路径保留兼容导出及类型别名。各功能经共享导航和注册路由进入虎牙目录，不互相导入页面。遥控提示使用live_ui共用选项弹窗，图标和黑白/透明色使用AppIcons及OnVideoColors。未放宽结构基线。
+共用原生播放器、斗鱼/虎牙控制器、进度和时间格式移至`apps/swipe_world/lib/shared/rooms/archive/`；原斗鱼导入路径保留兼容导出及类型别名。各功能经共享导航和注册路由进入虎牙目录，不互相导入页面。遥控提示使用live_ui共用选项弹窗，图标和黑白/透明色使用AppIcons及OnVideoColors。未放宽结构基线。
 
 共享层相关31项回归通过，包括目录/播放器、原斗鱼、工具箱以及路由参数和真实清理完成前不得恢复的三项契约；完整14成员门禁按新冻结提交重新执行。
 
@@ -32,11 +32,11 @@
 
 # 5.6.1 发布验证
 
-版本5.6.1+5134，构建源 `62d5d9210c225ac453c87ac6bf39e0f164c8daac`，合并PR [#154](https://github.com/wzgrx/PureLive/pull/154)，基础功能PR [#144](https://github.com/wzgrx/PureLive/pull/144)，发布页：[5.6.1](https://github.com/wzgrx/PureLive/releases/tag/v5.6.1)。
+版本5.6.1+5134，构建源 `62d5d9210c225ac453c87ac6bf39e0f164c8daac`，合并PR [#154](https://github.com/tudoukey/SwipeWorld/pull/154)，基础功能PR [#144](https://github.com/tudoukey/SwipeWorld/pull/144)，发布页：[5.6.1](https://github.com/tudoukey/SwipeWorld/releases/tag/v5.6.1)。
 
 冻结源码完整all/14通过。播放信息采用横屏全屏默认左上角11px紧凑状态行，手机竖屏和非全屏隐藏，已有显式自定义配置保留。所有选线入口新增全局默认关闭的详细信息选项；缺键升级同样关闭，选线和媒体地址不变。组件回归覆盖显隐、独立样式、编码探测停止及正在播放标记，真实字体预览为布局示例。
 
-十个新安装包使用同一源码，构建、本地、GitHub摘要与匿名完整下载逐项一致。Android保留既有调试签名；iOS/iPadOS是未签名和TrollStore IPA，macOS为临时签名。最终包的桌面启动与托管Apple验证分别保存，不冒充用户原设备验收。本轮原生证据及明确列出的未变模块复用保存在outputs/purelive-561-20261102，历史执行源不更名为新二进制执行结果。
+十个新安装包使用同一源码，构建、本地、GitHub摘要与匿名完整下载逐项一致。Android保留既有调试签名；iOS/iPadOS是未签名和TrollStore IPA，macOS为临时签名。最终包的桌面启动与托管Apple验证分别保存，不冒充用户原设备验收。本轮原生证据及明确列出的未变模块复用保存在outputs/swipeworld-561-20261102，历史执行源不更名为新二进制执行结果。
 
 Apple主流程的播放探针截图被宿主PosterBoard崩溃提示覆盖，像素检查未通过，原始截图和失败记录保留；最终ZIP两台Mac四次启动正常。同一源码在不运行iOS模拟器的独立Mac任务复验播放探针，记录真实运行编号，通过后才允许发布，未重建或替换十个安装包。iOS分享截图只显示系统打开确认，最终ZIP的菜单尝试帧未显示下拉菜单，不作已完成分享或四次菜单验收的结论。
 

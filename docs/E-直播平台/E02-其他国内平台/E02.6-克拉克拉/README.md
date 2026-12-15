@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 15-1～15-8）记在 [record.md](record.md)；弹幕由 D01.14 接上；人数口径说明由 E06.1 第 6 条改写
 - 旧编号：M4.15、M4.U.15、T02b.6
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)（`audience.dart` 加了克拉克拉）、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)（加密分享链接要请求一次才知道主播）；弹幕 [D01.14](../../../D-弹幕/D01-平台弹幕协议/D01.14-克拉克拉弹幕/README.md)（用 `KilakilaDanmakuArgs`）；人数口径说明 `audience_kilakila_detail` 在 [E06.1](../../E06-平台层升级/E06.1-已批准升级的余项/README.md) 第 6 条改写；画质 id 迁移在 J02.1；决定 D-001、D-017、D-018
-- 代码：`packages/live_core/lib/src/sites/kilakila/`（`kilakila_api.dart` 1093 行解析和分享链接解密，`kilakila_site.dart` 421 行请求编排）；样本 `fixtures/kilakila/`（ls 共 19 项：17 组接口录制（含 29 个分享链接向量 `S09-share-vectors`），另有 `legacy_expected.dart` 补出 3.x 冻结输出和弹幕样本目录 `danmaku/`）；应用在 `apps/pure_live/lib/app/platforms.dart:166` 建 `KilakilaSite(http)`
+- 代码：`packages/live_core/lib/src/sites/kilakila/`（`kilakila_api.dart` 1093 行解析和分享链接解密，`kilakila_site.dart` 421 行请求编排）；样本 `fixtures/kilakila/`（ls 共 19 项：17 组接口录制（含 29 个分享链接向量 `S09-share-vectors`），另有 `legacy_expected.dart` 补出 3.x 冻结输出和弹幕样本目录 `danmaku/`）；应用在 `apps/swipe_world/lib/app/platforms.dart:166` 建 `KilakilaSite(http)`
 
 ## 目标
 
@@ -53,7 +53,7 @@
 
 ## 留下的问题
 
-- 时间线去重后的空页会让列表提前结束：适配器在一页全是重复时返回空页、`hasMore` 仍为真（最多连续 2 页），record.md 要求列表接着取下一页；但应用的列表 `apps/pure_live/lib/shared/rooms/room_feed.dart:483` 写的是 `hasMore = chunk.hasMore && chunk.rooms.isNotEmpty && …`，遇到空页就当作到底（实测热门第 3 页全是重复、第 4 页又有新主播）。→ [E05.4](../../E05-平台框架和模型/E05.4-平台层小问题合集/README.md) 第 1 阶段（2026-10-07 登记：去掉 `chunk.rooms.isNotEmpty`，靠连续两页没有新房间判断到底）。
+- 时间线去重后的空页会让列表提前结束：适配器在一页全是重复时返回空页、`hasMore` 仍为真（最多连续 2 页），record.md 要求列表接着取下一页；但应用的列表 `apps/swipe_world/lib/shared/rooms/room_feed.dart:483` 写的是 `hasMore = chunk.hasMore && chunk.rooms.isNotEmpty && …`，遇到空页就当作到底（实测热门第 3 页全是重复、第 4 页又有新主播）。→ [E05.4](../../E05-平台框架和模型/E05.4-平台层小问题合集/README.md) 第 1 阶段（2026-10-07 登记：去掉 `chunk.rooms.isNotEmpty`，靠连续两页没有新房间判断到底）。
 - 付费直播没有样本（325 个在播主播 `goldPrice` 都是 0），付费时拉流地址是否照样下发没去试；4、10 以外的状态值没见过，仍是“未知”：没有任务管。
 - 时间线内容变化很大（同一天热门有时 42 页只有 100 个不同主播，萌星结尾有时空页之后又有数据），按 15-3 的规则处理，没有更好的办法。
 - 响应大小上限：3.x 边读边限制 1 MiB，`live_net` 没有逐请求的上限，现在下载完后判定；需要时作为通用能力加到 `LiveRequest`（Q01.1），没有任务管。

@@ -4,7 +4,7 @@
 
 - 来源：界面重做的苹果平台部分（旧编号 U.17b、T19b.1）。设计第 1 版 2026-10-01 评审确认（确认记录 `62391fdd2`），待选按建议 A（D-003）：关闭窗口照 Mac 的习惯——红色按钮和 ⌘W 只关窗口、应用留在程序坞继续录制，⌘Q 退出、录制中先确认（K1）；菜单栏图标默认显示、单色、点了出菜单、设置里可以关（K2）；菜单栏完整（文件、编辑、显示、播放、窗口、帮助，K3）；统一标题栏，窗口按钮放进应用顶上那一行（K4）。设计正文在本文件夹 [README.md](README.md)（界面清点表 A18.2-01～08、M1～M9、c1～c10、HIG 依据、快捷键、“交给其他任务的”），评审页导出在 `page/`。
 - 设计写的时候 A16.1（Windows、Linux 的标题栏、托盘、关闭时的选择）还没设计，所以 README 以 v3 的 Windows 做法对照；**现在 A16.1 已完成**（登记的提交 `99a8f8f53`）：Mac 的关闭和托盘要和 A16.1 现在的 `app/desktop/` 对齐（同一组命令、录制中的提示同一句）。
-- 现象：4.x 没有 macOS 客户端（没有 `macos/` 工程）；桌面外壳只在 Windows 启用（`apps/pure_live/lib/app/desktop/desktop_window.dart:257` 的 `DesktopShell.supported => Platform.isWindows`，注释“macOS is U.17b”）。
+- 现象：4.x 没有 macOS 客户端（没有 `macos/` 工程）；桌面外壳只在 Windows 启用（`apps/swipe_world/lib/app/desktop/desktop_window.dart:257` 的 `DesktopShell.supported => Platform.isWindows`，注释“macOS is U.17b”）。
 - 为什么现在做：第三档，客户端顺序的最后（D-004）。**本机没有 Mac**；开工要等有 Mac，并先有 macOS 的工程任务（X05 现在没有任务，见“需要维护者决定的”）。
 - 半成品：没有。
 
@@ -13,10 +13,10 @@
 1. （前提）有 macOS 工程，能在 Mac 上构建、打开首页和直播间。
 2. （c2，K4 A）用系统的三个窗口按钮，不画自绘标题栏；应用顶上那一行（52～56 高）就是标题栏，三个按钮在这一行左边（左 20）垂直居中；首页侧边栏顶上让出这一行、菜单按钮下移；直播间顶栏的返回键右移到按钮右边；这一行空白处能拖动窗口，双击按系统设置缩放或最小化。
 3. （c3）没有窗口毛玻璃，背景是应用的表面色。
-4. （c4，K3 A）菜单栏中文、Mac 标准顺序：纯粹直播（关于、检查更新…、设置… ⌘,、服务、隐藏 ⌘H、隐藏其他 ⌥⌘H、全部显示、退出 ⌘Q）、文件（链接解析… ⌘L、多画面、关闭窗口 ⌘W）、编辑（撤销、重做、剪切、拷贝、粘贴、全选、搜索直播… ⌘F）、显示（关注 ⌘1、热门 ⌘2、分区 ⌘3、录制中心 ⌘4、历史记录 ⌘Y、返回 ⌘[、进入全屏幕 ⌃⌘F）、播放（直播间里可用：暂停、刷新 ⌘R、音量、显示弹幕、弹幕设置、纯音频、清晰度、线路、画面比例、录制、小窗、窗口内全屏）、窗口（系统的）、帮助（项目主页、更新日志）。
+4. （c4，K3 A）菜单栏中文、Mac 标准顺序：刷界（关于、检查更新…、设置… ⌘,、服务、隐藏 ⌘H、隐藏其他 ⌥⌘H、全部显示、退出 ⌘Q）、文件（链接解析… ⌘L、多画面、关闭窗口 ⌘W）、编辑（撤销、重做、剪切、拷贝、粘贴、全选、搜索直播… ⌘F）、显示（关注 ⌘1、热门 ⌘2、分区 ⌘3、录制中心 ⌘4、历史记录 ⌘Y、返回 ⌘[、进入全屏幕 ⌃⌘F）、播放（直播间里可用：暂停、刷新 ⌘R、音量、显示弹幕、弹幕设置、纯音频、清晰度、线路、画面比例、录制、小窗、窗口内全屏）、窗口（系统的）、帮助（项目主页、更新日志）。
 5. （c5）Cmd 快捷键就是菜单里的那一组，和 iPad（A18.1 c10）同一套；v3 的单键照旧。
-6. （c6，K1 A）红色按钮和 ⌘W 只关窗口，录制和开播检测照常；点程序坞图标或菜单栏图标重新打开窗口；⌘Q、菜单“退出纯粹直播”、程序坞右键“退出”才退出，有录制或开播自动录时先问“要退出纯粹直播吗？正在录制 2 个直播间……”；Mac 上不显示“关闭窗口时”和“不再询问”。
-7. （c7，K2 A）菜单栏图标单色、跟菜单栏深浅变；录制中右下角红点；左键、右键都出菜单：录制中时先列“正在录制 N 个直播间”“录制中心…”，然后“隐藏窗口 / 显示窗口”“退出纯粹直播 ⌘Q”；设置里可以关。
+6. （c6，K1 A）红色按钮和 ⌘W 只关窗口，录制和开播检测照常；点程序坞图标或菜单栏图标重新打开窗口；⌘Q、菜单“退出刷界”、程序坞右键“退出”才退出，有录制或开播自动录时先问“要退出刷界吗？正在录制 2 个直播间……”；Mac 上不显示“关闭窗口时”和“不再询问”。
+7. （c7，K2 A）菜单栏图标单色、跟菜单栏深浅变；录制中右下角红点；左键、右键都出菜单：录制中时先列“正在录制 N 个直播间”“录制中心…”，然后“隐藏窗口 / 显示窗口”“退出刷界 ⌘Q”；设置里可以关。
 8. （c8）直播间里画面的全屏按钮、绿色按钮、⌃⌘F、菜单“进入全屏幕”是同一件事（画面铺满并进系统全屏空间）；用任何方式离开全屏空间，直播间同时退出全屏；其他页面里绿色按钮让整个窗口进全屏空间。
 9. （c9）直播间同 Windows：小窗（桌面小窗时隐藏三个窗口按钮）、音量条、窗口内全屏。
 10. （c10）版本页同 v3（macOS 通用 ZIP）；下载完只有一个按钮“在访达中显示”。
@@ -24,8 +24,8 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 工程：`apps/pure_live/` 没有 `macos/`；3.x 的 `macos/Runner/`（`AppDelegate.swift`、`Base.lproj/MainMenu.xib`、`Configs/AppInfo.xcconfig`、`Release.entitlements`）在 4.x 没有。
-- 桌面外壳（A16.1，只在 Windows）：`apps/pure_live/lib/app/desktop/desktop_window.dart`：`DesktopShell`（`:227`）、`supported`（`:257`）、`minimumSize` 360×400；`title_bar.dart:34` 的 `DesktopTitleBar`（自绘，Mac 不用它）；`tray.dart`：`TrayRow`（`:10`）、`DesktopTray`（`:49`）；`close_dialog.dart`：`CloseAction`（`:11`）、`WindowCloser`（`:48`）、`showCloseWindowDialog`（`:155`）、录制中的说明 `_RecordingNote`（`:310`）；`mini_window.dart:112` 的 `WindowManagerMiniHost`，macOS 上隐藏标题栏（`:166-199`）。
+- 工程：`apps/swipe_world/` 没有 `macos/`；3.x 的 `macos/Runner/`（`AppDelegate.swift`、`Base.lproj/MainMenu.xib`、`Configs/AppInfo.xcconfig`、`Release.entitlements`）在 4.x 没有。
+- 桌面外壳（A16.1，只在 Windows）：`apps/swipe_world/lib/app/desktop/desktop_window.dart`：`DesktopShell`（`:227`）、`supported`（`:257`）、`minimumSize` 360×400；`title_bar.dart:34` 的 `DesktopTitleBar`（自绘，Mac 不用它）；`tray.dart`：`TrayRow`（`:10`）、`DesktopTray`（`:49`）；`close_dialog.dart`：`CloseAction`（`:11`）、`WindowCloser`（`:48`）、`showCloseWindowDialog`（`:155`）、录制中的说明 `_RecordingNote`（`:310`）；`mini_window.dart:112` 的 `WindowManagerMiniHost`，macOS 上隐藏标题栏（`:166-199`）。
 - 直播间：`features/live_play/player/player_controls.dart:55` 的 `RoomPlatform`（音量条、窗口内全屏只给 Windows、Linux、macOS 中的哪些，要核对）；快捷键 `features/live_play/live_play_page.dart:737-750`，没有 Cmd 组合；Cookie 编辑器有 ⌘S（`features/account/cookie_editor.dart:401`）。
 - 设置：`settings_model.dart:200` 的 `isOtherDesktop`（Linux、macOS）；`settings_editors.dart:779` 在桌面（含 macOS）`exit(0)`；开机启动只在 Windows（`app/desktop/startup_entry.dart:36`）。
 - 更新：`features/version/update_feed.dart:308` 认 `macos`；下载对话框 `features/version/update_download.dart:191` 的按钮没有 Mac 分支。
@@ -47,7 +47,7 @@
 
 ## 范围
 
-- 可以改：`apps/pure_live/lib/app/desktop/`（让外壳在 macOS 启用、按平台选标题栏和关闭行为）、菜单栏定义（新文件，例如 `app/desktop/mac_menu_bar.dart`，用 `PlatformMenuBar`）、快捷键命令表（和 A18.1、A16.1 共用一份）、`features/live_play/` 的平台分支、`features/version/` 的 Mac 下载按钮、设置的显示条件；`apps/pure_live/macos/` 里的界面相关原生部分（窗口按钮位置、`applicationShouldTerminateAfterLastWindowClosed` 返回 false、菜单栏图标的模板图）——**前提是 macOS 工程已经建好**；翻译文件（只加键）；测试；本文件夹。
+- 可以改：`apps/swipe_world/lib/app/desktop/`（让外壳在 macOS 启用、按平台选标题栏和关闭行为）、菜单栏定义（新文件，例如 `app/desktop/mac_menu_bar.dart`，用 `PlatformMenuBar`）、快捷键命令表（和 A18.1、A16.1 共用一份）、`features/live_play/` 的平台分支、`features/version/` 的 Mac 下载按钮、设置的显示条件；`apps/swipe_world/macos/` 里的界面相关原生部分（窗口按钮位置、`applicationShouldTerminateAfterLastWindowClosed` 返回 false、菜单栏图标的模板图）——**前提是 macOS 工程已经建好**；翻译文件（只加键）；测试；本文件夹。
 - 不能改：Windows、Linux 的标题栏、托盘、关闭行为（A16.1 已完成）；设置键名和含义（D-018；Mac 上不显示的设置只是隐藏）；签名、公证（X05 的事）；版本号、`assets/version.json`、`assets/releases.json`。
 
 ## 方案和阶段
@@ -64,7 +64,7 @@
 ## 测试
 
 - 改之前会失败（Linux 上能跑）：加“macOS 上桌面外壳启用、没有自绘标题栏”（现在 `DesktopShell.supported` 只有 Windows）。
-- 每个阶段的用例见上表；`window_manager`、`tray_manager` 用测试替身（照 A16.1 的测试写法，`apps/pure_live/test/desktop_window_test.dart`）；定时器至少 1 秒；不访问网络。
+- 每个阶段的用例见上表；`window_manager`、`tray_manager` 用测试替身（照 A16.1 的测试写法，`apps/swipe_world/test/desktop_window_test.dart`）；定时器至少 1 秒；不访问网络。
 
 ## 真机验证（要一台 Mac，在 Mac 上构建）
 
@@ -75,7 +75,7 @@
 | 3. 看菜单栏 | 全是中文；“设置… ⌘,”能打开设置；在直播间里“播放”菜单可用，出直播间变灰 |
 | 4. ⌘F、⌘1～⌘4、⌘[、⌘R | 各自生效 |
 | 5. 开始录制，点红色按钮 | 窗口关了，应用还在程序坞；录制继续；点程序坞图标窗口回来 |
-| 6. 录制中按 ⌘Q | 先问“要退出纯粹直播吗？正在录制 1 个直播间……” |
+| 6. 录制中按 ⌘Q | 先问“要退出刷界吗？正在录制 1 个直播间……” |
 | 7. 菜单栏图标 | 单色；录制中有红点；左键右键都出菜单，前两行是录制 |
 | 8. 直播间点全屏按钮，再按绿色按钮离开 | 进系统全屏空间；离开时直播间也退出全屏 |
 | 9. 下载更新完成 | 只有“在访达中显示” |
@@ -94,10 +94,10 @@
 
 ## 环境和提交
 
-- Linux / WSL：`source ~/tools/purelive-env.sh` 或按 `toolchain.env` 装 Flutter；只能跑 Dart 测试，**不能构建 macOS**。
+- Linux / WSL：`source ~/tools/swipeworld-env.sh` 或按 `toolchain.env` 装 Flutter；只能跑 Dart 测试，**不能构建 macOS**。
 - Mac：Xcode、CocoaPods，`flutter build macos`；签名和证书不进 git。
 - 分支 `ai/A18.2`；提交信息以 `[A18.2]` 开头（英文）；不推 master。
-- 提交前：`apps/pure_live` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

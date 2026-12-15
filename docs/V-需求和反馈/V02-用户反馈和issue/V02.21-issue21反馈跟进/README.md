@@ -1,6 +1,6 @@
 # V02.21 issue21反馈跟进
 
-来源：issue [21](https://github.com/wzgrx/PureLive/issues/21)。选择依据：维护者本次“全面分析评估解决”与 D-003；沿用现有组件、图标和状态，小范围补齐，不扩大重构。
+来源：issue [21](https://github.com/tudoukey/SwipeWorld/issues/21)。选择依据：维护者本次“全面分析评估解决”与 D-003；沿用现有组件、图标和状态，小范围补齐，不扩大重构。
 
 ## 现状与根因
 
@@ -12,7 +12,7 @@
 
 ## 范围
 
-- apps/pure_live/lib/features/multiview/
-- apps/pure_live/test/features/multiview/
+- apps/swipe_world/lib/features/multiview/
+- apps/swipe_world/test/features/multiview/
 
 不改版本号、发布资产、两个更新 JSON、签名与正式安装数据。功能验证与物理设备验收分开记录。

@@ -73,15 +73,15 @@
 ## 测试
 
 - `packages/live_ui`：新 `test/components_test.dart` 26 条——状态页四种类型的文字、图标、圆圈颜色、没有入场动画、受限按钮；加载的一句话和转圈大小（393 宽 28、1280 宽 32、区块 24）；“详情”看全文、可选中、复制后提示；横屏 852×393 左图右文、区块不横排；区块 32 图标无圆圈；按钮进行中；深浅主题对比度；骨架无动画。横幅三种底色、按钮在文字下、✕ 48、三种底上文字 ≥4.5:1（深浅）；说明两行、点开全文。头像首字和人形、可点头像的键盘焦点框。计数框 36、半边 48、下限变灰、不可用变灰、← →。二维码每种状态码的位置不变、深色主题白底。标签数量、角标、键盘焦点框、主题叠层；二级标签样式。芯片 36 高（Android 密度）、圆角 8、选中勾、描边状态。设置行标题 15/400、说明 12 次要色 ≥4.5:1（深浅）、组标题 13/600 主色、⌄ 和 ›；开关处理中；开关主题不覆盖、滑块对比；列表行主题。回到顶部 400 后出现、48、点了回顶。`EscapeBack` 返回和页面自己的一步。焦点框只在键盘时、主题重建后相等（不触发主题动画）。另改了 `status_view_test`（出错默认“加载失败”）、`theme_test`（主题不设居中）、`widgets_test`（计数：图标、长按不多加一次、到上限停）、`room_card_test`（删掉旧 `RoomCard` 的用例）、`settings_row_test`（芯片查找）。live_ui 全部 **183 条**通过（合并 A07.12 之后）；`dart format`、`flutter analyze` 无问题。
-- `apps/pure_live`：按新设计改了断言——热门出错标题“加载失败”并有“详情”、翻页栏每页条数是小菜单且当前值打勾、搜索排序菜单里只有当前项打勾（平台芯片也有勾）、扫码登录码的键、分区的二级标签、观看记录的芯片查找；新增 8 处“主要按钮写明动作”的断言（录制目录、网络电视文件、配对码发送 / 接收、主题颜色、间距、每页条数、设置标签）。`flutter analyze` 无问题；全部 `flutter test` **829 条**通过（合并 master 到 A07.12 之后）。
+- `apps/swipe_world`：按新设计改了断言——热门出错标题“加载失败”并有“详情”、翻页栏每页条数是小菜单且当前值打勾、搜索排序菜单里只有当前项打勾（平台芯片也有勾）、扫码登录码的键、分区的二级标签、观看记录的芯片查找；新增 8 处“主要按钮写明动作”的断言（录制目录、网络电视文件、配对码发送 / 接收、主题颜色、间距、每页条数、设置标签）。`flutter analyze` 无问题；全部 `flutter test` **829 条**通过（合并 master 到 A07.12 之后）。
 - 根目录 `python3 tools/gate/check_ui_structure.py` 通过。
 - 没改 Android 原生代码，没有构建 APK。
 
 ## 改了哪些文件
 
 - `packages/live_ui`：新增 `app_chip.dart`、`escape_back.dart`、`focus_ring.dart`、`jump_buttons.dart`、`status_banner.dart`、`tab_label.dart`、`test/components_test.dart`；改 `status_view.dart`、`avatar.dart`、`count_button.dart`、`qr_code_widget.dart`、`settings_row.dart`、`settings_tiles.dart`（只剩 720 的阅读列）、`room_card.dart`（只剩卡片数据）、`app_menu.dart`、`theme/live_theme.dart`、`theme/live_colors.dart`（提醒横幅底色）、`scope.dart`（新词）、`live_ui.dart`。
-- `apps/pure_live/lib`：`app/network.dart`（网络变化）、`i18n/i18n.dart`；`shared/rooms/room_grid.dart`（出错状态、横幅、回到顶部）、`paging.dart`、`room_tags_dialog.dart`、`shared/danmaku/`（计数行、观看模板、颜色对话框）、`shared/under_construction.dart`；`features/` 下 account、area_rooms、areas、auth、favorite、history、hot_areas、iptv、popular、record_settings、recorder、remote_receiver、search、settings、shield、tags、toolbox、version。
-- 翻译：`apps/pure_live/assets/translations/zh.json`、`en.json`。
+- `apps/swipe_world/lib`：`app/network.dart`（网络变化）、`i18n/i18n.dart`；`shared/rooms/room_grid.dart`（出错状态、横幅、回到顶部）、`paging.dart`、`room_tags_dialog.dart`、`shared/danmaku/`（计数行、观看模板、颜色对话框）、`shared/under_construction.dart`；`features/` 下 account、area_rooms、areas、auth、favorite、history、hot_areas、iptv、popular、record_settings、recorder、remote_receiver、search、settings、shield、tags、toolbox、version。
+- 翻译：`apps/swipe_world/assets/translations/zh.json`、`en.json`。
 - 文档：本记录、`docs/A-界面设计/A02-组件/A02.1-通用组件/record.md`、`docs/TASKS.md` 第 7 节标题居中那一条（按维护者要求更正）。
 
 ## 新设置和翻译键
@@ -113,7 +113,7 @@
 - `packages/live_ui/lib/src/theme/live_theme.dart`：主题新加了标签叠层、芯片主题、按钮焦点框（标题对齐不变，仍是 3.x 的样子），`ListTile` 主题改成 15/400、图标次要色、选中次色容器——**直播间里的 `ListTile`、芯片、按钮也会跟着变**（A07.13、A07.12 合并后请看一眼长按弹幕面板、切换直播间、录制面板）。
 - `packages/live_ui/lib/src/scope.dart`、`live_ui.dart`：加了词和导出（别的任务也常加）。
 - `packages/live_ui/lib/src/widgets/settings_row.dart`、`count_button.dart`、`status_view.dart`、`app_menu.dart`：U.6x、A07.12 若改设置行、计数、状态页或小菜单会碰到。
-- `apps/pure_live/lib/shared/rooms/room_grid.dart`、`shared/danmaku/setting_rows.dart`、`danmaku_settings_content.dart`：直播间也用（弹幕面板、列表外壳）。
+- `apps/swipe_world/lib/shared/rooms/room_grid.dart`、`shared/danmaku/setting_rows.dart`、`danmaku_settings_content.dart`：直播间也用（弹幕面板、列表外壳）。
 - `features/areas/`、`features/favorite/`、`features/popular/`：A03.2 改过同文件的 physics 行，这次合并没有冲突。
 
 ## 留给直播间（A07.13、A07.12）的

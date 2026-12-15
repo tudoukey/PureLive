@@ -1,7 +1,7 @@
 // Writes fixtures/steambroadcast/danmaku/S07-live/expected.json: what the
 // archived v4 Steam broadcast chat protocol read from the recording
 // (docs/modules/M5.23-steambroadcast.md, "与归档 v4 的对照"). 3.x had no
-// Steam chat, and pure_live_TV has none either (`EmptyDanmaku`), so the
+// Steam chat, and SwipeWorld_TV has none either (`EmptyDanmaku`), so the
 // archived v4 is the only earlier implementation; it recorded this sample
 // itself.
 //

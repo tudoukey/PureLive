@@ -17,7 +17,7 @@ sys.path.insert(0, HERE)
 from skit import *  # noqa: E402,F401,F403
 from skit import composite as _composite  # noqa: E402
 
-ICON = '../../../apps/pure_live/assets/icons/icon.png'
+ICON = '../../../apps/swipe_world/assets/icons/icon.png'
 CSS2 = '''
 .logo{width:80px;height:80px;border-radius:24px;box-shadow:0 6px 16px rgba(54,97,142,.06),inset 0 0 0 1px rgba(54,97,142,.08);padding:16px;margin:0 auto}
 .logo img{width:100%;height:100%;object-fit:contain}
@@ -79,10 +79,10 @@ def p(html):
 
 RX = dict(cloud='ec56', hist='ee17', lic='f10c', code='ebad', warn='eca1', refresh='f064', arrow='ea6e', link='eeb2', user='f264',
           box='f2f5', copyf='ecd2', dl='ec54', android='ea36', win='f2c8', mac='eee8', linkm='eeaf', clip='eb91', info='ee59')
-PROJECT = 'https://github.com/示例/pure_live'
-LEGAL3 = ('© 2026 PureLive 开源项目。本程序为纯本地客户端应用，直接请求媒体平台官方公开接口，项目本身不存储、不制作、不分发任何音视频资源。本程序登录及云同步功能由第三方基础设施服务商 Firebase 提供。'
+PROJECT = 'https://github.com/示例/swipe_world'
+LEGAL3 = ('© 2026 SwipeWorld 开源项目。本程序为纯本地客户端应用，直接请求媒体平台官方公开接口，项目本身不存储、不制作、不分发任何音视频资源。本程序登录及云同步功能由第三方基础设施服务商 Firebase 提供。'
           '开发者郑重承诺，本程序本身不收集、不处理且不留存任何用户个人隐私信息。所有运行、配置及同步数据均由用户自行留存与控制，数据所有权及隐私权益完全归属于用户。用户需自行承担使用本测试工具所产生的相关法律责任。')
-LEGAL4 = ('© 2026 PureLive 开源项目。本程序是纯本地客户端，直接请求各直播平台公开的接口，项目本身不存储、不制作、不分发任何音视频内容。开发者不收集、不处理、不保存任何用户个人信息；'
+LEGAL4 = ('© 2026 SwipeWorld 开源项目。本程序是纯本地客户端，直接请求各直播平台公开的接口，项目本身不存储、不制作、不分发任何音视频内容。开发者不收集、不处理、不保存任何用户个人信息；'
           '所有设置和数据都保存在你自己的设备上，由你自己控制。使用本程序产生的法律责任由使用者自行承担。')
 CUR = '3.2.10'
 NEW = '3.2.11'
@@ -90,14 +90,14 @@ RELEASES = [('3.2.11', '2026-09-28', '38.6 MB'), ('3.2.10', '2026-09-12', '38.4 
             ('3.2.8', '2026-08-15', '37.9 MB'), ('3.2.7', '2026-07-31', '37.9 MB'), ('3.2.6', '2026-07-18', '37.6 MB'), ('3.2.5', '2026-07-02', '37.5 MB')]
 LOG = ('<h4>新功能</h4><ul><li>直播间支持定时关闭</li><li>录制中心显示每段文件的大小</li></ul>'
        '<h4>修复</h4><ul><li>修复部分平台弹幕断开后不重连</li><li>修复横屏时清晰度菜单被遮挡</li></ul>')
-FILES = [('pure_live-3.2.11-android-arm64-v8a.apk', '38.6 MB', '1,204'), ('pure_live-3.2.11-android-armeabi-v7a.apk', '35.2 MB', '312'),
-         ('pure_live-3.2.11-windows-x64-setup.exe', '52.8 MB', '806')]
+FILES = [('swipe_world-3.2.11-android-arm64-v8a.apk', '38.6 MB', '1,204'), ('swipe_world-3.2.11-android-armeabi-v7a.apk', '35.2 MB', '312'),
+         ('swipe_world-3.2.11-windows-x64-setup.exe', '52.8 MB', '806')]
 
 
 # ---------------------------------------------------------------- about
 def about_head(v3=True, version=CUR):
     return (f'<div style="padding:12px 0 28px;text-align:center"><div class="logo"><img src="{ICON}"></div>'
-            f'<div class="app">纯粹直播</div><span class="vpill3">v{version}</span></div>')
+            f'<div class="app">刷界</div><span class="vpill3">v{version}</span></div>')
 
 
 def v3_about():
@@ -237,14 +237,14 @@ def new_version_dialog(v4=False, top=150):
 
 def dl_confirm(v4=False, top=320):
     if not v4:
-        return ('<div class="dim"></div><div class="dlg2" style="top:' + str(top) + 'px"><h3>点击下载</h3><div class="c">是否下载“pure_live-3.2.11-android-arm64-v8a.apk”？</div>'
+        return ('<div class="dim"></div><div class="dlg2" style="top:' + str(top) + 'px"><h3>点击下载</h3><div class="c">是否下载“swipe_world-3.2.11-android-arm64-v8a.apk”？</div>'
                 '<div class="acts"><span class="big">取消</span><span class="fb2 big">点击下载</span></div></div>')
-    return ('<div class="dim"></div><div class="dlg2" style="top:' + str(top) + 'px"><h3>下载安装包</h3><div class="c v4">是否下载“pure_live-3.2.11-android-arm64-v8a.apk”（38.6 MB）？下载完成后会打开安装。</div>'
+    return ('<div class="dim"></div><div class="dlg2" style="top:' + str(top) + 'px"><h3>下载安装包</h3><div class="c v4">是否下载“swipe_world-3.2.11-android-arm64-v8a.apk”（38.6 MB）？下载完成后会打开安装。</div>'
             '<div class="acts"><span>取消</span><span class="fb2">下载</span></div></div>')
 
 
 def src_dialog(v4=False, top=230):
-    url = 'https://mirror3.example.com/https://github.com/示例/pure_live/releases/download/v3.2.11/pure_live-3.2.11-android-arm64-v8a.apk'
+    url = 'https://mirror3.example.com/https://github.com/示例/swipe_world/releases/download/v3.2.11/swipe_world-3.2.11-android-arm64-v8a.apk'
     if not v4:
         return ('<div class="dim"></div><div class="dlg2" style="top:' + str(top) + 'px;padding:20px 12px 16px">'
                 f'<div style="display:flex;align-items:center;gap:12px;padding:0 8px 12px"><span style="width:36px;height:36px;border-radius:18px;background:rgba(54,97,142,.1);display:grid;place-items:center;color:var(--primary)">{rx(RX["cloud"], 20)}</span>'
@@ -254,7 +254,7 @@ def src_dialog(v4=False, top=230):
                 f'<div class="ob" style="display:flex;margin:0 8px">{rx(RX["clip"], 20)}复制链接</div>'
                 '<div class="acts" style="padding-right:8px"><span>取消</span></div></div>')
     return ('<div class="dim"></div><div class="dlg2" style="top:' + str(top) + 'px"><h3 style="font-size:18px">ARM64 (64位) · 下载源 3</h3>'
-            f'<div style="font-size:13px;font-weight:600;margin-top:12px">pure_live-3.2.11-android-arm64-v8a.apk</div><div class="urlbox" style="margin-top:8px">{url}</div>'
+            f'<div style="font-size:13px;font-weight:600;margin-top:12px">swipe_world-3.2.11-android-arm64-v8a.apk</div><div class="urlbox" style="margin-top:8px">{url}</div>'
             f'<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px"><span class="fb big">{mr("download", 20)}在应用内下载</span>'
             f'<span class="ob big">{mr("open_in_browser", 20)}在浏览器中下载</span><span class="ob big">{mr("content_copy", 20)}复制链接</span></div>'
             '<div class="acts"><span>取消</span></div></div>')

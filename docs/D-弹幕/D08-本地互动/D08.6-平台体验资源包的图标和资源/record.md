@@ -25,14 +25,14 @@
 ## 改了哪些文件
 
 - `packages/live_ui/lib/src/icons/platform_logo.dart`：`PlatformLogos.colors`、`colorOf`。
-- `apps/pure_live/lib/features/live_play/local_interaction/logic/local_catalog.dart`：`LocalPlatformPack.badgeKey`；`_pack` 读 `PlatformLogos.colorOf`；35 个包；19 个平台的礼物；`platformsWithGifts`；`badgeKeyFor` 读包。
+- `apps/swipe_world/lib/features/live_play/local_interaction/logic/local_catalog.dart`：`LocalPlatformPack.badgeKey`；`_pack` 读 `PlatformLogos.colorOf`；35 个包；19 个平台的礼物；`platformsWithGifts`；`badgeKeyFor` 读包。
 - `…/logic/local_interaction.dart`：`LocalProfile.platform`（存进消息数据）、`badgeWords`；`profileFor` 写平台。
 - `…/local_interaction/local_pack_badge.dart`（新）：`LocalPackBadge`。
 - `…/local_interaction_settings_page.dart`（选择片、预览）、`…/local_interaction_panel.dart`（身份卡、记录每条）、`…/local_chat_line.dart`（徽章胶囊，`ChatChip.leading`）、`…/local_gift_effect.dart`（横幅第二行）。
 - `…/effects/local_gift_vehicle.dart`：`_byGift` 改公开的 `named`，加 19 个大礼物。
-- `apps/pure_live/lib/features/live_play/danmaku/gift_line.dart`：`giftPlatformInk` 读 `PlatformLogos.colorOf`。
-- `apps/pure_live/assets/fonts/emoji/NotoColorEmoji-Subset.ttf`（40 → 74 个 emoji，55 KB → 101 KB）、`NOTICE.txt`。
-- `apps/pure_live/assets/translations/zh.json`、`en.json`。
+- `apps/swipe_world/lib/features/live_play/danmaku/gift_line.dart`：`giftPlatformInk` 读 `PlatformLogos.colorOf`。
+- `apps/swipe_world/assets/fonts/emoji/NotoColorEmoji-Subset.ttf`（40 → 74 个 emoji，55 KB → 101 KB）、`NOTICE.txt`。
+- `apps/swipe_world/assets/translations/zh.json`、`en.json`。
 - 测试：见下。
 
 ## 新设置、翻译键、门禁基线
@@ -43,7 +43,7 @@
 
 ## 测试
 
-- 新增 `apps/pure_live/test/features/live_play/local_platform_packs_test.dart` 11 个：
+- 新增 `apps/swipe_world/test/features/live_play/local_platform_packs_test.dart` 11 个：
   - 每个平台有包、顺序、颜色等于 `PlatformLogos.colorOf`、都有图标；
   - 3.x 的 8 个平台的键和 28 个礼物 id、价格不变，所有礼物 `giftById` 找得到、id 不重复；
   - 有自己礼物的平台各小、中、大一个，大的都在 `LocalGiftVehicle.named` 里，没有礼物体系的用通用 4 个；
@@ -54,7 +54,7 @@
   - Kick 直播间竖屏、横屏：身份卡图标和“Kick · 订阅等级 Lv.1 · 1100 Kicks”、Kick 的礼物格、送一个后横幅里有图标；
   - 记录：3.x 的 `castle`、`bili_voyage` 和 `douyu_super_rocket` 照样显示名字和各自平台的图标，能“再发一次”。
 - 改了：`local_interaction_test.dart` 3 处（包的个数、列表和横幅的徽章是图标 + 字）；`packages/live_ui/test/widgets_test.dart` 加 1 个（每个图标有颜色）；`local_interaction_support.dart`、`live_play_support.dart` 加 `platform` 参数（默认哔哩哔哩）；`i18n_runtime_keys.dart`。
-- 全部通过：`apps/pure_live/test/features/live_play/`、`test/features/settings`、`test/shared`、`test/i18n_test.dart`、`packages/live_ui/test/widgets_test.dart`；门禁见下。
+- 全部通过：`apps/swipe_world/test/features/live_play/`、`test/features/settings`、`test/shared`、`test/i18n_test.dart`、`packages/live_ui/test/widgets_test.dart`；门禁见下。
 - 主机截图（测试里换上文泉驿字体看过，没有提交）：设置页 1 倍、2 倍字的选择片和六间房预览；CHZZK 直播间竖屏、横屏的身份卡和横幅。
 
 ## 门禁

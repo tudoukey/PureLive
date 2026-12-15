@@ -1,7 +1,7 @@
-"""U.15d TV live room: pure_live_TV restored (v3-*) and the new design (v4-*),
+"""U.15d TV live room: SwipeWorld_TV restored (v3-*) and the new design (v4-*),
 960x540 logical (1920x1080). Pieces in tvkit.py.
 
-pure_live_TV (~/ref/pure_live_TV, lib/modules/live/playback/):
+SwipeWorld_TV (~/ref/SwipeWorld_TV, lib/modules/live/playback/):
   pages/live_play_page.dart          side-panel frame (400 design px, 24 from the edge)
   widgets/player_key_scope.dart      keys: OK controls, Up/Down channel, Left double-press follow, Right playlist
   widgets/video_player/tv_video_surface.dart   room card (_RoomInfoBar), channel toast, loading
@@ -34,7 +34,7 @@ ROOMS = [
 OUT = {}
 
 # =====================================================================
-# pure_live_TV
+# SwipeWorld_TV
 # =====================================================================
 def p_info(room=0, banner=None):
     t, nick, plat, pid, aud, av, area = ROOMS[room]
@@ -173,7 +173,7 @@ def p_state_audio():
                  f'<div style="margin-top:13px;display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:99px;background:rgba(31,31,31,.72);border:.5px solid rgba(0,161,255,.45);font:500 9px \'Noto Sans SC\'">{rx("ee05", 12, "color:#00A1FF")}仅播放音频</div></div>', img=None, cls='p')
 
 
-OUT['v3-states'] = sheet('pure_live_TV：直播间的四种状态（按代码还原）', [
+OUT['v3-states'] = sheet('SwipeWorld_TV：直播间的四种状态（按代码还原）', [
     ('加载中', '房间信息还没回来；房间卡片照常显示', p_state_loading()),
     ('播放失败', '整片 72% 黑，两个按钮，左右键选', p_state_failed()),
     ('未开播', '整片 86% 黑，两个按钮', p_state_offline()),
@@ -421,7 +421,7 @@ rec = ('<div class="t-grp" style="padding:16px;background:var(--scc)">'
        f'<div style="display:flex;flex-wrap:wrap;gap:8px;padding:0 4px"{attrs(2)}><span class="t-tg2 on">{rx("eb7b", 18)}原画</span><span class="t-tg2">蓝光</span><span class="t-tg2">超清</span><span class="t-tg2">高清</span><span class="t-tg2">流畅</span></div>'
        + swrow('同时录弹幕', False, '在录像旁保存同名 .xml 弹幕文件，PotPlayer 等可以加载', n=3)
        + '<div class="t-sec">自动录</div>' + swrow('开播自动录', False, '主播开播时自动开始录，下播后自动停止', n=4)
-       + '<div style="display:flex;justify-content:space-between;font:400 14px \'Noto Sans SC\';color:var(--onv);padding:12px 4px 0"><span>保存到 下载/PureLiveRecords</span></div>')
+       + '<div style="display:flex;justify-content:space-between;font:400 14px \'Noto Sans SC\';color:var(--onv);padding:12px 4px 0"><span>保存到 下载/SwipeWorldRecords</span></div>')
 OUT['v4-record'] = tv(DM + right_panel('录制', rec, '↑↓ 选择 · OK 确认 · 返回 回到播放设置', back=True))
 
 

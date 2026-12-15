@@ -29,7 +29,7 @@ final class KickGift extends LiveGift {
   String toString() => 'KickGift($name, $amount Kicks)';
 }
 
-/// Kick's public chat over Pusher (pure_live_TV's `KickDanmaku`,
+/// Kick's public chat over Pusher (SwipeWorld_TV's `KickDanmaku`,
 /// e1cca224; checked against the recordings `fixtures/kick/danmaku`),
 /// without I/O.
 ///
@@ -56,12 +56,12 @@ abstract final class KickDanmakuProtocol {
   /// Handshake headers: the site's origin and the adapter's desktop UA.
   static const Map<String, String> socketHeaders = {'origin': KickApi.origin, 'user-agent': KickApi.userAgent};
 
-  /// Client ping period (pure_live_TV's 30 s; the server's activity timeout
+  /// Client ping period (SwipeWorld_TV's 30 s; the server's activity timeout
   /// is 120 s).
   static const Duration heartbeatInterval = Duration(seconds: 30);
 
   /// How long the server has to confirm the chat subscription after the
-  /// socket opened (pure_live_TV's 10 s).
+  /// socket opened (SwipeWorld_TV's 10 s).
   static const Duration joinTimeout = Duration(seconds: 10);
 
   /// The client ping.
@@ -389,7 +389,7 @@ final class KickFrame {
 }
 
 /// Kick's chat connection (new in v4: 3.x retired Kick in 3.2.11, upstream
-/// pure_live_TV brought it back), on the WebSocket runtime.
+/// SwipeWorld_TV brought it back), on the WebSocket runtime.
 ///
 /// - After `pusher:connection_established` it subscribes to the chat and
 ///   broadcast channels of `KickDanmakuArgs`; the chat subscription's

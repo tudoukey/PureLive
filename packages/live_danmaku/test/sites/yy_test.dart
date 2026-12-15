@@ -39,7 +39,7 @@ List<Uint8List> get _chatFrames => [_frames[189].bytes, _frames[488].bytes];
 const _recordedChat = '发起了欢乐投票，铁铁们快点击左上角图标支持吧！参与还有机会获奖励哦~';
 
 /// 3.x's failure and warning texts and the new ones (the wording of
-/// pure_live_TV, which translated them).
+/// SwipeWorld_TV, which translated them).
 const _texts = {
   'YY WebSocket 尾部数据不足 10 字节': 'YY WebSocket trailer shorter than 10 bytes',
   'YY WebSocket 帧长度异常：': 'YY WebSocket frame length mismatch: ',

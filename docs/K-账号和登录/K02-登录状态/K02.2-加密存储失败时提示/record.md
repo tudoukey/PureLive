@@ -34,15 +34,15 @@
 
 ## 改了哪些文件
 
-- `apps/pure_live/lib/features/account/account_services.dart`：`bilibiliWebCookieClearerProvider`；`AccountActions(clearBilibiliWeb:)`，`signOut` 对哔哩哔哩清 WebView；`storeBilibiliLogin`（扫码和网页登录共用的“核验 → 保存 → 记 uid”，保存失败返回 `secretSaveFailedKey`）
-- `apps/pure_live/lib/features/account/bilibili_web_cookies.dart`（新）：`bilibiliWebDomains`、`clearBilibiliWebCookies`
-- `apps/pure_live/lib/features/account/cookie_editor.dart`：`_save` 捕获、记日志（不含 Cookie）、提示
-- `apps/pure_live/lib/features/account/platform_cookie_view.dart`：保存失败时还原核验状态再抛出
-- `apps/pure_live/lib/features/account/bilibili_qr_login.dart`：`_poll` 兜住 `_complete` 的异常 → `failed`；页面用 `storeBilibiliLogin`
-- `apps/pure_live/lib/features/account/bilibili_web_login.dart`：用共用的清 Cookie 函数和 `storeBilibiliLogin`；`_page` 兜底复位 `_saving`
-- `apps/pure_live/assets/translations/zh.json`、`en.json`：`account_secret_save_failed`
-- `apps/pure_live/test/support.dart`：`FakeCipher.sealFailure`（设上后 `seal` 抛这个错）
-- `apps/pure_live/test/features/account/account_page_test.dart`：新组“K02.2 save failures and sign-out”
+- `apps/swipe_world/lib/features/account/account_services.dart`：`bilibiliWebCookieClearerProvider`；`AccountActions(clearBilibiliWeb:)`，`signOut` 对哔哩哔哩清 WebView；`storeBilibiliLogin`（扫码和网页登录共用的“核验 → 保存 → 记 uid”，保存失败返回 `secretSaveFailedKey`）
+- `apps/swipe_world/lib/features/account/bilibili_web_cookies.dart`（新）：`bilibiliWebDomains`、`clearBilibiliWebCookies`
+- `apps/swipe_world/lib/features/account/cookie_editor.dart`：`_save` 捕获、记日志（不含 Cookie）、提示
+- `apps/swipe_world/lib/features/account/platform_cookie_view.dart`：保存失败时还原核验状态再抛出
+- `apps/swipe_world/lib/features/account/bilibili_qr_login.dart`：`_poll` 兜住 `_complete` 的异常 → `failed`；页面用 `storeBilibiliLogin`
+- `apps/swipe_world/lib/features/account/bilibili_web_login.dart`：用共用的清 Cookie 函数和 `storeBilibiliLogin`；`_page` 兜底复位 `_saving`
+- `apps/swipe_world/assets/translations/zh.json`、`en.json`：`account_secret_save_failed`
+- `apps/swipe_world/test/support.dart`：`FakeCipher.sealFailure`（设上后 `seal` 抛这个错）
+- `apps/swipe_world/test/features/account/account_page_test.dart`：新组“K02.2 save failures and sign-out”
 
 ## 新设置、翻译键、门禁基线
 
@@ -52,7 +52,7 @@
 
 - 新增 8 个（`account_page_test.dart`）：粘贴保存失败（虎牙）、联网核验后保存失败（哔哩哔哩，状态还原、只提示一次）、斗鱼保存失败、扫码保存失败后重试成功、扫码流程 `_complete` 抛错进“失败”且能重新开始、`storeBilibiliLogin` 保存失败返回错误键（网页登录用的那段）、退出哔哩哔哩清 WebView 而其他平台不清、清 WebView 抛错不影响退出。
 - 改之前失败 7 个（最后一个“清失败不影响退出”改之前也通过，因为那时根本不清）。
-- `apps/pure_live` 全部 `flutter test` 946 个通过；`dart analyze --fatal-infos` 无问题。
+- `apps/swipe_world` 全部 `flutter test` 946 个通过；`dart analyze --fatal-infos` 无问题。
 
 ## 真机上要看的
 

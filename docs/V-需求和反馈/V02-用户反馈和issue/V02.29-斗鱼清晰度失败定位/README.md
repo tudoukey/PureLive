@@ -1,6 +1,6 @@
 # V02.29 接 issue #15：按 5.4.9 清晰度阶段失败日志定位登录取流
 
-来源：[issue #15](https://github.com/wzgrx/PureLive/issues/15)。基线 d94f1c934（5.4.9 发布后），分支 ai/V02.26。
+来源：[issue #15](https://github.com/tudoukey/SwipeWorld/issues/15)。基线 d94f1c934（5.4.9 发布后），分支 ai/V02.26。
 
 ## 根因与范围
 

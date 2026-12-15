@@ -19,10 +19,10 @@
 ## 现状（读代码得出）
 
 - `packages/live_core/lib/src/live_site.dart:60-73`：`hasSuperChats`、`superChatPlatforms`。
-- `apps/pure_live/lib/features/live_play/danmaku/chat_list.dart:690-700`（醒目留言行）、`:917-919`（`superChatPrice`）；醒目留言页 `features/live_play/danmaku/super_chats.dart`。
+- `apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart:690-700`（醒目留言行）、`:917-919`（`superChatPrice`）；醒目留言页 `features/live_play/danmaku/super_chats.dart`。
 - `room_controller.dart:1134-1138`（`superChat` 分支）、`:1145-1147`（通知）、`:1148-1151`（礼物）。
 - 平台：`bilibili.dart:784`（`_guard`）、`:835`（`_superChat`）；`youtube.dart:593`（Super Chat，`price` 0）、`:650`（会员）；`twitch.dart:170`、`:285`（订阅通知）；`chzzk.dart:375`（订阅当聊天）、`:426`（后援）、`:464`（送订阅）；`sixroom.dart:369`（飞屏）。样本：`fixtures/chzzk/danmaku/`（订阅 1 条、送订阅 2 条）、`fixtures/twitch/danmaku/`（`sub` 6、`subgift` 3、`submysterygift` 3）、`fixtures/youtube/danmaku/`（会员 11）、`fixtures/sixroom/danmaku/`。
-- 设置组件 `apps/pure_live/lib/shared/danmaku/chat_list_settings.dart:68-74`（`showChatGifts` 一行）。
+- 设置组件 `apps/swipe_world/lib/shared/danmaku/chat_list_settings.dart:68-74`（`showChatGifts` 一行）。
 
 ## 3.x 基线
 
@@ -51,7 +51,7 @@
 - `packages/live_core/test/live_site_test.dart`：10 个平台 `hasSuperChats`。
 - 价格文字：人民币分、金瓜子、钻石、Bits、平台文字优先、YouTube 只有文字。
 - `packages/live_danmaku/test/sites/`：CHZZK 11 是通知、六间房 108 是醒目留言（用样本）。
-- `apps/pure_live/test/features/live_play/`：开关开时上舰进醒目留言页、关时不进；列表里的行两种情况一样；`live_play_tabs_test.dart` 设置行的位置。
+- `apps/swipe_world/test/features/live_play/`：开关开时上舰进醒目留言页、关时不进；列表里的行两种情况一样；`live_play_tabs_test.dart` 设置行的位置。
 - `packages/live_store/test/`：新设置默认开、备份往返、3.x 备份不带它。
 
 ## 真机验证（维护者在 K90 上做）
@@ -70,7 +70,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`；各包 format、analyze、test；`apps/pure_live` 全部 `flutter test`；`python3 tools/docs/docs.py --check`、`python3 tools/docs/owners.py --check`；推送前 `bash tools/gate/gate.sh --all`。
+- `source ~/tools/swipeworld-env.sh`；各包 format、analyze、test；`apps/swipe_world` 全部 `flutter test`；`python3 tools/docs/docs.py --check`、`python3 tools/docs/owners.py --check`；推送前 `bash tools/gate/gate.sh --all`。
 - 分支 `ai/D07.2`；提交信息以 `[D07.2]` 开头（英文）；不推 master。
 
 ## 停下时（额度或时间不够）

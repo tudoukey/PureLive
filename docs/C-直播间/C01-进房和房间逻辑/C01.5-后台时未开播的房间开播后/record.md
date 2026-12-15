@@ -25,8 +25,8 @@
 
 ## 改了哪些文件
 
-- `apps/pure_live/lib/features/live_play/logic/room_controller.dart`：`mayAutoStart`、`_startWhenBack`、`takeStartWhenBack`、`refreshDetail`、`load()` 清标记。
-- `apps/pure_live/lib/features/live_play/logic/background_playback.dart`：`RoomMediaNotification.debugLog`（测试口子，`show`/`update`/`hide` 都记，`available` 为假也记；`show` 里内部发状态不再重复记）；`RoomBackgroundPolicy` 的 `mayStartInBackground`、`_playingWhenHidden`、接线、`onResumed` 里 `load()`、`_syncNotification`、听后台播放设置。
+- `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`：`mayAutoStart`、`_startWhenBack`、`takeStartWhenBack`、`refreshDetail`、`load()` 清标记。
+- `apps/swipe_world/lib/features/live_play/logic/background_playback.dart`：`RoomMediaNotification.debugLog`（测试口子，`show`/`update`/`hide` 都记，`available` 为假也记；`show` 里内部发状态不再重复记）；`RoomBackgroundPolicy` 的 `mayStartInBackground`、`_playingWhenHidden`、接线、`onResumed` 里 `load()`、`_syncNotification`、听后台播放设置。
 
 ## 新设置、翻译键、门禁基线
 
@@ -34,9 +34,9 @@
 
 ## 测试
 
-- 新增 6 个（`apps/pure_live/test/features/live_play/live_play_more_test.dart` 的“C01.5: a room the app left”一组）：离开时未开播、后台开播不开引擎、回来后播放（后台播放关、开各一个）；画中画里照旧自动开播；后台播放中重新加载下播又开播，通知 `show true` → `update false` → `update true`，离开直播间 `hide`；后台里关掉后台播放 → `hide`；回到前台房间不播 → `hide`（同以前）。
+- 新增 6 个（`apps/swipe_world/test/features/live_play/live_play_more_test.dart` 的“C01.5: a room the app left”一组）：离开时未开播、后台开播不开引擎、回来后播放（后台播放关、开各一个）；画中画里照旧自动开播；后台播放中重新加载下播又开播，通知 `show true` → `update false` → `update true`，离开直播间 `hide`；后台里关掉后台播放 → `hide`；回到前台房间不播 → `hide`（同以前）。
 - 改之前：6 个全部失败（编译不过）；阶段 1 的代码加上后，阶段 2 的 3 个仍失败（通知被 `hide`、重复 `update`）。
-- 全部通过：`apps/pure_live` 908 个；`dart analyze --fatal-infos` 无问题。新用例的 `hiddenPauseDelay` 是 1 秒。
+- 全部通过：`apps/swipe_world` 908 个；`dart analyze --fatal-infos` 无问题。新用例的 `hiddenPauseDelay` 是 1 秒。
 
 ## 真机上要看的
 

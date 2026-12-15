@@ -95,9 +95,9 @@ ADDR = 'https://dav.example.com/dav/'
 SERVERS = [('我的网盘', ADDR), ('家里的 NAS', 'https://nas.example.lan:5006/webdav/')]
 ENTRIES = [  # (dir, name, v3 time, v4 info, backup kind)
     (True, '电视', '2026-09-30 20:11:05.000', '2026-09-30 20:11', None),
-    (False, 'purelive_2026-10-01T21_30_12_3f2b9c1e-7d4a-4b8e-9a51-0c6e2f8d1b7a.txt', '2026-10-01 21:30:12.000', '2026-10-01 21:30 · 48.2 KB', 'all'),
-    (False, 'purelive_favorites_2026-09-28T09_12_40_a81c0d2e-5b6f-4c3a-8e7d-91f2b3c4d5e6.txt', '2026-09-28 09:12:40.000', '2026-09-28 09:12 · 6.1 KB', 'fav'),
-    (False, 'purelive_2026-09-15T22_05_03_c47e8a90-1b2d-4e3f-a5b6-7c8d9e0f1a2b.txt', '2026-09-15 22:05:03.000', '2026-09-15 22:05 · 45.7 KB', 'all'),
+    (False, 'swipeworld_2026-10-01T21_30_12_3f2b9c1e-7d4a-4b8e-9a51-0c6e2f8d1b7a.txt', '2026-10-01 21:30:12.000', '2026-10-01 21:30 · 48.2 KB', 'all'),
+    (False, 'swipeworld_favorites_2026-09-28T09_12_40_a81c0d2e-5b6f-4c3a-8e7d-91f2b3c4d5e6.txt', '2026-09-28 09:12:40.000', '2026-09-28 09:12 · 6.1 KB', 'fav'),
+    (False, 'swipeworld_2026-09-15T22_05_03_c47e8a90-1b2d-4e3f-a5b6-7c8d9e0f1a2b.txt', '2026-09-15 22:05:03.000', '2026-09-15 22:05 · 45.7 KB', 'all'),
     (False, '说明.txt', '2026-08-02 10:00:00.000', '2026-08-02 10:00 · 1.2 KB', None),
 ]
 
@@ -107,7 +107,7 @@ def v3_bar():
     return bar('<span style="font-weight:400">WebDav</span>', act(mi('more_vert', 24, 'var(--opc)')))
 
 
-def v3_crumb(parts=('PureLive',)):
+def v3_crumb(parts=('SwipeWorld',)):
     out = '<div class="crumb"><span style="width:40px;flex:none"></span><span class="c' + ('' if parts else ' on') + '">我的文件</span>'
     for i, part in enumerate(parts):
         out += mi('navigate_next') + f'<span class="c{" on" if i == len(parts) - 1 else ""}">{part}</span>'
@@ -178,16 +178,16 @@ def v3_help(n=False, full=False):
         body += ('<div style="height:16px"></div>' + step('在注册页面完成要求的账号信息。', 2) + '<div style="height:24px"></div>'
                  + sec('在网页端登录') + step('1. 应用密码需要在坚果云网页端管理。\n2. 使用已注册账号和账号密码登录。', 3) + '<div style="height:24px"></div>'
                  + sec('生成独立应用密码') + step('1. 打开账号菜单并选择“账户信息”。', 4) + '<div style="height:16px"></div>' + step('2. 打开“安全选项”。', 5)
-                 + '<div style="height:16px"></div>' + step('3. 找到“第三方应用管理”。\n4. 添加应用密码，使用 Pure Live 等易识别名称，然后生成密码。', 6)
+                 + '<div style="height:16px"></div>' + step('3. 找到“第三方应用管理”。\n4. 添加应用密码，使用 SwipeWorld 等易识别名称，然后生成密码。', 6)
                  + '<div style="height:16px"></div>' + step('5. 立即复制并妥善保存生成的密码；密码丢失或被撤销后重新创建。', 7) + '<div style="height:24px"></div>'
-                 + sec('在 Pure Live 中填写配置') + card(f'名称：用于识别此配置的任意名称\n地址：{ADDR} 或已存在的子目录地址\n用户名：坚果云账号邮箱\n密码：独立的应用密码\n\n使用其他 WebDAV 服务时，请填写对应服务商的目录地址和凭据；Pure Live 会分别保存每项配置。')
+                 + sec('在 SwipeWorld 中填写配置') + card(f'名称：用于识别此配置的任意名称\n地址：{ADDR} 或已存在的子目录地址\n用户名：坚果云账号邮箱\n密码：独立的应用密码\n\n使用其他 WebDAV 服务时，请填写对应服务商的目录地址和凭据；SwipeWorld 会分别保存每项配置。')
                  + '<div style="height:24px"></div>' + sec('常见问题') + '<div class="hc" style="white-space:normal">'
                  + ''.join(f'<div style="padding:7px 0"><div style="font-weight:600;color:var(--primary)">{q}</div><div style="font-size:12.5px;color:var(--onv);line-height:1.5;margin-top:5px">{a}</div></div>' for q, a in [
                      ('1. 服务器拒绝账号或密码', '核对账号邮箱并使用独立应用密码；应用密码被撤销后需要重新生成。'),
-                     ('2. 浏览器打开地址时显示异常', 'WebDAV 地址用于 WebDAV 客户端，普通浏览器可能显示认证提示或错误；请在 Pure Live 内验证。'),
+                     ('2. 浏览器打开地址时显示异常', 'WebDAV 地址用于 WebDAV 客户端，普通浏览器可能显示认证提示或错误；请在 SwipeWorld 内验证。'),
                      ('3. 上传或恢复失败', '检查账号额度、目录写入权限、当前网络连接，以及远端文件是否仍然存在。'),
                      ('4. 连接超时', '重新核对完整的 HTTPS 目录地址和当前网络或代理路径，再使用页面内的重试操作。'),
-                     ('5. 撤销访问或重置密码', '在“第三方应用管理”中删除对应条目，生成新应用密码，并更新 Pure Live 配置。')]) + '</div>'
+                     ('5. 撤销访问或重置密码', '在“第三方应用管理”中删除对应条目，生成新应用密码，并更新 SwipeWorld 配置。')]) + '</div>'
                  + '<div style="height:24px"></div>' + sec('当前服务限制') + card('坚果云官方 WebDAV 帮助目前列出：默认单文件上传上限 500 MB；免费账号每 30 分钟最多 600 次请求，付费账号 1500 次；单次目录响应最多 750 项。服务规则可能调整，请以最新官方帮助为准。')
                  + '<div style="height:24px"></div>' + sec('快速参考') + card(f'地址：{ADDR}\n用户名：坚果云账号邮箱\n密码：坚果云生成的独立应用密码')
                  + '<div style="height:20px"></div><div class="ob" style="width:100%;height:48px;border-radius:24px">打开官方 WebDAV 帮助</div>')
@@ -201,7 +201,7 @@ def v4_bar(n=False, server='我的网盘'):
     return bar_sub('WebDAV', server, acts, n_back=N(1, 'keep')[0], n_title=N(5, 'add')[0], tag_title='add')
 
 
-def v4_crumb(parts=('PureLive',), n=False):
+def v4_crumb(parts=('SwipeWorld',), n=False):
     out = f'<div class="crumb" style="max-width:720px;width:100%;margin:0 auto"><span class="c{"" if parts else " on"}"{dn(6 if n else None, "keep")}>我的文件</span>'
     for i, part in enumerate(parts):
         out += mi('navigate_next', 18) + f'<span class="c{" on" if i == len(parts) - 1 else ""}">{part}</span>'
@@ -273,7 +273,7 @@ def v4_config_dialog(top=110, check='ok'):
 def preview_dialog(top=150):
     li = lambda t: f'<div class="li"><i></i><span>{t}</span></div>'
     return ('<div class="dim"></div><div class="dlg2" style="top:' + str(top) + 'px"><h3 style="font-size:16px;font-weight:700">恢复备份</h3>'
-            '<div class="c" style="margin-top:14px"><div style="font-size:14px;font-weight:600;word-break:break-all">purelive_2026-10-01T21_30_12_3f2b9c1e-7d4a-4b8e-9a51-0c6e2f8d1b7a.txt</div>'
+            '<div class="c" style="margin-top:14px"><div style="font-size:14px;font-weight:600;word-break:break-all">swipeworld_2026-10-01T21_30_12_3f2b9c1e-7d4a-4b8e-9a51-0c6e2f8d1b7a.txt</div>'
             '<div style="font-size:12px;color:var(--onv);margin-top:2px">3.x 备份（版本 3）</div>'
             '<div style="font-size:13px;font-weight:600;margin-top:12px">恢复后会这样变化：</div>'
             + li('设置：文件中 86 项，其中 4 项与当前不同') + li('关注的直播间：42 → 44（新增 2，移除 0）') + li('屏蔽词：12 → 12（无变化）')
@@ -323,7 +323,7 @@ OUT['v3-webdav-states'] = composite([
 OUT['v3-webdav-dialogs'] = composite([
     (v3_page(FILEROWS3, v3_config_dialog(150)), '添加新配置'),
     (v3_page(FILEROWS3, v3_config_dialog(150, edit=True)), '编辑配置（名称不能改）'),
-    (v3_page(FILEROWS3, v3_confirm('恢复备份', '确定要使用“purelive_2026-10-01T21_30_12_3f2b9c1e-7d4a-4b8e-9a51-0c6e2f8d1b7a.txt”恢复并覆盖本机设置吗？恢复将应用备份中的全部配置。', '恢复备份', False, 250)), '恢复确认：不说会改什么'),
+    (v3_page(FILEROWS3, v3_confirm('恢复备份', '确定要使用“swipeworld_2026-10-01T21_30_12_3f2b9c1e-7d4a-4b8e-9a51-0c6e2f8d1b7a.txt”恢复并覆盖本机设置吗？恢复将应用备份中的全部配置。', '恢复备份', False, 250)), '恢复确认：不说会改什么'),
     (v3_page(FILEROWS3, v3_confirm('确定要删除吗？', '确定要删除配置 "我的网盘" 吗？', '删除')), '删除配置'),
 ])
 OUT['v3-help'] = p(STATUS + bar('WebDAV 设置帮助') + f'<div class="body">{v3_help()}</div>' + GESTURE)
@@ -355,7 +355,7 @@ OUT['v4-webdav-dialogs'] = composite([
     (v4_page(ROWS4, v4_config_dialog(110, 'ok')), '添加配置：可以先测试连接'),
     (v4_page(ROWS4, v4_config_dialog(110, 'bad')), '测试失败：说原因'),
     (v4_page(ROWS4, preview_dialog(170)), '恢复：同备份页的预览'),
-    (v4_page(ROWS4, v4_confirm('确定要删除吗？', '确定要从 WebDAV 删除“purelive_2026-09-15T22_05_03_c47e8a90-1b2d-4e3f-a5b6-7c8d9e0f1a2b.txt”吗？', '删除', 290)), '删除文件'),
+    (v4_page(ROWS4, v4_confirm('确定要删除吗？', '确定要从 WebDAV 删除“swipeworld_2026-09-15T22_05_03_c47e8a90-1b2d-4e3f-a5b6-7c8d9e0f1a2b.txt”吗？', '删除', 290)), '删除文件'),
 ])
 OUT['v4-help'] = p(STATUS + bar('WebDAV 设置帮助') + f'<div class="body">{v4_help()}</div>' + GESTURE)
 OUT['v4-webdav-land'] = page('852x393@2', SB24 + v4_bar() + v4_crumb() + f'<div class="body">{ROWS4}</div>' + v4_fab(),

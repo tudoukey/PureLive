@@ -1,7 +1,7 @@
 """U.15c TV live browsing: popular, follows, areas, area rooms, followed areas,
-watch history, search. pure_live_TV restored (v3-*) and the new design (v4-*).
+watch history, search. SwipeWorld_TV restored (v3-*) and the new design (v4-*).
 
-pure_live_TV sources (~/ref/pure_live_TV/lib/modules/live):
+SwipeWorld_TV sources (~/ref/SwipeWorld_TV/lib/modules/live):
   hot/hot_page.dart, favorite/favorite_page.dart, areas/areas_page.dart, areas/area_grid_view.dart,
   areas/area_display_config.dart, areas/area_rooms_page.dart, favorite_areas/favorite_areas_page.dart,
   history/history_page.dart, search/tv_search_page.dart, search/tv_search_result_page.dart,

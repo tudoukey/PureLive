@@ -56,7 +56,7 @@ final class TikTokVideoCatalog
       site: site,
       page: Uri.https('www.tiktok.com', '/explore'),
       capture: _capture,
-      script: _operation.replaceFirst('__PURELIVE_OPTIONS__', jsonEncode(options)),
+      script: _operation.replaceFirst('__SWIPEWORLD_OPTIONS__', jsonEncode(options)),
       cancel: cancel,
     );
     _check(cancel);
@@ -360,8 +360,8 @@ Map<String, dynamic> _map(Object? value) => value is Map ? Map<String, dynamic>.
 
 const _capture = r'''
 (()=>{
-if(window.__pureLiveExplore)return;
-const s=window.__pureLiveExplore={feeds:new Map(),failures:new Map(),seq:0,req:null,blocked:null};
+if(window.__swipeWorldExplore)return;
+const s=window.__swipeWorldExplore={feeds:new Map(),failures:new Map(),seq:0,req:null,blocked:null};
 function info(raw){try{const u=new URL(raw,location.href);if(u.protocol!=='https:'||u.hostname!=='www.tiktok.com'||u.pathname!=='/api/explore/item_list/')return null;
  const type=u.searchParams.get('categoryType');return /^[1-9][0-9]{0,6}$/.test(type||'')?type:null;}catch(_){return null;}}
 function received(type,status,text){if(!type)return;s.seq++;
@@ -387,13 +387,13 @@ const original=window.fetch;if(typeof original==='function')window.fetch=functio
  if(type)response.clone().text().then(text=>received(type,response.status,text)).catch(()=>s.failures.set(type,'uninitialized'));return response;
 });};
 const open=XMLHttpRequest.prototype.open,send=XMLHttpRequest.prototype.send;
-XMLHttpRequest.prototype.open=function(method,url,...rest){this.__pureLiveExploreType=info(String(url));return open.call(this,method,url,...rest);};
-XMLHttpRequest.prototype.send=function(...args){const type=this.__pureLiveExploreType;if(type)this.addEventListener('load',()=>{try{received(type,this.status,this.responseType==='json'?JSON.stringify(this.response):this.responseText);}catch(_){s.failures.set(type,'uninitialized');}},{once:true});return send.apply(this,args);};
+XMLHttpRequest.prototype.open=function(method,url,...rest){this.__swipeWorldExploreType=info(String(url));return open.call(this,method,url,...rest);};
+XMLHttpRequest.prototype.send=function(...args){const type=this.__swipeWorldExploreType;if(type)this.addEventListener('load',()=>{try{received(type,this.status,this.responseType==='json'?JSON.stringify(this.response):this.responseText);}catch(_){s.failures.set(type,'uninitialized');}},{once:true});return send.apply(this,args);};
 })();
 ''';
 
 const _operation = r'''
-const options=__PURELIVE_OPTIONS__,state=()=>window.__pureLiveExplore,deadline=Date.now()+40000;
+const options=__SWIPEWORLD_OPTIONS__,state=()=>window.__swipeWorldExplore,deadline=Date.now()+40000;
 const pause=()=>new Promise(resolve=>setTimeout(resolve,100));
 function categories(){try{const node=document.querySelector('script#__UNIVERSAL_DATA_FOR_REHYDRATION__');if(!node||node.textContent.length>4194304)return null;
  const scope=JSON.parse(node.textContent).__DEFAULT_SCOPE__,root=scope?.['webapp.explore.categoryList'];if(root?.statusCode!==0||!Array.isArray(root.categoryList))return null;
@@ -404,7 +404,7 @@ function runtime(){const s=state(),chunks=self.__LOADABLE_LOADED_CHUNKS__;
  // this same global array. Never keep an early loader after its owner changes.
  if(s.req&&s.reqChunks===chunks&&s.reqPush===chunks.push)return s.req;
  s.req=null;s.reqChunks=chunks;s.reqPush=chunks.push;
- try{chunks.push([['purelive-explore-read-'+Date.now()],{},req=>{s.req=req;}]);}catch(_){}return s.req;}
+ try{chunks.push([['swipeworld-explore-read-'+Date.now()],{},req=>{s.req=req;}]);}catch(_){}return s.req;}
 
 function guest(){return !document.cookie.split(';').some(pair=>/^(sessionid(?:_ss)?|sid_tt|sid_guard|uid_tt(?:_ss)?)\s*=/i.test(pair.trim()));}
 if(!guest())return {kind:'refused'};

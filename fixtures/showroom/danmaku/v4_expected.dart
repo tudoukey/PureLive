@@ -1,7 +1,7 @@
 // Writes fixtures/showroom/danmaku/S06-live/expected.json: what the archived
 // v4 SHOWROOM comment code sent and read in the recording
 // (docs/modules/M5.15-showroom.md, "与归档 v4 的对照"). 3.x had no SHOWROOM
-// comments, and pure_live_TV has none either (`EmptyDanmaku`), so the
+// comments, and SwipeWorld_TV has none either (`EmptyDanmaku`), so the
 // archived v4 is the only earlier implementation; it recorded this sample
 // itself.
 //

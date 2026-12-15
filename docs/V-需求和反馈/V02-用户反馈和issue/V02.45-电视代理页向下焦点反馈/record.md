@@ -1,6 +1,6 @@
 # V02.45 电视代理页向下焦点反馈
 
-来源：[# 52](https://github.com/wzgrx/PureLive/issues/52)。
+来源：[# 52](https://github.com/tudoukey/SwipeWorld/issues/52)。
 
 Windows隔离正式候选电视模式复现首次Down落到禁用地址框、白框消失；原Sony Android9尚未操作，修正转A17.17。
 
@@ -19,4 +19,4 @@ Windows隔离正式候选电视模式复现首次Down落到禁用地址框、白
 
 #52共享代理焦点修复已随5.4.15发布并回复关闭，原Sony遥控器未直接操作；最终Windows正式包电视模式方向键及原代码失败回归分别记录。
 
-已发布 [5.4.15](https://github.com/wzgrx/PureLive/releases/tag/v5.4.15)，PR #50 已合并。详见[完整验证、范围限制和本次旧库例外记录](../../../Y-发布和运营/Y01-版本签名和发布/Y01.26-5.4.15全平台发布/verify.md)。
+已发布 [5.4.15](https://github.com/tudoukey/SwipeWorld/releases/tag/v5.4.15)，PR #50 已合并。详见[完整验证、范围限制和本次旧库例外记录](../../../Y-发布和运营/Y01-版本签名和发布/Y01.26-5.4.15全平台发布/verify.md)。

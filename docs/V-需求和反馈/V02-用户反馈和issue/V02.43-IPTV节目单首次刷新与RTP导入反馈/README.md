@@ -1,6 +1,6 @@
 # V02.43 IPTV节目单首次刷新与RTP导入反馈
 
-来源：[#48](https://github.com/wzgrx/PureLive/issues/48)，Windows 11 26H2、5.4.13。已回复并标为已计划，保持开放；5.4.14 不包含这两项修复。
+来源：[#48](https://github.com/tudoukey/SwipeWorld/issues/48)，Windows 11 26H2、5.4.13。已回复并标为已计划，保持开放；5.4.14 不包含这两项修复。
 
 原反馈：IPTV 首次进入右侧节目单不显示，点击查看节目单无效，进出全屏后恢复；M3U 与 TXT 的 RTP 源导入失败。
 
@@ -15,4 +15,4 @@
 
 #48节目单刷新与RTP协议识别已修复发布并回复关闭；Windows首次节目单与Linux回环收流通过，原运营商组播网络仍有现场边界。
 
-已发布 [5.4.15](https://github.com/wzgrx/PureLive/releases/tag/v5.4.15)，PR #50 已合并。详见[完整验证、范围限制和本次旧库例外记录](../../../Y-发布和运营/Y01-版本签名和发布/Y01.26-5.4.15全平台发布/verify.md)。
+已发布 [5.4.15](https://github.com/tudoukey/SwipeWorld/releases/tag/v5.4.15)，PR #50 已合并。详见[完整验证、范围限制和本次旧库例外记录](../../../Y-发布和运营/Y01-版本签名和发布/Y01.26-5.4.15全平台发布/verify.md)。

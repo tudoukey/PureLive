@@ -1,8 +1,8 @@
 # V02.106 性能优化PR整合：任务书
 
 ## 背景和现状
-PR330来自You236929/PureLive的feat/opt-danmu，精确head5ae66d91c5c28a5ba4b7024b838415614bb3d73f、base7b5e1e5426b5f00cfce59d3f6c24e54b3743daed，26个Dart叶。正常候选内部修复已另作e4995a3b检查点，需在保留该基线与现有功能的前提下完善性能贡献。
-来源：https://github.com/wzgrx/PureLive/pull/330；维护者要求所有PR补充完善后统一合并发布。
+PR330来自You236929/SwipeWorld的feat/opt-danmu，精确head5ae66d91c5c28a5ba4b7024b838415614bb3d73f、base7b5e1e5426b5f00cfce59d3f6c24e54b3743daed，26个Dart叶。正常候选内部修复已另作e4995a3b检查点，需在保留该基线与现有功能的前提下完善性能贡献。
+来源：https://github.com/tudoukey/SwipeWorld/pull/330；维护者要求所有PR补充完善后统一合并发布。
 静态审查发现待实际反例确认的四处接缝：unready图片独占队列时TTL不前进；持续可见低频帧被每次当stall而停钟；idle Timer覆盖祖先TickerMode；新消息按钮移出Listener后缺onTouched已读通知。作者测试/性能描述不能当本轮结果。
 
 ## 目标和验收

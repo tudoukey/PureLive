@@ -5,7 +5,7 @@
 - 样本：`fixtures/baidulive`，6 个真实接口录制，全部来自归档（2026-09-27 本机默认出口，匿名）：推荐流第 1、2 页 `S01-feed-rec-p1`、`-p2`（同一会话），购物频道 `S01-feed-shopping-p1`，房间命令的在播、已结束、不存在 `S02-room-live`、`-ended`、`-notfound`。都是 v3 会发的请求。归档没有百度的弹幕样本（v3 和归档 v4 都没有百度弹幕），所以没有 `danmaku` 目录。
 - 参考：
   - 归档 v4 的百度适配器和规格（`spec/sites/baidulive.md`；没有回归条目，§10 有三条“踩过的坑”）；
-  - pure_live_TV `e1cca224`：`lib/platforms/baidulive/` 与 v3 逐行相同，只改了导入路径，在线、粉丝缺值时写空串而不是 null（对照笔记 `~/ref/notes/tvcore/small_diffs.txt`、`sub_A.md` 的 baidulive 一节），没有行为修复。笔记里“TV 已坏”的判断见问题 1、2 的实测，并不成立。
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/baidulive/` 与 v3 逐行相同，只改了导入路径，在线、粉丝缺值时写空串而不是 null（对照笔记 `~/ref/notes/tvcore/small_diffs.txt`、`sub_A.md` 的 baidulive 一节），没有行为修复。笔记里“TV 已坏”的判断见问题 1、2 的实测，并不成立。
 
 照 E01.1 哔哩哔哩：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。用户能看到的状态、分组、画质名称、公告和列表内容都按 v3；关注刷新和列表的请求不比 v3 多。
 
@@ -27,7 +27,7 @@
 
   - 表单字段和顺序照 v3：`appname=pclive&sid&ua=320_480_pc_1.0_0&uid=<设备>&timestamp=<秒>&source=pclive&resource=<第 1 页 banner,tab,feed，之后 feed>&scene=pc_channel&session_id=<第 1 页空，之后上一页的会话>&refresh_type=<0/1>&refresh_index=<第 1 页 1，之后上一页的值 + 1>&tab=<频道>&channel_id=<编号>&sign=<签名>`。签名是除 `sign` 外的字段按名字排序、拼成 `k=v&k=v`，后接 `&` 和网页常量，取 md5。正文照 v3 的 Dart `Uri(queryParameters:)` 编码，空字段写成 `sid&`（归档的录制工具写成 `sid=&`，2026-09-28 实测两种平台都接受），内容类型不带 charset；
   - 房间命令的查询参数照 v3 逐字相同（`data` 是 JSON，含房间号和设备号），空的 `bd_vid` 同样写成 `bd_vid&`；
-  - 设备号照 v3：推荐流每个适配器一个 `pc-<时钟>purelivedev`，房间命令每次新造 `pc-<时钟>baidulive`（`uid` 和 `data.device_id` 相同）。
+  - 设备号照 v3：推荐流每个适配器一个 `pc-<时钟>swipeworlddev`，房间命令每次新造 `pc-<时钟>baidulive`（`uid` 和 `data.device_id` 相同）。
 - **目录照 v3**：
   - 每个频道一个推荐流会话。第 1 页开新会话；之后只能请求这个会话的下一页，别的页码返回空、没有下一页，不发请求（v3 的 `_BaiduDirectorySequence`）；
   - 一页只保留这个会话还没出现过的房间；满 10 条、有新房间、`refresh_index` 前进了，才有下一页；
@@ -144,7 +144,7 @@
 - **标题、昵称不做 HTML 实体解码**（v3）；归档 v4 解码。样本里没有实体。
 - **设备号照 v3**：推荐流每个适配器一个，房间命令每次新造。归档 v4 每个适配器一个。
 - **房间号保持请求时的号码**，同 v3 和归档 v4。
-- 上游 pure_live_TV 与 v3 相同，没有要采用的修复；它把在线、粉丝缺值写空串，这里同样写空串（`mergeFrom` 因此保留存下的值）。
+- 上游 SwipeWorld_TV 与 v3 相同，没有要采用的修复；它把在线、粉丝缺值写空串，这里同样写空串（`mergeFrom` 因此保留存下的值）。
 
 ## 后续升级候选（由用户决定）
 
@@ -326,7 +326,7 @@
 
 ### 新样本
 
-2026-09-28 21:02 UTC 直连录制，匿名、只读，请求头是 v3 的 `apiHeaders`，设备号是已有样本的 `pc-purelivefixturedevice01`，请求照 v3 的写法（表单、`data` 的字段顺序）；`raw` 记原始回答的 SHA-256 和长度。v3 对它们没有冻结输出（v3 不认预告房间、不分 H.265、不播回放），不带 `expected.json`。
+2026-09-28 21:02 UTC 直连录制，匿名、只读，请求头是 v3 的 `apiHeaders`，设备号是已有样本的 `pc-swipeworldfixturedevice01`，请求照 v3 的写法（表单、`data` 的字段顺序）；`raw` 记原始回答的 SHA-256 和长度。v3 对它们没有冻结输出（v3 不认预告房间、不分 H.265、不播回放），不带 `expected.json`。
 
 | 样本 | 内容 |
 |---|---|

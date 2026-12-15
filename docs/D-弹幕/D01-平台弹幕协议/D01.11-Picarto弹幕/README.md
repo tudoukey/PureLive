@@ -29,7 +29,7 @@ Picarto（海外绘画直播）直播间能看到聊天和实时在线人数（3
 
 | 方面 | 3.x | 现在 | 要做到 |
 |---|---|---|---|
-| 弹幕 | 3.x 有这个平台但没有弹幕：`PicartoSite.getDanmaku() => EmptyDanmaku()`（`~/ref/v3ref/lib/core/site/picarto/picarto_site.dart:30`；`EmptyDanmaku` 在 `lib/core/danmaku/empty_danmaku.dart:9`），直播间提示一次 `remote_danmaku_not_integrated`（`modules/live_play/controllers/danmaku_controller.dart:146-150`） | `PicartoDanmakuConnection`（`packages/live_danmaku/lib/src/sites/picarto.dart:461`）继承 `DanmakuSocketConnection`；应用登记在 `apps/pure_live/lib/app/platforms.dart:217`（传 `LiveHttp`、代理） | 有聊天和人数（已做） |
+| 弹幕 | 3.x 有这个平台但没有弹幕：`PicartoSite.getDanmaku() => EmptyDanmaku()`（`~/ref/v3ref/lib/core/site/picarto/picarto_site.dart:30`；`EmptyDanmaku` 在 `lib/core/danmaku/empty_danmaku.dart:9`），直播间提示一次 `remote_danmaku_not_integrated`（`modules/live_play/controllers/danmaku_controller.dart:146-150`） | `PicartoDanmakuConnection`（`packages/live_danmaku/lib/src/sites/picarto.dart:461`）继承 `DanmakuSocketConnection`；应用登记在 `apps/swipe_world/lib/app/platforms.dart:217`（传 `LiveHttp`、代理） | 有聊天和人数（已做） |
 | 协议 | 无 | `PicartoDanmakuProtocol`（:32）：地址 :58、保活 :66、`decode`（:117）、`chat`（:181）、打赏 `tip`（:212）、`system`（:269）、`raid`（:297）、`subscription`（:328）、撤回 `deletion`（:359）、`clearance`（:369）、人数 `audience`（:378） | 与归档 v4 对照，有意差异 16 条 |
 | 保活 | 无 | 50 s 应用层保活（归档 v4 不发，冷清频道 180 s 看门狗就断） | 未开播和冷清的频道不再被当成断线 |
 | 令牌被拒 | 无 | 换令牌，`maxTokenRefreshes = 3`（:489）（归档 v4 识别不了，用同一令牌无限重连） | 不再无限重连 |

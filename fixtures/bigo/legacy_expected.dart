@@ -15,7 +15,7 @@
 //   a sample throws a StateError, which 3.x's `_scope` reports as a
 //   `transport` failure, and is listed under `unmatched`;
 // - the callback names are the ones the samples were recorded with
-//   (`jsonp_purelive_t`, then `jsonp_purelive_s`), which pass 3.x's check;
+//   (`jsonp_swipeworld_t`, then `jsonp_swipeworld_s`), which pass 3.x's check;
 // - the token data is 3.x's `BigoTokenCodec.buildData` with a fixed salt and
 //   nonce, so the output does not change between runs.
 // `withRequestCancellation` (legacy/lib/core/common/request_scope.dart) is
@@ -191,7 +191,7 @@ Future<({int status, String body})> _fixtureRequest(
 /// The callback names of the recorded token requests, in order.
 BigoJsonpCallbackFactory _callbacks() {
   var next = 0;
-  return () => (next++).isEven ? 'jsonp_purelive_t' : 'jsonp_purelive_s';
+  return () => (next++).isEven ? 'jsonp_swipeworld_t' : 'jsonp_swipeworld_s';
 }
 
 String _tokenData(String timestamp) => BigoTokenCodec.buildData(timestamp, salt: _salt, randomHex: _nonce);
@@ -526,11 +526,11 @@ void _token() {
   final time = File('$_root/S02-time-live/body.txt').readAsStringSync();
   final status = File('$_root/S02-status-live/body.txt').readAsStringSync();
   _write('S02-time-live', "BigoApi._jsonp (3.x's callback check)", {
-    'jsonp_purelive_t': _sync(() => BigoApi._jsonp(time, 'jsonp_purelive_t')),
+    'jsonp_swipeworld_t': _sync(() => BigoApi._jsonp(time, 'jsonp_swipeworld_t')),
     'jsonp_other': _sync(() => BigoApi._jsonp(time, 'jsonp_other')),
   });
   _write('S02-status-live', "BigoApi._jsonp + BigoTokenCodec.buildData (3.x's codec, fixed salt and nonce)", {
-    'jsonp_purelive_s': _sync(() => BigoApi._jsonp(status, 'jsonp_purelive_s')),
+    'jsonp_swipeworld_s': _sync(() => BigoApi._jsonp(status, 'jsonp_swipeworld_s')),
     'tokenData': {
       for (final timestamp in ['1672503768', '1723456789', '1790000000'])
         timestamp: BigoTokenCodec.buildData(timestamp, salt: _salt, randomHex: _nonce),

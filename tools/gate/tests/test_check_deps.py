@@ -23,7 +23,7 @@ class CheckDepsTest(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         root = Path(temp.name)
         listing = "".join(f"  - {member}\n" for member in members)
-        write(root / "pubspec.yaml", f"name: pure_live\nworkspace:\n{listing}dependencies:\n  meta: ^1.0.0\n")
+        write(root / "pubspec.yaml", f"name: swipe_world\nworkspace:\n{listing}dependencies:\n  meta: ^1.0.0\n")
         return root
 
     def test_repository_workspace_passes(self):

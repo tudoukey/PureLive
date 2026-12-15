@@ -1,6 +1,6 @@
 // Writes expected.json for fixtures/17live/danmaku (docs/modules/M5.29-17live.md).
 //
-// 3.x had no 17LIVE danmaku (`EmptyDanmaku`), and pure_live_TV has none
+// 3.x had no 17LIVE danmaku (`EmptyDanmaku`), and SwipeWorld_TV has none
 // either, so the reference is the archived v4 (archive/v4, 6ba709135):
 // `SeventeenliveProtocol` of packages/live_danmaku/lib/src/sites/seventeenlive.dart,
 // copied below as it was (lines 10-165), and what `SeventeenliveConnector` sent

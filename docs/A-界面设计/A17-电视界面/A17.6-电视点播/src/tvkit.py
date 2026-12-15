@@ -3,7 +3,7 @@ U.15h (wallpaper). U.15g and U.15h import this file from ../../U.15f/src.
 
 Canvas: 960x540 logical at 2x (a 1080p TV reports 960x540 at dpr 2).
 
-* Restored pure_live_TV pages (``v3-*``) are written in pure_live_TV's own
+* Restored SwipeWorld_TV pages (``v3-*``) are written in SwipeWorld_TV's own
   design pixels (a 1920x1080 draft, ``.sp`` = screen width / 1920) inside
   ``.d``, which is zoomed to one half; colours are its default ``dark``
   preset (core/theme/themes/dark_theme.dart: background #121212, card
@@ -13,7 +13,7 @@ Canvas: 960x540 logical at 2x (a 1080p TV reports 960x540 at dpr 2).
   (safe margins 48 / 28, collapsed rail that opens on focus, 4-column
   grids, focus = 1.05 scale + 3 px near-white ring, text one step above
   the phone, body >= 14, dark only) and the palette of v4's
-  apps/pure_live/lib/tv/tv_theme.dart (TvPalette.of the dark scheme).
+  apps/swipe_world/lib/tv/tv_theme.dart (TvPalette.of the dark scheme).
 """
 import os
 
@@ -63,7 +63,7 @@ html,body{background:#000}
 .tnum,.t{font-feature-settings:'tnum'}
 '''
 
-# --- restore: pure_live_TV design pixels (1920x1080), zoomed to one half ---
+# --- restore: SwipeWorld_TV design pixels (1920x1080), zoomed to one half ---
 R_CSS = '''
 .d{position:absolute;left:0;top:0;width:1920px;height:1080px;zoom:.5;background:#121212;color:#fff;overflow:hidden;font-family:'Noto Sans SC',sans-serif}
 .d .rail{position:absolute;left:0;top:0;bottom:0;width:160px;background:rgba(18,18,18,.62);display:flex;flex-direction:column;align-items:center;padding:24px 0}
@@ -229,7 +229,7 @@ def write(here, pages):
 
 
 # ======================================================================
-#  Restore pieces (pure_live_TV, design px)
+#  Restore pieces (SwipeWorld_TV, design px)
 # ======================================================================
 MODE = {'video': ('movie', '视频', 'mo'), 'music': ('library_music', '音乐', 'mo'), 'live': ('live_tv', '直播', 'mr')}
 # features/home/home_page.dart _buildModeRailItems
@@ -309,7 +309,7 @@ def ring3(size=64, stroke=5):
 # ======================================================================
 #  New-design pieces (logical px)
 # ======================================================================
-# Rail entries per mode, in pure_live_TV's order (kept: choice X1 in U.15f).
+# Rail entries per mode, in SwipeWorld_TV's order (kept: choice X1 in U.15f).
 RAIL4 = {
     'video': [('search', '搜索', 'mr'), ('person_outline', '我的', 'mr'), ('home', '首页', 'mo'),
               ('category', '分区', 'mo'), ('theaters', '影视', 'mo')],

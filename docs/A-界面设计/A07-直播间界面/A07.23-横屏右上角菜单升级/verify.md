@@ -1,7 +1,7 @@
 # A07.23 横屏右上角菜单的样子升级，以及同类老样子的菜单和弹出层：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.mystyle.purelive.v4dev`，提交（合并后填）（profile / debug）
+- 构建：`com.tudoukey.swipeworld.v4dev`，提交（合并后填）（profile / debug）
 - 日期：（待做）；验证人：（待做）
 - 每次点按前确认前台是测试包；截图缩到宽 540 再看，放 `verify/`。
 

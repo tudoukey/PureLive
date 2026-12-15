@@ -139,7 +139,7 @@
 | Android 手机 | 小窗按钮进系统画中画（可选离开应用时自动进入）；“退出小窗播放”打开时离开直播间变应用内小窗（220 宽） |
 | 宽屏：平板、折叠屏 | 同手机；应用内小窗 360 宽，离底边 16 |
 | 宽屏：Windows、Linux、macOS | 小窗按钮把主窗口缩成桌面小窗（同一组按钮，加置顶、音量）；应用内小窗同平板，悬停出按钮；在新窗口打开的直播间一样。macOS 小窗时隐藏左上角三个窗口按钮 |
-| 电视 | 不适用：电视的直播间一直全屏，pure_live_TV 没有画中画，设置里也去掉了画中画和小窗的选项（`features/settings/pages/video_settings_section.dart:15`） |
+| 电视 | 不适用：电视的直播间一直全屏，SwipeWorld_TV 没有画中画，设置里也去掉了画中画和小窗的选项（`features/settings/pages/video_settings_section.dart:15`） |
 | 苹果平台 | iOS、iPadOS 用系统画中画：里面只有画面，没有小窗弹幕、录制角标和我们的按钮（系统只画视频层），按钮是系统的；J1 的开关同样适用（还受系统“自动开启画中画”影响）；应用内小窗同 Android。macOS 同 Windows |
 
 ## 待选和决定
@@ -170,8 +170,8 @@
 
 | 编号 | 做到 | 现在的代码和说明 |
 |---|---|---|
-| c1 | ✅ | 入口按钮由 A07.2～A07.5 放在上栏（`player/player_controls.dart:96` 的 `topBarSlots`，显不显示由 `RoomMiniScope.supported()` 决定）；桌面小窗尺寸和位置照 v3（`apps/pure_live/lib/app/desktop/mini_window.dart` 的 `resolveMiniWindowBounds`：横 360、竖高 380、近方形 280，工作区右下 20，记住的位置校正到还在的显示器，最小 140×90）；小窗弹幕 13 项设置全部生效 |
-| c2 | ✅ | `apps/pure_live/lib/features/live_play/mini/mini_player.dart:47` 的 `MiniPlayerSurface`：角上 48、中间 58（A07.10 后换成共用的 `VideoCentreButton`），位置 4；悬停按指针类型判断（`MouseRegion` 只对鼠标起作用），不按平台；系统画中画里没有我们的按钮 |
+| c1 | ✅ | 入口按钮由 A07.2～A07.5 放在上栏（`player/player_controls.dart:96` 的 `topBarSlots`，显不显示由 `RoomMiniScope.supported()` 决定）；桌面小窗尺寸和位置照 v3（`apps/swipe_world/lib/app/desktop/mini_window.dart` 的 `resolveMiniWindowBounds`：横 360、竖高 380、近方形 280，工作区右下 20，记住的位置校正到还在的显示器，最小 140×90）；小窗弹幕 13 项设置全部生效 |
+| c2 | ✅ | `apps/swipe_world/lib/features/live_play/mini/mini_player.dart:47` 的 `MiniPlayerSurface`：角上 48、中间 58（A07.10 后换成共用的 `VideoCentreButton`），位置 4；悬停按指针类型判断（`MouseRegion` 只对鼠标起作用），不按平台；系统画中画里没有我们的按钮 |
 | c3 | ✅ | 图钉改了会写回 `windowsPipAlwaysOnTop`，下次进入小窗沿用 |
 | c4 | ✅ | 滚轮改的是房间音量（停 600 毫秒后存为该房间音量）；音量一变底部出 1.5 秒音量条；空格、上下键、R 沿用页面的快捷键，Esc 在小窗里先回到直播间，F 在小窗里不进全屏 |
 | c5 | ⚠️ 代码完成 | 桌面小窗只看有没有桌面外壳（`DesktopWindow.miniHost`），现在只有 Windows 启动桌面外壳（Linux 桌面版暂停，macOS 不构建）；Wayland 一律当作不能置顶；macOS 进小窗时隐藏左上角三个窗口按钮 |
@@ -191,7 +191,7 @@
 
 **验证**
 
-- 自动测试：`apps/pure_live/test/features/live_play/live_play_mini_window_test.dart`（新，当时 22 个，现在 23 个）：规则 9 个（大小、位置、底部导航栏、夹回、弹幕字号和帧率、八种状态、什么时候转成小窗、J1、桌面小窗大小）；应用内小窗 7 个（右下角、直角阴影、同一个播放器、按钮顺序和底色、3 秒隐藏、再点回直播间不新建播放器、✕ 停止、暂停常显、断流、纯音频、弹幕、对话框时隐藏、进别的直播间或多画面时关掉、横屏和平板、旋转、加载、下播、鼠标悬停和双击）；桌面小窗 2 个；Android 画中画 3 个。附录 A 第 8 条、第 15 条写成了测试。当时 `apps/pure_live` 300 个全部通过。
+- 自动测试：`apps/swipe_world/test/features/live_play/live_play_mini_window_test.dart`（新，当时 22 个，现在 23 个）：规则 9 个（大小、位置、底部导航栏、夹回、弹幕字号和帧率、八种状态、什么时候转成小窗、J1、桌面小窗大小）；应用内小窗 7 个（右下角、直角阴影、同一个播放器、按钮顺序和底色、3 秒隐藏、再点回直播间不新建播放器、✕ 停止、暂停常显、断流、纯音频、弹幕、对话框时隐藏、进别的直播间或多画面时关掉、横屏和平板、旋转、加载、下播、鼠标悬停和双击）；桌面小窗 2 个；Android 画中画 3 个。附录 A 第 8 条、第 15 条写成了测试。当时 `apps/swipe_world` 300 个全部通过。
 - 真机：[S02.3](../../../S-质量和验证/S02-真机验证/S02.3-K90验证主流程/record.md)（2026-10-02，K90）：上栏小窗按钮 → 系统画中画（任务 `mode=pinned`），画面在别的应用上方继续播，通过。应用内小窗（[CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 1 节第 12 条）、系统关了画中画时的提示（第 11 条）、自动画中画、Windows 桌面小窗都没有在真机上看过；记录“没有在真机上看的”：系统画中画设置页能不能直接打开、Android 12 起自动进入的动画、8–11 用 `onUserLeaveHint` 时跳出的系统界面也会触发；Windows 的拉边改大小、隐藏后最小化、置顶切换、记住位置、Windows 11 是否自动加圆角。
 - 留下的问题和去向：
   - 应用内小窗拖动时每次移动都整层重建、松手没有惯性：已由 [A07.24](../A07.24-小窗重构和增强/README.md) 解决（只动外框、松手贴边、可收边）。

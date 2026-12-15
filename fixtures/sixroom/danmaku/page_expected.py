@@ -2,7 +2,7 @@
 """Writes fixtures/sixroom/danmaku/S07-live/expected.json (docs/modules/M5.27-sixroom.md).
 
 There is no earlier decoder to compare with: 3.x had no Six Rooms chat, and
-neither the archived v4 nor pure_live_TV has one. So the expected values come
+neither the archived v4 nor SwipeWorld_TV has one. So the expected values come
 from the room page's own scripts (v.6.cn, downloaded 2026-09-30), ported line
 by line to Python below, independently of the Dart code:
 

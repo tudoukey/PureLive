@@ -20,19 +20,19 @@
 ### 偏差
 
 - c3：页面没有用户输入框，没有为了这一条新加输入框（那是新设计）。兜底放在过滤层，见上表。
-- 改了 `apps/pure_live/lib/app/startup.dart`（不在任务单的可改目录里）：只加了一处调用，c2 要求“启动时”，启动流程只在这里。
+- 改了 `apps/swipe_world/lib/app/startup.dart`（不在任务单的可改目录里）：只加了一处调用，c2 要求“启动时”，启动流程只在这里。
 - 打码判断对所有平台生效，不只哔哩哔哩：打码名（两个以上连续 `*` 或 `＊`）在任何平台都代表一群人，按全名屏蔽都没有意义（LookLive 的匿名模式也是“观***”）。判断直接用 `BilibiliDanmakuProtocol.isMaskedName`，`isMaskedViewerName` 只是先去掉两端空白。
 - meta 键定义在应用里（`MaskedNameBlocks.doneKey`、`noticeKey`），和 `LegacyReloginNotice` 一样，`live_store` 没有改。
 
 ## 改了哪些文件
 
 - `packages/live_danmaku/lib/src/filters/block_list.dart`：打码名不进屏蔽集合。
-- `apps/pure_live/lib/shared/danmaku/masked_blocks.dart`（新）：`isMaskedViewerName`、`MaskedNameBlocks`。
-- `apps/pure_live/lib/features/live_play/danmaku/chat_list.dart`：打码名不显示“屏蔽此用户”。
-- `apps/pure_live/lib/shared/danmaku/block_manager.dart`：顶部一次性提示。
-- `apps/pure_live/lib/app/startup.dart`：启动时调用清理。
-- `apps/pure_live/assets/translations/zh.json`、`en.json`：`danmaku_masked_blocks_cleaned`。
-- 测试：`packages/live_danmaku/test/message_filter_test.dart`、`apps/pure_live/test/shared/masked_blocks_test.dart`（新）、`test/features/shield/shield_page_test.dart`、`test/features/live_play/live_play_popups_test.dart`、`test/features/live_play/live_play_page_test.dart`。
+- `apps/swipe_world/lib/shared/danmaku/masked_blocks.dart`（新）：`isMaskedViewerName`、`MaskedNameBlocks`。
+- `apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart`：打码名不显示“屏蔽此用户”。
+- `apps/swipe_world/lib/shared/danmaku/block_manager.dart`：顶部一次性提示。
+- `apps/swipe_world/lib/app/startup.dart`：启动时调用清理。
+- `apps/swipe_world/assets/translations/zh.json`、`en.json`：`danmaku_masked_blocks_cleaned`。
+- 测试：`packages/live_danmaku/test/message_filter_test.dart`、`apps/swipe_world/test/shared/masked_blocks_test.dart`（新）、`test/features/shield/shield_page_test.dart`、`test/features/live_play/live_play_popups_test.dart`、`test/features/live_play/live_play_page_test.dart`。
 
 ## 新设置和翻译
 
@@ -44,7 +44,7 @@
 新增 8 个：
 
 - `live_danmaku`：打码名不屏蔽任何人（连同名的打码名也不屏蔽），全名照旧屏蔽。`live_danmaku` 全部 1590 个通过。
-- 应用：打码判断；清理只跑一次（清掉打码名、保留其他名字和顺序、关键词不动、之后再加进来的不再清）；没有打码名时不提示、也不再跑；屏蔽管理页顶部提示在最上面、个数对、× 能关、再打开不再出现；没有清理时不提示；长按“观***”“ab＊＊”的弹幕没有“屏蔽此用户”，复制和屏蔽关键词还在，之后全名“路人”照旧能屏蔽并存进屏蔽表；画面弹幕点按“观***”的面板没有“屏蔽此用户”。`apps/pure_live` 全部 748 个通过，`flutter analyze` 无问题。
+- 应用：打码判断；清理只跑一次（清掉打码名、保留其他名字和顺序、关键词不动、之后再加进来的不再清）；没有打码名时不提示、也不再跑；屏蔽管理页顶部提示在最上面、个数对、× 能关、再打开不再出现；没有清理时不提示；长按“观***”“ab＊＊”的弹幕没有“屏蔽此用户”，复制和屏蔽关键词还在，之后全名“路人”照旧能屏蔽并存进屏蔽表；画面弹幕点按“观***”的面板没有“屏蔽此用户”。`apps/swipe_world` 全部 748 个通过，`flutter analyze` 无问题。
 - `dart format` 两个包都无改动；`python3 tools/gate/check_ui_structure.py` 通过。没有跑完整门禁（本地任务约定）。
 
 ## 要在 K90 上看的

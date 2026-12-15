@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：功能（含 Android 原生）
-- 来源：GitHub issue [#36](https://github.com/wzgrx/pure_live/issues/36)（用户 957957qwer，2026-10-02，标题“功能缺失”）：“手机端横屏全屏看直播时，没有自动旋转功能，就是那个横屏全屏时整个界面会随手机的方向而改变”。登记在 [V02.3](../../../V-需求和反馈/V02-用户反馈和issue/V02.3-issue36横屏翻转/README.md)；维护者 2026-10-02 回复“已经修复”并关闭（V02.1）
+- 来源：GitHub issue [#36](https://github.com/tudoukey/SwipeWorld/issues/36)（用户 957957qwer，2026-10-02，标题“功能缺失”）：“手机端横屏全屏看直播时，没有自动旋转功能，就是那个横屏全屏时整个界面会随手机的方向而改变”。登记在 [V02.3](../../../V-需求和反馈/V02-用户反馈和issue/V02.3-issue36横屏翻转/README.md)；维护者 2026-10-02 回复“已经修复”并关闭（V02.1）
 - 旧编号：T13e.2
 - 相关：决定 **D-023**（横屏全屏按传感器翻转，开着旋转锁也翻；依据 issue #36 和常见视频应用的做法）；全屏逻辑 C01（`live_play_page.dart`）、界面 A07.4（横屏全屏）；多画面 N01；随构建号 5001 发给用户（D-008），真机验证在 [S02.5](../../../S-质量和验证/S02-真机验证/S02.5-4.0.0构建号5001/README.md) 第一阶段的 1B-21、1B-22、1D-06；验证清单 [verify.md](verify.md)；任务书 [brief.md](brief.md)
 
@@ -12,10 +12,10 @@
 
 ## 3.x 和现状
 
-| 方面 | 3.x（`v3.2.11`） | 做之前（4.0.0） | 现在（`apps/pure_live/` 下） |
+| 方面 | 3.x（`v3.2.11`） | 做之前（4.0.0） | 现在（`apps/swipe_world/` 下） |
 |---|---|---|---|
-| 进横屏全屏请求的方向 | `lib/player/utils/fullscreen.dart:267-270`：`setPreferredOrientations([landscapeLeft, landscapeRight])` | 同 3.x（`live_play_page.dart` 里直接调） | `lib/platform/screen_orientation.dart:13` `ScreenOrientation.landscape()`：先同样的两个横向，再在 Android 上调 `pure_live/system_access` 的 `sensorLandscape` |
-| Android 实际的方向值 | Flutter 把两个横向换成 `SCREEN_ORIENTATION_USER_LANDSCAPE`：跟用户的旋转设置，开着旋转锁时停在进全屏那一边 | 同左 | `SCREEN_ORIENTATION_SENSOR_LANDSCAPE`（`android/app/src/main/kotlin/com/mystyle/purelive/SystemAccessPlugin.kt:112-116`）：只看传感器，旋转锁开着也在两个横向之间翻 |
+| 进横屏全屏请求的方向 | `lib/player/utils/fullscreen.dart:267-270`：`setPreferredOrientations([landscapeLeft, landscapeRight])` | 同 3.x（`live_play_page.dart` 里直接调） | `lib/platform/screen_orientation.dart:13` `ScreenOrientation.landscape()`：先同样的两个横向，再在 Android 上调 `swipe_world/system_access` 的 `sensorLandscape` |
+| Android 实际的方向值 | Flutter 把两个横向换成 `SCREEN_ORIENTATION_USER_LANDSCAPE`：跟用户的旋转设置，开着旋转锁时停在进全屏那一边 | 同左 | `SCREEN_ORIENTATION_SENSOR_LANDSCAPE`（`android/app/src/main/kotlin/com/mystyle/swipeworld/SystemAccessPlugin.kt:112-116`）：只看传感器，旋转锁开着也在两个横向之间翻 |
 | 开着旋转锁转 180° | 不翻，画面倒着 | 不翻 | 翻 |
 | 退出全屏 | `verticalScreen`（:281-284）+ 放开 | 胶囊进的 `[portraitUp]`，3 秒后 `[]`；否则 `[]` | 不变（`live_play_page.dart:595-606`）；下一次 `setPreferredOrientations` 覆盖掉 `SENSOR_LANDSCAPE` |
 | 多画面全屏 | — | 两个横向 | `lib/features/multiview/multiview_page.dart:403` 同样 `ScreenOrientation.landscape()` |
@@ -30,7 +30,7 @@
 
 ## 验证
 
-- 自动测试：`apps/pure_live/test/features/live_play/live_play_layouts_test.dart:729`（“横屏全屏: once sideways with the ambient sides; leaving turns the phone back upright”）。只覆盖了“横屏全屏”胶囊这一条路；双击横屏直播进全屏、多画面全屏没有断言方向的测试。
+- 自动测试：`apps/swipe_world/test/features/live_play/live_play_layouts_test.dart:729`（“横屏全屏: once sideways with the ambient sides; leaving turns the phone back upright”）。只覆盖了“横屏全屏”胶囊这一条路；双击横屏直播进全屏、多画面全屏没有断言方向的测试。
 - 真机：**待真机**。步骤见 [verify.md](verify.md)（和 S02.5 的 1B-21、1B-22、1D-06 是同样的操作）。
 
 ## 留下的问题

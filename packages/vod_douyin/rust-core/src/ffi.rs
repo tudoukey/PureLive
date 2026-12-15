@@ -13,7 +13,7 @@ fn cstr_to_str<'a>(ptr: *const c_char) -> &'a str {
 }
 
 #[no_mangle]
-pub extern "C" fn mydouyin_core_start(
+pub extern "C" fn swipeworld_core_start(
     files_dir: *const c_char,
     cache_dir: *const c_char,
     hg_port: i32,
@@ -44,12 +44,12 @@ pub extern "C" fn mydouyin_core_start(
 }
 
 #[no_mangle]
-pub extern "C" fn mydouyin_core_stop() {
+pub extern "C" fn swipeworld_core_stop() {
     server::stop();
 }
 
 #[no_mangle]
-pub extern "C" fn mydouyin_core_free_string(ptr: *mut c_char) {
+pub extern "C" fn swipeworld_core_free_string(ptr: *mut c_char) {
     if !ptr.is_null() {
         unsafe {
             let _ = CString::from_raw(ptr);

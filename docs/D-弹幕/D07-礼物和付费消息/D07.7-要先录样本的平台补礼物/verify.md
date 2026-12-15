@@ -1,7 +1,7 @@
 # D07.7 要先录样本的平台补礼物：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.mystyle.purelive.v4dev`，合并 D07.7 之后的 master 提交（debug 即可）
+- 构建：`com.tudoukey.swipeworld.v4dev`，合并 D07.7 之后的 master 提交（debug 即可）
 - 日期：（待填）；验证人：（待填）
 - 说明：“在聊天列表显示礼物”要开着；礼物行、醒目留言卡片的样子是 A08 的，这里只看礼物有没有出来、名称、数量、价值、合并对不对。海外平台（SOOP、PandaTV、SHOWROOM、TwitCasting、Kick）开代理。每个平台挑一个热闹的直播间，等几分钟（酷狗、六间房、LOOK、TwitCasting 的礼物不多，15 分钟里一个房间几个到十几个）。
 

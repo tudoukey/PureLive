@@ -1,7 +1,7 @@
 // Writes fixtures/niconico/danmaku/S07-live/expected.json: what the archived
 // v4 niconico comment decoder read from the recording
 // (docs/modules/M5.14-niconico.md, "与归档 v4 的对照"). 3.x had no niconico
-// comments (`EmptyDanmaku`), and pure_live_TV has none either, so the
+// comments (`EmptyDanmaku`), and SwipeWorld_TV has none either, so the
 // archived v4 is the only earlier implementation; it recorded this sample
 // itself (`live_cli danmaku niconico lv351482215 --seconds 75 --record
 // S07-live`).

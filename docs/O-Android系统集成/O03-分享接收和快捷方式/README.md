@@ -2,12 +2,12 @@
 
 系统分享、打开方式、剪贴板口令、桌面快捷方式、插件接入。
 
-别的应用和系统交给纯粹直播的东西怎么进来（分享、“打开方式”、剪贴板里的分享口令、桌面图标长按的快捷方式、通知点开的页面），以及应用用到的第三方 Flutter 插件怎么接入（系统分享面板、文件选择、打开文件、网络类型、扫码、内置浏览器）。
+别的应用和系统交给刷界的东西怎么进来（分享、“打开方式”、剪贴板里的分享口令、桌面图标长按的快捷方式、通知点开的页面），以及应用用到的第三方 Flutter 插件怎么接入（系统分享面板、文件选择、打开文件、网络类型、扫码、内置浏览器）。
 
 ## 范围
 
 - 包括：
-  - **接收**：`ShareIntakePlugin.kt`（通道 `pure_live/share_intake`）：`SEND`、`SEND_MULTIPLE` 的文字和文件、`VIEW` 打开的 `content:`/`file:` 文件、应用自己的 `com.mystyle.purelive.OPEN`（快捷方式和通知打开页面或房间）；文件复制到缓存；启动意图只读一次；剪贴板变化时间 `clipboardStamp`。Dart 一侧 `platform/share_channel.dart`、`app/intake/`（`share_intake.dart` 判断是什么、`clipboard_rooms.dart` 剪贴板口令、`system_intake.dart` 把它们接起来）。
+  - **接收**：`ShareIntakePlugin.kt`（通道 `swipe_world/share_intake`）：`SEND`、`SEND_MULTIPLE` 的文字和文件、`VIEW` 打开的 `content:`/`file:` 文件、应用自己的 `com.tudoukey.swipeworld.OPEN`（快捷方式和通知打开页面或房间）；文件复制到缓存；启动意图只读一次；剪贴板变化时间 `clipboardStamp`。Dart 一侧 `platform/share_channel.dart`、`app/intake/`（`share_intake.dart` 判断是什么、`clipboard_rooms.dart` 剪贴板口令、`system_intake.dart` 把它们接起来）。
   - **口令**：`shared/rooms/share_code.dart` 的生成和解码（3.x 和 4.x 的口令都认）；进房前的确认框 `shared/rooms/room_prompt.dart`（A06.3）。
   - **桌面快捷方式**：图标长按的“搜索直播”“录制中心”和最近看过的两个房间（动态快捷方式，`setRecentRooms`）；清单的 `share_targets.xml`。
   - **插件接入**：`platform/plugins.dart` 的钩子（share_plus、flutter_cache_manager、file_picker、open_filex、mobile_scanner、flutter_inappwebview）；网络类型 `app/network.dart`（connectivity_plus）；扫码 `shared/qr_scan.dart`；内置浏览器 `shared/in_app_web.dart`。
@@ -23,7 +23,7 @@
 
 用户看得到的（Android）：
 
-- **别的应用分享到纯粹直播**：直播间链接 → 提示“正在打开分享的直播间…”后进房（短链接联网解析）；分享口令 → 先弹“打开分享的直播间”（副标题“收到别的应用分享的口令”，取消 / 进入直播间）；m3u、m3u8、txt → 导入网络电视；xml、gz、json → 导入节目单；平台已下线 → “该平台已下线…”；没有能识别的链接 → “分享的内容里没有能打开的直播间链接”；不认识的文件 → 单独一句提示。用“打开方式”打开 m3u 等文件同样处理。一次最多 20 个文件、单个最多 256 MB；多个文件只显示最后一条结果（同 3.x）。
+- **别的应用分享到刷界**：直播间链接 → 提示“正在打开分享的直播间…”后进房（短链接联网解析）；分享口令 → 先弹“打开分享的直播间”（副标题“收到别的应用分享的口令”，取消 / 进入直播间）；m3u、m3u8、txt → 导入网络电视；xml、gz、json → 导入节目单；平台已下线 → “该平台已下线…”；没有能识别的链接 → “分享的内容里没有能打开的直播间链接”；不认识的文件 → 单独一句提示。用“打开方式”打开 m3u 等文件同样处理。一次最多 20 个文件、单个最多 256 MB；多个文件只显示最后一条结果（同 3.x）。
 - **剪贴板口令**（设置 → 通用 →“分享与剪贴板”，`detectClipboardRooms`，默认开）：启动后、每次回前台 1 秒后看一次剪贴板，是分享口令就弹同一个确认框；同一内容本次运行只问一次，自己复制、分享出去的口令不问；Android 先看剪贴板的变化时间，没变就不读内容（不触发系统的“已读取剪贴板”提示）。
 - **桌面图标长按**：“搜索直播”“录制中心”和最近看过的两个房间（主播名，长标签带标题），点了直接进；录制通知、“录制已停止”提醒点开录制中心（提醒带任务 id，定位到那条任务）。
 - **工具箱**：可以手动粘贴口令进房。
@@ -50,28 +50,28 @@
 
 | 文件 | 职责 |
 |---|---|
-| `apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/ShareIntakePlugin.kt`（385 行） | 通道 `pure_live/share_intake`：`listen`（积下的一次给完）、`clipboardStamp`（:185，API 26+ 读 `primaryClipDescription.timestamp`，空时 -1）、`setRecentRooms` → `setShortcuts`（:139，搜索、录制中心、最多两个房间）；`ACTION_OPEN`（:62）和 `openRoute`（:78，通知用）；`receive`（:221，标 `HANDLED` 防重复）；文件：`sharedUris`（:293）、`stage`（:318，工作线程、限 20 个 / 256 MB / 名字 120 字）、`displayName`、`safeName`；引擎启动时清掉上次留下的缓存 |
-| `apps/pure_live/android/app/src/main/AndroidManifest.xml` | `VIEW`（:81-98：`mystyle`、`purelive`、`file`、`content` 和播放列表、节目单类型）、`SEND`（:100-111）、`SEND_MULTIPLE`（:112-123）过滤器；`android.app.shortcuts` 指向 `share_targets.xml`（:124） |
-| `apps/pure_live/android/app/src/main/res/xml/share_targets.xml` | 照 3.x 的 share-target 声明（类别 `com.mystyle.purelive.dynamic_share_target`）；没有发布带这个类别的快捷方式，所以系统分享面板里没有“直接分享到某个房间”的目标（3.x 也没有） |
+| `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/ShareIntakePlugin.kt`（385 行） | 通道 `swipe_world/share_intake`：`listen`（积下的一次给完）、`clipboardStamp`（:185，API 26+ 读 `primaryClipDescription.timestamp`，空时 -1）、`setRecentRooms` → `setShortcuts`（:139，搜索、录制中心、最多两个房间）；`ACTION_OPEN`（:62）和 `openRoute`（:78，通知用）；`receive`（:221，标 `HANDLED` 防重复）；文件：`sharedUris`（:293）、`stage`（:318，工作线程、限 20 个 / 256 MB / 名字 120 字）、`displayName`、`safeName`；引擎启动时清掉上次留下的缓存 |
+| `apps/swipe_world/android/app/src/main/AndroidManifest.xml` | `VIEW`（:81-98：`mystyle`、`swipeworld`、`file`、`content` 和播放列表、节目单类型）、`SEND`（:100-111）、`SEND_MULTIPLE`（:112-123）过滤器；`android.app.shortcuts` 指向 `share_targets.xml`（:124） |
+| `apps/swipe_world/android/app/src/main/res/xml/share_targets.xml` | 照 3.x 的 share-target 声明（类别 `com.tudoukey.swipeworld.dynamic_share_target`）；没有发布带这个类别的快捷方式，所以系统分享面板里没有“直接分享到某个房间”的目标（3.x 也没有） |
 | `.../res/values/strings.xml`、`values-en/strings.xml`；`res/drawable/ic_shortcut_*.xml` | 快捷方式文字（“搜索直播”“录制中心”）和图标 |
-| `apps/pure_live/lib/platform/share_channel.dart`（148 行） | `SharedPayload`（:15，`route`、`task`、`room`、`text`、`files`）、`ShareChannel`（:75：`listen` :90、`clipboardStamp` :110、`setRecentRooms` :123）、`releaseSharedFile`（:140，导入后删缓存） |
-| `apps/pure_live/lib/app/intake/share_intake.dart`（280 行） | `ShareOutcome`（:18）、`ShareIntake`（:52：`openableRoutes` :75、`ingest` :105）：照 3.x 的顺序判断，提示文字照 A14.1 c10、c11 |
-| `apps/pure_live/lib/app/intake/clipboard_rooms.dart`（117 行） | `readClipboardText`（:13）、`ClipboardRoomWatcher`（:34：`resumeDelay` 1 秒 :42、`check` :88） |
-| `apps/pure_live/lib/app/intake/system_intake.dart`（124 行） | `SystemIntake.start`（:32）：接剪贴板、分享、最近房间快捷方式、启动画面深浅色；`openOutsidePage`（:77，同一页已在最上面时替换，不叠两层）；`appNavigatorReady`（:111，等过了启动页再弹框，最多 10 秒） |
-| `apps/pure_live/lib/shared/rooms/share_code.dart`（204 行） | `encodeRoomShareCode`（:19）、`decodeRoomShareCode`（:69，在文字里找候选 :82，MessagePack 解码 :114）；自己复制过、分享出去的文字 `OwnClipboardTexts`（:181） |
-| `apps/pure_live/lib/shared/rooms/room_prompt.dart`（116 行） | `showRoomPrompt`（:25）、`RoomPromptDialog`（:44），A06.3 的确认框 |
-| `apps/pure_live/lib/platform/plugins.dart`（147 行） | `installPluginHooks`（:37：系统分享面板、清图片磁盘缓存、打开文件、Android 打开目录、扫码相机、内置浏览器检测）、`pluginOverrides`（:49：网络电视、备份、录制目录、下载目录的系统选择器，手机上分享日志文件） |
-| `apps/pure_live/lib/app/network.dart`（87 行） | `NetworkKind`、`networkProbeProvider`（connectivity_plus） |
-| `apps/pure_live/lib/shared/qr_scan.dart`（475 行）、`shared/in_app_web.dart`（175 行） | 扫码页（mobile_scanner，ML Kit 模型打包进 APK）；内置浏览器（flutter_inappwebview 6.2.0-beta，只放行 http(s)） |
+| `apps/swipe_world/lib/platform/share_channel.dart`（148 行） | `SharedPayload`（:15，`route`、`task`、`room`、`text`、`files`）、`ShareChannel`（:75：`listen` :90、`clipboardStamp` :110、`setRecentRooms` :123）、`releaseSharedFile`（:140，导入后删缓存） |
+| `apps/swipe_world/lib/app/intake/share_intake.dart`（280 行） | `ShareOutcome`（:18）、`ShareIntake`（:52：`openableRoutes` :75、`ingest` :105）：照 3.x 的顺序判断，提示文字照 A14.1 c10、c11 |
+| `apps/swipe_world/lib/app/intake/clipboard_rooms.dart`（117 行） | `readClipboardText`（:13）、`ClipboardRoomWatcher`（:34：`resumeDelay` 1 秒 :42、`check` :88） |
+| `apps/swipe_world/lib/app/intake/system_intake.dart`（124 行） | `SystemIntake.start`（:32）：接剪贴板、分享、最近房间快捷方式、启动画面深浅色；`openOutsidePage`（:77，同一页已在最上面时替换，不叠两层）；`appNavigatorReady`（:111，等过了启动页再弹框，最多 10 秒） |
+| `apps/swipe_world/lib/shared/rooms/share_code.dart`（204 行） | `encodeRoomShareCode`（:19）、`decodeRoomShareCode`（:69，在文字里找候选 :82，MessagePack 解码 :114）；自己复制过、分享出去的文字 `OwnClipboardTexts`（:181） |
+| `apps/swipe_world/lib/shared/rooms/room_prompt.dart`（116 行） | `showRoomPrompt`（:25）、`RoomPromptDialog`（:44），A06.3 的确认框 |
+| `apps/swipe_world/lib/platform/plugins.dart`（147 行） | `installPluginHooks`（:37：系统分享面板、清图片磁盘缓存、打开文件、Android 打开目录、扫码相机、内置浏览器检测）、`pluginOverrides`（:49：网络电视、备份、录制目录、下载目录的系统选择器，手机上分享日志文件） |
+| `apps/swipe_world/lib/app/network.dart`（87 行） | `NetworkKind`、`networkProbeProvider`（connectivity_plus） |
+| `apps/swipe_world/lib/shared/qr_scan.dart`（475 行）、`shared/in_app_web.dart`（175 行） | 扫码页（mobile_scanner，ML Kit 模型打包进 APK）；内置浏览器（flutter_inappwebview 6.2.0-beta，只放行 http(s)） |
 
 测试：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/pure_live/test/intake_test.dart`（15 个） | 口令（往返、夹在文字里、标准 Base64 和整数房间号、不可用的房间号）；剪贴板（只问一次、自己的不问、开关关了不读、变化时间没变不读、回前台 1 秒后才读）；分享（快捷方式和通知的页面和房间、口令先问、链接先提示再进房、短链接失败、平台下线、没有链接的文字、不认识的文件、播放列表导入）；最近两个房间；通道数据解析 |
-| `apps/pure_live/test/plugins_test.dart`（8 个） | 图片缓存清除和定时刷新封面；网络类型；断网预检和移动数据提示；扫码按钮；窗口位置和自启项；标题栏；内置浏览器只放行 http(s)、哔哩哔哩网页登录的落地判断 |
-| `apps/pure_live/test/features/toolbox/toolbox_page_test.dart` | 工具箱粘贴口令进房 |
-| `apps/pure_live/test/platform/system_surfaces_test.dart` | 快捷方式文字中英文都有（:274） |
+| `apps/swipe_world/test/intake_test.dart`（15 个） | 口令（往返、夹在文字里、标准 Base64 和整数房间号、不可用的房间号）；剪贴板（只问一次、自己的不问、开关关了不读、变化时间没变不读、回前台 1 秒后才读）；分享（快捷方式和通知的页面和房间、口令先问、链接先提示再进房、短链接失败、平台下线、没有链接的文字、不认识的文件、播放列表导入）；最近两个房间；通道数据解析 |
+| `apps/swipe_world/test/plugins_test.dart`（8 个） | 图片缓存清除和定时刷新封面；网络类型；断网预检和移动数据提示；扫码按钮；窗口位置和自启项；标题栏；内置浏览器只放行 http(s)、哔哩哔哩网页登录的落地判断 |
+| `apps/swipe_world/test/features/toolbox/toolbox_page_test.dart` | 工具箱粘贴口令进房 |
+| `apps/swipe_world/test/platform/system_surfaces_test.dart` | 快捷方式文字中英文都有（:274） |
 
 ## 3.x 基线
 
@@ -95,12 +95,12 @@
 
 - D-004（只做 Android）、D-018（新设置 `detectClipboardRooms` 只加不改，3.x 的键不动）、D-019（真机只点测试包）。
 - A14.1 c3、c5、c15（快捷方式和通知打开页面）、c10、c11（分享的提示文字）；A06.3（确认框）；O03.2 的 X2（剪贴板只认口令）。
-- 安全：`MainActivity` 是导出的（启动器要用），任何应用都能发 `com.mystyle.purelive.OPEN`；能打开的页面只放行两个（原生 `OPENABLE_ROUTES` 和 Dart `openableRoutes` 各查一次），录制任务 id 限 200 字、只用来定位；改这里时保持两边一致。
+- 安全：`MainActivity` 是导出的（启动器要用），任何应用都能发 `com.tudoukey.swipeworld.OPEN`；能打开的页面只放行两个（原生 `OPENABLE_ROUTES` 和 Dart `openableRoutes` 各查一次），录制任务 id 限 200 字、只用来定位；改这里时保持两边一致。
 
 ## 测试和验证
 
-- 自动测试：`cd apps/pure_live && flutter test test/intake_test.dart test/plugins_test.dart test/features/toolbox/toolbox_page_test.dart`。原生的意图分派、文件复制、快捷方式、剪贴板时间只能在真机看。
-- 真机：CHECKLIST 第 1 节第 14 条（分享）、第 4 节第 11 条（剪贴板口令和文件分享）；用 `adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "<链接或口令>" com.mystyle.purelive.v4dev/com.mystyle.purelive.MainActivity` 模拟分享。
+- 自动测试：`cd apps/swipe_world && flutter test test/intake_test.dart test/plugins_test.dart test/features/toolbox/toolbox_page_test.dart`。原生的意图分派、文件复制、快捷方式、剪贴板时间只能在真机看。
+- 真机：CHECKLIST 第 1 节第 14 条（分享）、第 4 节第 11 条（剪贴板口令和文件分享）；用 `adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "<链接或口令>" com.tudoukey.swipeworld.v4dev/com.tudoukey.swipeworld.MainActivity` 模拟分享。
 
 ## 路线
 

@@ -1,7 +1,7 @@
 # H05.1 录制通知按状态写标题，“录制已停止”提醒换新图标：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz，`192.168.1.2:5555`）
-- 构建：`com.mystyle.purelive.v4dev`，合并后的 master，提交 `727d1fc98` 或更新（含 `79ecb5d2b`；A10.3 的 verify 用同一个构建，两边一起做）；debug 或 profile 都行
+- 构建：`com.tudoukey.swipeworld.v4dev`，合并后的 master，提交 `727d1fc98` 或更新（含 `79ecb5d2b`；A10.3 的 verify 用同一个构建，两边一起做）；debug 或 profile 都行
 - 日期：（验证时填）；验证人：（验证时填）
 - 准备：关注里有两个正在直播的国内直播间（哔哩哔哩或斗鱼，下面叫 A、B）；设置 → 通知权限已允许；录制设置先保持默认（“自动断线重连”开、开播检测关）。每次点按前确认前台是测试包（`adb shell dumpsys activity activities | grep -m1 ResumedActivity`），不碰 3.x 和正式包。截图放本文件夹的 `verify/`。
 
@@ -16,15 +16,15 @@
 | 7. 录制设置 → 关掉“自动断线重连”；进 A 直播间开始录制，等写文件后按 Home 回桌面，开飞行模式 | 半分钟内通知栏出现“录制已停止 · A 的主播名”，正文“录制出错停止了。已录下的 m:ss 已保存，回到应用可以重新开始。”；状态栏小图标是**开口圆环加“!”**，和第 2 步的图标明显不同 | | `verify/07.jpg` |
 | 8. 关飞行模式，点这条提醒 | 打开录制中心，滚到 A 的任务并闪一圈主色描边（A08.5 c3）；提醒自动消失 | | `verify/08.jpg` |
 | 9. 重复第 7 步，但不按 Home、停在直播间里 | **不**出现“录制已停止”提醒（应用在前台时普通失败不提醒）；录制按钮变成失败的样子 | | — |
-| 10. （可选）录制中按 Home，在电脑上执行 `adb shell am stopservice -n com.mystyle.purelive.v4dev/com.mystyle.purelive.RecorderForegroundService` | 出现“录制已停止 · …”，正文“后台录制被系统停掉了。……”；命令被系统拒绝时记下输出，这一步跳过 | | `verify/10.jpg` |
+| 10. （可选）录制中按 Home，在电脑上执行 `adb shell am stopservice -n com.tudoukey.swipeworld.v4dev/com.tudoukey.swipeworld.RecorderForegroundService` | 出现“录制已停止 · …”，正文“后台录制被系统停掉了。……”；命令被系统拒绝时记下输出，这一步跳过 | | `verify/10.jpg` |
 | 11. 把录制设置的“自动断线重连”改回开，删掉测试产生的失败任务，清掉通知 | — | | — |
 
 ## 结论
 
 - 通过：登记表 `docs/tasks.toml` 的 H05.1 改成“完成”，写日期（和 A10.3 同一天就一起改）；运行 `python3 tools/docs/docs.py`。
 - 不通过：
-  - 标题不对：看 `apps/pure_live/lib/app/recording_notice.dart:59-64`（`_oneTitleKey`）和任务当时的状态；标题不刷新看 `apps/pure_live/lib/platform/recording_platform.dart:216`（`refresh` 只在服务开着、文字变了时发）。
-  - 小图标不对：看 `apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/RecorderForegroundService.kt:135`（提醒）、`:331`（前台通知）。
+  - 标题不对：看 `apps/swipe_world/lib/app/recording_notice.dart:59-64`（`_oneTitleKey`）和任务当时的状态；标题不刷新看 `apps/swipe_world/lib/platform/recording_platform.dart:216`（`refresh` 只在服务开着、文字变了时发）。
+  - 小图标不对：看 `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/RecorderForegroundService.kt:135`（提醒）、`:331`（前台通知）。
   - 不出提醒：看 `recording_notice.dart:152-153`（只在变成“录制失败”且被系统停掉或不在前台时发）和通知权限。
   - 开新任务（H05 下）或在本文件夹记 `record.md` 后修。
 - 第 7 步不要用“等重试用完”来造失败：H01.5 之前，断网先触发的 EOF 会让任务无限快速重连，等不到失败（见 [H01.5](../../H01-录制核心/H01.5-主播下播后不再无限快速重试/README.md)）；所以这里先关“自动断线重连”。

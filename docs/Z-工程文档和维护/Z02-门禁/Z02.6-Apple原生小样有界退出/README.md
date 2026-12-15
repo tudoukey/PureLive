@@ -2,7 +2,7 @@
 
 ## 问题和范围
 
-5.4.13 的构建作业 40094134969 已完成四个 Apple 正式包、正常启动和 iOS 原生小样；macOS 也已打印 available=true、exit_code=0、bytes=16078、passed=true，随后步骤长期不结束。代码中的 EXIT trap 只发 TERM 后无限 wait，作业取消后日志显示清理遗留 PureLive 进程。成功的产物上传步骤和原取消状态必须分别保留。
+5.4.13 的构建作业 40094134969 已完成四个 Apple 正式包、正常启动和 iOS 原生小样；macOS 也已打印 available=true、exit_code=0、bytes=16078、passed=true，随后步骤长期不结束。代码中的 EXIT trap 只发 TERM 后无限 wait，作业取消后日志显示清理遗留 SwipeWorld 进程。成功的产物上传步骤和原取消状态必须分别保留。
 
 ## 修改
 
@@ -17,6 +17,6 @@
 变更前挂起日志、四包哈希和两端输出保留本地。推送前运行完整 all/14；工作流 shell 语法及 shellcheck 检查；追加作业需核对指定源 SHA、包清单、签名、运行日志及全部截图。原生结果独立检查 WAV 文件头和完整数据。
 
 
-完整 all/14、实际忽略 TERM 的进程清理回归通过；两个固定源和最终 ZIP 的独立作业及全部 24 帧核验通过。工作流单独由 [PR #44](https://github.com/wzgrx/PureLive/pull/44) 合并，应用源和十包仍固定原发布提交。原构建 cancelled 与成功的打包、上传及两端原生 WAV 证据分别保留，未改写原流水线结论。
+完整 all/14、实际忽略 TERM 的进程清理回归通过；两个固定源和最终 ZIP 的独立作业及全部 24 帧核验通过。工作流单独由 [PR #44](https://github.com/tudoukey/SwipeWorld/pull/44) 合并，应用源和十包仍固定原发布提交。原构建 cancelled 与成功的打包、上传及两端原生 WAV 证据分别保留，未改写原流水线结论。
 
 独立作业的四张菜单调用后帧只有正常首页／菜单栏高亮，未拍到展开下拉；不计为四次实际展开菜单截图。实际 Edit 下拉展开由正常构建同一候选应用的 macos-menu.png 覆盖。最终 ZIP 的等待和关窗重开有独立逐图证据。

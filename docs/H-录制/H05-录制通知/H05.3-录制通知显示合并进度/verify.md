@@ -1,7 +1,7 @@
 # H05.3 录制通知在合并时显示进度：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz，`192.168.1.2:5555`）
-- 构建：`com.mystyle.purelive.v4dev`，含 `[H05.3]` 提交的 master（debug 或 profile 都行；可以和 H05.2 的 verify 用同一个构建）
+- 构建：`com.tudoukey.swipeworld.v4dev`，含 `[H05.3]` 提交的 master（debug 或 profile 都行；可以和 H05.2 的 verify 用同一个构建）
 - 日期：（验证时填）；验证人：（验证时填）
 - 准备：关注里有两个正在直播的国内直播间（下面叫 A、B）；录制设置的分段时长设 5 分钟。每次点按前确认前台是测试包，不碰 3.x 和正式包。截图放本文件夹的 `verify/`。
 
@@ -17,7 +17,7 @@
 
 - 通过：登记表 `docs/tasks.toml` 的 H05.3 改成“完成”，写日期；运行 `python3 tools/docs/docs.py`。
 - 不通过：
-  - 没有百分比：看 `apps/pure_live/lib/app/recording_notice.dart:57`（只在一个任务、`processing`、FFmpeg 报了进度时有）。
-  - 百分比不动或跳得慢：看 `apps/pure_live/lib/platform/recording_platform.dart:229-280`（节流，每秒最多一次，到点补发最新的）。
-  - 没有进度条或进度条不消失：看 `apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/RecorderForegroundService.kt:352-353`。
+  - 没有百分比：看 `apps/swipe_world/lib/app/recording_notice.dart:57`（只在一个任务、`processing`、FFmpeg 报了进度时有）。
+  - 百分比不动或跳得慢：看 `apps/swipe_world/lib/platform/recording_platform.dart:229-280`（节流，每秒最多一次，到点补发最新的）。
+  - 没有进度条或进度条不消失：看 `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/RecorderForegroundService.kt:352-353`。
   - 整理时还有计时：看 `recording_notice.dart:52`（`since` 只算录制中、重连中）。

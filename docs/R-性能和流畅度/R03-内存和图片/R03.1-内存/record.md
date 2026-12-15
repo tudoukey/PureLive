@@ -4,7 +4,7 @@
 
 用户要求快速测试：五个场景里做了三个、各一次（任务书原定每个场景两次、含 1 小时播放和多画面 30 分钟）。
 
-- 设备：K90（Android 17，16 GB），Wi-Fi，测试包 `com.mystyle.purelive.v4dev`（profile，5.1.0）；每个场景前 `am force-stop` 再启动。数字是 `dumpsys meminfo` 的 TOTAL PSS（KB 换成 MB）。
+- 设备：K90（Android 17，16 GB），Wi-Fi，测试包 `com.tudoukey.swipeworld.v4dev`（profile，5.1.0）；每个场景前 `am force-stop` 再启动。数字是 `dumpsys meminfo` 的 TOTAL PSS（KB 换成 MB）。
 
 | 场景 | 采样 | 结果 | 判定 |
 |---|---|---|---|

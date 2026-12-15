@@ -3,7 +3,7 @@
 - 日期：2026-10-02
 - 设计：[docs/D-弹幕/D03-飞行弹幕引擎/D03.1-飞行弹幕渲染/README.md](README.md)（第 1 版，用户已确认；待选 H-A～H-D 全按建议 A）
 - 同批：R02.1（刷新率）、O05.1、D05.1、A08.4（[docs/TASKS.md](../../../TASKS.md)）
-- 改动的文件：`apps/pure_live/lib/shared/danmaku/danmaku_overlay.dart`（重写）、`danmaku_settings.dart`；`features/live_play/player/player_view.dart`、`danmaku/chat_list.dart`
+- 改动的文件：`apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`（重写）、`danmaku_settings.dart`；`features/live_play/player/player_view.dart`、`danmaku/chat_list.dart`
 - 只做 Android；没有往手机安装
 
 ## 逐条对照
@@ -41,7 +41,7 @@
 
 ## 测试
 
-新增 11 个（`apps/pure_live/test/shared/danmaku_overlay_test.dart`）：轨道 26 和居中、60/90/120/144 赫兹下每秒都走 120 像素、整数分之一的表、手动 30 帧每秒画约 30 次和 120 赫兹隔帧画、改样式不清屏且各走各的速度、透明度进颜色且同内容只排版一次、排队（两条轨道 6 条、5 秒过期、每帧 4 条）、字体和纯文字和表情图、命中和停住、暂停时本地弹幕照常、撤回。直播间里（`live_play_page_test.dart`）新增 3 个，见 D05.1、A08.4 的记录。原有测试没有冲突，没有改。
+新增 11 个（`apps/swipe_world/test/shared/danmaku_overlay_test.dart`）：轨道 26 和居中、60/90/120/144 赫兹下每秒都走 120 像素、整数分之一的表、手动 30 帧每秒画约 30 次和 120 赫兹隔帧画、改样式不清屏且各走各的速度、透明度进颜色且同内容只排版一次、排队（两条轨道 6 条、5 秒过期、每帧 4 条）、字体和纯文字和表情图、命中和停住、暂停时本地弹幕照常、撤回。直播间里（`live_play_page_test.dart`）新增 3 个，见 D05.1、A08.4 的记录。原有测试没有冲突，没有改。
 
 ## 没验证的
 

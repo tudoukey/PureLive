@@ -14,7 +14,7 @@ RESOLVER = ROOT / 'third_party/flutter_webrtc/third_party/CMakeLists.txt'
 @unittest.skipUnless(shutil.which('cmake'), 'CMake is required for the native cache regression')
 class WebRtcBinaryCacheTest(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix='purelive-webrtc-cache-')
+        self.temp = tempfile.TemporaryDirectory(prefix='swipeworld-webrtc-cache-')
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.vendor = self.root / 'vendor'

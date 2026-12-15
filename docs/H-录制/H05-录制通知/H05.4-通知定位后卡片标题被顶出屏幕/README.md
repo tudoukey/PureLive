@@ -11,7 +11,7 @@
 ## 现状
 
 - K90：只录一个任务（列表第一张）时，定位后列表往下滚了一截，卡片的标题行被筛选栏下面的边缘盖住，只看到“录制中”状态卡。
-- 代码：`apps/pure_live/lib/features/recorder/recorder_page.dart` `_reveal` 用 `Scrollable.ensureVisible(alignment: 0.2)`；第一张卡本来就在顶上，不该滚。怀疑是定位时卡片还在长高（状态卡刷新）或高亮包了一层改变了测量。
+- 代码：`apps/swipe_world/lib/features/recorder/recorder_page.dart` `_reveal` 用 `Scrollable.ensureVisible(alignment: 0.2)`；第一张卡本来就在顶上，不该滚。怀疑是定位时卡片还在长高（状态卡刷新）或高亮包了一层改变了测量。
 
 ## 方案
 

@@ -9,7 +9,7 @@
 
 ## 2026-10-29 发布与原生验收
 
-源码`27d6465798d9bc2098e9a5c5e5c7154984096522`，树`b471316d4304f168b54e769001d5d667a56a87d9`，完整all/14通过。十包同源构建并与GitHub摘要一致；[5.4.20](https://github.com/wzgrx/PureLive/releases/tag/v5.4.20)已公开，PR#92合并`8b165039c6b660dcf79f9b6ae51ae3baff124eb9`。
+源码`27d6465798d9bc2098e9a5c5e5c7154984096522`，树`b471316d4304f168b54e769001d5d667a56a87d9`，完整all/14通过。十包同源构建并与GitHub摘要一致；[5.4.20](https://github.com/tudoukey/SwipeWorld/releases/tag/v5.4.20)已公开，PR#92合并`8b165039c6b660dcf79f9b6ae51ae3baff124eb9`。
 
 实际原生验证与失败尝试见verify.md。K90、原Sony/Huawei电视、原Win10显卡/显示器组合和iPhone真机未验收；不以模拟器结果替代这些证据。
 

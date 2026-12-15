@@ -16,9 +16,9 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- `apps/pure_live/lib/features/live_play/layout/room_info_bar.dart`：`RoomInfoBar` `:26`、`_TitleLine` `:90`、`AudienceStrip` `:193-240`（`Wrap`，spacing 14）。
-- `apps/pure_live/lib/features/live_play/logic/room_layout.dart:58-70`：`roomWideMinWidth = 840`、`roomCompactMaxHeight = 480`、`roomPageLayout`。
-- `apps/pure_live/lib/features/live_play/live_play_page.dart:1087-1110`（`_buildInline` 选布局）、`:913`（`_withSidePanel`）、`:947`（`_withPanelAtBottom`）。
+- `apps/swipe_world/lib/features/live_play/layout/room_info_bar.dart`：`RoomInfoBar` `:26`、`_TitleLine` `:90`、`AudienceStrip` `:193-240`（`Wrap`，spacing 14）。
+- `apps/swipe_world/lib/features/live_play/logic/room_layout.dart:58-70`：`roomWideMinWidth = 840`、`roomCompactMaxHeight = 480`、`roomPageLayout`。
+- `apps/swipe_world/lib/features/live_play/live_play_page.dart:1087-1110`（`_buildInline` 选布局）、`:913`（`_withSidePanel`）、`:947`（`_withPanelAtBottom`）。
 - 竖屏流：`portraitPanelEligible`、`Settings.portraitLayoutMode`、`portraitFullscreenPolicy`（`live_play_page.dart:515-520`）；本地弹幕输入框 `features/live_play/local_interaction/local_composer.dart`（`localComposerCollapseWidth` 180 `:26`、`LocalComposerBelow` `:437`）。
 
 ## 3.x 基线
@@ -62,8 +62,8 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`；分支 `ai/A07.17` 或本机工作区；提交信息以 `[A07.17]` 开头（英文）；不推 master。
-- 提交前：`apps/pure_live` 跑 format、analyze、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- `source ~/tools/swipeworld-env.sh`；分支 `ai/A07.17` 或本机工作区；提交信息以 `[A07.17]` 开头（英文）；不推 master。
+- 提交前：`apps/swipe_world` 跑 format、analyze、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时
 

@@ -7,7 +7,7 @@
 - 包括：
   - `packages/live_core/lib/src/` 里不属于某个平台的文件：模型 `live_room.dart`、`audience.dart`、`live_area.dart`、`live_message.dart`；接口 `live_site.dart`、`live_danmaku.dart`、`input_recipe.dart`；取流公共件 `play_line.dart`、`hls_source_query_policy.dart`、`hls_master.dart`、`quality_label.dart`；错误 `site_error.dart`；读取工具 `json.dart`、`html.dart`、`convert.dart`；平台编号和注册表 `sites.dart`；对外导出 `packages/live_core/lib/live_core.dart`。
   - 合并和补齐的规则：`LiveRoom.mergeFrom`、`fillFromDetail`、`withAudienceFallbackFrom`、`pendingAfterError`。
-  - 应用里建注册表的地方 `apps/pure_live/lib/app/platforms.dart` 的 `buildSiteRegistry`（哪个平台带什么依赖）。
+  - 应用里建注册表的地方 `apps/swipe_world/lib/app/platforms.dart` 的 `buildSiteRegistry`（哪个平台带什么依赖）。
 - 不包括（归哪里）：
   - 各平台自己的解析和请求（`sites/<平台>/`）→ [E01](../E01-国内五大平台/README.md)、[E02](../E02-其他国内平台/README.md)、[E03](../E03-海外平台/README.md)。
   - 链接和分享口令（`links.dart`）→ [E04](../E04-链接解析和分享口令/README.md)。
@@ -23,7 +23,7 @@
   - 刷新不会把存下的名字、标题、封面冲掉（`mergeFrom` 空值保留，UPGRADES X-2）；下播再开播不会显示上一场的开播时间（`startedAt`、`restriction` 状态变了就清掉）；
   - 大小写不同的同一个房间（`LPL`、`lpl`）只算一个关注（`SiteIds.caseInsensitiveRoomIds`，`sites.dart:223`，10 个平台）。
 - 内部怎么工作：
-  - 启动时 `apps/pure_live/lib/app/bootstrap.dart:186` 调 `buildSiteRegistry`（`platforms.dart:135-188`）建 `SiteRegistry`（`sites.dart:263`），每个平台一个工厂，第一次用到时创建、之后复用（3.x 每次 `Sites.of` 都新建）；应用里经 `sitesProvider`（`app/services.dart:112`）取。依赖：所有平台共用一个 `LiveHttp`（按平台走代理）、`CookieVault`（`StoreCookieVault` `:52`）；哔哩哔哩带 `storedUid`，斗鱼带续期 `StoreDouyuLogin`（`:68`），虎牙、快手、Twitch、映客、TikTok、酷狗、百度、17LIVE 带 `preferH264`，niconico、FC2 带代理策略（座位和控制连接是 WebSocket），Kick 只在有原生 HTTP 通道（`PlatformDeps.kickApi`，`:126`）时登记，网络电视在 `iptv` 不为空时登记。
+  - 启动时 `apps/swipe_world/lib/app/bootstrap.dart:186` 调 `buildSiteRegistry`（`platforms.dart:135-188`）建 `SiteRegistry`（`sites.dart:263`），每个平台一个工厂，第一次用到时创建、之后复用（3.x 每次 `Sites.of` 都新建）；应用里经 `sitesProvider`（`app/services.dart:112`）取。依赖：所有平台共用一个 `LiveHttp`（按平台走代理）、`CookieVault`（`StoreCookieVault` `:52`）；哔哩哔哩带 `storedUid`，斗鱼带续期 `StoreDouyuLogin`（`:68`），虎牙、快手、Twitch、映客、TikTok、酷狗、百度、17LIVE 带 `preferH264`，niconico、FC2 带代理策略（座位和控制连接是 WebSocket），Kick 只在有原生 HTTP 通道（`PlatformDeps.kickApi`，`:126`）时登记，网络电视在 `iptv` 不为空时登记。
   - 直播间（`features/live_play/logic/room_controller.dart`）：`getRoomDetail`（`:370`）→ `withAudienceFallbackFrom(requested).fillFromDetail(requested)`（`:384`）→ 关注快照 `follows.update`（`mergeFrom`）→ 能播时 `LiveQualityDiscoveryScope.discover`（`live_site.dart:486`）→ 扩展 `resolvePlayUrls`（`:421`）拿 `LivePlayUrlResolution`（线路或输入配方）→ `resolveAppliedPlayQuality`（`:224`）定显示的清晰度 → 第一次播起来后写观看记录（`:438-441`）。
   - 可选能力用 `is` 判断：录制前的严格详情 `LiveSiteRecordRoomResolver`、关注卡的轻量刷新 `LiveSiteRoomRefresher`、恢复时重新取地址 `LivePlayRecoveryResolver`、签名地址的续期时间 `LivePlayLeaseMetadata`、目录分页 `LiveSiteDirectoryPager`、Cookie 被拒 `LiveSiteCookieRefusals`（`live_site.dart:277-416`）。
 - 完成度（和 3.x 对照）：
@@ -49,7 +49,7 @@
 | `json.dart`（136）、`html.dart`（235）、`convert.dart`（2）、`aes.dart`（266）、`tars.dart`（448） | 宽松 JSON 读取、`normalizeImageUrl`（`json.dart:123`）、去占位字符；HTML 读取；AES（斗鱼、抖音等）；TARS/WUP（虎牙） | 各平台 |
 | `live_danmaku.dart`（64） | 3.x 的 `LiveDanmaku`、`EmptyDanmaku`；现在没人用（见已知问题） | E05.1 |
 
-应用（`apps/pure_live/lib/app/`）：
+应用（`apps/swipe_world/lib/app/`）：
 
 | 文件 | 职责 |
 |---|---|

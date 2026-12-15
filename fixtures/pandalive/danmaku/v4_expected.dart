@@ -1,7 +1,7 @@
 // Writes fixtures/pandalive/danmaku/S07-live/expected.json: what the archived
 // v4 PandaTV chat code sent and read in the recording
 // (docs/modules/M5.21-pandalive.md, "与归档 v4 的对照"). 3.x had no PandaTV
-// chat, and pure_live_TV has none either (`EmptyDanmaku`), so the archived
+// chat, and SwipeWorld_TV has none either (`EmptyDanmaku`), so the archived
 // v4 is the only earlier implementation; it recorded this sample itself.
 //
 // Below the harness, `PandaliveProtocol` is copied verbatim from archive/v4

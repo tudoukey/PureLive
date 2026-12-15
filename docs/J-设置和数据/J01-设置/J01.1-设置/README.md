@@ -37,7 +37,7 @@
 
 ## 验证
 
-- 自动测试：`cd apps/pure_live && flutter test test/features/settings/`；注册表的范围和夹紧在 `packages/live_store/test/stores_test.dart`。
+- 自动测试：`cd apps/swipe_world && flutter test test/features/settings/`；注册表的范围和夹紧在 `packages/live_store/test/stores_test.dart`。
 - 真机：当时没装到手机；之后 S02.2、S02.3 在 K90 上用过设置页（改画质、弹幕、刷新率），没有逐页走。设置页的逐页真机由 A11 的各任务和 [S03.1](../../../S-质量和验证/S03-统一验证/README.md) 统一验证覆盖。登记表按当时“构建通过 + 单元测试”记成“完成”。
 
 ## 留下的问题

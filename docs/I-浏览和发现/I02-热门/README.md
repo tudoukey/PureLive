@@ -5,8 +5,8 @@
 ## 范围
 
 - 包括：
-  - 热门的数据：`apps/pure_live/lib/features/popular/popular_catalog.dart`（`PopularCatalog`：每个平台一个 `RoomFeed`、排序设置变了标旧、可见规则）、`popular_page.dart` 里的加载时机（平台列表、停稳 80 毫秒再加载、700 毫秒后预取下一个、后台回来刷新、首选平台）、`popular_grid.dart` 的平台说明取词（`popularNoticeOf`）。
-  - 共用的取数：`apps/pure_live/lib/shared/rooms/room_feed.dart` 的 `RoomFeed`、四种 `RoomSource`（`DirectorySource`、`WindowSource`、`PagedSource`、`SingleSource`）、`popularWindowSizes`、`popularSourceFor`；分区用的 `AreaRoomSource`、`areaRoomLoader`、`areaRoomPageSize` 写在同一个文件，行为归 [I03](../I03-分区/README.md)。
+  - 热门的数据：`apps/swipe_world/lib/features/popular/popular_catalog.dart`（`PopularCatalog`：每个平台一个 `RoomFeed`、排序设置变了标旧、可见规则）、`popular_page.dart` 里的加载时机（平台列表、停稳 80 毫秒再加载、700 毫秒后预取下一个、后台回来刷新、首选平台）、`popular_grid.dart` 的平台说明取词（`popularNoticeOf`）。
+  - 共用的取数：`apps/swipe_world/lib/shared/rooms/room_feed.dart` 的 `RoomFeed`、四种 `RoomSource`（`DirectorySource`、`WindowSource`、`PagedSource`、`SingleSource`）、`popularWindowSizes`、`popularSourceFor`；分区用的 `AreaRoomSource`、`areaRoomLoader`、`areaRoomPageSize` 写在同一个文件，行为归 [I03](../I03-分区/README.md)。
   - 列表共用的规则：`shared/rooms/room_cards.dart` 的 `cannotPlayHere`、`signedInOn`、`AudiencePolicy.rank`（按人数排）、`mixesPlatforms`；`shared/rooms/room_texts.dart` 的 `describeLoadError`、`isLoginError`；`shared/rooms/paging.dart` 的 `phonePageSize`、`usesDesktopPages`、`pageSizesOf`（每页条数的规则）；`app/network.dart` 的 `MobileDataNotice.precheck`（刷新前查断网和移动网络，网络类型本身归 Q04）。
 - 不包括（归哪里）：
   - 热门页、平台标签、“全部平台”面板、卡片、网格、骨架、翻页栏、横幅、状态页**长什么样** → [A09.2 热门](../../A-界面设计/A09-浏览界面/A09.2-热门/README.md)、[A09.1 房间卡片](../../A-界面设计/A09-浏览界面/A09.1-房间卡片/README.md)；`shared/rooms/room_grid.dart` 的 `RoomFeedView`（列表外壳：下拉刷新、离底 600 自动加载、电脑页码和 ← →、页脚）是界面，归 A09，这里只管它调 `RoomFeed` 的哪个方法。
@@ -55,21 +55,21 @@ popularSourceFor（:146）：
 
 | 文件 | 职责 |
 |---|---|
-| `apps/pure_live/lib/features/popular/popular_catalog.dart`（95 行） | `PopularCatalog`（`:14`）：`currentPlatform`、`pageSize`（电脑选的每页条数，会话内记住）、`visible`（`:47`）、`feedOf`（`:51`）、`_settingChanged`（`:60-77`：隐藏设置 → 只重画；实时在线设置 → 全部标旧、160 毫秒后刷新当前）；`popularCatalogProvider`（`:91`） |
+| `apps/swipe_world/lib/features/popular/popular_catalog.dart`（95 行） | `PopularCatalog`（`:14`）：`currentPlatform`、`pageSize`（电脑选的每页条数，会话内记住）、`visible`（`:47`）、`feedOf`（`:51`）、`_settingChanged`（`:60-77`：隐藏设置 → 只重画；实时在线设置 → 全部标旧、160 毫秒后刷新当前）；`popularCatalogProvider`（`:91`） |
 | `features/popular/popular_page.dart`（373） | `PopularPage`（`:33`）：`_firstCount`（`:74`，手机 20、电脑按每页条数）、`_resumed`（`:80`）、`_syncTabs`（`:93`）、`_tabChanged`（`:123`，80 毫秒 `:134`）、`_load`（`:137`，700 毫秒预取 `:145`）、`_pickPlatform`（`:152`）；`PlatformPicker`（`:225`，“全部平台”，界面归 A09.2） |
 | `features/popular/popular_grid.dart`（49） | `popularNoticeOf`（`:14`）、`PopularPlatformView`（`:23`，把一个平台的 `RoomFeed` 交给 `RoomFeedView`，空状态和隐藏说明的文字） |
-| `apps/pure_live/lib/shared/rooms/room_feed.dart`（537） | `RoomChunk`、`RoomSource`（`:10-30`）；`DirectorySource`（`:34`）、`WindowSource`（`:65`）、`PagedSource`（`:92`，30）、`SingleSource`（`:116`，1000）；`popularWindowSizes`（`:132`）、`popularSourceFor`（`:146`）；分区的 `areaRoomPageSize`（`:163`）、`areaRoomLoader`（`:179`）、`AreaRoomSource`（`:215`）；`RoomFeed`（`:251`：`maxRequests` 20、`open` `:348`、`ensure` `:355`、`loadMore` `:369`、`retry` `:372`、`refresh` `:413`、`_collect` `:462`、`goToPage` `:491`、`pageRooms` `:506`） |
+| `apps/swipe_world/lib/shared/rooms/room_feed.dart`（537） | `RoomChunk`、`RoomSource`（`:10-30`）；`DirectorySource`（`:34`）、`WindowSource`（`:65`）、`PagedSource`（`:92`，30）、`SingleSource`（`:116`，1000）；`popularWindowSizes`（`:132`）、`popularSourceFor`（`:146`）；分区的 `areaRoomPageSize`（`:163`）、`areaRoomLoader`（`:179`）、`AreaRoomSource`（`:215`）；`RoomFeed`（`:251`：`maxRequests` 20、`open` `:348`、`ensure` `:355`、`loadMore` `:369`、`retry` `:372`、`refresh` `:413`、`_collect` `:462`、`goToPage` `:491`、`pageRooms` `:506`） |
 | `shared/rooms/room_cards.dart`（164） | `cannotPlayHere`（`:20`）、`signedInOn`（`:30`）、`AudiencePolicy`（`:34`：`rank` `:54`、`audienceOf`、`cardOf` `:82`）、`mixesPlatforms`（`:104`，列表里有几个平台时卡片才标平台） |
 | `shared/rooms/room_texts.dart`（200） | `describeLoadError`（`:140`）、`isLoginError`（`:153`，`RiskControl` 也算要登录）、`readableAudience`、`roomMark` |
 | `shared/rooms/paging.dart`（277） | `phonePageSize` 20（`:14`）、`usesDesktopPages`（`:18`，宽 > 680 且不是手机系统）、`pageSizesOf`（`:22`）；`PaginationBar`（界面，A09） |
 | `shared/rooms/room_grid.dart`（750） | 界面归 A09；和数据有关的：`roomClockProvider`（`:86`，卡片“已播”的时钟）、`MobileDataBanner`（`:221`）、`ReloadWhenOnline`（`:250`）、`RoomFeedView`（`:357`：手机离底 600 `loadMore` `:621`、页脚重试 `:729`、电脑页码 `:583-611`） |
-| `apps/pure_live/lib/app/network.dart`（87） | `MobileDataNotice`（`:73`）、`precheck`（`:82`：没网抛 `Offline`，只有移动数据时亮提示） |
+| `apps/swipe_world/lib/app/network.dart`（87） | `MobileDataNotice`（`:73`）、`precheck`（`:82`：没网抛 `Offline`，只有移动数据时亮提示） |
 
 测试：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/pure_live/test/features/popular/popular_test.dart`（19） | 取数 4 个（分页去重和每块排序、空页结束；3.x 窗口大小、快手和网络电视一次取完；原生目录游标、隐藏的不计数；刷新失败保留、首次失败为空）；卡片的人数、标记、隐藏规则；分享口令；手机首选平台、排序、隐藏和“显示”、点卡进房；标签停稳时的切换（M13.16）；出错、重试、平台列表变化停在原平台；自动加载和平台说明；下拉回弹和刷新进度线（P02、P05）；电脑页码、每页条数、刷新失败横幅；卡片对话框关注和分享；“全部平台”面板竖屏和宽屏；各尺寸的列数；空平台 |
+| `apps/swipe_world/test/features/popular/popular_test.dart`（19） | 取数 4 个（分页去重和每块排序、空页结束；3.x 窗口大小、快手和网络电视一次取完；原生目录游标、隐藏的不计数；刷新失败保留、首次失败为空）；卡片的人数、标记、隐藏规则；分享口令；手机首选平台、排序、隐藏和“显示”、点卡进房；标签停稳时的切换（M13.16）；出错、重试、平台列表变化停在原平台；自动加载和平台说明；下拉回弹和刷新进度线（P02、P05）；电脑页码、每页条数、刷新失败横幅；卡片对话框关注和分享；“全部平台”面板竖屏和宽屏；各尺寸的列数；空平台 |
 | `test/shared/room_lists_test.dart`（2） | 卡片没有自己的时间时用共用时钟显示“已播”；搜索页共用平台快照（升级 19-1） |
 
 ## 3.x 基线
@@ -96,7 +96,7 @@ popularSourceFor（:146）：
 
 ## 测试和验证
 
-- 自动：`cd apps/pure_live && flutter test test/features/popular test/shared/room_lists_test.dart`（21 个）。缺的：没有“第一次打开就断网”“加载更多失败后重试取够一页”的用例（见已知问题）。
+- 自动：`cd apps/swipe_world && flutter test test/features/popular test/shared/room_lists_test.dart`（21 个）。缺的：没有“第一次打开就断网”“加载更多失败后重试取够一页”的用例（见已知问题）。
 - 真机：[S02 真机清单](../../S-质量和验证/S02-真机验证/CHECKLIST.md)第 4 节（关注、搜索、分区、历史）没有热门专门的一条；S02.2、S02.3 冒烟走过。
 
 ## 路线

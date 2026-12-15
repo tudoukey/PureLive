@@ -14,7 +14,7 @@
 
 | 方面 | 3.x（`v3.2.11`） | 现在 | 要做到 |
 |---|---|---|---|
-| 页面 | 两页：`lib/modules/iptv/iptv_page.dart`（943 行）几行入口，列表在 `iptv_manage.dart`（902 行） | 一页：概览 → 播放列表 → 节目单 → 同步与播放设置（`apps/pure_live/lib/features/iptv/iptv_page.dart`） | 完成（A13.1 重做） |
+| 页面 | 两页：`lib/modules/iptv/iptv_page.dart`（943 行）几行入口，列表在 `iptv_manage.dart`（902 行） | 一页：概览 → 播放列表 → 节目单 → 同步与播放设置（`apps/swipe_world/lib/features/iptv/iptv_page.dart`） | 完成（A13.1 重做） |
 | 删除正在用的节目单 | 设置里还是它，直播间找不到节目单（`iptv_manage.dart:870`） | 改用下一个，没有了就清空（`iptv_page.dart:70-100`） | 完成 |
 | 同名确认点“取消” | 导入框显示“下载或解析失败”（`iptv_page.dart:749-753`） | 说明“已保留同名的原有数据” | 完成 |
 | 失败原因 | 一律“下载或解析失败”，内核提示还带异常原文（可能含带令牌的地址，`iptv_import_manager.dart:299`） | 按导入结果的状态说明，不显示原文（`iptv_data.dart`） | 完成 |
@@ -33,11 +33,11 @@
   - c4 网络电视没启用时的提醒和一键启用（写 `hotAreasList`）。
   - c5 修了 8 个 3.x 问题（record“v3 问题及处理”）。
   - 翻译 zh、en 各加 84 个 `iptv_` 键。
-- 测试：当时 8 个；现在 `apps/pure_live/test/features/iptv/iptv_page_test.dart` 15 个（A13.1 加了布局和状态的用例）。
+- 测试：当时 8 个；现在 `apps/swipe_world/test/features/iptv/iptv_page_test.dart` 15 个（A13.1 加了布局和状态的用例）。
 
 ## 验证
 
-- 自动测试：`cd apps/pure_live && flutter test test/features/iptv/`。
+- 自动测试：`cd apps/swipe_world && flutter test test/features/iptv/`。
 - 真机：**没有 K90 结果**。导入、播放、节目单、回看 → [S02.6](../../../S-质量和验证/S02-真机验证/S02.6-K90补验/README.md) 第 2 阶段（CHECKLIST 第 1 节第 17 条）；分享 m3u → S02.4（第 1 节第 11 条）。登记表按当时的口径记成“完成”。
 
 ## 留下的问题

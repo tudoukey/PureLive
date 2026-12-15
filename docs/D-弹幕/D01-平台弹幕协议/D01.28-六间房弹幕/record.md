@@ -10,7 +10,7 @@
 - 样本：`fixtures/sixroom/danmaku/S07-live`（本模块新录，2026-09-30 12:31 UTC，房间 80518，180 s，211 行），期望值 `expected.json` 由 `fixtures/sixroom/danmaku/page_expected.py`（网页脚本逻辑的 Python 移植）生成，见“样本”。
 - 参考：
   - 归档 v4（`archive/v4`，6ba709135）：没有六间房弹幕。`spec/sites/sixroom.md` 第 7 节只有一句“不做。旧版未接入；房间页的聊天走 6.cn 私有 WebSocket（需要 `encpass` 等会话参数），匿名接入方式 [待确认]”。本模块确认了：游客的 `encpass` 是空的，不需要任何会话参数；
-  - pure_live_TV `e1cca224`：`lib/platforms/sixroom/` 与 v3 相同，`getDanmaku()` 是 `EmptyDanmaku`，没有可参考的实现；
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/sixroom/` 与 v3 相同，`getDanmaku()` 是 `EmptyDanmaku`，没有可参考的实现；
   - 规格只能来自平台自己：公开房间页 `https://v.6.cn/<房间号>` 加载的脚本（2026-09-30 下载，见“规格来源”）和 2026-09-30 的只读匿名实测（见“实测”）。
 
 ## 做法
@@ -130,7 +130,7 @@ socket：
 
 ## 与归档 v4、上游的差异
 
-归档 v4 和 pure_live_TV 都没有六间房弹幕（v4 规格 §7 写“不做”，TV 是 `EmptyDanmaku`），没有可对照的实现和解码输出。v4 规格“需要 `encpass` 等会话参数，匿名接入方式待确认”一句，本模块实测后更正：游客登录的 `encpass` 为空，游客号是客户端自己随机生成的，不需要任何会话参数、签名或 Cookie。
+归档 v4 和 SwipeWorld_TV 都没有六间房弹幕（v4 规格 §7 写“不做”，TV 是 `EmptyDanmaku`），没有可对照的实现和解码输出。v4 规格“需要 `encpass` 等会话参数，匿名接入方式待确认”一句，本模块实测后更正：游客登录的 `encpass` 为空，游客号是客户端自己随机生成的，不需要任何会话参数、签名或 Cookie。
 
 ## 与网页的差异
 

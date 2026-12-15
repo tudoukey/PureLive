@@ -17,7 +17,7 @@
 | 项 | 内容 |
 |---|---|
 | 地址 | `wss://wim.hongrenshuo.com.cn/socket.io/?roomId=<roomIdStr>&appId=111&clientType=1&EIO=3&transport=websocket`（`host` :105、`endpoint` :165）。官网脚本写的 `wss://…/live_chat_room_guest?…` 是 socket.io-client 的“地址 + 命名空间”写法。订阅哪一场由握手地址的 `roomId` 决定。参数 `KilakilaDanmakuArgs.roomId` 是这一场直播的 `roomIdStr`，去空白后不是直播号（`KilakilaApi.isId`）时以 `connectionFailed`（`No broadcast`）结束、不握手（`target` :569～579） |
-| 握手 | 请求头 `origin: https://live.kilakila.cn`、`user-agent: Mozilla/5.0`（`handshakeHeaders` :118，取 `KilakilaApi`）；不要 Cookie；默认 `dart:io` 握手；按平台 `kilakila` 走代理（`apps/pure_live/lib/app/platforms.dart:220`） |
+| 握手 | 请求头 `origin: https://live.kilakila.cn`、`user-agent: Mozilla/5.0`（`handshakeHeaders` :118，取 `KilakilaApi`）；不要 Cookie；默认 `dart:io` 握手；按平台 `kilakila` 走代理（`apps/swipe_world/lib/app/platforms.dart:220`） |
 | Socket.IO | 只实现用到的部分，不加依赖：全是文本帧，一帧一个包（`decode` :182、`_packet` :194、`_event` :216）。Engine.IO `0`、`3`、`6` 不报；`1` 是服务端关闭传输 |
 | 加入 | 打开就发命名空间加入包 `40/live_chat_room_guest?roomId=<id>&appId=111&clientType=1,`（`join` :169、`onOpen` :588～595）；收到 `connect_error` 且 `code` 为 0（“join success”）或命名空间的 `40` 就算加入，每个 socket 只报一次就绪（`onData` :617～621）；加入超时 8 s（`defaultPolicy` :556～559），超时放弃这个 socket 重连、不单独提示（`onJoinTimeout` :641） |
 | 拒绝 | `connect_error` 的 `code` 不是 0（说明取 `message`，没有时写 `code <值>`）或命名空间错误包 `44`（`_errorText` :242）：带 `protocolError` 提示重连；连续被拒 3 次后（`maxRefusals` :563），第 4 次以 `connectionFailed` 结束，详情 `Join refused: <文字>`（`_refused` :625～635）；加入成功清零 |
@@ -36,10 +36,10 @@
 
 | 方面 | 3.x（`~/ref/v3ref/lib/...`） | 现在 | 要做到 |
 |---|---|---|---|
-| 弹幕 | 3.x 有克拉克拉这个平台但没有弹幕：`KilakilaSite.getDanmaku() => EmptyDanmaku()`（`core/site/kilakila/kilakila_site.dart:35`），直播间只提示一次 `remote_danmaku_not_integrated`（`modules/live_play/controllers/danmaku_controller.dart:146～150`） | `KilakilaDanmakuConnection`（`kilakila.dart:549`）继承 `DanmakuSocketConnection`；协议 `KilakilaDanmakuProtocol`（:103）；应用登记在 `apps/pure_live/lib/app/platforms.dart:220` | 有聊天和收听人数（已做） |
+| 弹幕 | 3.x 有克拉克拉这个平台但没有弹幕：`KilakilaSite.getDanmaku() => EmptyDanmaku()`（`core/site/kilakila/kilakila_site.dart:35`），直播间只提示一次 `remote_danmaku_not_integrated`（`modules/live_play/controllers/danmaku_controller.dart:146～150`） | `KilakilaDanmakuConnection`（`kilakila.dart:549`）继承 `DanmakuSocketConnection`；协议 `KilakilaDanmakuProtocol`（:103）；应用登记在 `apps/swipe_world/lib/app/platforms.dart:220` | 有聊天和收听人数（已做） |
 | 在线人数 | 人数设置页（`modules/settings/pages/audience_metric_settings_page.dart:22`）说明“watchNumber 尚无已验证的并发人数含义，不参与真实在线排行” | `packages/live_core/lib/src/audience.dart:296～300`：克拉克拉是 `roomRealtime`、有累计；进房后弹幕 637 的 `watchNumber` 覆盖详情给的主页卡片 `onlineNumber`（`room_controller.dart` 的 `_applyAudience`） | 和官网直播间“收听”一致（已做） |
-| 礼物、付费提问 | 无 | 礼物进聊天列表单独一行，受“在聊天列表显示礼物”开关控制（B-21，`apps/pure_live/lib/features/live_play/logic/room_controller.dart:907～910`）；付费提问进醒目留言栏（:893～898） | 已做 |
-| 等级 | 3.x 长按面板在 `userLevel` 不为空时显示 `Lv.N`（`modules/live_play/widgets/danmaku/danmaku_message_actions.dart:19`） | 聊天和礼物都带 `userLevel`，但 4.x 的长按面板 `RoomMessagePanel`（`apps/pure_live/lib/features/live_play/danmaku/message_panel.dart:112～150`）不显示等级 | 见“留下的问题” |
+| 礼物、付费提问 | 无 | 礼物进聊天列表单独一行，受“在聊天列表显示礼物”开关控制（B-21，`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:907～910`）；付费提问进醒目留言栏（:893～898） | 已做 |
+| 等级 | 3.x 长按面板在 `userLevel` 不为空时显示 `Lv.N`（`modules/live_play/widgets/danmaku/danmaku_message_actions.dart:19`） | 聊天和礼物都带 `userLevel`，但 4.x 的长按面板 `RoomMessagePanel`（`apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart:112～150`）不显示等级 | 见“留下的问题” |
 
 ## 结果
 
@@ -59,7 +59,7 @@
 ## 留下的问题
 
 - 进房时详情给的是主页卡片的 `onlineNumber`，几秒后弹幕给的是直播间的 `watchNumber`，两者差几个到十几个人，后到的覆盖详情值：照官网直播间的做法，不改，没有任务。
-- 主播重新开播后直播号 `roomIdStr` 会变，旧连接不会自己结束（只剩 ping、pong）。B-24 的“下播后重连”只在弹幕连接已经结束时重连（`apps/pure_live/lib/features/live_play/logic/room_controller.dart:785`，`refreshDetail` 里 `danmaku.status == DanmakuStatus.closed`），所以这种情况人留在直播间时弹幕不会换到新的一场，要重新进房；TwitCasting 一样。→ [C01.6](../../../C-直播间/C01-进房和房间逻辑/C01.6-主播换场后弹幕参数变了要重连/README.md)（2026-10-07 登记）。
+- 主播重新开播后直播号 `roomIdStr` 会变，旧连接不会自己结束（只剩 ping、pong）。B-24 的“下播后重连”只在弹幕连接已经结束时重连（`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:785`，`refreshDetail` 里 `danmaku.status == DanmakuStatus.closed`），所以这种情况人留在直播间时弹幕不会换到新的一场，要重新进房；TwitCasting 一样。→ [C01.6](../../../C-直播间/C01-进房和房间逻辑/C01.6-主播换场后弹幕参数变了要重连/README.md)（2026-10-07 登记）。
 - 进场、第一次点亮不显示（B-10 决定不做，和其他平台一致）。
 - 付费提问显示 5 分钟是按录到的上板时间（11～865 s，中位数约 4.5 分钟）自定的；主播清板（301）不会提前撤下醒目留言（模型没有“提前结束”）：没有任务。
 - 被拒时会连着出现两条提示（`protocolError` 一条，连接自己的“断开”一条），和 YY 的握手超时一样：界面文字的问题，没有任务。

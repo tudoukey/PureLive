@@ -17,7 +17,7 @@
   - 两个 `expected.json` 由 `danmaku/web_expected.mjs` 生成（网页脚本的逻辑，见“与网页脚本的对照”）。
 - 参考（规格来源）：
   - 归档 v4：京东直播没有弹幕（`spec/sites/jdlive.md` §7“不做（旧版未接入；评论走京东私有长连接，[待确认]）”），`packages/live_danmaku/lib/src/sites/` 下没有 jdlive；
-  - pure_live_TV `e1cca224`：`lib/platforms/jdlive/jd_live_site.dart:41` 仍是 `EmptyDanmaku`；
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/jdlive/jd_live_site.dart:41` 仍是 `EmptyDanmaku`；
   - 所以规格来自官网直播页的脚本（2026-09-29 下载的 `storage.360buyimg.com/live-common/prod/jd-live/js/app-c714bc7b.340fdd69.js`、`app-748942c6.4db2bcd3.js`、`live-f71cff67.44dc43c4.js`，见“网页脚本”）和录下的真实帧，两者矛盾时以帧为准；
   - E02.9 留下的线索（`liveauth` 不要 h5st、内容用脚本里固定的 appId、密钥和 IV 加密、`liveUrl?token=` 是 socket 地址）全部核实；
   - 2026-09-28 22:53～23:42 UTC 和 2026-09-30 12:03～12:50 UTC 的只读实测（匿名、直连、不登录、不发言、socket 上什么都不发），见“实测”。

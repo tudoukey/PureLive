@@ -6,7 +6,7 @@
 
 - 包括：
   - 过滤逻辑（纯 Dart）：`packages/live_danmaku/lib/src/filters/` 的 7 个文件（D01.1 建的）：去重闸门、屏蔽表、重复合并、相似度和它的打分、过滤链、状态提示去重。
-  - 打码昵称：判断和一次性清理（`apps/pure_live/lib/shared/danmaku/masked_blocks.dart`，D02.1）。
+  - 打码昵称：判断和一次性清理（`apps/swipe_world/lib/shared/danmaku/masked_blocks.dart`，D02.1）。
   - 屏蔽表的存储：`packages/live_store/lib/src/block_lists.dart`（`BlockListStore`、`BlockKind`），3.x 的 `shieldList`、`blockedDanmakuUsers` 迁移进来同一张表 `block_rules`。
   - 过滤怎么接到直播间、多画面、录制：三处的 `_reloadFilter` 和 `DanmakuFilterSettings`；“屏蔽此用户”“屏蔽关键词”之后把列表里已有的行去掉（`room_controller.dart` 的 `blockUser`、`blockKeyword`）。
   - 斗鱼“疑似机器人”过滤：判断在 `packages/live_danmaku/lib/src/sites/douyu.dart:216`，设置经 `app/platforms.dart:204-208` 传进去（协议本身归 D01.3）。
@@ -64,11 +64,11 @@ DanmakuReceived(message)
 | `packages/live_danmaku/lib/src/sites/douyu.dart` | `isSuspectedAutomated`（`:216`）和读设置的回调（`:163`、`:225`） |
 | `packages/live_store/lib/src/block_lists.dart`（78） | `BlockKind`（`:4`，`keyword` = 3.x `shieldList`、`user` = 3.x `blockedDanmakuUsers`）、`BlockListStore`（`:15`：`list`、`watch`、`add`（不分大小写去重）、`remove`、`replaceAll`，关键词上限 40 `:26`） |
 | `packages/live_store/lib/src/settings/settings.dart` | `collapseRepeatedDanmaku`（`:497`，默认关）、`repeatedDanmakuWindowSeconds`（`:504`，5）、`filterDouyuSuspectedAutomatedMessages`（`:584`，关）、`enableDanmakuSimilarityFilter`（`:591`，关）、`danmakuSimilarityThreshold`（`:598`，85，50～100）、`danmakuSimilarityCacheDuration`（`:607`，3，1～60）、`danmakuSimilarityMaxCacheSize`（`:616`，100，20～1000） |
-| `apps/pure_live/lib/shared/danmaku/masked_blocks.dart`（49） | `isMaskedViewerName`（`:7`）、`MaskedNameBlocks`（`cleanOnce` `:24`、`takeNotice`；meta 键 `:16`、`:19`）（D02.1） |
-| `apps/pure_live/lib/app/startup.dart` | 启动时 `MaskedNameBlocks.cleanOnce`（`:79`） |
-| `apps/pure_live/lib/features/live_play/logic/room_controller.dart` | 过滤接线（见上）；`blockUser`（`:997`）、`blockKeyword`（`:1008`）：存进屏蔽表并去掉列表里已有的行 |
-| `apps/pure_live/lib/features/live_play/danmaku/message_panel.dart` | “屏蔽此用户”的条件（`:169`，本地弹幕和打码昵称没有） |
-| `apps/pure_live/lib/features/multiview/logic/multiview_controller.dart`、`apps/pure_live/lib/app/recording.dart` | 多画面和录制弹幕的过滤（见上） |
+| `apps/swipe_world/lib/shared/danmaku/masked_blocks.dart`（49） | `isMaskedViewerName`（`:7`）、`MaskedNameBlocks`（`cleanOnce` `:24`、`takeNotice`；meta 键 `:16`、`:19`）（D02.1） |
+| `apps/swipe_world/lib/app/startup.dart` | 启动时 `MaskedNameBlocks.cleanOnce`（`:79`） |
+| `apps/swipe_world/lib/features/live_play/logic/room_controller.dart` | 过滤接线（见上）；`blockUser`（`:997`）、`blockKeyword`（`:1008`）：存进屏蔽表并去掉列表里已有的行 |
+| `apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart` | “屏蔽此用户”的条件（`:169`，本地弹幕和打码昵称没有） |
+| `apps/swipe_world/lib/features/multiview/logic/multiview_controller.dart`、`apps/swipe_world/lib/app/recording.dart` | 多画面和录制弹幕的过滤（见上） |
 
 测试：
 
@@ -79,9 +79,9 @@ DanmakuReceived(message)
 | `packages/live_danmaku/test/similarity_test.dart`（16） | 40 组 fuzzywuzzy 分数；3.x 的 4 个；阈值、过期、只比最新、设置限制 |
 | `packages/live_danmaku/test/message_filter_test.dart`（14） | 屏蔽规则、顺序、设置即时生效、其他类型不过滤、打码昵称（`:31`）、提示去重 |
 | `packages/live_danmaku/test/douyu_test.dart:244` 起 | 3.x 的疑似机器人判断；开关按条读取 |
-| `apps/pure_live/test/shared/masked_blocks_test.dart`（3） | 打码判断、一次性清理 |
-| `apps/pure_live/test/features/shield/shield_page_test.dart`（7） | 屏蔽管理（A08.3）和清理说明（`:158`、`:184`） |
-| `apps/pure_live/test/features/live_play/live_play_popups_test.dart:980`、`live_play_page_test.dart:327` | 打码昵称没有“屏蔽此用户” |
+| `apps/swipe_world/test/shared/masked_blocks_test.dart`（3） | 打码判断、一次性清理 |
+| `apps/swipe_world/test/features/shield/shield_page_test.dart`（7） | 屏蔽管理（A08.3）和清理说明（`:158`、`:184`） |
+| `apps/swipe_world/test/features/live_play/live_play_popups_test.dart:980`、`live_play_page_test.dart:327` | 打码昵称没有“屏蔽此用户” |
 | `packages/live_store/test/stores_test.dart`、`migration_test.dart`、`backup_test.dart` | 屏蔽表的去重和顺序、3.x 的 `shieldList`/`blockedDanmakuUsers` 迁移、备份恢复 |
 
 ## 3.x 基线
@@ -114,7 +114,7 @@ DanmakuReceived(message)
 
 ## 测试和验证
 
-- 自动测试：`cd packages/live_danmaku && dart test test/message_gate_test.dart test/repeated_filter_test.dart test/similarity_test.dart test/message_filter_test.dart`；应用侧 `cd apps/pure_live && flutter test test/shared/masked_blocks_test.dart test/features/shield/`。过滤都用注入的时钟，边界（含、不含）都有用例。缺的：直播间里“改设置下一条就生效”只在 `live_danmaku` 测了，应用侧没有端到端用例。
+- 自动测试：`cd packages/live_danmaku && dart test test/message_gate_test.dart test/repeated_filter_test.dart test/similarity_test.dart test/message_filter_test.dart`；应用侧 `cd apps/swipe_world && flutter test test/shared/masked_blocks_test.dart test/features/shield/`。过滤都用注入的时钟，边界（含、不含）都有用例。缺的：直播间里“改设置下一条就生效”只在 `live_danmaku` 测了，应用侧没有端到端用例。
 - 真机：CHECKLIST 第 2 节第 4 条（加屏蔽词、屏蔽一个用户、打开合并重复、斗鱼打开机器弹幕过滤）、第 5 条（长按三项）；D02.1 的 [verify.md](D02.1-打码昵称不能屏蔽/verify.md)。
 
 ## 路线

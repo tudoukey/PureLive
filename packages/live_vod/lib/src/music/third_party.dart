@@ -16,7 +16,7 @@ const String _browser =
 /// Addresses of the third-party services music mode uses. Every one is run
 /// by someone else: an import sends the playlist id to the mirror, a lyric
 /// lookup sends the song title and artist to the lyric service. The
-/// defaults are pure_live_TV's (`b9d2f739` `music_provider.dart`,
+/// defaults are SwipeWorld_TV's (`b9d2f739` `music_provider.dart`,
 /// `third_party_lyric_api.dart`); settings can point them elsewhere (a
 /// self-hosted NeteaseCloudMusicApi / KuGouMusicApi works the same).
 @immutable
@@ -115,7 +115,7 @@ final class ImportedTrack {
 }
 
 /// Reads playlists of other music platforms through the configured mirrors
-/// (pure_live_TV `b9d2f739` `MusicProvider`).
+/// (SwipeWorld_TV `b9d2f739` `MusicProvider`).
 final class PlaylistImportSource {
   /// Creates the source.
   const new(this.http, {this.endpoints = const ThirdPartyEndpoints()});
@@ -296,7 +296,7 @@ final class LyricCandidate {
   final String lrc;
 }
 
-/// The third-party lyric services (pure_live_TV `b9d2f739`
+/// The third-party lyric services (SwipeWorld_TV `b9d2f739`
 /// `third_party_lyric_api.dart`): lrc.cx, rangotec and NetEase. Each probe
 /// returns nothing instead of failing, so a missing lyric never becomes an
 /// error over the player.

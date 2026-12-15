@@ -20,7 +20,7 @@
 
 ## 3.x 的样子和问题
 
-**流程**（`lib/plugins/update.dart`）：新版本对话框点“更新”→ 版本页（A15.2）选一个下载源 → Android 下载 APK 前先申请“安装未知应用”权限（没给就提示并打开系统设置，`:81-93`）→ 没有能用的下载目录时弹“选择下载目录”（`:119-146`）→ 弹提示条“正在下载 纯粹直播v{version}...”（`:95-99`）同时打开下载对话框（不能点外面关，`:100-111`）。同一时间只有一个下载（`:69-77`）。
+**流程**（`lib/plugins/update.dart`）：新版本对话框点“更新”→ 版本页（A15.2）选一个下载源 → Android 下载 APK 前先申请“安装未知应用”权限（没给就提示并打开系统设置，`:81-93`）→ 没有能用的下载目录时弹“选择下载目录”（`:119-146`）→ 弹提示条“正在下载 刷界v{version}...”（`:95-99`）同时打开下载对话框（不能点外面关，`:100-111`）。同一时间只有一个下载（`:69-77`）。
 
 **新版本**（`modules/about/widgets/version_dialog.dart:26-86`）
 
@@ -50,9 +50,9 @@
 - 标题“分享”；头像（半径 24）+ 标题（15 号粗体，最多两行）+ 主播名；下面一个带边框的框：“平台 {平台 id}”“房间号 {房间号}”（`:30-56`、`:73-139`）。窄于 350 或字体放大 1.6 倍时头像在上（`:20-21`）。
 - 按钮：取消、进入房间（48 高）（`:57-69`）。
 
-**提示条**（v3 的 `ToastUtil`，SmartDialog 默认样子）：下载地址无效“下载失败，请稍后重试”；“请授予安装权限后再尝试下载安装”；“请求安装权限失败，{原因}”；“正在下载 纯粹直播v{version}...”（下载别的文件时“正在下载 {文件名}...”）；“未选择下载目录，已取消下载”；“所选下载目录需要存储权限：请在系统设置中授予「所有文件访问权限」，或改用默认目录”；下载失败（对话框里的 SnackBar）。
+**提示条**（v3 的 `ToastUtil`，SmartDialog 默认样子）：下载地址无效“下载失败，请稍后重试”；“请授予安装权限后再尝试下载安装”；“请求安装权限失败，{原因}”；“正在下载 刷界v{version}...”（下载别的文件时“正在下载 {文件名}...”）；“未选择下载目录，已取消下载”；“所选下载目录需要存储权限：请在系统设置中授予「所有文件访问权限」，或改用默认目录”；下载失败（对话框里的 SnackBar）。
 
-**设计时 v4 的样子**（2026-10-01，`apps/pure_live/lib/features/version/`）：新版本对话框已改成“发现新版本: v{version}”、“查看详情”、“下载并安装”（直接在应用里下载、先挑最快的下载源）；下载对话框有“关闭”、下载失败可“重试”“在浏览器中下载”。还没有选择下载目录和口令导入对话框。
+**设计时 v4 的样子**（2026-10-01，`apps/swipe_world/lib/features/version/`）：新版本对话框已改成“发现新版本: v{version}”、“查看详情”、“下载并安装”（直接在应用里下载、先挑最快的下载源）；下载对话框有“关闭”、下载失败可“重试”“在浏览器中下载”。还没有选择下载目录和口令导入对话框。
 
 **3.x 的问题**
 
@@ -67,7 +67,7 @@
 | D2 | 下载完成后只有“打开文件夹”“立即安装”，没有“关闭”；点外面、电脑上 Esc 都关不掉，不想现在装就只能装或开文件夹 | `download_apk_dialog.dart:670-699`；`update.dart:110` |
 | D3 | 下载失败直接关掉对话框，只在页面底部弹一行“下载失败，请稍后重试”，不能重试，也不能换下载源 | `download_apk_dialog.dart:245-252`、`:479-487` |
 | D4 | 下载完成、打开失败时标题还是“正在下载 v3.2.11...” | `download_apk_dialog.dart:499-506` |
-| D5 | 打开下载对话框的同时弹提示条“正在下载 纯粹直播v3.2.11...”，和对话框标题重复 | `update.dart:95-99` |
+| D5 | 打开下载对话框的同时弹提示条“正在下载 刷界v3.2.11...”，和对话框标题重复 | `update.dart:95-99` |
 | D6 | 窄于 420 时换成上下排（图标在标题上、按钮竖排），手机和平板电脑是两种样子；状态行 12 号 | `download_apk_dialog.dart:494`、`:510-513`、`:550-563` |
 | S1 | 口令导入的标题是“分享”，其实是在问要不要打开别人分享的直播间 | `share_command_import_dialog.dart:27` |
 | S2 | “平台”一栏显示平台的英文 id（bilibili），不是中文名 | `share_command_import_dialog.dart:47` |
@@ -168,7 +168,7 @@
 ## 拿不准的地方（设计时记下的）
 
 - v3 的提示条是 SmartDialog 的默认样子，效果图用工具里的提示条近似。
-- 默认下载目录的路径（`getDownloadsDirectory()/pure_live`）是按代码推的示意，K90 上的实际路径没看。
+- 默认下载目录的路径（`getDownloadsDirectory()/swipe_world`）是按代码推的示意，K90 上的实际路径没看。
 - iOS、macOS 在 v3 里怎么更新（有没有安装包、走不走这个下载对话框）没有在代码里找到明确的分支，上面“苹果平台差异”是建议，在 X 定。
 - 电脑上“立即安装”也用手机图标 `install_mobile`（v3 就是这样）；可以在电脑上换成 `install_desktop`，没有列成改动。
 - “不再提醒这个版本”存在哪里、和备份是否一起导出，开发时定（实现：本机设置，不进备份，见下）。
@@ -179,7 +179,7 @@
 
 | 编号 | 做到 | 现在的代码和说明 |
 |---|---|---|
-| c1 | ✅ | Android 的 APK 在下载**之前**先查“安装未知应用”权限（3.x 如此；v4 原来只在安装时查，现在两处都查），再查下载目录（`apps/pure_live/lib/features/version/update_download.dart:125` 的 `ensureDownloadDirectory`），再开下载对话框；同一时间一个下载（`:90` 的 `_active`） |
+| c1 | ✅ | Android 的 APK 在下载**之前**先查“安装未知应用”权限（3.x 如此；v4 原来只在安装时查，现在两处都查），再查下载目录（`apps/swipe_world/lib/features/version/update_download.dart:125` 的 `ensureDownloadDirectory`），再开下载对话框；同一时间一个下载（`:90` 的 `_active`） |
 | c2 | ✅ | `features/version/update_prompt.dart:108` 的 `NewVersionDialog` |
 | c3 | ✅ | 按钮“查看详情”改为“其他下载方式”，放到按钮行最左；本机没有安装包时主要按钮是“更新”（进版本页），没有“其他下载方式”（`update_prompt.dart:50-62` 挑本机安装包） |
 | c4 | ✅ | 新设置 `skippedUpdateVersion`；勾上马上保存；`_wanted`（`update_prompt.dart:91-93`）比较版本，更新的版本照常提示；版本页手动检查不受影响 |
@@ -189,7 +189,7 @@
 | c8 | ✅ | 续传是 v4 原有的；失败时进度条变灰 |
 | c9 | ✅ | v4 原来就没有这条提示条；测试固定 |
 | c10 | ✅ | 字体放大 1.5 倍（`updateDownloadStackedScale` `:183`）以上才上下排；按钮放不下一行时右边的按钮换到第二行 |
-| c11 | ✅ | `apps/pure_live/lib/shared/rooms/room_prompt.dart:25` 的 `showRoomPrompt`、`:44` 的 `RoomPromptDialog`；排在 `AppPrompts` 队列里（A06.4 c7），最宽 400；窄于 350 或字体放大 1.6 倍时头像在上（照 v3） |
+| c11 | ✅ | `apps/swipe_world/lib/shared/rooms/room_prompt.dart:25` 的 `showRoomPrompt`、`:44` 的 `RoomPromptDialog`；排在 `AppPrompts` 队列里（A06.4 c7），最宽 400；窄于 350 或字体放大 1.6 倍时头像在上（照 v3） |
 | 各客户端 | ✅ | `live_ui` 新增 `DialogKeys`：对话框打开时拿焦点，回车按主要按钮（某个按钮有焦点时按那个按钮），四个对话框都用 |
 
 下载对话框的状态（`UpdateDownloadDialog`）：
@@ -207,7 +207,7 @@
 
 进度只刷新状态行和进度框（`ValueListenableBuilder`），不整个对话框重建。
 
-- 偏差：①“打开文件夹”所有平台都有（v3 如此；v4 原来只在电脑上有），Android 的默认目录在 `Android/data` 下，系统文件管理器打不开，会走“打开文件夹失败”并写出文件位置；②选的目录没有写入权限时只提示（v3 在 Android 上还会打开应用设置页；`SystemAccess` 没有这个方法，没加原生代码）；③版本页的下载也带版本号（`version_page.dart` 传给下载对话框）；④口令导入的触发当时不在主线（在暂停的 M12.5 分支），只做了对话框和排队——后来 O03.2（2026-10-02，代码提交 `02085e8dd`）接回：`apps/pure_live/lib/app/intake/system_intake.dart:36-41` 的剪贴板和系统分享都调 `showRoomPrompt`；⑤苹果平台、电视的更新方式在 A18、A17.2。
+- 偏差：①“打开文件夹”所有平台都有（v3 如此；v4 原来只在电脑上有），Android 的默认目录在 `Android/data` 下，系统文件管理器打不开，会走“打开文件夹失败”并写出文件位置；②选的目录没有写入权限时只提示（v3 在 Android 上还会打开应用设置页；`SystemAccess` 没有这个方法，没加原生代码）；③版本页的下载也带版本号（`version_page.dart` 传给下载对话框）；④口令导入的触发当时不在主线（在暂停的 M12.5 分支），只做了对话框和排队——后来 O03.2（2026-10-02，代码提交 `02085e8dd`）接回：`apps/swipe_world/lib/app/intake/system_intake.dart:36-41` 的剪贴板和系统分享都调 `showRoomPrompt`；⑤苹果平台、电视的更新方式在 A18、A17.2。
 - 新设置（`live_store`，只做添加）：`skippedUpdateVersion`（文字，默认空，本机不进备份）；`downloadDirectoryDecisionMade`（开关，默认关，本机不进备份，3.x 同名键）。
 - 新增的文字（中英各 10 条）：`update_new_version_title`、`update_log_title`、`update_skip_version`、`update_other_ways`、`update_downloading_title`、`update_downloaded_title`、`update_download_incomplete`、`update_opening`、`room_prompt_title`、`room_prompt_from_clipboard`。
 - `live_ui` 的添加：`DialogButtonsTheme`、`DialogKeys`；`AppIcons.downloadDone`、`downloadFailed`、`install`、`retry`。
@@ -215,6 +215,6 @@
 
 **验证**
 
-- 自动测试：`apps/pure_live/test/features/version/update_dialogs_test.dart`（新，当时 9 个，现在 10 个）：新版本的标题、当前版本、链接不关对话框、更新内容、按钮顺序、字号 14、“其他下载方式”；宽屏时“不再提醒”和按钮同一行、没有安装包时是“更新”、回车和 Esc；“不再提醒”只管这个版本；横屏手机日志单独滚动、按钮不动；另一个页面在上面时不弹、回来才弹；下载的各状态、返回键关掉、文件留着；大小未知和下载失败；下载中返回键和 Esc 都是取消；下载目录的提问、取消 / Esc / 点外面都提示取消、选默认目录后记住并开始下载。`apps/pure_live/test/shared/app_prompts_test.dart` 口令导入 3 个；`packages/live_ui/test/dialog_support_test.dart` 1 个。原有的 `version_page_test.dart` 没有改。
+- 自动测试：`apps/swipe_world/test/features/version/update_dialogs_test.dart`（新，当时 9 个，现在 10 个）：新版本的标题、当前版本、链接不关对话框、更新内容、按钮顺序、字号 14、“其他下载方式”；宽屏时“不再提醒”和按钮同一行、没有安装包时是“更新”、回车和 Esc；“不再提醒”只管这个版本；横屏手机日志单独滚动、按钮不动；另一个页面在上面时不弹、回来才弹；下载的各状态、返回键关掉、文件留着；大小未知和下载失败；下载中返回键和 Esc 都是取消；下载目录的提问、取消 / Esc / 点外面都提示取消、选默认目录后记住并开始下载。`apps/swipe_world/test/shared/app_prompts_test.dart` 口令导入 3 个；`packages/live_ui/test/dialog_support_test.dart` 1 个。原有的 `version_page_test.dart` 没有改。
 - 真机：没有在 K90 上走过一次下载和安装（S02.2、S02.3 都没测）；剪贴板口令 K90 上也没试过（S02.3“没测的”）。
 - 留下的问题和去向：应用内更新的真机验证 → S02.4（[CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 5 节第 4 条）；剪贴板口令的真机验证 → S02.6（第 4 节第 11 条）；苹果平台的更新方式 → A18.1、A18.2。

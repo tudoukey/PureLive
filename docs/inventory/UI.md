@@ -1,8 +1,8 @@
 # 界面清单（逐项，生成）
 
-由 `tools/ui/inventory.py --items` 生成，不要手改。每个任务列出 v3（`v3.2.11`）和 pure_live_TV 代码里的页面、对话框、底部面板、菜单和覆盖层，名称取代码旁边的中文文案（取不到时用方法名或类名），位置是“文件:行”。同一个弹窗可能在两处出现（组件类和调用处），设计时按实际界面合并。
+由 `tools/ui/inventory.py --items` 生成，不要手改。每个任务列出 v3（`v3.2.11`）和 SwipeWorld_TV 代码里的页面、对话框、底部面板、菜单和覆盖层，名称取代码旁边的中文文案（取不到时用方法名或类名），位置是“文件:行”。同一个弹窗可能在两处出现（组件类和调用处），设计时按实际界面合并。
 
-扫描的提交：v3 `f0d64772`（`v3.2.11`），pure_live_TV `b9d2f739`。
+扫描的提交：v3 `f0d64772`（`v3.2.11`），SwipeWorld_TV `b9d2f739`。
 
 | 任务 | 页面 | 对话框 | 底部面板 | 菜单 | 覆盖层 | 提示条 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -468,7 +468,7 @@
 
 | 编号 | 类型 | 名称 | 位置 |
 |---|---|---|---|
-| A15.2-01 | 页面 | AboutPage（纯粹直播） | `v3:modules/about/about_page.dart:8` |
+| A15.2-01 | 页面 | AboutPage（刷界） | `v3:modules/about/about_page.dart:8` |
 | A15.2-02 | 页面 | VersionHistoryPage | `v3:modules/about/version_history.dart:14` |
 | A15.2-03 | 对话框 | _showMobileDetailsDialog | `v3:modules/about/version_history.dart:310` |
 | A15.2-04 | 对话框 | 点击下载 · `_confirmDownload` | `v3:modules/about/version_history.dart:406` |

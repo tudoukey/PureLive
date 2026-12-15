@@ -8,7 +8,7 @@
   - v3 不请求的：台湾区推荐 `S02-sections-tw`（只用来多对照一次目录解析，见下文），弹幕帧 `danmaku/S05-live`（D01 用）。
 - 参考：
   - 归档 v4 的 17LIVE 适配器和规格（`spec/sites/17live.md`，回归条目 REG-17LIVE-001～004）；
-  - pure_live_TV `lib/platforms/seventeenlive/`：与 v3 逐行相同，只改了导入路径，卡片的在线、累计、粉丝缺值时写空串（对照笔记 `~/ref/notes/tvcore/small_diffs.txt`、`sub_B.md` 的 seventeenlive 一节），没有行为修复。笔记列为“不建议照搬”的“420 等于限流”，这里改掉了（差异 2）。
+  - SwipeWorld_TV `lib/platforms/seventeenlive/`：与 v3 逐行相同，只改了导入路径，卡片的在线、累计、粉丝缺值时写空串（对照笔记 `~/ref/notes/tvcore/small_diffs.txt`、`sub_B.md` 的 seventeenlive 一节），没有行为修复。笔记列为“不建议照搬”的“420 等于限流”，这里改掉了（差异 2）。
 
 照 E01.1 哔哩哔哩：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。用户能看到的状态、分组、画质名称、公告和列表内容都按 v3；关注刷新和列表的请求不比 v3 多。
 
@@ -147,7 +147,7 @@
 - **没有开播时间**：归档 v4 读 `beginTime`，`LiveRoom` 没有这个字段，列为升级候选 7。
 - **标题不做 HTML 实体解码**，同 v3 和归档 v4。
 - 显示名仍是“17LIVE”，目录说明键仍是 `seventeen_directory_scope`，公告和音频分区是 3.x 的中文原文。
-- 上游 pure_live_TV 与 v3 相同，没有要采用的修复；它把在线、累计、粉丝缺值写空串，这里同样写空串（`mergeFrom` 因此保留存下的值）。
+- 上游 SwipeWorld_TV 与 v3 相同，没有要采用的修复；它把在线、累计、粉丝缺值写空串，这里同样写空串（`mergeFrom` 因此保留存下的值）。
 
 ## 后续升级候选（由用户决定）
 

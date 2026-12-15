@@ -20,8 +20,8 @@ public class WebViewChannelDelegate: ChannelDelegate {
     public override func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         let arguments = call.arguments as? NSDictionary
         
-        // PureLive: only the selected nonpersistent WebView, never the shared cookie store.
-        if call.method == "pureLivePrivateCookies" {
+        // SwipeWorld: only the selected nonpersistent WebView, never the shared cookie store.
+        if call.method == "swipeWorldPrivateCookies" {
             guard let view = webView, !view.configuration.websiteDataStore.isPersistent,
                   view.url?.host == "www.tiktok.com",
                   let raw = arguments?["url"] as? String, raw.count <= 16384,

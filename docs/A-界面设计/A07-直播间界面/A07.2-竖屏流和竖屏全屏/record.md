@@ -3,7 +3,7 @@
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A07-直播间界面/A07.2-竖屏流和竖屏全屏/README.md](README.md)（第 1 版，用户已确认；X1～X4 按建议 A）
 - 和 A07.4、A07.5 一起做，控制层是同一个组件的“内嵌”和“竖屏全屏”排法；共用部分见 [A07.4 的记录](../A07.4-横屏全屏/record.md)。
-- 改动的目录：`apps/pure_live/lib/features/live_play/`、`packages/live_ui`（`AmbientBackdrop`）、`packages/live_player`（`LiveVideoView.fill`）、翻译文件、文档。
+- 改动的目录：`apps/swipe_world/lib/features/live_play/`、`packages/live_ui`（`AmbientBackdrop`）、`packages/live_player`（`LiveVideoView.fill`）、翻译文件、文档。
 
 ## 逐条对照
 

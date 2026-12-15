@@ -2,7 +2,7 @@
 
 ## 背景
 
-- 来源：上游 pure_live `9483ccf03`（2026-10-01：发送、接收前勾选同步内容，同时去掉配对码），W01.1 列为可借鉴的新功能（“我们保留配对码”），按 D-027 进 V01；旧任务清单 T09e.2。
+- 来源：上游 swipe_world `9483ccf03`（2026-10-01：发送、接收前勾选同步内容，同时去掉配对码），W01.1 列为可借鉴的新功能（“我们保留配对码”），按 D-027 进 V01；旧任务清单 T09e.2。
 - 现象：设备同步现在整份发、整份恢复；只想同步关注或屏蔽词时做不到。
 - 为什么是第三档：新功能（D-026），规模小到中。
 - 已经做过的：A12.6（设备同步界面，接收前先预览）、J05（同步逻辑，保留 3.x 协议和配对码）；本文件夹 `README.md` 的评估初稿（c1～c5，12 类勾选，保留配对码）。
@@ -18,10 +18,10 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 发送：`apps/pure_live/lib/features/remote_receiver/remote_sync_service.dart:379-383` 的 `send`：`BackupService(store).exportAll(includeSensitiveData: includeAccounts)` → `RemoteSyncProtocol.settingsPacket(settings: …)` → `POST /api/remote-sync/settings`。“同步账号”开关 `includeAccounts`（`:122`，默认关；页面 `remote_receiver_page.dart:505`）。
-- 服务端：`:317-324` 配对码不对就 403、错满 10 次（`maxWrongCodes` `:100`）换码；`:326-340` 读包（`type` 必须是 `pure_live_sync`、`settings` 必须是对象），确认后应用；GET 时导出（`:352`）。
+- 发送：`apps/swipe_world/lib/features/remote_receiver/remote_sync_service.dart:379-383` 的 `send`：`BackupService(store).exportAll(includeSensitiveData: includeAccounts)` → `RemoteSyncProtocol.settingsPacket(settings: …)` → `POST /api/remote-sync/settings`。“同步账号”开关 `includeAccounts`（`:122`，默认关；页面 `remote_receiver_page.dart:505`）。
+- 服务端：`:317-324` 配对码不对就 403、错满 10 次（`maxWrongCodes` `:100`）换码；`:326-340` 读包（`type` 必须是 `swipe_world_sync`、`settings` 必须是对象），确认后应用；GET 时导出（`:352`）。
 - 接收：`fetch`（`:395`）读、`remote_receiver_page.dart:150` 的 `previewRestore(…, BackupScope.all)` 出预览、`apply`（`:407`）调 `BackupService.restoreAll`（`packages/live_store/lib/src/backup/backup_service.dart:91`）整份恢复。
-- 分类：`apps/pure_live/lib/shared/backup/backup_data.dart:120-150` 的 `RestorePartKind`（10 类）+ 设置、账号；预览 `RestorePreview`（`:196`）。
+- 分类：`apps/swipe_world/lib/shared/backup/backup_data.dart:120-150` 的 `RestorePartKind`（10 类）+ 设置、账号；预览 `RestorePreview`（`:196`）。
 - 协议：`features/remote_receiver/remote_sync_protocol.dart`（端口 39888、发现 39889、`syncType`、`pairingHeader`、6 位配对码）。
 
 ## 3.x 基线
@@ -51,7 +51,7 @@
 
 ## 测试
 
-- 本任务不写测试；README“验证”写了实现任务要加的（`apps/pure_live/test/features/remote_receiver/remote_sync_test.dart`：只勾一类、没有 `sections` 当全量、配对码仍有效、3.x 格式照收）。
+- 本任务不写测试；README“验证”写了实现任务要加的（`apps/swipe_world/test/features/remote_receiver/remote_sync_test.dart`：只勾一类、没有 `sections` 当全量、配对码仍有效、3.x 格式照收）。
 
 ## 真机验证（维护者在 K90 上做）
 

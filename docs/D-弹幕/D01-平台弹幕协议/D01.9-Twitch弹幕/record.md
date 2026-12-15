@@ -11,7 +11,7 @@
 - 参考：
   - v3：`legacy/lib/core/danmaku/twitch_danmaku.dart`、`core/common/web_socket_util.dart`、`core/site/twitch/twitch_site.dart`（`getDanmaku`、`danmakuData`）、`common/models/live_message.dart`（`numberToColor`），测试 `test/twitch_danmaku_protocol_test.dart`（2 个用例）；
   - 归档 v4（`archive/v4`，6ba709135）的 `packages/live_danmaku/lib/src/sites/twitch.dart`、规格 `spec/sites/twitch.md` 第 7 节，录制工具的 Twitch 脱敏规则 `tools/live_cli/lib/src/danmaku/scrub_twitch.dart`；
-  - pure_live_TV `e1cca224` 的 `lib/platforms/twitch/twitch_danmaku.dart`（见“上游核对”）；
+  - SwipeWorld_TV `e1cca224` 的 `lib/platforms/twitch/twitch_danmaku.dart`（见“上游核对”）；
   - 2026-09-29 在本机（WSL，直连）对 `irc-ws.chat.twitch.tv` 的实测：用 v3 的顺序匿名加入 8 个频道；用编造的令牌登录；匿名收 18 个热门频道 90 s 的聊天（967 行）做统计。见问题 1～5。
 
 ## 做法
@@ -127,7 +127,7 @@ SiteIds.twitch: () => TwitchDanmakuConnection(proxy: proxyPolicy),
 
 ## 上游核对
 
-pure_live_TV `e1cca224` 的 Twitch 弹幕与 v3 相同，只把提示文字换成了多语言键（`danmaku_reconnecting`、`danmaku_connect_failed`），问题 1～5 都还在。没有可采用的修复。
+SwipeWorld_TV `e1cca224` 的 Twitch 弹幕与 v3 相同，只把提示文字换成了多语言键（`danmaku_reconnecting`、`danmaku_connect_failed`），问题 1～5 都还在。没有可采用的修复。
 
 ## 升级条目
 

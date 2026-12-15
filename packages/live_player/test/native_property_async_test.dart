@@ -17,7 +17,7 @@ void main() {
     expect(values[0], 'yes');
     expect(values[1], anyOf('yes', 'no'));
     expect(values[2], isEmpty, reason: 'no source has been opened');
-    await expectLater(native.getPropertyAsync('purelive-nonexistent-property'), throwsStateError);
+    await expectLater(native.getPropertyAsync('swipeworld-nonexistent-property'), throwsStateError);
     expect(await native.getPropertyAsync('idle-active'), 'yes', reason: 'a failed read must not poison later reads');
   });
 

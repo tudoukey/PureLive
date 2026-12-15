@@ -19,7 +19,7 @@
   - 应用侧：启动时导入后若有 `skippedSecrets`，在 meta 记一条（`app.legacyReloginNotice`）；首帧后 1 秒（和哔哩哔哩登录检查同一时刻）提示一次“部分平台需要重新登录：从 3.x 导入的登录信息和 WebDAV 密码无法在本机加密保存。”，然后删掉记录。中英文都加了（`legacy_import_relogin`）。
 - **测试**：
   - `packages/live_store/test/migration_test.dart`“a keystore that cannot encrypt: everything else is imported, the sign-ins are skipped once”：加密器 `seal`/`open` 都抛异常，导入后关注、历史、分区、分组、屏蔽、设置、WebDAV 地址和保留的 3.x 值都在，Cookie 和 WebDAV 密码在 `skippedSecrets` 里；第二次导入按账本跳过。改之前失败（`Bad state: KeyStore unavailable` 直接抛出）。
-  - `apps/pure_live/test/services_test.dart`：有跳过才记，提示只出现一次。
+  - `apps/swipe_world/test/services_test.dart`：有跳过才记，提示只出现一次。
 - **验证**：live_store 全部测试、应用相关测试通过。
 
 ## 3. 播放会话释放时引擎还在创建
@@ -52,7 +52,7 @@
 
 ## 6. 外部意图可以打开任意页面
 
-- **根因**：`MainActivity` 是启动图标的界面，必须导出，任何应用都能给它发 `com.mystyle.purelive.OPEN`。`ShareIntakePlugin.kt` 把 `route` 原样交给 Dart，`share_intake.dart` 直接 `openRoute` → `AppNavigator.toNamed`，别的应用因此能直接打开设置、备份、WebDAV 等任何页面。
+- **根因**：`MainActivity` 是启动图标的界面，必须导出，任何应用都能给它发 `com.tudoukey.swipeworld.OPEN`。`ShareIntakePlugin.kt` 把 `route` 原样交给 Dart，`share_intake.dart` 直接 `openRoute` → `AppNavigator.toNamed`，别的应用因此能直接打开设置、备份、WebDAV 等任何页面。
 - **改动**：只允许启动图标快捷方式（A14.1 c15）和录制通知用到的两个页面：`/search`（搜索直播）、`/record_mannager`（录制中心）。Dart 侧 `ShareIntake.openableRoutes`，其他路由记日志后忽略（不提示）；Kotlin 侧 `OPENABLE_ROUTES` 在入口先丢掉，两边都挡。打开直播间的快捷方式（`platform` + `roomId`）不变，和分享链接一样。
 - **测试**：`test/intake_test.dart`“an outside intent opens only the shortcut pages, anything else is ignored quietly”：`/settings`、`/backup`、`/web_dav`、`/live_play`、`/search/../settings` 都返回 `unsupported`、不导航、不提示；`/search` 照常打开。改之前失败（`/settings` 返回 `opened`）。
 - **验证**：release 构建编译通过（见文末）。没有在手机上用 `am start` 试。
@@ -61,7 +61,7 @@
 
 - **根因**：`main.dart` 直接 `await AppBootstrap.start(args)`，没有捕获。`LiveStore.open`（`bootstrap.dart`）在存储满、数据库损坏或被锁时抛异常，`main` 就此结束，`runApp` 从未调用，用户一直停在系统启动画面，日志也没处看。
 - **改动**：
-  - 新文件 `app/launch_failure.dart`：`launchOrExplain(start, show, retry, exportLog)` 运行启动；抛异常时写进应用日志（`startup`，含堆栈），语言设置还没读到时按系统语言加载文字，然后 `runApp` 一个简单的错误页 `LaunchFailureApp`：live_ui 的 `AppStatusView`，标题“纯粹直播没能启动”，原因（文件错误写出文件夹和系统给的原因，例如“无法读写数据文件夹 …：No space left on device。可能是存储空间不足，或者没有权限。”；其他写“应用数据无法打开：…”，过长截断）和“可以点‘重试’；一直这样的话，请导出日志反馈给我们。”，两个按钮“重试”“导出日志”。
+  - 新文件 `app/launch_failure.dart`：`launchOrExplain(start, show, retry, exportLog)` 运行启动；抛异常时写进应用日志（`startup`，含堆栈），语言设置还没读到时按系统语言加载文字，然后 `runApp` 一个简单的错误页 `LaunchFailureApp`：live_ui 的 `AppStatusView`，标题“刷界没能启动”，原因（文件错误写出文件夹和系统给的原因，例如“无法读写数据文件夹 …：No space left on device。可能是存储空间不足，或者没有权限。”；其他写“应用数据无法打开：…”，过长截断）和“可以点‘重试’；一直这样的话，请导出日志反馈给我们。”，两个按钮“重试”“导出日志”。
   - `main.dart`：首帧前的步骤（服务、日志、文字、字体、桌面窗口）放进 `_prepare`，由 `launchOrExplain` 运行；后面的步骤失败时先关掉已打开的服务。“重试”重新走一遍启动，成功就换成正常的应用。“导出日志”沿用日志页的导出（`AppLog.export`）：手机上弹系统分享，桌面上存到临时文件夹并显示路径；失败提示“日志导出失败”。
   - 中英文各加 6 条（`launch_failed_*`）。
 - **测试**：`test/launch_failure_test.dart`：启动抛 `FileSystemException`（空间不足）→ 返回 null、错误写进日志、错误页显示标题、路径和原因，点“重试”“导出日志”各调用一次并显示导出结果；其他错误的原因文字；启动成功时照常返回、不显示错误页。（新函数，改之前没法跑出失败。）
@@ -69,9 +69,9 @@
 
 ## 8. 3.x 默认目录里的录像
 
-- **根因**：3.x 默认录到 `<app_flutter>/PURE_LIVE/RECORDS`（`AppPathManager.dirRecords`，应用私有存储）；v4 默认录到外部私有目录 `Android/data/<包名>/files/Records`（`app/recording.dart` 的 `defaultRecordDirectory`），导入的 3.x 私有路径又被 `RecordStorage` 当作无效选择丢掉（`_isAndroidPrivate`）。升级后旧录像留在用户进不去的私有目录里，录制中心也看不到。
+- **根因**：3.x 默认录到 `<app_flutter>/SWIPE_WORLD/RECORDS`（`AppPathManager.dirRecords`，应用私有存储）；v4 默认录到外部私有目录 `Android/data/<包名>/files/Records`（`app/recording.dart` 的 `defaultRecordDirectory`），导入的 3.x 私有路径又被 `RecordStorage` 当作无效选择丢掉（`_isAndroidPrivate`）。升级后旧录像留在用户进不去的私有目录里，录制中心也看不到。
 - **改动**（`app/recording.dart`）：
-  - `legacyRecordDirectory()`：Android 上 3.x 的默认目录（`getApplicationDocumentsDirectory()/PURE_LIVE/RECORDS`），其他平台为 null。
+  - `legacyRecordDirectory()`：Android 上 3.x 的默认目录（`getApplicationDocumentsDirectory()/SWIPE_WORLD/RECORDS`），其他平台为 null。
   - `moveLegacyRecordings(meta, from, to)`：只做一次（meta `recorder.legacyRecordingsMoved`）。把成品文件按原来的相对路径移到 v4 的默认目录；不移的有：分段（`.ts`）、时钟日志（`.clock-v1.csv`）、`.partial`、隐藏文件（合并清单、目录标记），以及同目录里还有分段或日志的那次录制的其他文件（导入的任务可能还要在原处合并它们）。同名的加 `-1`、`-2`。先 `rename`，跨文件系统（私有存储 → 外部存储）时复制到 `.partial` 再改名、删原文件。移不动的留在原处，记日志。
   - `AppRecording.start()` 加载设置后在后台调用它（不耽误恢复任务），目标是默认目录（不需要权限；用户另选了目录时也移到默认目录）。
 - **测试**：`test/features/recorder/recorder_centre_test.dart`“3.x's default folder: the finished recordings move once, sub-folders kept”：临时目录模拟两边，成品 MP4 和弹幕 XML 带子目录移过去；未完成那次录制的分段、日志、XML、清单、`.partial` 和目录标记留下；同名改成 `old-1.mp4`；目标路径被文件占住的那个留在原处、计为失败；第二次不再移动。（这是新加的函数，改之前测试编译不过，没法先跑出“失败”。）跨文件系统的复制分支没有单独测（同一文件系统上 `rename` 就成功了）。
@@ -87,7 +87,7 @@
 
 ## release 构建（第 1、5、6 条的原生改动之后）
 
-- 命令：`apps/pure_live` 下 `flutter build apk --release --split-per-abi --target-platform android-arm64`（没有 `key.properties`，用调试密钥签名），提交 `e975d3915` 之上。结果 `✓ Built build/app/outputs/flutter-apk/app-arm64-v8a-release.apk (110.3MB)`。
+- 命令：`apps/swipe_world` 下 `flutter build apk --release --split-per-abi --target-platform android-arm64`（没有 `key.properties`，用调试密钥签名），提交 `e975d3915` 之上。结果 `✓ Built build/app/outputs/flutter-apk/app-arm64-v8a-release.apk (110.3MB)`。
 - lint：`checkReleaseBuilds = true`、`abortOnError = true`，构建里跑了 `lintVitalAnalyzeRelease` / `lintVitalReportRelease`，报告 `No issues found.`、返回值 0，没有让构建失败。
 - `aapt2 dump resources`（build-tools 37.0.0）：
   - `drawable/audio_service_pause`（0x7f070073）、`drawable/audio_service_play_arrow`（0x7f070074）、`drawable/audio_service_stop`（0x7f070077）都在，各有 mdpi～xxxhdpi 五个 PNG，mdpi 文件大小和 audio_service 原图一致（168/285/114 字节，不是压缩器的占位图）；
@@ -97,6 +97,6 @@
 
 ## 检查（最后一次提交前）
 
-- `apps/pure_live`：`flutter analyze` 无问题，`dart format` 无改动，`flutter test` 729 个全部通过（开始前 721 个）。
+- `apps/swipe_world`：`flutter analyze` 无问题，`dart format` 无改动，`flutter test` 729 个全部通过（开始前 721 个）。
 - `packages/live_player`：analyze、format 通过，34 个测试通过；`packages/live_store`：analyze、format 通过，44 个测试通过。
 - `tools/gate/check_ui_structure.py`、`check_deps.py` 通过。没跑完整门禁。

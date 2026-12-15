@@ -3,7 +3,7 @@
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A10-录制界面/A10.1-录制中心/README.md](README.md)（第 1 版，用户已确认；选择 U1～U3 都按 A：筛选一行五个带数量、删除放进卡片右上角的更多菜单、已保存卡片是播放 / 打开文件夹 / 再录一次）
 - 范围：录制中心页面和它的入口。录制设置页（A10.2）由别的任务做，这里只用路由跳过去。
-- 改动的目录：`apps/pure_live/lib/features/recorder/`、`apps/pure_live/lib/shared/record/`（新，A07.6 状态卡和录制逻辑搬过来两边共用）、`apps/pure_live/lib/features/live_play/`（只改引用）、`packages/live_ui`（只加图标）、翻译文件、门禁基线、文档。`packages/live_record` 不用改（A07.6 加的单次覆盖、开播自动录、`lastOutputPath`、`lastLiveCheckAt` 够用）。
+- 改动的目录：`apps/swipe_world/lib/features/recorder/`、`apps/swipe_world/lib/shared/record/`（新，A07.6 状态卡和录制逻辑搬过来两边共用）、`apps/swipe_world/lib/features/live_play/`（只改引用）、`packages/live_ui`（只加图标）、翻译文件、门禁基线、文档。`packages/live_record` 不用改（A07.6 加的单次覆盖、开播自动录、`lastOutputPath`、`lastLiveCheckAt` 够用）。
 - 没有改原生部分，所以没有构建 APK；没有往手机安装。“播放”用应用已有的 `AppNavigator.openFile`，“打开文件夹”用已有的 `openRecordFolder`（Android 走 `RecordFolderOpener`，桌面交给系统文件管理器），只是多了一个“打开哪个文件夹”的参数。
 
 ## 状态卡：从直播间搬到共用的地方（EXTRA 第 2 条）
@@ -47,7 +47,7 @@ v3 的问题：P1～P11 都按上表修了。P4 里点名的“排队中的‘�
 | 手机竖屏 | 底部导航标签：左上角菜单，一列 |
 | 手机横屏（852×393） | 两列，封面 96×54，筛选拉满宽度；高度紧凑，不算宽屏 |
 | 宽屏（平板、Windows、Linux、macOS、iPad；宽 ≥840 且高 ≥480） | 从导航栏或直播间进入，左上角返回；2～4 列；封面 160×90；筛选行最宽 660、靠左；鼠标悬停卡片高亮（`InkWell`），右键 = 更多菜单；回车打开有焦点的卡片 |
-| 电视 | 不适用（pure_live_TV 没有录制） |
+| 电视 | 不适用（SwipeWorld_TV 没有录制） |
 | iOS | “打开文件夹”的做法交给 A18.1（设计如此），这次没改 |
 
 ### 偏差和原因
@@ -86,7 +86,7 @@ v3 的问题：P1～P11 都按上表修了。P4 里点名的“排队中的‘�
 
 ## 测试
 
-- 新增 `apps/pure_live/test/features/recorder/recorder_centre_test.dart` 14 个：
+- 新增 `apps/swipe_world/test/features/recorder/recorder_centre_test.dart` 14 个：
   - 顶栏：首页标签里左上角菜单、标题居中、右边先文件夹后设置（图标、提示文字）；从别处进来是返回。
   - 没有任务：说明怎么添加，五个筛选都是 0。
   - 手机竖屏：五个筛选一行、顺序和数量（全部 9、进行中 5、等待开播 1、已保存 1、失败 1）、高 48；九张卡一列、按确认的顺序；封面 96×54。
@@ -100,7 +100,7 @@ v3 的问题：P1～P11 都按上表修了。P4 里点名的“排队中的‘�
   - 逻辑：筛选、排序、数量、列数（1 / 2 / 3 / 4 列，最多 4 列）。
 - `live_ui`：45 个（图标对照表加了 7 个图标）。
 - `live_play_popups_test.dart`：只改了两行引用（逻辑文件搬家），20 个全部通过，断言没改。
-- 全部测试：`apps/pure_live` 291 个通过（A10.1 前 278 个：删 1 个、加 14 个）；`flutter analyze`（`apps/pure_live`、`packages/live_ui`）无问题；`check_ui_structure.py` 通过。
+- 全部测试：`apps/swipe_world` 291 个通过（A10.1 前 278 个：删 1 个、加 14 个）；`flutter analyze`（`apps/swipe_world`、`packages/live_ui`）无问题；`check_ui_structure.py` 通过。
 - 另外在本机用真字体（Noto Sans CJK、Material Icons、Remix）把竖屏、九种状态（深浅两套）、横屏、宽屏、菜单、删除对话框、空状态渲染成图片对照效果图看过一遍（临时测试，没有提交）。
 
 ### 和新设计冲突、照实改了的原有断言

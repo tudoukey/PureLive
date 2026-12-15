@@ -17,14 +17,14 @@
 
 ## 根因
 
-- 不是修问题，是新功能：`apps/pure_live/lib/features/live_play/danmaku/message_panel.dart` 的 `RoomMessagePanel._actions` 只有复制、屏蔽此用户、屏蔽关键词（3.x `danmaku_message_actions.dart` 同样）；本地弹幕只能从输入框发出（`LocalRoomSession.sendChat`，`logic/local_room_session.dart`）。
+- 不是修问题，是新功能：`apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart` 的 `RoomMessagePanel._actions` 只有复制、屏蔽此用户、屏蔽关键词（3.x `danmaku_message_actions.dart` 同样）；本地弹幕只能从输入框发出（`LocalRoomSession.sendChat`，`logic/local_room_session.dart`）。
 
 ## 改了哪些文件
 
-- `apps/pure_live/lib/features/live_play/danmaku/message_panel.dart`：`localSendAgainText`（只给聊天行，截到 `LocalCatalog.danmakuLimit`）、`_SendAgainRow`（听 `LocalInteraction` 的开关，点了关面板 → `sendChat` → 提示）、`RoomMessagePanel.session`（找不到面板时弹出的底部面板由 `showRoomMessageActions` 先找好会话传进去）。
+- `apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart`：`localSendAgainText`（只给聊天行，截到 `LocalCatalog.danmakuLimit`）、`_SendAgainRow`（听 `LocalInteraction` 的开关，点了关面板 → `sendChat` → 提示）、`RoomMessagePanel.session`（找不到面板时弹出的底部面板由 `showRoomMessageActions` 先找好会话传进去）。
 - `packages/live_ui/lib/src/icons/app_icons.dart`：`localSendAgain`。
-- `apps/pure_live/assets/translations/zh.json`、`en.json`：`local_message_sent`、`local_plus_one`、`local_plus_one_desc`。
-- 测试：新文件 `apps/pure_live/test/features/live_play/local_plus_one_test.dart`；`packages/live_ui/test/design_system_test.dart` 对照表加一行。
+- `apps/swipe_world/assets/translations/zh.json`、`en.json`：`local_message_sent`、`local_plus_one`、`local_plus_one_desc`。
+- 测试：新文件 `apps/swipe_world/test/features/live_play/local_plus_one_test.dart`；`packages/live_ui/test/design_system_test.dart` 对照表加一行。
 - 文档：本文件夹（README 的定稿选择、record、verify）；A08 子分类 README“现状”的长按弹幕一条；`docs/tasks.toml`（A08.14）。
 - 没改：`logic/` 下的本地互动规则、`chat_list.dart`、面板其他行。
 
@@ -36,9 +36,9 @@
 
 ## 测试
 
-`apps/pure_live/test/features/live_play/local_plus_one_test.dart`（7 个）：
+`apps/swipe_world/test/features/live_play/local_plus_one_test.dart`（7 个）：
 
-1. 平台弹幕（带 `[doge]`）长按：顺序是复制、+1（本地）、屏蔽此用户、屏蔽关键词；标题、说明、图标；点了面板关、画面上多飞一条、提示“已发送本地弹幕”、列表多一条本地弹幕（内容原样、名字“📺 舰队等级 · 听众 · Pure Live”、本地样式的字号字重位置描边色和本地颜色）、记录里多一条“弹幕”（带平台和房间号）。
+1. 平台弹幕（带 `[doge]`）长按：顺序是复制、+1（本地）、屏蔽此用户、屏蔽关键词；标题、说明、图标；点了面板关、画面上多飞一条、提示“已发送本地弹幕”、列表多一条本地弹幕（内容原样、名字“📺 舰队等级 · 听众 · SwipeWorld”、本地样式的字号字重位置描边色和本地颜色）、记录里多一条“弹幕”（带平台和房间号）。
 2. 自己的本地弹幕：复制下面是“再发一次”（没有“+1（本地）”）；点了列表两条、记录两条。
 3. 60 个字（中间一个 emoji）的平台弹幕：发出前 40 个字（emoji 算一个字），记录里也是这 40 个字。
 4. 本地互动关着：没有这一行，复制和屏蔽照旧；开着时打开面板、再关掉本地互动：这一行消失。
@@ -46,7 +46,7 @@
 6. 横屏全屏，用画面点按打开面板的同一个入口（`openMessage`）：右侧 360 的面板里有，点了飞过画面，仍在全屏。
 7. 面板不在直播间页面里（多画面、电视的情况：路由在应用的导航器下，没有 `LocalRoomScope`）：没有这一行。
 
-- 跑过：`apps/pure_live/test/features/live_play/` 全部（475 个）、`packages/live_ui/test/design_system_test.dart` 通过。
+- 跑过：`apps/swipe_world/test/features/live_play/` 全部（475 个）、`packages/live_ui/test/design_system_test.dart` 通过。
 
 ## 门禁
 
@@ -54,7 +54,7 @@
 
 ## 真机上要看的
 
-K90（`com.mystyle.purelive.v4dev`，每次点按前确认前台是测试包），逐条见 [verify.md](verify.md)，重点：
+K90（`com.tudoukey.swipeworld.v4dev`，每次点按前确认前台是测试包），逐条见 [verify.md](verify.md)，重点：
 
 1. 竖屏长按一条平台弹幕：复制下面是“+1（本地）”和说明，点了面板关、列表最下面多一条自己的本地弹幕、画面上飞过、提示“已发送本地弹幕”。
 2. 全屏横屏，控制层显示时点按一条飞行弹幕：右侧面板里也有这一行，点了以后仍在全屏、本地弹幕飞过。

@@ -29,7 +29,7 @@
 
 ## 结果
 
-- 每条一次提交（`bbc7aa6b0`、`aadad46ef`、`13e0f7f09`、`edb8531fb`、`dfcb14000`、`ef1380904`、`95c8b4da7`、`fffd28b31`、`bfcca456b`、`6e0be540b`、`f01c87861`），记录提交 `f4cb41c68`（2026-10-01）。改动范围：`apps/pure_live`；`packages/live_core`（文字清理、`LiveMessage` 只加字段、快手表情表、YY 预置表）；`packages/live_danmaku`（文字清理、表情片段）；`packages/live_ui`（状态视图按钮图标、`EmoteText` 本地图片）。
+- 每条一次提交（`bbc7aa6b0`、`aadad46ef`、`13e0f7f09`、`edb8531fb`、`dfcb14000`、`ef1380904`、`95c8b4da7`、`fffd28b31`、`bfcca456b`、`6e0be540b`、`f01c87861`），记录提交 `f4cb41c68`（2026-10-01）。改动范围：`apps/swipe_world`；`packages/live_core`（文字清理、`LiveMessage` 只加字段、快手表情表、YY 预置表）；`packages/live_danmaku`（文字清理、表情片段）；`packages/live_ui`（状态视图按钮图标、`EmoteText` 本地图片）。
 - 测试：`live_core` 3590 个通过（新增 4）、`live_danmaku` 1568 个（新增 7）、`live_ui` 39 个（新增 2）、应用 215 个（新增 10）；`flutter analyze` 无问题。
 - 偏差：真机只读探测约 5 分钟（YY 82 个在播详情、快手房间页一次）；没有往手机装包。第 a 条是按代码推断的防御性修改，没在真机复现。
 - 翻译键：新 `duration_minutes`、`duration_hours`、`duration_days`、`live_play_started`、`room_live`、`search_scope*`、`search_failures_*`、`search_proxy_settings`；删 `live_play_started_days/hours/minutes`、`room_live_hours/minutes`、`search_partial_failure`。
@@ -45,6 +45,6 @@
 |---|---|
 | 画中画进出后控制条的真机复验 | [O02.1](../../../O-Android系统集成/O02-画中画/README.md) |
 | 左侧蓝色喇叭的截图确认；如果是系统音量指示，要不要改成调播放器音量（改变 3.x 行为，要先问用户） | O02.1 同一次上机时截图；后来 A07.12 把房间音量和手势统一成系统媒体音量（审查 B-3） |
-| 飞行弹幕里显示表情图片 | 后来已做（`apps/pure_live/lib/shared/danmaku/danmaku_overlay.dart` 的 `emotes` 参数，表情码飞成图片）；S02.2 冒烟看到“飞行弹幕带表情图” |
+| 飞行弹幕里显示表情图片 | 后来已做（`apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart` 的 `emotes` 参数，表情码飞成图片）；S02.2 冒烟看到“飞行弹幕带表情图” |
 | CC 的表情包 | CC 弹幕接入时一起带上（D01 未接入） |
 | 观察到的不稳定测试 `live_play_more_test` 的助眠用例 | 现在用 `until` 按条件等（`live_play_more_test.dart:77`），见 [S01](../../S01-自动测试/README.md) |

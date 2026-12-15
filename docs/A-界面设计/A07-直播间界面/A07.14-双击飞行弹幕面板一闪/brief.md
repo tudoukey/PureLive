@@ -19,7 +19,7 @@
 
 ## 现状（读代码得出，写文件:行）
 
-`apps/pure_live/lib/features/live_play/` 省略前缀：
+`apps/swipe_world/lib/features/live_play/` 省略前缀：
 
 - `player/player_view.dart:653-656`：`onTapDown` 记下点中的弹幕 `_tapHit = _danmakuAt(...)`（`:416-438`，只在“点击画面弹幕”开着、控制条范围外、没锁定时命中，规则 `danmakuTapAllowed` `:830`）。
 - `player/player_view.dart:333-366` 的 `_onTap`：
@@ -44,7 +44,7 @@
 
 ## 范围
 
-- 可以改：`apps/pure_live/lib/features/live_play/player/player_view.dart`（`_onTap`、`_tapMessage` 附近）；`apps/pure_live/test/features/live_play/live_play_page_test.dart`（F.2b 组）；本文件夹。
+- 可以改：`apps/swipe_world/lib/features/live_play/player/player_view.dart`（`_onTap`、`_tapMessage` 附近）；`apps/swipe_world/test/features/live_play/live_play_page_test.dart`（F.2b 组）；本文件夹。
 - 不能改：控制层的单击规则（附录 A 第 1 条、D-012）；长按的行为；`danmaku/message_panel.dart` 的面板内容；`danmakuTapAllowed` 的范围；A07.15 要改的 `player/player_gestures.dart`；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义。
 
 ## 方案和阶段
@@ -57,13 +57,13 @@
 
 ## 测试
 
-- 先改 `apps/pure_live/test/features/live_play/live_play_page_test.dart` 的“B09 c1: a tap opens the actions at once; a double tap takes them back for the fullscreen”（`:307`）：
+- 先改 `apps/swipe_world/test/features/live_play/live_play_page_test.dart` 的“B09 c1: a tap opens the actions at once; a double tap takes them back for the fullscreen”（`:307`）：
   - 单击弹幕：`tester.tapAt(at)` 后 `pump()` 时还**没有** `live-play-message-sheet`；`pump(kDoubleTapTimeout)` 再 `pump(const Duration(seconds: 1))` 后有。
   - 双击弹幕：两下之间 `pump(const Duration(milliseconds: 100))`；之后每一帧都找不到 `live-play-message-sheet`（第二下前后各 `pump()` 一次检查），`AppBar` 消失（全屏），`overlay(tester).held` 一直是 `false`。
   - 改之前跑一次，确认会失败（现在第一下后面板立即出现）。
 - 加一条：没点中弹幕的单击仍在同一帧显示控制层（`live_play_layouts_test.dart` 已有的 B09 c1 用例要照旧通过）。
 - 测试里的等待用 `tester.pump`；不访问真实平台（`FakeDanmaku`）。
-- 跑 `apps/pure_live` 的 `flutter analyze`、全部 `flutter test`、`dart format --output=none --set-exit-if-changed .`；`python3 tools/gate/check_ui_structure.py`。
+- 跑 `apps/swipe_world` 的 `flutter analyze`、全部 `flutter test`、`dart format --output=none --set-exit-if-changed .`；`python3 tools/gate/check_ui_structure.py`。
 
 ## 真机验证（维护者在 K90 上做）
 
@@ -84,9 +84,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/A07.14` 或本机工作区；提交信息以 `[A07.14]` 开头（英文）；不推 master。
-- 提交前：`dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`（`apps/pure_live`）；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`（`apps/swipe_world`）；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

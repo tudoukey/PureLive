@@ -30,9 +30,9 @@
 
 ## About this fork
 
-SwipeWorld is a fork of upstream [wzgrx/PureLive](https://github.com/wzgrx/PureLive) (Pure Live), aligned with upstream v6.0.0+6000 for its first release. The app is renamed to SwipeWorld (刷界), the package id is `com.tudoukey.swipeworld`, and in-app updates point to this repository, [tudoukey/SwipeWorld](https://github.com/tudoukey/SwipeWorld). The upstream icon is retained for now.
+SwipeWorld (刷界) is an independent fork, aligned with upstream v6.0.0+6000 for its first release (see License below for the upstream source and acknowledgements). The package id is `com.tudoukey.swipeworld`, and in-app updates point to this repository, [tudoukey/SwipeWorld](https://github.com/tudoukey/SwipeWorld). The upstream icon is retained for now.
 
-Release signing is bring-your-own: place `key.properties` and your keystore in `apps/pure_live/android/` (never commit them); without them release builds are debug-signed and only fit for self-testing. Debug/profile builds use the `.dev` package suffix and install alongside the release.
+Release signing is bring-your-own: place `key.properties` and your keystore in `apps/swipe_world/android/` (never commit them); without them release builds are debug-signed and only fit for self-testing. Debug/profile builds use the `.dev` package suffix and install alongside the release.
 
 ---
 
@@ -124,8 +124,6 @@ SwipeWorld aggregates 34 domestic and international live-streaming platforms plu
 > The app's interface comes in 15 languages: Simplified and Traditional Chinese, English, Japanese, Korean, Spanish, French, German, Portuguese, Russian, Italian, Vietnamese, Thai, Indonesian and Turkish (switch in Settings → Appearance; until you pick one it follows the system). The foreign languages were machine-assisted and not yet reviewed by native speakers; corrections are welcome. Release notes and in-depth docs are written in Chinese.
 
 5.7.0 upgrades Flutter/Dart, build tools and playback/recording kernels, adapts the split UI packages and window APIs, and fixes Android static-JNI initialization and Windows cold-start content refresh. It integrates saved room queues and rotation, optional long-press room switching, TV dual view, foreground appointments, public CHZZK VOD and live cache rewind. New optional controls remain off by default. Rewind covers the continuous range still held in memory; appointments require the app running in the foreground. Unverified original-device and account reports remain tracked.
-
-> Since 5.0.0 upstream lives in the standalone repository [wzgrx/PureLive](https://github.com/wzgrx/PureLive). The old [wzgrx/pure_live](https://github.com/wzgrx/pure_live) (a fork of [liuchuancong/pure_live](https://github.com/liuchuancong/pure_live)) is kept; devices running upstream 3.x or 4.x still get upstream update prompts.
 
 5.7.2 prioritizes crash, input-focus, Windows IME, TV replay controls, interrupted recording recovery, Douyu batch/HEVC, Douyin URL and chat-backlog fixes. It reuses bounded HLS prefetch for overseas live playback and improves isolated visitor initialization. Feature requests are deferred for this release; original-device and account gaps remain explicit.
 
@@ -293,7 +291,7 @@ Download packages from [Releases](https://github.com/tudoukey/SwipeWorld/release
 | **Android Phone / Tablet** | Android 8.0+ | `…-android-arm64-v8a-release.apk` (most devices), `armeabi-v7a`, `x86_64`, or `universal` |
 | **Android TV / Box** | Android 8.0+ | Same APK (auto-enters TV UI; also switchable in Settings → Appearance → UI Mode) |
 | **Windows** | Windows 10 / 11 (64-bit) | `…-windows-x64-setup.exe` or `…-windows-x64-portable.zip` |
-| **Linux** | x86_64, GTK 3, OpenGL, glibc ≥ 2.38 | `…-linux-x64.tar.gz` (extract and run `pure_live`) |
+| **Linux** | x86_64, GTK 3, OpenGL, glibc ≥ 2.38 | `…-linux-x64.tar.gz` (extract and run `swipe_world`) |
 | **macOS** | macOS 12+ (Intel & Apple Silicon) | `…-macos-universal.dmg` (unsigned Apple CI build) |
 | **iPhone / iPad** | iOS / iPadOS 15+ | `…-ios-unsigned.ipa` or `…-ios-trollstore.ipa` |
 
@@ -317,27 +315,27 @@ cd SwipeWorld
 
 # 1. Environment: install the toolchain from toolchain.env and source an env script before each build
 #    (example paths, use your own)
-export FLUTTER_ROOT="$HOME/tools/flutter-sdk/3.50.1-purelive"
+export FLUTTER_ROOT="$HOME/tools/flutter-sdk/3.50.1-swipeworld"
 export JAVA_HOME="$HOME/tools/jdk-27"
 export ANDROID_HOME="$HOME/Android/Sdk"
 export PATH="$FLUTTER_ROOT/bin:$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
 python3 tools/flutter_sdk/prepare.py --apply --bootstrap-tests --sdk "$FLUTTER_ROOT"
 
-# 2. FFmpeg native packages for recording: downloaded once into ~/.cache/pure_live/ffmpeg_kit, offline afterwards
+# 2. FFmpeg native packages for recording: downloaded once into ~/.cache/swipe_world/ffmpeg_kit, offline afterwards
 bash tools/ffmpeg_kit/fetch.sh android
 
 # 3. Dependencies: the repository is a pub workspace sharing the root pubspec.lock
 flutter pub get
 
 # 4. One APK per CPU architecture
-cd apps/pure_live
+cd apps/swipe_world
 flutter build apk --release --split-per-abi
 ```
 
-- Output goes to `apps/pure_live/build/app/outputs/flutter-apk/`, one APK per architecture. The libmpv native packages are downloaded by the build.
+- Output goes to `apps/swipe_world/build/app/outputs/flutter-apk/`, one APK per architecture. The libmpv native packages are downloaded by the build.
 - **Windows**: with Flutter, Visual Studio (Desktop development with C++) and NuGet 8.0.0 on Windows, run `pwsh tools/release/package_windows.ps1` for the portable ZIP and the Inno Setup 7.1.1 installer.
 - **Linux**: install `clang cmake ninja-build pkg-config libgtk-3-dev` and run `bash tools/release/package_linux.sh` for `linux-x64.tar.gz`.
-- Signing keys are not in the repository: without `apps/pure_live/android/key.properties`, release builds are signed with the debug key.
+- Signing keys are not in the repository: without `apps/swipe_world/android/key.properties`, release builds are signed with the debug key.
 - Debug and profile builds use the package name suffix `.dev` and the name “刷界 dev”, so they install alongside the release.
 - Run the gate before committing: `bash tools/gate/gate.sh --all` checks formatting, package dependency direction, `dart analyze` and all tests, and must print `gate: passed`. While working on one package, `bash tools/gate/gate.sh` is enough.
 
@@ -346,7 +344,7 @@ flutter build apk --release --split-per-abi
 The core is pure Dart packages that can be tested on their own; Flutter only appears in the player binding, UI components and the app. Dependencies only point downwards, enforced by the gate.
 
 ```text
-apps/pure_live          Flutter app: pages, routing, Android/Windows/Linux native code and the TV interface
+apps/swipe_world          Flutter app: pages, routing, Android/Windows/Linux native code and the TV interface
 packages/live_ui        Theme, icons and shared widgets
 packages/live_player    Player binding on media_kit (mpv)
 packages/live_media     Stream pipeline, local relay, playback recovery
@@ -387,7 +385,7 @@ Released under the [GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE).
 
 Third-party components are used under their own licenses, listed on the app's About page.
 
-SwipeWorld is a fork of [wzgrx/PureLive](https://github.com/wzgrx/PureLive) (Pure Live), which derives from [liuchuancong/pure_live](https://github.com/liuchuancong/pure_live) (also AGPL-3.0); thanks to the original author and all contributors. Earlier history is kept in [wzgrx/pure_live](https://github.com/wzgrx/pure_live).
+Acknowledgements: SwipeWorld is a fork of [wzgrx/PureLive](https://github.com/wzgrx/PureLive) (Pure Live), which derives from [liuchuancong/pure_live](https://github.com/liuchuancong/pure_live); earlier history is kept in [wzgrx/pure_live](https://github.com/wzgrx/pure_live), all under AGPL-3.0. Thanks to the original author and all contributors.
 
 ## Disclaimer
 

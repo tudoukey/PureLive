@@ -1,8 +1,8 @@
 # H02.1 页面：录制中心与录制设置（含录制接入）
 
 - 日期：2026-10-01
-- 目录：`apps/pure_live/lib/features/recorder/`（路由 `RoutePath.kRecordPage`，也是首页的“录制”Tab）、`apps/pure_live/lib/features/record_settings/`（路由 `RoutePath.kRecordSettings`），类名 `RecorderPage`、`RecordSettingsPage` 和构造参数不变
-- 录制接入（I01.1、H01.1 留下的事）：`lib/app/recording.dart`、`lib/platform/recording_platform.dart`（新）、`lib/app/services.dart` 和 `lib/app/bootstrap.dart` 各几行、`apps/pure_live/pubspec.yaml`、根 `pubspec.yaml`、`android/`（新服务和插件、清单一条、`MainActivity` 注册一行）
+- 目录：`apps/swipe_world/lib/features/recorder/`（路由 `RoutePath.kRecordPage`，也是首页的“录制”Tab）、`apps/swipe_world/lib/features/record_settings/`（路由 `RoutePath.kRecordSettings`），类名 `RecorderPage`、`RecordSettingsPage` 和构造参数不变
+- 录制接入（I01.1、H01.1 留下的事）：`lib/app/recording.dart`、`lib/platform/recording_platform.dart`（新）、`lib/app/services.dart` 和 `lib/app/bootstrap.dart` 各几行、`apps/swipe_world/pubspec.yaml`、根 `pubspec.yaml`、`android/`（新服务和插件、清单一条、`MainActivity` 注册一行）
 - v3 来源：标签 `v3.2.11` 的 `lib/recorder/pages/recorder/`（`recorder_page.dart` 843 行、`recorder_controller.dart` 中页面部分）、`lib/recorder/pages/record_settings/`（页面 623 行、控制器 349 行）、`lib/recorder/widgets/recorder_bounded_scroll.dart`、`lib/recorder/consts/recorder_keys.dart`、`recorder_config.dart`、`lib/recorder/services/ffmpeg_service.dart`（FFmpegKit 用法）、`ffmpeg_tls_trust_store.dart`、`recorder_background_service.dart`，`android/.../RecorderForegroundService.kt`（252 行）、`RecorderBackgroundPlugin.kt`（558 行），`pubspec.yaml` 的 `ffmpeg_kit_extended_flutter` 和 `ffmpeg_kit_extended_config`
 - 用到的模块：H01.1（`Recorder`、`RecordSettings`、`RecordStorage`、`FfmpegRunner`、`RecordKeepAlive`）、J02.1（`MetaStore`、`legacy_values`）、A01.1（设置卡片、`AppStatusView`、`CommonAvatar`、`LiveNetworkImage`、`PlatformLogo`）、I01.1（provider、`AppNavigator`、`i18n`）
 
@@ -16,7 +16,7 @@
 | 原生包配置 | 钩子从 `.dart_tool/package_config.json` 旁边的 pubspec 读 `ffmpeg_kit_extended_config`，pub workspace 里那是**根** `pubspec.yaml`，所以配置写在根 pubspec（构建日志确认“Using app configuration from …/pubspec.yaml”和 v3 的 URL）。Android、Windows、Linux 三个地址照 v3 |
 | 依赖覆盖 | 插件声明 `code_assets ^1.2.1`，而 media_kit 分支要 `^2.1.0`：根 pubspec 加 `code_assets: 2.1.0` 覆盖（v3 同样覆盖过；钩子只用 2.x 里没变的接口，`flutter build apk` 通过、APK 里有三个 ABI 的 `libffmpegkit.so`） |
 | CA 证书包 | `RecordCaBundle`：Android 和 Linux 上把 v3 的 `assets/certificates/mozilla-ca-bundle.pem`（2026-08-13，SHA-256 与 v3 相同）写到 `<数据目录>/certificates/`，内容不同才重写；`Recorder.caFile` 返回这个路径（只用于直连的 HTTPS 输入，FLV/HLS 都走中继）。Windows 用 Schannel，不需要 |
-| 前台服务 | Android：`RecorderForegroundService.kt`（dataSync 前台服务、通知、唤醒锁和 Wi-Fi 锁）+ `RecorderPlugin.kt`（通道 `pure_live/recorder`：`setActive` 等服务真正进入前台再回答，15 秒超时；Android 15 的时限 `onTimeout` 或服务被意外销毁时向 Dart 发 `interrupted`）。Dart 侧 `AndroidRecordKeepAlive` 实现 H01.1 的 `RecordKeepAlive`：第一个持有者启动服务、最后一个释放时停止；被系统停掉时调 `Recorder.keepAliveInterrupted(reason)`，之后自动重试一律拒绝，直到用户手动开始（`allowUserRetry`，同 v3） |
+| 前台服务 | Android：`RecorderForegroundService.kt`（dataSync 前台服务、通知、唤醒锁和 Wi-Fi 锁）+ `RecorderPlugin.kt`（通道 `swipe_world/recorder`：`setActive` 等服务真正进入前台再回答，15 秒超时；Android 15 的时限 `onTimeout` 或服务被意外销毁时向 Dart 发 `interrupted`）。Dart 侧 `AndroidRecordKeepAlive` 实现 H01.1 的 `RecordKeepAlive`：第一个持有者启动服务、最后一个释放时停止；被系统停掉时调 `Recorder.keepAliveInterrupted(reason)`，之后自动重试一律拒绝，直到用户手动开始（`allowUserRetry`，同 v3） |
 | 存储权限 | `androidStorageAccess`：管理目录可写就通过；否则只在用户操作时申请——API 30+ 打开“所有文件访问权限”设置页、返回后再检查，API 26～29 申请存储权限（`RecorderPlugin` 处理 Activity 结果）；自动恢复时不弹（同 v3 `requestIfMissing: false`） |
 | 默认目录 | 沿用 I01.1 的 `defaultRecordDirectory`：Android 是应用外部存储目录下的 `Records`（不需要权限），其他平台是数据目录下的 `Records` |
 | 录制设置的存储 | `RecordSettingsStore`：live_store 的设置注册表里没有录制设置（J02.1 把 3.x 的值留在 `legacy_values`），所以存成 `meta['recorder.settings']` 一个 JSON，键就是 3.x 的 Hive 键（`segmentTime`、`default_quality`、`recorder_rw_timeout`……19 个）；用户改动之前读 3.x 导入的值，第一次保存时连同导入值一起写入。读是同步的（录制器每次决定都读），写按顺序合并 |
@@ -97,7 +97,7 @@
 - 平台标签用平台图标和中文名（v3 是大写 id，如 `BILIBILI`）。
 - 没有 FFmpeg 的版本显示“录制不可用”而不是空列表；设置页仍可改。
 - 卡片在宽屏限制最大宽度 900，不再拉满。
-- 设置页：切片时长按 30 秒、最大检测间隔按 1 分钟一档（v3 是任意秒数）；缓存上限加常用值；当前大小可手动刷新、计算中显示进度；目录框说明“PureLiveRecords 子文件夹”和 Android 权限；“同时录制弹幕”如实标明暂不可用。
+- 设置页：切片时长按 30 秒、最大检测间隔按 1 分钟一档（v3 是任意秒数）；缓存上限加常用值；当前大小可手动刷新、计算中显示进度；目录框说明“SwipeWorldRecords 子文件夹”和 Android 权限；“同时录制弹幕”如实标明暂不可用。
 
 ## 已批准的升级
 
@@ -117,14 +117,14 @@
 - ~~**划掉应用后的录制**~~：完成（C01.2 的 `AudioServiceActivity` 缓存引擎 + H01.2 录制服务绑定 audio_service 的媒体服务，防止后台播放结束时引擎被销毁；见 `H01.2-record-more.md` 第 6 节）。
 - ~~**录制弹幕**（H01.1 留下）~~：完成（H01.2），设置页开关已打开。
 - **真机检查**（本次不装手机）：前台服务和通知、Android 15 时限回调、所有文件访问权限页的返回、CA 包、FFmpeg 在 Android/Windows 上实际录制和合并。
-- **Windows**：在主机上构建（钩子下载 Windows 包），检查录制、合并和打开文件夹；3.x 导入的 `recordSavePath` 可能指向 3.x 安装目录（v4 会在其中建 `PureLiveRecords`），开发机上录制前先改目录。
-- ~~**构建时间**~~：完成（H01.2）：配置改为本地路径 `.ffmpeg_kit/`，`tools/ffmpeg_kit/fetch.sh`（Windows 用 `fetch.ps1`）缺少时才下载到 `~/.cache/pure_live/ffmpeg_kit/` 并校验 SHA-256。
+- **Windows**：在主机上构建（钩子下载 Windows 包），检查录制、合并和打开文件夹；3.x 导入的 `recordSavePath` 可能指向 3.x 安装目录（v4 会在其中建 `SwipeWorldRecords`），开发机上录制前先改目录。
+- ~~**构建时间**~~：完成（H01.2）：配置改为本地路径 `.ffmpeg_kit/`，`tools/ffmpeg_kit/fetch.sh`（Windows 用 `fetch.ps1`）缺少时才下载到 `~/.cache/swipe_world/ffmpeg_kit/` 并校验 SHA-256。
 - **录制历史**（3.x `record_history`、路由 `kRecordHistory`）：v3 没有页面，不做。
 - ~~录制设置进备份（问题 7）~~：完成（H01.2，19 项进 live_store 设置注册表，目录除外）。
 
 ## 依赖变化
 
-- `apps/pure_live`：加 `ffmpeg_kit_extended_flutter: 0.6.2`（固定，同 v3）、资源 `assets/certificates/`。
+- `apps/swipe_world`：加 `ffmpeg_kit_extended_flutter: 0.6.2`（固定，同 v3）、资源 `assets/certificates/`。
 - 根 `pubspec.yaml`：`ffmpeg_kit_extended_config`（v3 的三个原生包地址）、`dependency_overrides` 加 `code_assets: 2.1.0`。锁文件只多了 `ffmpeg_kit_extended_flutter`，`code_assets` 改为 direct overridden（版本不变）。
 - `windows/flutter/generated_plugin_registrant.cc`、`generated_plugins.cmake`：pub get 自动加入插件。
 - Android：`RecorderForegroundService.kt`、`RecorderPlugin.kt`（新），清单加 `<service android:name=".RecorderForegroundService" foregroundServiceType="dataSync" stopWithTask="false">`（权限 I01.1 已照 v3 声明），`MainActivity.configureFlutterEngine` 注册 `RecorderPlugin`。
@@ -139,5 +139,5 @@
 
 | 测试文件 | 内容 |
 |---|---|
-| `recorder_page_test.dart`（4） | 录制设置读 3.x 的键（类型宽松、超出范围规整）、改动后 v4 的值优先并带上导入值；没有 FFmpeg 时显示“录制不可用”；录制中心按状态计数、筛选、失败的本地化说明和原始诊断、删除确认后任务消失；设置页显示导入的值，目录输入后验证并建 `PureLiveRecords`、最大任务数的范围校验和快速选择、读写超时单选、开播检测展开子项，都写进存储 |
+| `recorder_page_test.dart`（4） | 录制设置读 3.x 的键（类型宽松、超出范围规整）、改动后 v4 的值优先并带上导入值；没有 FFmpeg 时显示“录制不可用”；录制中心按状态计数、筛选、失败的本地化说明和原始诊断、删除确认后任务消失；设置页显示导入的值，目录输入后验证并建 `SwipeWorldRecords`、最大任务数的范围校验和快速选择、读写超时单选、开播检测展开子项，都写进存储 |
 | `recording_wiring_test.dart`（2） | 受限房间的提示（22-1）和 FFmpeg 失败类型的说明；Android 前台服务：多个任务只启动一次、系统停掉后通知录制器并仍发出停止、之后拒绝直到用户手动开始 |

@@ -1,6 +1,6 @@
 # A04.1 尺寸和字号适配：真机验证
 
-- 设备：Redmi K90 Pro Max（Android 17，1200×2608，480 dpi）；构建：`com.mystyle.purelive.v4dev` profile，提交 `9e84b6f7b`
+- 设备：Redmi K90 Pro Max（Android 17，1200×2608，480 dpi）；构建：`com.tudoukey.swipeworld.v4dev` profile，提交 `9e84b6f7b`
 - 日期：2026-10-08；验证人：Claude
 - 步骤来自 [brief.md](brief.md)“真机验证”。分屏用 `wm size 1200x1300` 模拟（约 400×433 dp），横屏用 `user_rotation 1`，最大字号用 `font_scale 2.0` + 应用“文字大小”200%。测完都已恢复。截图在 `verify/`。
 

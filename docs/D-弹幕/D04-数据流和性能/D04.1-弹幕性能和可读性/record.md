@@ -35,10 +35,10 @@
 
 ## 基准（每秒 200 条、持续 60 秒）
 
-`apps/pure_live/test/features/live_play/chat_benchmark_test.dart`：在整个直播间页面（竖屏 400×900，带飞行弹幕层）里，假弹幕源每秒 200 条、共 12000 条（6 种颜色、8 种文字，含表情代码），帧按 120 Hz 推进（7200 帧），用 `debugOnRebuildDirtyWidget` 统计部件构建，用秒表量每帧（`tester.pump`）耗时。平时跑 3 秒并断言上限；完整 60 秒：
+`apps/swipe_world/test/features/live_play/chat_benchmark_test.dart`：在整个直播间页面（竖屏 400×900，带飞行弹幕层）里，假弹幕源每秒 200 条、共 12000 条（6 种颜色、8 种文字，含表情代码），帧按 120 Hz 推进（7200 帧），用 `debugOnRebuildDirtyWidget` 统计部件构建，用秒表量每帧（`tester.pump`）耗时。平时跑 3 秒并断言上限；完整 60 秒：
 
 ```bash
-cd apps/pure_live
+cd apps/swipe_world
 flutter test test/features/live_play/chat_benchmark_test.dart --dart-define=CHAT_BENCH_SECONDS=60
 ```
 
@@ -55,12 +55,12 @@ flutter test test/features/live_play/chat_benchmark_test.dart --dart-define=CHAT
 
 ## 改了哪些文件
 
-- `apps/pure_live/lib/features/live_play/danmaku/chat_feed.dart`：`ChatFeed` 每帧最多通知一次、`flush`、`removals`/`removalsSince`；`ChatLine.removed`、`ChatLine.segments`；`scheduleChatFlushForNextFrame`。
-- `apps/pure_live/lib/features/live_play/danmaku/chat_list.dart`：列表反转、定住和跟随、行部件缓存、`_RoomFacts`；`chatNameColor` 改按背景算对比度，新增 `contrastRatio`、`chatNameContrast`；长按卡片里的名字颜色改按卡片底色（`showChatMessageActions` 里只改了这一行）。
-- `apps/pure_live/lib/features/live_play/danmaku/chat_panel.dart`：未读数监听 `ChatFeed`。
-- `apps/pure_live/lib/features/live_play/logic/room_controller.dart`：聊天类消息不再通知；昵称提示翻转时通知；`addLocal` 立即 `flush`；释放时释放 `ChatFeed`。
-- `apps/pure_live/lib/features/live_play/record/record_panel.dart`：后台查文件。
-- `apps/pure_live/lib/shared/danmaku/danmaku_overlay.dart`：相同时间戳的帧。
+- `apps/swipe_world/lib/features/live_play/danmaku/chat_feed.dart`：`ChatFeed` 每帧最多通知一次、`flush`、`removals`/`removalsSince`；`ChatLine.removed`、`ChatLine.segments`；`scheduleChatFlushForNextFrame`。
+- `apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart`：列表反转、定住和跟随、行部件缓存、`_RoomFacts`；`chatNameColor` 改按背景算对比度，新增 `contrastRatio`、`chatNameContrast`；长按卡片里的名字颜色改按卡片底色（`showChatMessageActions` 里只改了这一行）。
+- `apps/swipe_world/lib/features/live_play/danmaku/chat_panel.dart`：未读数监听 `ChatFeed`。
+- `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`：聊天类消息不再通知；昵称提示翻转时通知；`addLocal` 立即 `flush`；释放时释放 `ChatFeed`。
+- `apps/swipe_world/lib/features/live_play/record/record_panel.dart`：后台查文件。
+- `apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`：相同时间戳的帧。
 - 测试：新增 `test/features/live_play/chat_feed_test.dart`、`chat_list_follow_test.dart`、`chat_benchmark_test.dart`；`test/shared/danmaku_overlay_test.dart`、`test/features/live_play/live_play_popups_test.dart` 各加一个；`chat_names_test.dart`、`live_play_popups_test.dart` 各改一处找法（偏差 3）。
 
 ## 新设置和翻译
@@ -77,7 +77,7 @@ flutter test test/features/live_play/chat_benchmark_test.dart --dart-define=CHAT
 - `live_play_popups_test.dart`（+1）：录制面板用 `IOOverrides` 换掉 `File`，文件出现后“播放”按钮出现，期间只调用了 `exists`、没有 `existsSync`。
 - 新增的 R5 和录制面板两个测试在改之前的代码上跑过，都失败（R5 断言位移序列不符；录制面板断言只看到 `existsSync`）。
 - `chat_benchmark_test.dart`（1）：3 秒版，断言 `ChatList` 构建 ≤ 2 次、列表每帧最多一次、每行只建一次、全部部件每帧 < 150 个。
-- 跑了：`apps/pure_live` 下 `dart format --set-exit-if-changed`（无改动）、`flutter analyze`（无问题）、全部 `flutter test`（817 个全部通过）；根目录 `python3 tools/gate/check_ui_structure.py`（通过）。没有跑完整门禁（本地任务约定）。没有改 Android 原生代码。
+- 跑了：`apps/swipe_world` 下 `dart format --set-exit-if-changed`（无改动）、`flutter analyze`（无问题）、全部 `flutter test`（817 个全部通过）；根目录 `python3 tools/gate/check_ui_structure.py`（通过）。没有跑完整门禁（本地任务约定）。没有改 Android 原生代码。
 
 ## 要在 K90 上看的
 

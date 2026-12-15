@@ -15,8 +15,8 @@
 
 | 方面 | 3.x（`v3.2.11`） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 迁移报告 | 3.x 自己的“设置升级”只写调试日志 | `apps/pure_live/lib/app/bootstrap.dart:114-135`：`LegacyMigration.importHiveFiles` 的报告 `log('3.x import: $report', name: 'AppBootstrap')`（`:119`），网络电视的 `log('3.x IPTV import: $report')`（`:131`），失败也只 `log`（`:122`、`:133`）；`log` 是 `dart:developer`，release 里没有输出。报告类 `LegacyImportReport`（`packages/live_store/lib/src/legacy/legacy_import.dart:92-121`：来源数、已导入、失败的来源、关注数、观看记录数、读不出的值 `skipped`、没能加密的登录 `skippedSecrets`）；网络电视的报告 `apps/pure_live/lib/app/iptv_legacy.dart:27-55` | 同样的内容写进 `AppLog`（成功 info、有失败或跳过时 warning，tag `legacy`）；摘要存进 meta，日志导出时写在开头 |
-| 应用日志 | — | `apps/pure_live/lib/app/app_log.dart:144` `AppLog`：内存 2000 条，开着“写日志文件”时写文件；`attach`（`:183`）在 `main.dart:89`，**在迁移之后**；`attach` 打开文件时把内存里已有的条目先写进去（`:226-228`），所以迁移时写的条目不会丢。日志页 `apps/pure_live/lib/features/backup/log_page.dart`（看、分享 `_share` `:83-93`、清空） | 迁移的条目在内存里就能被日志页看到；导出时开头带摘要 |
+| 迁移报告 | 3.x 自己的“设置升级”只写调试日志 | `apps/swipe_world/lib/app/bootstrap.dart:114-135`：`LegacyMigration.importHiveFiles` 的报告 `log('3.x import: $report', name: 'AppBootstrap')`（`:119`），网络电视的 `log('3.x IPTV import: $report')`（`:131`），失败也只 `log`（`:122`、`:133`）；`log` 是 `dart:developer`，release 里没有输出。报告类 `LegacyImportReport`（`packages/live_store/lib/src/legacy/legacy_import.dart:92-121`：来源数、已导入、失败的来源、关注数、观看记录数、读不出的值 `skipped`、没能加密的登录 `skippedSecrets`）；网络电视的报告 `apps/swipe_world/lib/app/iptv_legacy.dart:27-55` | 同样的内容写进 `AppLog`（成功 info、有失败或跳过时 warning，tag `legacy`）；摘要存进 meta，日志导出时写在开头 |
+| 应用日志 | — | `apps/swipe_world/lib/app/app_log.dart:144` `AppLog`：内存 2000 条，开着“写日志文件”时写文件；`attach`（`:183`）在 `main.dart:89`，**在迁移之后**；`attach` 打开文件时把内存里已有的条目先写进去（`:226-228`），所以迁移时写的条目不会丢。日志页 `apps/swipe_world/lib/features/backup/log_page.dart`（看、分享 `_share` `:83-93`、清空） | 迁移的条目在内存里就能被日志页看到；导出时开头带摘要 |
 | 占位值 | `lib/core/site/jdlive/jd_live_api.dart:231-232`、`:261-262`；`lib/core/site/kugoulive/kugou_live_api.dart:396-397`、`:505-506`；`lib/core/site/baidulive/baidu_live_api.dart:390`；合并时按“等于占位”换掉（`jd_live_api.dart:52-53` 等） | 迁移读房间 `legacy_snapshot.dart:266` 只清陈旧公告（`LegacyRules.clearStaleNotice`，`legacy_rules.dart:28`）；`mergeFrom` 只在新值为空时保留旧值（`packages/live_core/lib/src/live_room.dart:587-640`），占位值不为空，一直留着 | 迁移时清；已迁移的清一次 |
 
 ## 方案
@@ -29,7 +29,7 @@
 
 ## 验证
 
-- 自动测试：`packages/live_store/test/migration_test.dart`（占位值在新迁移里被清、只清命中的平台、京东的 `userId` 和头像规则、已迁移的清一次且只一次）；`apps/pure_live/test/` 里 bootstrap 或 `services_test.dart`（迁移报告进了 `AppLog`、`legacy.lastImport` 写了、导出文件开头有摘要）。
+- 自动测试：`packages/live_store/test/migration_test.dart`（占位值在新迁移里被清、只清命中的平台、京东的 `userId` 和头像规则、已迁移的清一次且只一次）；`apps/swipe_world/test/` 里 bootstrap 或 `services_test.dart`（迁移报告进了 `AppLog`、`legacy.lastImport` 写了、导出文件开头有摘要）。
 - 真机：随 J06.1 在模拟器覆盖安装时看日志页（任务书“真机验证”）；做之前“未开始”。
 
 ## 留下的问题

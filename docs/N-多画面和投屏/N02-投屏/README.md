@@ -8,11 +8,11 @@ DLNA 设备搜索和投屏控制。
 
 - 包括：
   - `packages/live_cast/lib/src/`：`ssdp.dart`（M-SEARCH 报文和轮次、应答和通告的解析、按网卡开的 UDP 套接字、1900 端口的通告监听）、`discovery.dart`（`SsdpDiscovery`：v3 的搜索节奏、每台设备只读一次描述、离开和 120 秒无消息）、`description.dart`（设备描述解析、找 AVTransport、控制地址解析）、`renderer.dart`（`DlnaRenderer`：SOAP 设置地址、播放、暂停、停止、读状态，忙时重试；`CastMedia`、`didlLite`）、`soap.dart`、`http.dart`（直连局域网、整次计时）、`failure.dart`（带类型的错误、UPnP 错误码）、`controller.dart`（`DlnaCastController`：v3 对话框里的流程）。
-  - 应用里的接法：`apps/pure_live/lib/features/live_play/dialogs/stream_dialogs.dart` 的 `CastDevices`（`:290` 起：建控制器、持组播锁、每次搜索前申请本地网络权限、投给电视的标题）、`castDiscovery`（`:282`，测试替换）。
+  - 应用里的接法：`apps/swipe_world/lib/features/live_play/dialogs/stream_dialogs.dart` 的 `CastDevices`（`:290` 起：建控制器、持组播锁、每次搜索前申请本地网络权限、投给电视的标题）、`castDiscovery`（`:282`，测试替换）。
 - 不包括（归哪里）：
   - 投屏列表的样子、取流弹窗（选画质 → 选线路 → 复制或投屏）→ A07.6；直播间菜单和控制栏的入口、会话型的流不能投的判断（`stream_dialogs.dart:111`，`toolbox_session_source`）→ C03。
-  - 组播锁的原生部分（`AppChannelsPlugin.kt` 的 `pure_live/multicast_lock`，`:58`）、Android 17 的本地网络权限（`SystemAccess.requestLocalNetwork`）→ O、O04。
-  - 投给“纯粹直播电视版”的同步（不是 DLNA）→ J03 的同步到电视。
+  - 组播锁的原生部分（`AppChannelsPlugin.kt` 的 `swipe_world/multicast_lock`，`:58`）、Android 17 的本地网络权限（`SystemAccess.requestLocalNetwork`）→ O、O04。
+  - 投给“刷界电视版”的同步（不是 DLNA）→ J03 的同步到电视。
 
 ## 现状：做到哪、怎么工作的
 
@@ -48,8 +48,8 @@ DlnaRenderer（renderer.dart:174）：SOAPAction 用描述里声明的服务类�
 | `.../description.dart`（219 行） | `CastService`（`:7`）、`CastDevice`（`:31`，UDN 作 id、`address` 作副标题）、`parseDeviceDescription`（`:109`，逐个设备找 AVTransport，名字缺失为空）、`resolveDescriptionUrl`（`:153`，RFC 3986，冒号开头的路径段手工处理） |
 | `.../renderer.dart`（270 行） | `CastMedia`（`:11`，`roomTitle` `:41`）、`didlLite`（`:49`）、`TransportState`（`:66`）、`TransportInfo`（`:108`）、`DlnaCastDevice`（`:138`）、`CastMediaTarget`（`:167`）、`DlnaRenderer`（`:174`：`setMedia` `:212`、`play` `:230`、`pause` `:241`、`stop` `:244`、`transportInfo` `:247`） |
 | `.../soap.dart`（91 行）、`http.dart`（115 行）、`failure.dart`（231 行） | `soapEnvelope`（`:7`）、`soapHeaders`（`:20`，`text/xml; charset="utf-8"`）、`parseSoapResponse`（`:31`）、`escapeXml`（`:57`）；`CastHttp`、`IoCastHttp`（`:53`，不复用连接、整次计时、限制正文大小）；`CastFailure` 一族、`UpnpError`（`:97`） |
-| `apps/pure_live/lib/features/live_play/dialogs/stream_dialogs.dart` | `castDiscovery`（`:282`）、`CastDevices`（`:290`：`initState` `:313`、`_discover` `:335`、`dispose` 放锁 `:343`）；会话型的流不进投屏（`:111`）；标题（`:194`） |
-| `apps/pure_live/lib/platform/platform_services.dart` | `MulticastLock`（`:70`） |
+| `apps/swipe_world/lib/features/live_play/dialogs/stream_dialogs.dart` | `castDiscovery`（`:282`）、`CastDevices`（`:290`：`initState` `:313`、`_discover` `:335`、`dispose` 放锁 `:343`）；会话型的流不进投屏（`:111`）；标题（`:194`） |
+| `apps/swipe_world/lib/platform/platform_services.dart` | `MulticastLock`（`:70`） |
 
 测试：
 
@@ -59,7 +59,7 @@ DlnaRenderer（renderer.dart:174）：SOAPAction 用描述里声明的服务类�
 | `.../discovery_test.dart`（7） | 搜索节奏、每台设备只读一次描述、媒体服务器不列出、通告和 byebye 和 120 秒、停止后丢弃、启动失败、停止后仍可控制 |
 | `.../description_test.dart`（10） | 小米、乐播、Kodi 三份样本和 `address`；不能投的设备、埋在下层的渲染器、控制地址 |
 | `.../ssdp_test.dart`（8）、`renderer_test.dart`（5）、`soap_test.dart`（9）、`http_test.dart`（4） | 报文格式和轮次、本机回环套接字；SOAP 报文、忙时重试、错误码；元数据转义；超时和超大正文 |
-| `apps/pure_live/test/features/live_play/live_play_more_page_test.dart` | 搜到的设备列出并拿到选的地址（`:181`）；搜索前申请本地网络权限、拒绝时提示（`:208`） |
+| `apps/swipe_world/test/features/live_play/live_play_more_page_test.dart` | 搜到的设备列出并拿到选的地址（`:181`）；搜索前申请本地网络权限、拒绝时提示（`:208`） |
 
 ## 3.x 基线
 
@@ -85,7 +85,7 @@ DlnaRenderer（renderer.dart:174）：SOAPAction 用描述里声明的服务类�
 
 ## 测试和验证
 
-- 自动测试：`cd packages/live_cast && dart test`；`cd apps/pure_live && flutter test test/features/live_play/live_play_more_page_test.dart`。
+- 自动测试：`cd packages/live_cast && dart test`；`cd apps/swipe_world && flutter test test/features/live_play/live_play_more_page_test.dart`。
 - 真机：CHECKLIST 第 1 节第 13 条（同一 Wi-Fi 下有电视或盒子时：菜单 → 投屏 → 列表里出现设备 → 投出去电视上能播）；顺带看开着 Clash（VPN）时能不能搜到（N02.1 问题 4）。
 
 ## 路线

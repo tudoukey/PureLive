@@ -1,6 +1,6 @@
 # V02.101 主辅画面需求统一处理
 
-来源：[325](https://github.com/wzgrx/PureLive/issues/325)。已完整阅读正文与实际参考图，参考图是四种画布内的单个圆角横向辅助窗，非原App截图。
+来源：[325](https://github.com/tudoukey/SwipeWorld/issues/325)。已完整阅读正文与实际参考图，参考图是四种画布内的单个圆角横向辅助窗，非原App截图。
 
 ## 设计与兼容
 

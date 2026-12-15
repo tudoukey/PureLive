@@ -44,7 +44,7 @@ void main() {
         } else if (request.uri.path.endsWith('/10.ts')) {
           response.add([1, 2, 3]);
         } else {
-          headers.add(request.headers.value('x-purelive-fixture'));
+          headers.add(request.headers.value('x-swipeworld-fixture'));
           active++;
           if (active > peak) peak = active;
           if (active == 3 && !started.isCompleted) started.complete();
@@ -70,7 +70,7 @@ void main() {
           LivePlayLine(
             'http://127.0.0.1:${upstream.port}/live.m3u8',
             format: StreamFormat.hls,
-            headers: const {'x-purelive-fixture': 'generated'},
+            headers: const {'x-swipeworld-fixture': 'generated'},
           ),
         ),
         site: site,

@@ -22,11 +22,11 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 依赖：`apps/pure_live/pubspec.yaml:20` `audio_service: ^0.18.19`；`pubspec.lock:84-91` `audio_session 0.2.4`（间接）；全仓库没有 `AudioSession`、`AudioFocus`、`ACTION_AUDIO_BECOMING_NOISY` 的代码（Kotlin 也没有）。
+- 依赖：`apps/swipe_world/pubspec.yaml:20` `audio_service: ^0.18.19`；`pubspec.lock:84-91` `audio_session 0.2.4`（间接）；全仓库没有 `AudioSession`、`AudioFocus`、`ACTION_AUDIO_BECOMING_NOISY` 的代码（Kotlin 也没有）。
 - 会话：`packages/live_player/lib/src/session.dart`：`pause`（`:266`）、`resume`（`:280`）、`setVolume`（`:332-337`）、状态流 `states`。
-- 直播间：`apps/pure_live/lib/features/live_play/logic/room_controller.dart`：`_volume`（`:551-556`，手机固定 1，桌面房间音量）、`setVolume`（`:575`）；`apps/pure_live/lib/features/live_play/logic/background_playback.dart`：`RoomBackgroundPolicy`（`:393`，离开应用 1.5 秒后暂停、`_pausedByUs` 回来恢复，同样的“只恢复自己暂停的”写法可以参考）、`_RoomAudioHandler`（`:251-271`，通知按钮）、`RoomMediaNotification`（`:299`）。
+- 直播间：`apps/swipe_world/lib/features/live_play/logic/room_controller.dart`：`_volume`（`:551-556`，手机固定 1，桌面房间音量）、`setVolume`（`:575`）；`apps/swipe_world/lib/features/live_play/logic/background_playback.dart`：`RoomBackgroundPolicy`（`:393`，离开应用 1.5 秒后暂停、`_pausedByUs` 回来恢复，同样的“只恢复自己暂停的”写法可以参考）、`_RoomAudioHandler`（`:251-271`，通知按钮）、`RoomMediaNotification`（`:299`）。
 - 运行时：`logic/room_runtime.dart:19` `RoomRuntime`（`controller`、`session`、`reconnect`、`background`、`orientation`、`playerConfig`；`dispose(keep:)` `:63`）；`live_play_page.dart:266-295` `_newRuntime`。应用内小窗 `FloatingRoom` 接手同一个运行时。
-- 多画面：`apps/pure_live/lib/features/multiview/logic/multiview_controller.dart:766-798`（`_applyVolumes`、`setAudioFocus` 只改音量）。
+- 多画面：`apps/swipe_world/lib/features/multiview/logic/multiview_controller.dart:766-798`（`_applyVolumes`、`setAudioFocus` 只改音量）。
 
 ## 3.x 基线
 
@@ -44,7 +44,7 @@
 
 ## 范围
 
-- 可以改：`apps/pure_live/pubspec.yaml`（加 `audio_session`）、`pubspec.lock`（只因加直接依赖变动，版本不变）；新文件 `apps/pure_live/lib/features/live_play/logic/audio_focus.dart`；`logic/room_runtime.dart`、`live_play_page.dart`（接线）；（第二阶段）`features/multiview/logic/multiview_controller.dart`；测试；`docs/inventory/FEATURES.md` 的 F-MINI-05（完成后改状态）；本文件夹。
+- 可以改：`apps/swipe_world/pubspec.yaml`（加 `audio_session`）、`pubspec.lock`（只因加直接依赖变动，版本不变）；新文件 `apps/swipe_world/lib/features/live_play/logic/audio_focus.dart`；`logic/room_runtime.dart`、`live_play_page.dart`（接线）；（第二阶段）`features/multiview/logic/multiview_controller.dart`；测试；`docs/inventory/FEATURES.md` 的 F-MINI-05（完成后改状态）；本文件夹。
 - 不能改：媒体通知的显示规则、按钮和渠道（C01.2、A14.1、O01）；`RoomBackgroundPolicy` 的规则；音量规则（手机用系统媒体音量，A07）；`audio_service` 的版本和配置；设置；版本号、`assets/version.json`、`assets/releases.json`；签名配置。
 
 ## 方案和阶段
@@ -58,7 +58,7 @@
 
 ## 测试
 
-- 新文件 `apps/pure_live/test/features/live_play/audio_focus_test.dart`（假 `AudioFocusPort`：两个 `StreamController` 发 `AudioInterruptionEvent`、`becomingNoisy`，记录 `activate` 调用；用 `live_play_support.dart` 的假会话）：
+- 新文件 `apps/swipe_world/test/features/live_play/audio_focus_test.dart`（假 `AudioFocusPort`：两个 `StreamController` 发 `AudioInterruptionEvent`、`becomingNoisy`，记录 `activate` 调用；用 `live_play_support.dart` 的假会话）：
   - 阶段 1：“an interruption that pauses pauses the room and resumes it when it ends”；“the user paused during the interruption: nothing resumes”；“a duck lowers the volume to 20 % and restores it”；“focus is asked for when playing starts and given back when the room is left”；“activation failing does not stop playback”。
   - 阶段 2：“unplugged headphones pause, and nothing resumes later”；（可选）多画面的对应用例放 `multiview_controller_test.dart`。
 - 这些用例在改之前不存在（新功能）；不访问真实平台；测试里的定时器至少 1 秒（D-017），事件用流直接发，不靠计时器。
@@ -85,9 +85,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/G05.1` 或本机工作区；提交信息以 `[G05.1]` 开头（英文）；不推 master。
-- 提交前：`apps/pure_live` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`；加了依赖跑一次 `flutter build apk --debug --target-platform android-arm64` 确认原生部分能编译。
+- 提交前：`apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`；加了依赖跑一次 `flutter build apk --debug --target-platform android-arm64` 确认原生部分能编译。
 
 ## 停下时（额度或时间不够）
 

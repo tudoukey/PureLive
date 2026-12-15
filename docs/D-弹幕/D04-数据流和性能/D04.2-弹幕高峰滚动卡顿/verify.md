@@ -1,7 +1,7 @@
 # D04.2 弹幕高峰滚动卡顿：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.mystyle.purelive.v4dev`，提交 ……（profile）
+- 构建：`com.tudoukey.swipeworld.v4dev`，提交 ……（profile）
 - 日期：YYYY-MM-DD；验证人：……
 
 | 步骤 | 期望 | 结果 | 截图 |

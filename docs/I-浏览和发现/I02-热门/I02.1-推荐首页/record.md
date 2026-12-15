@@ -1,7 +1,7 @@
 # I02.1 推荐首页（热门）
 
 - 日期：2026-10-01
-- 目录：`apps/pure_live/lib/features/popular/`（`popular_page.dart` 页面和平台标签、`popular_grid.dart` 单个平台的列表、`popular_feed.dart` 取数和翻页、`popular_rooms.dart` 卡片数据和过滤、`pagination_bar.dart` 桌面页码栏、`room_menu.dart` 卡片菜单、`share_command.dart` 分享口令）
+- 目录：`apps/swipe_world/lib/features/popular/`（`popular_page.dart` 页面和平台标签、`popular_grid.dart` 单个平台的列表、`popular_feed.dart` 取数和翻页、`popular_rooms.dart` 卡片数据和过滤、`pagination_bar.dart` 桌面页码栏、`room_menu.dart` 卡片菜单、`share_command.dart` 分享口令）
 - v3 来源：标签 `v3.2.11` 的 `lib/modules/popular/`（4 个文件 541 行），以及它用到的 `common/base/`（`BasePageView`、5 种翻页控制器、桌面页码栏，约 2150 行）、`common/widgets/room_card.dart` 的菜单和关注按钮、`common/utils/share_command_handler.dart`、`plugins/share_command_handler.dart`（分享口令）
 
 ## 做法
@@ -85,11 +85,11 @@
 | 分区页共用的 `*_directory_scope` 原文改写 | 共享键，留给分区页 |
 | 标签的编辑、删除和描述 | 标签管理页 |
 
-另：`live_ui` 的 `PureLiveScrollPhysics` 放在别的物理效果里当 `parent` 时没有边界（可以无限滚出内容），要放在最外层，例如 `PureLiveScrollPhysics(parent: AlwaysScrollableScrollPhysics())`。
+另：`live_ui` 的 `SwipeWorldScrollPhysics` 放在别的物理效果里当 `parent` 时没有边界（可以无限滚出内容），要放在最外层，例如 `SwipeWorldScrollPhysics(parent: AlwaysScrollableScrollPhysics())`。
 
 ## 测试
 
-`apps/pure_live/test/popular_test.dart`，11 个（`flutter test` 全部 34 个通过）：
+`apps/swipe_world/test/popular_test.dart`，11 个（`flutter test` 全部 34 个通过）：
 
 - 取数 4 个：分页去重、每块排序、空页结束；v3 的固定窗口、快手和 IPTV 一次取完；原生目录按游标、隐藏的房间不计数；刷新失败保留列表、首次失败无列表。
 - 卡片 1 个：人数格式、受限标记、隐藏规则（需登录看 Cookie、轮播）、图片地址。

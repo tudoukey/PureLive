@@ -21,15 +21,15 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- `apps/pure_live/lib/features/live_play/logic/room_controller.dart`：
+- `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`：
   - `start()`（`:304-329`）：跟着设置重连只有 `enableDanmakuDisplay`、`enablePipDanmaku`（`:313-315` → `_syncDanmaku()`，不强制）。
   - `_onLoginChanged`（`:281-296`）：只管哔哩哔哩；`site.getRoomDetail` → `fetched.danmakuData` → `_room.copyWith(danmakuData:)` → `_syncDanmaku(force: true)`；取失败照样重连。
   - `refreshDetail`（`:758-787`）：先取轻量详情（`LiveSiteRoomRefresher.getRoomDetailForRefresh`，没有就 `getRoomDetail`，`:763-766`）；不在播变能播 → `load()`（`:775-777`）；在播、平台说不能播、会话出错 → `load()`（`:779-781`）；其余 `_room = _room.mergeFrom(fetched).withAudienceFallbackFrom(_room)`（`:783`），连接已结束才 `_syncDanmaku(force: true)`（`:785`）。
   - `_syncDanmaku`（`:809-846`）：`danmaku.connect(_room.danmakuData)`；`force` 为假时连接没结束就直接返回（`:824`）。
 - `packages/live_core/lib/src/live_room.dart:587-640` `mergeFrom`：`startedAt: incoming.startedAt ?? (sameBroadcast ? startedAt : null)`（`:614`）、`danmakuData: incoming.danmakuData ?? danmakuData`（`:619`）。
 - 刷新不带参数的平台（举例）：SHOWROOM `showroom_site.dart:318-320`（`entry: false`，`:289` 注释“a refreshed room has neither”）；克拉克拉 `kilakila_site.dart:331-332`（`profileDetail`）；TwitCasting `twitcasting_site.dart:259-262`；百度 `baidulive_site.dart:319-321`（`BaiduLiveApi.liveRoom` 不传 `withData`，`baidulive_api.dart:933-934`）。
-- YouTube：`apps/pure_live/lib/app/platforms.dart:226-227` 建连接时 `allChat: settings.get(Settings.youtubeShowAllChat)`；`packages/live_danmaku/lib/src/sites/youtube.dart:858-864` `YouTubeDanmakuConnection({required http, allChat = false, now})`，`start` 里 `_YouTubeChat(_http, run, allChat: _allChat, …)`（`:874`）；直播间的连接只建一次（`live_play_page.dart:278` `danmaku.connectionFor(site.id)`，控制器字段 `final DanmakuConnection danmaku`，`room_controller.dart:113`）。设置 `Settings.youtubeShowAllChat`（`packages/live_store/lib/src/settings/settings.dart:626`，默认关）在设置 → 弹幕 → 更多（`features/settings/danmaku_page.dart:102-103`）。
-- 测试支持：`apps/pure_live/test/features/live_play/live_play_support.dart`：`FakeSite`（`:9`，`room` 可换、`detailCalls` 计数，没有实现 `LiveSiteRoomRefresher`）、`FakeDanmaku`（`:74`，`connects` 记每次的参数、`emit` 发事件）。
+- YouTube：`apps/swipe_world/lib/app/platforms.dart:226-227` 建连接时 `allChat: settings.get(Settings.youtubeShowAllChat)`；`packages/live_danmaku/lib/src/sites/youtube.dart:858-864` `YouTubeDanmakuConnection({required http, allChat = false, now})`，`start` 里 `_YouTubeChat(_http, run, allChat: _allChat, …)`（`:874`）；直播间的连接只建一次（`live_play_page.dart:278` `danmaku.connectionFor(site.id)`，控制器字段 `final DanmakuConnection danmaku`，`room_controller.dart:113`）。设置 `Settings.youtubeShowAllChat`（`packages/live_store/lib/src/settings/settings.dart:626`，默认关）在设置 → 弹幕 → 更多（`features/settings/danmaku_page.dart:102-103`）。
+- 测试支持：`apps/swipe_world/test/features/live_play/live_play_support.dart`：`FakeSite`（`:9`，`room` 可换、`detailCalls` 计数，没有实现 `LiveSiteRoomRefresher`）、`FakeDanmaku`（`:74`，`connects` 记每次的参数、`emit` 发事件）。
 
 ## 3.x 基线
 
@@ -44,7 +44,7 @@
 
 ## 范围
 
-- 可以改：`apps/pure_live/lib/features/live_play/logic/room_controller.dart`；`apps/pure_live/lib/app/platforms.dart`（只改 YouTube 那一行）；`packages/live_danmaku/lib/src/sites/youtube.dart`（只加可选参数）；测试 `live_play_controller_test.dart`、`live_play_support.dart`（`FakeSite` 加一个可选的轻量刷新）、`packages/live_danmaku/test/sites/youtube_test.dart`；本文件夹。
+- 可以改：`apps/swipe_world/lib/features/live_play/logic/room_controller.dart`；`apps/swipe_world/lib/app/platforms.dart`（只改 YouTube 那一行）；`packages/live_danmaku/lib/src/sites/youtube.dart`（只加可选参数）；测试 `live_play_controller_test.dart`、`live_play_support.dart`（`FakeSite` 加一个可选的轻量刷新）、`packages/live_danmaku/test/sites/youtube_test.dart`；本文件夹。
 - 不能改：平台适配器（百度的刷新带参数在 E05.4）；`mergeFrom`；弹幕协议的连接逻辑；刷新间隔；`DanmakuConnection` 接口；设置键名和含义（D-018）；版本号、`assets/version.json`、`assets/releases.json`；签名配置。
 
 ## 方案和阶段
@@ -84,9 +84,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/C01.6` 或本机工作区；提交信息以 `[C01.6]` 开头（英文）；不推 master。
-- 提交前：改过的包（`apps/pure_live`、阶段 2 还有 `packages/live_danmaku`）跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/pure_live` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：改过的包（`apps/swipe_world`、阶段 2 还有 `packages/live_danmaku`）跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

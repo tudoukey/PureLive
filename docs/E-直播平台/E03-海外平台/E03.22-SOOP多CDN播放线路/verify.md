@@ -10,6 +10,6 @@
 
 6fea761b的all/14虽已通过，但实网发现该缺陷，六个本地包和对应Apple运行均退为未公开候选并保留，不用于发布；修复后重新冻结、完整all/14及全部同源构建。没有公开5.6.4或覆盖已有用户安装。
 
-5.6.4+5143已正式交付。构建源码`d4bdcf962cfe9753e0c23d731dd246e970b306c7`，源PR[#199](https://github.com/wzgrx/PureLive/pull/199)；最终完整all/14、十个同源包及SHA256SUMS本地/远端摘要/匿名完整下载一致，历史更新条目保留。最终双源结果以Y01.44记录为准；未将原机和礼物剩余项冒充全部完成。
+5.6.4+5143已正式交付。构建源码`d4bdcf962cfe9753e0c23d731dd246e970b306c7`，源PR[#199](https://github.com/tudoukey/SwipeWorld/pull/199)；最终完整all/14、十个同源包及SHA256SUMS本地/远端摘要/匿名完整下载一致，历史更新条目保留。最终双源结果以Y01.44记录为准；未将原机和礼物剩余项冒充全部完成。
 
-分层证据与剩余边界见[Y01.44发布验证](https://github.com/wzgrx/PureLive/blob/master/docs/Y-发布和运营/Y01-版本签名和发布/Y01.44-5.6.4竖屏弹幕与礼物小窗发布/verify.md)。
+分层证据与剩余边界见[Y01.44发布验证](https://github.com/tudoukey/SwipeWorld/blob/master/docs/Y-发布和运营/Y01-版本签名和发布/Y01.44-5.6.4竖屏弹幕与礼物小窗发布/verify.md)。

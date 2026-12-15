@@ -4,7 +4,8 @@ The hg-bridge/ directory is derived from 065021/MyDouyin-Android
 (https://github.com/065021/MyDouyin-Android), itself based on
 margbug01/MyDouyin, licensed under the Apache License, Version 2.0.
 Copyright 2026 margbug01 and contributors. A copy of the license is in
-LICENSE-APACHE-2.0. The bridge depends on
+LICENSE-APACHE-2.0. Thanks to the upstream authors and contributors
+for this work. The bridge depends on
 github.com/margbug01/openhongguo (a fork of beilunyang/openhongguo) and
 golang.org/x/net, fetched as Go modules at build time; see hg-bridge/go.mod.
 

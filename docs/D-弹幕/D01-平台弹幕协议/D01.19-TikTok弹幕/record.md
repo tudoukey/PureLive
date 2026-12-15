@@ -8,7 +8,7 @@
 - 参考：
   - v3：`legacy/lib/core/site/tiktok/tiktok_site.dart` 的 `getDanmaku()` 返回 `EmptyDanmaku`，公告 `tiktok_chat_notice`；
   - 归档 v4（`archive/v4`，6ba709135）：没有 TikTok 弹幕（`packages/live_danmaku/lib/src/sites/` 下没有这个平台）。规格 `spec/sites/tiktok.md` §7 写着“网页评论走 `webcast/im/fetch` 轮询（protobuf）和 WebSocket，两者都要求 X-Bogus 等签名参数和 `msToken`”，§12 第 4 条“免签名的评论入口”待确认；
-  - pure_live_TV `e1cca224`：`lib/platforms/tiktok/tiktok_site.dart:38` 仍是 `EmptyDanmaku`，没有可参考的实现；
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/tiktok/tiktok_site.dart:38` 仍是 `EmptyDanmaku`，没有可参考的实现；
   - 没有录下的弹幕样本（`fixtures/tiktok/` 只有 E03.9 的接口样本）；
   - 仓库：`packages/live_core/lib/src/sites/douyin/douyin_sign.dart`（`DouyinSigner`：`msToken`、`aBogus`、`xBogus`、`danmakuSignature`），D01.5 的 `packages/live_danmaku/lib/src/sites/douyin.dart`、`codec/protobuf.dart`；
   - 官网网页脚本（2026-09-29 北京时间 06:02～06:10 经代理下载；下面的模块号、函数名是打包后的名字，官网更新后会变）：
@@ -92,7 +92,7 @@
 
 ## 与归档 v4、上游的差异
 
-没有差异：v3、归档 v4 和 pure_live_TV 都没有 TikTok 弹幕，本模块也不接入。归档规格 §7、§12 第 4 条“免签名的评论入口”现在有了答案：没有。拉取和 WebSocket 都要 SDK 现场生成的签名，仓库里抖音的签名不能代替（见“实测”）。
+没有差异：v3、归档 v4 和 SwipeWorld_TV 都没有 TikTok 弹幕，本模块也不接入。归档规格 §7、§12 第 4 条“免签名的评论入口”现在有了答案：没有。拉取和 WebSocket 都要 SDK 现场生成的签名，仓库里抖音的签名不能代替（见“实测”）。
 
 ## 登记方式
 

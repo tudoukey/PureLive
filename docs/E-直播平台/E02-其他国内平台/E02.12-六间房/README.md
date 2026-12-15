@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 31-1～31-6，31-4 部分完成）记在 [record.md](record.md)；聊天由 D01.28 接上
 - 旧编号：M4.31、M4.U.31、T02b.12
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)（合并规则、受限类型）；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；聊天 [D01.28](../../../D-弹幕/D01-平台弹幕协议/D01.28-六间房弹幕/README.md)（用 `SixRoomDanmakuArgs`）；分区页 A09.4、A09.5；决定 D-001、D-017、D-018
-- 代码：`packages/live_core/lib/src/sites/sixroom/`（`sixroom_api.dart` 1058 行解析和链接，`sixroom_site.dart` 497 行请求编排）；样本 `fixtures/sixroom/`（ls 共 28 项：26 组接口录制，另有 `legacy_expected.dart` 补出 3.x 冻结输出和弹幕样本目录 `danmaku/`）；应用在 `apps/pure_live/lib/app/platforms.dart:183` 建 `SixRoomSite(http)`
+- 代码：`packages/live_core/lib/src/sites/sixroom/`（`sixroom_api.dart` 1058 行解析和链接，`sixroom_site.dart` 497 行请求编排）；样本 `fixtures/sixroom/`（ls 共 28 项：26 组接口录制，另有 `legacy_expected.dart` 补出 3.x 冻结输出和弹幕样本目录 `danmaku/`）；应用在 `apps/swipe_world/lib/app/platforms.dart:183` 建 `SixRoomSite(http)`
 
 ## 目标
 

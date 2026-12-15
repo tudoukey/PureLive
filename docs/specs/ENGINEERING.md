@@ -23,7 +23,7 @@
 - **结构**：pub workspace，全部成员共用根目录的 `pubspec.lock`；依赖覆盖只能写在根 `pubspec.yaml`。
 - **门禁**：`tools/gate/gate.sh`，依次检查依赖、FFmpeg 包、依赖方向（`check_deps.py`）、样本隐私（`check_fixtures.py`）、界面结构（`check_ui_structure.py`）、文档（`tools/docs/docs.py --check`），再对每个成员检查格式、`dart analyze --fatal-infos` 和测试。`--all` 是每次推送前必跑的，日志里出现 `gate: passed` 才算通过。不带参数时只查和 `origin/master` 比有改动的成员；只改了 `docs/`、`fixtures/`、`tools/` 或根目录的说明文件时也跑依赖方向、样本隐私、界面结构、文档这四项，改了 `tools/gate/`、`tools/docs/` 时再跑门禁自己的测试（Z02.3）。
 - **构建**：只在本机构建。Android 在 WSL，Windows 在主机；不用 GitHub Actions。例外：苹果平台（iOS、iPadOS、macOS）在 GitHub 的 macOS 云构建机上构建（D-041，`.github/workflows/apple.yml`；发布时 `apple-publish.yml` 在 GitHub 上把同一次构建检查过的包挂到发布页，不下载到本机）。同一时间只跑一个重任务；不要在门禁运行时在同一份代码里构建正式包。
-- **FFmpeg 包**：`tools/ffmpeg_kit/fetch.sh`（Windows 用 `fetch.ps1`）缓存到 `~/.cache/pure_live/ffmpeg_kit/` 并链接到 `.ffmpeg_kit/`；克隆或新建工作区后先跑一次。
+- **FFmpeg 包**：`tools/ffmpeg_kit/fetch.sh`（Windows 用 `fetch.ps1`）缓存到 `~/.cache/swipe_world/ffmpeg_kit/` 并链接到 `.ffmpeg_kit/`；克隆或新建工作区后先跑一次。
 - **时间炸弹**：发布前可跑 `tools/timeshift/run.sh`（+30 天、+1 年、+5 年）；用到样本时间的测试把“现在”固定成录制时间，被测代码能注入时间。
 - **安全**：签名文件和密钥不进 git；GitHub 保留 4 个签名密钥（不用于 4.x，见 [D-006](../DECISIONS.md)）；Cookie 和密码加密存储、不写进日志；样本里的客户端地址必须脱敏（门禁检查）。
 - **不强推**；版本号只在发布时改。
@@ -37,14 +37,14 @@
 | 分层 | 内核是纯 Dart 包（能用 `dart test` 测）；Flutter 只出现在播放绑定、界面组件和应用里；依赖方向由门禁强制 |
 | 播放 | 全平台只用 mpv：自维护的 media_kit 分支（`third_party/media_kit`），libmpv 和 FFmpeg 原生包在 GitHub Releases 的 `native-*` |
 | 状态和路由 | Riverpod 3（手写 provider）、go_router；页面跳转用 `AppNavigator`（对应 3.x 的同名接口） |
-| 多语言 | 应用自带的翻译：`apps/pure_live/assets/translations/zh.json`、`en.json`（中文、英文），键名排序、4 空格缩进 |
+| 多语言 | 应用自带的翻译：`apps/swipe_world/assets/translations/zh.json`、`en.json`（中文、英文），键名排序、4 空格缩进 |
 | 存储 | drift + sqlite3；3.x 的 Hive 数据在首次启动时自动迁移；Cookie 和密码加密存储 |
 | 网络 | 纯 Dart 的 `dart:io` HTTP 客户端，按平台分配代理；Twitch 按平台使用原生或 WebView 通道；Kick 在 Android、Windows 使用现有 HTTP/2 客户端并沿用应用代理 |
 
 包的划分（依赖只能从上往下）：
 
 ```text
-apps/pure_live
+apps/swipe_world
   ├─ live_ui（主题、通用组件）
   ├─ live_player（media_kit 绑定） → live_media（取流管线、中继、恢复）
   ├─ live_record → live_media
@@ -63,8 +63,8 @@ tools/check_latest、tools/gate、tools/docs、tools/ui、tools/ffmpeg_kit
 
 | 仓库 | 许可证 | 用途 |
 |---|---|---|
-| [liuchuancong/pure_live](https://github.com/liuchuancong/pure_live) | AGPL-3.0 | 3.x 的上游，在 v3.2.11 上接着开发：平台、录制、播放的修复（主仓库的远程 `upstream`，不拉标签） |
-| [liuchuancong/pure_live_TV](https://github.com/liuchuancong/pure_live_TV) | AGPL-3.0 | 电视端的代码基础（X）；平台层的新修复（E、D），例如 Kick |
+| [liuchuancong/swipe_world](https://github.com/liuchuancong/swipe_world) | AGPL-3.0 | 3.x 的上游，在 v3.2.11 上接着开发：平台、录制、播放的修复（主仓库的远程 `upstream`，不拉标签） |
+| [liuchuancong/SwipeWorld_TV](https://github.com/liuchuancong/SwipeWorld_TV) | AGPL-3.0 | 电视端的代码基础（X）；平台层的新修复（E、D），例如 Kick |
 | [liuchuancong/flame_barrage](https://github.com/liuchuancong/flame_barrage) | MIT | 弹幕渲染和交互（A08） |
 | [liuchuancong/media_core](https://github.com/liuchuancong/media_core) | AGPL-3.0 | 播放器会话、恢复、池化、系统媒体控制（G、N） |
 | [liuchuancong/flv_lzc](https://github.com/liuchuancong/flv_lzc) | MIT | FLV 和 H.265 的低延迟经验（G） |
@@ -74,11 +74,11 @@ tools/check_latest、tools/gate、tools/docs、tools/ui、tools/ffmpeg_kit
 
 ## 6. 测试包和正式包
 
-- **测试包**：Android 包名加 `.v4dev`（`com.mystyle.purelive.v4dev`，debug 和 profile 构建），和用户手机上的正式包并存，不碰正式包和它的数据。Windows 测试版放在工作目录，不碰 `D:\Soft` 下的安装。
-- **正式包**：包名 `com.mystyle.purelive`，覆盖安装 3.x，数据由迁移保留（[J06](../J-设置和数据/J06-3.x数据迁移/README.md)）；发布步骤见 [PROCESS.md](../PROCESS.md) 第 11 节。
+- **测试包**：Android 包名加 `.v4dev`（`com.tudoukey.swipeworld.v4dev`，debug 和 profile 构建），和用户手机上的正式包并存，不碰正式包和它的数据。Windows 测试版放在工作目录，不碰 `D:\Soft` 下的安装。
+- **正式包**：包名 `com.tudoukey.swipeworld`，覆盖安装 3.x，数据由迁移保留（[J06](../J-设置和数据/J06-3.x数据迁移/README.md)）；发布步骤见 [PROCESS.md](../PROCESS.md) 第 11 节。
 
 ## 7. 代码规则
 
-- 功能目录（`apps/pure_live/lib/features/<模块>/`）之间不互相引用；共用的放 `apps/pure_live/lib/shared/` 或 `packages/live_ui`（门禁“界面结构”检查，基线 `tools/gate/ui_baseline.json` 只减不增）。
+- 功能目录（`apps/swipe_world/lib/features/<模块>/`）之间不互相引用；共用的放 `apps/swipe_world/lib/shared/` 或 `packages/live_ui`（门禁“界面结构”检查，基线 `tools/gate/ui_baseline.json` 只减不增）。
 - 颜色和图标从 `live_ui` 取（颜色角色、`AppIcons`），不在功能目录里直接写。
 - 提交信息用英文，说清改了什么和为什么；任务的提交以 `[任务编号]` 开头。

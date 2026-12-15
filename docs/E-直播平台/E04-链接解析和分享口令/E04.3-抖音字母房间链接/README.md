@@ -1,6 +1,6 @@
 # E04.3 接 E04.2：抖音直播自定义字母房间链接解析
 
-来源：[issue #29](https://github.com/wzgrx/PureLive/issues/29)。基线 d94f1c934（5.4.9 发布后），分支 ai/V02.26。
+来源：[issue #29](https://github.com/tudoukey/SwipeWorld/issues/29)。基线 d94f1c934（5.4.9 发布后），分支 ai/V02.26。
 
 ## 根因与范围
 

@@ -23,11 +23,11 @@
 
 ## 根因
 
-- `apps/pure_live/lib/features/live_play/player/player_view.dart` `_onTap`（改前 `:376`）：点中弹幕时 `_tapMessage` 立即打开面板（`_openMessage` 同时定住弹幕），第二下靠撤销（改前 `:411-420` 的 `_tapMessage` 返回的关面板）关掉；面板进出有 220/160 毫秒动画（`live_play_page.dart` `_panelLayer`），第二下来时已经滑出一截。
+- `apps/swipe_world/lib/features/live_play/player/player_view.dart` `_onTap`（改前 `:376`）：点中弹幕时 `_tapMessage` 立即打开面板（`_openMessage` 同时定住弹幕），第二下靠撤销（改前 `:411-420` 的 `_tapMessage` 返回的关面板）关掉；面板进出有 220/160 毫秒动画（`live_play_page.dart` `_panelLayer`），第二下来时已经滑出一截。
 
 ## 改了哪些文件
 
-- `apps/pure_live/lib/features/live_play/player/player_view.dart`：新字段 `_pendingMessage`（`:221-226`）；`_onTap` 点中弹幕时记下、开双击窗口，计时器到点调 `_openPendingMessage`（`:387-398`）；远处的第二下先打开待开的（`:375-379`）；`_closeDoubleTap` 清掉待开的（`:411`）；删掉 `_tapMessage`，换成 `_openPendingMessage`（`:434-439`）。
+- `apps/swipe_world/lib/features/live_play/player/player_view.dart`：新字段 `_pendingMessage`（`:221-226`）；`_onTap` 点中弹幕时记下、开双击窗口，计时器到点调 `_openPendingMessage`（`:387-398`）；远处的第二下先打开待开的（`:375-379`）；`_closeDoubleTap` 清掉待开的（`:411`）；删掉 `_tapMessage`，换成 `_openPendingMessage`（`:434-439`）。
 - 没动：控制层的单击规则、长按、`message_panel.dart`、`danmakuTapAllowed`、`player_gestures.dart`。
 
 ## 新设置、翻译键、门禁基线
@@ -36,9 +36,9 @@
 
 ## 测试
 
-- 改了 1 个：`apps/pure_live/test/features/live_play/live_play_page_test.dart` 的“B09 c1: a tap opens the actions at once…”改成“A07.14: a tap opens the actions once a double tap is ruled out; a double tap only toggles”：单击弹幕后下一帧没有面板、300 毫秒后有且弹幕停住；双击时第二下前后和之后 1 秒每 100 毫秒都没有面板、弹幕一直没停、进了全屏。**改之前失败**（第一下后面板立即出现）。
+- 改了 1 个：`apps/swipe_world/test/features/live_play/live_play_page_test.dart` 的“B09 c1: a tap opens the actions at once…”改成“A07.14: a tap opens the actions once a double tap is ruled out; a double tap only toggles”：单击弹幕后下一帧没有面板、300 毫秒后有且弹幕停住；双击时第二下前后和之后 1 秒每 100 毫秒都没有面板、弹幕一直没停、进了全屏。**改之前失败**（第一下后面板立即出现）。
 - 原有的 A08.9（控制层隐藏时只显示控制层、暂停时只切控制层）、长按、`live_play_layouts_test.dart` 的 B09 c1（别处单击同一帧）都照旧通过。
-- 全部通过：`apps/pure_live` 全量 902 个。
+- 全部通过：`apps/swipe_world` 全量 902 个。
 
 ## 真机上要看的
 

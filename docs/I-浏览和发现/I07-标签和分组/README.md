@@ -5,8 +5,8 @@
 ## 范围
 
 - 包括：
-  - 标签管理页的逻辑：`apps/pure_live/lib/features/tags/tags_page.dart`（`tagListProvider`、`tagFollowsProvider`、同一时间一个改动、一个对话框、拖动后先按新顺序显示）、`tag_tile.dart` 的 `followedTagCounts`（只数仍在关注里的房间）、`tag_editor_dialog.dart` 的校验（名字 15 字、说明 40 字、空名和同名、编辑期间被别处改了不覆盖）。
-  - 给直播间设标签：`apps/pure_live/lib/shared/rooms/room_menu.dart` 的 `editRoomTags`（`:261`，未关注先问“关注并设置标签”）、`shared/rooms/room_tags_dialog.dart` 的 `RoomTagPicker`（多选、就地新建、保存 `setTagsOf`）。
+  - 标签管理页的逻辑：`apps/swipe_world/lib/features/tags/tags_page.dart`（`tagListProvider`、`tagFollowsProvider`、同一时间一个改动、一个对话框、拖动后先按新顺序显示）、`tag_tile.dart` 的 `followedTagCounts`（只数仍在关注里的房间）、`tag_editor_dialog.dart` 的校验（名字 15 字、说明 40 字、空名和同名、编辑期间被别处改了不覆盖）。
+  - 给直播间设标签：`apps/swipe_world/lib/shared/rooms/room_menu.dart` 的 `editRoomTags`（`:261`，未关注先问“关注并设置标签”）、`shared/rooms/room_tags_dialog.dart` 的 `RoomTagPicker`（多选、就地新建、保存 `setTagsOf`）。
   - 存储的用法：`live_store` 的 `TagStore`（`packages/live_store/lib/src/tags.dart:57`：`validateName`、`add`、`update`、`delete`、`reorder`、`pinToTop`、`tagsOf`、`setTagsOf`、`watchAll`、`watchAssignments`）。
   - 设置里的弹幕屏蔽页的路由和参数：`features/shield/shield_page.dart`（`RoutePath.kSettingsDanmuShield`，参数 `BlockKind.user` 时滚到“已屏蔽用户”）。
 - 不包括（归哪里）：
@@ -47,10 +47,10 @@ TagStore（live_store tags.dart:57）：名字不分大小写唯一；删标签�
 
 | 文件 | 职责 |
 |---|---|
-| `apps/pure_live/lib/features/tags/tags_page.dart`（298 行） | `tagListProvider`（`:18`）、`tagFollowsProvider`（`:27`）、`TagsPage`（`:39`：`_roomsOf` `:66`、`_run` `:74`、对话框只开一个 `_dialog` `:87-95`、`_edit` `:98`、`_open` `:104`、`_delete` `:111`、`_reorder` `:139`、`_onTags` `:162`）；列表和提示是界面（A09.10） |
+| `apps/swipe_world/lib/features/tags/tags_page.dart`（298 行） | `tagListProvider`（`:18`）、`tagFollowsProvider`（`:27`）、`TagsPage`（`:39`：`_roomsOf` `:66`、`_run` `:74`、对话框只开一个 `_dialog` `:87-95`、`_edit` `:98`、`_open` `:104`、`_delete` `:111`、`_reorder` `:139`、`_onTags` `:162`）；列表和提示是界面（A09.10） |
 | `features/tags/tag_tile.dart`（235） | `followedTagCounts`（`:10`）；`TagTile`（`:25`，界面）；`TagDetailsAction`、`showTagDetails`（`:181`、`:189`） |
 | `features/tags/tag_editor_dialog.dart`（249） | `tagNameMaxLength` 15（`:10`）、`tagDescriptionMaxLength` 40（`:13`）、`showTagEditor`（`:18`，设标签对话框也可用）、`TagEditorDialog`（`:27`：`_submit` `:60`、`_refuse` `:110`、`_markStale` `:118`） |
-| `apps/pure_live/lib/shared/rooms/room_menu.dart`（290） | `editRoomTags`（`:261`，未关注先问） |
+| `apps/swipe_world/lib/shared/rooms/room_menu.dart`（290） | `editRoomTags`（`:261`，未关注先问） |
 | `shared/rooms/room_tags_dialog.dart`（488） | `roomTagNameMaxLength` 15、`roomTagNoteMaxLength` 40（`:13`、`:16`）、`RoomTagPicker`（`:32`：`_addTag` `:99`、`_save` `:141`）；其余是界面（A09.1） |
 | `features/shield/shield_page.dart`（47） | `ShieldPage`（`:21`）：`DanmakuBlockManager(showUsers: route.arguments == BlockKind.user)`（`:38-42`），最宽 720；界面归 A08.3 |
 | `packages/live_store/lib/src/tags.dart` | `TagStore`（`:57`：`validateName` `:81`、`add` `:90`、`update` `:103`、`delete` `:110`、`reorder` `:117`、`pinToTop` `:129`、`tagsOf` `:132`、`setTagsOf` `:152`）（J02） |
@@ -59,7 +59,7 @@ TagStore（live_store tags.dart:57）：名字不分大小写唯一；删标签�
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/pure_live/test/features/tags/tags_page_test.dart`（7） | 空状态添加、空名和同名报错；房间数只数关注里的、详情转编辑、第一个不能置顶、置顶、删除先确认并说明房间数、删除后从所有房间去掉；拖动把手排序；竖屏一行一个、按钮顺序（A09.10 c2、c3）；详情和编辑框（c6、c7）；横屏和宽屏最宽 720；编辑期间被别处改名拒绝保存 |
+| `apps/swipe_world/test/features/tags/tags_page_test.dart`（7） | 空状态添加、空名和同名报错；房间数只数关注里的、详情转编辑、第一个不能置顶、置顶、删除先确认并说明房间数、删除后从所有房间去掉；拖动把手排序；竖屏一行一个、按钮顺序（A09.10 c2、c3）；详情和编辑框（c6、c7）；横屏和宽屏最宽 720；编辑期间被别处改名拒绝保存 |
 | `test/shared/shared_test.dart` 的卡片对话框用例 | 未关注先关注、在设标签框里新建标签并选中 |
 | `test/features/shield/shield_page_test.dart`（7） | 弹幕屏蔽页（归 A08.3）：带 `BlockKind.user` 滚到用户 |
 
@@ -85,7 +85,7 @@ TagStore（live_store tags.dart:57）：名字不分大小写唯一；删标签�
 
 ## 测试和验证
 
-- 自动：`cd apps/pure_live && flutter test test/features/tags test/shared/shared_test.dart`；`TagStore` 在 `packages/live_store` 的测试里。缺的：设标签框的保存失败（`tag_assignment_save_failed`）没有用例。
+- 自动：`cd apps/swipe_world && flutter test test/features/tags test/shared/shared_test.dart`；`TagStore` 在 `packages/live_store` 的测试里。缺的：设标签框的保存失败（`tag_assignment_save_failed`）没有用例。
 - 真机：[S02 真机清单](../../S-质量和验证/S02-真机验证/CHECKLIST.md)第 4 节没有标签专门的一条。
 
 ## 路线

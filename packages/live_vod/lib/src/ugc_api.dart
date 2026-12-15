@@ -14,7 +14,7 @@ const String _search = 'https://search.bilibili.com/';
 
 /// Video (UGC) endpoints: catalogs, detail, streams, subtitles, comments,
 /// dynamics, uploader spaces, follows, favourites, watch later, history and
-/// search (pure_live_TV `b9d2f739` `bilibili_ugc_api.dart`,
+/// search (SwipeWorld_TV `b9d2f739` `bilibili_ugc_api.dart`,
 /// `bilibili_music_api.dart`, `bilibili_danmaku_api.dart`).
 ///
 /// Reads work signed out unless noted; personal lists and every write throw

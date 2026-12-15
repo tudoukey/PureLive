@@ -23,7 +23,7 @@
 - 3.x 的小窗弹幕只有一个组件 `PipDanmakuSettingsSection`（`lib/modules/settings/pages/pip_danmaku_settings_page.dart:153`），直播间标签和设置的“小窗弹幕”页（`PipDanmakuSettingsPage` `:12`，手机 `:104`、电脑 `:145`）都用它：顺序是小窗显示弹幕、纯文字、自动缩放、保留平台颜色、统一弹幕颜色（`:199-200`）、字体大小、粗细、速度、透明度、占用高度、最大同时显示、发送间隔、帧率策略。
 - 3.x 没有“弹幕列表样式”和“在聊天列表显示礼物”（4.x 加的：A07.1 选择 A、已批准升级 B-21）。
 - 现在的问题（4.x）：
-  - P1 设置的弹幕页和直播间不一样：设置页是 `DanmakuSettingsContent` + “更多”（`apps/pure_live/lib/features/settings/danmaku_page.dart:60-63`），直播间多“弹幕列表”“小窗弹幕”两组（`apps/pure_live/lib/features/live_play/danmaku/danmaku_settings_panel.dart:97-133`）。根因：两组写在 `features/live_play/` 里，`features/settings` 不能引用别的功能目录（门禁“界面结构”，`tools/gate/check_ui_structure.py`）。列表样式的枚举 `ChatListStyle` 也在 `features/live_play/danmaku/chat_list.dart:24`。
+  - P1 设置的弹幕页和直播间不一样：设置页是 `DanmakuSettingsContent` + “更多”（`apps/swipe_world/lib/features/settings/danmaku_page.dart:60-63`），直播间多“弹幕列表”“小窗弹幕”两组（`apps/swipe_world/lib/features/live_play/danmaku/danmaku_settings_panel.dart:97-133`）。根因：两组写在 `features/live_play/` 里，`features/settings` 不能引用别的功能目录（门禁“界面结构”，`tools/gate/check_ui_structure.py`）。列表样式的枚举 `ChatListStyle` 也在 `features/live_play/danmaku/chat_list.dart:24`。
   - P2 “在聊天列表显示礼物”不是设置，是直播间控制器存在 meta 里的 `live_play.showGifts`（`features/live_play/logic/room_controller.dart:189`），进房时读一次（`:318`），`setShowGifts` 写（`:605-610`）。没有直播间就改不了；在设置里改了，已经打开的直播间（小窗、宽屏旁边）也不知道。
   - P3 小窗弹幕有两份实现、顺序不同：直播间 `PipDanmakuSettings`（`danmaku_settings_panel.dart:143` 起，照 3.x 的顺序）；设置的“小窗弹幕”页是目录行（`features/settings/settings_catalog.dart:1085-1234`，按 A11.3 c14“小窗弹幕分组照 A07.6”分组：开关，然后“样式”组的透明度、速度、字号、粗细、自动缩放、纯文字、保留颜色、统一颜色……），颜色选择也是另一个（`playback_tiles.dart:510` 的 `PipColorTile` → `settings_dialogs.dart:317` 的 `showColorDialog`）。两个都是确认过的设计（A08.1 c9 照 3.x 顺序，A11.3 c14 照 A07.6 分组），彼此不一致；3.x 是同一个组件。
 
@@ -47,7 +47,7 @@
 
 | 编号 | 类型 | 内容 | 对应问题 |
 |---|---|---|---|
-| c1 | 修改 | 把“弹幕列表”组（列表样式、显示礼物）和“小窗弹幕”组挪到 `apps/pure_live/lib/shared/danmaku/`（`ChatListStyle` 一起挪），直播间的 `RoomDanmakuSettings` 改成用它们；直播间的样子和行为一个字不变 | P1 |
+| c1 | 修改 | 把“弹幕列表”组（列表样式、显示礼物）和“小窗弹幕”组挪到 `apps/swipe_world/lib/shared/danmaku/`（`ChatListStyle` 一起挪），直播间的 `RoomDanmakuSettings` 改成用它们；直播间的样子和行为一个字不变 | P1 |
 | c2 | 修改 | 设置 → 弹幕页：`DanmakuSettingsContent` 之后依次是“弹幕列表”“小窗弹幕”“更多”，和直播间的顺序一致（“更多”是设置页独有的，放最后） | P1 |
 | c3 | 修改 | “在聊天列表显示礼物”改成一个真正的设置（见待选 G1），直播间和设置页都读它，改了马上对所有打开的直播间生效 | P2 |
 | c4 | 修改 | （看 G3）设置的“小窗弹幕”页正文换成同一个“小窗弹幕”组，保留它上面的说明和预览 | P3 |

@@ -125,7 +125,7 @@
 |---|---|
 | Android 手机 | 上图。宽度 <600 用这个排法（分界在 A06.2 定）。 |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 侧边导航栏，见 [A06.2](../A06.2-宽屏首页/README.md)：同样的入口，菜单、搜索、观看记录、链接解析、多画面在侧边栏上各是一个按钮。窄窗口（<600）同手机，悬停显示按钮名称；Windows 菜单里有“新建独立播放窗口”。 |
-| 电视 | 不适用。电视首页外壳在 A17.2（以 pure_live_TV 为基线，左侧导航已有“搜索”“观看记录”两项）。 |
+| 电视 | 不适用。电视首页外壳在 A17.2（以 SwipeWorld_TV 为基线，左侧导航已有“搜索”“观看记录”两项）。 |
 | 苹果平台差异 | iPhone 底部导航留出主屏指示条的安全区；iOS 没有返回键，首页是第一页，不需要返回；其他同 Android。 |
 
 ## 待选和决定
@@ -155,7 +155,7 @@
 
 | 编号 | 做到 | 现在的代码 |
 |---|---|---|
-| c1 | ✅ | `apps/pure_live/lib/features/home/home_page.dart`：再点关注刷新 `:114-120`、返回键 `moveToBack` `:122-131`、回前台 15 秒 `:94-112`；`home_views.dart:34` 只剩一项不显示导航栏；`home_menu.dart:6-38` 四项和 `savedMenuIds` |
+| c1 | ✅ | `apps/swipe_world/lib/features/home/home_page.dart`：再点关注刷新 `:114-120`、返回键 `moveToBack` `:122-131`、回前台 15 秒 `:94-112`；`home_views.dart:34` 只剩一项不显示导航栏；`home_menu.dart:6-38` 四项和 `savedMenuIds` |
 | c2 | ✅ | `packages/live_ui/lib/src/widgets/app_menu.dart` 的 `showAppMenu`、`AppMenuButton`（`surfaceContainerHighest` 底、最小宽 128、按钮下方隔 4 弹出，下面放不下时在上方）；左上菜单和按钮左边对齐，“更多”和右边对齐 |
 | c3 | ✅ | `features/home/menu_button.dart:15` 的 `AppMenuItem`（设置、关于、备份与恢复、新窗口）；“观看记录”是 `HomeAction.history`（`:97`），用已有的 `watch_history` 文字；“新建独立播放窗口”失败照旧提示 |
 | c4 | ✅ | `menu_button.dart:131` 的 `CommonAppBarActions`：搜索 `IconButton`（提示“搜索直播”）+ `AppMenuButton<HomeAction>`；多画面关掉少一项（`:124-125`） |
@@ -169,7 +169,7 @@
 
 **验证**
 
-- 自动测试：`apps/pure_live/test/features/home/home_test.dart` 6 → 15 个（手机：顶栏按钮的顺序、图标、位置和 48 的点击区域，搜索一点就到；底部导航四项的顺序和图标（分区是三个形状）；两个菜单的条目、顺序、图标 24 次要色、字 14、行高 48、底色和圆角、在按钮下方并对齐；多画面关掉少一项；观看记录、关于能打开；Windows 菜单项的条件；录制中心标签页右边的顺序；字体放大 1.3 倍不溢出）；`packages/live_ui/test/app_menu_test.dart` 2 个；`AppIcons` 对照表。当时 `apps/pure_live` 306 个全部通过。
+- 自动测试：`apps/swipe_world/test/features/home/home_test.dart` 6 → 15 个（手机：顶栏按钮的顺序、图标、位置和 48 的点击区域，搜索一点就到；底部导航四项的顺序和图标（分区是三个形状）；两个菜单的条目、顺序、图标 24 次要色、字 14、行高 48、底色和圆角、在按钮下方并对齐；多画面关掉少一项；观看记录、关于能打开；Windows 菜单项的条件；录制中心标签页右边的顺序；字体放大 1.3 倍不溢出）；`packages/live_ui/test/app_menu_test.dart` 2 个；`AppIcons` 对照表。当时 `apps/swipe_world` 306 个全部通过。
 - 真机：[S02.2](../../../S-质量和验证/S02-真机验证/S02.2-K90冒烟/record.md)（2026-10-02，K90，构建 `288fec0ec`）看了首页“关注”和底部四个导航，通过。顶栏菜单、“更多”、录制中心标签顶栏没有单独在真机上点过。
 - 留下的问题和去向：状态栏和导航栏的样式和 3.x 的差别 → [A06.5](../A06.5-首页状态栏和导航栏颜色/README.md)；分区页空状态的四宫格 → A09.4；设置里“平台显示与授权”的四宫格 → J。
 

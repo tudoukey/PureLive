@@ -1,5 +1,5 @@
 name: live_danmaku
-description: Danmaku (live chat) of Pure Live — the connection interface, the shared WebSocket runtime, the platform table, binary tools, message filters and the emoji model.
+description: Danmaku (live chat) of SwipeWorld — the connection interface, the shared WebSocket runtime, the platform table, binary tools, message filters and the emoji model.
 publish_to: none
 version: 0.1.0
 

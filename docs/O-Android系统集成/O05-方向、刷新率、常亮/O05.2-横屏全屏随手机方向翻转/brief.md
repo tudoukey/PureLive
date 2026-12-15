@@ -18,10 +18,10 @@
 
 ## 现状（读代码得出，写文件:行）
 
-`apps/pure_live/` 下：
+`apps/swipe_world/` 下：
 
-- `lib/platform/screen_orientation.dart:13`：`ScreenOrientation.landscape()`：`SystemChrome.setPreferredOrientations([landscapeLeft, landscapeRight])`，然后在 Android 上 `MethodChannel('pure_live/system_access').invokeMethod('sensorLandscape')`；`PlatformException`、`MissingPluginException` 时只是不翻。
-- `android/app/src/main/kotlin/com/mystyle/purelive/SystemAccessPlugin.kt:112-116`：`sensorLandscape`：`activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE`；没有 Activity 时回答 false。
+- `lib/platform/screen_orientation.dart:13`：`ScreenOrientation.landscape()`：`SystemChrome.setPreferredOrientations([landscapeLeft, landscapeRight])`，然后在 Android 上 `MethodChannel('swipe_world/system_access').invokeMethod('sensorLandscape')`；`PlatformException`、`MissingPluginException` 时只是不翻。
+- `android/app/src/main/kotlin/com/mystyle/swipeworld/SystemAccessPlugin.kt:112-116`：`sensorLandscape`：`activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE`；没有 Activity 时回答 false。
 - `lib/features/live_play/live_play_page.dart`：`_enterFullscreen`（:526）：竖屏全屏 `[portraitUp]`（:552）；“跟随系统”且不是胶囊 `[]`（:554）；其他 `ScreenOrientation.landscape()`（:556）。`_restoreSystemUi`（:595-606）：胶囊进的先 `[portraitUp]`、`Timer(3 秒)` 后 `[]`；否则 `[]`。
 - `lib/features/multiview/multiview_page.dart:403`（进全屏）、`:414`（退出 `[]`）。
 - 设置“进入全屏时的方向” `portraitFullscreenPolicy`（`packages/live_store/lib/src/settings/settings.dart:340`）：`followSource`（默认）、`followSystem`、`landscape`；`FullscreenOrientation.of`（`lib/features/live_play/logic/room_layout.dart:124`）。
@@ -51,7 +51,7 @@
 
 ## 测试
 
-- 不改代码。上机前确认构建的提交是好的：`cd apps/pure_live && flutter test test/features/live_play/live_play_layouts_test.dart`。
+- 不改代码。上机前确认构建的提交是好的：`cd apps/swipe_world && flutter test test/features/live_play/live_play_layouts_test.dart`。
 - （以后改这一块时要补的测试，不在本任务）双击进全屏和多画面全屏也断言调了 `sensorLandscape`。
 
 ## 真机验证（维护者在 K90 上做）
@@ -73,7 +73,7 @@
 
 ## 环境和提交
 
-- 构建：`source ~/tools/purelive-env.sh`；根目录 `bash tools/ffmpeg_kit/fetch.sh`、`flutter pub get`；`cd apps/pure_live && flutter build apk --profile`，`adb -s 192.168.1.2:5555 install -r build/app/outputs/flutter-apk/app-profile.apk`。
+- 构建：`source ~/tools/swipeworld-env.sh`；根目录 `bash tools/ffmpeg_kit/fetch.sh`、`flutter pub get`；`cd apps/swipe_world && flutter build apk --profile`，`adb -s 192.168.1.2:5555 install -r build/app/outputs/flutter-apk/app-profile.apk`。
 - 提交只有文档（`verify.md`、截图、登记表），信息以 `[O05.2]` 开头（英文）；运行 `python3 tools/docs/docs.py` 和 `--check`。
 
 ## 停下时（额度或时间不够）

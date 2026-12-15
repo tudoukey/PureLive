@@ -138,7 +138,7 @@
 
 **实现**（详见 [record.md](record.md)；2026-10-01，和 A07.2、A07.5 一起合并，合并提交 `02fe77ca0`，代码提交 `15b9444b0`、`b839d1326`；登记表记的是记录提交 `121280824`）
 
-共用部分（A07.2、A07.5 也用）：显示状态 `RoomDisplay`、页面排法 `roomPageLayout`、控制层排法 `controlsArrangement`（`apps/pure_live/lib/features/live_play/logic/room_layout.dart:6`、`:66`、`:75`）；一个播放器（`live_play_page.dart:771` 的 `_playerKey`）；画面上的层只排在 `overlayBottom` 以上，飞行弹幕加矩形裁剪（宽屏时不画到聊天栏上）。
+共用部分（A07.2、A07.5 也用）：显示状态 `RoomDisplay`、页面排法 `roomPageLayout`、控制层排法 `controlsArrangement`（`apps/swipe_world/lib/features/live_play/logic/room_layout.dart:6`、`:66`、`:75`）；一个播放器（`live_play_page.dart:771` 的 `_playerKey`）；画面上的层只排在 `overlayBottom` 以上，飞行弹幕加矩形裁剪（宽屏时不画到聊天栏上）。
 
 | 编号 | 做到 | 现在的代码和说明 |
 |---|---|---|
@@ -153,13 +153,13 @@
 | c9 | ✅ | 每个按钮都有提示；音量条 `VolumeSlider`（`bar_parts.dart:150`）在所有电脑平台显示（设计写“Windows”，v3 只有 Windows） |
 
 - 跨任务同步（记录）：A07.8 c5 小窗按钮在 Linux、macOS、iOS 也放这个位置（显不显示由 `RoomMiniScope.supported()` 决定）；A18.1 iOS 上栏没有投屏；A07.7 c6 全屏没在播放时的精简上栏（去掉纯音频、投屏、小窗）；A08.2 c7 全屏输入框提示“发送本地弹幕，只有你看得到”。
-- 原生：`MainActivity.kt` 的 `pure_live/device_controls` 加 `getBattery`（构建过 debug APK）；Windows 没有原生改动。
+- 原生：`MainActivity.kt` 的 `swipe_world/device_controls` 加 `getBattery`（构建过 debug APK）；Windows 没有原生改动。
 - `live_ui`：`AppIcons` 8 个、`OnVideoColors` 5 个颜色角色和沉浸背景的兜底渐变、`AmbientBackdrop`、`LiveNetworkImage.filterQuality`、`RecordGlyph.ringColor`；`packages/live_player` 的 `LiveVideoView.fill`。
 - 门禁：`live_play` 直接写的颜色和图标 9 → 9。
 - 没做的：iOS 画中画（A07.8、A18.1）；macOS、iOS 的电量；窄屏输入行贴键盘（A08.2 c14）；在新窗口打开（A16.1）。
 
 **验证**
 
-- 自动测试：`apps/pure_live/test/features/live_play/live_play_layouts_test.dart`（新，当时三个任务合计 24 个）：手机横屏上栏和下栏的顺序和图标、切换直播间没有圆底、画面比例图标、胶囊高 32、输入框最宽 420、渐变 60%、锁定在右侧中间 50×50；窄屏 740 收成星形、按钮一个不少；本地互动关闭时没有输入框；锁定后只剩解锁；Windows 有时间、没有方向、音量条、Esc 退出全屏；电量有值显示、没有电池不显示；附录 A 第 1 条（手机单击隐藏、电脑单击只显示）。`live_ui` 的 `design_system_test.dart` +2。改了 `live_play_room_test` 两处原有断言（下栏顺序、`topBarSlots`）。当时 `apps/pure_live` 370 个全部通过。
+- 自动测试：`apps/swipe_world/test/features/live_play/live_play_layouts_test.dart`（新，当时三个任务合计 24 个）：手机横屏上栏和下栏的顺序和图标、切换直播间没有圆底、画面比例图标、胶囊高 32、输入框最宽 420、渐变 60%、锁定在右侧中间 50×50；窄屏 740 收成星形、按钮一个不少；本地互动关闭时没有输入框；锁定后只剩解锁；Windows 有时间、没有方向、音量条、Esc 退出全屏；电量有值显示、没有电池不显示；附录 A 第 1 条（手机单击隐藏、电脑单击只显示）。`live_ui` 的 `design_system_test.dart` +2。改了 `live_play_room_test` 两处原有断言（下栏顺序、`topBarSlots`）。当时 `apps/swipe_world` 370 个全部通过。
 - 真机：[S02.2](../../../S-质量和验证/S02-真机验证/S02.2-K90冒烟/record.md)（2026-10-02，K90，构建 `288fec0ec`）：横屏全屏的上栏、右侧锁、下栏（关注、弹幕、本地弹幕、清晰度线路、旋转、退出全屏）、返回键先退出全屏再离开，通过。时间电量、窄屏星形按钮、录制角标位置、锁定后手势没有逐项看；Windows 没有构建看（时间旁的电量要在 Windows 上看一眼）。
 - 留下的问题和去向：横屏全屏随传感器翻转 → O05.2（待真机）；控制层隐藏时录制角标让开左边刘海 → A07.11 c2（已做）；苹果平台 → A18。

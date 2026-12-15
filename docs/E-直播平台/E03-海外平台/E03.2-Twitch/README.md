@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；升级落地（2026-09-29，[UPGRADES](../../../specs/UPGRADES.md) 8-1～8-10，另按统一原则填开播时间和受限类型）；WebView 传输（2026-10-01，UPGRADES X-1 的 Android 部分，做在 I01.1）。过程记在 [record.md](record.md)；Cookie 被拒的出口和按引擎能力请求编码在 [E06.1](../../E06-平台层升级/E06.1-已批准升级的余项/README.md)（附录 B 的 B-7、8-8）
 - 旧编号：M4.08、M4.U.8、T02c.2
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)（登录名不分大小写，重播标回放）；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；弹幕 [D01.9](../../../D-弹幕/D01-平台弹幕协议/D01.9-Twitch弹幕/README.md)；Cookie 提示和编码接到应用 [E06.2](../../E06-平台层升级/E06.2-平台层新数据接到界面/README.md) 阶段“Twitch”；语言筛选和“优先 H.264”的设置 J02.1、J01.1；原生 TLS 通道和 WebView 注入在 I01.1；决定 D-001、D-017、D-018（见 [DECISIONS.md](../../../DECISIONS.md)）
-- 代码：`packages/live_core/lib/src/sites/twitch/`（`twitch_api.dart` 949 行解析，`twitch_site.dart` 620 行请求编排和 GraphQL 传输）；应用侧 `apps/pure_live/lib/platform/twitch_webview_http.dart`（366 行，无界面 WebView 发 GraphQL），在 `apps/pure_live/lib/app/platforms.dart:152-158` 建 `TwitchSite`；样本 `fixtures/twitch/`（24 组接口样本，冻结输出由 `legacy_expected.py` 生成；另有 `danmaku/` 下 4 组弹幕样本归 D01.9）
+- 代码：`packages/live_core/lib/src/sites/twitch/`（`twitch_api.dart` 949 行解析，`twitch_site.dart` 620 行请求编排和 GraphQL 传输）；应用侧 `apps/swipe_world/lib/platform/twitch_webview_http.dart`（366 行，无界面 WebView 发 GraphQL），在 `apps/swipe_world/lib/app/platforms.dart:152-158` 建 `TwitchSite`；样本 `fixtures/twitch/`（24 组接口样本，冻结输出由 `legacy_expected.py` 生成；另有 `danmaku/` 下 4 组弹幕样本归 D01.9）
 
 ## 目标
 
@@ -48,7 +48,7 @@
 - 升级落地（2026-09-29，`5d9911bdd`）：8-1～8-10 完成；新设置 `twitchLanguages`（默认空）和共用的 `preferH264`；开播时间取 `stream.createdAt`；受限类型读 `stream.restriction`（`SUB_ONLY` 等）。
 - WebView 传输（2026-10-01，提交 `43688c03b`）：`TwitchWebViewHttp` 在 `www.twitch.tv/twitch` 空白页里发 GraphQL，只放行 `POST gql.twitch.tv/gql`，缓存 `/integrity` 令牌，账号 Cookie 不进页面，代理用 `ProxyController` 覆盖。
 - 平台层余项（2026-10-02，`4f1a8b4a8`，E06.1）：`LiveSiteCookieRefusals.cookieRefusals`、`TwitchSite(codecs:)`。
-- 测试：`packages/live_core/test/sites/twitch_api_test.dart` 54 个 `test(` 写法、`twitch_site_test.dart` 54 个；`apps/pure_live/test/platform/twitch_webview_http_test.dart` 7 个；弹幕测试 `packages/live_danmaku/test/twitch_test.dart` 48 个 `test(` 写法，归 D01.9。
+- 测试：`packages/live_core/test/sites/twitch_api_test.dart` 54 个 `test(` 写法、`twitch_site_test.dart` 54 个；`apps/swipe_world/test/platform/twitch_webview_http_test.dart` 7 个；弹幕测试 `packages/live_danmaku/test/twitch_test.dart` 48 个 `test(` 写法，归 D01.9。
 
 ## 验证
 

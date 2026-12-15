@@ -837,30 +837,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "mydouyin_rust"
-version = "0.2.0"
-dependencies = [
- "axum",
- "base64 0.22.1",
- "bytes",
- "flate2",
- "futures-util",
- "hex",
- "jni",
- "md-5",
- "once_cell",
- "parking_lot",
- "png",
- "qrcode",
- "rand 0.8.8",
- "reqwest",
- "serde",
- "serde_json",
- "tokio",
- "url",
-]
-
-[[package]]
 name = "num-traits"
 version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1335,6 +1311,30 @@ name = "subtle"
 version = "2.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+
+[[package]]
+name = "swipeworld_core"
+version = "0.2.0"
+dependencies = [
+ "axum",
+ "base64 0.22.1",
+ "bytes",
+ "flate2",
+ "futures-util",
+ "hex",
+ "jni",
+ "md-5",
+ "once_cell",
+ "parking_lot",
+ "png",
+ "qrcode",
+ "rand 0.8.8",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "tokio",
+ "url",
+]
 
 [[package]]
 name = "syn"

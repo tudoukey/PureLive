@@ -1,6 +1,6 @@
 # 5.4.21验证
 
-源码`e3c263ccfd6677baf66570b038e16ccb6fdacbcd`，构建号5125；[PR #99](https://github.com/wzgrx/PureLive/pull/99)已合并，十包与校验文件同源。原失败日志保留，源码all/14完整门禁通过；公开11个文件匿名下载的字节数、SHA-256及完整性清单复核通过。
+源码`e3c263ccfd6677baf66570b038e16ccb6fdacbcd`，构建号5125；[PR #99](https://github.com/tudoukey/SwipeWorld/pull/99)已合并，十包与校验文件同源。原失败日志保留，源码all/14完整门禁通过；公开11个文件匿名下载的字节数、SHA-256及完整性清单复核通过。
 
 测试、最终安装包运行与原反馈设备验收分别记录。本次未操作 K90、用户正式 Windows 安装或任何真实账号。
 

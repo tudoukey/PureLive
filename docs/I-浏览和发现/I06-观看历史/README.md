@@ -5,7 +5,7 @@
 ## 范围
 
 - 包括：
-  - `apps/pure_live/lib/features/history/history_sections.dart`：按观看日期分组（`HistorySection`）、筛选（`filterHistory`）、观看时间文字。
+  - `apps/swipe_world/lib/features/history/history_sections.dart`：按观看日期分组（`HistorySection`）、筛选（`filterHistory`）、观看时间文字。
   - `features/history/history_refresh.dart`：刷新（`siteHistoryLoader`、`refreshHistoryRooms`、`HistoryRefreshResult`）。
   - `features/history/history_limit_dialog.dart` 的规则：预设、自定义、0 = 不限、没点“应用”直接确认也采用输入的数字、改小时提醒会删几条。
   - `features/history/history_page.dart` 里调存储的地方：`historyRoomsProvider`（`watchAll`）、`_runRefresh`（`:83`）、`_remove`、`_clear`（只删当时显示的）、`_editLimit`；页面内的 provider `historyLoaderProvider`、`historyClockProvider`（测试替换）。
@@ -49,7 +49,7 @@ HistoryPage（history_page.dart:44）
 
 | 文件 | 职责 |
 |---|---|
-| `apps/pure_live/lib/features/history/history_sections.dart`（93 行） | `HistorySection`（`:6`：今天、昨天、近 7 天、更早；`of` `:26`，按日历日）、`filterHistory`（`:59`，标题、主播、房间号、平台名）、`historySectionTitle`（`:76`）、`historyWatchedLabel`（`:81`，“今天 21:05 / 09-30 21:05 观看”） |
+| `apps/swipe_world/lib/features/history/history_sections.dart`（93 行） | `HistorySection`（`:6`：今天、昨天、近 7 天、更早；`of` `:26`，按日历日）、`filterHistory`（`:59`，标题、主播、房间号、平台名）、`historySectionTitle`（`:76`）、`historyWatchedLabel`（`:81`，“今天 21:05 / 09-30 21:05 观看”） |
 | `features/history/history_refresh.dart`（86） | `HistoryRoomLoader`（`:7`）、`siteHistoryLoader`（`:13`，没有适配器时抛错）、`HistoryRefreshResult`（`:23`，`succeeded`）、`refreshHistoryRooms`（`:47`：worker `:61`、身份不同算失败 `:73-74`） |
 | `features/history/history_limit_dialog.dart`（194） | `unlimitedHistoryLimit` 0（`:11`）、`historyLimitLabel`（`:14`）、`showHistoryLimitDialog`（`:20`）、`HistoryLimitDialog`（`:32`：`_applyCustom` `:69`、`_save` `:80`，没点“应用”的数字先校验再采用 `:82-86`） |
 | `features/history/history_page.dart`（434） | `historyRoomsProvider`（`:22`）、`historyLoaderProvider`（`:27`）、`historyClockProvider`（`:32`）；`HistoryPage`（`:44`：`_refresh` `:81`、`_runRefresh` `:83`、`_remove` `:144`、`_clear` `:158`、`_editLimit` `:176`、筛选 `_toggleFilter` `:183`、返回先关筛选 `_back` `:192`、卡片对话框加“从历史删除” `_openMenu` `:200`）；其余是界面（A09.9） |
@@ -60,7 +60,7 @@ HistoryPage（history_page.dart:44）
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/pure_live/test/features/history/history_page_test.dart`（17 个用例，含按尺寸展开的） | 空状态；按日分组、条数和上限；删除和清空先确认；筛选和只清空匹配的；顶栏刷新拉出 3.x 的刷新头（P02）；刷新更新、保留观看时间、失败标未知；轮播和封禁的标记（1-1）；保留数量提醒和截断；长按菜单关注、取消关注先确认、删除；标题和按钮顺序（U.5c）；各尺寸列数；Esc 和返回先关筛选；右键开对话框（附录 A 第 14 条）；空页没有清空按钮；保留数量框的整宽“应用”；卡片数据；刷新并发上限和取消 |
+| `apps/swipe_world/test/features/history/history_page_test.dart`（17 个用例，含按尺寸展开的） | 空状态；按日分组、条数和上限；删除和清空先确认；筛选和只清空匹配的；顶栏刷新拉出 3.x 的刷新头（P02）；刷新更新、保留观看时间、失败标未知；轮播和封禁的标记（1-1）；保留数量提醒和截断；长按菜单关注、取消关注先确认、删除；标题和按钮顺序（U.5c）；各尺寸列数；Esc 和返回先关筛选；右键开对话框（附录 A 第 14 条）；空页没有清空按钮；保留数量框的整宽“应用”；卡片数据；刷新并发上限和取消 |
 
 ## 3.x 基线
 
@@ -84,7 +84,7 @@ HistoryPage（history_page.dart:44）
 
 ## 测试和验证
 
-- 自动：`cd apps/pure_live && flutter test test/features/history`（17 个）；`HistoryStore` 的截断和合并在 `packages/live_store` 的测试里。缺的：已下线平台的记录刷新时的处理。
+- 自动：`cd apps/swipe_world && flutter test test/features/history`（17 个）；`HistoryStore` 的截断和合并在 `packages/live_store` 的测试里。缺的：已下线平台的记录刷新时的处理。
 - 真机：[S02 真机清单](../../S-质量和验证/S02-真机验证/CHECKLIST.md)第 4 节（历史）；S02.3 走过。
 
 ## 路线

@@ -7,7 +7,7 @@
 
 ## 目标
 
-- 新仓库 `wzgrx/PureLive` 打标签 `v5.4.5`，发布页上传十个包和 `SHA256SUMS.txt`：Android 三个 APK、Windows 两个、Linux 一个在本机构建；macOS 的 DMG、ZIP 和 iOS 的两个 IPA 由 `.github/workflows/apple.yml` 在同一提交上构建，`apple-publish.yml` 挂到发布页（D-041）。
+- 新仓库 `tudoukey/SwipeWorld` 打标签 `v5.4.5`，发布页上传十个包和 `SHA256SUMS.txt`：Android 三个 APK、Windows 两个、Linux 一个在本机构建；macOS 的 DMG、ZIP 和 iOS 的两个 IPA 由 `.github/workflows/apple.yml` 在同一提交上构建，`apple-publish.yml` 挂到发布页（D-041）。
 - 最后改两个仓库 master 的 `assets/version.json`、`assets/releases.json`。
 
 ## 版本

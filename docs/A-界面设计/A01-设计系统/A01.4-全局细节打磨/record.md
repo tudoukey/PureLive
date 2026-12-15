@@ -72,7 +72,7 @@
 ## 改了哪些文件
 
 - `packages/live_ui`：`theme/text_wrapping.dart`（新）、`live_ui.dart`、`widgets/settings_row.dart`、`widgets/status_view.dart`、`widgets/status_banner.dart`、`widgets/tab_label.dart`、`theme/live_theme.dart`、`icons/app_icons.dart`、`scope.dart`
-- `apps/pure_live/lib`：`features/settings/settings_catalog.dart`、`features/settings/appearance_pages.dart`、`features/multiview/widgets/cell_view.dart`、`shared/danmaku/block_manager.dart`、`features/popular/popular_page.dart`；直播间里的四个小文件只改了字号或说明（`danmaku/message_panel.dart`、`local_interaction/local_chat_line.dart`、`local_interaction/local_style_panel.dart`、`switch_room/room_switch_tiles.dart`、`player/portrait_diagnostics.dart`），没碰 `player_view.dart`、`live_play_page.dart`；多画面只改小格，没碰 `multiview_page.dart`
+- `apps/swipe_world/lib`：`features/settings/settings_catalog.dart`、`features/settings/appearance_pages.dart`、`features/multiview/widgets/cell_view.dart`、`shared/danmaku/block_manager.dart`、`features/popular/popular_page.dart`；直播间里的四个小文件只改了字号或说明（`danmaku/message_panel.dart`、`local_interaction/local_chat_line.dart`、`local_interaction/local_style_panel.dart`、`switch_room/room_switch_tiles.dart`、`player/portrait_diagnostics.dart`），没碰 `player_view.dart`、`live_play_page.dart`；多画面只改小格，没碰 `multiview_page.dart`
 - 翻译 zh、en；`docs/specs/UI.md` 第 8.2、8.4 节
 
 ## 新设置、翻译键、门禁基线
@@ -81,9 +81,9 @@
 
 ## 测试
 
-- 新增：`live_ui` `text_wrapping_test.dart`（5 个：拼接规则、英文、不改的情况、实际排版里最后一行不少于两个字、各组件用上了）；`design_system_test.dart` 一个（设置图标一义）；`apps/pure_live` `i18n_test.dart` 一个（状态页标点）、`settings_page_test.dart` 一个（说明不超过 40 字）、`multiview_page_test.dart` 一个（小格字 12、图标 20、没有缩小）、`shield_page_test.dart` 加计数位置的断言。
+- 新增：`live_ui` `text_wrapping_test.dart`（5 个：拼接规则、英文、不改的情况、实际排版里最后一行不少于两个字、各组件用上了）；`design_system_test.dart` 一个（设置图标一义）；`apps/swipe_world` `i18n_test.dart` 一个（状态页标点）、`settings_page_test.dart` 一个（说明不超过 40 字）、`multiview_page_test.dart` 一个（小格字 12、图标 20、没有缩小）、`shield_page_test.dart` 加计数位置的断言。
 - 改了：说明文字现在带连接符，约 45 处 `find.text` 改成 `find.text(withoutOrphan(...))`，4 处 `textContaining` 改用 `support.dart` 新加的 `findWords`；说明行数 2 → 3、`labelSmall` 10 → 11（字号 11 时）、图标对照表 4 行。
-- 通过：`live_ui` 191 个，`apps/pure_live` 868 个，全部通过。
+- 通过：`live_ui` 191 个，`apps/swipe_world` 868 个，全部通过。
 
 ## 真机上要看的
 

@@ -46,11 +46,11 @@ jobs:
       - name: Read this project's toolchain policy
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: purelive-config
+          path: swipeworld-config
           persist-credentials: false
 
       - name: Install official stable Python
-        run: bash purelive-config/tools/toolchain/macos_python.sh
+        run: bash swipeworld-config/tools/toolchain/macos_python.sh
 
       - name: Tools
         run: |
@@ -60,7 +60,7 @@ jobs:
             scripts/toolchain/setup-macos-tools.sh
           fi
           sudo xcodebuild -license accept
-          bash purelive-config/tools/toolchain/apple.sh
+          bash swipeworld-config/tools/toolchain/apple.sh
           # Build host tools before the runner switches SDKROOT to iOS.
           # Installing cargo-c afterward compiles libgit2 against iOS headers.
           if [[ "${{ inputs.ffmpeg }}" != player-only ]]; then
@@ -76,7 +76,7 @@ jobs:
           set -euo pipefail
           perl -pi -e 's/^export ffmpeg_git_checkout_version=.*/export ffmpeg_git_checkout_version="$ENV{FFMPEG_TAG}"/' scripts/variable.sh
           grep -n '^export ffmpeg_git_checkout_version=' scripts/variable.sh
-          git apply purelive-config/tools/ffmpeg_kit/rebuild/ffmpeg-9.1-compat.patch
+          git apply swipeworld-config/tools/ffmpeg_kit/rebuild/ffmpeg-9.1-compat.patch
 
       - name: Build
         if: ${{ inputs.ffmpeg != 'player-only' }}

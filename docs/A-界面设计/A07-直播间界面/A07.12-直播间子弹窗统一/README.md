@@ -171,7 +171,7 @@
 
 **实现**（详见 [record.md](record.md)；2026-10-02，合并提交 `edd0da117`“Merge B07: the room's dialogs are panels or anchored menus, room volume is the system volume”；登记表记的是记录提交 `c112f5415`）
 
-| 编号 | 做到 | 现在的代码（`apps/pure_live/lib/features/live_play/` 省略前缀） |
+| 编号 | 做到 | 现在的代码（`apps/swipe_world/lib/features/live_play/` 省略前缀） |
 |---|---|---|
 | c1 | ✅ | 面板种类 `layout/room_panel.dart:11`（`sleepTimer`、`volume`、`streamLink`、`cast`、`message`），面板内容 `live_play_page.dart:807` 的 `_panelOf`；没有直播间页面时 `layout/room_panel.dart:84` 的 `showRoomPanelSheet`（包了 `showAdaptivePanel`） |
 | c2 | ✅ | `dialogs/room_dialogs.dart:275` 的 `RoomVolumePanel`：`DeviceControls.available`（`:294`，Android 手机、平板）时读写系统媒体音量，不写 `roomVolumes`，开着时每秒读一次；其他平台是这个直播间的播放器音量，松手存进 `roomVolumes` |
@@ -180,7 +180,7 @@
 | c5 | ✅ | `dialogs/player_dialogs.dart:49` 的 `showVideoFitMenu`：菜单和横屏下栏都调它，当前项主色加勾；居中的 `_ChoiceDialog` 删掉 |
 | c6 | ✅ | `dialogs/player_dialogs.dart:83` 的 `showRoomOrientationMenu`：标题行、三项带说明、`showSmallMenu` 的 `footer` 放“记住单个直播间方向”开关 |
 | c7 | ✅ | `buttons/room_menu_button.dart:316` 的 `AppMenuButton`：图标 24、字 14、分组线；定时开着时第二行写“X 分钟后暂停”、画面比例写当前比例（`AppMenuEntry.description`，`:308`）；`onMenu` 让菜单开着时控制层不隐藏 |
-| c8 | ✅（形态按 N3） | `buttons/follow_button.dart:77-95`：`showAppMenu` 标题行“主播 · 平台”、红色“取消关注”（`unfollow-confirm`）；选了以后调 `apps/pure_live/lib/shared/rooms/room_menu.dart:77` 的 `unfollowRoom(confirmed: true)`：提示条“已取消关注 X · 撤销”（4 秒） |
+| c8 | ✅（形态按 N3） | `buttons/follow_button.dart:77-95`：`showAppMenu` 标题行“主播 · 平台”、红色“取消关注”（`unfollow-confirm`）；选了以后调 `apps/swipe_world/lib/shared/rooms/room_menu.dart:77` 的 `unfollowRoom(confirmed: true)`：提示条“已取消关注 X · 撤销”（4 秒） |
 | c9 | ✅（后来改了） | 当时用 `showAppInputDialog`；A07.11 c8 改成长按弹幕面板的第二页（`danmaku/message_panel.dart:81-95`） |
 | c10 | ✅ | `live_play_page.dart:967` 的 `_toastsAboveBars`：全屏时把提示条主题的下边距调到下栏以上（`player/player_controls.dart:45` 的 `fullscreenBottomBarHeight`：横屏 52 + 16，竖屏全屏两行 + 16） |
 | c11 | ✅ | `dialogs/room_dialogs.dart:43` 的 `RoomSleepTimerPanel`：开关开 = 按上次的时长开始，点预设直接开始，自定义点“开始”，超出 1～525600 在框下写原因；开着时第二行主色“X 分钟后暂停（HH:mm）”，每 30 秒更新 |
@@ -197,7 +197,7 @@
 
 **验证**
 
-- 自动测试：`apps/pure_live/test/features/live_play/room_popups_test.dart`（新，12 个）：定时关闭、房间音量、获取直链在竖屏（画面下方）、横屏全屏（右侧 360 全高，顶栏投屏也是，返回键先关面板）、竖屏全屏（底部 60%）、平板（右侧盖在聊天栏上）的位置，没有对话框和底部表单、画面不压暗；长按弹幕面板在横屏全屏右侧；Android 房间音量 = 系统音量（读 80%、拖到 30% 写进系统、不写 `roomVolumes`、静音再取消回到 30%、画面右侧上滑从 30% 起算、音量键一秒内跟上）；电脑上是播放器音量；获取直链当前项、← 返回；画面比例两处同一个小菜单；全屏提示条位置。`packages/live_ui/test/menu_additions_test.dart`（新，4 个）。改了 7 个已有测试文件里随设计变化的断言。当时 `apps/pure_live` 829 个、`live_ui` 165 个全部通过。
+- 自动测试：`apps/swipe_world/test/features/live_play/room_popups_test.dart`（新，12 个）：定时关闭、房间音量、获取直链在竖屏（画面下方）、横屏全屏（右侧 360 全高，顶栏投屏也是，返回键先关面板）、竖屏全屏（底部 60%）、平板（右侧盖在聊天栏上）的位置，没有对话框和底部表单、画面不压暗；长按弹幕面板在横屏全屏右侧；Android 房间音量 = 系统音量（读 80%、拖到 30% 写进系统、不写 `roomVolumes`、静音再取消回到 30%、画面右侧上滑从 30% 起算、音量键一秒内跟上）；电脑上是播放器音量；获取直链当前项、← 返回；画面比例两处同一个小菜单；全屏提示条位置。`packages/live_ui/test/menu_additions_test.dart`（新，4 个）。改了 7 个已有测试文件里随设计变化的断言。当时 `apps/swipe_world` 829 个、`live_ui` 165 个全部通过。
 - 自己看的渲染图：用临时 widget 测试渲染了 10 个弹窗（本地，没进仓库），和效果图一致；两处和效果图不同，已改效果图（投屏刷新在设备列表上方那一行右边；定时关着时预设时长不变灰）。
 - 真机：待真机，步骤见 [verify.md](verify.md)（从记录的“要在 K90 上看的”九条整理）。
 - 留下的问题和去向：

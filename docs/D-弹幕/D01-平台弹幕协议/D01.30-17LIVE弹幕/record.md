@@ -16,7 +16,7 @@
 - 参考：
   - 归档 v4（`archive/v4`，6ba709135）：`packages/live_danmaku/lib/src/sites/seventeenlive.dart`（`SeventeenliveProtocol`、`SeventeenliveConnector`）、`runtime/socket_connector.dart`、`test/seventeenlive_test.dart`；规格 `spec/sites/17live.md` 第 7 节（网页脚本 ably-js 2.21.0 和 2026-09-28 实测）；
   - 网站自己的客户端（2026-09-30 从 `17.live/en/live/<号>` 下载的脚本）：ably-js 2.21.0 的连接、空闲判定、令牌错误、`AUTH`、`DETACHED` 的处理；17LIVE 自己的 Ably 配置（`environment: "17media"`、三个备用主机、`authCallback` 调 `messenger/auth`）、消息解码（`cdata: [{alg: "gzip_base64"}]`）、消息类型枚举、评论的显示和过滤（`receiveChatEpic`）、聊天行的渲染（`content`、`comment.textColor`）、在线人数（`updateLiveScoresEpic` 读 `LIVE` 的 `liveinfo.liveViewerCount`）。网页脚本里还有几把 Ably API Key 和 PubNub 订阅键，本模块不用，也不写进仓库；
-  - pure_live_TV `e1cca224`：`lib/platforms/seventeenlive/seventeenlive_site.dart:38` 仍是 `EmptyDanmaku`，没有可参考的实现；
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/seventeenlive/seventeenlive_site.dart:38` 仍是 `EmptyDanmaku`，没有可参考的实现；
   - 2026-09-28 22:57～23:02 UTC 和 2026-09-30 12:02～13:35 UTC 的只读实测：匿名、直连，不登录、不发言，见“实测”。
 
 ## 做法

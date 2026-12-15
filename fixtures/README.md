@@ -34,7 +34,7 @@ dart run tools/live_cli/bin/live_cli.dart fixture capture douyu S05-live \
 归档标签 `v4-archive` 里的 `test/fixtures_expected/<平台>_test.dart`（master 上没有）用生产环境的 Dio（只替换网络适配器）回放样本，调用旧版的解析入口：
 
 ```bash
-PURELIVE_UPDATE_EXPECTED=1 flutter test test/fixtures_expected/douyu_test.dart   # 写入 expected.json
+SWIPEWORLD_UPDATE_EXPECTED=1 flutter test test/fixtures_expected/douyu_test.dart   # 写入 expected.json
 flutter test test/fixtures_expected/douyu_test.dart                              # 比对
 ```
 

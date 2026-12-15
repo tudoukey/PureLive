@@ -1,6 +1,6 @@
 // Kick's Pusher chat (M5.34): the recorded frames read frame by frame
 // against fixtures/kick/danmaku/*/expected.json (an independent Python
-// reading after pure_live_TV), synthetic events for what the recordings do
+// reading after SwipeWorld_TV), synthetic events for what the recordings do
 // not have, and the connection over a fake socket.
 import 'dart:async';
 import 'dart:convert';
@@ -135,7 +135,7 @@ void main() {
       );
     });
 
-    test('the older shape (message inside `message`) as pure_live_TV read it', () {
+    test('the older shape (message inside `message`) as SwipeWorld_TV read it', () {
       final message = _read(
         _frame(r'App\Events\ChatMessageSentEvent', {
           'message': {

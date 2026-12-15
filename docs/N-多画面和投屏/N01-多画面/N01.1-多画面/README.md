@@ -12,7 +12,7 @@
 
 ## 3.x 和现状
 
-| 方面 | 3.x（`v3.2.11`） | 现在（`apps/pure_live/lib/features/multiview/`） | 要做到 |
+| 方面 | 3.x（`v3.2.11`） | 现在（`apps/swipe_world/lib/features/multiview/`） | 要做到 |
 |---|---|---|---|
 | 每格播放 | 自建 media_kit 播放器、帧看门狗、“3 分钟内最多重载 2 次”（`multiview_controller.dart:337-366`、`:1227-1284`，`cells/`） | 每格一个 `PlaybackSession`，恢复规则和直播间相同；换台时同一会话重开 | 完成 |
 | 选台 | 相信关注里存的“未开播”，不取详情（`:712-715`）；之后开播了只能换台 | 总是先取一次详情（`logic/multiview_controller.dart:462`），未开播格可“重新检查” | 完成 |
@@ -41,7 +41,7 @@
 
 ## 验证
 
-- 自动测试：`cd apps/pure_live && flutter test test/features/multiview/`（假平台、假会话、假弹幕，`multiview_support.dart`）。
+- 自动测试：`cd apps/swipe_world && flutter test test/features/multiview/`（假平台、假会话、假弹幕，`multiview_support.dart`）。
 - 真机：**没有 K90 结果**。4 路同时解码、点格子切声音、沉浸和全屏、返回 → [S02.6](../../../S-质量和验证/S02-真机验证/S02.6-K90补验/README.md) 第 2 阶段（CHECKLIST 第 1 节第 16 条，F-MV-06）；Windows 九路、按格子尺寸设输出、退出时的纹理释放 → X01。登记表按当时“构建通过 + 单元测试”记成“完成”。
 
 ## 留下的问题

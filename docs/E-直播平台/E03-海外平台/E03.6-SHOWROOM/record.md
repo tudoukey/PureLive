@@ -8,7 +8,7 @@
   - 评论帧 `danmaku/S06-live`（D01 用）。
 - 参考：
   - 归档 v4 的 SHOWROOM 适配器和规格（`spec/sites/showroom.md`，回归条目 REG-SHOWROOM-001～003）；
-  - pure_live_TV `lib/platforms/showroom/`：与 v3 相同，只改了导入路径和可空标注（`followers ?? ''` 等），没有行为修复（对照笔记 `sub_B.md` 的 showroom 一节）。
+  - SwipeWorld_TV `lib/platforms/showroom/`：与 v3 相同，只改了导入路径和可空标注（`followers ?? ''` 等），没有行为修复（对照笔记 `sub_B.md` 的 showroom 一节）。
 
 照 E01.1 哔哩哔哩：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。用户能看到的状态、分组、画质名称和顺序、列表内容都按 v3；修好但会改变这些内容的地方，列入“后续升级候选”；关注刷新和列表的请求不比 v3 多。
 

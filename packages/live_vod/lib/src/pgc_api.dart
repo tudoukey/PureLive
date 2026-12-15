@@ -7,7 +7,7 @@ import 'package:live_vod/src/streams.dart';
 const String _api = 'api.bilibili.com';
 
 /// PGC endpoints: release timeline, index, season detail, episode streams,
-/// followed seasons and search (pure_live_TV `b9d2f739`
+/// followed seasons and search (SwipeWorld_TV `b9d2f739`
 /// `bilibili_pgc_api.dart`).
 ///
 /// Member-only episodes are marked as they are ([PgcEpisode.needsVip],

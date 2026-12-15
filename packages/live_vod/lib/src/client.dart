@@ -9,7 +9,7 @@ const Duration _keyLifetime = Duration(hours: 6);
 
 final RegExp _controlCharacters = RegExp(r'[\u0000-\u001F\u007F]');
 
-/// The request plumbing every video-site call goes through (pure_live_TV
+/// The request plumbing every video-site call goes through (SwipeWorld_TV
 /// `b9d2f739` `bilibili_api_client.dart`): the user's Bilibili cookie from
 /// the shared [CookieVault] (the live login serves both modes), a guest
 /// buvid pair when signed out, WBI signing with the live adapter's

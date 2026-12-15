@@ -6,11 +6,11 @@ set -euo pipefail
 archive=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 mkdir -p "$2"
 shots=$(cd "$2" && pwd)
-root=$(mktemp -d "$RUNNER_TEMP/purelive-package-XXXXXX")
+root=$(mktemp -d "$RUNNER_TEMP/swipeworld-package-XXXXXX")
 shasum -a 256 "$archive" > "$shots/archive-sha256.txt"
 ditto -x -k "$archive" "$root"
-app="$root/PureLive.app"
-binary="$app/Contents/MacOS/PureLive"
+app="$root/SwipeWorld.app"
+binary="$app/Contents/MacOS/SwipeWorld"
 test -x "$binary"
 codesign --verify --deep --strict "$app"
 codesign -d --entitlements - --xml "$app" > "$shots/entitlements.plist"

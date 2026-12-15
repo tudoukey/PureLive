@@ -67,7 +67,7 @@ void main() {
   });
 
   test('independent SQLite owners share the active lease and stable viewing interval', () async {
-    final dir = await Directory.systemTemp.createTemp('purelive-live-priority-');
+    final dir = await Directory.systemTemp.createTemp('swipeworld-live-priority-');
     final one = await LiveStore.open(dir, cipher: const FakeCipher(), shared: true, now: () => _at);
     final two = await LiveStore.open(dir, cipher: const FakeCipher(), shared: true, now: () => _at);
     addTearDown(() async {

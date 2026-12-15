@@ -8,7 +8,7 @@
   - **平台适配器**：`packages/live_core/lib/src/sites/<平台>/`（34 个目录，每个是 `*_api.dart` 纯解析 + `*_site.dart` 请求编排，少数另有签名、座位、控制连接文件），样本 `fixtures/<平台>/`，测试 `packages/live_core/test/sites/`。
   - **框架和模型**：`packages/live_core/lib/src/` 的 `live_room.dart`、`live_site.dart`、`sites.dart`、`site_error.dart`、`play_line.dart`、`live_area.dart`、`audience.dart` 等；房间资料的合并和补齐（`mergeFrom`、`fillFromDetail`）。
   - **链接**：`packages/live_core/lib/src/links.dart` 和各平台的 `LiveSiteLinks` 方法。
-  - **应用里建适配器的地方**：`apps/pure_live/lib/app/platforms.dart` 的 `buildSiteRegistry`（构造参数、代理、Cookie）和 3.x 关注身份迁移 `identityResolver`。
+  - **应用里建适配器的地方**：`apps/swipe_world/lib/app/platforms.dart` 的 `buildSiteRegistry`（构造参数、代理、Cookie）和 3.x 关注身份迁移 `identityResolver`。
   - **平台层升级的收尾**（UPGRADES 的余项接到应用）和**巡检工具** `tools/live_cli`（`probe`、`patrol`，E07.1）。
 - 不管什么（归哪组）：
   - **弹幕协议**：每个平台的弹幕连接和解析 `packages/live_danmaku/` → [D01](../D-弹幕/D01-平台弹幕协议/README.md)（另一位在写）。分工：E 组给弹幕需要的参数（哔哩哔哩 `getDanmuInfo` 凭据、抖音签名和 `DouyinDanmakuArgs`、快手 feed 参数、各平台的 `*DanmakuArgs`），D01 管连接、协议、消息；弹幕凭据接口失效时可以在 E 组的巡检任务里一起修。
@@ -38,7 +38,7 @@
   - 一样的：3.x 的平台和功能都在，行为以 3.x 的冻结输出（`fixtures/<平台>/*/expected.json`）为准，差异在各平台 record.md 逐条列出。
   - 多的：Kick 恢复（Android）；14 个平台新增弹幕（D01）；轮播、受限类型、开播时间、关注身份大小写（E05.2）；类型化错误（不再把临时出错当下播）；各平台修掉的 3.x 问题（每个平台 10～20 个）。
   - 少的：没有（3.x 的“已下线”平台照旧显示已下线）。
-- 主要的代码：`packages/live_core`（纯 Dart，只依赖 `live_net`、`meta`、`crypto`；约 5.5 万行，其中平台适配器占大半）；`apps/pure_live/lib/app/platforms.dart`（278 行，建注册表）；样本 `fixtures/`（34 个平台加 `live_vod`）。
+- 主要的代码：`packages/live_core`（纯 Dart，只依赖 `live_net`、`meta`、`crypto`；约 5.5 万行，其中平台适配器占大半）；`apps/swipe_world/lib/app/platforms.dart`（278 行，建注册表）；样本 `fixtures/`（34 个平台加 `live_vod`）。
 
 ## 当前重点和顺序
 
@@ -53,14 +53,14 @@
 - **样本隐私**：录样本时 Cookie、设备号、令牌、客户端 IP 必须换成合成值（`fixtures/README.md`；门禁 `fixture privacy`）；17LIVE 的归档分支 `archive/v4` 里还有一份没脱敏的样本（E03 已知问题，待维护者决定）。
 - **3.x 兼容**：清晰度名称和 id、房间身份、分区 id、设置键名（D-018）不能随便改：关注、录制任务、偏好都按它们存；身份要变时写迁移规则（niconico、YouTube、抖音已有，`platforms.dart:265`）。
 - **代理和电脑上的差别**：海外平台国内要代理；Kick、Twitch 在 Android 上走系统 TLS，电脑（含巡检工具）上可能被 Cloudflare 拒。
-- **同一个文件多人改**：`apps/pure_live/lib/app/platforms.dart`（E06.2、E06.3）、`features/live_play/logic/room_controller.dart`（E06.2、C01.4）；平台适配器和 D01 的弹幕文件同一平台同时只给一个人改。
+- **同一个文件多人改**：`apps/swipe_world/lib/app/platforms.dart`（E06.2、E06.3）、`features/live_play/logic/room_controller.dart`（E06.2、C01.4）；平台适配器和 D01 的弹幕文件同一平台同时只给一个人改。
 - 改这一组的代码要遵守：[specs/ENGINEERING.md](../specs/ENGINEERING.md)（依赖方向：`live_core` 不依赖 Flutter 和弹幕包）；[specs/UPGRADES.md](../specs/UPGRADES.md) 的统一原则（受限的直播仍是直播、拿不到的标不可播放、占位值留空）。
 
 ## 相关
 
 - 规范：[specs/UPGRADES.md](../specs/UPGRADES.md)（已批准的平台升级）、[specs/ENGINEERING.md](../specs/ENGINEERING.md)；清点：[inventory/FEATURES.md](../inventory/FEATURES.md) 第 14 节（平台能力表）；样本规则：`fixtures/README.md`。
 - 决定：D-001（照 3.x 逐个重构）、D-002（借用归档 v4 的包和工具）、D-004（只做 Android：Kick 只在 Android 登记）、D-013（哔哩哔哩打码昵称）、D-017、D-018。
-- 其他组：D01（弹幕协议）、G（播放和配方输入）、C01.4（清晰度显示）、I（浏览数据）、J02.1 / J06.1（3.x 数据和身份迁移）、K（登录）、Q（网络和原生通道）、S02（真机清单）、W（上游对照：pure_live、pure_live_TV 的平台修复）、Z05.2（平台层的中文）。
+- 其他组：D01（弹幕协议）、G（播放和配方输入）、C01.4（清晰度显示）、I（浏览数据）、J02.1 / J06.1（3.x 数据和身份迁移）、K（登录）、Q（网络和原生通道）、S02（真机清单）、W（上游对照：swipe_world、SwipeWorld_TV 的平台修复）、Z05.2（平台层的中文）。
 
 <!-- docs:生成开始（下面由 tools/docs/docs.py 根据 docs/tasks.toml 生成，不要手改） -->
 

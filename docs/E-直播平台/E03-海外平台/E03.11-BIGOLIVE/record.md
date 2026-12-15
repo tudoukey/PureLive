@@ -10,7 +10,7 @@
   - 归档没有本平台的弹幕样本（v3 和归档 v4 都没有做聊天），所以没有 `danmaku` 目录。
 - 参考：
   - 归档 v4 的 BIGO 适配器和规格（`spec/sites/bigo.md`）。规格没有 REG-BIGO 条目，只有 §10“踩过的坑”两条；与本平台相关的通用条目是 REG-LEASE-005、007、017（见“回归条目的覆盖”）。
-  - pure_live_TV `lib/platforms/bigo/`：与 v3 相同，只改了导入路径和可空标注（`onlineViewers: viewers ?? ''` 等），没有行为修复；对照笔记 `sub_C.md` 的 bigo 一节指出 TV 的解扰种子正则已失效、TV 里这个平台其实播不了（没有配方的消费方）。
+  - SwipeWorld_TV `lib/platforms/bigo/`：与 v3 相同，只改了导入路径和可空标注（`onlineViewers: viewers ?? ''` 等），没有行为修复；对照笔记 `sub_C.md` 的 bigo 一节指出 TV 的解扰种子正则已失效、TV 里这个平台其实播不了（没有配方的消费方）。
 
 照 E01.1 哔哩哔哩：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。用户能看到的状态、分组、画质名称、公告和列表内容都按 v3；关注刷新和列表的请求不比 v3 多。
 
@@ -73,7 +73,7 @@
 
 - 把 v3 的 `BigoApi`、`BigoSite`、`BigoLink`、`BigoTokenCodec`、`BigoHlsProtection`、`BigoInputRecipe` 原样搬进一个 Dart 脚本。v3 本来就把传输、令牌数据和 JSONP 回调名做成可注入的，所以只换了这三样：
   - 传输按方法、主机、路径和查询参数读样本（令牌请求随机的 `callback`、`data` 和直播间请求的 `token` 不参与比较，样本里已脱敏），状态码不是 200 时正文为空（同 v3）；没有样本的请求抛 StateError，v3 的 `_scope` 把它记为 `transport`，脚本另记在 `unmatched` 里；
-  - 回调名用样本录制时的 `jsonp_purelive_t`、`jsonp_purelive_s`（能通过 v3 的检查）；
+  - 回调名用样本录制时的 `jsonp_swipeworld_t`、`jsonp_swipeworld_s`（能通过 v3 的检查）；
   - 令牌数据用 v3 的 `BigoTokenCodec.buildData`，盐和随机数固定，输出每次相同。
 - `withRequestCancellation` 照抄，Dio 的取消令牌换成桩；`kIsWeb` 为 false；只在网络路径上的 `_defaultRequest`、`readBody` 没有搬；`i18n` 返回 3.x `zh.json` 的文字；v3 的 `LiveRoom` 等模型只搬用到的部分（`toJson` 里有 v3 的 `HttpHeaderPolicy.normalize`）。
 - 录下的直播间头像是 http，v3 在它上面全部失败；为了也能比较其他字段，`S03-studio-live` 另记一份“只把头像改成 https”时 v3 的输出（`avatarHttps`）。`S03-studio-notoken` 记 v3 `studioStatus` 的表单请求（样本录的正是它）、`parseStudioRoom`，以及把它当作带令牌请求的回答时 v3 给出的房间（`asTokenAnswer`）。
@@ -138,7 +138,7 @@
 - **解扰的输入不足 376 字节报错**（v3）。归档 v4 不足一包就停。
 - **链接规则照 v3**：只认 `bigo.tv`、`www.bigo.tv`，保留路径是 v3 的 7 个。归档 v4 还认其他 `*.bigo.tv` 子域，并把 `show`、`user` 当作站点页面。
 - **分区名、公告、画质名用 3.x 的中文**。归档 v4 没有公告。
-- 上游 pure_live_TV 与 v3 相同，没有要采用的修复。
+- 上游 SwipeWorld_TV 与 v3 相同，没有要采用的修复。
 
 ## 后续升级候选（由用户决定）
 

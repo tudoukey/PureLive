@@ -3,7 +3,7 @@
 // the recordings (docs/modules/
 // M5.24-jdlive.md, "与网页脚本的对照"). 3.x had no JD Live chat, the
 // archived v4 had none either (spec/sites/jdlive.md §7: "不做"), and
-// pure_live_TV's JD Live is `EmptyDanmaku`, so the website is the only
+// SwipeWorld_TV's JD Live is `EmptyDanmaku`, so the website is the only
 // earlier implementation.
 //
 // The functions below restate, one by one, the live page script as served

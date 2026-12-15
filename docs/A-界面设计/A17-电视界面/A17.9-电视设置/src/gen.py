@@ -1,8 +1,8 @@
-"""U.15i TV settings mockups: pure_live_TV restored (v3-*) and the new design (v4-*).
+"""U.15i TV settings mockups: SwipeWorld_TV restored (v3-*) and the new design (v4-*).
 
-Baseline: ~/ref/pure_live_TV/lib/features/settings/ (tv_settings_page.dart and
+Baseline: ~/ref/SwipeWorld_TV/lib/features/settings/ (tv_settings_page.dart and
 pages/*), rows from lib/core/widgets/tv_settings_row.dart and friends. Every
-pure_live_TV size is a 1920x1080 design pixel (`.sp`, `.ts`): on a 1080p TV the
+SwipeWorld_TV size is a 1920x1080 design pixel (`.sp`, `.ts`): on a 1080p TV the
 logical canvas is 960x540, so each size is halved here (row title t22 -> 11 px,
 subtitle t16 -> 8 px, group title t16 -> 8 px, back button t14 -> 7 px).
 Default palette (core/theme/themes/dark_theme.dart): background #121212, accent
@@ -20,13 +20,13 @@ import random
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ICON = '../../../apps/pure_live/assets/icons/icon.png'
+ICON = '../../../apps/swipe_world/assets/icons/icon.png'
 
 CSS = '''
 body{background:#000}
 .ftag{position:absolute;z-index:40;background:#E8590C;color:#fff;font:700 11px/16px 'Noto Sans SC';padding:0 6px;border-radius:4px;white-space:nowrap;box-shadow:0 0 0 1.5px #fff}
 .syn2{position:absolute;z-index:40;font:500 9px 'Noto Sans SC';padding:1px 5px;border-radius:4px;background:rgba(0,0,0,.55);color:rgba(255,255,255,.85)}
-/* ---------------- pure_live_TV (halved design pixels) ---------------- */
+/* ---------------- SwipeWorld_TV (halved design pixels) ---------------- */
 .o{position:relative;width:960px;height:540px;overflow:hidden;background:#121212;color:#fff;font-family:'Noto Sans SC'}
 .o.long{height:auto}
 .o-bar{height:33px;display:flex;align-items:center;padding:0 8px;flex:none}
@@ -190,7 +190,7 @@ def write(name, body, size='960x540@2', new=True, extra=''):
 
 
 # =====================================================================
-# pure_live_TV pieces (v3-*)
+# SwipeWorld_TV pieces (v3-*)
 # =====================================================================
 def o_bar(title, back_focus=True, actions=''):
     tag = ftag('top:-10px;right:-14px') if back_focus else ''
@@ -295,7 +295,7 @@ KEYS_LIST = [('确认', '打开 / 切换'), ('返回', '上一级')]
 # =====================================================================
 # 1. settings catalogue
 # =====================================================================
-CATALOG_TV = [  # pure_live_TV settingsCatalog, live mode (tv_settings_page.dart:21-171)
+CATALOG_TV = [  # SwipeWorld_TV settingsCatalog, live mode (tv_settings_page.dart:21-171)
     ('模式设置', [(rx('f1c9'), '切换模式', '在直播、视频、音乐之间切换')]),
     ('主题设置', [(rx('efc5'), '主题定制', '自定义应用皮肤、夜间模式与主色调'),
               (rx('ef3e'), '导航栏显示控制', '自由定制隐藏或显示底部导航栏特定功能板块')]),
@@ -307,7 +307,7 @@ CATALOG_TV = [  # pure_live_TV settingsCatalog, live mode (tv_settings_page.dart
     ('平台设置', [(rx('ea42'), '平台显示与授权', '修改直播平台显示')]),
     ('数据管理', [(rx('ec16'), '缓存与数据管理', '清理图片缓存、视频缓存')]),
     ('备份管理', [(mr('settings_backup_restore'), '备份与恢复', '一键导出您的本地配置或从云端导入')]),
-    ('关于', [(mr('info_outline'), '纯粹直播 TV', '检查更新')]),
+    ('关于', [(mr('info_outline'), '刷界 TV', '检查更新')]),
 ]
 
 
@@ -318,7 +318,7 @@ def v3_catalog():
     write('v3-catalog', o_page('设置', body, pad='6px 8px'), new=False)
 
 
-# phone order (v3 settings_page.dart:56-178) with the TV entries kept where pure_live_TV has them
+# phone order (v3 settings_page.dart:56-178) with the TV entries kept where SwipeWorld_TV has them
 def catalog_groups(n0=3, focus_first=True):
     n = [n0]
 
@@ -346,7 +346,7 @@ def v4_catalog():
     act = f'<span class="t-btn" data-n="2">{rx("ed0f")}配置预览</span>'
     write('v4-catalog', tv(head('设置', actions=act) + catalog_groups(), keys=KEYS_LIST))
     write('v4-catalog-full', tv(head('设置', actions=act) + catalog_groups() +
-                                '<div class="t-note">音乐模式多“音乐设置”一组，视频模式多“视频设置（点播）”一组，位置照 pure_live_TV（模式下面）。</div>',
+                                '<div class="t-note">音乐模式多“音乐设置”一组，视频模式多“视频设置（点播）”一组，位置照 SwipeWorld_TV（模式下面）。</div>',
                                 long=True, fold=True), size='960x1700@2 crop')
 
 
@@ -472,7 +472,7 @@ def danmaku_body(full=False):
         out += group('画面弹幕交互', [row(None, '点击画面弹幕查看操作', None, 'sw-on', n='20'), row(None, '长按画面弹幕打开屏蔽操作', None, 'sw-on', n='21')])
         out += group('流畅度', [row(None, '弹幕帧率跟随界面刷新率', '跟随“通用”里的省电、均衡或最高档位；关闭后可以手动设帧率。', 'sw-on', n='22'),
                              slider(None, '弹幕帧率', '120 FPS', 50, n='23', cls='dis')])
-        out += ('<div class="t-note">以上和手机的弹幕设置（U.2f 已确认）一项一项对应。pure_live_TV 另有的弹幕阴影、阴影模糊半径、字符间距、固定弹幕停留时长、'
+        out += ('<div class="t-note">以上和手机的弹幕设置（U.2f 已确认）一项一项对应。SwipeWorld_TV 另有的弹幕阴影、阴影模糊半径、字符间距、固定弹幕停留时长、'
                 '防重叠安全间距、全量实时模式、高峰排队上限、排队超时丢弃，v4 的弹幕引擎没有，见选择 D1；相似弹幕过滤在“弹幕关键词屏蔽”页（和手机一样）。</div>')
     return out
 
@@ -715,14 +715,14 @@ def v4_log():
 def v3_about():
     body = (o_group('关于', [o_row(mr('system_update_alt'), '在线更新', '当前版本： v1.6.2+162')]) + '<div class="o-gap"></div>'
             + o_group('项目', [o_row(mo('cloud'), '使用 GitHub 直连更新', '不经过镜像加速，直连 GitHub 检查更新', o_sw(True))]))
-    write('v3-about', o_page('纯粹直播 TV', body), new=False)
+    write('v3-about', o_page('刷界 TV', body), new=False)
 
 
 def v3_update():
     hero = (f'<div style="display:flex;flex-direction:column;align-items:center;padding:6px 0 12px">'
             f'<div style="width:48px;height:48px;border-radius:12px;background:#1F1F1F;border:.5px solid rgba(0,161,255,.35);box-shadow:0 0 9px 1px rgba(0,161,255,.25);padding:7px">'
             f'<div style="width:100%;height:100%;background:url({ICON}) center/contain no-repeat"></div></div>'
-            f'<div style="font-size:11px;font-weight:700;margin-top:7px">纯粹直播 TV</div>'
+            f'<div style="font-size:11px;font-weight:700;margin-top:7px">刷界 TV</div>'
             f'<div style="margin-top:4px;padding:2px 7px;border-radius:99px;background:rgba(0,161,255,.14);color:#00A1FF;font-size:8px;font-weight:600">v1.6.2+162</div></div>')
     status = ('<div style="height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">'
               '<span class="mr" style="font-size:22px;opacity:.6">inbox</span><div style="font-size:9px;font-weight:600">已是最新版本</div>'
@@ -739,12 +739,12 @@ def v3_update():
 def v4_about():
     hero = (f'<div style="display:flex;align-items:center;gap:18px;padding:6px 4px 4px">'
             f'<div style="width:64px;height:64px;border-radius:16px;background:url({ICON}) center/cover"></div>'
-            f'<div><div style="font-size:22px;font-weight:700">纯粹直播</div><div style="font-size:15px;color:var(--onv);margin-top:2px;font-feature-settings:\'tnum\'">v4.0.0+400</div></div></div>')
+            f'<div><div style="font-size:22px;font-weight:700">刷界</div><div style="font-size:15px;color:var(--onv);margin-top:2px;font-feature-settings:\'tnum\'">v4.0.0+400</div></div></div>')
     body = (head('关于', path='设置 ›') + hero
             + group('关于', [row(rx('ec56'), '在线更新', '发现新版本 v4.1.0', value='去更新', n='2', focus=True),
                            row(rx('ee17'), '历史记录', '历史版本更新记录', n='3'),
                            row(rx('f10c'), '开源许可证', None, n='4')])
-            + group('项目', [row(rx('ebad'), '项目主页', 'https://github.com/wzgrx/pure_live · 确认后扫码在手机上打开', n='5', tag='chg'),
+            + group('项目', [row(rx('ebad'), '项目主页', 'https://github.com/tudoukey/SwipeWorld · 确认后扫码在手机上打开', n='5', tag='chg'),
                            row(f'<span style="color:var(--error)">{rx("eca1")}</span>', '项目声明', '本程序为纯本地客户端应用，直接请求媒体平台官方公开接口……（确认后看全文）', n='6')]))
     write('v4-about', tv(body, keys=KEYS_LIST))
     write('v4-about-full', tv(body, long=True, fold=True), size='960x900@2 crop')

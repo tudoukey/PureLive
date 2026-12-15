@@ -51,16 +51,16 @@
 2. **列数在宽处多于 v3**：v3 最多 2 列；照抄的话竖着拿的平板（宽 800）一屏只有 4 张完整卡片，少于 v3 的 8 张，违反“不少于 v3”。手机上（525 宽以内）和 v3 完全一样。
 3. **竖屏全屏菜单留着“画面比例”**：见 c3 说明。
 4. **卡片底下只写主播名**：v3 底栏是标题加主播名两行（36 高）；按任务单“封面 + 一行主播名”，标题移到封面下沿，卡片矮 10，同样高度能多放。
-5. **改了任务单可改目录以外的几个文件**（都是必须的）：`packages/live_store`（新设置，和 A07.10 加设置的做法一样）、`apps/pure_live/lib/app/app.dart`（刷新的接线，原来就在这里）、`assets/translations`、`tools/gate/ui_baseline.json`（删掉旧表单里的一个 `Icons.live_tv_rounded`，`live_play` 的直接图标数从 8 降到 7，门禁要求跟着降）。
+5. **改了任务单可改目录以外的几个文件**（都是必须的）：`packages/live_store`（新设置，和 A07.10 加设置的做法一样）、`apps/swipe_world/lib/app/app.dart`（刷新的接线，原来就在这里）、`assets/translations`、`tools/gate/ui_baseline.json`（删掉旧表单里的一个 `Icons.live_tv_rounded`，`live_play` 的直接图标数从 8 降到 7，门禁要求跟着降）。
 
 ## 改了哪些文件
 
 - 设计：`docs/A-界面设计/A07-直播间界面/A07.13-切换直播间面板`（README、`src/gen.py` 和 `src/*.html`、效果图、`page.json`、`page/` 章节图）
-- 新：`apps/pure_live/lib/features/live_play/logic/room_switch.dart`（分组、列数、卡高、筛选、时间）、`switch_room/room_switch_panel.dart`（面板、`showRoomSwitchPanel`、`FollowsRefresher`）、`switch_room/room_switch_tiles.dart`（卡片、列表行）
-- 删：`apps/pure_live/lib/features/live_play/dialogs/room_switcher.dart`
+- 新：`apps/swipe_world/lib/features/live_play/logic/room_switch.dart`（分组、列数、卡高、筛选、时间）、`switch_room/room_switch_panel.dart`（面板、`showRoomSwitchPanel`、`FollowsRefresher`）、`switch_room/room_switch_tiles.dart`（卡片、列表行）
+- 删：`apps/swipe_world/lib/features/live_play/dialogs/room_switcher.dart`
 - 改：`live_play_page.dart`（`_panelOf` 加面板、`_pickRoom`、来源列表和分组记忆）、`layout/room_panel.dart`、`buttons/room_menu_button.dart`（`onBars`、`menuEntriesOnBars`、菜单项打开面板）、`player/player_controls.dart`（`_roomActions` 加 `landscape` 参数传 `onBars`；⇄ 打开面板）、`player/player_status.dart`（状态里的按钮打开面板）、`app/app.dart`
 - `packages/live_store/lib/src/settings/settings.dart`（`roomSwitcherLayout`）、`packages/live_ui/lib/src/icons/app_icons.dart`（6 个图标，只加）
-- `apps/pure_live/assets/translations/zh.json`、`en.json`；`tools/gate/ui_baseline.json`
+- `apps/swipe_world/assets/translations/zh.json`、`en.json`；`tools/gate/ui_baseline.json`
 - 测试：新 `test/features/live_play/room_switch_test.dart`；改 `test/features/live_play/room_extras_test.dart`、`packages/live_store/test/stores_test.dart`
 
 ## 新设置和翻译键
@@ -73,7 +73,7 @@
 
 - 新写 17 个（`room_switch_test.dart`）：逻辑 6 个（各手机宽度下列数和 v3 一样、宽处多列；六种布局一屏卡片数不少于 v3（按 v3 代码的公式算）；卡高规则；分组去掉当前房间、按人数排、观看记录取关注状态、来源列表从关注进来时不显示、打开时的分组；筛选和时间；菜单去重）；面板 11 个（竖屏从画面下沿升起、列数、正在观看、数量；横屏全屏 ⇄ 打开在右侧 360 全高、点一个原地换台：同一个播放器、同一个页面、还在全屏；竖屏全屏底部 60%、换台后上下滑列表换成所选分组；平板右侧 360；状态里的按钮打开面板；网格和列表切换并记住；来源列表、分组切换和记忆；未开播压暗和长按卡片菜单；筛选、空状态、没有结果；刷新时间、转圈、失败变红和提示；横屏和竖屏全屏菜单去重、竖屏普通菜单不变）。
 - 改 3 个：`room_extras_test.dart` 删掉旧表单的刷新测试（新测试 c8 代替），“应用接上刷新”改查 `RoomSwitchPanel.follows`；`live_play_layouts_test.dart` 的“各平台的房间菜单”原来断言全屏菜单和竖屏一样，按 c12 改成全屏菜单少了栏上已有的项（横屏少画面比例，竖着的全屏不少）；`live_store` 加 1 个新设置的测试。
-- 跑过：`apps/pure_live`、`packages/live_store`、`packages/live_ui` 的 `dart format --set-exit-if-changed`、`flutter analyze` / `dart analyze`（都无问题）；第二次合并 master（含 A02.2）后重跑：`live_store` 46 个、`live_ui` 148 个、`apps/pure_live` 全部 797 个都通过；`python3 tools/gate/check_ui_structure.py` 通过。
+- 跑过：`apps/swipe_world`、`packages/live_store`、`packages/live_ui` 的 `dart format --set-exit-if-changed`、`flutter analyze` / `dart analyze`（都无问题）；第二次合并 master（含 A02.2）后重跑：`live_store` 46 个、`live_ui` 148 个、`apps/swipe_world` 全部 797 个都通过；`python3 tools/gate/check_ui_structure.py` 通过。
 - 没改 Android 原生代码和资源，没构建 APK。没往手机安装。
 
 ## 要在 K90 上看的地方

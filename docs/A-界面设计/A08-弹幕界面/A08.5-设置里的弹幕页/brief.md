@@ -23,8 +23,8 @@
 
 合并后的代码（2026-10-03）：
 
-- c1：`apps/pure_live/lib/features/settings/danmaku_page.dart`（184 行）：`DanmakuSettingsPage`（`:32`），正文 `DanmakuSettingsContent(hint: 改动立即生效, extra: [更多])`（`:60-63`），`_More`（`:72`，显示弹幕、在画面上显示飞行弹幕、YouTube 显示全部聊天、更换弹幕字体、弹幕屏蔽）；`settings_section_view.dart:129` 对 `SettingsSection.danmaku` 返回这一页；路由 `RoutePath.kDanmakuSettings`（`lib/routes/route_path.dart:72`）、`app_router.dart:62`。直播间那份是 `features/live_play/danmaku/danmaku_settings_panel.dart` 的 `RoomDanmakuSettings`（`:76`），多出“弹幕列表”“小窗弹幕”两组（`:97-133`），设置页没有（A08.6）。
-- c2：`android/app/src/main/kotlin/com/mystyle/purelive/RecorderForegroundService.kt`：`alert`（`:130`）、`openRecordings(context, request, task)`（`:171-179`，`putExtra(EXTRA_TASK, task)` `:176`）、按任务 id 的请求码（`:180` 起，避开常驻通知的 0～4）；`ShareIntakePlugin.kt`：`EXTRA_TASK = "task"`（`:66`），只对录制中心转发、最长 200 字（`:268-270`）；Dart：`lib/platform/share_channel.dart` 的 `SharedPayload.task`（`:58`）；`lib/app/intake/share_intake.dart:123-124`（只有录制中心带任务）；`lib/app/intake/system_intake.dart:77` 的 `openOutsidePage`（页面已在最上面时替换）；`features/recorder/recorder_page.dart`：`recorderTaskOf`（`:110`）、目标和高亮计数（`:131-134`）、`RecorderTaskHighlight`（`:605`）。
+- c1：`apps/swipe_world/lib/features/settings/danmaku_page.dart`（184 行）：`DanmakuSettingsPage`（`:32`），正文 `DanmakuSettingsContent(hint: 改动立即生效, extra: [更多])`（`:60-63`），`_More`（`:72`，显示弹幕、在画面上显示飞行弹幕、YouTube 显示全部聊天、更换弹幕字体、弹幕屏蔽）；`settings_section_view.dart:129` 对 `SettingsSection.danmaku` 返回这一页；路由 `RoutePath.kDanmakuSettings`（`lib/routes/route_path.dart:72`）、`app_router.dart:62`。直播间那份是 `features/live_play/danmaku/danmaku_settings_panel.dart` 的 `RoomDanmakuSettings`（`:76`），多出“弹幕列表”“小窗弹幕”两组（`:97-133`），设置页没有（A08.6）。
+- c2：`android/app/src/main/kotlin/com/mystyle/swipeworld/RecorderForegroundService.kt`：`alert`（`:130`）、`openRecordings(context, request, task)`（`:171-179`，`putExtra(EXTRA_TASK, task)` `:176`）、按任务 id 的请求码（`:180` 起，避开常驻通知的 0～4）；`ShareIntakePlugin.kt`：`EXTRA_TASK = "task"`（`:66`），只对录制中心转发、最长 200 字（`:268-270`）；Dart：`lib/platform/share_channel.dart` 的 `SharedPayload.task`（`:58`）；`lib/app/intake/share_intake.dart:123-124`（只有录制中心带任务）；`lib/app/intake/system_intake.dart:77` 的 `openOutsidePage`（页面已在最上面时替换）；`features/recorder/recorder_page.dart`：`recorderTaskOf`（`:110`）、目标和高亮计数（`:131-134`）、`RecorderTaskHighlight`（`:605`）。
 - c3：没动。不再使用的键清单在 [record.md](record.md)“留给以后”。
 
 ## 3.x 基线
@@ -41,7 +41,7 @@
 
 ## 范围
 
-- 可以改：`apps/pure_live/lib/features/settings/`、`lib/shared/danmaku/`、`lib/features/recorder/`、`lib/app/`（通知点开）、`lib/routes/`（加路由）、`lib/platform/share_channel.dart`、`android/app/src/main/kotlin/com/mystyle/purelive/RecorderForegroundService.kt`、`ShareIntakePlugin.kt`、翻译文件、对应测试。
+- 可以改：`apps/swipe_world/lib/features/settings/`、`lib/shared/danmaku/`、`lib/features/recorder/`、`lib/app/`（通知点开）、`lib/routes/`（加路由）、`lib/platform/share_channel.dart`、`android/app/src/main/kotlin/com/mystyle/swipeworld/RecorderForegroundService.kt`、`ShareIntakePlugin.kt`、翻译文件、对应测试。
 - 不能改：`features/live_play/`（当时 A07.11 在改；“弹幕列表”“小窗弹幕”两组归 A08.6）；其他组的界面和逻辑；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义；运行时拼出来的翻译键。
 
 ## 方案和阶段
@@ -56,7 +56,7 @@
 
 ## 测试
 
-- 已有（见 README“验证”）：`apps/pure_live/test/features/settings/settings_danmaku_test.dart`、`test/features/recorder/recorder_centre_test.dart`、`test/intake_test.dart`、`test/features/home/home_test.dart`（路由表）、`settings_page_test.dart`（搜“字体”）。
+- 已有（见 README“验证”）：`apps/swipe_world/test/features/settings/settings_danmaku_test.dart`、`test/features/recorder/recorder_centre_test.dart`、`test/intake_test.dart`、`test/features/home/home_test.dart`（路由表）、`settings_page_test.dart`（搜“字体”）。
 - 修补时：先写能复现的测试（例如两条提醒各自的任务 id 解析、任务后到时的定位）；Kotlin 的请求码没有单元测试，靠真机第 4 步。
 - 测试里的定时器至少 1 秒；不访问真实平台。
 
@@ -78,9 +78,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/A08.5` 或本机工作区；提交信息以 `[A08.5]` 开头（英文）；不推 master。
-- 提交前：`apps/pure_live` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；改了 Kotlin 时 `flutter build apk --debug --target-platform android-arm64`（门禁不在跑的时候，之后 `./gradlew --stop`）；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；改了 Kotlin 时 `flutter build apk --debug --target-platform android-arm64`（门禁不在跑的时候，之后 `./gradlew --stop`）；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

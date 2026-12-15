@@ -14,4 +14,4 @@
 
 ## 文件与验证
 
-播放器目录 `apps/pure_live/lib/features/live_play/player/`，测试 `apps/pure_live/test/features/live_play/room_popups_test.dart`，相关控制器和播放会话只读。先运行 `flutter test test/features/live_play/room_popups_test.dart --plain-name 'issue #12'`，推送前运行 `bash tools/gate/gate.sh --all`。
+播放器目录 `apps/swipe_world/lib/features/live_play/player/`，测试 `apps/swipe_world/test/features/live_play/room_popups_test.dart`，相关控制器和播放会话只读。先运行 `flutter test test/features/live_play/room_popups_test.dart --plain-name 'issue #12'`，推送前运行 `bash tools/gate/gate.sh --all`。

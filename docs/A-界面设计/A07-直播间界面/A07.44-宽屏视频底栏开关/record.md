@@ -23,12 +23,12 @@
 
 - `packages/live_store/lib/src/settings/settings.dart`：新增 `livePlayWideFooter`（紧跟 `livePlayChatCollapsed`）并登记进 `Settings.all`
 - `packages/live_store/test/settings_defaults_test.dart`：`newInV4` 加一条
-- `apps/pure_live/lib/features/live_play/live_play_page.dart`：`_LayoutSettings` 加 `wideFooter`（两处构造点 `:748`、`:1030` 都补，否则记录类型不匹配）；`_wide` 的底栏门、`figuresBelowVideo`、`pickersInBar`；更新 `_wide` 的过期文档注释（原文仍写「居中 16:9 框」）
-- `apps/pure_live/lib/features/settings/settings_catalog.dart`：新增开关行
-- `apps/pure_live/assets/translations/*.json`：15 个文件各加 2 键
+- `apps/swipe_world/lib/features/live_play/live_play_page.dart`：`_LayoutSettings` 加 `wideFooter`（两处构造点 `:748`、`:1030` 都补，否则记录类型不匹配）；`_wide` 的底栏门、`figuresBelowVideo`、`pickersInBar`；更新 `_wide` 的过期文档注释（原文仍写「居中 16:9 框」）
+- `apps/swipe_world/lib/features/settings/settings_catalog.dart`：新增开关行
+- `apps/swipe_world/assets/translations/*.json`：15 个文件各加 2 键
 - `docs/inventory/OWNERS.toml` + 重新生成 `OWNERS.md`（设置 304 个）
 - `docs/tasks.toml`：A07.44 与反馈行 V02.89
-- `apps/pure_live/test/features/live_play/live_play_layouts_test.dart`：新增 6 例
+- `apps/swipe_world/test/features/live_play/live_play_layouts_test.dart`：新增 6 例
 
 ## 新设置、翻译键、门禁基线
 
@@ -60,5 +60,5 @@
 
 5.6.5审查：默认开保留现有布局；关后选择器回聊天侧，折叠仍可操作。13项界面/回放定向组通过；已人工复核两张生产组件图（合成播放器，非原设备）。S01.3增加有界诊断，未放宽等待条件。
 
-5.6.5+5144 正式交付：源码 `0aa4571a9b6690ce19ba2ee1a989f6860d7f0648`，源 PR [#218](https://github.com/wzgrx/PureLive/pull/218)。全量 all/14 通过；10 个同源安装包及 SHA256SUMS 的本地、草稿摘要和匿名公开下载字节核对一致。旧更新源 PR [#43](https://github.com/wzgrx/pure_live/pull/43)。双源回读以后续发布核对为准。
+5.6.5+5144 正式交付：源码 `0aa4571a9b6690ce19ba2ee1a989f6860d7f0648`，源 PR [#218](https://github.com/tudoukey/SwipeWorld/pull/218)。全量 all/14 通过；10 个同源安装包及 SHA256SUMS 的本地、草稿摘要和匿名公开下载字节核对一致。旧更新源 PR [#43](https://github.com/tudoukey/SwipeWorld/pull/43)。双源回读以后续发布核对为准。
 分层验证和保留问题见 Y01.45。

@@ -37,7 +37,7 @@
 - 新增 2 个，改之前都失败：
   - `J01.3: a whole number out of range goes back to the default, or rounds to its step`（新参数：回到默认值、只有下限时、取整 550 → 600、549 → 500、949 → 900、先夹再取整 49 → 100、字符串、没有新参数的照旧夹紧）：改之前编不过。
   - `J01.3: history limit, picture fit, proxy ports and danmaku weight out of range read as 3.x's`：6 个设置每个存越界值和边界值，`get`、重新打开后的 `get`、`LegacySnapshot.fromHive`、`LegacySnapshot.fromBackup`（v4 备份）都得 3.x 的结果。只撤回 `settings.dart` 时失败在第一条（`historyLimit` -1：期望 50，实际 0）。
-- `packages/live_store` 全部 59 个通过；`apps/pure_live` 全部 988 个通过；两边 `dart analyze --fatal-infos` 无问题。
+- `packages/live_store` 全部 59 个通过；`apps/swipe_world` 全部 988 个通过；两边 `dart analyze --fatal-infos` 无问题。
 
 ## 真机上要看的
 

@@ -19,7 +19,7 @@ final DateTime _now = Fixture.load('kuaishou', 'S09-room-live').capturedAt;
 const _live = 'baixi9999999999';
 const _loop = 'KPL704668133';
 const _offline = 'tianci666';
-const _missing = 'purelive_fixture_404';
+const _missing = 'swipeworld_fixture_404';
 const _report = '/rest/wd/common/log/collect/misc2';
 
 /// The anonymous session the recorded room pages set.

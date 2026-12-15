@@ -1,6 +1,6 @@
 # V02.54 电视启动初始焦点框
 
-来源：[#62](https://github.com/wzgrx/PureLive/issues/62)。
+来源：[#62](https://github.com/tudoukey/SwipeWorld/issues/62)。
 
 ## 评估
 
@@ -8,9 +8,9 @@
 
 ## 代码入口
 
-- [tv_home_page.dart](../../../../apps/pure_live/lib/tv/home/tv_home_page.dart)
-- [tv_nav_item.dart](../../../../apps/pure_live/lib/tv/widgets/tv_nav_item.dart)
-- [tv_focusable.dart](../../../../apps/pure_live/lib/tv/widgets/tv_focusable.dart)
+- [tv_home_page.dart](../../../../apps/swipe_world/lib/tv/home/tv_home_page.dart)
+- [tv_nav_item.dart](../../../../apps/swipe_world/lib/tv/widgets/tv_nav_item.dart)
+- [tv_focusable.dart](../../../../apps/swipe_world/lib/tv/widgets/tv_focusable.dart)
 
 ## 当前进度
 

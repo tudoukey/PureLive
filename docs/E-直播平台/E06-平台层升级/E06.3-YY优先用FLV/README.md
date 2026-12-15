@@ -14,7 +14,7 @@ YY 直播默认走 stream-manager 的 FLV（延迟比移动 HLS 低，画质是�
 
 | 方面 | 3.x（文件:行） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 取画质的顺序 | `core/site/yy/yy_site.dart:437-445`：先问 stream-manager（`:291`），失败或没有画质才用移动 HLS（`:395-424`）；但请求是坏的，实际总是移动 HLS（“流畅 · 360p”“高清 · 720p”） | `packages/live_core/lib/src/sites/yy/yy_site.dart:36` 构造参数 `flvFirst`（默认 `false`），`:407` 按它决定先 FLV 还是先移动 HLS；应用 `apps/pure_live/lib/app/platforms.dart:160` 建 `YySite(http, cookies: cookies)`，没传 `flvFirst` | `flvFirst: true`：先 FLV，移动 HLS 兜底 |
+| 取画质的顺序 | `core/site/yy/yy_site.dart:437-445`：先问 stream-manager（`:291`），失败或没有画质才用移动 HLS（`:395-424`）；但请求是坏的，实际总是移动 HLS（“流畅 · 360p”“高清 · 720p”） | `packages/live_core/lib/src/sites/yy/yy_site.dart:36` 构造参数 `flvFirst`（默认 `false`），`:407` 按它决定先 FLV 还是先移动 HLS；应用 `apps/swipe_world/lib/app/platforms.dart:160` 建 `YySite(http, cookies: cookies)`，没传 `flvFirst` | `flvFirst: true`：先 FLV，移动 HLS 兜底 |
 | 续签 | 无（移动 HLS 地址没有有效期） | FLV 地址签名 10 分钟（`yy_api.dart:766-781` 的 `lease`，提前 1 分钟续）；播放会话在 `refreshAt` 预取（`packages/live_player/lib/src/session.dart:28`），G 已完成 | 播放超过 10 分钟不断流 |
 | 第二条线路 | 无 | 每档 FLV 补 `line_seq` 的另一条 CDN（6-4，`YyApi.otherLines`），会话出错按 `lineId` 换线（G02.1 `LineFallback`） | 打开后每档两条线路 |
 | 存下的画质 id | 3.x 只存全局画质名（原画、蓝光8M…），没有 YY 的 id | 录制任务 `RecordTask.selectedQualityId`（`packages/live_record/lib/src/task.dart:140`）可能是 `mobile-hls:4000` / `mobile-hls:1200`；`YyApi.flvQualityId`（`yy_api.dart:756`）把它们换成 FLV 的第一档 / 最后一档，但没人调用 | 打开 `flvFirst` 后旧 id 换算到对应档位 |
@@ -35,7 +35,7 @@ YY 直播默认走 stream-manager 的 FLV（延迟比移动 HLS 低，画质是�
 
 ## 验证
 
-- 自动测试：`apps/pure_live/test/platforms_test.dart` 加一条“YY 的适配器 `flvFirst` 是开的”；`packages/live_record` 加一条：任务存 `mobile-hls:4000`、平台列表是 FLV 三档时选第一档。
+- 自动测试：`apps/swipe_world/test/platforms_test.dart` 加一条“YY 的适配器 `flvFirst` 是开的”；`packages/live_record` 加一条：任务存 `mobile-hls:4000`、平台列表是 FLV 三档时选第一档。
 - 真机：待真机（brief 的真机步骤）。
 
 ## 留下的问题

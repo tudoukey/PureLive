@@ -8,7 +8,7 @@
 
 ## 回归
 
-新增 2 条本任务回归，见 multiview_page_test.dart。改前失败日志：mute-tv-before.log；改后定向测试通过。日志保存在本机 outputs/purelive-issues-20261023-batch2；没有把编译失败或测试夹具错误算作缺陷证据。
+新增 2 条本任务回归，见 multiview_page_test.dart。改前失败日志：mute-tv-before.log；改后定向测试通过。日志保存在本机 outputs/swipeworld-issues-20261023-batch2；没有把编译失败或测试夹具错误算作缺陷证据。
 
 合计新增 13 条：静音 2、电视首选平台 1、SC 3、iPad 手势 1、常亮恢复 3、取流诊断 3。选定回归含旧 #12/#14，结果与全量门禁分别保留。可选 Widget 截图使用合成数据，不是真机视频或验收。
 
@@ -19,4 +19,4 @@
 
 ## 5.4.9 发布
 
-PR #27 合并 37a5f703901022cd7fcb88c0907cd3c84cd4ea68，实际构建与标签提交 a0fad683c0562e5856f0eddeec7f2df2efd030b9，随 [5.4.9](https://github.com/wzgrx/PureLive/releases/tag/v5.4.9) 发布。完整门禁、十包哈希及各端启动核验通过，详见 Y01.20；反馈者 iPad、Sony 电视、真实付费 SC 和各端完整交互未全部覆盖，保留待真机，不据此宣称所有硬件验收。
+PR #27 合并 37a5f703901022cd7fcb88c0907cd3c84cd4ea68，实际构建与标签提交 a0fad683c0562e5856f0eddeec7f2df2efd030b9，随 [5.4.9](https://github.com/tudoukey/SwipeWorld/releases/tag/v5.4.9) 发布。完整门禁、十包哈希及各端启动核验通过，详见 Y01.20；反馈者 iPad、Sony 电视、真实付费 SC 和各端完整交互未全部覆盖，保留待真机，不据此宣称所有硬件验收。

@@ -1,7 +1,7 @@
 // Writes fixtures/twitcasting/danmaku/S08-live/expected.json: what the
 // archived v4 TwitCasting comment decoder read from the recording
 // (docs/modules/M5.11-twitcasting.md, "与归档 v4 的对照"). 3.x had no
-// TwitCasting comments, and pure_live_TV has none either (`EmptyDanmaku`),
+// TwitCasting comments, and SwipeWorld_TV has none either (`EmptyDanmaku`),
 // so the archived v4 is the only earlier implementation; it recorded this
 // sample itself.
 //

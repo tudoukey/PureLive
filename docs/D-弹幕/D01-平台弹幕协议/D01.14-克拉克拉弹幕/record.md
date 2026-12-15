@@ -18,7 +18,7 @@
 - 参考：
   - 归档 v4（`archive/v4`，6ba709135）：`packages/live_danmaku/lib/src/sites/kilakila.dart`（`KilakilaProtocol`、`KilakilaConnector`）和它的运行时 `runtime/socket_connector.dart`；规格 `spec/sites/kilakila.md` 第 7 节（出自官网直播页脚本和 2026-09-27 实测）；
   - 官网直播页脚本（2026-09-29 下载）：`live.kilakila.cn/static/pclive/js/chunk-82396490.92aab596.js`（连接组件、`text_message` 的处理、`formatFuncs.dealData` 的消息分发）、`chunk-common.1053f4ac.js`（`ROOM_CONFIG.ROOM_URI`、界面文字），内含 socket.io-client 2（engine.io-client 3）；
-  - pure_live_TV `e1cca224`：`lib/platforms/kilakila/kilakila_site.dart:23` 仍是 `EmptyDanmaku`，没有可参考的实现；
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/kilakila/kilakila_site.dart:23` 仍是 `EmptyDanmaku`，没有可参考的实现；
   - 2026-09-28 21:00～21:45 UTC（北京时间 09-29 05:00～05:45）的只读实测：匿名、直连，不登录、不发言，只发加入包和心跳，见“实测”。
 
 ## 做法

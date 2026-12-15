@@ -4,7 +4,7 @@ import 'package:media_kit/media_kit.dart';
 ///
 /// `dw`/`dh` contain sample-aspect-ratio correction when both are available;
 /// `w`/`h` are the safe fallback. Rotation is applied exactly once. Keeping
-/// this policy in the video package lets the Android Surface and Pure Live's
+/// this policy in the video package lets the Android Surface and SwipeWorld's
 /// portrait detector consume identical geometry.
 class VideoDisplaySize {
   const VideoDisplaySize({required this.width, required this.height});

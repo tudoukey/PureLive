@@ -7,7 +7,7 @@
 
 ## 根因
 
-- 封面层只看纯音频模式：`apps/pure_live/lib/features/live_play/player/player_view.dart:722-737`（改前）`_room.audioOnly` 为真才叠 `AudioOnlyCover`；小窗 `features/live_play/mini/mini_player.dart:219-223`（改前）同样只看 `audioOnly`。
+- 封面层只看纯音频模式：`apps/swipe_world/lib/features/live_play/player/player_view.dart:722-737`（改前）`_room.audioOnly` 为真才叠 `AudioOnlyCover`；小窗 `features/live_play/mini/mini_player.dart:219-223`（改前）同样只看 `audioOnly`。
 - 猫耳FM 的流里是一路 16×16 的占位视频（`packages/live_core/lib/src/sites/missevan/missevan_api.dart:70-72` 不标纯音频，播放器照轨道来），克拉克拉是一路纯色或背景图；播放器把它当真画面拉满。没有任何地方判断“这不是真画面”。
 - 附带：小窗按画面尺寸定比例（`features/live_play/logic/mini_window.dart` `expectedPictureSize`），16×16 会让小窗变成正方形。
 
@@ -27,7 +27,7 @@
   - `A07.20: a placeholder picture gets the room cover…`：16×16 时有封面和“语音直播”，换成 1280×720 后封面消失。
   - `A07.20: a voice platform gets the room cover over a full-size picture`：克拉克拉 1280×720 也有封面。
 - `live_play_mini_window_test.dart`：浮窗里 16×16 时有封面和“语音直播”，1920×1080 时没有。
-- 改之前：小窗用例失败（找不到“语音直播”）；直播间两个用例和判定函数（函数不存在）同样失败。改后 `live_core` 全部、`apps/pure_live` 全部通过。
+- 改之前：小窗用例失败（找不到“语音直播”）；直播间两个用例和判定函数（函数不存在）同样失败。改后 `live_core` 全部、`apps/swipe_world` 全部通过。
 
 ## 真机
 

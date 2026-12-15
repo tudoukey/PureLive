@@ -22,8 +22,8 @@
 ## 代码
 
 - `packages/live_ui/lib/src/theme/motion.dart`：`AppMotion.floatingSpring`。
-- `apps/pure_live/lib/features/live_play/mini/floating_window.dart`：`_settle` 改成 `AnimationController.unbounded`，只当时钟；`_SlideSimulation`（两轴各一根 `ReleaseSpringSimulation`，都停了才算停）；`_slide(..., velocity)`。
-- 测试：`apps/pure_live/test/features/live_play/live_play_mini_window_test.dart` 的 “let go, it springs on at the finger's speed; caught on the way, it stays under the finger”。
+- `apps/swipe_world/lib/features/live_play/mini/floating_window.dart`：`_settle` 改成 `AnimationController.unbounded`，只当时钟；`_SlideSimulation`（两轴各一根 `ReleaseSpringSimulation`，都停了才算停）；`_slide(..., velocity)`。
+- 测试：`apps/swipe_world/test/features/live_play/live_play_mini_window_test.dart` 的 “let go, it springs on at the finger's speed; caught on the way, it stays under the finger”。
 
 ## 审查其他拖动（2026-10-14）
 

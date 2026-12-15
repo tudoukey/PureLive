@@ -39,10 +39,10 @@
 | `packages/live_player/lib/src/mpv_engine.dart`（283） | `displaySizeOf`（`:25-32`，`dw`/`dh` 优先、按 `rotate` 交换）；`videoParams` → `EngineVideoSize`（`:127-133`）；打开后补发尺寸（`:188-189`） |
 | `packages/live_player/lib/src/session.dart` | 打开源时 `clearVideoSize`（`:467`）；`EngineVideoSize` 写进状态（`:568-569`） |
 | `packages/live_core/lib/src/play_line.dart`、`sites/douyin/douyin_api.dart` | `LivePlayLine.width`、`height`、`declaredAspectRatio`；`DouyinApi.pictureSize`（E05、E01 的文件，G04.1 加的） |
-| `apps/pure_live/lib/features/live_play/logic/room_orientation.dart`（85） | `RoomOrientation`（`:7`）、`isPortraitLayout`（`:20`）、`RoomOrientationChoice`（`:30`，本次运行和记住两种） |
-| `apps/pure_live/lib/features/live_play/player/portrait_diagnostics.dart`（70） | `PortraitDiagnosticsBadge`（`:14`）：“显示识别状态”的内容和来源 |
-| `apps/pure_live/lib/features/live_play/dialogs/player_dialogs.dart` | `videoFits`（`:15`，3.x 的六种）、`videoFitIndexOf`（`:35`）、循环切换（`:42`）、选择对话框（`:50-58`） |
-| `apps/pure_live/lib/features/live_play/live_play_page.dart`、`player/player_view.dart`、`mini/floating_window.dart`、`logic/mini_window.dart` | 用预判决定布局（`live_play_page.dart:236-241`、`:510`）、竖屏画面比例（`player_view.dart:530`）、小窗和画中画（`floating_window.dart:136`、`mini_window.dart:74`） |
+| `apps/swipe_world/lib/features/live_play/logic/room_orientation.dart`（85） | `RoomOrientation`（`:7`）、`isPortraitLayout`（`:20`）、`RoomOrientationChoice`（`:30`，本次运行和记住两种） |
+| `apps/swipe_world/lib/features/live_play/player/portrait_diagnostics.dart`（70） | `PortraitDiagnosticsBadge`（`:14`）：“显示识别状态”的内容和来源 |
+| `apps/swipe_world/lib/features/live_play/dialogs/player_dialogs.dart` | `videoFits`（`:15`，3.x 的六种）、`videoFitIndexOf`（`:35`）、循环切换（`:42`）、选择对话框（`:50-58`） |
+| `apps/swipe_world/lib/features/live_play/live_play_page.dart`、`player/player_view.dart`、`mini/floating_window.dart`、`logic/mini_window.dart` | 用预判决定布局（`live_play_page.dart:236-241`、`:510`）、竖屏画面比例（`player_view.dart:530`）、小窗和画中画（`floating_window.dart:136`、`mini_window.dart:74`） |
 | `packages/live_store/lib/src/settings/settings.dart` | `videoFitIndex`（`:264`）、`rememberPortraitRoomOverride`（`:364`）、`showPortraitDiagnostics`（`:381`）、`portraitRoomOverrides`（`:384`） |
 
 测试：
@@ -52,7 +52,7 @@
 | `packages/live_player/test/session_test.dart` 的“F.1b: the line's declared size …” | 打开时用线路声明、解码覆盖、停止后不算、没声明的线路没有 |
 | `packages/live_player/test/options_test.dart` | 显示尺寸和旋转（`displaySizeOf`） |
 | `packages/live_core/test/` 的抖音用例（2 个） | 三个录制样本每档的宽高、别名档、未知档不填、取值顺序和范围 |
-| `apps/pure_live/test/features/live_play/room_extras_test.dart`（G04.1 的 2 个） | 声明竖屏时第一帧前就是竖屏面板、解码横屏后换回 16:9；不声明时照旧 |
+| `apps/swipe_world/test/features/live_play/room_extras_test.dart`（G04.1 的 2 个） | 声明竖屏时第一帧前就是竖屏面板、解码横屏后换回 16:9；不声明时照旧 |
 
 ## 3.x 基线
 
@@ -83,7 +83,7 @@
 
 ## 测试和验证
 
-- 自动测试：`cd packages/live_player && flutter test`（声明和解码的优先级、旋转）；`cd packages/live_core && dart test`（抖音样本）；`cd apps/pure_live && flutter test test/features/live_play/room_extras_test.dart`（布局）。缺的：TikTok 等其他平台没有声明（功能本身没做）。
+- 自动测试：`cd packages/live_player && flutter test`（声明和解码的优先级、旋转）；`cd packages/live_core && dart test`（抖音样本）；`cd apps/swipe_world && flutter test test/features/live_play/room_extras_test.dart`（布局）。缺的：TikTok 等其他平台没有声明（功能本身没做）。
 - 真机：[S02 的真机清单](../../S-质量和验证/S02-真机验证/CHECKLIST.md)第 1 节第 8 条（进抖音竖屏主播，起播时不跳；横屏主播、游戏直播仍是横屏）、第 15 条（改画面比例立即生效）。
 
 ## 路线

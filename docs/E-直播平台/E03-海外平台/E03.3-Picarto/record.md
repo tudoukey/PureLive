@@ -5,7 +5,7 @@
 - 样本：`fixtures/picarto`，12 个真实接口录制，来自归档，另有弹幕样本 `danmaku/S07-live`（D01 用）。其中 11 个附有 v3 的冻结输出 `expected.json`（`S06-chat-token` 是弹幕令牌接口，v3 没有 Picarto 弹幕，不请求它），生成方法见下文。E06 平台层升级 另补了 3 个公开接口样本 `S08-channel-*`（见文末“升级落地（E06 平台层升级）”）。
 - 参考：
   - 归档 v4 的 Picarto 适配器和规格（`spec/sites/picarto.md`，其中 3 条回归条目 REG-PICARTO-001～003）；
-  - pure_live_TV `fbbe6521`：`lib/platforms/picarto/` 与 v3 逐行相同，只是改了导入路径、模型改用 `copyWith`，没有行为修复；对照笔记 `~/ref/notes/tvcore/sub_C.md` 的 picarto 一节。
+  - SwipeWorld_TV `fbbe6521`：`lib/platforms/picarto/` 与 v3 逐行相同，只是改了导入路径、模型改用 `copyWith`，没有行为修复；对照笔记 `~/ref/notes/tvcore/sub_C.md` 的 picarto 一节。
 
 按 E01.1 的做法：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。用户能看到的状态、分组、画质名称和列表内容都按 v3；修好但会改变这些内容的地方，列入“后续升级候选”；关注刷新和列表的请求不比 v3 多。
 
@@ -106,7 +106,7 @@
 - **私密频道在三种深度都报错**（`NeedsLogin`）：归档 v4 照常给详情（规格记为待确认，没有样本）。
 - **恢复取流时档位变了就失败**（问题 13）：归档 v4 退回最好的一档。
 - **分类只有第 1 页**，第 2 页起返回空，不请求。
-- 显示名仍是“Picarto”。上游 pure_live_TV 与 v3 相同，没有要采用的修复。
+- 显示名仍是“Picarto”。上游 SwipeWorld_TV 与 v3 相同，没有要采用的修复。
 
 ## 后续升级候选（由用户决定）
 

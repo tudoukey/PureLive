@@ -9,7 +9,7 @@ import 'support.dart';
 void main() {
   test('zero hold removes cooldown but never permits two window dispatches in flight', () async {
     final at = DateTime.utc(2026, 12, 3, 12);
-    final dir = await Directory.systemTemp.createTemp('purelive-zero-hold-two-owners-');
+    final dir = await Directory.systemTemp.createTemp('swipeworld-zero-hold-two-owners-');
     final one = await LiveStore.open(dir, cipher: const FakeCipher(), shared: true, now: () => at);
     final two = await LiveStore.open(dir, cipher: const FakeCipher(), shared: true, now: () => at);
     addTearDown(() async {

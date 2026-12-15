@@ -21,10 +21,10 @@
 
 ## 改了哪些文件
 
-- `apps/pure_live/lib/features/multiview/multiview_page.dart`、`widgets/cell_view.dart`
-- `apps/pure_live/lib/shared/danmaku/danmaku_templates.dart`（`danmakuFrameRate`）、`danmaku_settings.dart`（`DanmakuFrameRateBuilder`）、`emotes.dart`（`EmoteTableBuilder`）
-- `apps/pure_live/lib/features/live_play/player/player_view.dart`（改用 `danmakuFrameRate`，行为不变）
-- 测试：`apps/pure_live/test/features/multiview/multiview_page_test.dart`（`_pump` 加了可选的 `overrides`）
+- `apps/swipe_world/lib/features/multiview/multiview_page.dart`、`widgets/cell_view.dart`
+- `apps/swipe_world/lib/shared/danmaku/danmaku_templates.dart`（`danmakuFrameRate`）、`danmaku_settings.dart`（`DanmakuFrameRateBuilder`）、`emotes.dart`（`EmoteTableBuilder`）
+- `apps/swipe_world/lib/features/live_play/player/player_view.dart`（改用 `danmakuFrameRate`，行为不变）
+- 测试：`apps/swipe_world/test/features/multiview/multiview_page_test.dart`（`_pump` 加了可选的 `overrides`）
 
 ## 新设置、翻译键、门禁基线
 
@@ -34,7 +34,7 @@
 
 - 新增 3 个（`multiview_page_test.dart`“N01.2”一组）：手动 30 帧时格子的 `fps` 是 30，不退出改成 45 跟着变；跟随、120 Hz 显示器、“省电”是 60 且 `refreshRate` 是 120，“性能”是 120；选中哔哩哔哩格时弹幕层的表情表就是哔哩哔哩的表（和直播间同一个库）；关掉“屏幕常亮”后格子的 `LiveVideoView.keepScreenOn` 是 false。
 - 改之前失败：3 个（`fps` 为 null、表情表为空、常亮仍是 true）。
-- 直播间的已有测试没改，照样通过。全部通过：`apps/pure_live` 全部 `flutter test`；`dart analyze --fatal-infos`、格式、`check_ui_structure.py`、`docs.py --check`。
+- 直播间的已有测试没改，照样通过。全部通过：`apps/swipe_world` 全部 `flutter test`；`dart analyze --fatal-infos`、格式、`check_ui_structure.py`、`docs.py --check`。
 
 ## 真机上要看的
 
@@ -42,7 +42,7 @@
 2. 不退出多画面，回设置把“弹幕帧率”改成 60 再回来：弹幕变顺，不用重进。
 3. 打开“弹幕帧率跟随界面刷新率”，设置 → 通用 → 界面刷新率选“性能”：弹幕恢复最流畅（120）。
 4. 进一个直播间再回多画面：两边的弹幕帧率一致。
-5. 4 格都放弹幕多的直播间，profile 构建下 `adb shell dumpsys gfxinfo com.mystyle.purelive.v4dev`，帧率 30 和 120 时各记一次：30 时 UI 线程帧时间的分位数应明显低于 120（数字由维护者补在这里；本次没有构建、没有上机）。
+5. 4 格都放弹幕多的直播间，profile 构建下 `adb shell dumpsys gfxinfo com.tudoukey.swipeworld.v4dev`，帧率 30 和 120 时各记一次：30 时 UI 线程帧时间的分位数应明显低于 120（数字由维护者补在这里；本次没有构建、没有上机）。
 6. 选中一个有表情的哔哩哔哩直播间：多画面弹幕里的表情是图片，和直播间一样。
 7. 设置 → 视频 → 关“屏幕常亮”，多画面播放，不碰手机等过系统的灭屏时间：屏幕按系统超时熄灭；打开“屏幕常亮”后播放时不灭。
 

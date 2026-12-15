@@ -9,7 +9,7 @@
 // answers from the samples by host, path and the query other than the clock
 // values `_` (streamaddr) and `callback` (search), with the empty body 3.x
 // read for any status other than 200 (all samples are 200). The search
-// sample was recorded with `callback=pureLive1`; the server echoes whatever
+// sample was recorded with `callback=swipeWorld1`; the server echoes whatever
 // callback it is sent, so the harness answers with 3.x's own callback name
 // in front of the recorded JSON. A request without a sample is a StateError;
 // 3.x's `_scope` would turn it into `transport`, so it is also kept aside and
@@ -92,7 +92,7 @@ Map<String, Object?> _describe(Uri uri, Map<String, String> headers) => {
   'url': uri
       .toString()
       .replaceFirstMapped(RegExp(r'([?&])_=\d+'), (match) => '${match[1]}_=<ms>')
-      .replaceFirstMapped(RegExp(r'([?&])callback=pureLive\d+'), (match) => '${match[1]}callback=<callback>'),
+      .replaceFirstMapped(RegExp(r'([?&])callback=swipeWorld\d+'), (match) => '${match[1]}callback=<callback>'),
   'headers': headers,
 };
 
@@ -115,7 +115,7 @@ Future<({int status, String body})> _replay(Uri uri, Map<String, String> headers
   if (status != 200) return (status: status, body: '');
   var body = File('$_root/${meta['sample']}/${meta['body']}').readAsStringSync();
   final callback = uri.queryParameters['callback'];
-  if (callback != null) body = body.replaceFirst(RegExp(r'^\s*pureLive1\('), '$callback(');
+  if (callback != null) body = body.replaceFirst(RegExp(r'^\s*swipeWorld1\('), '$callback(');
   return (status: 200, body: body);
 }
 
@@ -625,8 +625,8 @@ Future<void> _searchEmpty() async {
   _load(['S06-search-empty']);
   final site = _site();
   _write('S06-search-empty', 'KugouLiveSite.searchRoomsCancellable', {
-    'searchRooms(qzxqzxpurelivezz)': await _outcome(
-      () => site.searchRoomsCancellable('qzxqzxpurelivezz', page: 1, pageSize: 30, cancel: CancelToken()),
+    'searchRooms(qzxqzxswipeworldzz)': await _outcome(
+      () => site.searchRoomsCancellable('qzxqzxswipeworldzz', page: 1, pageSize: 30, cancel: CancelToken()),
       _rooms,
     ),
   });
@@ -1114,7 +1114,7 @@ class KugouLiveApi {
           'doubleLiveFirst': '1',
           'sysVersion': '0',
           'platform': '7',
-          'device': 'PureLive-Web',
+          'device': 'SwipeWorld-Web',
           'channel': '0',
           'version': '99999',
           'longitude': '0',
@@ -1137,7 +1137,7 @@ class KugouLiveApi {
   Future<List<KugouLiveRoom>> search(String keyword, {CancelToken? cancel}) => _scope(cancel, (token) async {
     final query = keyword.trim();
     if (query.isEmpty || query.length > 100) throw const KugouLiveException(KugouLiveFailure.identity);
-    final callback = 'pureLive${DateTime.now().microsecondsSinceEpoch}';
+    final callback = 'swipeWorld${DateTime.now().microsecondsSinceEpoch}';
     final uri = Uri.parse('$apiOrigin/pt_search/pcsearch/v1/type_all.jsonp')
         .replace(queryParameters: {'keywords': query, 'nums': '200,0,0,0', 'callback': callback});
     final body = await _get(uri, apiHeaders, token);

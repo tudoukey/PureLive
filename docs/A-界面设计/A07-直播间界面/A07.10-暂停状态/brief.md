@@ -22,11 +22,11 @@
 
 ## 现状（读代码得出，写文件:行）
 
-代码已合并，下面是现在实现这些行为的位置（`apps/pure_live/lib/features/live_play/` 省略前缀）：
+代码已合并，下面是现在实现这些行为的位置（`apps/swipe_world/lib/features/live_play/` 省略前缀）：
 
 - 控制层常显：`player/player_view.dart:292-305`（`_onPlayback`：变成暂停时显示控制层并停掉计时）、`:312-319`（`_scheduleHide`：暂停或菜单、面板开着时不计时）、`:371-386`（`_tapControls`：手机上播放中或暂停时点画面收起，其余显示）。
 - 中间 ▶：`packages/live_ui/lib/src/widgets/video_centre_button.dart:20`（`VideoCentreButton`，`videoCentreButtonSize = 64` `:8`）；直播间 `player/player_status.dart:254`（键 `picture-paused-play`）、`:264`（`picture-buffering`）；应用内小窗 `mini/mini_player.dart:317-321`（`miniCentreSize = 58` `:28`）；纯音频 `player/player_status.dart:333` 的 `AudioOnlyCover(paused:)`；状态顺序 `logic/room_status.dart:247-253`（暂停先于纯音频，缓冲 `pictureBuffering` `:179`）。
-- 暂停时的弹幕：设置 `packages/live_store/lib/src/settings/settings.dart:469`（`danmakuPausedBehavior`）；规则 `apps/pure_live/lib/shared/danmaku/danmaku_settings.dart:44`（`danmakuRunning`）；设置行 `apps/pure_live/lib/shared/danmaku/danmaku_settings_content.dart:117`；主画面 `player/player_view.dart:484`；小窗和画中画 `mini/compact_danmaku.dart:51`、`:82`；多画面 `apps/pure_live/lib/features/multiview/multiview_page.dart:882`。
+- 暂停时的弹幕：设置 `packages/live_store/lib/src/settings/settings.dart:469`（`danmakuPausedBehavior`）；规则 `apps/swipe_world/lib/shared/danmaku/danmaku_settings.dart:44`（`danmakuRunning`）；设置行 `apps/swipe_world/lib/shared/danmaku/danmaku_settings_content.dart:117`；主画面 `player/player_view.dart:484`；小窗和画中画 `mini/compact_danmaku.dart:51`、`:82`；多画面 `apps/swipe_world/lib/features/multiview/multiview_page.dart:882`。
 - 重连：`packages/live_player/lib/src/state.dart:119`（`PlaybackState.recovery`）、`packages/live_player/lib/src/session.dart:160`（`_recoveries`）；`logic/reconnect_watch.dart:16`（`ReconnectWatch` 照抄会话）。
 - 锁定：`player/player_view.dart:775`（`lockable && (controls || _locked)`）、`:404-407`（`_toggleLock`）。
 
@@ -44,7 +44,7 @@
 
 ## 范围
 
-- 可以改（阶段 1 当时的范围）：`apps/pure_live/lib/features/live_play/`、`apps/pure_live/lib/features/multiview/`（只接弹幕运行状态）、`apps/pure_live/lib/shared/danmaku/`、`packages/live_ui`（只添加）、`packages/live_store`（只添加设置）、`packages/live_player`（只加字段和设置它的地方，维护者授权）；对应测试；翻译文件。
+- 可以改（阶段 1 当时的范围）：`apps/swipe_world/lib/features/live_play/`、`apps/swipe_world/lib/features/multiview/`（只接弹幕运行状态）、`apps/swipe_world/lib/shared/danmaku/`、`packages/live_ui`（只添加）、`packages/live_store`（只添加设置）、`packages/live_player`（只加字段和设置它的地方，维护者授权）；对应测试；翻译文件。
 - 阶段 2 只改本文件夹（`verify.md`、`verify/` 截图）和登记表。
 - 不能改：其他组的界面和逻辑；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义；`docs/specs/UI.md`（附录 A 的改动由维护者做，已做）。
 
@@ -79,13 +79,13 @@
 
 - 真机上暂停和缓冲的状态来自 mpv 的事件，事件丢了时画面可能在动但状态一直是缓冲（G02.2 的问题），这时中间会一直转圈——看到这个现象记进 `verify.md` 并指向 G02.2，不在本任务修。
 - 同一批文件（`player/player_view.dart`、`player/player_status.dart`、`mini/mini_player.dart`、`logic/room_status.dart`）A07.11～A07.13、A07.14、A07.15 也会改；真机发现问题要改代码时开新任务或在这些任务里一起改，避免冲突。
-- 只点测试包 `com.mystyle.purelive.v4dev`；不碰 3.x（D-019）。
+- 只点测试包 `com.tudoukey.swipeworld.v4dev`；不碰 3.x（D-019）。
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
-- 真机用的构建：master 上包含 `5dc1d84b8` 的提交（profile 或 debug，`com.mystyle.purelive.v4dev`）；在 `verify.md` 写清提交号。
-- 要改代码时：分支 `ai/A07.10` 或本机工作区；提交信息以 `[A07.10]` 开头（英文）；不推 master。提交前改过的包跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/pure_live` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- 真机用的构建：master 上包含 `5dc1d84b8` 的提交（profile 或 debug，`com.tudoukey.swipeworld.v4dev`）；在 `verify.md` 写清提交号。
+- 要改代码时：分支 `ai/A07.10` 或本机工作区；提交信息以 `[A07.10]` 开头（英文）；不推 master。提交前改过的包跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

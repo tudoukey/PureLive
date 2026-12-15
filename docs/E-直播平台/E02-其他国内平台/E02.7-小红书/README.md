@@ -7,7 +7,7 @@
 - 来源：3.x 平台逐个重构（D-001）；之后的升级落地（2026-09-29，UPGRADES 16-1～16-5，16-5 受阻）记在 [record.md](record.md)
 - 旧编号：M4.16、M4.U.16、T02b.7
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)（受限类型、按主播关注的统一原则）；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)（`xhsdiscover://` 深链、`xhslink.com` 短链、链接后的中文截断）；弹幕：平台不提供（匿名分享页的 `comments` 为空，评论接口要签名），D01 里没有小红书的任务；画质 id 迁移在 J02.1；决定 D-001、D-017、D-018
-- 代码：`packages/live_core/lib/src/sites/xiaohongshu/`（`xiaohongshu_api.dart` 675 行解析、链接和公告文字，`xiaohongshu_site.dart` 256 行请求编排）；样本 `fixtures/xiaohongshu/`（ls 共 5 项：4 组接口录制（在播、已结束、不存在的分享页和失效短链），另有 `legacy_expected.dart` 补出 3.x 冻结输出）；应用在 `apps/pure_live/lib/app/platforms.dart:167` 建 `XiaohongshuSite(http)`，弹幕登记表不登记小红书（同文件 `:191-195` 的注释）
+- 代码：`packages/live_core/lib/src/sites/xiaohongshu/`（`xiaohongshu_api.dart` 675 行解析、链接和公告文字，`xiaohongshu_site.dart` 256 行请求编排）；样本 `fixtures/xiaohongshu/`（ls 共 5 项：4 组接口录制（在播、已结束、不存在的分享页和失效短链），另有 `legacy_expected.dart` 补出 3.x 冻结输出）；应用在 `apps/swipe_world/lib/app/platforms.dart:167` 建 `XiaohongshuSite(http)`，弹幕登记表不登记小红书（同文件 `:191-195` 的注释）
 
 ## 目标
 

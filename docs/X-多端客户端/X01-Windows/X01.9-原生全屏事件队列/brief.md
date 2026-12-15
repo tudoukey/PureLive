@@ -2,7 +2,7 @@
 
 ## 背景
 普通Windows候选的TV回放自动全屏使SchedulerBinding.handleDrawFrame解引用空帧时间戳；同页手动全屏未新增异常。
-来源为维护者统一修复再发布要求及本轮正常客户端验收。接V02.104；328见https://github.com/wzgrx/PureLive/issues/328。
+来源为维护者统一修复再发布要求及本轮正常客户端验收。接V02.104；328见https://github.com/tudoukey/SwipeWorld/issues/328。
 
 ## 目标和验收
 Windows所有原生全屏请求FIFO并跨真实事件轮；旧窗口退休、错误传播、快速进退和重入保留；非Windows时序不改。
@@ -18,7 +18,7 @@ AppWindowApi.setFullScreen同步FFI可在LivePlayPage的post-frame回调中执�
 AGENTS.md、docs/PROCESS.md第5/8/14节、docs/specs/ENGINEERING.md、本任务README，以及范围中源码和既有回归。涉及界面时再读docs/specs/UI.md。
 
 ## 范围
-可改：apps/pure_live/lib/app/desktop/app_window_api.dart及其desktop专项测试。
+可改：apps/swipe_world/lib/app/desktop/app_window_api.dart及其desktop专项测试。
 不能改：用户真实数据、旧Claude工作区、D盘既有客户端、物理设备、驱动/安全/隐私设置、签名、SDK或发布更新JSON；不把video-only伪注册为Live。
 
 ## 方案和阶段

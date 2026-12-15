@@ -19,7 +19,7 @@
 | c5 | B-19 聊天栏收起把手 | 完成（选跟控制层一起隐藏） | 宽屏聊天栏、网络电视节目单的收起把手放进播放器控制层（`RoomPlayer.edge`），和控制层一起淡入淡出，隐藏时不接受点击，不再挡画面右缘的音量手势和弹幕点按。底栏的“收起聊天栏”按钮照旧 |
 | c6 | 录制中心任务卡构建时同步 `existsSync` | 完成 | D04.1 录制面板的做法提成共用的 `shared/record/saved_file.dart`（`SavedFileCheck`：构建时用上次的结果，后台 `File.exists()`，同一时间一次，结果变了才重建），录制面板和录制中心任务卡都用它 |
 | c7 | 表情解析两处各一次；`EmoteTable` 预编译正则 | 完成 | `chatSegments` 用 `Expando` 把“消息 + 表情表”的解析结果挂在消息上，聊天列表（`ChatLine.segments`）和飞行弹幕层拿到同一个不可改的列表；`EmoteTable.of` 预先编好表里代码的正则，消息自带表情（哔哩哔哩、CHZZK、YouTube）时才现编 |
-| c8 | 全屏里不再有居中对话框 | 完成（多做一处） | “无法打开画中画”改成提示条：“无法打开画中画：系统设置里关掉了“纯粹直播”的画中画”，带“去设置”和 ✕，不自动消失（A02.2 c13“要用户选的”）。“屏蔽关键词…”改成长按弹幕面板的第二页：标题“屏蔽弹幕关键词”、左上 ←、输入框（单行、预填弹幕并全选、字数 40、说明行）、“屏蔽”；屏蔽后关面板、提示“关键词已加入弹幕屏蔽列表”。**多做的一处**：录制面板里“查看原因”原来也是居中对话框（`showRecordFailureReason`，A07.12 记录里没列），改成在状态卡下面展开全文（可选中、“收起”）；录制中心页面里的同一个按钮仍是对话框（不在全屏里） |
+| c8 | 全屏里不再有居中对话框 | 完成（多做一处） | “无法打开画中画”改成提示条：“无法打开画中画：系统设置里关掉了“刷界”的画中画”，带“去设置”和 ✕，不自动消失（A02.2 c13“要用户选的”）。“屏蔽关键词…”改成长按弹幕面板的第二页：标题“屏蔽弹幕关键词”、左上 ←、输入框（单行、预填弹幕并全选、字数 40、说明行）、“屏蔽”；屏蔽后关面板、提示“关键词已加入弹幕屏蔽列表”。**多做的一处**：录制面板里“查看原因”原来也是居中对话框（`showRecordFailureReason`，A07.12 记录里没列），改成在状态卡下面展开全文（可选中、“收起”）；录制中心页面里的同一个按钮仍是对话框（不在全屏里） |
 | c9 | A02.1 留给直播间的 | 完成 | 聊天区四个标签改用 `TabLabel`（弹幕列表的未读数、醒目留言数是它的角标；键盘焦点框；窄栏时整个标签缩小，不再把数字挪到字的右上角，这是 A02.1 c12 定的）；录制面板清晰度芯片改用 `AppChip`（圆角 8、选中带勾）；顶栏头像改用可点的 `CommonAvatar`（悬停变暗、按下变暗、键盘焦点框，提示“直播间详情”），点头像和点名字一样打开详情 |
 
 验收：
@@ -47,18 +47,18 @@
 - `recorder_centre_test.dart`（+1）：用 `IOOverrides` 换掉 `File`，文件出现后“播放”出现，只调用了 `exists`。
 - `emotes_test.dart`（+1）、`chat_feed_test.dart`（加断言）：同一消息同一张表返回同一个列表、列表不可改、换表重新解析、同样文字的另一条消息另算；聊天行和飞行层拿到同一个解析结果。
 - 改了的已有测试：开播时长断言改成“30 分钟”“2 小时 18 分”（`live_play_room_test`、`live_play_page_test`）；画中画被关掉改成断言提示条（文字、“去设置”、不自动消失、点了调 `openSettings`、没有对话框）；屏蔽关键词断言面板第二页（无对话框、← 回到操作、✕ 关闭），横屏全屏时第二页仍在右侧 360、能屏蔽（`room_popups_test`）；录制面板“查看原因”断言在面板里展开、可选中、可收起；顶栏头像是可点 `CommonAvatar`、有焦点框、点了打开详情；聊天区 4 个 `TabLabel`、醒目留言角标；清晰度芯片是 `AppChip`、圆角 8。
-- `apps/pure_live`：最后一次合并 master 后 `flutter analyze` 无问题，`dart format` 无改动，全部 `flutter test` **863 条通过**。根目录 `python3 tools/gate/check_ui_structure.py` 通过。没有改 `packages/live_ui`，没有跑它的测试。
+- `apps/swipe_world`：最后一次合并 master 后 `flutter analyze` 无问题，`dart format` 无改动，全部 `flutter test` **863 条通过**。根目录 `python3 tools/gate/check_ui_structure.py` 通过。没有改 `packages/live_ui`，没有跑它的测试。
 
 ## 改了哪些文件
 
-- `apps/pure_live/lib/features/live_play/`：
+- `apps/swipe_world/lib/features/live_play/`：
   - `player/player_view.dart`（c1 单击 / 双击、c2、c3 两条栏贴边、B-19 `edge`）、`player/player_controls.dart`（c3）、`player/bar_parts.dart`（B-18）；
   - `live_play_page.dart`（c4 记忆、B-19 把手移进播放器）、`layout/room_view_memory.dart`（新）、`layout/portrait_panel.dart`（c4 档位、B-17）、`layout/room_info_bar.dart`（B-16、省略）、`layout/room_header.dart`（c9 头像）；
   - `danmaku/chat_list.dart`（c4）、`danmaku/chat_panel.dart`（c4 标签、c9 `TabLabel`）、`danmaku/message_panel.dart`（c8 第二页）；
   - `record/record_panel.dart`（c6 共用检查、c8 查看原因、c9 `AppChip`）、`mini/room_mini_window.dart`（c8 提示条）。
-- `apps/pure_live/lib/features/recorder/recorder_task_card.dart`（c6）。
-- `apps/pure_live/lib/shared/record/saved_file.dart`（新，c6）、`apps/pure_live/lib/shared/danmaku/emotes.dart`（c7）。
-- `apps/pure_live/assets/translations/zh.json`、`en.json`。
+- `apps/swipe_world/lib/features/recorder/recorder_task_card.dart`（c6）。
+- `apps/swipe_world/lib/shared/record/saved_file.dart`（新，c6）、`apps/swipe_world/lib/shared/danmaku/emotes.dart`（c7）。
+- `apps/swipe_world/assets/translations/zh.json`、`en.json`。
 - 测试见上。
 - 任务单写的“可以改”是 `features/live_play/` 和 `features/favorite/`；c6、c7 按补充条目改了 `features/recorder/recorder_task_card.dart`、`shared/record/`、`shared/danmaku/emotes.dart`。`features/favorite/` 没动。
 
@@ -98,12 +98,12 @@
 
 ## 可能和别的任务冲突的文件
 
-- `apps/pure_live/lib/features/live_play/player/player_view.dart`、`player/player_controls.dart`、`live_play_page.dart`、`layout/portrait_panel.dart`：直播间组后续任务。
-- `apps/pure_live/lib/features/live_play/danmaku/chat_list.dart`、`chat_panel.dart`、`message_panel.dart`。
-- `apps/pure_live/lib/features/live_play/record/record_panel.dart`、`features/recorder/recorder_task_card.dart`（A02.1、A08.5 改过同文件，这次合并没有冲突）。
-- `apps/pure_live/lib/features/live_play/mini/room_mini_window.dart`（R01.1 在 `mini/` 目录；`floating_window.dart` 没碰）。
-- `apps/pure_live/lib/shared/danmaku/emotes.dart`（弹幕相关任务）。
-- `apps/pure_live/assets/translations/zh.json`、`en.json`（按键名排序插入；删了两个键）。
+- `apps/swipe_world/lib/features/live_play/player/player_view.dart`、`player/player_controls.dart`、`live_play_page.dart`、`layout/portrait_panel.dart`：直播间组后续任务。
+- `apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart`、`chat_panel.dart`、`message_panel.dart`。
+- `apps/swipe_world/lib/features/live_play/record/record_panel.dart`、`features/recorder/recorder_task_card.dart`（A02.1、A08.5 改过同文件，这次合并没有冲突）。
+- `apps/swipe_world/lib/features/live_play/mini/room_mini_window.dart`（R01.1 在 `mini/` 目录；`floating_window.dart` 没碰）。
+- `apps/swipe_world/lib/shared/danmaku/emotes.dart`（弹幕相关任务）。
+- `apps/swipe_world/assets/translations/zh.json`、`en.json`（按键名排序插入；删了两个键）。
 - 测试：`live_play_layouts_test.dart`、`live_play_page_test.dart`、`live_play_room_test.dart`、`live_play_popups_test.dart`、`room_popups_test.dart`、`live_play_mini_window_test.dart`、`chat_list_follow_test.dart`、`recorder_centre_test.dart`。
 
 ## K90 复查（2026-10-08，master ce7640a5b）

@@ -3,7 +3,7 @@
 - 日期：2026-09-28
 - 目标：`packages/live_core/lib/src/sites/bilibili/`（`bilibili_api.dart` 纯解析，`bilibili_site.dart` 请求编排）
 - 样本：`fixtures/bilibili`，32 个真实接口录制，来自归档。每个样本附有 v3 解析器的冻结输出 `expected.json`，作为“行为和 v3 一致”的依据。
-- 参考：归档 v4 的哔哩哔哩适配器和规格（`spec/sites/bilibili.md`，其中 25 条回归条目 REG-BILIBILI-001～025）；pure_live_TV `9fb40418`（只是去掉桥接、注释改英文、文字多语言化，没有新的行为修复）。
+- 参考：归档 v4 的哔哩哔哩适配器和规格（`spec/sites/bilibili.md`，其中 25 条回归条目 REG-BILIBILI-001～025）；SwipeWorld_TV `9fb40418`（只是去掉桥接、注释改英文、文字多语言化，没有新的行为修复）。
 
 这是 E 的第一个平台，其余平台都按这里的做法来：解析写成纯函数、请求编排单独一层、用样本对照 v3 的输出、差异逐条说明。
 

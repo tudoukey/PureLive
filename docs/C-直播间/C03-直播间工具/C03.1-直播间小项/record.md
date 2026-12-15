@@ -10,7 +10,7 @@
 |---|---|---|
 | c1 快手 App 跳转 | ✅ | `externalRoomTarget` 加快手：本场的 `liveStreamId` 先看详情的 `KuaishouRoomData`，再看弹幕参数 `KuaishouDanmakuArgs`，地址和参数照 v3（`kuaishouAppLink`）；没开播（没有 id）只开网页。Android 先试 App、打不开提示后开网页是现有流程。`live_core` 没改（`liveStreamId` 早就在） |
 | c2 切换直播间刷新 | ✅ | 标题右边加刷新按钮（`AppIcons.refresh`，提示“刷新”），刷新中换成转圈、不能再点；调用关注的全部刷新（`refreshAll(visible: false)`：静默、不等冷却，照 v3 的 `_fullRefreshRooms(showLoading: false)`）。列表看存储，刷新写回后自己更新。功能目录不能互相引用，`RoomSwitcher.refreshFollows` 由 `app/app.dart` 接上（和 `installPluginHooks` 一样的钩子），没接时不显示按钮 |
-| c3 预测返回 | ✅ | `RoomBackChannel`（`pure_live/predictive_back`）：直播间在 Android 上打开时 `setEnabled(true)`，离开时关。原生把返回交过来：上面有对话框或弹层 → 关掉它；面板、详情、全屏、桌面小窗 → 原来的返回链；否则退出直播间，直播间是第一页时交给系统（`SystemNavigator.pop`，和没接管时 Flutter 的默认一样）。谁打开谁关：换房间时新页面先打开、旧页面后关闭，旧页面的关闭不会把新页面的关掉（v3 用一组全局回调，旧页面 dispose 会清掉新页面的） |
+| c3 预测返回 | ✅ | `RoomBackChannel`（`swipe_world/predictive_back`）：直播间在 Android 上打开时 `setEnabled(true)`，离开时关。原生把返回交过来：上面有对话框或弹层 → 关掉它；面板、详情、全屏、桌面小窗 → 原来的返回链；否则退出直播间，直播间是第一页时交给系统（`SystemNavigator.pop`，和没接管时 Flutter 的默认一样）。谁打开谁关：换房间时新页面先打开、旧页面后关闭，旧页面的关闭不会把新页面的关掉（v3 用一组全局回调，旧页面 dispose 会清掉新页面的） |
 
 ## 根因
 

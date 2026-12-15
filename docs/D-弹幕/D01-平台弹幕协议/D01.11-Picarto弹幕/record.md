@@ -16,7 +16,7 @@
 - 参考：
   - 归档 v4（`archive/v4`，6ba709135）：`packages/live_danmaku/lib/src/sites/picarto.dart`（`PicartoProtocol`、`PicartoConnector`）、`runtime/socket_connector.dart`、`model.dart` 的 `DanmakuColors`、`test/picarto_test.dart`；规格 `spec/sites/picarto.md` 第 7 节；
   - 网站自己的聊天客户端（2026-09-28 下载的 `picarto.tv/static/js/main.d543fe27.js` 和聊天所在的 `6572.9e565331.chunk.js`）：地址、保活、重连、消息类型和字段的含义（见“协议”）；
-  - pure_live_TV `e1cca224`：`lib/platforms/picarto/picarto_site.dart:30` 仍是 `EmptyDanmaku`，没有可参考的实现；对照笔记 `~/ref/notes/tvcore/sub_C.md` 的 picarto 一节也是这样记的；
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/picarto/picarto_site.dart:30` 仍是 `EmptyDanmaku`，没有可参考的实现；对照笔记 `~/ref/notes/tvcore/sub_C.md` 的 picarto 一节也是这样记的；
   - 2026-09-28 18:44～19:10 UTC 的只读实测（匿名、直连、不登录、不发言），见“实测”。
 
 ## 做法

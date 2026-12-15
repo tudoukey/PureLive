@@ -4,16 +4,16 @@
 
 - 敏感来源（D-032）：
   - 随机壁纸去掉了“性感美女”整组，以及无铭 API 里的美囡、黑丝、白丝、抖音美女和唯美女生图片，还有 360 壁纸的“美女”“明星”“时尚”“萌娃”等以人物为主的分类（也去掉了“军事”“爱情”）。
-  - 其余照 pure_live_TV。
+  - 其余照 SwipeWorld_TV。
   - Wallhaven 只要适合全家看的图（`purity=100`），也不要人物类。
   - 测试 `tv_wallpaper_test` 逐个检查这些词都不出现。
-- 壁纸库没有照搬 pure_live_TV。它的壁纸库调用的是 iTab 浏览器扩展的私有接口，请求里冒充那个扩展的来源和指纹，所以不用。改用两个公开、有文档的来源：
+- 壁纸库没有照搬 SwipeWorld_TV。它的壁纸库调用的是 iTab 浏览器扩展的私有接口，请求里冒充那个扩展的来源和指纹，所以不用。改用两个公开、有文档的来源：
   - 必应每日壁纸（最近两周）；
   - Wallhaven 公开 API（热门、最新、风景、动漫、随机）。
-- 视频壁纸 pure_live_TV 也来自 iTab，这里改成输入一个视频地址：下载到本地后静音循环播放。
+- 视频壁纸 SwipeWorld_TV 也来自 iTab，这里改成输入一个视频地址：下载到本地后静音循环播放。
 - 设置（`live_store`，只加不改）：
   - `tvWallpaperKind`（默认 none，和以前一样）、`tvWallpaperValue`、`tvWallpaperSource`；
-  - `tvWallpaperFit`（默认等比覆盖）、`tvWallpaperMask`（默认 35%）、`tvWallpaperBlur`（默认关）。默认值照 pure_live_TV。
+  - `tvWallpaperFit`（默认等比覆盖）、`tvWallpaperMask`（默认 35%）、`tvWallpaperBlur`（默认关）。默认值照 SwipeWorld_TV。
 - 背景层（h1）：
   - 在 `TvAppFrame` 里，导航器下面，所以所有电视页面后面都是它。
   - 设了背景时 `TvTheme.backdrop` 为真，各页面不再画自己的底色（首页、分区房间、搜索、设置页），面板、设置行、卡片保留自己的底色（h8）。

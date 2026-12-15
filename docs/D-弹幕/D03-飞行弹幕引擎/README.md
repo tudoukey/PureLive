@@ -5,7 +5,7 @@
 ## 范围
 
 - 包括：
-  - 弹幕层 `apps/pure_live/lib/shared/danmaku/danmaku_overlay.dart`（`DanmakuOverlay`、`DanmakuLook`、`danmakuFrameDivisor`）的绘制和调度：轨道、排队、入场、速度、时钟、帧率、Picture 缓存、表情图解码、撤回、`running`/`held`。
+  - 弹幕层 `apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`（`DanmakuOverlay`、`DanmakuLook`、`danmakuFrameDivisor`）的绘制和调度：轨道、排队、入场、速度、时钟、帧率、Picture 缓存、表情图解码、撤回、`running`/`held`。
   - 弹幕层的几个使用处传了什么参数（`fps`、`refreshRate`、`running`、`emotes`、`maxVisible`）：直播间 `features/live_play/player/player_view.dart` 的 `_danmaku`、小窗 `features/live_play/mini/compact_danmaku.dart`、多画面 `features/multiview/multiview_page.dart`、电视 `tv/room/tv_live_play_page.dart`。
   - 表情的切分（`shared/danmaku/emotes.dart` 的 `chatSegments`，聊天列表和弹幕层共用）在弹幕层里的用法。
 - 不包括（归哪里）：
@@ -47,22 +47,22 @@ _DanmakuPainter（:984）：每条只 translate + drawPicture，不排版、不�
 
 | 文件 | 职责 |
 |---|---|
-| `apps/pure_live/lib/shared/danmaku/danmaku_overlay.dart`（1022 行） | `DanmakuLook`（`:14`，字号、字重、速度、透明度、区域、上下留白、描边、轨道高 `lane` `:70`、表情高 `emoteSize` `:73`、字体、纯文字）；`danmakuFrameDivisor`（`:130`）；`DanmakuOverlay`（`:151`，参数 `messages`、`retractions`、`look`、`visible`、`maxVisible` 默认 48、`fps`、`refreshRate`、`color`、`running`、`held`、`emotes`）；`DanmakuOverlayState`（`:211`：`maxPending` 120 `:213`、`maxPendingAge` 5 秒 `:216`、`perFrame` 4 `:220`、`laneGap` 40 `:223`、`rectOf` `:283`、`messageAt` `:292`、`_add` `:357`、`_segments` `:373`、`_tick` `:398`、`_enter` `:444`、`_place` `:463`、`_placeLocal` `:513`、`_render` `:567`、`_record` `:585`）；`_Ink`（`:700`，透明度进颜色 `:719`）；`_Rendered`（`:813`，引用计数）；`_Pictures`（`:835`，96 张）；`_EmoteImages`（`:861`，160 张，96 像素高）；`_Flying`（`:936`）；`_DanmakuPainter`（`:984`）；`retracts`（`:1017`） |
-| `apps/pure_live/lib/shared/danmaku/emotes.dart`（161） | `EmoteTable`（`:18`，预编正则 `:46`）、`EmoteLibrary`（`:56`，五个平台的自带表）、`chatSegments`（`:122`，每条消息解析一次） |
-| `apps/pure_live/lib/features/live_play/player/player_view.dart` | 读表情表（`:229`）、`_danmaku`（`:457` 起：`fps` `:475`、`refreshRate` `:482`、`running` `:484`、`held`、`emotes`）、`held` 的来源（`_openMessage`，A08.4） |
-| `apps/pure_live/lib/features/live_play/mini/compact_danmaku.dart`（220） | 小窗和画中画的弹幕层（`:190`）：自己的轨道高和速度（`CompactDanmakuMetrics`）、`maxVisible`、统一颜色、`compactDanmakuFps`、`running`；纯文字只去掉消息自带的表情代码（`:105`） |
-| `apps/pure_live/lib/features/live_play/logic/mini_window.dart` | `compactDanmakuFps`（`:232`，和 `resolvedDanmakuFps(pip: true)` 同一规则）、`withoutEmoteCodes` |
-| `apps/pure_live/lib/features/multiview/multiview_page.dart` | 多画面的弹幕层（`:878`）：只传 `look`、`running`，没有 `fps`、`emotes` |
-| `apps/pure_live/lib/tv/room/tv_live_play_page.dart` | 电视直播间的弹幕层（`:464`）：只传 `look`、`visible` |
+| `apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`（1022 行） | `DanmakuLook`（`:14`，字号、字重、速度、透明度、区域、上下留白、描边、轨道高 `lane` `:70`、表情高 `emoteSize` `:73`、字体、纯文字）；`danmakuFrameDivisor`（`:130`）；`DanmakuOverlay`（`:151`，参数 `messages`、`retractions`、`look`、`visible`、`maxVisible` 默认 48、`fps`、`refreshRate`、`color`、`running`、`held`、`emotes`）；`DanmakuOverlayState`（`:211`：`maxPending` 120 `:213`、`maxPendingAge` 5 秒 `:216`、`perFrame` 4 `:220`、`laneGap` 40 `:223`、`rectOf` `:283`、`messageAt` `:292`、`_add` `:357`、`_segments` `:373`、`_tick` `:398`、`_enter` `:444`、`_place` `:463`、`_placeLocal` `:513`、`_render` `:567`、`_record` `:585`）；`_Ink`（`:700`，透明度进颜色 `:719`）；`_Rendered`（`:813`，引用计数）；`_Pictures`（`:835`，96 张）；`_EmoteImages`（`:861`，160 张，96 像素高）；`_Flying`（`:936`）；`_DanmakuPainter`（`:984`）；`retracts`（`:1017`） |
+| `apps/swipe_world/lib/shared/danmaku/emotes.dart`（161） | `EmoteTable`（`:18`，预编正则 `:46`）、`EmoteLibrary`（`:56`，五个平台的自带表）、`chatSegments`（`:122`，每条消息解析一次） |
+| `apps/swipe_world/lib/features/live_play/player/player_view.dart` | 读表情表（`:229`）、`_danmaku`（`:457` 起：`fps` `:475`、`refreshRate` `:482`、`running` `:484`、`held`、`emotes`）、`held` 的来源（`_openMessage`，A08.4） |
+| `apps/swipe_world/lib/features/live_play/mini/compact_danmaku.dart`（220） | 小窗和画中画的弹幕层（`:190`）：自己的轨道高和速度（`CompactDanmakuMetrics`）、`maxVisible`、统一颜色、`compactDanmakuFps`、`running`；纯文字只去掉消息自带的表情代码（`:105`） |
+| `apps/swipe_world/lib/features/live_play/logic/mini_window.dart` | `compactDanmakuFps`（`:232`，和 `resolvedDanmakuFps(pip: true)` 同一规则）、`withoutEmoteCodes` |
+| `apps/swipe_world/lib/features/multiview/multiview_page.dart` | 多画面的弹幕层（`:878`）：只传 `look`、`running`，没有 `fps`、`emotes` |
+| `apps/swipe_world/lib/tv/room/tv_live_play_page.dart` | 电视直播间的弹幕层（`:464`）：只传 `look`、`visible` |
 
 测试：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/pure_live/test/shared/danmaku_overlay_test.dart`（13） | 轨道和居中；各刷新率每秒 120 像素；整数分之一的表；R5 位移序列；手动 30 帧；改样式不清屏；透明度进颜色和只排版一次；排队和过期；字体、纯文字、表情图；命中和停住；`danmakuRunning`；暂停时本地弹幕；撤回 |
-| `apps/pure_live/test/features/live_play/live_play_page_test.dart` | 直播间把帧率、字体、纯文字传给弹幕层；暂停不进新弹幕；点中弹幕停住（A08.4） |
-| `apps/pure_live/test/features/live_play/chat_benchmark_test.dart`（1） | 整个直播间每秒 200 条时的构建次数和帧耗时（带弹幕层；调试模式，只能前后对比，D04.1） |
-| `apps/pure_live/test/features/live_play/live_play_mini_window_test.dart` | 小窗弹幕（A07.8） |
+| `apps/swipe_world/test/shared/danmaku_overlay_test.dart`（13） | 轨道和居中；各刷新率每秒 120 像素；整数分之一的表；R5 位移序列；手动 30 帧；改样式不清屏；透明度进颜色和只排版一次；排队和过期；字体、纯文字、表情图；命中和停住；`danmakuRunning`；暂停时本地弹幕；撤回 |
+| `apps/swipe_world/test/features/live_play/live_play_page_test.dart` | 直播间把帧率、字体、纯文字传给弹幕层；暂停不进新弹幕；点中弹幕停住（A08.4） |
+| `apps/swipe_world/test/features/live_play/chat_benchmark_test.dart`（1） | 整个直播间每秒 200 条时的构建次数和帧耗时（带弹幕层；调试模式，只能前后对比，D04.1） |
+| `apps/swipe_world/test/features/live_play/live_play_mini_window_test.dart` | 小窗弹幕（A07.8） |
 
 ## 3.x 基线
 
@@ -93,7 +93,7 @@ _DanmakuPainter（:984）：每条只 translate + drawPicture，不排版、不�
 
 ## 测试和验证
 
-- 自动测试：`cd apps/pure_live && flutter test test/shared/danmaku_overlay_test.dart test/features/live_play/live_play_page_test.dart`。测试里用假的 vsync 时间推进（`tester.pump(Duration)`），按 60/90/120/144 Hz 断言每秒位移；缺的：真机的光栅时间和内存（测试环境测不到）。
+- 自动测试：`cd apps/swipe_world && flutter test test/shared/danmaku_overlay_test.dart test/features/live_play/live_play_page_test.dart`。测试里用假的 vsync 时间推进（`tester.pump(Duration)`），按 60/90/120/144 Hz 断言每秒位移；缺的：真机的光栅时间和内存（测试环境测不到）。
 - 真机：S02.2 冒烟看到飞行弹幕带表情图（2026-10-02）；CHECKLIST 第 2 节第 2 条（改区域、透明度、速度、字号、模板，全屏里再调）、第 3 条（帧率 30、字体、纯文字）、第 7 条（表情）还没填；性能数字见 D04.1 的验证。
 
 ## 路线

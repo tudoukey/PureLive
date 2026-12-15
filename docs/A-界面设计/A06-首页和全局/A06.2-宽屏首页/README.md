@@ -133,7 +133,7 @@
 
 | 编号 | 做到 | 现在的代码 |
 |---|---|---|
-| c1 | ✅（有偏差 1） | `apps/pure_live/lib/features/home/home_views.dart:80` 的 `HomeTabletView`：宽 80（`HomeRailMetrics.width` `:57`）、竖分隔线 `:166` |
+| c1 | ✅（有偏差 1） | `apps/swipe_world/lib/features/home/home_views.dart:80` 的 `HomeTabletView`：宽 80（`HomeRailMetrics.width` `:57`）、竖分隔线 `:166` |
 | c2 | ✅ | 工具按钮 `_RailTool`（`:237`）名称 12 号次要色；分隔线 40 宽、上 6 下 14（`:122-128`） |
 | c3 | ✅ | `home_menu.dart:51-54` 的 `visibleHomeMenus`：两种排法同一组；存的列表里没有能用的项时显示全部四项（3.x 是空页面） |
 | c4 | ✅ | 和手机共用 `HomeAction`（`menu_button.dart:92`）；多画面关掉时没有这个按钮 |
@@ -147,6 +147,6 @@
 
 **验证**
 
-- 自动测试：`apps/pure_live/test/features/home/home_test.dart` 宽屏部分：1280×800 侧边栏宽 80、没有底部导航、页面顶栏没有“更多”、从上到下的顺序、工具按钮名称在图标下面、点录制中心在首页里切换（侧边栏还在、没有新页面、没有返回按钮）、侧边栏的菜单是同一个小菜单、工具按钮能打开页面、只留录制中心时只有它一个导航项；600 宽是侧边栏、599 宽是底部导航；852×393 四个导航项都在屏幕内、工具按钮可以滚到多画面；字体放大 1.3 倍不溢出；从手机宽度拉到 1280 时关注页的状态对象不变。原测试“tablet: side rail without the recording centre, which becomes an action”按 c3 和偏差 1 换掉。
+- 自动测试：`apps/swipe_world/test/features/home/home_test.dart` 宽屏部分：1280×800 侧边栏宽 80、没有底部导航、页面顶栏没有“更多”、从上到下的顺序、工具按钮名称在图标下面、点录制中心在首页里切换（侧边栏还在、没有新页面、没有返回按钮）、侧边栏的菜单是同一个小菜单、工具按钮能打开页面、只留录制中心时只有它一个导航项；600 宽是侧边栏、599 宽是底部导航；852×393 四个导航项都在屏幕内、工具按钮可以滚到多画面；字体放大 1.3 倍不溢出；从手机宽度拉到 1280 时关注页的状态对象不变。原测试“tablet: side rail without the recording centre, which becomes an action”按 c3 和偏差 1 换掉。
 - 真机：没有在平板或 Windows 上看过（K90 竖屏用的是手机排法；S02.2、S02.3 都没有宽屏）。横屏手机（852×393）在 K90 上属于宽屏排法，也没有单独截图核对。
 - 留下的问题和去向：宽屏关注页拉满的状态标签 → A09.3；macOS 窗口按钮的位置 → A18.2；宽屏在真机上看 → 有平板或 Windows 构建时（S03.1）。

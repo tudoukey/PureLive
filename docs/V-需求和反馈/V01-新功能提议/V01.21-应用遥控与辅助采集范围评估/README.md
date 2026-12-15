@@ -1,8 +1,8 @@
 # V01.21 应用遥控与辅助采集范围评估
 
-来源：[GitHub #126](https://github.com/wzgrx/PureLive/issues/126)，2026-10-31。
+来源：[GitHub #126](https://github.com/tudoukey/SwipeWorld/issues/126)，2026-10-31。
 
-5.4.27基线 `apps/pure_live/lib/shared/remote/playback_remote.dart` 只接收页面注册的目标，`app/remote_runtime.dart` 只安装直播链接推送。单间、电视直播、多画面分别注册目标，首页与设置没有目标。因此反馈的适用范围限制属实，不能仅修改网页按钮文案即视为实现。
+5.4.27基线 `apps/swipe_world/lib/shared/remote/playback_remote.dart` 只接收页面注册的目标，`app/remote_runtime.dart` 只安装直播链接推送。单间、电视直播、多画面分别注册目标，首页与设置没有目标。因此反馈的适用范围限制属实，不能仅修改网页按钮文案即视为实现。
 
 应用级方向/确认/返回需保留页面覆盖优先级、弹窗取消链、撤销配对与旧目标失效；不能让已关闭的房间接收下一页面的命令。需定义控制范围，并验证首页、分区、关注、搜索、设置与弹窗。
 

@@ -33,7 +33,7 @@ ALLOWED = {
     'packages/vod_hongguo': set(),
     # Bilibili VOD gateway client (stage 3): standalone, no live_* deps.
     'packages/vod_bilibili': set(),
-    'apps/pure_live': {
+    'apps/swipe_world': {
         'live_ui', 'live_media', 'live_player', 'live_record', 'live_danmaku', 'live_iptv', 'live_store', 'live_core',
         'live_net', 'live_cast', 'live_vod',
     },

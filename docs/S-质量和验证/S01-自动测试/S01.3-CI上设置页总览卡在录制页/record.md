@@ -31,9 +31,9 @@
 ## 改了哪些文件
 
 - `.github/workflows/test.yml`：按固定 revision 检出 SDK 并应用语义补丁、系统库清单、失败时的 `ldd` 报告
-- `apps/pure_live/test/features/settings/settings_harness.dart`：`settleSettingsFiles` 的诊断信息
-- `apps/pure_live/test/features/settings/settings_page_test.dart`：段名标签与 IO 探测
-- `apps/pure_live/lib/features/live_play/live_play_page.dart`：文档注释引用修正（属 A07.44）
+- `apps/swipe_world/test/features/settings/settings_harness.dart`：`settleSettingsFiles` 的诊断信息
+- `apps/swipe_world/test/features/settings/settings_page_test.dart`：段名标签与 IO 探测
+- `apps/swipe_world/lib/features/live_play/live_play_page.dart`：文档注释引用修正（属 A07.44）
 - `docs/tasks.toml`、`docs/inventory/OWNERS.{toml,md}`、`docs/STATUS.md`、`docs/TASKS.md`、S 组与 A07 页面、S01.3 任务文件夹
 
 ## 新设置、翻译键、门禁基线

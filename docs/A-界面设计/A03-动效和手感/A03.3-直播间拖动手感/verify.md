@@ -1,6 +1,6 @@
 # A03.3 直播间拖动手感：真机验证
 
-- 设备：Redmi K90 Pro Max（Android 17，120 Hz）；构建：`com.mystyle.purelive.v4dev` profile，提交 `9e84b6f7b`
+- 设备：Redmi K90 Pro Max（Android 17，120 Hz）；构建：`com.tudoukey.swipeworld.v4dev` profile，提交 `9e84b6f7b`
 - 日期：2026-10-08；验证人：Claude
 - 做法：`adb shell input motionevent DOWN/MOVE` 按住拖到一半截图，再 `UP` 松手截图；快甩用 70～90 毫秒的 `input swipe`。截图在 `verify/`。
 

@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：平台
-- 来源：已批准升级 30-3“百度弹幕（轮询消息列表）”（[specs/UPGRADES.md](../../../specs/UPGRADES.md)）；3.x、归档 v4、pure_live_TV 都没有百度弹幕，这是新增功能，规格来自房间页脚本 `pchome.live.fcb2dc0e.js`（类 `Se`、`Te`）和归档规格 §7
+- 来源：已批准升级 30-3“百度弹幕（轮询消息列表）”（[specs/UPGRADES.md](../../../specs/UPGRADES.md)）；3.x、归档 v4、SwipeWorld_TV 都没有百度弹幕，这是新增功能，规格来自房间页脚本 `pchome.live.fcb2dc0e.js`（类 `Se`、`Te`）和归档规格 §7
 - 旧编号：M5.26、T06a.27
 - 相关：决定 D-001、D-017；框架 [D01.1](../D01.1-弹幕框架和过滤/README.md)；平台本身、房间命令和新加的 `BaiduLiveDanmakuArgs` [E02.11](../../../E-直播平台/E02-其他国内平台/E02.11-百度直播/README.md)（弹幕参数见它的 [record.md](../../../E-直播平台/E02-其他国内平台/E02.11-百度直播/record.md)）；礼物在聊天列表的显示 [C01.2](../../../C-直播间/C01-进房和房间逻辑/C01.2-直播间第二部分/README.md)（B-21）；连接结束后重连 [C01.1](../../../C-直播间/C01-进房和房间逻辑/C01.1-直播间主要流程/README.md)（B-24）；附录 B-18～B-20（不做）；3.x 存下的旧公告由 [J02.1](../../../J-设置和数据/J02-存储和加密/J02.1-存储和迁移/record.md) 导入时清掉；详细记录 [record.md](record.md)
 
@@ -27,7 +27,7 @@
 
 | 方面 | 3.x（`~/ref/v3ref/lib/...`） | 现在 | 要做到 |
 |---|---|---|---|
-| 聊天 | `BaiduLiveSite.getDanmaku() => EmptyDanmaku()`（`core/site/baidulive/baidu_live_site.dart:45`）；进房时弹幕区一条状态“此平台的远端弹幕尚未接入……”（`modules/live_play/controllers/danmaku_controller.dart:146～150`） | `BaiduLiveDanmakuConnection`（`packages/live_danmaku/lib/src/sites/baidulive.dart:399`）：`start`（:409）查签名、加入重试；一个列表的状态 `_BaiduLiveList`（:436）；一次运行的 `_BaiduLiveChat`（:468）：`join`（:493）、`follow`（:499）轮询和退避、`_poll`（:536）reliable 和 host 列表、`_drain`（:575）取新分片、`_playlist`（:617）；应用登记在 `apps/pure_live/lib/app/platforms.dart:234`（只传 `LiveHttp`） | 有聊天、人数、礼物（已做） |
+| 聊天 | `BaiduLiveSite.getDanmaku() => EmptyDanmaku()`（`core/site/baidulive/baidu_live_site.dart:45`）；进房时弹幕区一条状态“此平台的远端弹幕尚未接入……”（`modules/live_play/controllers/danmaku_controller.dart:146～150`） | `BaiduLiveDanmakuConnection`（`packages/live_danmaku/lib/src/sites/baidulive.dart:399`）：`start`（:409）查签名、加入重试；一个列表的状态 `_BaiduLiveList`（:436）；一次运行的 `_BaiduLiveChat`（:468）：`join`（:493）、`follow`（:499）轮询和退避、`_poll`（:536）reliable 和 host 列表、`_drain`（:575）取新分片、`_playlist`（:617）；应用登记在 `apps/swipe_world/lib/app/platforms.dart:234`（只传 `LiveHttp`） | 有聊天、人数、礼物（已做） |
 | 协议 | 无 | `BaiduLiveDanmakuProtocol`（:96）：请求 10 s、加入 3 次和间隔 2 s、失败上限 8、跳过上限 12 轮、分片 3 次、记 256 个分片、结束说明（:98～120）、`backoff`（:133）、`skippedPolls`（:137）、`playlist`（:147）、`inflate`（:174）、`segment`（:185）、`_chat`（:253）、`_online`（:283）、`_gift`（:293）；`BaiduLivePlaylist`（:52）、`BaiduLiveSegment`（:66）、`BaiduLiveGift`（:15） | 与网页脚本的读法逐个一致 |
 | 平台层 | 无 | `live_core` 新加 `BaiduLiveDanmakuArgs`（`packages/live_core/lib/src/sites/baidulive/baidulive_api.dart:101`）、`BaiduLiveApi.messageList`（:844）、`signatureExpiry`（:855）、`danmakuArgs`（:880，直播中进房才给，:836） | — |
 | 公告 | `baidulive_chat_notice`“百度远端聊天尚待接入；目录 audience_count 与房间 online_users 按当前观看人数展示……”（`baidu_live_site.dart:137`，`assets/translations/zh.json:1942`） | `BaiduLiveApi.chatNotice`（`baidulive_api.dart:401`）只说明人数，3.x 原文留成 `legacyChatNotice`（:404） | 3.x 存下的旧公告导入时清掉（J02.1） |
@@ -52,6 +52,6 @@
 - 延迟最多一个间隔（5 s）加分片生成的时间；接百度 IM 能更快：不做（附录 B-18：要运行平台不公开的 SDK）。
 - 进场、点赞、升级通知不显示：不做（B-19）；在线人数不改用 `real_onlineusercnt_str`：不做（B-20，和房间页、卡片的人数对不上）。
 - 102 没有实测到：没有任务。如果平台其实不发 102，下播后连接只是每 5 s 拉一次没有新分片的列表，不打转、不报错，界面按房间状态处理。
-- 签名过期（`credentialsUnavailable`）后要拿新的房间详情再连：2026-10-07 登记，平台层让刷新带参数 → [E05.4](../../../E-直播平台/E05-平台框架和模型/E05.4-平台层小问题合集/README.md)，直播间在连接结束后先按进房详情取参数 → [C01.6](../../../C-直播间/C01-进房和房间逻辑/C01.6-主播换场后弹幕参数变了要重连/README.md)。C01.1 的 B-24 在弹幕连接结束后，直播间每 60 秒刷新详情时重连（`apps/pure_live/lib/features/live_play/logic/room_controller.dart:785`），但刷新用的 `getRoomDetailForRefresh`（`packages/live_core/lib/src/sites/baidulive/baidulive_site.dart:321`）不带弹幕参数，`LiveRoom.mergeFrom` 保留旧的（`packages/live_core/lib/src/live_room.dart:619`），所以重连用的还是同一组过期地址，会立刻再次结束。列表签半年，实际很少遇到；要做时让百度的刷新在直播中也带参数，或过期时直播间按进房详情重取。
+- 签名过期（`credentialsUnavailable`）后要拿新的房间详情再连：2026-10-07 登记，平台层让刷新带参数 → [E05.4](../../../E-直播平台/E05-平台框架和模型/E05.4-平台层小问题合集/README.md)，直播间在连接结束后先按进房详情取参数 → [C01.6](../../../C-直播间/C01-进房和房间逻辑/C01.6-主播换场后弹幕参数变了要重连/README.md)。C01.1 的 B-24 在弹幕连接结束后，直播间每 60 秒刷新详情时重连（`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:785`），但刷新用的 `getRoomDetailForRefresh`（`packages/live_core/lib/src/sites/baidulive/baidulive_site.dart:321`）不带弹幕参数，`LiveRoom.mergeFrom` 保留旧的（`packages/live_core/lib/src/live_room.dart:619`），所以重连用的还是同一组过期地址，会立刻再次结束。列表签半年，实际很少遇到；要做时让百度的刷新在直播中也带参数，或过期时直播间按进房详情重取。
 - 3.x 存下的旧公告：已由 J02.1 处理，真机核对在 [J06.1](../../../J-设置和数据/J06-3.x数据迁移/J06.1-3.x数据迁移的真机验证/README.md)。
 - 没有真机结果：没有任务；真机清单没有本平台弹幕的条目（见“验证”）。

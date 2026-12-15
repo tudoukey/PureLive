@@ -14,7 +14,7 @@
   - 三个目录的 `expected.json` 由 `web_expected.py` 生成（见“规格来源和期望值”）。
 - 参考：
   - 归档 v4：没有酷狗弹幕。`spec/sites/kugoulive.md` 第 7 节只写了“不做。繁星的聊天是私有二进制 WebSocket 协议，旧版没有实现可参考，匿名接入方式 [待确认]”，第 12 节“待确认”的第 4 条是“聊天协议”；
-  - pure_live_TV `e1cca224`：`lib/platforms/kugoulive/` 的 `getDanmaku()` 是 `EmptyDanmaku`，没有可参考的实现；
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/kugoulive/` 的 `getDanmaku()` 是 `EmptyDanmaku`，没有可参考的实现；
   - 所以规格只来自网站自己的房间页脚本和匿名连接时的真实帧，见“规格来源和期望值”“实测”。
 
 ## 做法

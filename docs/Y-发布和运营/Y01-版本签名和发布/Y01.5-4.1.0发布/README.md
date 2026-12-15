@@ -24,11 +24,11 @@
 
 | 方面 | 4.0.0（Y01.3，构建号 5001） | 4.1.0（本任务） |
 |---|---|---|
-| 版本 | `4.0.0+5001` | `4.1.0+5003`：`apps/pure_live/pubspec.yaml:5`、`features/version/app_version.dart:5`、`:8`（维护者改；5002 在 `02f92af81`，没有发布） |
+| 版本 | `4.0.0+5001` | `4.1.0+5003`：`apps/swipe_world/pubspec.yaml:5`、`features/version/app_version.dart:5`、`:8`（维护者改；5002 在 `02f92af81`，没有发布） |
 | versionCode | arm64 7001、v7a 6001、x86_64 9001 | arm64 7003、v7a 6003、x86_64 9003 |
 | 签名 | 维护者调试密钥，证书 SHA-256 `1e832295…7ff7b9` | 同一把密钥（D-006），能覆盖安装 3.2.11 和 4.0.0 |
-| 标签 | `v4.0.0` 在 `4b039e0c7` | 新标签 `v4.1.0`（附注标签，信息“Pure Live 4.1.0 (Android), build 5003”），`v4.0.0` 不动 |
-| 安装包 | `PureLive-4.0.0-5001-debug-signed-android-<ABI>-release.apk` | `PureLive-4.1.0-5003-debug-signed-android-<ABI>-release.apk`，本机留在 `~/ref/release/v4.1.0-5003/` |
+| 标签 | `v4.0.0` 在 `4b039e0c7` | 新标签 `v4.1.0`（附注标签，信息“SwipeWorld 4.1.0 (Android), build 5003”），`v4.0.0` 不动 |
+| 安装包 | `SwipeWorld-4.0.0-5001-debug-signed-android-<ABI>-release.apk` | `SwipeWorld-4.1.0-5003-debug-signed-android-<ABI>-release.apk`，本机留在 `~/ref/release/v4.1.0-5003/` |
 | 发布说明 | `releases/v4.0.0.md` | `releases/v4.1.0.md`：主要变化分十一组（4.0.0 的十组加“后台播放”），另有升级说明、已知问题、下载哪个和 SHA-256 |
 | 应用内更新 | 3.x 提示 4.0.0；装了 5000 的不提示（版本号没变） | 版本号变了，3.x 和 4.0.0 都会提示；4.x 从 Y02.1 起还会比较构建号 |
 | 数据 | 数据库 `schemaVersion` 1 | `schemaVersion` 2（D08.1 加了 `local_events` 表）：4.0.0 打不开 4.1.0 写过的库，发布说明写明不要装回 4.0.0；3.x 用 Hive，不受影响 |
@@ -41,8 +41,8 @@
 |---|---|---|
 | 1 版本号和发布说明 | `pubspec.yaml`、`app_version.dart` 改成 `4.1.0+5003`（维护者，在四项修复合并以后）；写 `releases/v4.1.0.md`（已补上四项、构建号 5003）；登记 Y01.5 | `python3 tools/release/check_version.py`：和 master 上的 `assets/version.json`（4.0.0 / 5001）比，版本号和构建号都变大了才通过 |
 | 2 构建和检查 | 门禁不在跑时 `flutter build apk --release --split-per-abi`；改成发布的文件名，算 `SHA256SUMS.txt` | 按 [Y01](../README.md)“测试和验证”的命令查包名、versionCode、证书、保留的资源、16 KB 对齐，三个包都查 |
-| 3 K90 冒烟 | 用同一提交的测试包 `com.mystyle.purelive.v4dev`，按 S02 的 CHECKLIST 第 1 节走一遍；不碰正式包和 3.x | 每次点按前确认前台是测试包 |
-| 4 标签、发布页和安装包 | 打 `v4.1.0` 标签，推送标签，建发布页（`gh --repo wzgrx/pure_live release create`），上传三个 APK 和 `SHA256SUMS.txt` | 发布页正文是 `releases/v4.1.0.md`，填上 SHA-256；本机留一份 `~/ref/release/v4.1.0/body.md` |
+| 3 K90 冒烟 | 用同一提交的测试包 `com.tudoukey.swipeworld.v4dev`，按 S02 的 CHECKLIST 第 1 节走一遍；不碰正式包和 3.x | 每次点按前确认前台是测试包 |
+| 4 标签、发布页和安装包 | 打 `v4.1.0` 标签，推送标签，建发布页（`gh --repo tudoukey/SwipeWorld release create`），上传三个 APK 和 `SHA256SUMS.txt` | 发布页正文是 `releases/v4.1.0.md`，填上 SHA-256；本机留一份 `~/ref/release/v4.1.0/body.md` |
 | 5 更新文件 | **最后**改 `assets/version.json`、`assets/releases.json`，文字草稿见 [record.md](record.md)；`version_page_test.dart:142` 的期望一起改；门禁通过后推送 | 3.x 和 4.0.0 读这两个文件检查更新（D-015） |
 
 ## 5002（没有发布）

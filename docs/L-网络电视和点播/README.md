@@ -7,7 +7,7 @@
 ## 范围
 
 - 管什么：
-  - **网络电视**（L01）：`packages/live_iptv`（播放列表解析、导入和同步、频道身份、平台适配 `IptvSite`、存储接口 `IptvLibrary`）；应用里的持久化 `apps/pure_live/lib/app/iptv_library.dart`（`StoreIptvLibrary`，表放在 `pure_live.db`）、3.x 网络电视库的迁移 `app/iptv_legacy.dart`、启动 3 秒后的自动同步（`app/bootstrap.dart:261`）、分享来的播放列表导入（`app/intake/share_intake.dart:217`）；网络电视管理页 `features/iptv/` 的逻辑部分；完整备份里的网络电视列表（`shared/backup/backup_iptv.dart`，格式归 J03）。
+  - **网络电视**（L01）：`packages/live_iptv`（播放列表解析、导入和同步、频道身份、平台适配 `IptvSite`、存储接口 `IptvLibrary`）；应用里的持久化 `apps/swipe_world/lib/app/iptv_library.dart`（`StoreIptvLibrary`，表放在 `swipe_world.db`）、3.x 网络电视库的迁移 `app/iptv_legacy.dart`、启动 3 秒后的自动同步（`app/bootstrap.dart:261`）、分享来的播放列表导入（`app/intake/share_intake.dart:217`）；网络电视管理页 `features/iptv/` 的逻辑部分；完整备份里的网络电视列表（`shared/backup/backup_iptv.dart`，格式归 J03）。
   - **节目单和回看**（L02）：`packages/live_iptv` 的节目单解析（`guide/guide_parser.dart`）、频道到节目单的匹配（`guide/matcher.dart`）、回看规则和地址（`catchup.dart`）；直播间里的节目单读取（`features/live_play/dialogs/iptv_guide.dart` 的 `loadChannelGuide`、`logic/iptv_guide_rows.dart`）和回看播放（`features/live_play/logic/room_controller.dart` 的 `playCatchup` / `backToLive`）。
   - **点播和音乐**（L03）：`packages/live_vod`（哔哩哔哩视频、番剧、弹幕、评论、收藏、历史、搜索、音乐、歌词、歌单导入、每日推荐、播放队列、音频缓存）。
 - 不管什么：
@@ -28,9 +28,9 @@
 
 - **做到哪**：登记的 4 个任务都“完成”：L01.1 网络电视内核（`414fe49a6`）、L01.2 列表持久化（`27385a999`）、L01.3 网络电视页面（`abf627e86`）、L03.1 哔哩哔哩点播和音乐核心包（`11d579e05`）；L02 没有单独的任务（节目单和回看的规则在 L01.1 里做，直播间里的节目单和回看在 C01.2、A07.7 里做）。之后 A13.1 按确认的设计重做了管理页，O03.1 接上系统文件选择器和“打开文件”，O03.2 接上分享来的 m3u。
 - **真机**：没有 K90 结果。清点第 12 节 F-IPTV-01～05 “完成”（按单元测试和记录）；CHECKLIST 第 1 节第 17 条（导入 m3u、播放、节目单、回看、返回直播）和第 1 节第 11 条（分享 m3u）都没做 → S02.6 第 2 阶段、S02.4；F-APP-02（3.x 网络电视库）→ J06.1。
-- **点播和音乐**：`packages/live_vod` 有 48 个测试和 38 个匿名录制的样本，**应用里没有任何地方用它**（`apps/pure_live` 不依赖 `live_vod`），等电视端界面 A17.6、A17.7（第三档）。
-- **和 3.x 比**：网络电视功能齐全并修了 15 个内核问题（L01.1）和 8 个页面问题（L01.3）；多了粘贴文本导入、默认节目单只自动下载一次、全部同步带进度、删除正在用的节目单改用下一个、坏行只跳过自己、GBK 列表同步不乱码；去掉了 3.x 的死代码（Trakt 剧集、收藏夹 / 提醒 / 故障转移 / 定时录制四组空表）。点播和音乐是从 pure_live_TV 搬来的（3.x 手机版没有），修了电视版 13 个问题。
-- **主要的代码**：`packages/live_iptv`（`lib/` 约 3100 行，42 个测试）、`packages/live_vod`（`lib/` 约 4800 行，48 个测试）、`apps/pure_live/lib/app/iptv_library.dart`、`iptv_legacy.dart`、`features/iptv/`（5 个文件约 2200 行，界面为主）、`features/live_play/dialogs/iptv_guide.dart`、`logic/iptv_guide_rows.dart`。
+- **点播和音乐**：`packages/live_vod` 有 48 个测试和 38 个匿名录制的样本，**应用里没有任何地方用它**（`apps/swipe_world` 不依赖 `live_vod`），等电视端界面 A17.6、A17.7（第三档）。
+- **和 3.x 比**：网络电视功能齐全并修了 15 个内核问题（L01.1）和 8 个页面问题（L01.3）；多了粘贴文本导入、默认节目单只自动下载一次、全部同步带进度、删除正在用的节目单改用下一个、坏行只跳过自己、GBK 列表同步不乱码；去掉了 3.x 的死代码（Trakt 剧集、收藏夹 / 提醒 / 故障转移 / 定时录制四组空表）。点播和音乐是从 SwipeWorld_TV 搬来的（3.x 手机版没有），修了电视版 13 个问题。
+- **主要的代码**：`packages/live_iptv`（`lib/` 约 3100 行，42 个测试）、`packages/live_vod`（`lib/` 约 4800 行，48 个测试）、`apps/swipe_world/lib/app/iptv_library.dart`、`iptv_legacy.dart`、`features/iptv/`（5 个文件约 2200 行，界面为主）、`features/live_play/dialogs/iptv_guide.dart`、`logic/iptv_guide_rows.dart`。
 
 ## 当前重点和顺序
 

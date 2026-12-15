@@ -1,6 +1,6 @@
 # A06.6 接 A06.1：小横屏侧栏所有入口可从整条侧栏拖动访问
 
-来源：[issue #14](https://github.com/wzgrx/PureLive/issues/14)。基线 d94f1c934（5.4.9 发布后），分支 ai/V02.26。
+来源：[issue #14](https://github.com/tudoukey/SwipeWorld/issues/14)。基线 d94f1c934（5.4.9 发布后），分支 ai/V02.26。
 
 ## 根因与范围
 

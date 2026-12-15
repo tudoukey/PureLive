@@ -36,9 +36,9 @@ niconico 生放送的评论实时显示（延迟不到 1 s），观众数按平�
 
 | 方面 | 3.x（`~/ref/v3ref/...`） | 现在 | 要做到 |
 |---|---|---|---|
-| 评论 | 3.x 有 niconico 这个平台但没有评论：`NiconicoSite.getDanmaku() => EmptyDanmaku()`（`lib/core/site/niconico/niconico_site.dart:52`），直播间只提示一次 `remote_danmaku_not_integrated`（`lib/modules/live_play/controllers/danmaku_controller.dart:146～150`）；官方节目的公告 `niconico_program_scope` 写着“……；弹幕暂未接入。”（`assets/translations/zh.json:674`，`niconico_site.dart:154`） | `NiconicoDanmakuConnection`（`niconico.dart:718`）；应用登记在 `apps/pure_live/lib/app/platforms.dart:221`（传应用的 `NiconicoSite`）；公告改由 `NiconicoApi.noticeText`（`packages/live_core/lib/src/sites/niconico/niconico_api.dart:423～429`）给出，去掉了“；弹幕暂未接入” | 实时评论（已做） |
+| 评论 | 3.x 有 niconico 这个平台但没有评论：`NiconicoSite.getDanmaku() => EmptyDanmaku()`（`lib/core/site/niconico/niconico_site.dart:52`），直播间只提示一次 `remote_danmaku_not_integrated`（`lib/modules/live_play/controllers/danmaku_controller.dart:146～150`）；官方节目的公告 `niconico_program_scope` 写着“……；弹幕暂未接入。”（`assets/translations/zh.json:674`，`niconico_site.dart:154`） | `NiconicoDanmakuConnection`（`niconico.dart:718`）；应用登记在 `apps/swipe_world/lib/app/platforms.dart:221`（传应用的 `NiconicoSite`）；公告改由 `NiconicoApi.noticeText`（`packages/live_core/lib/src/sites/niconico/niconico_api.dart:423～429`）给出，去掉了“；弹幕暂未接入” | 实时评论（已做） |
 | 观众数 | 观看页的 `watchCount`（累计），人数设置页说明“watchCount 是节目累计观看，与并发在线人数分开显示”（`assets/translations/zh.json:1600`） | 评论服务器的 `statistics.viewers` 是同一个累计数，报 `totalViewers`，直播间实时更新；`audience.dart` 没有改 | 口径不变，实时更新（已做） |
-| 通知、礼物 | 无 | 直播间 `apps/pure_live/lib/features/live_play/logic/room_controller.dart:904～910`：通知行、礼物行（受“在聊天列表显示礼物”开关控制） | 已做 |
+| 通知、礼物 | 无 | 直播间 `apps/swipe_world/lib/features/live_play/logic/room_controller.dart:904～910`：通知行、礼物行（受“在聊天列表显示礼物”开关控制） | 已做 |
 
 ## 结果
 
@@ -64,5 +64,5 @@ niconico 生放送的评论实时显示（延迟不到 1 s），观众数按平�
 - 进房前已有的评论限制不提示（不读状态快照），只报之后的变化：多一个请求换一行，B-11 时决定不做。
 - 网页在评论锁定期间不显示聊天，这里照报：没有任务，要不要照做由直播间（C01）决定。
 - 运营评论在网页上置顶显示 `duration` 秒、可带链接，这里只是一行通知：`LiveMessage` 没有这些字段，没有任务。
-- 应用翻译文件里还留着 3.x 的 `niconico_program_scope`（`apps/pure_live/assets/translations/zh.json:1121`、`en.json:1122`，带“；弹幕暂未接入”），应用代码没有用到这个键（公告由 `NiconicoApi.noticeText` 给出），界面不会显示：按 D-024 这次不清理翻译键，没有任务。
+- 应用翻译文件里还留着 3.x 的 `niconico_program_scope`（`apps/swipe_world/assets/translations/zh.json:1121`、`en.json:1122`，带“；弹幕暂未接入”），应用代码没有用到这个键（公告由 `NiconicoApi.noticeText` 给出），界面不会显示：按 D-024 这次不清理翻译键，没有任务。
 - 真机上没看过（要用户开代理：评论实时、颜色、观众数、节目结束通知）：没有单独的任务，建议加进真机清单第 2 节，归 [S02.6](../../../S-质量和验证/S02-真机验证/S02.6-K90补验/README.md) 一类的补验。

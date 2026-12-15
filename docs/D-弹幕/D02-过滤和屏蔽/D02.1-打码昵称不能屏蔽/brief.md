@@ -21,9 +21,9 @@
 
 合并后的代码（2026-10-07 核对）：
 
-- 面板：`apps/pure_live/lib/features/live_play/danmaku/message_panel.dart:169`（`!isMaskedViewerName(name)`）；列表长按和画面点按都调 `showRoomMessageActions`（`:20`）。原来在 `chat_list.dart` 的 `showChatMessageActions`，A07.12 挪过来。
-- 判断和清理：`apps/pure_live/lib/shared/danmaku/masked_blocks.dart`：`isMaskedViewerName`（`:7`）、`MaskedNameBlocks.doneKey`（`:16`）、`noticeKey`（`:19`）、`cleanOnce`（`:24`）、`takeNotice`；启动时 `apps/pure_live/lib/app/startup.dart:79`。
-- 说明：`apps/pure_live/lib/shared/danmaku/block_manager.dart`：`_takeMaskedNotice`（`:79`）、`_maskedNotice`（`:90`，键 `block-masked-cleaned`）。
+- 面板：`apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart:169`（`!isMaskedViewerName(name)`）；列表长按和画面点按都调 `showRoomMessageActions`（`:20`）。原来在 `chat_list.dart` 的 `showChatMessageActions`，A07.12 挪过来。
+- 判断和清理：`apps/swipe_world/lib/shared/danmaku/masked_blocks.dart`：`isMaskedViewerName`（`:7`）、`MaskedNameBlocks.doneKey`（`:16`）、`noticeKey`（`:19`）、`cleanOnce`（`:24`）、`takeNotice`；启动时 `apps/swipe_world/lib/app/startup.dart:79`。
+- 说明：`apps/swipe_world/lib/shared/danmaku/block_manager.dart`：`_takeMaskedNotice`（`:79`）、`_maskedNotice`（`:90`，键 `block-masked-cleaned`）。
 - 过滤层兜底（c3 的替代）：`packages/live_danmaku/lib/src/filters/block_list.dart:20-22`。
 - 屏蔽动作本身：`features/live_play/logic/room_controller.dart:997` 的 `blockUser`（不判断打码，只靠面板不给入口）。
 
@@ -41,7 +41,7 @@
 
 ## 范围
 
-- 可以改：`apps/pure_live/lib/features/live_play/danmaku/`、`apps/pure_live/lib/shared/danmaku/`（屏蔽管理组件、`masked_blocks.dart`）、`packages/live_danmaku`（只加判断）、`apps/pure_live/lib/app/startup.dart`（只加一处调用）、翻译文件、对应测试。
+- 可以改：`apps/swipe_world/lib/features/live_play/danmaku/`、`apps/swipe_world/lib/shared/danmaku/`（屏蔽管理组件、`masked_blocks.dart`）、`packages/live_danmaku`（只加判断）、`apps/swipe_world/lib/app/startup.dart`（只加一处调用）、翻译文件、对应测试。
 - 不能改：`packages/live_store` 的表结构（meta 键定义在应用里）；屏蔽管理的布局（A08.3 已确认，不新加“添加用户”输入框）；其他组的界面和逻辑；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义。
 
 ## 方案和阶段
@@ -54,7 +54,7 @@
 
 ## 测试
 
-- 已有：`packages/live_danmaku/test/message_filter_test.dart:31`；`apps/pure_live/test/shared/masked_blocks_test.dart`（3 个）；`apps/pure_live/test/features/shield/shield_page_test.dart:158`、`:184`；`apps/pure_live/test/features/live_play/live_play_popups_test.dart:980`；`apps/pure_live/test/features/live_play/live_play_page_test.dart:327`。
+- 已有：`packages/live_danmaku/test/message_filter_test.dart:31`；`apps/swipe_world/test/shared/masked_blocks_test.dart`（3 个）；`apps/swipe_world/test/features/shield/shield_page_test.dart:158`、`:184`；`apps/swipe_world/test/features/live_play/live_play_popups_test.dart:980`；`apps/swipe_world/test/features/live_play/live_play_page_test.dart:327`。
 - 真机看出问题要修时：先在上面对应的文件里写一个改之前会失败的用例。
 - 测试里的定时器至少 1 秒；不访问真实平台。
 
@@ -70,9 +70,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 修补走分支 `ai/D02.1` 或本机工作区；提交信息以 `[D02.1]` 开头（英文）；不推 master。
-- 提交前：`packages/live_danmaku` 跑 `dart format --output=none --set-exit-if-changed .`、`dart analyze`、`dart test`；`apps/pure_live` 跑 format、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`packages/live_danmaku` 跑 `dart format --output=none --set-exit-if-changed .`、`dart analyze`、`dart test`；`apps/swipe_world` 跑 format、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

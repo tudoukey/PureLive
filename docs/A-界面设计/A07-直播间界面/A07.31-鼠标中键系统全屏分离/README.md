@@ -1,6 +1,6 @@
 # A07.31 鼠标中键系统全屏分离
 
-来源：[issue #75](https://github.com/wzgrx/PureLive/issues/75)。
+来源：[issue #75](https://github.com/tudoukey/SwipeWorld/issues/75)。
 
 ## 问题与范围
 

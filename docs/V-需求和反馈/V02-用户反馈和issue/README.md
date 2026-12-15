@@ -5,7 +5,7 @@
 ## 范围
 
 - 包括：
-  - GitHub `wzgrx/PureLive` 的 issue（5.0.0 起；用 `gh --repo wzgrx/PureLive issue list`、`issue view` 看；旧仓库 `wzgrx/pure_live` 已关闭 issue）；用户在对话里直接提的问题（例如 2026-10-02 的 01～09）。
+  - GitHub `tudoukey/SwipeWorld` 的 issue（5.0.0 起；用 `gh --repo tudoukey/SwipeWorld issue list`、`issue view` 看；旧仓库 `tudoukey/SwipeWorld` 已关闭 issue）；用户在对话里直接提的问题（例如 2026-10-02 的 01～09）。
   - 每条反馈一个任务：`from` 写来源（issue 链接或“用户”），`to` 写修它的任务；README 写原话、复现、根因线索、去向和回复。
   - 修好、发布以后回复 issue 并关闭（PROCESS 第 6 节最后一段、第 12 节“每次发布后”）。
 - 不包括（归哪里）：
@@ -15,7 +15,7 @@
 
 ## 现状：做到哪、怎么工作的
 
-- **issue 现状**：旧仓库 `wzgrx/pure_live` 一共 9 个（#29～#37），全部关闭，issue 已停用；#29～#35 是 3.x 时期的，#36、#37 在 4.x 修复后关闭。新仓库 `wzgrx/PureLive`（2026-10-18）有 2 个（#1 斗鱼扫码登录、#2 斗鱼 Cookie 登录被拒），都已关闭。
+- **issue 现状**：旧仓库 `tudoukey/SwipeWorld` 一共 9 个（#29～#37），全部关闭，issue 已停用；#29～#35 是 3.x 时期的，#36、#37 在 4.x 修复后关闭。新仓库 `tudoukey/SwipeWorld`（2026-10-18）有 2 个（#1 斗鱼扫码登录、#2 斗鱼 Cookie 登录被拒），都已关闭。
 - **入口和模板**（V02.5，2026-10-18）：仓库不接受空白 issue，只能用 `.github/ISSUE_TEMPLATE/` 的四个表单：问题反馈（`1-bug.yml`）、直播平台失效（`2-platform.yml`）、功能需求（`3-feature.yml`）、翻译和文字（`4-translation.yml`）；入口页（`config.yml`）放最新版本、功能说明和私下报告安全问题的链接。给用户看的流程、标签、时限、不受理的范围在根目录 [CONTRIBUTING.md](../../../CONTRIBUTING.md)，安全问题在 [SECURITY.md](../../../SECURITY.md)，PR 检查清单在 `.github/PULL_REQUEST_TEMPLATE.md`。
 - **任务**：4 个，都“完成”（2026-10-02）：
 
@@ -41,10 +41,10 @@
 
 | 工具 | 用途 |
 |---|---|
-| `gh --repo wzgrx/PureLive issue list --state all`、`--label 待分类` | 看全部 issue、待分类的（一律带 `--repo`，见 CLAUDE.md） |
-| `gh --repo wzgrx/PureLive issue view <号> --comments`、`--json number,title,body,comments,state,closedAt,labels` | 读原话和回复 |
-| `gh --repo wzgrx/PureLive issue edit <号> --add-label 已复现 --remove-label 待分类` | 换状态标签 |
-| `gh --repo wzgrx/PureLive issue comment <号> --body …`、`issue close <号>` | 回复和关闭（**修复的只在发布后、由维护者做**） |
+| `gh --repo tudoukey/SwipeWorld issue list --state all`、`--label 待分类` | 看全部 issue、待分类的（一律带 `--repo`，见 CLAUDE.md） |
+| `gh --repo tudoukey/SwipeWorld issue view <号> --comments`、`--json number,title,body,comments,state,closedAt,labels` | 读原话和回复 |
+| `gh --repo tudoukey/SwipeWorld issue edit <号> --add-label 已复现 --remove-label 待分类` | 换状态标签 |
+| `gh --repo tudoukey/SwipeWorld issue comment <号> --body …`、`issue close <号>` | 回复和关闭（**修复的只在发布后、由维护者做**） |
 | `.github/ISSUE_TEMPLATE/*.yml`、`CONTRIBUTING.md`、`SECURITY.md`、`.github/PULL_REQUEST_TEMPLATE.md` | 表单、流程、安全问题、PR 清单（改流程时一起改） |
 
 ## 3.x 基线
@@ -73,7 +73,7 @@
 ## 路线
 
 1. S02.5 做完后核对 V02.2～V02.4 的去向：都通过就不用动；有不通过的在 issue 补说明。
-2. 以后每次发布后（PROCESS 第 12 节）：`gh --repo wzgrx/PureLive issue list` 看新 issue，按上面的步骤分类、登记、回复。
+2. 以后每次发布后（PROCESS 第 12 节）：`gh --repo tudoukey/SwipeWorld issue list` 看新 issue，按上面的步骤分类、登记、回复。
 3. 表单的平台列表、端、版本示例随平台和版本变化更新（新增或去掉平台时改 `2-platform.yml`）。
 
 <!-- docs:生成开始（下面由 tools/docs/docs.py 根据 docs/tasks.toml 生成，不要手改） -->
@@ -94,7 +94,7 @@
 | V02.4 | issue #37：切换直播间想要旧版小卡片，加新旧切换（去向：[A07.13](../../A-界面设计/A07-直播间界面/A07.13-切换直播间面板/README.md)） | 验证 | 完成 | 2026-10-02 | — | [设计或说明](V02.4-issue37切换直播间/README.md) |
 | V02.5 | issue 表单和反馈流程：问题反馈、平台失效、功能需求、翻译四个表单，状态标签、时限、安全问题私下报告 | 文档 | 完成 | 2026-10-18 | — | — |
 | V02.6 | issue #4：平板也想用玻璃底栏（宽屏现在只有侧栏） | 界面 | 完成 | 2026-10-20 | — | — |
-| V02.7 | issue #3：收藏旧仓库的人不知道项目搬到了 wzgrx/PureLive | 发布 | 完成 | 2026-10-20 | — | — |
+| V02.7 | issue #3：收藏旧仓库的人不知道项目搬到了 tudoukey/SwipeWorld | 发布 | 完成 | 2026-10-20 | — | — |
 | V02.8 | issue #5：平板退出直播间全屏后变成横着的竖屏 | 界面 | 完成 | 2026-10-20 | — | — |
 | V02.9 | issue #6：导入网络电视播放列表后热门里切换不过去，删掉的内置列表又回来 | 界面 | 完成 | 2026-10-21 | — | — |
 | V02.10 | issue #8：电视上通用对话框遥控器选不到按钮（设备同步“发送配置”等）；issue #7：iPadOS 14 打不开 | 界面 | 完成 | 2026-10-22 | — | — |
@@ -208,27 +208,27 @@
 
 - **V02.20 issue #15：斗鱼官方登录后无法播放的跨账号差异：真机核验并收集失败阶段**（开发中，第一档，规模 中）
   - 说明：2026-10-23 接手：尚未确认。两位反馈者分别在 Android 和 Windows 登录后失败；退出登录可以播放。不能仅凭“无法复现”认定反馈无效，也不能直接套用上游旧版 UA 问题。 按用户单独授权，仅操作红米 v4dev 测试包完成官方短信登录。游客状态实际视频为蓝光4M；登录成功后冷启动同一房间为原画1080P60，另一个房间同样原画正常，账号页显示登录有效。此账号未复现失败，不改未经证实的鉴权逻辑；继续收集受影响用户的脱敏日志和错误阶段。 测试包版本 5.4.7+5111；普通 profile，正式包和数据未操作。验证码仅在内存中读取和使用；手机号、验证码、Cookie、设备地址均不进源码、样本或报告。测试后关闭本次直播并退出测试登录，恢复未设置状态，旋转仍为 0；临时登录截图已删除。
-  - 来源：https://github.com/wzgrx/PureLive/issues/15
+  - 来源：https://github.com/tudoukey/SwipeWorld/issues/15
 - **V02.29 接 issue #15：按 5.4.9 清晰度阶段失败日志定位登录取流**（受阻，第一档，规模 中）
   - 阶段：✓ 现场阶段和证据 → ✓ 身份隔离和安全诊断 → 反馈账号验证
   - 接着做：等待受影响账号的首次失败时间与 phase/kind/code 行，继续定位；不索取凭据。
   - 说明：身份缓存隔离和固定诊断码随 5.4.10 发布；受影响账号主因未完全确认，#15 保持开放，不用匿名巡检代替账号验证。
-  - 来源：https://github.com/wzgrx/PureLive/issues/15
+  - 来源：https://github.com/tudoukey/SwipeWorld/issues/15
 - **V02.32 issue #33：华为智慧屏仅弹幕而无音视频**（受阻，第一档，规模 小）
   - 说明：5.4.12 原设备首次斗鱼房间已成功出首帧，换房后仍缓冲超时；重点转向换房媒体、复用与输出，尚无确定根因，#33 保持开放。
-  - 来源：https://github.com/wzgrx/PureLive/issues/33
+  - 来源：https://github.com/tudoukey/SwipeWorld/issues/33
 - **V02.42 Windows 偶发启动白屏但日志记录首页完成**（受阻，第一档，规模 小）
   - 说明：原 Win10/GTX760/475.14 整窗白屏包含标题按钮，但按钮仍可盲点；拖动、托盘隐藏恢复、最小化恢复无效，最大化后画面出现，再还原正常。已看原图并回复；日志首帧与首页完成、尺寸变化恢复仅为线索，未确认根因。隔离候选三次正常不代替原机修复验收。
-  - 来源：https://github.com/wzgrx/PureLive/issues/47
+  - 来源：https://github.com/tudoukey/SwipeWorld/issues/47
 - **V02.44 快手TV端无音视频反馈**（受阻，第一档，规模 小）
   - 分支：ai/A17.16
   - 说明：同网络手机与Windows正常、Sony Android9无音视频，尚缺媒体连接与解码诊断，先分段取证，不假定与#33相同。
-  - 来源：https://github.com/wzgrx/PureLive/issues/49
+  - 来源：https://github.com/tudoukey/SwipeWorld/issues/49
 - **V02.59 桌面全屏快捷键区分**（暂停，第一档，规模 小）
   - 接着做：按D-088暂停功能开发；历史已完成部分保留，不能按旧计划继续扩展；恢复须维护者明确决定。
   - 分支：ai/V02.59
   - 说明：中键切换系统全屏，右键保持窗口内全屏；不改变 F、双击和原控件输入优先级，不以 Dart 状态测试替代原生窗口验收。
-  - 来源：https://github.com/wzgrx/PureLive/issues/75
+  - 来源：https://github.com/tudoukey/SwipeWorld/issues/75
 - **V02.85 抖音快手礼物反馈**（受阻，第一档，规模 中）
   - 说明：5.6.4部分协议已交付；实际礼物投递/完整目录继续跟进，issue保持开放。
   - 来源：用户要求开发三个新issue并正式发布：#192/#193/#194

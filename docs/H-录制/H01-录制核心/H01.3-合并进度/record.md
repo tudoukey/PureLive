@@ -2,7 +2,7 @@
 
 - 日期：2026-10-02
 - 任务：[H01.3/README.md](README.md)
-- 改动：`packages/live_record`（`resolver.dart`、`recorder.dart`、`merge.dart`、`task.dart`；测试 `applied_quality_test.dart`、`merge_progress_test.dart` 新，`support/fakes.dart`）、`apps/pure_live/lib/shared/record/`（`record_status_card.dart`、`record_state.dart`）、`features/recorder/recorder_texts.dart`、翻译（zh、en 各加 1 个键）
+- 改动：`packages/live_record`（`resolver.dart`、`recorder.dart`、`merge.dart`、`task.dart`；测试 `applied_quality_test.dart`、`merge_progress_test.dart` 新，`support/fakes.dart`）、`apps/swipe_world/lib/shared/record/`（`record_status_card.dart`、`record_state.dart`）、`features/recorder/recorder_texts.dart`、翻译（zh、en 各加 1 个键）
 - `packages/live_core` 没有改。
 
 ## 一、录制清晰度标签（S02.2 发现的问题第 1 条）
@@ -42,7 +42,7 @@ INVENTORY 的 F-REC-13 改正：v3 只发进度事件（`video_processor_service
 ## v3 → v4
 
 - `recorder/pages/recorder/recorder_controller.dart:905`（`playbackLabel`）→ `packages/live_record/lib/src/resolver.dart`（`servedQuality`、`qualityLabel`）、`recorder.dart`（标签、`qualityLimited` 提示）
-- `recorder/services/video_processor_service.dart:222-233`、`:389-405` → `packages/live_record/lib/src/merge.dart`（`onProgress`、`mergeProgress`）、`recorder.dart`（`_mergePending`）、`apps/pure_live/lib/shared/record/record_status_card.dart`
+- `recorder/services/video_processor_service.dart:222-233`、`:389-405` → `packages/live_record/lib/src/merge.dart`（`onProgress`、`mergeProgress`）、`recorder.dart`（`_mergePending`）、`apps/swipe_world/lib/shared/record/record_status_card.dart`
 
 ## 设置
 
@@ -51,7 +51,7 @@ INVENTORY 的 F-REC-13 改正：v3 只发进度事件（`video_processor_service
 ## 测试
 
 - `live_record` 新增 9 个（共 43 个，全过）：`applied_quality_test.dart` 6 个（游客样本走解析器是超清且算受限；列表只有原画、平台给 250 时记超清——改之前失败；按请求给的不算受限；没确认是“原画?”；整个录制器跑一遍，任务是超清、提示一次；重连不再提示、重新开始再提示一次），`merge_progress_test.dart` 3 个（进度公式；合并按统计报 0.25、0.5、0.75、0.99、1，低的样本不报；任务合并时有进度、单调、到 1，结束清掉、不进 JSON）。
-- `apps/pure_live`：新增 1 个（提示文字），改 3 个（录制面板“整理文件”：没进度时进度条来回走，有进度显示“37%”和进度条；录制中心九种状态里的“整理文件”卡显示“42%”；`record state` 里加百分比取整）。`flutter analyze` 无问题，全部 `flutter test` 692 个通过。
+- `apps/swipe_world`：新增 1 个（提示文字），改 3 个（录制面板“整理文件”：没进度时进度条来回走，有进度显示“37%”和进度条；录制中心九种状态里的“整理文件”卡显示“42%”；`record state` 里加百分比取整）。`flutter analyze` 无问题，全部 `flutter test` 692 个通过。
 - 原有测试没有和改动冲突的：只是在三个原有测试里加了断言、给录制中心测试的“整理文件”任务加了进度。
 
 ## 要在 K90 上看的

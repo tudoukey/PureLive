@@ -41,7 +41,7 @@
 
 ## 代码地图
 
-直播间（`apps/pure_live/lib/features/live_play/`）：
+直播间（`apps/swipe_world/lib/features/live_play/`）：
 
 | 文件 | 职责 | 设计 |
 |---|---|---|
@@ -64,7 +64,7 @@
 | `local_interaction/logic/local_catalog.dart`（606）、`local_interaction.dart`（419）、`local_room_session.dart`（112） | 本地互动的资料库、设置和操作、每个直播间的会话（不引 material） | A08.2 c1 |
 | `buttons/room_menu_button.dart`（345） | 右上角菜单第三组“本地互动体验”（`:253`） | A07.6、A08.2 |
 
-共用（`apps/pure_live/lib/shared/danmaku/`）和设置：
+共用（`apps/swipe_world/lib/shared/danmaku/`）和设置：
 
 | 文件 | 职责 | 设计 |
 |---|---|---|
@@ -83,14 +83,14 @@
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/pure_live/test/features/live_play/live_play_tabs_test.dart`（13） | A08.1：连接中 → 超时 → 重新连接；第一条前后；平台不提供；“显示弹幕”关闭和按钮；“N 条新弹幕”字色；醒目留言顺序、金色底深字、无阴影、共用时钟、窄栏竖排；设置标签分组、单位、变灰、收起；画面面板末尾两组；屏蔽管理顺序、空说明、重复、× 48、撤销；1280×800、852×393 标签在右栏 |
+| `apps/swipe_world/test/features/live_play/live_play_tabs_test.dart`（13） | A08.1：连接中 → 超时 → 重新连接；第一条前后；平台不提供；“显示弹幕”关闭和按钮；“N 条新弹幕”字色；醒目留言顺序、金色底深字、无阴影、共用时钟、窄栏竖排；设置标签分组、单位、变灰、收起；画面面板末尾两组；屏蔽管理顺序、空说明、重复、× 48、撤销；1280×800、852×393 标签在右栏 |
 | `.../live_play/local_interaction_test.dart`（15） | A08.2：资料库和 3.x 键；竖屏输入框、发出即显示、画面弹幕关着时只提示一次；长按本地弹幕没有“屏蔽用户”；面板内容和顺序、余额不够、礼物横幅；样式面板；宽屏和画面上的输入框收起；设置页五组 |
 | `.../live_play/live_play_page_test.dart`（12） | A08.4：点飞行弹幕出面板三项、弹幕停住、关了继续，长按同一面板；开关关时只切控制层；控制条范围不命中 |
 | `.../live_play/room_popups_test.dart`（12） | 长按弹幕面板第二页“屏蔽弹幕关键词”（A07.11 c8），横屏在右侧 360 |
 | `.../live_play/chat_list_follow_test.dart`（5）、`chat_feed_test.dart`（8）、`chat_names_test.dart`（3）、`chat_benchmark_test.dart`（1） | 列表跟随和停住、每帧一次、昵称 4.5:1、每秒 200 条的帧耗时（D04.1） |
-| `apps/pure_live/test/shared/danmaku_overlay_test.dart`（13）、`masked_blocks_test.dart`（3）、`emotes_test.dart`（5） | 弹幕层的命中、停住、本地弹幕停留（D03.1、A08.2）；打码昵称（D02.1）；表情表 |
-| `apps/pure_live/test/features/shield/shield_page_test.dart`（7） | A08.3：一页四组、空说明、变灰、没有“清空”；空着添加、回车、重复不清空；× 48 和撤销放回原位；带 `BlockKind.user` 滚到用户；852×393 和 1280×800 最宽 720 |
-| `apps/pure_live/test/features/settings/settings_danmaku_test.dart`（6） | A08.5 c1：设置“弹幕”是同一组件、“更多”、右栏、搜索、路由 |
+| `apps/swipe_world/test/shared/danmaku_overlay_test.dart`（13）、`masked_blocks_test.dart`（3）、`emotes_test.dart`（5） | 弹幕层的命中、停住、本地弹幕停留（D03.1、A08.2）；打码昵称（D02.1）；表情表 |
+| `apps/swipe_world/test/features/shield/shield_page_test.dart`（7） | A08.3：一页四组、空说明、变灰、没有“清空”；空着添加、回车、重复不清空；× 48 和撤销放回原位；带 `BlockKind.user` 滚到用户；852×393 和 1280×800 最宽 720 |
+| `apps/swipe_world/test/features/settings/settings_danmaku_test.dart`（6） | A08.5 c1：设置“弹幕”是同一组件、“更多”、右栏、搜索、路由 |
 | `packages/live_core/test/` 的 `hasSuperChats` 用例、`packages/live_ui/test/` 的 `InkOnColor` 对比度用例 | A08.1 加的平台能力和选墨 |
 
 ## 3.x 基线
@@ -121,7 +121,7 @@
 | 设置的弹幕屏蔽页、弹幕页、本地互动设置页在电脑上按 Esc 不返回（没有 `EscapeBack`） | `features/shield/shield_page.dart:31`、`features/settings/danmaku_page.dart:46`、`local_interaction_settings_page.dart` | 规范 5.4 的 Esc 返回链不全 | A05.1 c3 |
 | A08.5 c3（清理翻译键）没做：旧弹幕目录行用过的 18 个键现在没有字面引用；A08.3 删掉的两个标签页用的 `shield_tab_*`、`shield_clear*`、`shield_duplicate` 已被 `00f5edf18`（2026-10-02 清理不用的键）删掉，`shield_*` 现在只剩在用的 `shield_title`、`shield_removed`（2026-10-07 核对） | 键名清单在 [A08.5 记录](A08.5-设置里的弹幕页/record.md)“留给以后” | 翻译文件里有不用的键 | D-024：这次不清理；以后按 D-016 先列清单（Z05） |
 | 代码注释里还用旧编号（`U.2e c8`、`U.2k-a`、`B09 c4`、`F02 c1`、`F.2b`、`UI_PLAN §7` 等），本子分类的文件里约 116 处 | `chat_panel.dart:17-18`、`:85`、`:117`、`danmaku_page.dart:21-22` 等 | 按注释找文档要先查 [MAPPING.md](../../MAPPING.md) | Z 组一次性替换（单元 2 已建议） |
-| 电视直播间没有弹幕列表和醒目留言（pure_live_TV 也没有），弹幕设置和屏蔽在播放设置侧面板 | `apps/pure_live/lib/tv/room/tv_live_play_page.dart:464` | 电视上看不到聊天 | A17.4（照 pure_live_TV，不做聊天区） |
+| 电视直播间没有弹幕列表和醒目留言（SwipeWorld_TV 也没有），弹幕设置和屏蔽在播放设置侧面板 | `apps/swipe_world/lib/tv/room/tv_live_play_page.dart:464` | 电视上看不到聊天 | A17.4（照 SwipeWorld_TV，不做聊天区） |
 
 ## 相关决定和规范
 
@@ -134,7 +134,7 @@
 
 ## 测试和验证
 
-- 自动测试：`cd apps/pure_live && flutter test test/features/live_play/ test/features/shield/ test/features/settings/settings_danmaku_test.dart test/shared/`（上表）；平台能力和选墨在 `packages/live_core`、`packages/live_ui` 的测试里。覆盖了每个确认的改动；缺的：没有截图对照（深色主题下的卡片样式、醒目留言配色只断言颜色值）；`chat_benchmark_test.dart` 是测试环境里的帧耗时，不是 K90 的 profile 数字。
+- 自动测试：`cd apps/swipe_world && flutter test test/features/live_play/ test/features/shield/ test/features/settings/settings_danmaku_test.dart test/shared/`（上表）；平台能力和选墨在 `packages/live_core`、`packages/live_ui` 的测试里。覆盖了每个确认的改动；缺的：没有截图对照（深色主题下的卡片样式、醒目留言配色只断言颜色值）；`chat_benchmark_test.dart` 是测试环境里的帧耗时，不是 K90 的 profile 数字。
 - 真机：[S02 的真机清单](../../S-质量和验证/S02-真机验证/CHECKLIST.md)第 2 节（弹幕）第 1 条（连接、断网状态）、第 4 条（屏蔽词、屏蔽用户、合并重复、斗鱼过滤）、第 5 条（上滑新消息提示、长按三项）、第 6 条（画面弹幕点按长按，A08.4）、第 7 条（醒目留言、表情图）、第 8 条（本地弹幕和礼物）；A08.5 的步骤在 [verify.md](A08.5-设置里的弹幕页/verify.md)。S02.2 冒烟（2026-10-02，`288fec0ec`）看过“四个标签、系统提示、本地弹幕输入框”，其余没有记录。
 
 ## 路线

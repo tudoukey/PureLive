@@ -7,7 +7,7 @@
 ## 范围
 
 - 包括：
-  - 平台表 `apps/pure_live/lib/features/account/account_platforms.dart`：9 个平台（哔哩哔哩、斗鱼、虎牙、抖音、快手、YY、网易 CC、Twitch、SOOP）、各自的核验方式（`AccountCheckKind`：在线问平台、斗鱼会话、Twitch 聊天身份、虎牙 yyuid、不核验）、国内 / 海外、官网地址、旧路由、CC 只存不用（`usedByRequests: false`）。
+  - 平台表 `apps/swipe_world/lib/features/account/account_platforms.dart`：9 个平台（哔哩哔哩、斗鱼、虎牙、抖音、快手、YY、网易 CC、Twitch、SOOP）、各自的核验方式（`AccountCheckKind`：在线问平台、斗鱼会话、Twitch 聊天身份、虎牙 yyuid、不核验）、国内 / 海外、官网地址、旧路由、CC 只存不用（`usedByRequests: false`）。
   - 写入 `account_services.dart` 的 `AccountActions`：保存、记下哔哩哔哩 uid、退出（连同斗鱼 LTP0、DID、保存时间）、斗鱼的三种保存；页面里可替换的服务（核验、扫码接口、斗鱼续期、时钟）。
   - 状态计算 `account_state.dart`：`accountStatus`、斗鱼会话说明、粘贴文本清理（去控制字符、去 `Cookie:` 前缀）和“像不像 Cookie”的判断。
   - 扫码 `bilibili_qr_login.dart` 的 `BilibiliQrLogin`（`ChangeNotifier`）：取码、3 秒轮询、已扫码、过期、确认后先核验再存、连续失败退避和停止。
@@ -55,14 +55,14 @@
 
 | 文件 | 职责 |
 |---|---|
-| `apps/pure_live/lib/features/account/account_page.dart`（50 行） | 路由分发：扫码、网页登录（有 WebView 时）、按路由或参数找平台、斗鱼单独的页、其余 `PlatformCookieView`；`kDouyuCookie` 照 3.x 是抖音页的旧别名 |
+| `apps/swipe_world/lib/features/account/account_page.dart`（50 行） | 路由分发：扫码、网页登录（有 WebView 时）、按路由或参数找平台、斗鱼单独的页、其余 `PlatformCookieView`；`kDouyuCookie` 照 3.x 是抖音页的旧别名 |
 | `.../account_platforms.dart`（160 行） | `AccountCheckKind`（`:7`）、`AccountPlatform`（`:25`）、`accountPlatforms`（`:87`，9 个平台和顺序）、`accountPlatformOf`（`:144`）、`accountPlatformForRoute`（`:154`） |
 | `.../account_services.dart`（159 行） | `AccountIdentity`、`AccountVerifier`（`:8-13`）、`BilibiliQrApi`（`:16`）、`DouyuRenewer`（`:26`）；provider：`accountVerifierProvider`（`:29`）、`bilibiliQrApiProvider`（`:39`）、`douyuRenewerProvider`（`:44`）、`accountClockProvider`（`:50`）、`accountActionsProvider`（`:53`）；`AccountActions`（`:71`：`cookieOf`、`unreadable`、`snapshot`、`save` `:101`、`rememberBilibiliUid` `:110`、`signOut` `:116`、`douyuLogin`、`saveDouyu` `:138`、`saveDouyuPair` `:151`、`saveDouyuRenewed` `:155`） |
 | `.../account_state.dart`（261 行） | `AccountTone`、`AccountStatus`、`AccountCheck` 一族（核验中、已核验、被拒、失败）、`AccountSnapshot`（`:92`）、`accountCheckFailure`（`:87`）、`accountStatus`（`:115`）、`accountStored`（`:187`）、斗鱼 `douyuSessionState`（`:211`）和 `douyuSummary`（`:224`）、`cleanPastedCookie`（`:255`）、`looksLikeCookie`（`:258`）、`pastedCookieField`（`:261`） |
 | `.../bilibili_qr_login.dart`（395 行） | `BilibiliQrPhase`（`:17`）、`BilibiliQrLogin`（`:43`：取码、轮询、退避、`_complete`、失败）；`BilibiliQrLoginView`（`:183`，界面） |
 | `.../bilibili_web_login.dart`（230 行） | `bilibiliPassportLogin`（`:16`）、`bilibiliLoginUserAgent`（`:20`，iPhone UA）、`isBilibiliHome`（`:25`）、`cookieHeader`（`:32`）、`BilibiliWebLoginView`（`:46`：清 Cookie `:67`、`_page` `:79`、`_complete` `:105`） |
 | `.../cookie_editor.dart`（427 行）、`platform_cookie_view.dart`（167 行）、`douyu_cookie_view.dart`（305 行）、`account_list_view.dart`（224 行）、`account_widgets.dart`（205 行） | 界面为主（A12.1、A12.2）；逻辑相关：`PlatformCookieView._save`（`platform_cookie_view.dart:94`，先核验再存）、`CookieEditor._save`（`cookie_editor.dart:220`，空 = 退出、不像 Cookie 报错）、`DouyuCookieView._renewNow`（`douyu_cookie_view.dart:121`）、`AccountListView._check`（`account_list_view.dart:62`，打开列表时核验，失效时退出并提示） |
-| `apps/pure_live/lib/app/platforms.dart` | `StoreCookieVault`（`:52`）、`StoreDouyuLogin`（`:68`）：把这里写的东西交给平台适配器 |
+| `apps/swipe_world/lib/app/platforms.dart` | `StoreCookieVault`（`:52`）、`StoreDouyuLogin`（`:68`）：把这里写的东西交给平台适配器 |
 | `packages/live_store/lib/src/accounts.dart`（K01.2） | `SavedAccount`（`:7`）、`AccountRoster`（`:78`：`limit` = 5、`of`、`find`、`remember` `:137`、`switchTo` `:156`、`forget` `:172`、`forgetting` `:181`、`merge` `:190`）；`LiveStore.accounts` |
 | `.../bilibili_accounts.dart`（K01.2） | 界面（A12.2）：`BilibiliAccountsGroup`（“已记住的账号”一组）、`savedAccountName`；页面里的逻辑在 `platform_cookie_view.dart` 的 `_switchTo`、`_forget`、`_addAccount` |
 
@@ -71,7 +71,7 @@
 | 测试文件 | 覆盖什么 |
 |---|---|
 | `packages/live_store/test/accounts_test.dart`（9，K01.2） | 名册加密、顺序、同 uid 更新、上限、切换、删除、Keystore 出错、本机打不开的条目、备份带不带和恢复 |
-| `apps/pure_live/test/features/account/account_page_test.dart`（22，K01.2 又加 9） | 列表两组和每个平台的状态（`:209`）；点平台进页、哔哩哔哩没登录直接扫码（`:279`）；退出确认（`:294`）；哔哩哔哩失效时退出并提示（`:310`）；解不开的 Cookie（`:317`）；Cookie 页顺序、退出、清空保存 = 退出（`:335`、`:391`）；粘贴和 Ctrl+S（`:411`）；先核验再存（`:435`）；CC（`:464`）；斗鱼续期组、passport Cookie、立即续期、强制续期（`:474`）；扫码的状态、被拒不存、“扫不了？”、手机先网页登录（`:535`～`:600`）；没有 WebView 时网页登录路由的说明（`:624`）；斗鱼说明（`:631`）；云账号三个路由（`:651`）；平台名字（`:703`） |
+| `apps/swipe_world/test/features/account/account_page_test.dart`（22，K01.2 又加 9） | 列表两组和每个平台的状态（`:209`）；点平台进页、哔哩哔哩没登录直接扫码（`:279`）；退出确认（`:294`）；哔哩哔哩失效时退出并提示（`:310`）；解不开的 Cookie（`:317`）；Cookie 页顺序、退出、清空保存 = 退出（`:335`、`:391`）；粘贴和 Ctrl+S（`:411`）；先核验再存（`:435`）；CC（`:464`）；斗鱼续期组、passport Cookie、立即续期、强制续期（`:474`）；扫码的状态、被拒不存、“扫不了？”、手机先网页登录（`:535`～`:600`）；没有 WebView 时网页登录路由的说明（`:624`）；斗鱼说明（`:631`）；云账号三个路由（`:651`）；平台名字（`:703`） |
 
 ## 3.x 基线
 
@@ -98,7 +98,7 @@
 
 ## 测试和验证
 
-- 自动测试：`cd apps/pure_live && flutter test test/features/account/`（内存库 `LiveStore.memory()`，核验、扫码、续期、时钟都用页面 provider 替换，不访问平台）。
+- 自动测试：`cd apps/swipe_world && flutter test test/features/account/`（内存库 `LiveStore.memory()`，核验、扫码、续期、时钟都用页面 provider 替换，不访问平台）。
 - 真机：[CHECKLIST](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 4 节第 6 条（扫码、杀掉重开仍登录）→ K02.1；第 7 条（网页登录）、第 8 条（登录后原画）→ S02.6。用维护者自己的测试账号，截图遮住 Cookie。
 
 ## 路线

@@ -8,7 +8,7 @@
   - 归档没有映客的弹幕样本（归档规格 §7：匿名拿不到连接地址），所以没有 `danmaku` 目录可复制。
 - 参考：
   - 归档 v4 的映客适配器和规格（`spec/sites/inke.md`，回归条目 REG-INKE-001～004）；
-  - pure_live_TV `e1cca224`：与 v3 相同，只是去掉可空标注、改用 `copyWith`，分区的 `typeName` 写成英文（对照笔记 `sub_A.md`），没有行为修复。笔记里“TV 只能播出现在官网展示位里的直播”（TV `inke_api.dart:274-296`）就是 v3 的 `_showcaseMedia`，“v4 修好了”指的是归档 v4 改用 App 的 `now_publish`。
+  - SwipeWorld_TV `e1cca224`：与 v3 相同，只是去掉可空标注、改用 `copyWith`，分区的 `typeName` 写成英文（对照笔记 `sub_A.md`），没有行为修复。笔记里“TV 只能播出现在官网展示位里的直播”（TV `inke_api.dart:274-296`）就是 v3 的 `_showcaseMedia`，“v4 修好了”指的是归档 v4 改用 App 的 `now_publish`。
 
 照 E01.1 哔哩哔哩：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。
 

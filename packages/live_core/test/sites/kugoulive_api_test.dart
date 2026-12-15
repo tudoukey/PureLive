@@ -938,7 +938,7 @@ void main() {
   group('S06 search', () {
     test('the streamers match 3.x, live or not, in order; audience only when live and above 0 (29-3)', () {
       final fixture = _sample('S06-search');
-      final rooms = KugouLiveApi.searchRooms(fixture.body, callback: 'pureLive1', status: fixture.status);
+      final rooms = KugouLiveApi.searchRooms(fixture.body, callback: 'swipeWorld1', status: fixture.status);
       final legacy = _maps(_value('S06-search', 'searchRooms(1, 100)'));
       final text = fixture.body.trim();
       final root = jsonDecode(text.substring(text.indexOf('(') + 1, text.lastIndexOf(')'))) as Map;
@@ -1003,8 +1003,8 @@ void main() {
 
     test('no result', () {
       final fixture = _sample('S06-search-empty');
-      expect(KugouLiveApi.searchRooms(fixture.body, callback: 'pureLive1'), isEmpty);
-      expect(_value('S06-search-empty', 'searchRooms(qzxqzxpurelivezz)'), isEmpty);
+      expect(KugouLiveApi.searchRooms(fixture.body, callback: 'swipeWorld1'), isEmpty);
+      expect(_value('S06-search-empty', 'searchRooms(qzxqzxswipeworldzz)'), isEmpty);
     });
 
     test('3.x JSONP rules', () {
@@ -1048,7 +1048,7 @@ void main() {
     test('the search URL is 3.x request', () {
       final requests = (_legacy('S06-search')['searchRooms(1, 30)'] as Map)['requests'] as List;
       expect(
-        '${KugouLiveApi.searchUrl('唱歌', 'pureLive1')}'.replaceFirst('callback=pureLive1', 'callback=<callback>'),
+        '${KugouLiveApi.searchUrl('唱歌', 'swipeWorld1')}'.replaceFirst('callback=swipeWorld1', 'callback=<callback>'),
         (requests.single as Map)['url'],
       );
     });

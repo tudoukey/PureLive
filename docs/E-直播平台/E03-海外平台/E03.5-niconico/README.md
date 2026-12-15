@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；升级落地（2026-09-29，[UPGRADES](../../../specs/UPGRADES.md) 17-1～17-6，另按统一原则填开播时间、受限类型和“按主播关注”）记在 [record.md](record.md)；评论由 D01.15 接上（17-3）
 - 旧编号：M4.17、M4.U.17、T02c.5
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；评论 [D01.15](../../../D-弹幕/D01-平台弹幕协议/D01.15-niconico弹幕/README.md)（用 `NiconicoDanmakuArgs`）；会话型输入的播放和录制在 G01.1、H01.1、H02.1（`live_media` 的配方）；3.x 关注的身份迁移在 J02.1（规则）和 I01.1（启动时的 `IdentityMigration`）；决定 D-001、D-017、D-018（见 [DECISIONS.md](../../../DECISIONS.md)）
-- 代码：`packages/live_core/lib/src/sites/niconico/`（`niconico_api.dart` 1195 行解析和观看页读取，`niconico_seat.dart` 296 行观看座位 WebSocket，`niconico_site.dart` 502 行请求编排）；应用里在 `apps/pure_live/lib/app/platforms.dart:168` 建 `NiconicoSite`，`:221` 接评论，`:265-271` 的 `identityResolver` 迁移旧关注；样本 `fixtures/niconico/`（13 组接口样本，3.x 冻结输出在 `legacy_expected.dart`；另有座位会话帧 `seat/S04-seat` 1 组，`danmaku/` 下 4 组评论样本归 D01.15）
+- 代码：`packages/live_core/lib/src/sites/niconico/`（`niconico_api.dart` 1195 行解析和观看页读取，`niconico_seat.dart` 296 行观看座位 WebSocket，`niconico_site.dart` 502 行请求编排）；应用里在 `apps/swipe_world/lib/app/platforms.dart:168` 建 `NiconicoSite`，`:221` 接评论，`:265-271` 的 `identityResolver` 迁移旧关注；样本 `fixtures/niconico/`（13 组接口样本，3.x 冻结输出在 `legacy_expected.dart`；另有座位会话帧 `seat/S04-seat` 1 组，`danmaku/` 下 4 组评论样本归 D01.15）
 
 ## 目标
 
@@ -58,6 +58,6 @@
 - 官方节目没有主播页，仍按节目号 `lv…` 关注，下一场对不上：平台的限制，没有任务管。
 - 匿名不能看的节目（私密、付费且没有免费开头、仅关注者）没有样本，按字段名 `isPrivate`、`payment`、`isFollowerOnly` 判断。没有任务管。
 - `nico.ms`、旧手机站链接没有实际请求过；同一个用户同时两场在播时 `watch/user/<id>` 给哪一场没核实；自定义名字的频道页 `ch.nicovideo.jp/<名字>` 要多一次请求，没有认。没有任务管。
-- 最近节目按开播时间倒序，翻页之间新开播的节目会把行挤到下一页：跨页去重已由列表页做了（`apps/pure_live/lib/shared/rooms/room_feed.dart:479` 按 `identityKey` 去重），平台层不用改。
+- 最近节目按开播时间倒序，翻页之间新开播的节目会把行挤到下一页：跨页去重已由列表页做了（`apps/swipe_world/lib/shared/rooms/room_feed.dart:479` 按 `identityKey` 去重），平台层不用改。
 - UPGRADES 里本平台的 17-1～17-6、附录 B 的 B-11 都已完成，没有“未排”的余项。
 - 海外平台在国内要代理，接口改版没有定期巡检任务，没有任务管。

@@ -4,7 +4,7 @@
 
 将分散控制条改为画面内控制、竖屏连续信息与场次、横屏单侧栏；新增共享ArchiveRecording与紧凑行。沿用原控制器、音频焦点、后台暂停、速率、进度、播放源和资源退役流程。切换场次等待旧会话销毁后再创建新会话。
 
-定向回归发现并修复：播放器dispose上报进度在父目录setState导致树锁定；画面按钮独立TextStyle覆盖浅色对比度；弹幕ListView嵌在无界滚动容器；TV页头固定56高度溢出。已有用例失败证据在本机/tmp/purelive-v5-first-tests.log及tests2.log，修复后的回归另录。
+定向回归发现并修复：播放器dispose上报进度在父目录setState导致树锁定；画面按钮独立TextStyle覆盖浅色对比度；弹幕ListView嵌在无界滚动容器；TV页头固定56高度溢出。已有用例失败证据在本机/tmp/swipeworld-v5-first-tests.log及tests2.log，修复后的回归另录。
 
 本阶段代码待完整门禁和原生候选包验证；未发布正式版，未操作用户手机。后续验证与发布证据记录于verify.md。
 

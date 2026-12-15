@@ -5,7 +5,7 @@
 - 来源：3.x 平台逐个重构（D-001）；升级落地（2026-09-29，[UPGRADES](../../../specs/UPGRADES.md) 2-1，另按统一原则补开播时间、核实别名大小写）；国内平台完善（2026-10-01）和附录 C 落地（C-5～C-8，其中 C-6 改在弹幕包）。过程都记在 [record.md](record.md)
 - 旧编号：M4.02、M4.U.2、T02a.2
 - 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)（房间身份大小写）；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；弹幕 [D01.3](../../../D-弹幕/D01-平台弹幕协议/D01.3-斗鱼弹幕/README.md)；租期拼接在 G 组；Cookie 和续期凭据的存储在 J02.1，Cookie 页的开关在 K01.1；巡检 [E01.6](../E01.6-国内五大平台巡检和修复/README.md)；决定 D-001、D-017、D-018（见 [DECISIONS.md](../../../DECISIONS.md)）
-- 代码：`packages/live_core/lib/src/sites/douyu/`（`douyu_api.dart` 883 行解析和签名，`douyu_site.dart` 568 行请求编排）；应用里在 `apps/pure_live/lib/app/platforms.dart:142` 建 `DouyuSite`（`:68` 的 `StoreDouyuLogin` 接续期凭据）；样本 `fixtures/douyu/`（33 组接口样本，含签名向量 S07、续期向量 S12；另有 `danmaku/` 下 4 组弹幕样本归 D01.3）
+- 代码：`packages/live_core/lib/src/sites/douyu/`（`douyu_api.dart` 883 行解析和签名，`douyu_site.dart` 568 行请求编排）；应用里在 `apps/swipe_world/lib/app/platforms.dart:142` 建 `DouyuSite`（`:68` 的 `StoreDouyuLogin` 接续期凭据）；样本 `fixtures/douyu/`（33 组接口样本，含签名向量 S07、续期向量 S12；另有 `danmaku/` 下 4 组弹幕样本归 D01.3）
 
 ## 目标
 

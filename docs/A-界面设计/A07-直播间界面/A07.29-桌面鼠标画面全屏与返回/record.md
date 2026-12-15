@@ -1,6 +1,6 @@
 # A07.29 桌面鼠标画面全屏与返回
 
-来源：https://github.com/wzgrx/PureLive/issues/53。
+来源：https://github.com/tudoukey/SwipeWorld/issues/53。
 
 ## 范围与方案
 

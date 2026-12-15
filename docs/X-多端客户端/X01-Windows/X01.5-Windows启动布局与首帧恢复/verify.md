@@ -10,4 +10,4 @@
 
 ![系统全屏实际视频](verify/windows-fullscreen.jpg)
 
-原GTX760、原Windows10、混合DPI多屏尚未取得；#47与本任务保持待真机。包、截图、恢复尺寸及日志摘要在仓库外`outputs/purelive-5425-20261031`。Windows恢复屏障回归旧异步callback行为失败、修复通过，现代all/14门禁通过。
+原GTX760、原Windows10、混合DPI多屏尚未取得；#47与本任务保持待真机。包、截图、恢复尺寸及日志摘要在仓库外`outputs/swipeworld-5425-20261031`。Windows恢复屏障回归旧异步callback行为失败、修复通过，现代all/14门禁通过。

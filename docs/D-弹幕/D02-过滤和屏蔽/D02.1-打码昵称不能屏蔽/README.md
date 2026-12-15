@@ -19,11 +19,11 @@
 
 | 方面 | 3.x（`git show v3.2.11:lib/...`，文件:行） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 长按面板的“屏蔽此用户” | `modules/live_play/widgets/danmaku/danmaku_message_actions.dart`：除本地弹幕外都有，打码昵称也有 | `apps/pure_live/lib/features/live_play/danmaku/message_panel.dart:169`：`name.isNotEmpty && !message.isLocal && !isMaskedViewerName(name)` 时才显示；列表长按和画面弹幕点按都走 `showRoomMessageActions`（`:20`） | 打码昵称不显示（做到） |
-| 打码判断 | 直播间控制器里的正则 `\*{2,}|＊{2,}`（`modules/live_play/controllers/danmaku_controller.dart:211`），只用来插提示 | `isMaskedViewerName`（`apps/pure_live/lib/shared/danmaku/masked_blocks.dart:7`）= 去两端空白后 `BilibiliDanmakuProtocol.isMaskedName`（`packages/live_danmaku/lib/src/sites/bilibili.dart:344`，同一正则 `:341`）；对所有平台生效（LOOK 直播的匿名模式也是“观***”） | 做到 |
+| 长按面板的“屏蔽此用户” | `modules/live_play/widgets/danmaku/danmaku_message_actions.dart`：除本地弹幕外都有，打码昵称也有 | `apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart:169`：`name.isNotEmpty && !message.isLocal && !isMaskedViewerName(name)` 时才显示；列表长按和画面弹幕点按都走 `showRoomMessageActions`（`:20`） | 打码昵称不显示（做到） |
+| 打码判断 | 直播间控制器里的正则 `\*{2,}|＊{2,}`（`modules/live_play/controllers/danmaku_controller.dart:211`），只用来插提示 | `isMaskedViewerName`（`apps/swipe_world/lib/shared/danmaku/masked_blocks.dart:7`）= 去两端空白后 `BilibiliDanmakuProtocol.isMaskedName`（`packages/live_danmaku/lib/src/sites/bilibili.dart:344`，同一正则 `:341`）；对所有平台生效（LOOK 直播的匿名模式也是“观***”） | 做到 |
 | 屏蔽表的匹配 | `_isBlocked`（`danmaku_controller.dart:252`）：整名相同（去空白、小写）就屏蔽 | `DanmakuBlockList`（`packages/live_danmaku/lib/src/filters/block_list.dart:13`）：打码昵称不进屏蔽集合（`:20-22`），其余同 3.x | 打码昵称不屏蔽任何人（做到） |
-| 已存的打码屏蔽 | 不清理 | `MaskedNameBlocks.cleanOnce`（`masked_blocks.dart:24`）：每次安装只跑一次，meta 键 `danmaku.maskedUserBlocksCleaned`（`:16`，值是清掉的个数）；清掉了才写 `danmaku.maskedUserBlocksNotice`（`:19`）；启动时调用（`apps/pure_live/lib/app/startup.dart:79`，出错只写日志） | 做到 |
-| 清理后的说明 | 没有 | 屏蔽管理组件打开时 `_takeMaskedNotice`（`apps/pure_live/lib/shared/danmaku/block_manager.dart:79`）取走提示，顶上一条“已清理 N 个打码昵称的屏蔽（它们会误伤其他观众）”带 ×（`_maskedNotice` `:90`）；取走即删，只出现一次；直播间“屏蔽管理”标签和设置的“弹幕屏蔽”页是同一个组件 | 做到 |
+| 已存的打码屏蔽 | 不清理 | `MaskedNameBlocks.cleanOnce`（`masked_blocks.dart:24`）：每次安装只跑一次，meta 键 `danmaku.maskedUserBlocksCleaned`（`:16`，值是清掉的个数）；清掉了才写 `danmaku.maskedUserBlocksNotice`（`:19`）；启动时调用（`apps/swipe_world/lib/app/startup.dart:79`，出错只写日志） | 做到 |
+| 清理后的说明 | 没有 | 屏蔽管理组件打开时 `_takeMaskedNotice`（`apps/swipe_world/lib/shared/danmaku/block_manager.dart:79`）取走提示，顶上一条“已清理 N 个打码昵称的屏蔽（它们会误伤其他观众）”带 ×（`_maskedNotice` `:90`）；取走即删，只出现一次；直播间“屏蔽管理”标签和设置的“弹幕屏蔽”页是同一个组件 | 做到 |
 | 手动添加打码昵称 | 3.x 设置里只有关键词页（`modules/shield/danmu_shield_page.dart`），没有添加用户的输入框 | 屏蔽管理同样没有添加用户的输入框（A08.1、A08.3：用户只能从长按弹幕屏蔽） | 任务书 c3 没有可拒绝的输入，改由过滤层兜底（见“结果”偏差 1） |
 
 ## 结果
@@ -40,13 +40,13 @@
 
 - 自动测试（新增 8 个，record“测试”）：
   - `packages/live_danmaku/test/message_filter_test.dart:31`：打码昵称不屏蔽任何人（连同名的打码昵称也不屏蔽），全名照旧屏蔽。
-  - `apps/pure_live/test/shared/masked_blocks_test.dart`（3 个）：打码判断（`**`、`＊＊`、两端空白）；清掉打码昵称、保留其他名字和顺序、关键词不动、只跑一次、提示只欠一次；没有打码昵称时不提示、不再跑。
-  - `apps/pure_live/test/features/shield/shield_page_test.dart:158`、`:184`：清理后的说明在最上面、个数对、× 能关、再打开不出现；没有清理时不提示。
-  - `apps/pure_live/test/features/live_play/live_play_popups_test.dart:980`：长按“观***”“ab＊＊”的弹幕没有“屏蔽此用户”，复制和屏蔽关键词还在，之后全名照旧能屏蔽并存进屏蔽表。
-  - `apps/pure_live/test/features/live_play/live_play_page_test.dart:327`：画面弹幕点按“观***”的面板没有“屏蔽此用户”。
+  - `apps/swipe_world/test/shared/masked_blocks_test.dart`（3 个）：打码判断（`**`、`＊＊`、两端空白）；清掉打码昵称、保留其他名字和顺序、关键词不动、只跑一次、提示只欠一次；没有打码昵称时不提示、不再跑。
+  - `apps/swipe_world/test/features/shield/shield_page_test.dart:158`、`:184`：清理后的说明在最上面、个数对、× 能关、再打开不出现；没有清理时不提示。
+  - `apps/swipe_world/test/features/live_play/live_play_popups_test.dart:980`：长按“观***”“ab＊＊”的弹幕没有“屏蔽此用户”，复制和屏蔽关键词还在，之后全名照旧能屏蔽并存进屏蔽表。
+  - `apps/swipe_world/test/features/live_play/live_play_page_test.dart:327`：画面弹幕点按“观***”的面板没有“屏蔽此用户”。
 - 真机：**待真机**，步骤在 [verify.md](verify.md)（record“要在 K90 上看的”5 条）。
 
 ## 留下的问题
 
-- `LiveRoomController.blockUser`（`apps/pure_live/lib/features/live_play/logic/room_controller.dart:997`）本身不检查打码昵称，只靠面板不给入口；以后有别的入口（例如多画面的长按）调用它时要一起判断。没有任务，记在 [D02 的已知问题](../README.md)。
+- `LiveRoomController.blockUser`（`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:997`）本身不检查打码昵称，只靠面板不给入口；以后有别的入口（例如多画面的长按）调用它时要一起判断。没有任务，记在 [D02 的已知问题](../README.md)。
 - “按发送者哈希只在本场屏蔽”（审查 B-1 的另一个建议）：没做；访客收到的 `info[0][7]` 发送者摘要可以做到本场屏蔽一个打码观众，但要新的屏蔽种类和界面。没有任务，有需要时在 V01 提议。

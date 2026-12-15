@@ -1,6 +1,6 @@
 # E03.21 接 E03.20：Windows 复用 Kick HTTP2 通道与桌面验收
 
-来源：[issue #26](https://github.com/wzgrx/PureLive/issues/26)。基线 d94f1c934（5.4.9 发布后），分支 ai/V02.26。
+来源：[issue #26](https://github.com/tudoukey/SwipeWorld/issues/26)。基线 d94f1c934（5.4.9 发布后），分支 ai/V02.26。
 
 ## 根因与范围
 

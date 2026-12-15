@@ -7,9 +7,9 @@
 - 管什么：
   - **工具链和依赖**（Z01）：`toolchain.env`（Flutter 3.47.7、Dart 3.13.5、Gradle 9.8.1、AGP 9.4.1、Kotlin 2.4.21、JDK 27、NDK 30.0.16248370、compileSdk 37.2、build-tools 37.0.0、platform-tools 37.0.1、cmdline-tools 23.0、CMake 4.1.2、mpv 0.41.0、FFmpeg 9.0.2、media_kit 上游提交）、根 `pubspec.yaml` 的 workspace（13 个成员）和 `dependency_overrides`（7 项，每项写了原因）、检查最新版的 `tools/check_latest/`。
   - **门禁**（Z02）：`tools/gate/gate.sh` 和它调用的三个检查脚本 `check_deps.py`（依赖方向）、`check_fixtures.py`（样本隐私）、`check_ui_structure.py`（界面结构，基线 `ui_baseline.json`），门禁自己的测试 `tools/gate/tests/`，Claude Code 钩子 `.claude/settings.json` 和 `tools/gate/hooks/format_dart.sh`。
-  - **清点和归属**（Z03）：`tools/ui/inventory.py`（3.x 和 pure_live_TV 的界面文件分到任务）、它生成的 `docs/inventory/UI.md`、`UI_FILES.md`，以及计划中的全项目归属清点（代码文件、功能点、设置项、平台、原生插件）。
-  - **构建和装机**（Z04）：Android 测试包和正式包怎么构建（`apps/pure_live/android/app/build.gradle.kts` 的三种构建类型）、录制用的 FFmpeg 包（`tools/ffmpeg_kit/`）、K90 装机和截图的助手（现在在仓库外的 `~/tools/pl-adb.sh`）。
-  - **多语言**（Z05）：`apps/pure_live/assets/translations/zh.json`、`en.json`（各 2545 个键）、`lib/i18n/i18n.dart`、翻译相关的测试 `test/i18n_test.dart`；运行时拼出来的键；平台层给界面的中文文字。
+  - **清点和归属**（Z03）：`tools/ui/inventory.py`（3.x 和 SwipeWorld_TV 的界面文件分到任务）、它生成的 `docs/inventory/UI.md`、`UI_FILES.md`，以及计划中的全项目归属清点（代码文件、功能点、设置项、平台、原生插件）。
+  - **构建和装机**（Z04）：Android 测试包和正式包怎么构建（`apps/swipe_world/android/app/build.gradle.kts` 的三种构建类型）、录制用的 FFmpeg 包（`tools/ffmpeg_kit/`）、K90 装机和截图的助手（现在在仓库外的 `~/tools/pl-adb.sh`）。
+  - **多语言**（Z05）：`apps/swipe_world/assets/translations/zh.json`、`en.json`（各 2545 个键）、`lib/i18n/i18n.dart`、翻译相关的测试 `test/i18n_test.dart`；运行时拼出来的键；平台层给界面的中文文字。
   - **文档和登记表**（Z06）：`docs/` 的结构、`docs/tasks.toml`、生成和检查脚本 `tools/docs/docs.py`、`docs/templates/`、`docs/CHANGELOG.md` 和文档版本标签（`docs-archive-2026-10-02`、`docs-v1`）。
   - **定期维护**（Z07）：[PROCESS.md](../PROCESS.md) 第 12 节表里“每月、每次发布后、每季度”的事：清理分支和工作区、发布后更新 STATUS 和路线、复查文档和决定。
 - 不管什么（归哪里）：
@@ -39,7 +39,7 @@
   - 没开始：Z01.2（每月依赖检查）、Z03.2（全项目归属清点）、Z03.3（清点脚本改新编号）、Z04.1（装机助手进仓库）、Z05.1（清理 18 个不用的翻译键）、Z05.2（英文界面里平台层的中文）、Z07.1～Z07.3（三种定期维护）。
   - **docs v2 正在进行**（2026-10-03 的骨架 `64046b98b`、10-07 起各组的重写），还没登记任务（维护者合并后登记 Z06.3）；`docs/tasks.toml` 第 1 行和 `docs/README.md` 还写“docs v1”，`CHANGELOG.md` 没有 v2。
 - 和 3.x 比：3.x 有 11 个 GitHub Actions 工作流（`.github/workflows/`，没有 push、PR 触发）、`tool/` 下 174 个脚本（多数一次性），版本散落在 `.fvmrc`、`pubspec.yaml`、工作流里，依赖方向靠约定；文档是根目录 `MAINTENANCE_POLICY.md`、`BUILD_POLICY.md`、`UPSTREAM_REVIEW_POLICY.md` 和 `docs/` 下的一次性报告。4.x 不用 Actions，只在本机构建；版本只在 `toolchain.env`；依赖方向、样本隐私、界面结构、文档都由门禁强制；文档按 20 组、一个登记表、生成的进度。
-- 主要的代码：`toolchain.env`、根 `pubspec.yaml`、`tools/gate/`（4 个脚本 + 3 个测试文件 23 个用例）、`tools/docs/docs.py`（571 行）、`tools/ui/inventory.py`（241 行）、`tools/check_latest/`（`lib/check_latest.dart` 255 行，1 个测试文件）、`tools/ffmpeg_kit/`（`fetch.sh`、`fetch.ps1`、`bundles.txt`）、`tools/timeshift/`、`apps/pure_live/assets/translations/`。
+- 主要的代码：`toolchain.env`、根 `pubspec.yaml`、`tools/gate/`（4 个脚本 + 3 个测试文件 23 个用例）、`tools/docs/docs.py`（571 行）、`tools/ui/inventory.py`（241 行）、`tools/check_latest/`（`lib/check_latest.dart` 255 行，1 个测试文件）、`tools/ffmpeg_kit/`（`fetch.sh`、`fetch.ps1`、`bundles.txt`）、`tools/timeshift/`、`apps/swipe_world/assets/translations/`。
 
 ## 当前重点和顺序
 
@@ -50,7 +50,7 @@
 ## 风险和注意
 
 - **门禁只减不增**：`tools/gate/ui_baseline.json` 的跨功能引用（现在 17 条）和直接写的颜色图标（现在 0）只能变少（PROCESS 第 12 节）；脚本发现“基线里有、代码里没了”也报错，逼着同时改基线。
-- **门禁运行时不要在同一份代码里构建正式包**（PROCESS 第 8 节第 5 条）：两边都会改 `.dart_tool/` 和生成的插件注册文件。门禁有全局锁 `${TMPDIR:-/tmp}/pure_live-gate.lock`，同一时间只跑一个，第二个最多等 1 小时。
+- **门禁运行时不要在同一份代码里构建正式包**（PROCESS 第 8 节第 5 条）：两边都会改 `.dart_tool/` 和生成的插件注册文件。门禁有全局锁 `${TMPDIR:-/tmp}/swipe_world-gate.lock`，同一时间只跑一个，第二个最多等 1 小时。
 - **代码里的文档路径检查有漏洞**：`docs.py` 按行用正则找 `docs/...`，路径在注释里换行时只匹配到行尾，16 处 `docs/README.md/`、`docs/TASKS.md/` 开头的坏路径因此没被拦住（Z06 已知问题）。
 - **悬空的工具引用**（已解决，2026-10-08）：`tools/live_cli` 由 E07.1 取回并按现在的接口重写（`probe`、`patrol`）；`docs/specs/ENGINEERING.md`、`tools/gate/check_deps.py`、`fixtures/README.md` 已改成和它一致（录样本的 `fixture capture` 仍在 `v4-archive`）。
 - **翻译键不要随手删**：4.0.0 清理时误删了刷新率说明的键，界面显示成键名（D-016）；D-024 定了这次不清理，以后先列运行时拼出来的键再删。

@@ -3,7 +3,7 @@
 ## 背景
 
 - 来源：清点。[specs/UI.md](../../../specs/UI.md) 第 5.4 节要求“v3 的快捷键全保留：空格和媒体键暂停、R 刷新、↑↓ 音量、Esc 依次关弹层、退全屏、返回”“右键等于长按；直播间滚轮调音量；控制层随鼠标移动显示、静止后隐藏；悬停显示按钮名称”，附录 A 第 13、14、16 条把它们列为必须保留的习惯。登记时的旧编号 T17b.1。
-- 现象：读代码发现一处和 3.x 不同——在直播间普通状态（不全屏、没有面板）按 Esc，3.x 离开直播间，4.x 什么都不做（`apps/pure_live/lib/features/live_play/live_play_page.dart:662-673` 的 `_back()` 没有这一支）。其他项大多已经有代码，但没有在 Windows 上实际按过，也没有逐项的测试。
+- 现象：读代码发现一处和 3.x 不同——在直播间普通状态（不全屏、没有面板）按 Esc，3.x 离开直播间，4.x 什么都不做（`apps/swipe_world/lib/features/live_play/live_play_page.dart:662-673` 的 `_back()` 没有这一支）。其他项大多已经有代码，但没有在 Windows 上实际按过，也没有逐项的测试。
 - 为什么现在做：第三档，等 Windows 开工（[D-004](../../../DECISIONS.md)）。前提是 [X01.3](../X01.3-Windows安装包和自动更新/README.md) 第一阶段让应用能在 Windows 上构建运行；第 1～2 阶段（读代码、写测试、修 Esc）不需要 Windows，可以提前做。
 - 已经做过的：C01.1（`0249e830e`）加了直播间快捷键；A07.11 的 F.1d 加了媒体键；A16.1 加了标题栏按钮的名称和键盘焦点框。
 
@@ -18,7 +18,7 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 直播间快捷键：`apps/pure_live/lib/features/live_play/live_play_page.dart:737-753`（`CallbackShortcuts`）：Esc → `_back`、F → 全屏、空格 → `togglePlayPause`、↑↓ → `setVolume(±0.05, save: true)`、R → `controller.load()`、媒体键。`_back()`（`:662-673`）顺序：桌面小窗回直播间 → 关面板 → 退全屏 → 关详情；`_poppable`（`:639-640`）为真时没有动作——**根因线索**：3.x 显式 `Navigator.maybePop`，4.x 的 Esc 被 `CallbackShortcuts` 接住后没有交给返回。
+- 直播间快捷键：`apps/swipe_world/lib/features/live_play/live_play_page.dart:737-753`（`CallbackShortcuts`）：Esc → `_back`、F → 全屏、空格 → `togglePlayPause`、↑↓ → `setVolume(±0.05, save: true)`、R → `controller.load()`、媒体键。`_back()`（`:662-673`）顺序：桌面小窗回直播间 → 关面板 → 退全屏 → 关详情；`_poppable`（`:639-640`）为真时没有动作——**根因线索**：3.x 显式 `Navigator.maybePop`，4.x 的 Esc 被 `CallbackShortcuts` 接住后没有交给返回。
 - 鼠标：滚轮音量 `features/live_play/player/player_gestures.dart:223`；小窗滚轮 `features/live_play/mini/mini_player.dart:199`；悬停 `features/live_play/player/player_view.dart:799`（`onHover` → `_touch()`，`:399`）；右键 `packages/live_ui/lib/src/widgets/live_room_card.dart:129`、`:692`，`features/live_play/danmaku/chat_list.dart:615`、`:706`，`features/multiview/widgets/cell_view.dart:84`。
 - 标签：`packages/live_ui/lib/src/widgets/scrollable_tab_bar.dart:145`（滚轮）；←→ 翻页 `features/favorite/favorite_page.dart:512`、`features/areas/platform_areas_view.dart:246`、`shared/rooms/room_grid.dart:585`；搜索平台行竖滚轮横向滚（`features/search/search_widgets.dart:83`，3.x 要按 Shift）。
 - 多画面 Esc：`features/multiview/multiview_page.dart:380`。设置页查找：`features/settings/settings_page.dart:237-239`。
@@ -34,11 +34,11 @@
 
 1. `AGENTS.md`、`docs/PROCESS.md`（第 5 节分阶段、第 8 节合并审查、第 14 节规则）。
 2. `docs/specs/ENGINEERING.md`；`docs/specs/UI.md` 第 5.4 节和附录 A。
-3. 本文件夹的 `README.md`；`docs/A-界面设计/A16-桌面界面/A16.1-桌面窗口/README.md`（标题栏按钮的键盘焦点）；`apps/pure_live/lib/features/live_play/live_play_page.dart`（`_back`、`_poppable`、快捷键）；`apps/pure_live/test/features/live_play/live_play_layouts_test.dart`（怎么在测试里切桌面平台）。
+3. 本文件夹的 `README.md`；`docs/A-界面设计/A16-桌面界面/A16.1-桌面窗口/README.md`（标题栏按钮的键盘焦点）；`apps/swipe_world/lib/features/live_play/live_play_page.dart`（`_back`、`_poppable`、快捷键）；`apps/swipe_world/test/features/live_play/live_play_layouts_test.dart`（怎么在测试里切桌面平台）。
 
 ## 范围
 
-- 可以改：`apps/pure_live/lib/features/live_play/live_play_page.dart`（快捷键和 `_back`）；缺快捷键的页面文件（只加按键处理）；`packages/live_ui/lib/src/widgets/scrollable_tab_bar.dart`（只在滚轮行为和 3.x 不一致时）；`apps/pure_live/test/` 下对应的测试；本文件夹的文档。
+- 可以改：`apps/swipe_world/lib/features/live_play/live_play_page.dart`（快捷键和 `_back`）；缺快捷键的页面文件（只加按键处理）；`packages/live_ui/lib/src/widgets/scrollable_tab_bar.dart`（只在滚轮行为和 3.x 不一致时）；`apps/swipe_world/test/` 下对应的测试；本文件夹的文档。
 - 不能改：其他组的界面和逻辑（直播间的布局、面板）；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义；Android 的返回（`PopScope`、预测返回手势，A07、O06 的）；不新增 3.x 没有的快捷键。
 
 ## 方案和阶段
@@ -84,10 +84,10 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
-- Windows 主机：`C:\Users\123\claude-work\pure_live` 拉取分支，`C:\Users\123\claude-work\flutter\bin\flutter.bat build windows --release`（在 `apps\pure_live` 里），运行 `build\windows\x64\runner\Release\pure_live.exe`；PowerShell 里设备参数写全 `--device-id=windows`。不碰 `D:\Soft` 下的 3.x。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- Windows 主机：`C:\Users\123\claude-work\swipe_world` 拉取分支，`C:\Users\123\claude-work\flutter\bin\flutter.bat build windows --release`（在 `apps\swipe_world` 里），运行 `build\windows\x64\runner\Release\swipe_world.exe`；PowerShell 里设备参数写全 `--device-id=windows`。不碰 `D:\Soft` 下的 3.x。
 - 分支 `ai/X01.1` 或本机工作区；提交信息以 `[X01.1]` 开头（英文）；不推 master。
-- 提交前：`apps/pure_live` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

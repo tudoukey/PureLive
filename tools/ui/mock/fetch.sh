@@ -4,15 +4,15 @@
 #           against their SHA-256; remix.ttf linked from the remixicon
 #           package in the pub cache (run `flutter pub get` once first).
 #   img/    sample pictures from images.txt (picsum.photos).
-# Downloads land in $PURE_LIVE_UI_MOCK_CACHE, else
-# ${XDG_CACHE_HOME:-~/.cache}/pure_live/ui_mock, once; later runs only link.
+# Downloads land in $SWIPE_WORLD_UI_MOCK_CACHE, else
+# ${XDG_CACHE_HOME:-~/.cache}/swipe_world/ui_mock, once; later runs only link.
 # Downloads honour HTTPS_PROXY. The Chinese font is the system's
 # "Noto Sans CJK SC" (Debian/Ubuntu: fonts-noto-cjk).
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../../.." && pwd)"
-cache="${PURE_LIVE_UI_MOCK_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/pure_live/ui_mock}"
+cache="${SWIPE_WORLD_UI_MOCK_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/swipe_world/ui_mock}"
 mkdir -p "$cache/fonts" "$cache/img" "$here/.cache"
 ln -sfn "$cache/fonts" "$here/.cache/fonts"
 ln -sfn "$cache/img" "$here/.cache/img"

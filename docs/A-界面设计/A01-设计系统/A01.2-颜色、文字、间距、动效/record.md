@@ -24,14 +24,14 @@
 ## 改了哪些文件
 
 - `packages/live_ui/lib/`：`live_ui.dart`、`theme/metrics.dart`（新）、`theme/live_theme.dart`、`theme/text_styles.dart`、`theme/live_colors.dart`；`widgets/` 的 `adaptive_panel`、`anchored_menu`、`app_chip`、`app_dialog`、`card_dialog`、`color_picker`、`count_button`、`focus_ring`、`jump_buttons`、`json_tree`、`live_room_card`、`page_title`、`pip_danmaku_preview`（只换圆角）、`qr_code_widget`、`refresh_view`、`settings_page_frame`、`settings_row`、`status_view`、`stream_menu_button`、`tab_label`。
-- `apps/pure_live/lib/`：`features/` 的 `about`、`areas`、`backup/log_page`、`history`、`iptv/iptv_cards`、`multiview`（页面、格子、控制、选房、工具栏）、`remote_receiver`、`search`、`settings`（外观、人数口径、数据工具、播放、对话框、编辑器、设置行外壳）、`tags/tag_tile`、`version`（版本页、版本历史、下载、Markdown）；`shared/danmaku/`（预设色、描边、设置行）、`shared/rooms/`（翻页栏、标签对话框）。
-- 测试：`packages/live_ui/test/metrics_test.dart`（新，6 条）、`theme_test.dart`；`apps/pure_live/test/features/version/version_page_test.dart`、`features/multiview/multiview_page_test.dart` 各加一条。
+- `apps/swipe_world/lib/`：`features/` 的 `about`、`areas`、`backup/log_page`、`history`、`iptv/iptv_cards`、`multiview`（页面、格子、控制、选房、工具栏）、`remote_receiver`、`search`、`settings`（外观、人数口径、数据工具、播放、对话框、编辑器、设置行外壳）、`tags/tag_tile`、`version`（版本页、版本历史、下载、Markdown）；`shared/danmaku/`（预设色、描边、设置行）、`shared/rooms/`（翻页栏、标签对话框）。
+- 测试：`packages/live_ui/test/metrics_test.dart`（新，6 条）、`theme_test.dart`；`apps/swipe_world/test/features/version/version_page_test.dart`、`features/multiview/multiview_page_test.dart` 各加一条。
 - 门禁：`tools/gate/check_ui_structure.py`、`tools/gate/tests/test_check_ui_structure.py`（第 5 条的测试）。
 
 ## 测试
 
 - `packages/live_ui`：`flutter test` 全过（新 6 条：主题圆角取自常量且数值不变、时长、字重、默认字号下设置类页面标题 20 / 标题栏标题 17 / 面板标题 17 / 行标题 15 / 说明 12 / 值 14、五个字号调到最大时 26 / 22.1 / 22.7 / 20 / 15 / 18、电视行 17 / 14 / 16 且跟着变）。
-- `apps/pure_live`：`flutter test` 全过，含 A05.1 的 `accessibility_test.dart`（对比度、触控、读屏在浅色、深色都还合格）。新两条：版本历史（标题 20、版本号 17 → 最大时 26、22.7）、关于（应用名 20 → 26）；多画面选房（标题 15、主播名 14、格子提示 13 → 20、18、17），竖屏、横屏、宽屏在最大字号下不溢出。
+- `apps/swipe_world`：`flutter test` 全过，含 A05.1 的 `accessibility_test.dart`（对比度、触控、读屏在浅色、深色都还合格）。新两条：版本历史（标题 20、版本号 17 → 最大时 26、22.7）、关于（应用名 20 → 26）；多画面选房（标题 15、主播名 14、格子提示 13 → 20、18、17），竖屏、横屏、宽屏在最大字号下不溢出。
 - `python3 tools/gate/check_ui_structure.py` 通过；`python3 -m unittest discover -s tools/gate/tests` 通过。
 
 ## 留下的

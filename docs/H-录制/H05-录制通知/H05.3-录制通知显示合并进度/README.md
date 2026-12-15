@@ -13,10 +13,10 @@
 
 | 方面 | 3.x（文件:行） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 合并进度 | `lib/recorder/services/video_processor_service.dart:26` 的事件流发进度，界面没接（功能清点 F-REC-13） | `packages/live_record/lib/src/recorder.dart:818-840` 的 `_mergePending`：`RecordTask.mergeProgress`（0～1，只在内存），第一次和每过一个整数百分比发一次变化（`persist: false`）；`apps/pure_live/lib/shared/record/record_state.dart:101` 的 `recordMergePercent` 取整 | 不变 |
-| 面板和录制中心 | 无 | `apps/pure_live/lib/shared/record/record_status_card.dart:410-430`：“正在整理文件”旁边显示百分比、图标画进度（H01.3） | 不变 |
-| 前台通知 | 3.x 原生 `android/app/src/main/kotlin/com/mystyle/pure_live/RecorderForegroundService.kt:229-247`：只有标题和正文（“直播录制进行中”），没有进度 | 文字：`apps/pure_live/lib/app/recording_notice.dart:22-56` 的 `recordNotificationContent`，一个直播间时标题按状态取（`:59-64` 的 `_oneTitleKey`，整理时“正在整理录像 · {name}”），正文是“标题 · 清晰度”（`:44`）；原生 `apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/RecorderForegroundService.kt:323-344` 的 `buildNotification` 只设标题、正文、按钮、计时 | 一个直播间在整理时：正文末尾加“42%”，并显示系统进度条（`Notification.Builder.setProgress`）；几个直播间时不显示进度条 |
-| 更新频率 | — | 任务列表一变 `RecordingNotices.changed`（`recording_notice.dart:147`）就调 `refresh`；`apps/pure_live/lib/platform/recording_platform.dart:216-228` 的 `refresh` 只在文字变了时发 `update` | 整理时最多每秒更新一次通知（系统对频繁更新会限流、丢更新） |
+| 合并进度 | `lib/recorder/services/video_processor_service.dart:26` 的事件流发进度，界面没接（功能清点 F-REC-13） | `packages/live_record/lib/src/recorder.dart:818-840` 的 `_mergePending`：`RecordTask.mergeProgress`（0～1，只在内存），第一次和每过一个整数百分比发一次变化（`persist: false`）；`apps/swipe_world/lib/shared/record/record_state.dart:101` 的 `recordMergePercent` 取整 | 不变 |
+| 面板和录制中心 | 无 | `apps/swipe_world/lib/shared/record/record_status_card.dart:410-430`：“正在整理文件”旁边显示百分比、图标画进度（H01.3） | 不变 |
+| 前台通知 | 3.x 原生 `android/app/src/main/kotlin/com/mystyle/swipe_world/RecorderForegroundService.kt:229-247`：只有标题和正文（“直播录制进行中”），没有进度 | 文字：`apps/swipe_world/lib/app/recording_notice.dart:22-56` 的 `recordNotificationContent`，一个直播间时标题按状态取（`:59-64` 的 `_oneTitleKey`，整理时“正在整理录像 · {name}”），正文是“标题 · 清晰度”（`:44`）；原生 `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/RecorderForegroundService.kt:323-344` 的 `buildNotification` 只设标题、正文、按钮、计时 | 一个直播间在整理时：正文末尾加“42%”，并显示系统进度条（`Notification.Builder.setProgress`）；几个直播间时不显示进度条 |
+| 更新频率 | — | 任务列表一变 `RecordingNotices.changed`（`recording_notice.dart:147`）就调 `refresh`；`apps/swipe_world/lib/platform/recording_platform.dart:216-228` 的 `refresh` 只在文字变了时发 `update` | 整理时最多每秒更新一次通知（系统对频繁更新会限流、丢更新） |
 
 ## 方案
 
@@ -31,7 +31,7 @@
 
 ## 验证
 
-- 自动测试：`apps/pure_live/test/platform/system_surfaces_test.dart`（已有 `recordNotificationContent` 的用例）加：一个任务 `processing`、`mergeProgress` 0.42 → 正文以“42%”结尾、`progress` 是 42、`since` 为空；两个任务时 `progress` 为空；`AndroidRecordKeepAlive.refresh` 在 1 秒内收到 0.42、0.43 只发一次 `update`（用假的方法通道）。原生改动没有单元测试，靠真机。
+- 自动测试：`apps/swipe_world/test/platform/system_surfaces_test.dart`（已有 `recordNotificationContent` 的用例）加：一个任务 `processing`、`mergeProgress` 0.42 → 正文以“42%”结尾、`progress` 是 42、`since` 为空；两个任务时 `progress` 为空；`AndroidRecordKeepAlive.refresh` 在 1 秒内收到 0.42、0.43 只发一次 `update`（用假的方法通道）。原生改动没有单元测试，靠真机。
 - 真机：待真机（brief 的真机步骤）。
 
 ## 留下的问题

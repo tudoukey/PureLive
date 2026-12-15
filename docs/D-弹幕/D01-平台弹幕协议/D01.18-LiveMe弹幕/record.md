@@ -8,7 +8,7 @@
 - 参考：
   - v3：`legacy/lib/core/site/liveme/liveme_site.dart` 的 `getDanmaku()` 返回 `EmptyDanmaku`，公告 `liveme_chat_notice`；
   - 归档 v4（`archive/v4`，6ba709135）：没有 LiveMe 弹幕（`packages/live_danmaku/lib/src/sites/` 下没有这个平台）；规格 `spec/sites/liveme.md` §7 只写了“`chatSystem = "3"`、`TCRoomId`，聊天走私有 IM SDK，匿名实时通道待确认”，§12 第 2 条待确认；
-  - pure_live_TV `e1cca224`：`lib/platforms/liveme/liveme_site.dart:38` 仍是 `EmptyDanmaku`，没有可参考的实现；
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/liveme/liveme_site.dart:38` 仍是 `EmptyDanmaku`，没有可参考的实现；
   - 没有录下的弹幕样本（`fixtures/liveme/` 只有 E03.8 的接口样本）；
   - 官网网页脚本（2026-09-29 北京时间 05:50 下载，下面提到的函数名都是压缩后的名字，官网更新后会变）：
     - 入口 `www.liveme.com/static/CLaEtC7T.js`（1.9 MB）：环境配置（`imUrls`）、IM 客户端类（日志前缀 `IMKit`）、protobuf 消息定义、`app-im-kit` 状态（何时建 IM 连接）；
@@ -59,7 +59,7 @@
 
 ## 与归档 v4、上游的差异
 
-没有差异：v3、归档 v4 和 pure_live_TV 都没有 LiveMe 弹幕，本模块也不接入。归档规格 §7、§12 第 2 条的“匿名实时通道待确认”现在有了答案：没有匿名通道（见“受阻的原因”）。
+没有差异：v3、归档 v4 和 SwipeWorld_TV 都没有 LiveMe 弹幕，本模块也不接入。归档规格 §7、§12 第 2 条的“匿名实时通道待确认”现在有了答案：没有匿名通道（见“受阻的原因”）。
 
 ## 登记方式
 

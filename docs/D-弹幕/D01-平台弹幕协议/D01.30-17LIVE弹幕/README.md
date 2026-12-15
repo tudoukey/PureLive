@@ -26,7 +26,7 @@
 
 | 方面 | 3.x（`~/ref/v3ref/lib/...`） | 现在 | 要做到 |
 |---|---|---|---|
-| 聊天 | `SeventeenLiveSite.getDanmaku() => EmptyDanmaku()`（`core/site/seventeenlive/seventeenlive_site.dart:38`）；进房时弹幕区一条状态“此平台的远端弹幕尚未接入……”（`modules/live_play/controllers/danmaku_controller.dart:146～150`）；3.x 的房间公告只有年龄提示 `seventeen_age_notice`（`seventeenlive_site.dart:101`），没有聊天公告 | `SeventeenLiveDanmakuConnection`（`packages/live_danmaku/lib/src/sites/seventeenlive.dart:878`）：时序（:900）、下播说明（:907）、`target`（:918）、`onOpen`（:934）、`onData`（:942）、`_attach`（:1023）、`onJoinTimeout`（:1035）、`_detached`（:1045）、`_tokenRefused`（:1071）、`_reauthorize`（:1083）；握手 `_Handshake`（:1107，`renew` :1149）；一次运行的 `_Chat`（:1175：记 4096 个 id :1181、续接键 `resumeKey` :1232、`firstSight` :1245）；应用登记在 `apps/pure_live/lib/app/platforms.dart:237`；平台 id 是 `17live`，类名不能以数字开头所以叫 `SeventeenLive` | 有评论和在线人数（已做） |
+| 聊天 | `SeventeenLiveSite.getDanmaku() => EmptyDanmaku()`（`core/site/seventeenlive/seventeenlive_site.dart:38`）；进房时弹幕区一条状态“此平台的远端弹幕尚未接入……”（`modules/live_play/controllers/danmaku_controller.dart:146～150`）；3.x 的房间公告只有年龄提示 `seventeen_age_notice`（`seventeenlive_site.dart:101`），没有聊天公告 | `SeventeenLiveDanmakuConnection`（`packages/live_danmaku/lib/src/sites/seventeenlive.dart:878`）：时序（:900）、下播说明（:907）、`target`（:918）、`onOpen`（:934）、`onData`（:942）、`_attach`（:1023）、`onJoinTimeout`（:1035）、`_detached`（:1045）、`_tokenRefused`（:1071）、`_reauthorize`（:1083）；握手 `_Handshake`（:1107，`renew` :1149）；一次运行的 `_Chat`（:1175：记 4096 个 id :1181、续接键 `resumeKey` :1232、`firstSight` :1245）；应用登记在 `apps/swipe_world/lib/app/platforms.dart:237`；平台 id 是 `17live`，类名不能以数字开头所以叫 `SeventeenLive` | 有评论和在线人数（已做） |
 | 协议 | 无 | `SeventeenLiveDanmakuProtocol`（:234）：`provider` 1（:239）、主机和备用主机（:242～245）、握手请求头（:260）、心跳 15 s、无消息 25 s、加入超时 10 s、拒绝上限 3（:268～279）、消息类型（:285～292）、续接常量（:297～307）、醒目留言 20 s（:313）、暂停通知（:319～322）、`grant`（:358）、`withToken`（:372）、`attach`（:379）、`reauthorize`（:388）、`decode`（:420）、`entry`（:561）、`superChat`（:617）、`payload`（:675）、`message`（:704）、`color`（:752）、`nameColor`（:763）、徽章字段（:774）、`badges`（:788） | 与归档 v4 对照，有意差异 15 条（record.md） |
 | 人数 | 详情有 `liveViewerCount` | `audience.dart:163` 仍是 `roomRealtime`（有累计）；进房后弹幕的 `LIVE`（38）实时更新同一口径 | — |
 | 参数 | 无 | `SeventeenLiveDanmakuArgs`（`packages/live_core/lib/src/sites/seventeenlive/seventeenlive_api.dart:46`），E03.15 给出 | — |
@@ -48,7 +48,7 @@
 ## 留下的问题
 
 - 名字颜色和徽章已经在 `LiveMessage.nameColor`、`badges` 里，聊天行还没显示：E06.2 第 2 阶段“名字颜色和徽章”（暂停中；颜色要过 D04.1 的对比度处理，见 E06.2 的 brief）。
-- 下播后主播重新开播（实测 `Close by low memory recycle` 后约 5 分钟重开）：这里第一次下播就结束连接；直播间每 60 秒刷新详情，弹幕连接结束后重连，已由 C01.1 的 B-24 做完（`apps/pure_live/lib/features/live_play/logic/room_controller.dart:785`；17LIVE 的参数只有房间号，刷新后照旧可用），没有真机结果。
+- 下播后主播重新开播（实测 `Close by low memory recycle` 后约 5 分钟重开）：这里第一次下播就结束连接；直播间每 60 秒刷新详情，弹幕连接结束后重连，已由 C01.1 的 B-24 做完（`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:785`；17LIVE 的参数只有房间号，刷新后照旧可用），没有真机结果。
 - 只读：不登录，不能发言，不订阅登录用户的个人频道（`streams:<房间>:users:<用户>`）：没有任务，本应用没有 17LIVE 账号。
 - 积压判断拿本机时间和 Ably 时间比，本机时钟偏差会让边界附近的几条标记不准（只影响去重闸门的年龄上限）：没有任务，去重闸门本身也是同一个前提。
 - 没有真机结果：没有任务；真机清单没有本平台弹幕的条目（见“验证”）。

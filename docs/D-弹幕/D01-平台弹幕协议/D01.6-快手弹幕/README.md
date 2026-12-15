@@ -29,14 +29,14 @@
 
 | 方面 | 3.x（`~/ref/v3ref/lib/core/danmaku/kuaishou_danmaku.dart`） | 现在（`packages/live_danmaku/lib/src/sites/kuaishou.dart`） | 要做到 |
 |---|---|---|---|
-| 入口 | `KuaishouDanmaku`（:45），`KuaishowSite.getDanmaku()`（`core/site/kuaishou/kuaishou_site.dart:50`） | `KuaishouDanmakuConnection`（:213）继承 `DanmakuConnectionBase`；应用登记在 `apps/pure_live/lib/app/platforms.dart:211`，传应用的 `LiveHttp` | 一致；请求走注入的 `LiveHttp` |
+| 入口 | `KuaishouDanmaku`（:45），`KuaishowSite.getDanmaku()`（`core/site/kuaishou/kuaishou_site.dart:50`） | `KuaishouDanmakuConnection`（:213）继承 `DanmakuConnectionBase`；应用登记在 `apps/swipe_world/lib/app/platforms.dart:211`，传应用的 `LiveHttp` | 一致；请求走注入的 `LiveHttp` |
 | 地址和请求头 | :50-51、:219-223 | `KuaishouDanmakuProtocol`（:57），地址 :60-62，请求头 :84-88 | 一致；录制的 10 次请求地址逐字相同 |
 | 开始重试 | :113 的 600、1400 ms，`Future.delayed` 停不下来 | `startRetryDelays`（:71），`start`（:220）用 `run.delay`，`close` 立即结束 | 一致；关闭更快 |
 | 退避和放弃 | `_maxReconnectAttempts = 8`（:53），判断在 :179 | `maxFailures`（:75）、`backoff`（:100），轮询 `follow`（:277） | 一致 |
 | 解析 | `parseFeedPayload`（:248），间隔 :261，sha1 id :277，“快手用户” :281 | `parse`（:123），`_comment`（:153），`anonymousUserName`（:81） | 一致 |
 | 坏时间 | 一条评论的时间超出范围让整个回答失败、cursor 不前进（:275、:285、:301、:138） | 只跳过这一条（`_maxMilliseconds`，:148） | 修好（3.x 问题 1） |
 | 开始失败的错误 | 一律 `CoreError` 等，直播间只记日志不提示 | 有类型：`TransportFailure`、`HttpStatusFailure`、`FormatException`、`KuaishouFeedRejected`（:15）；直播间 `room_controller.dart:839-844` 记日志，并在聊天区提示“弹幕服务器连接失败” | 错误有类型（Q01.1）；提示是 4.x 直播间统一的做法 |
-| 主地址超时 | 每次请求最多 20 s，3.x 直播间启动超时也是 20 s，备用地址来不及起作用（3.x 问题 2） | 每次请求仍 20 s；直播间启动超时改成 30 s（`apps/pure_live/lib/features/live_play/logic/room_controller.dart:100`，注释 :142-143 写明是为快手），多画面同样 30 s（`multiview_controller.dart:157`） | 主地址超时后备用地址还有 10 s |
+| 主地址超时 | 每次请求最多 20 s，3.x 直播间启动超时也是 20 s，备用地址来不及起作用（3.x 问题 2） | 每次请求仍 20 s；直播间启动超时改成 30 s（`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:100`，注释 :142-143 写明是为快手），多画面同样 30 s（`multiview_controller.dart:157`） | 主地址超时后备用地址还有 10 s |
 | 表情 | 3.x 打包了 `assets/emo/json/kuaishou.json` 但没读 | 房间页表情表（`KuaishouDanmakuArgs.emotes`）+ 本地表情包（S02.1） | 列表里显示表情图；飞行弹幕的表情图在 D03.2 |
 
 ## 结果
@@ -60,6 +60,6 @@
 - 主地址超时（而不是拒绝）时每次请求最多等 20 s（3.x 问题 2）：record.md 原来留给直播间定启动超时，现在直播间和多画面的启动超时都是 30 s（`room_controller.dart:100`、`multiview_controller.dart:157`），备用地址有机会接上，已解决，不另开任务；如果真机上仍见快手弹幕“弹幕服务器连接超时”，再看是否把每次请求的超时降到 10 s。
 - 礼物、醒目留言：移动端 feed 没有，桌面端 WebSocket 要签名，不做（附录 C-16，E01.5 候选 K-3）。
 - 进房的合规公告不显示（附录 C-15，E01.5 候选 K-2，不做：内容固定）。
-- 没有名字的评论者叫“快手用户”（`kuaishou.dart:81`），写死的中文，英文界面也是中文（pure_live_TV 用 `danmaku_anonymous_user`）：归 [Z05.2](../../../Z-工程文档和维护/Z05-多语言/Z05.2-英文界面里平台给的中文/README.md) 的 C 类（弹幕层的中文文字）。
+- 没有名字的评论者叫“快手用户”（`kuaishou.dart:81`），写死的中文，英文界面也是中文（SwipeWorld_TV 用 `danmaku_anonymous_user`）：归 [Z05.2](../../../Z-工程文档和维护/Z05-多语言/Z05.2-英文界面里平台给的中文/README.md) 的 C 类（弹幕层的中文文字）。
 - 时间为 0 或负数的评论仍按 1970 年，会被去重闸门当作过期丢掉（保持 3.x，录制里没有这种值）：没有任务。
 - 真机结果还没有：等 [S03.1](../../../S-质量和验证/S03-统一验证/S03.1-统一验证/README.md) 统一验证或下一次 K90 验证时补第 2 节第 1、7 条。

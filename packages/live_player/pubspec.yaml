@@ -1,5 +1,5 @@
 name: live_player
-description: Pure Live's player — binds live_media's playback core to mpv through the media_kit fork in third_party, runs the playback session (open, buffer, play, fail over, renew, seek, stop) and draws the video.
+description: SwipeWorld's player — binds live_media's playback core to mpv through the media_kit fork in third_party, runs the playback session (open, buffer, play, fail over, renew, seek, stop) and draws the video.
 publish_to: none
 version: 0.1.0
 

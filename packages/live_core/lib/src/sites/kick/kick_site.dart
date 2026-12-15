@@ -8,7 +8,7 @@ import 'package:live_net/live_net.dart';
 
 const _site = 'kick';
 
-/// The Kick adapter (pure_live_TV's `KickSite`, e1cca224; parsing in
+/// The Kick adapter (SwipeWorld_TV's `KickSite`, e1cca224; parsing in
 /// [KickApi]).
 ///
 /// Anonymous and read-only. Kick's API host refuses every

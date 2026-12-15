@@ -28,13 +28,13 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 1：`apps/pure_live/lib/shared/rooms/room_feed.dart`：`_collect`（`:459-488`）：`unchanged = fresh.isEmpty ? unchanged + 1 : 0`（`:482`），`hasMore = chunk.hasMore && chunk.rooms.isNotEmpty && unchanged < 2`（`:483`）。适配器：`packages/live_core/lib/src/sites/kilakila/kilakila_site.dart:146-190`（`idle`、`maxPagesWithoutNew = 3` `:59`）。测试：`apps/pure_live/test/features/popular/popular_test.dart:163`（“an empty page ends the list”，假平台第 3 页的 `hasMore` 要核对）。
-- 2：`apps/pure_live/lib/features/search/search_capability.dart:139`；`SearchCoverage.showcaseSnapshot`（`:20`）、说明键的选法（`:176-186`）；`mayIncludeOffline`（`:58-61`）`roomLookup` 算“可能有未开播”，`showcaseSnapshot` 不算（LOOK 的筛选只在推荐里，本来就没有未开播的）。LOOK 搜索：`packages/live_core/lib/src/sites/looklive/looklive_site.dart:225-260`。测试 `apps/pure_live/test/features/search/search_test.dart`。
-- 3：`apps/pure_live/lib/features/live_play/logic/room_controller.dart:807` `_danmakuStage`，`_syncDanmaku`（`:809-846`）；`packages/live_danmaku/lib/src/connection_base.dart:53-56` `connect` 对类型不符（含 null）抛 `ArgumentError`；`_syncDanmaku` 的 `on Object` 分支（`:839-845`）显示 `live_play_danmaku_connect_failed`。AcFun：`packages/live_core/lib/src/sites/acfun/acfun_site.dart:446-457`（付费直播没有 `data` 和 `danmakuData`）。
+- 1：`apps/swipe_world/lib/shared/rooms/room_feed.dart`：`_collect`（`:459-488`）：`unchanged = fresh.isEmpty ? unchanged + 1 : 0`（`:482`），`hasMore = chunk.hasMore && chunk.rooms.isNotEmpty && unchanged < 2`（`:483`）。适配器：`packages/live_core/lib/src/sites/kilakila/kilakila_site.dart:146-190`（`idle`、`maxPagesWithoutNew = 3` `:59`）。测试：`apps/swipe_world/test/features/popular/popular_test.dart:163`（“an empty page ends the list”，假平台第 3 页的 `hasMore` 要核对）。
+- 2：`apps/swipe_world/lib/features/search/search_capability.dart:139`；`SearchCoverage.showcaseSnapshot`（`:20`）、说明键的选法（`:176-186`）；`mayIncludeOffline`（`:58-61`）`roomLookup` 算“可能有未开播”，`showcaseSnapshot` 不算（LOOK 的筛选只在推荐里，本来就没有未开播的）。LOOK 搜索：`packages/live_core/lib/src/sites/looklive/looklive_site.dart:225-260`。测试 `apps/swipe_world/test/features/search/search_test.dart`。
+- 3：`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:807` `_danmakuStage`，`_syncDanmaku`（`:809-846`）；`packages/live_danmaku/lib/src/connection_base.dart:53-56` `connect` 对类型不符（含 null）抛 `ArgumentError`；`_syncDanmaku` 的 `on Object` 分支（`:839-845`）显示 `live_play_danmaku_connect_failed`。AcFun：`packages/live_core/lib/src/sites/acfun/acfun_site.dart:446-457`（付费直播没有 `data` 和 `danmakuData`）。
 - 4：`packages/live_core/lib/src/sites/baidulive/baidulive_site.dart:314-321`（进房 `withData: true`、刷新不传）；`baidulive_api.dart:907-935` `liveRoom({bool withData = false})`，`:933-934`。
-- 5：`apps/pure_live/lib/features/multiview/logic/multiview_controller.dart:486-490`、`:861-867` `_danmakuTarget`；六间房 `sixroom_site.dart:392-417`（`_detail(…, danmaku:)` `:392`、`:400`；录制 `:416`）；AcFun `acfun_site.dart:466-471`；克拉克拉 `kilakila_site.dart:300-337`（`_entered({withDanmaku = false})` `:300`、`:320`；录制 `:337`）。全部平台的录制详情：`grep -rn "getRoomDetailForRecording({required String roomId})" packages/live_core/lib/src/sites`（34 处）。
+- 5：`apps/swipe_world/lib/features/multiview/logic/multiview_controller.dart:486-490`、`:861-867` `_danmakuTarget`；六间房 `sixroom_site.dart:392-417`（`_detail(…, danmaku:)` `:392`、`:400`；录制 `:416`）；AcFun `acfun_site.dart:466-471`；克拉克拉 `kilakila_site.dart:300-337`（`_entered({withDanmaku = false})` `:300`、`:320`；录制 `:337`）。全部平台的录制详情：`grep -rn "getRoomDetailForRecording({required String roomId})" packages/live_core/lib/src/sites`（34 处）。
 - 6：`packages/live_store/lib/src/legacy/legacy_rules.dart`（`LegacyRules`，只有陈旧公告 `:11-14`、`:28`）；E02.9 记录的清理建议（`docs/E-直播平台/E02-其他国内平台/E02.9-京东直播/record.md` 第 265 行起）。
-- 7：`packages/live_core/lib/src/live_site.dart:26-27`；`packages/live_core/lib/src/live_danmaku.dart`；`packages/live_core/lib/live_core.dart:16`；测试 `grep -rn "getDanmaku\|EmptyDanmaku" packages/live_core/test`（37 个文件、47 处，例如 `sites/picarto_site_test.dart:118`、`live_site_test.dart:224`）；注释 `apps/pure_live/lib/app/services.dart:19`、`:57`、`:114`，`packages/live_danmaku/lib/src/registry.dart:42`，`packages/live_core/lib/src/sites/missevan/missevan_site.dart:27`，`fc2live/fc2live_site.dart:21`。
+- 7：`packages/live_core/lib/src/live_site.dart:26-27`；`packages/live_core/lib/src/live_danmaku.dart`；`packages/live_core/lib/live_core.dart:16`；测试 `grep -rn "getDanmaku\|EmptyDanmaku" packages/live_core/test`（37 个文件、47 处，例如 `sites/picarto_site_test.dart:118`、`live_site_test.dart:224`）；注释 `apps/swipe_world/lib/app/services.dart:19`、`:57`、`:114`，`packages/live_danmaku/lib/src/registry.dart:42`，`packages/live_core/lib/src/sites/missevan/missevan_site.dart:27`，`fc2live/fc2live_site.dart:21`。
 - 8：`packages/live_core/lib/src/sites/douyu/douyu_site.dart:73`；`packages/live_store/lib/src/settings/settings.dart:117`。
 
 ## 3.x 基线
@@ -53,7 +53,7 @@
 
 ## 范围
 
-- 可以改：`apps/pure_live/lib/shared/rooms/room_feed.dart`（只改 `:483` 和注释）；`features/search/search_capability.dart`（只改 LOOK 一行）；`features/live_play/logic/room_controller.dart`（只改 `_danmakuStage`）；`packages/live_core`（百度、六间房、AcFun、克拉克拉的适配器；新文件放占位名；删 `getDanmaku`；斗鱼注释）；`apps/pure_live/lib/app/services.dart`、`packages/live_danmaku/lib/src/registry.dart`（只改注释）；对应测试；本文件夹。
+- 可以改：`apps/swipe_world/lib/shared/rooms/room_feed.dart`（只改 `:483` 和注释）；`features/search/search_capability.dart`（只改 LOOK 一行）；`features/live_play/logic/room_controller.dart`（只改 `_danmakuStage`）；`packages/live_core`（百度、六间房、AcFun、克拉克拉的适配器；新文件放占位名；删 `getDanmaku`；斗鱼注释）；`apps/swipe_world/lib/app/services.dart`、`packages/live_danmaku/lib/src/registry.dart`（只改注释）；对应测试；本文件夹。
 - 不能改：存储的数据（占位名清理在 J06.2）；`mergeFrom`；弹幕协议；多画面控制器的逻辑（只靠平台层补参数）；其他平台的搜索能力；设置键名和含义（D-018）；翻译文件（D-024：不删不加）；版本号、`assets/version.json`、`assets/releases.json`；签名配置。
 
 ## 方案和阶段
@@ -94,9 +94,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/E05.4` 或本机工作区；提交信息以 `[E05.4]` 开头（英文）；不推 master。
-- 提交前：改过的包（`packages/live_core`、`apps/pure_live`、只改注释的 `packages/live_danmaku`）跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/pure_live` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：改过的包（`packages/live_core`、`apps/swipe_world`、只改注释的 `packages/live_danmaku`）跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

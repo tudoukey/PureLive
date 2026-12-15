@@ -20,7 +20,7 @@
 - `packages/live_store/lib/src/settings/setting.dart`：`Setting.read`（`:59`）= `decode` → `normalize`；`IntSetting.normalize`（`:113`）只夹紧。
 - `packages/live_store/lib/src/settings/settings.dart`：`historyLimit`（`min: 0`）、`videoFitIndex`（`0～5`）、`proxyPort`、`appProxyPort`（`1～65535`）、`danmakuFontWeight`、`pipDanmakuFontWeight`（`100～900`）。
 - `packages/live_store/lib/src/rooms.dart:218`：设历史条数时负数已经换成默认值，只是读的时候没有。
-- 画弹幕时粗细按 `~/ 100` 截断：`apps/pure_live/lib/shared/danmaku/danmaku_overlay.dart:770`、`packages/live_ui/lib/src/widgets/pip_danmaku_preview.dart:170`。
+- 画弹幕时粗细按 `~/ 100` 截断：`apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart:770`、`packages/live_ui/lib/src/widgets/pip_danmaku_preview.dart:170`。
 
 ## 3.x 基线
 
@@ -63,9 +63,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`（本机）或按 `toolchain.env` 装 Flutter。
+- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter。
 - 分支 `ai/J01.3` 或本机工作区；提交信息以 `[J01.3]` 开头（英文）；不推 master。
-- 提交前：`packages/live_store` 跑 `dart format --output=none --set-exit-if-changed .`、`dart analyze --fatal-infos`、`dart test`；`apps/pure_live` 跑全部 `flutter test`（读设置的地方多）；`python3 tools/docs/docs.py --check`。
+- 提交前：`packages/live_store` 跑 `dart format --output=none --set-exit-if-changed .`、`dart analyze --fatal-infos`、`dart test`；`apps/swipe_world` 跑全部 `flutter test`（读设置的地方多）；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

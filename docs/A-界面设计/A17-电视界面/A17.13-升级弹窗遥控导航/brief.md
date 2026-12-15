@@ -1,6 +1,6 @@
 # A17.13 接 A17.10：升级弹窗说明区和操作键遥控可达
 
-来源：[issue #37](https://github.com/wzgrx/PureLive/issues/37)。从 5.4.12 完整收尾的主分支开始；计划在同一提交构建 5.4.13+5117。
+来源：[issue #37](https://github.com/tudoukey/SwipeWorld/issues/37)。从 5.4.12 完整收尾的主分支开始；计划在同一提交构建 5.4.13+5117。
 
 ## 清点与方案
 

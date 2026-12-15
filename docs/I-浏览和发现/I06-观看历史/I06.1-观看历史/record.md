@@ -1,7 +1,7 @@
 # I06.1 页面：观看历史
 
 - 日期：2026-10-01
-- 目录：`apps/pure_live/lib/features/history/`（路由 `RoutePath.kHistory`，类名和构造参数不变）
+- 目录：`apps/swipe_world/lib/features/history/`（路由 `RoutePath.kHistory`，类名和构造参数不变）
 - v3 来源：标签 `v3.2.11` 的 `lib/modules/history/history_page.dart`（407 行）、`lib/common/services/settings/history_controller.dart`（236 行，存储部分已在 J02.1 变成 `HistoryStore`）、`lib/common/widgets/room_card.dart` 里卡片的点击和长按菜单
 - 用到的包：`live_store`（`store.history`、`store.follows`、设置）、`live_core`（`LiveRoom`、平台登记）、`live_ui`（`RoomCard`、`EmptyView`、`AppStatusView`、文字样式、`PlatformLogo`）
 
@@ -86,7 +86,7 @@ v3 其他读写历史的地方不在本页：直播间进房后记录（`live_pl
 
 ## 测试
 
-`apps/pure_live/test/pages/history/history_page_test.dart`，9 个（加速流程，只测主要路径；内存库 `LiveStore.memory()`，加载器和时钟用页面 provider 替换）：
+`apps/swipe_world/test/pages/history/history_page_test.dart`，9 个（加速流程，只测主要路径；内存库 `LiveStore.memory()`，加载器和时钟用页面 provider 替换）：
 
 | 用例 | 内容 |
 |---|---|

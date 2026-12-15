@@ -33,7 +33,7 @@
 
 | 方面 | 3.x（`~/ref/v3ref/lib/core/danmaku/huya_danmaku.dart`） | 现在（`packages/live_danmaku/lib/src/sites/huya.dart`） | 要做到 |
 |---|---|---|---|
-| 入口 | `HuyaDanmaku`（:29），`HuyaSite.getDanmaku()`（`core/site/huya/huya_site.dart:42`） | `HuyaDanmakuConnection`（:314）继承 `DanmakuSocketConnection`；应用登记在 `apps/pure_live/lib/app/platforms.dart:208` | 一致（已做） |
+| 入口 | `HuyaDanmaku`（:29），`HuyaSite.getDanmaku()`（`core/site/huya/huya_site.dart:42`） | `HuyaDanmakuConnection`（:314）继承 `DanmakuSocketConnection`；应用登记在 `apps/swipe_world/lib/app/platforms.dart:208` | 一致（已做） |
 | 地址、心跳 | `serverUrl`（:73），`heartbeatTime = 60 * 1000`（:49） | `endpoint`（:68），`heartbeatInterval`（:71），`socketPolicy`（:325） | 一致 |
 | 注册包、心跳包 | `getJoinData`（:135），加入在 :131 | `HuyaDanmakuProtocol`（:66）的 `register`（:132）、`heartbeat`（:143）；`onOpen`（:341）就绪、注册、心跳 | 和 3.x、录制逐字节相同 |
 | 聊天、热度 | uri 1400（:193）、8006（:207） | `chatUri`（:86）、`popularityUri`（:90），读法 `_chat`（:237）、`_popularity`（:283） | 一致；颜色按修正后的 `numberToColor` |
@@ -66,5 +66,5 @@
 - 同一观众 2.5 s 内重复的弹幕现在每条都显示（和网页一致），想合并的用户打开“折叠重复弹幕”（D01.1 的 `RepeatedDanmakuFilter`，默认关）；这是 B-4 的有意变化，没有任务。
 - 主播 UID 为 0 时照样注册 `live:0`（3.x 如此）；E01.3 只给直播中的房间弹幕参数，实际不会发生，没有任务。
 - 进场、贵宾席不显示（3.x 也不显示），没有任务；礼物按 B-21 在聊天列表里单独一行显示（C01.2，弹幕设置“在聊天列表显示礼物”可关），不上飞行弹幕。
-- 电视端要不要把虎牙弹幕统一成白色（pure_live_TV 的做法）：留给电视端设计 [A17.4](../../../A-界面设计/A17-电视界面/A17.4-电视直播间/README.md)（电视直播间）时决定。
+- 电视端要不要把虎牙弹幕统一成白色（SwipeWorld_TV 的做法）：留给电视端设计 [A17.4](../../../A-界面设计/A17-电视界面/A17.4-电视直播间/README.md)（电视直播间）时决定。
 - 真机结果还没有：等 [S03.1](../../../S-质量和验证/S03-统一验证/S03.1-统一验证/README.md) 统一验证或下一次 K90 验证时补第 2 节第 1 条。

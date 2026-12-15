@@ -2,7 +2,7 @@
 
 ## 2026-10-08 第一轮（阶段 1、2，阶段 3 抽看）
 
-- 构建：master `070adacc1` 的 profile 测试包（`com.mystyle.purelive.v4dev`，arm64 装在 K90，x86_64 装在模拟器）。
+- 构建：master `070adacc1` 的 profile 测试包（`com.tudoukey.swipeworld.v4dev`，arm64 装在 K90，x86_64 装在模拟器）。
 - 设备：
   - 模拟器：本机 Android 16（API 36）x86_64，1200×2608、480 dpi（和 K90 同尺寸），带窗口、`-gpu host`。Android 17 镜像的 surfaceflinger 每 5 秒崩一次（`hasReadColorBufferDma` 断言），不能用；无窗口的 swiftshader 一开应用渲染线程就崩。模拟器上直播画面和弹幕都出不来，只能看不依赖播放的界面。
   - K90：另一个会话（Hongguo Media）也在用这台手机，约好时间段后用了约 30 分钟；结束时旋转设置恢复成原样（自动旋转开、`user_rotation=0`）。
@@ -28,8 +28,8 @@
 
 ## 根因线索
 
-- 08：进横屏全屏用 `SCREEN_ORIENTATION_SENSOR_LANDSCAPE`（`apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/SystemAccessPlugin.kt:112-114`，D-023）；退出时 `_restoreSystemUi(upright: false)` 只设 `setPreferredOrientations(const [])`（`apps/pure_live/lib/features/live_play/live_play_page.dart:595-599`），只有菜单“横屏全屏”进的（`_restorePortrait`）才先转回竖屏。K90 上自动旋转关着时，系统把 `user_rotation` 从 0 改成了 3，于是 UNSPECIFIED 也停在横屏。
-- 01：热门的平台标签是可滚动的 `ScrollableTabBar`（`apps/pure_live/lib/features/popular/popular_page.dart:183-191`），右边紧接着 ⌄ 按钮，没有渐隐；A06.1 c4 在右上加了搜索和“更多”后标题区变窄。
+- 08：进横屏全屏用 `SCREEN_ORIENTATION_SENSOR_LANDSCAPE`（`apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/SystemAccessPlugin.kt:112-114`，D-023）；退出时 `_restoreSystemUi(upright: false)` 只设 `setPreferredOrientations(const [])`（`apps/swipe_world/lib/features/live_play/live_play_page.dart:595-599`），只有菜单“横屏全屏”进的（`_restorePortrait`）才先转回竖屏。K90 上自动旋转关着时，系统把 `user_rotation` 从 0 改成了 3，于是 UNSPECIFIED 也停在横屏。
+- 01：热门的平台标签是可滚动的 `ScrollableTabBar`（`apps/swipe_world/lib/features/popular/popular_page.dart:183-191`），右边紧接着 ⌄ 按钮，没有渐隐；A06.1 c4 在右上加了搜索和“更多”后标题区变窄。
 
 ## 停在哪
 

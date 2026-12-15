@@ -4,7 +4,7 @@
 
 ## 背景与验收
 
-来源：issue [23](https://github.com/wzgrx/PureLive/issues/23)。
+来源：issue [23](https://github.com/tudoukey/SwipeWorld/issues/23)。
 
 全屏 PlayerView 和 RoomPanelKind 没有醒目留言入口；原 SuperChatList 仅在聊天区打开。控制器已提供活动 superChats 和最多 500 条会话历史。
 
@@ -12,11 +12,11 @@
 
 ## 可改范围
 
-- apps/pure_live/lib/features/live_play/
-- apps/pure_live/lib/features/settings/settings_catalog.dart
-- apps/pure_live/assets/translations/
+- apps/swipe_world/lib/features/live_play/
+- apps/swipe_world/lib/features/settings/settings_catalog.dart
+- apps/swipe_world/assets/translations/
 - packages/live_store/lib/src/settings/settings.dart
-- apps/pure_live/test/features/live_play/
+- apps/swipe_world/test/features/live_play/
 
 ## 阶段与测试
 
@@ -26,4 +26,4 @@
 4. 写逐端真机步骤；不能验证的停在待真机，不据模拟器推定真机通过。分支 ai/V02.21，不推 master，不改版本与更新文件。
 
 
-电视实现同时覆盖 apps/pure_live/lib/tv/room/ 和 apps/pure_live/test/tv/；与主播放器复用同一 SC 列表、同一设置和会话历史，电视方向键只滚动留言，不换台。
+电视实现同时覆盖 apps/swipe_world/lib/tv/room/ 和 apps/swipe_world/test/tv/；与主播放器复用同一 SC 列表、同一设置和会话历史，电视方向键只滚动留言，不换台。

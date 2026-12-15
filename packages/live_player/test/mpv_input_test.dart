@@ -30,7 +30,7 @@ void main() {
     'http://127.0.0.1:49815/fixture.mp4',
     'rtsp://fixture.invalid:8554/live',
     'udp://239.255.54.15:49816',
-    'file:///tmp/purelive-fixture.ts',
+    'file:///tmp/swipeworld-fixture.ts',
     'data:application/octet-stream;base64,AA==',
   ]) {
     test('a reused engine clears the RTP container override before $address', () async {

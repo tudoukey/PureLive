@@ -1,6 +1,6 @@
 # V02.53 电视独立设置页统一
 
-来源：[#61](https://github.com/wzgrx/PureLive/issues/61)。
+来源：[#61](https://github.com/tudoukey/SwipeWorld/issues/61)。
 
 ## 评估
 
@@ -8,9 +8,9 @@
 
 ## 代码入口
 
-- [tv_router.dart](../../../../apps/pure_live/lib/routes/tv_router.dart)
-- [tv_settings_section_page.dart](../../../../apps/pure_live/lib/tv/settings/tv_settings_section_page.dart)
-- [tv_settings_style.dart](../../../../apps/pure_live/lib/tv/settings/tv_settings_style.dart)
+- [tv_router.dart](../../../../apps/swipe_world/lib/routes/tv_router.dart)
+- [tv_settings_section_page.dart](../../../../apps/swipe_world/lib/tv/settings/tv_settings_section_page.dart)
+- [tv_settings_style.dart](../../../../apps/swipe_world/lib/tv/settings/tv_settings_style.dart)
 
 ## 当前进度
 

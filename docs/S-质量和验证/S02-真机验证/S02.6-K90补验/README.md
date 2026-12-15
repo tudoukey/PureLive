@@ -36,10 +36,10 @@
 
 ## 3.x 和现状
 
-| 方面 | 3.x（`v3.2.11:lib/`，文件:行） | 现在（`apps/pure_live/lib/`，文件:行） | 要做到 |
+| 方面 | 3.x（`v3.2.11:lib/`，文件:行） | 现在（`apps/swipe_world/lib/`，文件:行） | 要做到 |
 |---|---|---|---|
 | 屏幕常亮 | `modules/live_play/controllers/live_play_controller.dart:177-179`、`:252-260`：`WakelockPlus` 跟 `enableScreenKeepOn`，直播间里一直亮（暂停也亮） | `packages/live_player/lib/src/screen_wake.dart:9` 的 `ScreenWake` 计数；`video_view.dart:79` 只在播放或缓冲时请求；直播间 `features/live_play/player/player_view.dart:503` 读设置，小窗 `mini/floating_window.dart:187`（O05.1） | 开时 3 分钟不灭屏；关时按系统超时灭屏；暂停后按系统超时灭屏（确认过的差别） |
-| 返回 | `modules/live_play/services/android_predictive_back_service.dart:7`、`live_play_back_scope.dart` | `features/live_play/logic/predictive_back.dart:15` 的 `RoomBackChannel`（通道 `pure_live/predictive_back`，`MainActivity.kt:92`）；`live_play_page.dart:262` 打开时接管，`:646` 的 `_nativeBack` 按顺序处理（C03.1） | 手势返回和返回键都按“对话框 → 面板 → 全屏 → 退出直播间”一级一级退 |
+| 返回 | `modules/live_play/services/android_predictive_back_service.dart:7`、`live_play_back_scope.dart` | `features/live_play/logic/predictive_back.dart:15` 的 `RoomBackChannel`（通道 `swipe_world/predictive_back`，`MainActivity.kt:92`）；`live_play_page.dart:262` 打开时接管，`:646` 的 `_nativeBack` 按顺序处理（C03.1） | 手势返回和返回键都按“对话框 → 面板 → 全屏 → 退出直播间”一级一级退 |
 | 投屏 | `modules/live_play/dialogs/live_dlna_dialog.dart:6` | `features/live_play/dialogs/stream_dialogs.dart:146`（`StreamUse.cast`，`:336` 先申请本地网络权限）；`packages/live_cast` 的 `DlnaCastController`；电视上显示“主播名 - 标题”（E06.1 第 5 条） | 同一 Wi-Fi 的电视或盒子出现在列表里，投出去能播 |
 | 多画面 | `modules/multiview/multiview_page.dart:36`、`multiview_controller.dart:73` | `features/multiview/multiview_page.dart:41`、`logic/multiview_controller.dart:155-162`（手机最多 4 格）；沉浸 `multiview_page.dart:402`（N01.1、A13.2） | 2×2 放 4 个国内直播同时播不卡，点格切换声音，沉浸、全屏可进可退，返回安全退出 |
 | 网页搜索 | `modules/search/web_search_controller.dart:19` | `shared/in_app_web.dart:45` 的 `InAppWebPage`（flutter_inappwebview 预发布版，O03.1） | 打开平台网页、进到直播间页时询问是否进入，进入后正常播放 |
@@ -50,7 +50,7 @@
 | 移动网络提示 | `common/base/base_page_view.dart:258`（每次请求前查网络 `base_controller.dart:29-47`） | `app/network.dart:73` 的 `MobileDataNotice`（只在刷新前 `precheck` `:82`）、`shared/rooms/room_grid.dart:234` 的提示“您当前正在使用移动蜂窝流量，请注意流量消耗。”和“不再显示” | 用移动数据刷新列表时出现，“不再显示”后本次运行不再出现 |
 | 关注的定时和回前台刷新 | `modules/favorite/favorite_controller.dart`：冷却 5 分钟 `:43`、回到前台 15 秒 `:48`、10 秒超时 `:49` | `features/favorite/follow_refresher.dart`（并发上限、10 秒超时、5 分钟冷却）；设置 `autoRefreshFavorite`、`autoRefreshInterval`（默认 30 分钟，5～360）、`refreshFavoriteOnResume`（默认开）（I04.1） | 定时到了静默刷新；回前台刷新，15 秒内不重复 |
 | 弹幕（国内） | 3.x 各平台的弹幕 | `packages/live_danmaku/lib/src/sites/`；D01 的 28 个“完成”任务没有单独的 K90 记录，CHECKLIST 第 2 节原来只列国内五大平台 | 国内五大平台的连接、断网、设置、屏蔽、列表、点按、醒目留言都有结果；其他 9 个国内平台各抽查 2 分钟 |
-| 系统界面（A14.1） | 3.x 的通知、图标、启动画面 | 原生 `apps/pure_live/android/app/src/main/`：`res/drawable/ic_stat_playback.xml`、`ic_stat_recording.xml`、`ic_pip_play.xml`、`res/mipmap-anydpi-v26/ic_launcher.xml`、`res/values-v31/styles.xml`、`ShareIntakePlugin.kt:139`（快捷方式） | c2、c7～c15 都有 K90 结果（S02.2 只看过 c3、c4、c6 和 c12 的一部分） |
+| 系统界面（A14.1） | 3.x 的通知、图标、启动画面 | 原生 `apps/swipe_world/android/app/src/main/`：`res/drawable/ic_stat_playback.xml`、`ic_stat_recording.xml`、`ic_pip_play.xml`、`res/mipmap-anydpi-v26/ic_launcher.xml`、`res/values-v31/styles.xml`、`ShareIntakePlugin.kt:139`（快捷方式） | c2、c7～c15 都有 K90 结果（S02.2 只看过 c3、c4、c6 和 c12 的一部分） |
 
 ## 方案
 
@@ -62,11 +62,11 @@
 
 ## 性能任务：测量
 
-无：这是功能验证。多画面 4 路时顺带记下 `adb shell dumpsys gfxinfo com.mystyle.purelive.v4dev` 的掉帧数、播放器复用时记下 `dumpsys meminfo` 的 PSS，留给 R 组参考，不作为验收。
+无：这是功能验证。多画面 4 路时顺带记下 `adb shell dumpsys gfxinfo com.tudoukey.swipeworld.v4dev` 的掉帧数、播放器复用时记下 `dumpsys meminfo` 的 PSS，留给 R 组参考，不作为验收。
 
 ## 验证
 
-- 自动测试：无新增（各功能的测试在原任务里：`apps/pure_live/test/features/live_play/room_extras_test.dart`、`test/intake_test.dart`、`test/platform/system_surfaces_test.dart`、`test/features/favorite/favorite_test.dart`、`packages/live_player/test/` 的常亮用例、`packages/live_danmaku/test/` 的各平台用例等）。
+- 自动测试：无新增（各功能的测试在原任务里：`apps/swipe_world/test/features/live_play/room_extras_test.dart`、`test/intake_test.dart`、`test/platform/system_surfaces_test.dart`、`test/features/favorite/favorite_test.dart`、`packages/live_player/test/` 的常亮用例、`packages/live_danmaku/test/` 的各平台用例等）。
 - 真机：本任务就是真机验证，步骤见 [brief.md](brief.md)；做完写 `verify.md`。
 
 ## 留下的问题

@@ -20,7 +20,7 @@
     - `spec/sites/acfun.md` 第 7 节。协议出自 `live.acfun.cn` 播放页脚本（2026-09-27 下载），再用这份录制核对；
     - 回归条目 REG-ACFUN-001、007；
     - 录制工具的脱敏规则 `tools/live_cli/lib/src/danmaku/scrub_acfun.dart`。
-  - pure_live_TV `e1cca224`：`lib/platforms/acfun/acfun_site.dart` 仍是 `EmptyDanmaku`，没有可参考的实现。
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/acfun/acfun_site.dart` 仍是 `EmptyDanmaku`，没有可参考的实现。
   - 2026-09-29 只读实测：匿名，直连，用本实现连推荐里人数最多的在播房间两次（70 s、280 s），见“实测”。
 
 ## 做法

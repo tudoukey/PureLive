@@ -1,7 +1,7 @@
 # O05.2 横屏全屏随手机方向翻转：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.mystyle.purelive.v4dev`，合并后的 master，提交 ……（包含 `3c1aa45ee` 的任一提交；profile / debug）
+- 构建：`com.tudoukey.swipeworld.v4dev`，合并后的 master，提交 ……（包含 `3c1aa45ee` 的任一提交；profile / debug）
 - 日期：YYYY-MM-DD；验证人：……
 - 准备：关注里有一个横屏画面的直播间（例如哔哩哔哩）和一个竖屏主播（抖音）；设置 → 视频 →“进入全屏时的方向”先是默认“跟随直播源（推荐）”；首页 → 多画面里放 2 个直播间。每次点按前确认前台是测试包。截图放本文件夹的 `verify/`（翻转前后各一张）。
 - 查方向值（可选）：`adb shell dumpsys activity activities | grep -i requestedOrientation`（`SENSOR_LANDSCAPE` = 6、`PORTRAIT` = 1、`UNSPECIFIED` = -1）；`adb shell dumpsys window displays | grep -i rotation`（横着两边分别是 1 和 3）。

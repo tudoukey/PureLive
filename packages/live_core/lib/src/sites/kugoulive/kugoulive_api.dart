@@ -500,7 +500,7 @@ abstract final class KugouLiveApi {
         'doubleLiveFirst': '1',
         'sysVersion': '0',
         'platform': '7',
-        'device': 'PureLive-Web',
+        'device': 'SwipeWorld-Web',
         'channel': '0',
         'version': '99999',
         'longitude': '0',

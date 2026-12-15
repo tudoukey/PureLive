@@ -1,6 +1,6 @@
 // Native harness: link the production shutdown helper without Flutter.
 // Run only in generated directories; each directory must contain its own copy
-// named pure_live.exe. A same-name copy elsewhere must remain running.
+// named swipe_world.exe. A same-name copy elsewhere must remain running.
 #include <windows.h>
 #include <string>
 #include "uninstall_shutdown.h"
@@ -39,9 +39,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR args, int) {
   WNDCLASSW type = {};
   type.lpfnWndProc = WindowProc;
   type.hInstance = instance;
-  type.lpszClassName = L"PureLiveUninstallShutdownTest";
+  type.lpszClassName = L"SwipeWorldUninstallShutdownTest";
   if (!RegisterClassW(&type)) return 2;
-  if (!CreateWindowW(type.lpszClassName, L"PureLive generated uninstall test",
+  if (!CreateWindowW(type.lpszClassName, L"SwipeWorld generated uninstall test",
                      WS_OVERLAPPEDWINDOW, 0, 0, 300, 200,
                      nullptr, nullptr, instance, nullptr)) return 3;
   Marker(L"ready.txt");

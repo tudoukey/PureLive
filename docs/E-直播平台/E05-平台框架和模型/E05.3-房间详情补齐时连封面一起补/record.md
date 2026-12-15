@@ -20,7 +20,7 @@
 ## 改了哪些文件
 
 - `packages/live_core/lib/src/live_room.dart`：`fillFromDetail` 和注释。多画面（`multiview_controller.dart:499`）也走这里，没开播的格子背景因此有封面（预期）。
-- 测试：`packages/live_core/test/live_room_test.dart`、`apps/pure_live/test/features/live_play/live_play_controller_test.dart`。假平台不用加开关：`liveRoom()` 的详情本来就没有封面。
+- 测试：`packages/live_core/test/live_room_test.dart`、`apps/swipe_world/test/features/live_play/live_play_controller_test.dart`。假平台不用加开关：`liveRoom()` 的详情本来就没有封面。
 
 ## 新设置、翻译键、门禁基线
 
@@ -29,7 +29,7 @@
 ## 测试
 
 - 新增 4 个、改了 1 个；改之前失败 4 个（`fills only what is empty` 的封面断言、`takes the card cover when the detail has none`、`treats a blank name or avatar as missing`、应用的 `a detail without a cover keeps the card cover in the room and the history`）；`a detail with a new cover replaces the card cover` 改之前也通过（验收 4 的保护）。
-- `packages/live_core` 全部 3645 个、`apps/pure_live` 全部 912 个通过；format、`dart analyze --fatal-infos` 无问题。
+- `packages/live_core` 全部 3645 个、`apps/swipe_world` 全部 912 个通过；format、`dart analyze --fatal-infos` 无问题。
 
 ## 真机上要看的
 

@@ -120,7 +120,7 @@
       ["Android 手机", "竖屏：画面和信息行下面（上面各图）。横屏全屏时看不到这四个标签（照 v3），弹幕设置用 A07.6 的右侧面板，是同一个组件。"],
       ["宽屏（平板、Windows、Linux、iPad、macOS）", "在右侧聊天栏里（A07.5），内容和操作完全一样；聊天栏 300–400 宽，不到 340 时条数是角标。电脑：右键弹幕等于长按，滚轮滚列表，× 和“添加”悬停有说明，输入框回车添加。"],
       ["手机横屏不是全屏", "v3 是左右分栏；新设计的排法在 A07.4、A07.5 定，这里只确认标签区在 852×393 的矮栏里能用。"],
-      ["电视", "没有弹幕列表和醒目留言（pure_live_TV 的直播间也没有）。弹幕设置和“弹幕关键词过滤”在播放设置的侧面板里（pure_live_TV <code>widgets/panels/danmaku_settings_panel.dart</code>、<code>shield_panel.dart</code>），用同一组件的电视样式（焦点放大、字号大一级），在 A17.4 出图。"],
+      ["电视", "没有弹幕列表和醒目留言（SwipeWorld_TV 的直播间也没有）。弹幕设置和“弹幕关键词过滤”在播放设置的侧面板里（SwipeWorld_TV <code>widgets/panels/danmaku_settings_panel.dart</code>、<code>shield_panel.dart</code>），用同一组件的电视样式（焦点放大、字号大一级），在 A17.4 出图。"],
       ["苹果平台", "iPhone 同 Android 手机（键盘弹出时输入框保持可见，避开主屏指示条）；iPad、macOS 同宽屏，没有新增快捷键。"]
     ]}},
     {"h": "需要你选的", "choices": [

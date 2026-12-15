@@ -2,8 +2,8 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：界面（直播间画面区；用已有的封面层，不需要新设计稿）
-- 来源：上游对照 [W01.3](../../../W-上游借鉴/W01-定期对照/W01.3-2026-10-08上游对照/README.md)：上游 pure_live `559690d48`（“占位视频轨显示房间封面，不再是一块纯色”，用户报的“蓝屏”）、`01fd4fec5`（克拉克拉同样处理）
-- 相关：纯音频模式的封面（`apps/pure_live/lib/features/live_play/player/player_status.dart:333`）；猫耳FM [E02.4](../../../E-直播平台/E02-其他国内平台/E02.4-猫耳FM/README.md)、克拉克拉 [E02.6](../../../E-直播平台/E02-其他国内平台/E02.6-克拉克拉/README.md)
+- 来源：上游对照 [W01.3](../../../W-上游借鉴/W01-定期对照/W01.3-2026-10-08上游对照/README.md)：上游 swipe_world `559690d48`（“占位视频轨显示房间封面，不再是一块纯色”，用户报的“蓝屏”）、`01fd4fec5`（克拉克拉同样处理）
+- 相关：纯音频模式的封面（`apps/swipe_world/lib/features/live_play/player/player_status.dart:333`）；猫耳FM [E02.4](../../../E-直播平台/E02-其他国内平台/E02.4-猫耳FM/README.md)、克拉克拉 [E02.6](../../../E-直播平台/E02-其他国内平台/E02.6-克拉克拉/README.md)
 
 ## 目标
 
@@ -15,7 +15,7 @@
 |---|---|---|---|
 | 猫耳FM 的画面 | 拉满 16×16 占位画面 | 同：`packages/live_core/lib/src/sites/missevan/missevan_api.dart:70-72`（“播放器按找到的轨道来”，不标纯音频） | 显示房间封面 |
 | 克拉克拉的画面 | 拉满纯色或背景图 | 同 | 显示房间封面 |
-| 封面层 | 纯音频模式有 | `apps/pure_live/lib/features/live_play/player/player_view.dart:725-738`：`_room.audioOnly` 为真才叠 `AudioOnlyCover`（`player_status.dart:333`） | 纯音频模式，或画面是占位（短边不超过 32 像素），或平台是语音直播时都叠 |
+| 封面层 | 纯音频模式有 | `apps/swipe_world/lib/features/live_play/player/player_view.dart:725-738`：`_room.audioOnly` 为真才叠 `AudioOnlyCover`（`player_status.dart:333`） | 纯音频模式，或画面是占位（短边不超过 32 像素），或平台是语音直播时都叠 |
 
 ## 方案
 

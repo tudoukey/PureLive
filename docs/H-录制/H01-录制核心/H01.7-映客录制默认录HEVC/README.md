@@ -20,10 +20,10 @@
 
 ## 方案
 
-- `orderQualities(…, preferH264:)`：选出排第一的档之后，若是 HEVC 且开着，就换成最近的非 HEVC 档（和 `apps/pure_live/lib/shared/rooms/play_quality.dart` `defaultQualityIndex` 同一规则）。
+- `orderQualities(…, preferH264:)`：选出排第一的档之后，若是 HEVC 且开着，就换成最近的非 HEVC 档（和 `apps/swipe_world/lib/shared/rooms/play_quality.dart` `defaultQualityIndex` 同一规则）。
 - `RecordSettings.preferH264`（取自 `Settings.preferH264`，默认开）；录制器三处 `resolve` 都传 `task.qualityOverride == null && settings().preferH264`。
 
 ## 验证
 
-- 自动测试：`packages/live_record/test/recorder_test.dart`（排序、录制器选线）、`apps/pure_live/test/features/live_play/live_play_popups_test.dart`（面板默认档）。
+- 自动测试：`packages/live_record/test/recorder_test.dart`（排序、录制器选线）、`apps/swipe_world/test/features/live_play/live_play_popups_test.dart`（面板默认档）。
 - 真机：K90 映客开了原画的直播间，录制面板“这次录制”显示 FLV；录 1 分钟停止，MP4 用系统播放器能放（H.264）；面板手动选“原画”再录，录到的是 HEVC。

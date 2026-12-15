@@ -14,15 +14,15 @@
 
 ## 3.x 和现状
 
-| 方面 | 3.x（`v3.2.11:lib/`） | 4.x 现在（`apps/pure_live/lib/` 等） | 提议要做到 |
+| 方面 | 3.x（`v3.2.11:lib/`） | 4.x 现在（`apps/swipe_world/lib/` 等） | 提议要做到 |
 |---|---|---|---|
 | 开播提醒 | 没有（功能清点） | 没有 | 关注的直播间开播时发通知 |
 | 开播状态从哪来 | `modules/favorite/favorite_controller.dart`：启动、下拉、定时（`autoRefreshFavorite` 默认关）、回前台刷新，每个房间一个请求 | `features/favorite/follow_refresher.dart`（并发上限、10 秒超时、5 分钟失败冷却）；`favorite_controller.dart:298-307` 的 `_scheduleAutoRefresh`（`Timer.periodic`，默认关，30 分钟，5～360）；状态 `packages/live_core/lib/src/live_room.dart:383-395`（`effectiveLiveStatus`、`isLiveNow`） | 复用这套刷新，比较刷新前后的状态找出“刚开播” |
 | 应用不在前台时 | 进程活着时定时器照跑；被系统冻结或杀掉就停 | 同 3.x：`Timer.periodic` 只在进程活着时跑；没有 WorkManager 一类的后台调度（`pubspec.yaml` 没有这类插件） | 要说清楚后台能做到什么程度（见“方案”） |
 | 等开播的检测 | 录制的“等开播”任务轮询 | `packages/live_record/lib/src/recorder.dart:1071` 的 `_schedulePoll`（普通 `Timer`，只在真正录的时候才有前台服务） | 两者的检测可以共用（同一个房间不查两遍） |
-| 系统通知 | 只有播放和录制的通知 | 原生 `RecorderForegroundService.kt`：录制类别 `pure_live_recording`（`:97`）、提醒类别 `pure_live_recording_alerts`（`:98`，`IMPORTANCE_DEFAULT`）；没有通用的本地通知插件 | 新加一个通知类别“开播提醒”，照录制提醒的写法 |
+| 系统通知 | 只有播放和录制的通知 | 原生 `RecorderForegroundService.kt`：录制类别 `swipe_world_recording`（`:97`）、提醒类别 `swipe_world_recording_alerts`（`:98`，`IMPORTANCE_DEFAULT`）；没有通用的本地通知插件 | 新加一个通知类别“开播提醒”，照录制提醒的写法 |
 | 通知权限 | 3.x 在打开后台播放时要 | `shared/permission_prompts.dart`（`BackgroundPermissions`、永久拒绝的“去设置”） | 第一次打开提醒时要通知权限 |
-| 上游 | pure_live、pure_live_TV 都没有（W01.1 的 2026-10-03 对照里没有相关提交） | — | — |
+| 上游 | swipe_world、SwipeWorld_TV 都没有（W01.1 的 2026-10-03 对照里没有相关提交） | — | — |
 
 ## 方案（评估初稿）
 
@@ -57,7 +57,7 @@
 
 ### 核对过的现状（2026-10-09 的代码）
 
-1. **关注刷新**（`apps/pure_live/lib/features/favorite/favorite_controller.dart`）：启动核验 `_verifyAll`、下拉和再点“关注” `refreshVisible`、回到前台 `_resumed`（`refreshFavoriteOnResume` 默认开，15 秒内不重复）、直播间“看其他”的刷新按钮 `refreshAll(visible: false)`（`app/app.dart:98`）、定时 `_scheduleAutoRefresh`（`Timer.periodic`，`autoRefreshFavorite` 默认关，间隔默认 30 分钟、5～360）。每轮的结果 `FollowRefreshResult.rooms` 是新拿到的详情，失败的房间是 `pendingAfterError()`（状态 `unknown`）。刷新结果合并进存储，**不保留上一轮的状态**，所以“刚开播”要在内存里记。
+1. **关注刷新**（`apps/swipe_world/lib/features/favorite/favorite_controller.dart`）：启动核验 `_verifyAll`、下拉和再点“关注” `refreshVisible`、回到前台 `_resumed`（`refreshFavoriteOnResume` 默认开，15 秒内不重复）、直播间“看其他”的刷新按钮 `refreshAll(visible: false)`（`app/app.dart:98`）、定时 `_scheduleAutoRefresh`（`Timer.periodic`，`autoRefreshFavorite` 默认关，间隔默认 30 分钟、5～360）。每轮的结果 `FollowRefreshResult.rooms` 是新拿到的详情，失败的房间是 `pendingAfterError()`（状态 `unknown`）。刷新结果合并进存储，**不保留上一轮的状态**，所以“刚开播”要在内存里记。
 2. **状态**：`LiveRoom.effectiveLiveStatus`（`packages/live_core/lib/src/live_room.dart`）：`live`、`offline`、`replay`、`unknown`、`banned`、`carousel`；受限的直播（付费、要登录）仍是 `live`。`startedAt`（开播时间）只有部分平台给，没给是 null。
 3. **录制的等开播检测**（`packages/live_record/lib/src/recorder.dart` 的 `_schedulePoll` `:1145`、`_doPoll` `:1191`）：开了“自动轮询”（`enable_polling`，默认关）的等待任务每 `live_check_interval` 秒（默认 30，10～300）查一次；成功时 `task.updateFromRoom(room)..lastLiveCheckAt = now`（`:1205`），失败时 `lastLiveCheckAt` 和 `markFailure` 的 `lastFailTime` 同一时刻（`:1223`）。任务列表的每次变化从 `Recorder.changes`（广播流）发出。等开播时**没有**前台服务，只有真正在录时才有（`RecorderForegroundService`）。
 4. **通知**：只有原生的两个类别“录制”“录制提醒”（`RecorderForegroundService.kt:159-172`），提醒的点按意图请求码是 `0x1000 + 28 位哈希`（`:194`）。点通知打开直播间不用新路：桌面长按快捷方式已经用 `ShareIntakePlugin.ACTION_OPEN` 带 `platform`、`roomId`、`title`、`nick` 打开直播间（`ShareIntakePlugin.kt:238`，Dart 侧 `app/intake/share_intake.dart` 的 `openRoom`）。

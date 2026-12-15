@@ -19,7 +19,7 @@
 ## 先读
 
 1. `AGENTS.md`、`docs/PROCESS.md`、`docs/specs/UI.md`、`docs/DECISIONS.md`、[A11 README](../README.md)。
-2. `apps/pure_live/lib/features/settings/settings_page.dart`、`settings_section_view.dart`、`settings_tiles.dart`；`apps/pure_live/lib/routes/app_navigator.dart`、`app_router.dart`；`apps/pure_live/lib/features/home/home_page.dart`。
+2. `apps/swipe_world/lib/features/settings/settings_page.dart`、`settings_section_view.dart`、`settings_tiles.dart`；`apps/swipe_world/lib/routes/app_navigator.dart`、`app_router.dart`；`apps/swipe_world/lib/features/home/home_page.dart`。
 
 ## 范围
 
@@ -35,7 +35,7 @@
 
 ## 测试
 
-- 新 `apps/pure_live/test/features/settings/settings_scroll_position_test.dart`（手机和宽屏两种宽度）。
+- 新 `apps/swipe_world/test/features/settings/settings_scroll_position_test.dart`（手机和宽屏两种宽度）。
 - 各页现有的测试文件里加一条“A11.6”：`popular_test.dart`、`areas_test.dart`、`recorder_centre_test.dart`、`favorite_test.dart`、`history_page_test.dart`、`search_test.dart`、`account_page_test.dart`；`packages/live_ui/test/scrolling_test.dart`。
 - 能做到的都要在改之前失败。
 
@@ -45,7 +45,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`；新工作区先 `bash tools/ffmpeg_kit/fetch.sh android`、`linux`。
+- `source ~/tools/swipeworld-env.sh`；新工作区先 `bash tools/ffmpeg_kit/fetch.sh android`、`linux`。
 - 提交信息以 `[A11.6]` 开头（英文）；不推 master。
 
 ## 报告

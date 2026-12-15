@@ -17,7 +17,7 @@
 
 | 方面 | 3.x（`v3.2.11`，文件:行） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 解码图片缓存 | 手机 160 张 / 48 MiB（`lib/common/global/initialized.dart:31-35`） | 内存 >4 GiB 320 张 / 128 MiB，其余同 3.x（`apps/pure_live/lib/app/bootstrap.dart:54-59`） | 用数字确认两档合适 |
+| 解码图片缓存 | 手机 160 张 / 48 MiB（`lib/common/global/initialized.dart:31-35`） | 内存 >4 GiB 320 张 / 128 MiB，其余同 3.x（`apps/swipe_world/lib/app/bootstrap.dart:54-59`） | 用数字确认两档合适 |
 | 图片按显示尺寸解码 | 部分 | 封面 240～720、头像 48～256、表情高 96 等（见 [R03 子分类](../README.md)代码地图） | 用 `debugInvertOversizedImages` 确认没有超尺寸解码 |
 | 弹幕和聊天 | 聊天 500 条、Picture 96 个 | 同 3.x；表情图最多 160 个（`shared/danmaku/danmaku_overlay.dart:864`） | 1 小时播放后不涨 |
 | 播放器缓冲 | 32 MiB + 4 MiB | 同 3.x（`packages/live_player/lib/src/mpv_options.dart:145-146`），停止后 45 秒释放引擎 | 进出 50 次后引擎和中继都释放 |
@@ -25,7 +25,7 @@
 
 ## 方案
 
-- c1 测量（K90，profile 包）：五个场景，每 30 秒（滚动场景每 15 秒）`adb shell dumpsys meminfo com.mystyle.purelive.v4dev`，记 TOTAL PSS、Java Heap、Native Heap、Graphics；脚本汇总成曲线。
+- c1 测量（K90，profile 包）：五个场景，每 30 秒（滚动场景每 15 秒）`adb shell dumpsys meminfo com.tudoukey.swipeworld.v4dev`，记 TOTAL PSS、Java Heap、Native Heap、Graphics；脚本汇总成曲线。
   1. 热门快速来回滚动 2 分钟；
   2. 一个弹幕多的直播间连续播 1 小时（不碰）；
   3. 连续进出 50 个直播间（每个出画面后 5 秒退出，用分享入口自动化）；

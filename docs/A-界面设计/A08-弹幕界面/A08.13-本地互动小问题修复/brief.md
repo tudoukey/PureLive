@@ -19,11 +19,11 @@
 
 ## 现状（读代码得出）
 
-- `apps/pure_live/lib/features/live_play/local_interaction/local_interaction_panel.dart:519`：`onPressed: interaction.clearHistory`。
+- `apps/swipe_world/lib/features/live_play/local_interaction/local_interaction_panel.dart:519`：`onPressed: interaction.clearHistory`。
 - `local_composer.dart:336`（样式的星形）、`:413`（窄全屏按钮）、`:509`（竖屏列表按钮）都是 `AppIcons.localStyle`；`:279` 的 `TextField` 没有 `maxLength`。
-- `apps/pure_live/lib/features/live_play/danmaku/chat_list.dart:337`（只有聊天行有 `onActions`、`onCopy`）、`:613`（本地非聊天行不包手势）、`:73`（复制“名字: 内容”）。
+- `apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart:337`（只有聊天行有 `onActions`、`onCopy`）、`:613`（本地非聊天行不包手势）、`:73`（复制“名字: 内容”）。
 - `local_style_panel.dart:393`：粗体 `>= 700 ? 500 : 800`。
-- `apps/pure_live/lib/features/live_play/danmaku/message_panel.dart:206`：“屏蔽关键词…”对谁都显示；`logic/room_controller.dart:1159` 的 `addLocal` 不过 `_filter`。
+- `apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart:206`：“屏蔽关键词…”对谁都显示；`logic/room_controller.dart:1159` 的 `addLocal` 不过 `_filter`。
 - `packages/live_store/lib/src/settings/settings.dart:584`：注释“Off by default”。
 
 ## 3.x 基线
@@ -37,7 +37,7 @@
 
 ## 范围
 
-- 可以改：`apps/pure_live/lib/features/live_play/local_interaction/`、`danmaku/chat_list.dart`、`danmaku/message_panel.dart`；`packages/live_ui/lib/src/icons/app_icons.dart`；`packages/live_store/lib/src/settings/settings.dart` 的注释；翻译文件；对应测试；A08、A08.2、D03、D03.4 的 README 文字。
+- 可以改：`apps/swipe_world/lib/features/live_play/local_interaction/`、`danmaku/chat_list.dart`、`danmaku/message_panel.dart`；`packages/live_ui/lib/src/icons/app_icons.dart`；`packages/live_store/lib/src/settings/settings.dart` 的注释；翻译文件；对应测试；A08、A08.2、D03、D03.4 的 README 文字。
 - 不能改：设置键、默认值和范围（D-018）；过滤规则（D02）；平台弹幕的长按面板；登记表 D03.4 那一段（登记的人改）；版本号。
 
 ## 方案和阶段
@@ -48,7 +48,7 @@
 
 ## 测试
 
-- `apps/pure_live/test/features/live_play/local_interaction_test.dart`：清空和撤销（面板、设置页、逻辑）；40 字和计数；礼物行长按、双击、复制的文字；粗体来回（逻辑、样式面板）；本地弹幕的面板没有“屏蔽关键词”；窄全屏按钮的图标。
+- `apps/swipe_world/test/features/live_play/local_interaction_test.dart`：清空和撤销（面板、设置页、逻辑）；40 字和计数；礼物行长按、双击、复制的文字；粗体来回（逻辑、样式面板）；本地弹幕的面板没有“屏蔽关键词”；窄全屏按钮的图标。
 - `live_play_layouts_test.dart`、`room_on_phone_test.dart`：两个按钮是新图标、不是星形。
 - `packages/live_ui/test/design_system_test.dart`：图标对照表。
 - 每条测试在改之前的代码上会失败（礼物行、粗体、清空、计数、图标、面板）。
@@ -64,7 +64,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/purelive-env.sh`；新工作区先 `bash tools/ffmpeg_kit/fetch.sh android`、`linux`。
+- `source ~/tools/swipeworld-env.sh`；新工作区先 `bash tools/ffmpeg_kit/fetch.sh android`、`linux`。
 - 提交信息以 `[A08.13]` 开头（英文）；不推 master。
 
 ## 报告（中文，简洁）

@@ -8,7 +8,7 @@
   - 微博没有弹幕（v3 是 `EmptyDanmaku`），归档也没有弹幕样本，所以没有 `danmaku` 目录。
 - 参考：
   - 归档 v4 的微博适配器和规格（`spec/sites/weibo.md`；没有回归条目，§10 有三条“踩过的坑”）；
-  - pure_live_TV `e1cca224`：`lib/platforms/weibo/` 与 v3 逐行相同，只是去掉可空标注、补了两行注释（对照笔记 `small_diffs.txt`、`sub_A.md` 的 weibo 一节），没有行为修复。`sub_A.md` 里“v4 更新”的几处指的是归档 v4。
+  - SwipeWorld_TV `e1cca224`：`lib/platforms/weibo/` 与 v3 逐行相同，只是去掉可空标注、补了两行注释（对照笔记 `small_diffs.txt`、`sub_A.md` 的 weibo 一节），没有行为修复。`sub_A.md` 里“v4 更新”的几处指的是归档 v4。
 
 照 E01.1 哔哩哔哩：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。用户能看到的状态、分组、画质名称和列表内容都按 v3；修好但会改变这些内容的地方，列入“后续升级候选”；关注刷新和列表的请求不比 v3 多。
 
@@ -114,7 +114,7 @@
 - **严格校验照 v3**（问题 16）：一行坏数据整页失败，房间缺字段整个失败。归档 v4 跳过坏行、只看用到的字段。
 - **`getRecommendRooms`、`getCategoryRooms` 不按条数切片**，第 1 页就是整个快照。
 - **开播状态照 v3**：直播 true，回放 false，其他状态不给答案（报错）。3.x 里没有地方调用它。
-- 上游 pure_live_TV 与 v3 相同，没有要采用的修复。
+- 上游 SwipeWorld_TV 与 v3 相同，没有要采用的修复。
 
 ## 后续升级候选（由用户决定）
 

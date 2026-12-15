@@ -3,7 +3,7 @@
 - 日期：2026-10-02
 - 设计：[docs/A-界面设计/A12-账号和数据界面/A12.4-备份与恢复/README.md](README.md)（第 1 版，用户已确认；Q1～Q3 都按建议 A：日志管理移到设置、手机点“同步TV数据”直接扫码、目录中的备份全部列出）
 - 一并处理的跨任务待同步：A12.3 → A12.4（“云端账号（已停用）”一行跳 `RoutePath.kMine`，A12.3 X1 A）；A12.4 → A11.5（日志管理移到设置，见下）
-- 改动的目录：`apps/pure_live/lib/features/backup/`、`apps/pure_live/lib/shared/backup/`（新，从 backup 搬来）、`apps/pure_live/lib/shared/qr_scan.dart`、`apps/pure_live/lib/platform/plugins.dart`、`apps/pure_live/lib/routes/`（加 `kLogs`）、`features/settings/settings_catalog.dart`（日志一行改用路由，两行）、`packages/live_ui`（只做添加）、翻译文件、门禁基线、文档
+- 改动的目录：`apps/swipe_world/lib/features/backup/`、`apps/swipe_world/lib/shared/backup/`（新，从 backup 搬来）、`apps/swipe_world/lib/shared/qr_scan.dart`、`apps/swipe_world/lib/platform/plugins.dart`、`apps/swipe_world/lib/routes/`（加 `kLogs`）、`features/settings/settings_catalog.dart`（日志一行改用路由，两行）、`packages/live_ui`（只做添加）、翻译文件、门禁基线、文档
 - 没有改原生部分，没有构建 APK，没有往手机安装
 
 ## 逐条对照
@@ -15,7 +15,7 @@
 | c3 | 目录中的备份：点一下预览后恢复，⋮ 恢复全部 / 仅恢复关注 / 删除 | ✅ | 组名“目录中的备份 · N”；每行“时间 · 大小 · 完整备份 / 仅关注列表”；⋮、右键、长按打开同一个小菜单（`showAppMenu`，删除红色、前面一条线，仅关注的文件没有“恢复全部设置”）；电脑上悬停说明“点一下预览后恢复；右键或 ⋮ 有更多操作”；删除先确认（红色“删除”） |
 | c4 | 恢复前预览 | ✅ | v4 已有的预览，搬到 `shared/backup/`（WebDAV、设备同步共用） |
 | c5 | 直接存到备份目录；默认目录、改回默认、电脑打开目录；组名“备份目录” | ✅ | 没设过时行名“备份目录（默认）”；“打开备份目录”只在 Windows、Linux、macOS |
-| c6 | 提示条写文件名 | ✅ | “已备份到 purelive_….txt”，列表同时多一条 |
+| c6 | 提示条写文件名 | ✅ | “已备份到 swipeworld_….txt”，列表同时多一条 |
 | c7 | 进行中其他备份操作变灰 | ✅ | 正在做的那行转圈，其他备份行（含同步TV数据、备份文件、备份目录）变灰；云端账号、WebDAV、设备同步照常能进 |
 | c8 | 扫码页：手动输入地址；成功“完成 / 再扫一次”；失败写原因；图标颜色跟主题 | ✅ | 见下“扫码页” |
 | c9 | 日志管理移到设置（Q1） | ✅（有偏差） | 见下“日志管理” |
@@ -64,7 +64,7 @@
 
 ## 测试
 
-- `apps/pure_live/test/features/backup/backup_page_test.dart`：7 → 18 个（数据 4 个不变；页面 3 个保留并按新结构改了找列表的方式；新增 11 个）：四组和九行的顺序、图标、文字，没有 Firebase 和日志组；创建后列出并写文件名；恢复预览期间其他备份操作变灰、WebDAV 和设备同步不变；⋮、右键、长按同一个菜单，仅关注文件少一项，删除红色带线、先确认；读不了目录时说明并重试；选目录和改回默认；不是备份的文件；手机进扫码页、电脑弹输入地址（地址无效写在框下）；横屏 720 居中和 48 顶栏；宽屏 720 和“打开备份目录”。扫码页 4 个：顶栏手电筒在切换相机左边、图标随状态变、不写死颜色、提示和“手动输入地址”；发送中 → 成功（完成 / 再扫一次，完成回去）；失败（原因、重试重发、输入地址）；相机不可用（重试、输入地址）。
+- `apps/swipe_world/test/features/backup/backup_page_test.dart`：7 → 18 个（数据 4 个不变；页面 3 个保留并按新结构改了找列表的方式；新增 11 个）：四组和九行的顺序、图标、文字，没有 Firebase 和日志组；创建后列出并写文件名；恢复预览期间其他备份操作变灰、WebDAV 和设备同步不变；⋮、右键、长按同一个菜单，仅关注文件少一项，删除红色带线、先确认；读不了目录时说明并重试；选目录和改回默认；不是备份的文件；手机进扫码页、电脑弹输入地址（地址无效写在框下）；横屏 720 居中和 48 顶栏；宽屏 720 和“打开备份目录”。扫码页 4 个：顶栏手电筒在切换相机左边、图标随状态变、不写死颜色、提示和“手动输入地址”；发送中 → 成功（完成 / 再扫一次，完成回去）；失败（原因、重试重发、输入地址）；相机不可用（重试、输入地址）。
 - `test/shared/fake_qr_camera.dart`：测试用的假相机（备份、设备同步、插件测试共用）。
 - `test/plugins_test.dart`：电视地址对话框的扫码按钮改用假相机（`QrScan.scan` 换成了 `QrScan.camera`）。
 - 全部测试见 [A12.6 的记录](../A12.6-设备同步/record.md) 末尾。

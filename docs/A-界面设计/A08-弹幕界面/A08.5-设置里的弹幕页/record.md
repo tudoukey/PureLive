@@ -34,8 +34,8 @@
 
 ## 改了哪些文件
 
-- c1：`apps/pure_live/lib/features/settings/danmaku_page.dart`（新）、`settings_section_view.dart`、`settings_catalog.dart`（弹幕一节、屏蔽行关键词）；`lib/routes/route_path.dart`、`app_router.dart`；`tools/gate/ui_baseline.json`（settings 的直接图标 25 → 0，去掉这一项）
-- c2：`apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/RecorderForegroundService.kt`、`ShareIntakePlugin.kt`；`lib/platform/share_channel.dart`；`lib/app/intake/share_intake.dart`、`system_intake.dart`；`lib/features/recorder/recorder_page.dart`
+- c1：`apps/swipe_world/lib/features/settings/danmaku_page.dart`（新）、`settings_section_view.dart`、`settings_catalog.dart`（弹幕一节、屏蔽行关键词）；`lib/routes/route_path.dart`、`app_router.dart`；`tools/gate/ui_baseline.json`（settings 的直接图标 25 → 0，去掉这一项）
+- c2：`apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/RecorderForegroundService.kt`、`ShareIntakePlugin.kt`；`lib/platform/share_channel.dart`；`lib/app/intake/share_intake.dart`、`system_intake.dart`；`lib/features/recorder/recorder_page.dart`
 - 测试：`test/features/settings/settings_danmaku_test.dart`（新）、`settings_page_test.dart`、`test/features/home/home_test.dart`、`test/features/recorder/recorder_centre_test.dart`、`test/intake_test.dart`
 
 ## 新设置、翻译键、路由
@@ -52,7 +52,7 @@
   - `recorder_centre_test.dart` 6 个：手机上 12 个任务定位到最后一个（在列表可见区内、顶部已滚走、描边从不透明到 3 秒后消失、位置不动）；第一屏的任务原地高亮；1280×800 三栏；任务后到（录制器恢复）时出现即定位；任务不存在时不动；`recorderTaskOf` 参数解析。
   - `intake_test.dart` 2 个：提醒的任务只随录制中心传给页面（搜索不带）；录制中心在最上面时再打开是替换不是叠加（两次返回回到首页）。另在通道解析测试里加了 `task` 的几种输入。
 - 改了 2 个已有测试：`home_test` 路由表加 `/danmaku_settings`；`settings_page_test` 搜“字体”时弹幕字体的行改为视频页那一行（`video_danmaku_font`）。
-- 跑过（合并 master 后）：`apps/pure_live` 的 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`（无问题）、全部 `flutter test`（852 个通过）；`python3 tools/gate/check_ui_structure.py`（通过）。
+- 跑过（合并 master 后）：`apps/swipe_world` 的 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`（无问题）、全部 `flutter test`（852 个通过）；`python3 tools/gate/check_ui_structure.py`（通过）。
 - 原生：`flutter build apk --debug --target-platform android-arm64` 编译通过（之后 `./gradlew --stop`）。Kotlin 的请求码和 extra 没有单元测试，需要真机看。
 
 ## 要在真机（Redmi K90 Pro Max，Android 17，120 Hz）上看的

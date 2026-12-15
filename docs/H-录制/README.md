@@ -6,7 +6,7 @@
 
 - 管什么：
   - 录制内核 `packages/live_record`：任务模型和 3.x 的任务 JSON（schema 9）、选流（清晰度、线路、续签）、开输入（复用 `live_media` 的中继和 HLS 窗口）、FFmpeg 参数和事件、分段（clock-v1 日志）和命名、合成 MP4 和合并进度、重试和开播检测、租期预取、排队、持久化和恢复、录制弹幕 XML。
-  - 应用里的接线：`apps/pure_live/lib/app/recording.dart`（`AppRecording`、`RecordSettingsStore`、默认目录、3.x 录像搬家、弹幕连接器）、`lib/platform/recording_platform.dart`（FFmpegKit、Android 前台服务和存储权限、CA 证书包）、`android/app/src/main/kotlin/com/mystyle/purelive/RecorderForegroundService.kt`、`RecorderPlugin.kt`。
+  - 应用里的接线：`apps/swipe_world/lib/app/recording.dart`（`AppRecording`、`RecordSettingsStore`、默认目录、3.x 录像搬家、弹幕连接器）、`lib/platform/recording_platform.dart`（FFmpegKit、Android 前台服务和存储权限、CA 证书包）、`android/app/src/main/kotlin/com/mystyle/swipeworld/RecorderForegroundService.kt`、`RecorderPlugin.kt`。
   - 录制中心和录制设置页背后的逻辑：`features/recorder/`（筛选、排序、打开时定位任务、失败说明）、`features/record_settings/`（设置读写、目录校验）、`shared/record/` 里由任务算出状态和动作的部分（`record_state.dart`、`record_actions.dart`）。
   - 录制通知的文字和“录制已停止”提醒：`app/recording_notice.dart`。
 - 不管什么：
@@ -21,7 +21,7 @@
 |---|---|---|
 | [H01 录制核心](H01-录制核心/README.md) | `live_record` 包：一次录制从选流到 MP4 的全部逻辑、重试、合并、弹幕文件 | H02～H05 都用它的 `Recorder`；中继来自 G01，取流来自 E |
 | [H02 录制中心](H02-录制中心/README.md) | 应用里的录制接入（`AppRecording`、provider、FFmpegKit、前台服务）和录制中心页的逻辑 | 界面在 A10.1；直播间录制面板（A07.6）用同一个 `AppRecording` |
-| [H03 录制设置和存储](H03-录制设置和存储/README.md) | 19 项录制设置、录制目录（`PureLiveRecords`、所有文件访问权限、缓存上限、打开文件夹、3.x 录像搬家） | 设置注册表和备份在 J01、J03；界面在 A10.2 |
+| [H03 录制设置和存储](H03-录制设置和存储/README.md) | 19 项录制设置、录制目录（`SwipeWorldRecords`、所有文件访问权限、缓存上限、打开文件夹、3.x 录像搬家） | 设置注册表和备份在 J01、J03；界面在 A10.2 |
 | [H04 自动录制和排队](H04-自动录制和排队/README.md) | 开播检测（挂机轮询）、开播自动录、名额和排队、启动时恢复 | 代码在 `live_record` 的 `Recorder` 和 `RecordScheduler`；H01.5 会改下播后的去向 |
 | [H05 录制通知](H05-录制通知/README.md) | 前台录制通知的文字和按钮、“录制已停止”提醒、点通知去哪 | 小图标和类别在 A14.1、A10.3；前台服务的保活在 H02 |
 
@@ -36,12 +36,12 @@
   - 和 3.x 比多了：合并进度、清晰度按平台实际返回的记、画质受限提示一次、续期不再新开 FFmpeg（一场一个 MP4）、录制中心五个筛选带数量、开播自动录、通知按状态写字和“录制已停止”提醒、弹幕 XML 随时是完整文件。少了：无。
 - 主要的代码：
   - `packages/live_record/lib/src/`：17 个文件约 4800 行，`recorder.dart`（1362 行）是 3.x `RecorderController` 去掉界面的部分；测试 43 个。
-  - `apps/pure_live/lib/app/recording.dart`（574 行）、`app/recording_notice.dart`（174）、`platform/recording_platform.dart`（404）；页面逻辑在 `features/recorder/`、`features/record_settings/`、`shared/record/`；原生在 `android/.../RecorderForegroundService.kt`、`RecorderPlugin.kt`。
+  - `apps/swipe_world/lib/app/recording.dart`（574 行）、`app/recording_notice.dart`（174）、`platform/recording_platform.dart`（404）；页面逻辑在 `features/recorder/`、`features/record_settings/`、`shared/record/`；原生在 `android/.../RecorderForegroundService.kt`、`RecorderPlugin.kt`。
   - 应用测试：`test/features/recorder/`（31 个）、`test/features/record_settings/`（12 个）、`test/platform/system_surfaces_test.dart` 里录制通知的部分。
 
 ## 当前重点和顺序
 
-1. 第一档 [H01.5](H01-录制核心/H01.5-主播下播后不再无限快速重试/README.md)：主播下播后 EOF 重试设上限、合并跳过空分段。上游 pure_live `2b9ffc7a3` 修了同一个问题；现在下播后录制中心一直“重连中”、每 2 秒新建一个空的尝试目录，一个空分段就让整段合并失败，失败的尝试还挂在任务上，之后每一场都会再失败一次。
+1. 第一档 [H01.5](H01-录制核心/H01.5-主播下播后不再无限快速重试/README.md)：主播下播后 EOF 重试设上限、合并跳过空分段。上游 swipe_world `2b9ffc7a3` 修了同一个问题；现在下播后录制中心一直“重连中”、每 2 秒新建一个空的尝试目录，一个空分段就让整段合并失败，失败的尝试还挂在任务上，之后每一场都会再失败一次。
 2. 待真机 H05.1：随 S02.5 在 K90 上逐条看（[verify.md](H05-录制通知/H05.1-录制通知按状态写标题/verify.md)）。
 3. 第二档 [H01.4](H01-录制核心/H01.4-录制余项/README.md)：F-REC-06、07、10、11 四项真机验证，改功能清点；发现的问题另开任务。H01.3 留下的两条真机检查（清晰度标签、合并进度）还没有归属，建议顺带看（见 H01.4 任务书最后）。
 4. 第三档 H05.2：只录一个直播间时点前台通知定位到那条任务（定位的接口 A08.5 已做好）；H05.3：整理文件时通知显示百分比、去掉计时。两个都改 `RecorderForegroundService.kt` 的 `RecordWords` 和 `buildNotification`，建议连着做。
@@ -53,7 +53,7 @@
 - FFmpegKit 原生包：根 `pubspec.yaml` 指向本地 `.ffmpeg_kit/`，每个新工作区先跑 `bash tools/ffmpeg_kit/fetch.sh`，否则构建和应用测试报 “Local override not found”。
 - 3.x 兼容：任务 JSON（`recorder_tasks`，schema 9）、`RecordStatus` 的下标顺序、19 个设置的 Hive 键名和含义都不改（D-018）；不碰用户的 3.x 安装和数据（D-019）。
 - 已知的跨组问题：
-  - 六间房的录制详情不带弹幕参数（`packages/live_core/lib/src/sites/sixroom/sixroom_site.dart:416`，`getRoomDetailForRecording` 调 `_detail(roomId, media: true)`，没有 `danmaku: true`；进房详情 `:407` 带）。D 组（[D01.28](../D-弹幕/D01-平台弹幕协议/D01.28-六间房弹幕/README.md)）记的影响是“六间房录制没有弹幕 XML”，但读代码看**录制的弹幕不受影响**：录制弹幕的连接器 `recordChatConnector` 自己调 `site.getRoomDetail`（`apps/pure_live/lib/app/recording.dart:51`），拿的是带弹幕参数的进房详情；录制详情只给 `RecordStreamResolver` 选流（`packages/live_record/lib/src/resolver.dart:166`）。真正受影响的是多画面：`features/multiview/logic/multiview_controller.dart:488` 用录制详情建格子，`:865` 因 `danmakuData` 为空不连弹幕，六间房的格子没有弹幕（N 组）。H 这边不用改；D01.28 的说明已改成指向多画面（2026-10-07），修法（录制详情也带 `SixRoomDanmakuArgs`）→ [E05.4](../E-直播平台/E05-平台框架和模型/E05.4-平台层小问题合集/README.md)。
+  - 六间房的录制详情不带弹幕参数（`packages/live_core/lib/src/sites/sixroom/sixroom_site.dart:416`，`getRoomDetailForRecording` 调 `_detail(roomId, media: true)`，没有 `danmaku: true`；进房详情 `:407` 带）。D 组（[D01.28](../D-弹幕/D01-平台弹幕协议/D01.28-六间房弹幕/README.md)）记的影响是“六间房录制没有弹幕 XML”，但读代码看**录制的弹幕不受影响**：录制弹幕的连接器 `recordChatConnector` 自己调 `site.getRoomDetail`（`apps/swipe_world/lib/app/recording.dart:51`），拿的是带弹幕参数的进房详情；录制详情只给 `RecordStreamResolver` 选流（`packages/live_record/lib/src/resolver.dart:166`）。真正受影响的是多画面：`features/multiview/logic/multiview_controller.dart:488` 用录制详情建格子，`:865` 因 `danmakuData` 为空不连弹幕，六间房的格子没有弹幕（N 组）。H 这边不用改；D01.28 的说明已改成指向多画面（2026-10-07），修法（录制详情也带 `SixRoomDanmakuArgs`）→ [E05.4](../E-直播平台/E05-平台框架和模型/E05.4-平台层小问题合集/README.md)。
   - 主播下播、平台说“未开播”时，开着开播自动录的任务不合并（`packages/live_record/lib/src/recorder.dart:495-501`，3.x 同），并入 H01.5 c3b，见 [H04](H04-自动录制和排队/README.md)。
 - 改这一组的代码时：合并失败一律保留原始分段（`merge.dart` fail closed）；签名地址不落盘（`RecordTask.toJson`）；诊断先脱敏（`diagnostics.dart`）；测试定时器至少 1 秒、不访问真实平台（D-017）；用户看得到的文字中文、中英文翻译一起加（D-005）。
 

@@ -7,9 +7,9 @@
 ## 范围
 
 - 管什么：
-  - **设置项**（J01）：`packages/live_store/lib/src/settings/` 的注册表（`Settings`，218 个设置，键名就是 3.x 的 Hive 键）、`SettingsStore` 的读写和监听、坏值的修复；设置在应用里**在哪里生效**（谁读它）；设置页的目录 `apps/pure_live/lib/features/settings/settings_catalog.dart` 里“这一行改的是哪几个设置”的对应关系；设置项逐条核对（J01.2）。
-  - **存储和加密**（J02）：`packages/live_store` 整个包——一个 SQLite 文件 `pure_live.db`（drift，后台 isolate）里的关注、历史、关注分区、分组、屏蔽、设置、密钥、WebDAV、内部记录、3.x 其他模块的原值；Cookie 和密码的加密（`SecretStore` + 应用的 `SecretCipher`：Android Keystore、Windows DPAPI，`apps/pure_live/lib/platform/secret_cipher.dart`）；数据目录（`apps/pure_live/lib/app/data_root.dart`）；多个桌面窗口共用一个库时的同步（`LiveStore.syncExternal`）。
-  - **备份恢复**（J03）：备份格式（3.x 的分区布局，`backupVersion: 4`）和 `BackupService`；应用一侧加的分区（搜索记录、网络电视列表、多画面上次的画面，`apps/pure_live/lib/shared/backup/`）；恢复前预览的比较逻辑（`previewRestore`）；备份文件的命名、默认目录、写文件的方式；同步到电视（`features/backup/tv_sync.dart` 的文档和发送）。
+  - **设置项**（J01）：`packages/live_store/lib/src/settings/` 的注册表（`Settings`，218 个设置，键名就是 3.x 的 Hive 键）、`SettingsStore` 的读写和监听、坏值的修复；设置在应用里**在哪里生效**（谁读它）；设置页的目录 `apps/swipe_world/lib/features/settings/settings_catalog.dart` 里“这一行改的是哪几个设置”的对应关系；设置项逐条核对（J01.2）。
+  - **存储和加密**（J02）：`packages/live_store` 整个包——一个 SQLite 文件 `swipe_world.db`（drift，后台 isolate）里的关注、历史、关注分区、分组、屏蔽、设置、密钥、WebDAV、内部记录、3.x 其他模块的原值；Cookie 和密码的加密（`SecretStore` + 应用的 `SecretCipher`：Android Keystore、Windows DPAPI，`apps/swipe_world/lib/platform/secret_cipher.dart`）；数据目录（`apps/swipe_world/lib/app/data_root.dart`）；多个桌面窗口共用一个库时的同步（`LiveStore.syncExternal`）。
+  - **备份恢复**（J03）：备份格式（3.x 的分区布局，`backupVersion: 4`）和 `BackupService`；应用一侧加的分区（搜索记录、网络电视列表、多画面上次的画面，`apps/swipe_world/lib/shared/backup/`）；恢复前预览的比较逻辑（`previewRestore`）；备份文件的命名、默认目录、写文件的方式；同步到电视（`features/backup/tv_sync.dart` 的文档和发送）。
   - **WebDAV**（J04）：`features/web_dav/web_dav_client.dart`（PROPFIND、GET、PUT、DELETE，走应用的 `LiveHttp`）和 `web_dav_auth.dart`（Basic、Digest）；服务器配置的存储（`live_store` 的 `WebDavStore`，密码在密钥库）。
   - **设备同步**（J05）：`features/remote_receiver/` 的协议、服务、局域网发现（`remote_sync_protocol.dart`、`remote_sync_service.dart`、`mdns_peers.dart`），和 3.x 的线上格式互通。
   - **3.x 数据迁移**（J06）：`packages/live_store/lib/src/legacy/`（直读 Hive 文件、转换、合并、账本、身份迁移）和应用一侧的调用（`app/bootstrap.dart`、`app/iptv_legacy.dart`、`app/fonts.dart` 的 `legacyFontRoots`、`app/startup.dart` 的 `LegacyReloginNotice`）；覆盖安装后的真机核对。
@@ -33,7 +33,7 @@
 ## 现状（2026-10-07）
 
 - **做到哪**：登记的 6 个任务里 4 个“完成”（J01.1 设置、J02.1 存储和迁移、J03.1 备份与 WebDAV、J04.1 WebDAV Digest 认证），2 个未开始（J06.1 3.x 数据迁移的真机验证，第一档；J01.2 设置项逐条核对，第二档）。J05 没有登记任务：设备同步的逻辑在 I08.1、I01.3（发现）、A12.6（拆出“先取再应用”）里做完。
-- **真机**：这一组几乎没有 K90 结果。4 个“完成”的任务都是 2026-10-01～02 合并时按“单元测试 + 构建通过”记的；按功能清点（[inventory/FEATURES.md](../inventory/FEATURES.md) 第 1、12 节）：F-APP-01（3.x 设置导入）、F-APP-02（3.x 网络电视库导入）“没验证”→ J06.1、S04.1；F-BAK-03（`Download/PureLive` 免权限写入）、F-BAK-05（设备同步）、F-BAK-06（扫码）“没验证”→ S02.4；F-BAK-04（WebDAV）“完成”但坚果云实测在 S02.4 第 2 条；F-AND-05（Cookie 加密存储）→ K02.1。
+- **真机**：这一组几乎没有 K90 结果。4 个“完成”的任务都是 2026-10-01～02 合并时按“单元测试 + 构建通过”记的；按功能清点（[inventory/FEATURES.md](../inventory/FEATURES.md) 第 1、12 节）：F-APP-01（3.x 设置导入）、F-APP-02（3.x 网络电视库导入）“没验证”→ J06.1、S04.1；F-BAK-03（`Download/SwipeWorld` 免权限写入）、F-BAK-05（设备同步）、F-BAK-06（扫码）“没验证”→ S02.4；F-BAK-04（WebDAV）“完成”但坚果云实测在 S02.4 第 2 条；F-AND-05（Cookie 加密存储）→ K02.1。
 - **和 3.x 比**：
   - 少了：3.x 的 Firebase 云端账号和云端配置（不做，A12.3、F-ACC-08）；3.x 备份页的日志管理移到了设置 → 数据 → 日志管理（I01.3）。
   - 多了：存储从一个 Hive box 换成 SQLite（按行写、有事务、后台 isolate）；Cookie 和 WebDAV 密码加密；恢复前预览、文件里没有的部分保持不变（3.x 会重置成默认）；完整备份带上搜索记录、网络电视列表和多画面上次的画面（3.x 读这种文件时忽略多出来的分区）；WebDAV 走应用代理、测试连接、Digest；设备同步要配对码、接收前预览；设置搜索和“恢复本页默认”；迁移只读 3.x 的文件（不复制、不加锁、不改不删）。
@@ -50,7 +50,7 @@
 
 - **丢数据**：任何改动 `live_store` 表结构、`legacy/` 转换规则、备份格式的任务，都要有“3.x 数据 / 3.x 备份读进来还是原样”的测试（`migration_test.dart`、`backup_test.dart` 的写法），并在任务书里写清回退办法。迁移按 `路径|大小|修改时间` 记账（`meta` 的 `legacy.importedSources`），改了转换规则不会对已经导入过的用户重跑，需要重跑时要另写一次性的修复。
 - **3.x 的设置键名和含义不变（D-018）**：新设置只加不改，写清默认值；3.x 读 v4 的备份（回退用）靠的就是键名不变、分区不变。改默认值也算改含义，要先在 J01.2 的表里写明依据。
-- **不碰用户的 3.x**（D-019）：真机验证只用测试包 `com.mystyle.purelive.v4dev`，不读、不复制、不导出用户手机上正式包 `com.mystyle.purelive` 的数据（手机有 root 也不行），也不动 Windows 上 `D:\Soft\PureLive`、`D:\Soft\pure_live`。需要 3.x 数据时在模拟器上自己造。
+- **不碰用户的 3.x**（D-019）：真机验证只用测试包 `com.tudoukey.swipeworld.v4dev`，不读、不复制、不导出用户手机上正式包 `com.tudoukey.swipeworld` 的数据（手机有 root 也不行），也不动 Windows 上 `D:\Soft\SwipeWorld`、`D:\Soft\swipe_world`。需要 3.x 数据时在模拟器上自己造。
 - **密钥**：Keystore 的密钥跟着安装走（卸载重装、换设备都解不开），解不开的 Cookie 当作未登录并在账号页提示；备份默认不带账号（同 3.x），设备同步带不带由用户勾选。仓库里不能出现真实 Cookie、账号、WebDAV 地址（样本要脱敏）。
 - **局域网**：设备同步、同步到电视走明文 HTTP，靠配对码和对方确认；Android 17 要“本地网络”权限（O04）。
 - **备份往返**：v4 写 `backupVersion: 4`，3.x 读到大于 3 的版本按最新兼容导入；v4 自己加的分区（`search`、`iptvLibrary`、`multiview`）3.x 忽略。新加分区时保持这个性质。

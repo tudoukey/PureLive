@@ -11,7 +11,7 @@
   - `packages/live_iptv/lib/src/guide/matcher.dart`（`GuideIndex`、`rebuildMappings` 导入列表时只认唯一答案；`resolveGuideChannel` 房间页兜底：已存映射 → tvg-id → 名字；`resolveGuideReference`；模糊分和 Dice 系数）。
   - `packages/live_iptv/lib/src/importer.dart` 的节目单部分：`importGuide`（`:423`）、`importGuideFromUrl`（`:493`）、`importGuideFile`（`:517`）、`syncGuide`（`:543`）、`deleteGuide`（`:560`）、`loadDefaultGuide`（`:565`）、导入后清掉两天前结束的节目（`pruneProgrammes`，`programmeRetention` `:120`）。
   - `packages/live_iptv/lib/src/catchup.dart`：节目阶段 `classifyIptvProgramme`（`:45`）、能不能回看 `evaluateIptvCatchupAvailability`（`:68`）、回看地址 `buildIptvCatchupUrl`（`:109`；append、shift、timeshift、playseek、offset、flussonic、Xtream Codes、vod、模板占位符）。
-  - 直播间：`apps/pure_live/lib/features/live_play/dialogs/iptv_guide.dart`（`loadChannelGuide` 读节目、`IptvGuideScope` 决定节目单在哪个位置展开）、`logic/iptv_guide_rows.dart`（按天分组、滚到正在播、回看说明文字）、`logic/room_controller.dart` 的 `playCatchup`（`:642`）和 `backToLive`（`:705`）。
+  - 直播间：`apps/swipe_world/lib/features/live_play/dialogs/iptv_guide.dart`（`loadChannelGuide` 读节目、`IptvGuideScope` 决定节目单在哪个位置展开）、`logic/iptv_guide_rows.dart`（按天分组、滚到正在播、回看说明文字）、`logic/room_controller.dart` 的 `playCatchup`（`:642`）和 `backToLive`（`:705`）。
 - 不包括（归哪里）：
   - 节目单面板、回看条、节目行的样子和三种布局里的位置 → A07.7（`iptv_guide.dart` 的界面部分）；管理页里的节目单卡片、“当前使用的节目单” → A13.1。
   - 播放列表的导入和频道身份 → L01；回看地址交给播放器以后的事（线路、点播模式、请求头）→ G、C01。
@@ -50,10 +50,10 @@ backToLive（:705）：清掉回看状态，重新开直播流
 | `packages/live_iptv/lib/src/catchup.dart`（342 行） | `IptvProgrammePhase`（`:6`）、`CatchupUrlType`（`:18`）、`IptvCatchupAvailability`（`:30`）、`classifyIptvProgramme`（`:45`，区间左闭右开）、内置模式（`:51-64`）、`evaluateIptvCatchupAvailability`（`:68`）、`buildIptvCatchupUrl`（`:109`）、模板展开（`:171`，`{Y}{m}{d}{H}{M}{S}` 用 UTC，同 Kodi iptvsimple；`playseek` 用本地时间）、Flussonic（`:230`）、Xtream Codes（`:255`） |
 | `packages/live_iptv/lib/src/importer.dart` | 节目单的导入、同步、删除、默认节目单（见“范围”的行号）；`guideUserAgent`（`:116`） |
 | `packages/live_iptv/lib/src/model.dart` | `EpgSource`（`:275`）、`epgChannelKey`（`:335`）、`EpgChannel`（`:359`）、`EpgProgramme`（`:381`）、`EpgMapping`（`:446`） |
-| `apps/pure_live/lib/features/live_play/dialogs/iptv_guide.dart`（568 行） | `loadChannelGuide`（`:19`）、`IptvGuideScope`（`:40`）、`showIptvGuide`（`:57`）、`IptvGuideView`（`:78`）；其余是界面（A07.7） |
-| `apps/pure_live/lib/features/live_play/logic/iptv_guide_rows.dart`（161 行） | `GuideDay`、`GuideProgramme`（`:29`、`:38`）、`guideEntries`（`:59`）、`guideAnchorOffset`（`:108`）、`guideDayLabel`（`:121`）、`guideCatchupNote`（`:139`）、`guideTime`（`:157`） |
-| `apps/pure_live/lib/features/live_play/logic/room_controller.dart` | `catchup`（`:242`）、`playCatchup`（`:642`）、`backToLive`（`:705`）；进房时清回看状态（`:365`） |
-| `apps/pure_live/lib/features/live_play/live_play_page.dart`、`player/player_controls.dart` | `IptvGuideScope` 放在页面上（`live_play_page.dart:714`）；画面上的节目单按钮（`player_controls.dart:391`） |
+| `apps/swipe_world/lib/features/live_play/dialogs/iptv_guide.dart`（568 行） | `loadChannelGuide`（`:19`）、`IptvGuideScope`（`:40`）、`showIptvGuide`（`:57`）、`IptvGuideView`（`:78`）；其余是界面（A07.7） |
+| `apps/swipe_world/lib/features/live_play/logic/iptv_guide_rows.dart`（161 行） | `GuideDay`、`GuideProgramme`（`:29`、`:38`）、`guideEntries`（`:59`）、`guideAnchorOffset`（`:108`）、`guideDayLabel`（`:121`）、`guideCatchupNote`（`:139`）、`guideTime`（`:157`） |
+| `apps/swipe_world/lib/features/live_play/logic/room_controller.dart` | `catchup`（`:242`）、`playCatchup`（`:642`）、`backToLive`（`:705`）；进房时清回看状态（`:365`） |
+| `apps/swipe_world/lib/features/live_play/live_play_page.dart`、`player/player_controls.dart` | `IptvGuideScope` 放在页面上（`live_play_page.dart:714`）；画面上的节目单按钮（`player_controls.dart:391`） |
 
 测试：
 
@@ -61,8 +61,8 @@ backToLive（:705）：清掉回看状态，重新开直播流
 |---|---|
 | `packages/live_iptv/test/guide_test.dart`（8） | XMLTV（CDATA、实体、时区写法、坏节目跳过、坏 XML 失败）、gzip 魔数、Latin-1、JSON 字符串时间；导入索引、映射重建、房间匹配（空名不参与）、Dice 系数 |
 | `packages/live_iptv/test/catchup_test.dart`（9） | 移植 3.x `iptv_programme_policy_test`：区间、三种无属性地址、模板、append 校正、shift、catch-up id、vod、Flussonic、Xtream Codes、禁用和未知模式、可否回看 |
-| `apps/pure_live/test/features/live_play/live_play_more_test.dart` | 网络电视：自定义 UA 在列表请求头之下；播完的节目能回看、回到直播（`:149`）；局域网地址先申请本地网络权限（`:197`） |
-| `apps/pure_live/test/features/live_play/live_play_states_test.dart` | 天的标签、回看说明、时间（`:401`）；竖屏节目单在画面下（`:539`）；全屏从右侧打开、Esc 先关它（`:564`）；按天分组、正在播的标记、还没开始的提示（`:640`） |
+| `apps/swipe_world/test/features/live_play/live_play_more_test.dart` | 网络电视：自定义 UA 在列表请求头之下；播完的节目能回看、回到直播（`:149`）；局域网地址先申请本地网络权限（`:197`） |
+| `apps/swipe_world/test/features/live_play/live_play_states_test.dart` | 天的标签、回看说明、时间（`:401`）；竖屏节目单在画面下（`:539`）；全屏从右侧打开、Esc 先关它（`:564`）；按天分组、正在播的标记、还没开始的提示（`:640`） |
 
 ## 3.x 基线
 
@@ -88,7 +88,7 @@ backToLive（:705）：清掉回看状态，重新开直播流
 
 ## 测试和验证
 
-- 自动测试：`cd packages/live_iptv && dart test test/guide_test.dart test/catchup_test.dart`；`cd apps/pure_live && flutter test test/features/live_play/live_play_more_test.dart test/features/live_play/live_play_states_test.dart`。
+- 自动测试：`cd packages/live_iptv && dart test test/guide_test.dart test/catchup_test.dart`；`cd apps/swipe_world && flutter test test/features/live_play/live_play_more_test.dart test/features/live_play/live_play_states_test.dart`。
 - 真机：CHECKLIST 第 1 节第 17 条：导入带回看属性的 m3u 和节目单，进频道，节目单滚到正在播，点一个播完的节目回看，再回到直播；局域网的回看服务器顺带看本地网络权限（O04.1）。
 
 ## 路线

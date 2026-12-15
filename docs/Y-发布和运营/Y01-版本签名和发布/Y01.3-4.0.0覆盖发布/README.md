@@ -14,13 +14,13 @@
 
 | 方面 | 5000（Y01.2，上午） | 5001（本任务，晚上） |
 |---|---|---|
-| 版本 | `4.0.0+5000` | `4.0.0+5001`（`apps/pure_live/pubspec.yaml:5`、`features/version/app_version.dart:8`） |
-| 标签 | `v4.0.0` 在构建号 5000 的提交上 | `v4.0.0` 移到 `4b039e0c7`（附注标签，22:57 重新打，信息“Pure Live 4.0.0 (Android), build 5001”）——这是 D-007“不强推”唯一的例外 |
+| 版本 | `4.0.0+5000` | `4.0.0+5001`（`apps/swipe_world/pubspec.yaml:5`、`features/version/app_version.dart:8`） |
+| 标签 | `v4.0.0` 在构建号 5000 的提交上 | `v4.0.0` 移到 `4b039e0c7`（附注标签，22:57 重新打，信息“SwipeWorld 4.0.0 (Android), build 5001”）——这是 D-007“不强推”唯一的例外 |
 | 安装包 | 5000 的三个 APK | 5001 的三个 APK：arm64-v8a 110526630 字节（SHA-256 `b6ddd159…150b`）、armeabi-v7a 97516326（`b5c5c1da…4c3e`）、x86_64 122126476（`abe0bb13…b02e`），22:59 上传，替换 5000 |
 | versionCode | 7000（arm64） | 7001（arm64；armeabi-v7a 6001、x86_64 9001），比 5000 大，可以覆盖安装 |
 | 发布说明 | `releases/v4.0.0.md` | 加“更新（2026-10-02，构建号 5001）”一节（直播间、弹幕、流畅度和刷新率、界面四组），写明“已经装了 4.0.0 的请到 Releases 下载新包覆盖安装（应用内不会提示，因为版本号没变）” |
 | 更新文件 | `version.json` 的 `build_number` 5000 | 5001，`version_num` 400005001，`version_desc` 加一行“2026-10-02 更新：修复暂停、录制图标、横屏菜单、哔哩哔哩昵称、暂停时弹幕、切换直播间等问题，详见发布页。”；`releases.json` 的文件名、大小、`changelog` 换成 5001 |
-| 应用内更新 | — | 3.x：版本号 4.0.0 比 3.2.11 新，提示并下载 5001；装了 5000 的：版本号相同，**不提示**（`isNewerVersion` 只比版本号，`apps/pure_live/lib/features/version/update_feed.dart:88`） |
+| 应用内更新 | — | 3.x：版本号 4.0.0 比 3.2.11 新，提示并下载 5001；装了 5000 的：版本号相同，**不提示**（`isNewerVersion` 只比版本号，`apps/swipe_world/lib/features/version/update_feed.dart:88`） |
 
 ## 结果
 
@@ -32,7 +32,7 @@
 
 ## 验证
 
-- 2026-10-07 复核发布页的 arm64 包：`aapt2 dump badging` 得到 `package: name='com.mystyle.purelive' versionCode='7001' versionName='4.0.0'`、`minSdkVersion:'26'`；`apksigner verify --print-certs` 证书 `CN=Android Debug`、SHA-256 `1e832295a696cf8210bca063e458bad0be12dfa64939d3362ff11b8f237ff7b9`（和 3.2.11 相同），只有 v2 签名；`zipalign -c -P 16` 全部 `.so` 对齐。
+- 2026-10-07 复核发布页的 arm64 包：`aapt2 dump badging` 得到 `package: name='com.tudoukey.swipeworld' versionCode='7001' versionName='4.0.0'`、`minSdkVersion:'26'`；`apksigner verify --print-certs` 证书 `CN=Android Debug`、SHA-256 `1e832295a696cf8210bca063e458bad0be12dfa64939d3362ff11b8f237ff7b9`（和 3.2.11 相同），只有 v2 签名；`zipalign -c -P 16` 全部 `.so` 对齐。
 - `version_page_test.dart:140`“reads the repository update files as 3.x does”断言 `build_number` 5001。
 - 真机：5001 这一批改动的逐项真机验证是 S02.5（第一档，未开始）。
 

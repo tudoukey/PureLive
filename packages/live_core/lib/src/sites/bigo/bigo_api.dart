@@ -316,7 +316,7 @@ abstract final class BigoApi {
   /// The headers of every request and of the media (3.x's
   /// `PlaybackHeaderResolver` and HLS input sent the requests' headers to
   /// the media too): a full desktop browser fingerprint (E03.19, upstream
-  /// pure_live 2e84d68d3). 3.x sent a bare `Mozilla/5.0`, which the site's
+  /// swipe_world 2e84d68d3). 3.x sent a bare `Mozilla/5.0`, which the site's
   /// firewall answered on 2026-10-06 (upstream's egress) with a 418 on the
   /// `www.bigo.tv` API and a `needLogin` shell from `getInternalStudioInfo`.
   /// The patrol of 2026-10-08 (through the proxy) got full answers and

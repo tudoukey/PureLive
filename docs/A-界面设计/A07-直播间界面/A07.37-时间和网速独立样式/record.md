@@ -2,9 +2,9 @@
 
 保留旧模式、开关和合并外观字段；separate默认关闭，clockStyle/speedStyle分别保存位置、字号、字体、ARGB，省略项继承旧样式，非法导入值按既有边界回退。同角落纵排，异角落在小画面按可用空间分配边界；16组角落组合在240×120、48字号及2倍系统字下不重叠。信息层保持IgnorePointer/ExcludeFocus，只订阅一个统计采样器。设置中切换编辑对象和位置、关闭独立及恢复默认有实际组件交互回归。
 
-入口：设置→播放信息常驻显示→时间和网速分别设置。核心代码：`apps/pure_live/lib/shared/rooms/playback_hud_config.dart`、`playback_hud.dart`，设置：`features/settings/playback_hud_page.dart`。Settings.playbackHud仍为同一设置和备份键。
+入口：设置→播放信息常驻显示→时间和网速分别设置。核心代码：`apps/swipe_world/lib/shared/rooms/playback_hud_config.dart`、`playback_hud.dart`，设置：`features/settings/playback_hud_page.dart`。Settings.playbackHud仍为同一设置和备份键。
 
-完整门禁、同源构建和最终原生结果将在发布验收中追加。原始证据保存在仓库外 `outputs/purelive-551-20261101/`。
+完整门禁、同源构建和最终原生结果将在发布验收中追加。原始证据保存在仓库外 `outputs/swipeworld-551-20261101/`。
 
 ## 全量兼容补齐
 
@@ -14,11 +14,11 @@
 
 # 5.6.1 发布验证
 
-版本5.6.1+5134，构建源 `62d5d9210c225ac453c87ac6bf39e0f164c8daac`，合并PR [#154](https://github.com/wzgrx/PureLive/pull/154)，基础功能PR [#144](https://github.com/wzgrx/PureLive/pull/144)，发布页：[5.6.1](https://github.com/wzgrx/PureLive/releases/tag/v5.6.1)。
+版本5.6.1+5134，构建源 `62d5d9210c225ac453c87ac6bf39e0f164c8daac`，合并PR [#154](https://github.com/tudoukey/SwipeWorld/pull/154)，基础功能PR [#144](https://github.com/tudoukey/SwipeWorld/pull/144)，发布页：[5.6.1](https://github.com/tudoukey/SwipeWorld/releases/tag/v5.6.1)。
 
 冻结源码完整all/14通过。播放信息采用横屏全屏默认左上角11px紧凑状态行，手机竖屏和非全屏隐藏，已有显式自定义配置保留。所有选线入口新增全局默认关闭的详细信息选项；缺键升级同样关闭，选线和媒体地址不变。组件回归覆盖显隐、独立样式、编码探测停止及正在播放标记，真实字体预览为布局示例。
 
-十个新安装包使用同一源码，构建、本地、GitHub摘要与匿名完整下载逐项一致。Android保留既有调试签名；iOS/iPadOS是未签名和TrollStore IPA，macOS为临时签名。最终包的桌面启动与托管Apple验证分别保存，不冒充用户原设备验收。本轮原生证据及明确列出的未变模块复用保存在outputs/purelive-561-20261102，历史执行源不更名为新二进制执行结果。
+十个新安装包使用同一源码，构建、本地、GitHub摘要与匿名完整下载逐项一致。Android保留既有调试签名；iOS/iPadOS是未签名和TrollStore IPA，macOS为临时签名。最终包的桌面启动与托管Apple验证分别保存，不冒充用户原设备验收。本轮原生证据及明确列出的未变模块复用保存在outputs/swipeworld-561-20261102，历史执行源不更名为新二进制执行结果。
 
 Apple主流程的播放探针截图被宿主PosterBoard崩溃提示覆盖，像素检查未通过，原始截图和失败记录保留；最终ZIP两台Mac四次启动正常。同一源码在不运行iOS模拟器的独立Mac任务复验播放探针，记录真实运行编号，通过后才允许发布，未重建或替换十个安装包。iOS分享截图只显示系统打开确认，最终ZIP的菜单尝试帧未显示下拉菜单，不作已完成分享或四次菜单验收的结论。
 

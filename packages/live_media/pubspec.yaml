@@ -1,5 +1,5 @@
 name: live_media
-description: Playback core of Pure Live — turns play lines and input recipes into engine inputs, relays FLV and HLS locally in pure Dart, orders fallbacks and classifies player errors.
+description: Playback core of SwipeWorld — turns play lines and input recipes into engine inputs, relays FLV and HLS locally in pure Dart, orders fallbacks and classifies player errors.
 publish_to: none
 version: 0.1.0
 

@@ -4,7 +4,7 @@
 
 5.6.3（A07.41，`bd781917`）按 issue #180 做了两件事：宽屏的分栏边界修复和横屏设备的视频下方底栏。第二件是硬编码的——只要不是回放就画底栏，弹幕窗上方的信息条只剩标题。用户随后要求这一项可配置：既可以保留底栏，也可以没有底栏，人数、时长、画质、线路回到之前在弹幕窗口上方的位置（3.x 和 5.6.2 的老位置）。
 
-现状（`apps/pure_live/lib/features/live_play/live_play_page.dart`）：`_wide` 把 `picture` 组成 `Column[Expanded(video), 底栏]`，底栏是 `Material(key: 'live-play-wide-footer')` 包一个 `showTitle: false` 的 `RoomInfoBar`，聊天栏则用 `_chatColumn(..., figuresBelowVideo: true)` 关掉自己那份人数行。`RoomInfoBar` 的 `showTitle`/`showFigures`（`layout/room_info_bar.dart:36-37`）本来就是为分工设计的，所以界面组件不用改，只需要把这个选择接到设置上。
+现状（`apps/swipe_world/lib/features/live_play/live_play_page.dart`）：`_wide` 把 `picture` 组成 `Column[Expanded(video), 底栏]`，底栏是 `Material(key: 'live-play-wide-footer')` 包一个 `showTitle: false` 的 `RoomInfoBar`，聊天栏则用 `_chatColumn(..., figuresBelowVideo: true)` 关掉自己那份人数行。`RoomInfoBar` 的 `showTitle`/`showFigures`（`layout/room_info_bar.dart:36-37`）本来就是为分工设计的，所以界面组件不用改，只需要把这个选择接到设置上。
 
 ## 确认的改动
 
@@ -23,4 +23,4 @@
 
 ## 验证
 
-自动测试见 `apps/pure_live/test/features/live_play/live_play_layouts_test.dart` 的 A07.44 用例（宽扁 1600×500、iPad 1180×820、折叠聊天、改设置即时生效、竖屏流）；真机项见 record.md。本轮按用户指示未跑门禁与测试，正确性待 GitHub Actions 侧验证。
+自动测试见 `apps/swipe_world/test/features/live_play/live_play_layouts_test.dart` 的 A07.44 用例（宽扁 1600×500、iPad 1180×820、折叠聊天、改设置即时生效、竖屏流）；真机项见 record.md。本轮按用户指示未跑门禁与测试，正确性待 GitHub Actions 侧验证。

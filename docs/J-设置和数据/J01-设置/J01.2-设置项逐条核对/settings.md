@@ -16,7 +16,7 @@ v4 的 357 个设置（`Settings.all`），每个一行，和 3.x（`v3.2.11`）
 
 “一样”：默认值和 3.x 一样（3.x 的常量和表达式已经展开），数值的范围也一样（3.x 的范围是它启动时和导入备份时的修正）；v4 新加的设置，“一样”指默认值和来源任务写的一致。“确认改动”写了依据（任务或决定）。“不一样，已改”是本任务改了注册表（`settings.dart`），“不一样，待处理”开了后续任务。
 
-列的意思：**3.x 默认**是 Android 手机新装时的值，后面是 3.x 的文件:行（`lib/` 下）；**v4 范围**是注册表的 `min`/`max` 或可选值，存的值越界时夹紧、不在可选值里时用默认值；**设置页**是设置页这一行的滑块、加减或数字框的范围（空的是开关、选项或专门的页面）；**读取**是设置页以外读它的代码（`apps/pure_live/lib` 或 `packages/*/lib` 下）；**生效**：“立即”是界面监听着它，“读取时”是用到时读一次（例如进房、启动）；**目录**是设置页目录 `settings_catalog.dart` 里登记它的那一行的 id（`SettingsEntry.settings`；现在设置页还没有用它显示“已修改”，“恢复本页默认”用各页自己的列表），空的是没登记：本机记录、没有界面的、在自己的页面上设置的（网络电视、录制、本地互动、日志、电视界面、直播间里的状态）。
+列的意思：**3.x 默认**是 Android 手机新装时的值，后面是 3.x 的文件:行（`lib/` 下）；**v4 范围**是注册表的 `min`/`max` 或可选值，存的值越界时夹紧、不在可选值里时用默认值；**设置页**是设置页这一行的滑块、加减或数字框的范围（空的是开关、选项或专门的页面）；**读取**是设置页以外读它的代码（`apps/swipe_world/lib` 或 `packages/*/lib` 下）；**生效**：“立即”是界面监听着它，“读取时”是用到时读一次（例如进房、启动）；**目录**是设置页目录 `settings_catalog.dart` 里登记它的那一行的 id（`SettingsEntry.settings`；现在设置页还没有用它显示“已修改”，“恢复本页默认”用各页自己的列表），空的是没登记：本机记录、没有界面的、在自己的页面上设置的（网络电视、录制、本地互动、日志、电视界面、直播间里的状态）。
 
 ## 应用（app）
 
@@ -68,12 +68,12 @@ v4 的 357 个设置（`Settings.all`），每个一行，和 3.x（`v3.2.11`）
 | `tvMode` | String | `'live'` | —（新加） |  |  | 电视首页导航栏最上面的模式按钮 | `tv/home/tv_home_page.dart:280`、`tv/home/tv_home_page.dart:555`、`tv/home/tv_home_page.dart:579` 等 5 处 | 马上 |  | 一样：v5.1 新加（A17.2 X1）：电视首页的模式，live（直播，和以前一样）/ video（哔哩哔哩点播，A17.6） |
 | `tvMenuOrder` | StringList | `[]` | —（新加） |  |  | 电视设置 › 导航栏显示控制（长按确认进入移动） | `tv/home/tv_home_page.dart:278`、`tv/home/tv_home_page.dart:558`、`tv/home/tv_home_page.dart:581` 等 6 处 | 马上 |  | 一样：v5.1 新加（A17.9 c11）：电视导航栏入口的顺序，存的排在前面，其余按默认顺序；空 = 默认顺序 |
 | `tvMenuHidden` | StringList | `[]` | —（新加） |  |  | 电视设置 › 导航栏显示控制（确认显示或隐藏） | `tv/home/tv_home_page.dart:279`、`tv/home/tv_home_page.dart:559`、`tv/home/tv_home_page.dart:582` 等 5 处 | 马上 |  | 一样：v5.1 新加（A17.9 c11）：电视导航栏隐藏的入口，至少留一个；空 = 全部显示 |
-| `tvMenuIcons` | StringList | `[]` | —（新加） |  |  | 电视设置 › 导航栏显示控制 › 图标 | `tv/home/tv_home_page.dart:585`、`tv/settings/tv_menu_settings_page.dart:29`、`tv/settings/tv_menu_settings_page.dart:83` 等 4 处 | 马上 |  | 一样：v5.1 新加（A17.9-31，pure_live_TV 的“选择图标”）：电视导航栏入口自己选的图标，`入口:图标`；没选的用默认图标 |
+| `tvMenuIcons` | StringList | `[]` | —（新加） |  |  | 电视设置 › 导航栏显示控制 › 图标 | `tv/home/tv_home_page.dart:585`、`tv/settings/tv_menu_settings_page.dart:29`、`tv/settings/tv_menu_settings_page.dart:83` 等 4 处 | 马上 |  | 一样：v5.1 新加（A17.9-31，SwipeWorld_TV 的“选择图标”）：电视导航栏入口自己选的图标，`入口:图标`；没选的用默认图标 |
 | `tvWallpaperKind` | String | `'none'` | —（新加） |  |  | 电视设置 › 电视 › 背景设置 | `tv/wallpaper/tv_wallpaper_layer.dart:37`、`tv/wallpaper/wallpaper_files.dart:148`、`tv/wallpaper/wallpaper_model.dart:92` | 马上 |  | 一样：v5.1 新加（A17.8 h1）：电视界面的背景，none（主题纯色，和以前一样）/ color / gradient / image / video |
 | `tvWallpaperValue` | String | `''` | —（新加） |  |  |  | `tv/wallpaper/tv_wallpaper_layer.dart:38`、`tv/wallpaper/wallpaper_files.dart:147`、`tv/wallpaper/wallpaper_files.dart:190` 等 4 处 | 马上 |  | 一样：v5.1 新加（A17.8）：背景的颜色、渐变名或文件（图片已模糊好） |
 | `tvWallpaperSource` | String | `''` | —（新加） |  |  |  | `tv/wallpaper/wallpaper_files.dart:146`、`tv/wallpaper/wallpaper_model.dart:94` | 马上 |  | 一样：v5.1 新加（A17.8）：图片或视频的来源地址（网格标“✓ 当前”）和模糊前的原图 |
-| `tvWallpaperFit` | String | `'cover'` | —（新加） |  |  |  | `tv/wallpaper/tv_wallpaper_layer.dart:39`、`tv/wallpaper/tv_wallpaper_pages.dart:105`、`tv/wallpaper/wallpaper_files.dart:167` 等 4 处 | 马上 |  | 一样：v5.1 新加（A17.8 h1）：填充模式 7 种，默认等比覆盖（照 pure_live_TV） |
-| `tvWallpaperMask` | Double | `0.35` | —（新加） | 0～1 |  |  | `tv/wallpaper/tv_wallpaper_layer.dart:40`、`tv/wallpaper/tv_wallpaper_pages.dart:116`、`tv/wallpaper/wallpaper_files.dart:168` 等 4 处 | 马上 |  | 一样：v5.1 新加（A17.8 h1）：遮罩 0～100%，默认 35%（照 pure_live_TV） |
+| `tvWallpaperFit` | String | `'cover'` | —（新加） |  |  |  | `tv/wallpaper/tv_wallpaper_layer.dart:39`、`tv/wallpaper/tv_wallpaper_pages.dart:105`、`tv/wallpaper/wallpaper_files.dart:167` 等 4 处 | 马上 |  | 一样：v5.1 新加（A17.8 h1）：填充模式 7 种，默认等比覆盖（照 SwipeWorld_TV） |
+| `tvWallpaperMask` | Double | `0.35` | —（新加） | 0～1 |  |  | `tv/wallpaper/tv_wallpaper_layer.dart:40`、`tv/wallpaper/tv_wallpaper_pages.dart:116`、`tv/wallpaper/wallpaper_files.dart:168` 等 4 处 | 马上 |  | 一样：v5.1 新加（A17.8 h1）：遮罩 0～100%，默认 35%（照 SwipeWorld_TV） |
 | `tvWallpaperBlur` | Double | `0` | —（新加） | 0～48 |  |  | `tv/wallpaper/tv_wallpaper_pages.dart:56`、`tv/wallpaper/wallpaper_files.dart:169`、`tv/wallpaper/wallpaper_files.dart:185` 等 4 处 | 马上（重新生成模糊图） |  | 一样：v5.1 新加（A17.8 h1、h7）：高斯模糊，默认关；设图片背景时模糊一次存成文件，视频不能模糊 |
 
 ## 平台（favorite）
@@ -413,7 +413,7 @@ v4 的 357 个设置（`Settings.all`），每个一行，和 3.x（`v3.2.11`）
 | 键 | 类型 | v4 默认 | 3.x 默认 | v4 范围 | 3.x 范围 | 设置页 | 读取 | 生效 | 目录 | 结论 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `localInteraction.enabled` | Bool | `true` | `true`（`modules/live_play/widgets/local_interaction/local_interaction_controller.dart:86`） |  |  |  | `features/live_play/buttons/room_menu_button.dart:366`、`features/live_play/buttons/room_menu_panel.dart:98`、`features/live_play/local_interaction/local_interaction_scope.dart:34` 等 5 处 | 立即 |  | 一样 |
-| `localInteraction.userName` | String | `'Pure Live'` | `'Pure Live'`（`modules/live_play/widgets/local_interaction/local_interaction_controller.dart:87`） |  | 最多 20 个字（`modules/live_play/widgets/local_interaction/local_interaction_controller.dart:821-824`） |  | `features/live_play/local_interaction/logic/local_interaction.dart:313`、`features/live_play/local_interaction/logic/local_interaction.dart:391` | 读取时 |  | 一样：v4 保存时同样截到 20 个字 |
+| `localInteraction.userName` | String | `'SwipeWorld'` | `'SwipeWorld'`（`modules/live_play/widgets/local_interaction/local_interaction_controller.dart:87`） |  | 最多 20 个字（`modules/live_play/widgets/local_interaction/local_interaction_controller.dart:821-824`） |  | `features/live_play/local_interaction/logic/local_interaction.dart:313`、`features/live_play/local_interaction/logic/local_interaction.dart:391` | 读取时 |  | 一样：v4 保存时同样截到 20 个字 |
 | `localInteraction.title` | String | `'listener'` | `'listener'`（`modules/live_play/widgets/local_interaction/local_interaction_controller.dart:88`） | `listener` / `night_owl` / `supporter` / `guardian` |  |  | `features/live_play/local_interaction/logic/local_interaction.dart:316`、`features/live_play/local_interaction/logic/local_interaction.dart:319` | 读取时 |  | 一样 |
 | `localInteraction.showAsDanmaku` | Bool | `true` | `true`（`modules/live_play/widgets/local_interaction/local_interaction_controller.dart:89`） |  |  |  | `features/live_play/local_interaction/logic/local_interaction.dart:325`、`features/live_play/local_interaction/logic/local_interaction.dart:327` | 读取时 |  | 一样 |
 | `localInteraction.showPlatformBadge` | Bool | `true` | `true`（`modules/live_play/widgets/local_interaction/local_interaction_controller.dart:90`） |  |  |  | `features/live_play/local_interaction/logic/local_interaction.dart:330`、`features/live_play/local_interaction/logic/local_interaction.dart:332` | 读取时 |  | 一样 |
@@ -456,7 +456,7 @@ v4 的 357 个设置（`Settings.all`），每个一行，和 3.x（`v3.2.11`）
 | `webdavAutoBackupEnabled` | Bool | `false` | —（新加） |  |  |  | `features/web_dav/web_dav_auto_backup.dart:79`、`features/web_dav/web_dav_auto_backup.dart:91`、`features/web_dav/web_dav_auto_backup_dialog.dart:45` 等 6 处 | 读取时 |  | 一样：v4 新加（J04.2（V01.9），只在前台运行），默认值照来源任务 |
 | `webdavAutoBackupHours` | Int | `24` | —（新加） | 1～168 |  |  | `features/web_dav/web_dav_auto_backup.dart:85`、`features/web_dav/web_dav_auto_backup.dart:104`、`features/web_dav/web_dav_auto_backup_dialog.dart:46` 等 4 处 | 读取时 |  | 一样：v4 新加（J04.2（V01.9），1～168 小时），默认值照来源任务 |
 | `webdavAutoBackupScope` | String | `'all'` | —（新加） | `all` / `follows` |  |  | `features/web_dav/web_dav_auto_backup.dart:147`、`features/web_dav/web_dav_auto_backup_dialog.dart:47`、`features/web_dav/web_dav_auto_backup_dialog.dart:151` | 读取时 |  | 一样：v4 新加（J04.2（V01.9），全部设置 / 仅关注），默认值照来源任务 |
-| `webdavAutoBackupFolder` | String | `'purelive'` | —（新加） |  |  |  | `features/web_dav/web_dav_auto_backup.dart:81`、`features/web_dav/web_dav_auto_backup.dart:94`、`features/web_dav/web_dav_auto_backup_dialog.dart:50` 等 4 处 | 读取时 |  | 一样：v4 新加（J04.2（V01.9），服务器根目录下的相对路径），默认值照来源任务 |
+| `webdavAutoBackupFolder` | String | `'swipeworld'` | —（新加） |  |  |  | `features/web_dav/web_dav_auto_backup.dart:81`、`features/web_dav/web_dav_auto_backup.dart:94`、`features/web_dav/web_dav_auto_backup_dialog.dart:50` 等 4 处 | 读取时 |  | 一样：v4 新加（J04.2（V01.9），服务器根目录下的相对路径），默认值照来源任务 |
 | `webdavAutoBackupKeep` | Int | `7` | —（新加） | 1～100 |  |  | `features/web_dav/web_dav_auto_backup.dart:123`、`features/web_dav/web_dav_auto_backup_dialog.dart:48`、`features/web_dav/web_dav_auto_backup_dialog.dart:153` | 读取时 |  | 一样：v4 新加（J04.2（V01.9），保留最近 N 份自动备份），默认值照来源任务 |
 | `webdavAutoBackupIncludeAccounts` | Bool | `false` | —（新加） |  |  |  | `features/web_dav/web_dav_auto_backup.dart:84`、`features/web_dav/web_dav_auto_backup.dart:100`、`features/web_dav/web_dav_auto_backup_dialog.dart:49` 等 4 处 | 读取时 |  | 一样：v4 新加（J04.2（V01.9），默认不含 Cookie 和 WebDAV 密码），默认值照来源任务 |
 
@@ -487,7 +487,7 @@ v4 的 357 个设置（`Settings.all`），每个一行，和 3.x（`v3.2.11`）
 
 | 键 | 类型 | v4 默认 | 3.x 默认 | v4 范围 | 3.x 范围 | 设置页 | 读取 | 生效 | 目录 | 结论 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `musicPlayMode` | String | `'sequence'` | —（新加） | `sequence` / `repeatOne` / `shuffle` |  |  | `app/music_player.dart:131`、`app/music_player.dart:316` | 马上 |  | 一样：v5.1 新加（A17.7，pure_live_TV 的默认播放模式）：列表循环 / 单曲循环 / 随机，默认列表循环 |
+| `musicPlayMode` | String | `'sequence'` | —（新加） | `sequence` / `repeatOne` / `shuffle` |  |  | `app/music_player.dart:131`、`app/music_player.dart:316` | 马上 |  | 一样：v5.1 新加（A17.7，SwipeWorld_TV 的默认播放模式）：列表循环 / 单曲循环 / 随机，默认列表循环 |
 | `musicAudioOnly` | Bool | `true` | —（新加） |  |  |  | `app/music_player.dart:132`、`app/music_player.dart:396` | 下一首 |  | 一样：v5.1 新加（A17.7）：音乐只放声音（封面和歌词），默认开 |
 | `musicResumeOnOpen` | Bool | `false` | —（新加） |  |  |  | `app/music_player.dart:657` | 下次打开 |  | 一样：v5.1 新加（A17.7）：打开音乐模式时接着上次的队列和位置，默认关 |
 | `musicProgressLine` | Bool | `true` | —（新加） |  |  |  | 没有读取 | 马上 |  | 一样：v5.1 新加（A17.7）：控制栏收起时底边显示进度线，默认开 |

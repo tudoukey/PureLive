@@ -6,7 +6,7 @@
 - 参考：
   - 归档 v4 的快手适配器和规格（`spec/sites/kuaishou.md`，其中 26 条回归条目 REG-KUAISHOU-001～026）；
   - v3 桥接：v3 的分类已经走 v4 桥接，分区房间、推荐和搜索仍是 v3 自己的代码（原因见 v3 `test/v4_bridge/kuaishou_bridge_test.dart`：v3 卡片带着场次 id 和签名地址，搜索卡片带粉丝数和封禁状态，v4 的卡片没有）；
-  - pure_live_TV `9fb40418`：文字多语言化、建会话的客户端走代理、`searchAnchors` 复用主播搜索，没有别的行为修复。
+  - SwipeWorld_TV `9fb40418`：文字多语言化、建会话的客户端走代理、`searchAnchors` 复用主播搜索，没有别的行为修复。
 
 ## 做法
 
@@ -78,7 +78,7 @@
 | 10 | 被拒（验证页、其他 `errorType`、401/403、状态缺失）时换一个新会话重试一次，三种深度都这样 | v3 只在收藏刷新时重试，而且对所有错误都重试；进房和录制不重试 |
 | 11 | 线路带媒体请求头和有效期（`txTime`、`wsTime`、`hwTime`、`ty_Time`、`auth_key`，提前 10 分钟续期）；恢复时重新取房间页 | 见问题 16。请求头与 v3 的 `PlaybackHeaderResolver` 一致：Chrome 140 的 UA、Origin、房间页 Referer，只有用户 Cookie 才带 |
 | 12 | 同一档画质的线路只保留一种编码 | 只在多个描述符编码不同时才会出现（样本里没有）。画质列表仍按 v3 的规则，`LivePlayQuality.data` 仍是 v3 的全部地址 |
-| 13 | `searchAnchors` 返回主播搜索的结果 | v3 返回空；pure_live_TV 已这样做。v3 界面没有调用它 |
+| 13 | `searchAnchors` 返回主播搜索的结果 | v3 返回空；SwipeWorld_TV 已这样做。v3 界面没有调用它 |
 | 14 | 封面地址带查询参数时不补 `.jpg` | v3 会把 `.jpg` 补进查询参数里 |
 
 ## 保持 v3 行为、没有采用归档 v4 或上游做法的地方

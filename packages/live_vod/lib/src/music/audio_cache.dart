@@ -37,7 +37,7 @@ abstract final class AudioCacheKey {
   static String partOf(String key) => '$key.m4a.part';
 }
 
-/// Persistent audio cache of music mode (pure_live_TV `b9d2f739`
+/// Persistent audio cache of music mode (SwipeWorld_TV `b9d2f739`
 /// `music_audio_cache.dart` without its I/O): a track heard once plays from
 /// disk, so it no longer depends on expiring CDN links.
 ///

@@ -1,6 +1,6 @@
 # V02.103 交付矩阵与电视缺口收尾
 
-来源：https://github.com/wzgrx/PureLive/issues/309；https://github.com/wzgrx/PureLive/issues/317。
+来源：https://github.com/tudoukey/SwipeWorld/issues/309；https://github.com/tudoukey/SwipeWorld/issues/317。
 
 逐条对照23项原文和新回复，区分源码能力、实际入口、软件回归、普通正常包、原设备和平台可用性。Root接受的源码专项不等于原需求全端交付。309/317必须TV子项补齐；229游客推荐缺恢复正例、312 Shorts缺媒体/native正例且IG/Kwai未实现，300原GPU/CPU与318有效录屏/设备数据继续保留，不为清零关闭。WeChat为312原文明确允许困难时暂略的条件项。
 

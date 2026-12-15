@@ -48,7 +48,7 @@ void main() async {
   await _featured('S01-featurelist-p2', 2);
   await _search('S02-search-p1', 'andre', 1);
   await _search('S02-search-p2', 'andre', 2);
-  await _search('S02-search-empty', 'qzxqzxqzxpurelive', 1);
+  await _search('S02-search-empty', 'qzxqzxqzxswipeworld', 1);
   await _room('S03-mapping-live', _liveShortId, ['S04-profile-live', 'S05-query-live']);
   await _room('S03-mapping-offline', _offlineShortId, ['S04-profile-offline']);
   await _room('S03-mapping-notfound', '999999999', const []);

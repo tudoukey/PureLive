@@ -1,7 +1,7 @@
 // Writes fixtures/acfun/danmaku/S07-live/expected.json: what the archived v4
 // AcFun chat decoder read from every received frame of the recording
 // (docs/modules/M5.9-acfun.md, "与归档 v4 的对照"). 3.x had no AcFun danmaku,
-// and pure_live_TV has none either (`EmptyDanmaku`), so the archived v4 is
+// and SwipeWorld_TV has none either (`EmptyDanmaku`), so the archived v4 is
 // the only earlier implementation; it recorded this sample itself.
 //
 // Below the harness, the code is copied verbatim from archive/v4 (6ba709135):

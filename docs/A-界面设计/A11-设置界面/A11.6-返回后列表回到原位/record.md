@@ -7,17 +7,17 @@
 
 ## 根因
 
-不是路由的问题：`AppNavigator.toNamed`（`apps/pure_live/lib/routes/app_navigator.dart:58-59`）是 GoRouter 的 `push`，设置分页里打开子页是嵌套导航器的 `Navigator.push`（`settings_tiles.dart` 的 `SettingLinkTile`、`openSettingsSubpage`），压在上面的页面都不拆下面的页，下面的列表连同位置一直在。
+不是路由的问题：`AppNavigator.toNamed`（`apps/swipe_world/lib/routes/app_navigator.dart:58-59`）是 GoRouter 的 `push`，设置分页里打开子页是嵌套导航器的 `Navigator.push`（`settings_tiles.dart` 的 `SettingLinkTile`、`openSettingsSubpage`），压在上面的页面都不拆下面的页，下面的列表连同位置一直在。
 
 丢位置的是**原地换内容**的地方（行号是改之前的 `d70f973ff`）：
 
-1. 设置总览（用户报的）：`apps/pure_live/lib/features/settings/settings_page.dart`
+1. 设置总览（用户报的）：`apps/swipe_world/lib/features/settings/settings_page.dart`
    - 点总览的一行：`_openSection`（`:97`）只 `setState(() => _open = section)`（`:104`）；
    - `build`：手机一栏时 `_open` 不空就 `page = _contentNavigator(section, twoPane: false)`（`:216-217`），总览的 `Scaffold` 和 `ListView`（`:320-321`，键是普通的 `ValueKey('settings-overview')`，不是 `PageStorageKey`）从树上拆掉；
    - 返回：`_closeSection`（`:129`）清空 `_open`，总览重新建一个 `ListView`，滚动位置是新的 0。
 2. 设置搜索结果：`_reveal`（`:112-115`）同样原地换成结果所在的页；结果列表（`:382`）回来也是 0。
 3. 跨 840：两栏（`:177-215`）和一栏是两棵不同的树，总览重建、回到 0；打开的页在 `GlobalKey` 的导航器（`_content`，`:48`）里跟着搬家，本来就保留。
-4. 首页标签（同类问题，切回来时）：`apps/pure_live/lib/features/home/home_page.dart:129`、`:147` 只挂当前标签的页，切走的页整个拆掉、回来重建。关注页的网格原来就有 `PageStorageKey`（`features/favorite/favorite_page.dart:472`），切回来在原位；热门和分区房间（`shared/rooms/room_grid.dart:543`）、分区（`features/areas/platform_areas_view.dart:233`、`:259`）、录制中心（`features/recorder/recorder_page.dart:647`）没有，切回来都在最上面。
+4. 首页标签（同类问题，切回来时）：`apps/swipe_world/lib/features/home/home_page.dart:129`、`:147` 只挂当前标签的页，切走的页整个拆掉、回来重建。关注页的网格原来就有 `PageStorageKey`（`features/favorite/favorite_page.dart:472`），切回来在原位；热门和分区房间（`shared/rooms/room_grid.dart:543`）、分区（`features/areas/platform_areas_view.dart:233`、`:259`）、录制中心（`features/recorder/recorder_page.dart:647`）没有，切回来都在最上面。
 
 清点过、不是原因的：路由用 `go`（没有，`offAllNamed` 只在启动和导入时用）；页面换键（`settings-content-<页>-<次数>` 只在打开另一页时变）；`ScrollController` 在 `build` 里建（没有）；宽屏的左栏（一直挂着）；搜索状态（搜索词在 State 里）；`watchSetting` 重建（只重建行，列表的键不变）。
 
@@ -63,18 +63,18 @@
 ## 改了哪些文件
 
 - `packages/live_ui/lib/src/widgets/scrolling.dart`：`KeepScrollPosition`。
-- `apps/pure_live/lib/features/settings/settings_page.dart`：总览、搜索结果包一层（只加一层，原来的 `ValueKey` 不变，测试照样找得到）。
-- `apps/pure_live/lib/shared/rooms/room_grid.dart`：`RoomFeedView` 的网格（热门、分区房间）。
-- `apps/pure_live/lib/features/areas/platform_areas_view.dart`：`_AreaPages` 加 `storageId`（平台和大类），手机和电脑两处网格。
-- `apps/pure_live/lib/features/recorder/recorder_page.dart`：任务列表。
-- 测试：见下一节；新的共用测试帮手 `apps/pure_live/test/scroll_support.dart`（`scrollPositionOf`、`scrollDown`）。
+- `apps/swipe_world/lib/features/settings/settings_page.dart`：总览、搜索结果包一层（只加一层，原来的 `ValueKey` 不变，测试照样找得到）。
+- `apps/swipe_world/lib/shared/rooms/room_grid.dart`：`RoomFeedView` 的网格（热门、分区房间）。
+- `apps/swipe_world/lib/features/areas/platform_areas_view.dart`：`_AreaPages` 加 `storageId`（平台和大类），手机和电脑两处网格。
+- `apps/swipe_world/lib/features/recorder/recorder_page.dart`：任务列表。
+- 测试：见下一节；新的共用测试帮手 `apps/swipe_world/test/scroll_support.dart`（`scrollPositionOf`、`scrollDown`）。
 - 文档：本文件夹；`docs/tasks.toml`；`docs/specs/UI.md` 第 5.3 节；[A11 README](../README.md)（内部怎么工作、测试表）；`tools/docs/settings_audit.py` 重新生成的 J01.2 `settings.md`（只是 `platform_areas_view.dart` 的行号变了）。
 
 ## 测试
 
 新增 17 个用例；改之前失败的标“改前失败”（把改过的源文件换回 `d70f973ff` 的跑过），其余是守护（改之前就保留，防以后改坏）：
 
-- `apps/pure_live/test/features/settings/settings_scroll_position_test.dart`（新，9 个）：
+- `apps/swipe_world/test/features/settings/settings_scroll_position_test.dart`（新，9 个）：
   - 手机 400×800：总览 → 网络与代理 → 左上角返回，再 → 弹幕 → 系统返回，总览都在原位（改前失败：750 → 0）；
   - 两层：总览 → 视频 → 竖屏直播适配 → 返回 → 返回，视频页和总览各在原位（改前失败：总览 461 → 0）；
   - 总览 → 备份（路由）→ 返回（守护）；
@@ -94,7 +94,7 @@
 
 ## 真机上要看的
 
-K90（`com.mystyle.purelive.v4dev`，每次点按前确认前台是测试包），逐条见 [verify.md](verify.md)，要点：
+K90（`com.tudoukey.swipeworld.v4dev`，每次点按前确认前台是测试包），逐条见 [verify.md](verify.md)，要点：
 
 1. 竖屏：设置往下翻到“数据”组 → 点“缓存与数据管理”→ 返回（左上角、手势返回各一次）：设置停在“数据”组，不回顶上。
 2. 设置 → 视频 → 往下翻 → 竖屏直播适配 → 返回 → 返回：视频页、设置各在原位。

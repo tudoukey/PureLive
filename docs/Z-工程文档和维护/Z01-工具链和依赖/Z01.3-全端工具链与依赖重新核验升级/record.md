@@ -2,7 +2,7 @@
 
 ## 2026-10-26 清点
 
-已保存初始源码 3a8b1e914、官方版本查询、pub outdated、Windows 实例和实际 CMake 选择、本机 Flutter/JDK/Gradle/Clang。独立证据目录 outputs/purelive-reassessment-20261026 不提交用户数据。旧候选未发布。
+已保存初始源码 3a8b1e914、官方版本查询、pub outdated、Windows 实例和实际 CMake 选择、本机 Flutter/JDK/Gradle/Clang。独立证据目录 outputs/swipeworld-reassessment-20261026 不提交用户数据。旧候选未发布。
 
 检查器只核对 JDK feature release，漏掉补丁升级；Android 包用数字路径判断稳定性而没有读取 channelRef；查询失败不导致默认退出非零。Apple 工作流固定寻找 Xcode_26，Windows 实际 CMake 来自 Visual Studio 自带目录而非 PATH。下一步补齐这些缺口并验证具体升级。
 

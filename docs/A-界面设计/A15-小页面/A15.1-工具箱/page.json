@@ -61,7 +61,7 @@
     {"h": "各客户端", "table": {"hdr": ["客户端", "怎么做"], "rows": [
       ["Android 手机", "竖屏如上；横屏同一列，最宽 720。"],
       ["宽屏（平板、Windows、Linux、iPad、macOS）", "同一页最宽 720 居中；悬停按钮有说明；宽屏的侧栏链接按钮照 v3。"],
-      ["电视", "不适用：pure_live_TV 没有这一页，链接从手机浏览器打开的遥控网页发给电视（<code>tv_remote_receiver.dart</code>，A17.2）。"],
+      ["电视", "不适用：SwipeWorld_TV 没有这一页，链接从手机浏览器打开的遥控网页发给电视（<code>tv_remote_receiver.dart</code>，A17.2）。"],
       ["苹果平台", "iOS 读剪贴板时系统会提示“粘贴自…”，照常；其他同手机和宽屏。"]
     ]}},
     {"h": "需要你选的", "choices": [

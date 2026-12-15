@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：平台
-- 来源：上游对照 [W01.3](../../../W-上游借鉴/W01-定期对照/W01.3-2026-10-08上游对照/README.md)：上游 pure_live `2e84d68d3`（“请求指纹升级为完整浏览器头 —— WAF 按客户端指纹发降级答案”）、`3a960050b`（BIGO 账号 Cookie）、`21e981da5`（匿名接口对每个在播房间都回 `needLogin:true`）
+- 来源：上游对照 [W01.3](../../../W-上游借鉴/W01-定期对照/W01.3-2026-10-08上游对照/README.md)：上游 swipe_world `2e84d68d3`（“请求指纹升级为完整浏览器头 —— WAF 按客户端指纹发降级答案”）、`3a960050b`（BIGO 账号 Cookie）、`21e981da5`（匿名接口对每个在播房间都回 `needLogin:true`）
 - 相关：BIGO [E03.11](../E03.11-BIGOLIVE/README.md)；平台巡检 [E07.1](../../E07-平台巡检/E07.1-平台巡检工具/README.md)
 
 ## 目标
@@ -15,7 +15,7 @@
 |---|---|---|---|
 | 请求头 | `origin`、`referer`、`user-agent: Mozilla/5.0` | 同：`packages/live_core/lib/src/sites/bigo/bigo_api.dart:308-314`（所有接口和媒体都用这一组） | 完整桌面浏览器 UA，加 `Accept`、`Accept-Language`、`X-Requested-With`（上游 `lib/shared/platforms/bigo/bigo_api.dart` 的 `headers`） |
 | 要登录时 | — | `bigo_api.dart:89`：`needLogin` 是 `NeedsLogin`，界面说要登录 | 不变；换请求头后仍是 `needLogin` 才考虑账号 |
-| 账号 | 没有 | 没有（`apps/pure_live/lib/features/account/account_platforms.dart` 没有 BIGO） | 本任务不做 |
+| 账号 | 没有 | 没有（`apps/swipe_world/lib/features/account/account_platforms.dart` 没有 BIGO） | 本任务不做 |
 
 ## 方案
 

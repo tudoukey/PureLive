@@ -22,15 +22,15 @@
 
 ## 现状（2026-10-08）
 
-- **做过两次对照**：W01.1（2026-10-03）：pure_live `v3.2.11..20817480d` 271 个、pure_live_TV `e1cca224..37660afc` 167 个、media_core `34b3cca..69af860` 66 个提交，flame_barrage、flv_lzc 没有新提交。开出 5 个“4.x 也有的问题”（H01.5 第一档，E05.3、A07.15、G02.2、O06.1 第二档，都未开始）、5 个新功能提议（V01.2～V01.6）、1 个不做（V04.2 Anime4K）。
-- **参考仓库**：W02.1（2026-10-03）把手机版上游加成主仓库的远程 `upstream`（不拉标签）；其余四个在 `~/ref/`（AGPL-3.0：pure_live、pure_live_TV、media_core；MIT：flame_barrage、flv_lzc）。
-- **第二次**：W01.3（2026-10-08）：pure_live `20817480d..4bf28f0b6` 321 个、pure_live_TV 24 个、media_core 44 个、flame_barrage 2 个提交。开出 5 个“4.x 也有的问题”（E01.8 第二档；A07.20、E03.19、E04.2、E07.2 第三档）、2 个新功能提议（V01.7、V01.8）。
+- **做过两次对照**：W01.1（2026-10-03）：swipe_world `v3.2.11..20817480d` 271 个、SwipeWorld_TV `e1cca224..37660afc` 167 个、media_core `34b3cca..69af860` 66 个提交，flame_barrage、flv_lzc 没有新提交。开出 5 个“4.x 也有的问题”（H01.5 第一档，E05.3、A07.15、G02.2、O06.1 第二档，都未开始）、5 个新功能提议（V01.2～V01.6）、1 个不做（V04.2 Anime4K）。
+- **参考仓库**：W02.1（2026-10-03）把手机版上游加成主仓库的远程 `upstream`（不拉标签）；其余四个在 `~/ref/`（AGPL-3.0：swipe_world、SwipeWorld_TV、media_core；MIT：flame_barrage、flv_lzc）。
+- **第二次**：W01.3（2026-10-08）：swipe_world `20817480d..4bf28f0b6` 321 个、SwipeWorld_TV 24 个、media_core 44 个、flame_barrage 2 个提交。开出 5 个“4.x 也有的问题”（E01.8 第二档；A07.20、E03.19、E04.2、E07.2 第三档）、2 个新功能提议（V01.7、V01.8）。
 - **每周跟踪**：W01.2 完成（2026-10-08），每周一一次，各自登记成 W01.n。
-- 主要的代码：本组不写代码；对照时看的 4.x 代码分布在 `packages/live_core`（平台）、`packages/live_danmaku`（弹幕）、`packages/live_player`（播放）、`packages/live_record`（录制）、`apps/pure_live/lib`（应用）。
+- 主要的代码：本组不写代码；对照时看的 4.x 代码分布在 `packages/live_core`（平台）、`packages/live_danmaku`（弹幕）、`packages/live_player`（播放）、`packages/live_record`（录制）、`apps/swipe_world/lib`（应用）。
 
 ## 当前重点和顺序
 
-1. **每周一对照一次**（下一次 W01.4）：从 W01 子分类说明“上次看到的提交”接着看（pure_live `4bf28f0b6`、pure_live_TV `6a118663`、media_core `5b04714`、flame_barrage `1f1dec4`、flv_lzc `162030d`）。
+1. **每周一对照一次**（下一次 W01.4）：从 W01 子分类说明“上次看到的提交”接着看（swipe_world `4bf28f0b6`、SwipeWorld_TV `6a118663`、media_core `5b04714`、flame_barrage `1f1dec4`、flv_lzc `162030d`）。
 2. 开出的任务由各组排期：W01.1 的 H01.5（第一档，已待真机）；W01.3 的 E01.8（第二档，虎牙 UA、斗鱼 expire）。
 3. 维护者的小事：关掉 `upstream` 的推送地址；登记表里 W01.1 开出的 5 个任务补 `from`；`docs/specs/ENGINEERING.md` 第 5 节的“写进 Z 的上游对照”改成 W01。
 

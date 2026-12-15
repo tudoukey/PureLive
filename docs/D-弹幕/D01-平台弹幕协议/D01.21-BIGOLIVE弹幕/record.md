@@ -9,7 +9,7 @@
   - 进房（`getRoomDetail`）和录制详情（`getRoomDetailForRecording`）用的就是直播间回答（`getInternalStudioInfo`），网页会开聊天的直播间在 `LiveRoom.danmakuData` 里带上参数，不多发请求；关注刷新、开播状态、按号搜索不带；
   - `siteId` 是 `clientBigoId`，`ownerId` 是 `uid`（主播账号），`roomId` 是 `roomId`（主播的 64 位房间号，原样的数字串，E03.11 已读进 `BigoRoomData.broadcastId`）；
   - 什么时候给：照网页播放器的 `startLive`、`startWs`、`handleNeedLogin`（`14.37bf41.js`）：在播（`alive` 为 1）、不要求登录、不是密码房（聊天要密码）、`roomType` 不是 "1"（网页把它当作结束）、有房间号。付费秀照网页也开聊天。`BigoApi.danmakuArgs` 做这个判断，`BigoApi.room(studio, danmaku: true)` 放进房间。
-- 升级条目：24-3“聊天（弹幕）”。v3、归档 v4、pure_live_TV 都没有 BIGO 的聊天（v3 和 TV 是 `EmptyDanmaku`，归档规格 §7 只写了“需要另行抓包”），这是新增功能，没有可对照的实现。
+- 升级条目：24-3“聊天（弹幕）”。v3、归档 v4、SwipeWorld_TV 都没有 BIGO 的聊天（v3 和 TV 是 `EmptyDanmaku`，归档规格 §7 只写了“需要另行抓包”），这是新增功能，没有可对照的实现。
 - 规格来源：官网 `https://www.bigo.tv/<号>` 在 2026-09-30 加载的脚本（下称“网页”），和同日只读、匿名的实测（见“实测”）：
   - `14.37bf41.js` 模块 931：聊天 socket 的类（`init`、`getWebSocketLink`、`setProdUrl`、`connect`/`onmessage`、`generateChallengeKey`、`doLogin`、`doPing`、`enterRoom`、`pullChatRoomUser`、`handleMessage`、`destroy`），事件号表 `R`、聊天类型表 `CHAT_EVENT`；同一文件的播放器组件（`getInfo`、`startLive`、`startWs`、`handleNeedLogin`、`subWs`）；模块 890 的 `toUri`（"a|b" → `a << 8 | b`）；
   - `97.929aaf.js`：直播间页的 `subWs`（`NUMS`、`11032`、`3608`、`NORMAL_TEXT` 的读法）和聊天列表组件（哪些类型显示、`comments` 是类型 1 和 2）；

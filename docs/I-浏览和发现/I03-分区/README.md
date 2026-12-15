@@ -5,7 +5,7 @@
 ## 范围
 
 - 包括：
-  - 分区目录：`apps/pure_live/lib/features/areas/area_catalog.dart`（`AreaCatalog`、`filterAreas`）、`areas_page.dart` 的加载时机（平台列表、首选平台、800 毫秒预取下一个、后台回来刷新）、`platform_areas_view.dart` 的分类切换和电脑本地页码。
+  - 分区目录：`apps/swipe_world/lib/features/areas/area_catalog.dart`（`AreaCatalog`、`filterAreas`）、`areas_page.dart` 的加载时机（平台列表、首选平台、800 毫秒预取下一个、后台回来刷新）、`platform_areas_view.dart` 的分类切换和电脑本地页码。
   - 分区图片：`features/areas/area_artwork.dart`（`AreaPictures`：自己的图、借同名 / 别名 / 包含的图、学到的存进 meta `areas.pictures`；`categoryArtworkAlignment`、`isCategoryIconSprite`：猫耳两态图标）、`areas_common.dart` 的 `areaPicturesProvider`。
   - 关注分区：`areas_common.dart`（`toggleAreaFollow`、`followedAreaKeysProvider`、`followedAreasProvider`、`openArea`）、`favorite_areas_view.dart`（`favoriteAreaTabs`、`resolveFavoriteAreaSiteIndex`）、`features/area_rooms/follow_area_button.dart`；存储在 `live_store` 的 `followAreas`。
   - 分区房间：`features/area_rooms/area_rooms_page.dart`（`AreaRoomsView` 建 `RoomFeed`、隐藏规则、最多 5000）和 `shared/rooms/room_feed.dart` 里分区用的 `areaRoomLoader`、`areaRoomPageSize`、`AreaRoomSource`（`RoomFeed` 本身归 [I02](../I02-热门/README.md)）。
@@ -50,7 +50,7 @@ toggleAreaFollow（areas_common.dart:107）→ store.followAreas 增删；follow
 
 | 文件 | 职责 |
 |---|---|
-| `apps/pure_live/lib/features/areas/area_catalog.dart`（122 行） | `AreaCatalog`（`:11`）：`categories`、`allAreas`（去重）、`select`、`ensureLoaded`（`:59`）、`refresh`（`:62`，合并并发）、`_load`（`:74`，`getCategories(1, 1000)`、按 id 保留选中、学图）、`clearError`；`filterAreas`（`:114`，应用里没有调用，只有测试用） |
+| `apps/swipe_world/lib/features/areas/area_catalog.dart`（122 行） | `AreaCatalog`（`:11`）：`categories`、`allAreas`（去重）、`select`、`ensureLoaded`（`:59`）、`refresh`（`:62`，合并并发）、`_load`（`:74`，`getCategories(1, 1000)`、按 id 保留选中、学图）、`clearError`；`filterAreas`（`:114`，应用里没有调用，只有测试用） |
 | `features/areas/area_artwork.dart`（217） | `categoryArtworkAlignment`（`:22`）、`isCategoryIconSprite`（`:42`）、`AreaPictures`（`:49`：`metaKey` = `areas.pictures`、`load` `:84`、`learn` `:104`、`pictureFor` `:124`、`borrow` `:131`）、`AreaArtwork`（`:164`，界面） |
 | `features/areas/areas_common.dart`（146） | `areaPicturesProvider`（`:16`）、`areaDisplayName`（`:24`）、`showAreaDialog`（`:50`，卡片对话框）、`openArea`（`:82`）、`toggleAreaFollow`（`:107`）、`followedAreaKeysProvider`（`:134`）、`followedAreasProvider`（`:140`）、`gridSpacing` |
 | `features/areas/areas_page.dart`（259） | `AreasPage`（`:24`，`/areas` 和 `/favoriteAreas` 按路径分开）、`AreasView`（`:40`）：`_catalog`（`:75`）、`_sync`（`:86`）、`_loadCurrent`（`:120`）、`_warmNext`（`:131`）、`_onResumed`（`:138`）；`_FollowedAreasButton`（`:204`，界面） |
@@ -60,13 +60,13 @@ toggleAreaFollow（areas_common.dart:107）→ store.followAreas 增删；follow
 | `features/area_rooms/area_rooms_page.dart`（142） | `AreaRoomsPage`（`:20`，没有参数时说明）、`AreaRoomsView`（`:46`：`initState` `:68` 建 `RoomFeed`、读一次隐藏设置 `:71`、`maxRooms: 5000` `:79`；`_showHidden` `:83`；`_notice` `:94`） |
 | `features/area_rooms/follow_area_button.dart`（55） | `FollowAreaButton`（`:14`，调 `toggleAreaFollow`，忙时不能再点） |
 | `features/hot_areas/hot_areas_page.dart`（252） | `toggleHotArea`（`:13`，不能关最后一个）、`reorderHotAreas`（`:25`）、`preferredAfter`（`:35`）、`HotAreasPage`（`:55`：`_save`、`_toggle`、`_reset` `:79`，最宽 720） |
-| `apps/pure_live/lib/shared/rooms/room_feed.dart` | 分区用的 `areaRoomPageSize`（`:163`）、`areaRoomLoader`（`:179`：原生目录 / CC 的分类目录 / 游标目录（游标不前进就停 `:193-196`）/ 按页号）、`AreaRoomSource`（`:215`，给房间改分区名） |
+| `apps/swipe_world/lib/shared/rooms/room_feed.dart` | 分区用的 `areaRoomPageSize`（`:163`）、`areaRoomLoader`（`:179`：原生目录 / CC 的分类目录 / 游标目录（游标不前进就停 `:193-196`）/ 按页号）、`AreaRoomSource`（`:215`，给房间改分区名） |
 
 测试：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/pure_live/test/features/areas/areas_test.dart`（14） | 分区：筛选函数；借图（同名、别名、包含、两态图标不外借）；刷新按 id 保留分类、失败保留分区；整页（首选平台、分类标签、卡片对话框、关注和心形、关注分区页）；关注分区标签按 id 保留。分区房间：整页显示、无新房间到底、隐藏不能播放；SOOP 和 TwitCasting 60 个、游标不前进时停；刷新失败保留、重试；进分区、显示隐藏的、关注分区。平台显示：开关（不能关最后一个、首选平台跟着）、纯函数。抖音按分类分标签。没有关注时的说明（U.4f c5）。平台显示页最宽 720、拖动把手、两组（U.4f c7、c9、c10） |
+| `apps/swipe_world/test/features/areas/areas_test.dart`（14） | 分区：筛选函数；借图（同名、别名、包含、两态图标不外借）；刷新按 id 保留分类、失败保留分区；整页（首选平台、分类标签、卡片对话框、关注和心形、关注分区页）；关注分区标签按 id 保留。分区房间：整页显示、无新房间到底、隐藏不能播放；SOOP 和 TwitCasting 60 个、游标不前进时停；刷新失败保留、重试；进分区、显示隐藏的、关注分区。平台显示：开关（不能关最后一个、首选平台跟着）、纯函数。抖音按分类分标签。没有关注时的说明（U.4f c5）。平台显示页最宽 720、拖动把手、两组（U.4f c7、c9、c10） |
 
 ## 3.x 基线
 
@@ -96,7 +96,7 @@ toggleAreaFollow（areas_common.dart:107）→ store.followAreas 增删；follow
 
 ## 测试和验证
 
-- 自动：`cd apps/pure_live && flutter test test/features/areas`（14 个）。缺的：没有“切首页标签后分区不重新请求”的用例（现在会重新请求）；`AreaPictures` 的 `learn` 早于 `load` 的竞态没有用例。
+- 自动：`cd apps/swipe_world && flutter test test/features/areas`（14 个）。缺的：没有“切首页标签后分区不重新请求”的用例（现在会重新请求）；`AreaPictures` 的 `learn` 早于 `load` 的竞态没有用例。
 - 真机：[S02 真机清单](../../S-质量和验证/S02-真机验证/CHECKLIST.md)第 4 节（关注、搜索、分区、历史）；S02.3 走过分区和分区房间。
 
 ## 路线

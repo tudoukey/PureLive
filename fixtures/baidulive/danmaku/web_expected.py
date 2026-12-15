@@ -1,6 +1,6 @@
 """Writes expected.json for the Baidu Live danmaku samples (M5.26).
 
-Neither 3.x, the archived v4 nor pure_live_TV decoded Baidu Live chat, so the
+Neither 3.x, the archived v4 nor SwipeWorld_TV decoded Baidu Live chat, so the
 expected values come from this independent port of the website's reading,
 written from the page script and not from the Dart code:
 

@@ -22,5 +22,5 @@
 
 ## 验证
 
-- 自动测试：`apps/pure_live/test/features/live_play/room_extras_test.dart`“A07.19”。
+- 自动测试：`apps/swipe_world/test/features/live_play/room_extras_test.dart`“A07.19”。
 - 真机：切换直播间筛选框弹键盘 → 返回一次只收键盘、面板还在 → 再返回关面板；本地弹幕框打字 → 返回只收键盘。

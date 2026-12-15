@@ -2,13 +2,13 @@ import 'package:live_ui/src/theme/live_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The colours of the TV's colour grid (A17.9 c12): a row of common ones
-/// (the brand blue first, pure_live_TV's presets, then the phone's
+/// (the brand blue first, SwipeWorld_TV's presets, then the phone's
 /// favourites) and a palette of 18 hues in three shades.
 abstract final class LiveSwatches {
   /// The common row: 18 colours.
   static const List<Color> common = [
     LiveTheme.brandBlue,
-    Color(0xFF00D4FF), // pure_live_TV tech blue
+    Color(0xFF00D4FF), // SwipeWorld_TV tech blue
     Color(0xFFFF66CC), // anime pink
     Color(0xFF2AD39A), // cyberpunk green
     Color(0xFFFF9F43), // warm orange
@@ -34,7 +34,7 @@ abstract final class LiveSwatches {
   ];
 
   /// The built-in gradient backgrounds of the TV (A17.8 h1; the open
-  /// "WebGradients" set, MIT, as pure_live_TV shows).
+  /// "WebGradients" set, MIT, as SwipeWorld_TV shows).
   static const List<LiveGradientSwatch> gradients = [
     LiveGradientSwatch('night_fade', 0, [Color(0xFFA18CD1), Color(0xFFFBC2EB)]),
     LiveGradientSwatch('winter_neva', 120, [Color(0xFFA1C4FD), Color(0xFFC2E9FB)]),

@@ -30,7 +30,7 @@ YY 直播间的弹幕照 3.x 的匿名 H5 协议连上：匿名登录、AP 登�
 
 | 方面 | 3.x（`~/ref/v3ref/lib/core/`） | 现在（`packages/live_danmaku/lib/src/sites/yy.dart`） | 要做到 |
 |---|---|---|---|
-| 入口 | `danmaku/yy_danmaku.dart` 的 `YyDanmaku`（:25），`YYSite.getDanmaku()`（`site/yy/yy_site.dart:27`） | `YyDanmakuConnection`（:654）继承 `DanmakuSocketConnection`；应用登记在 `apps/pure_live/lib/app/platforms.dart:215`（`YyDanmakuConnection.new`，不传代理） | 一致（已做） |
+| 入口 | `danmaku/yy_danmaku.dart` 的 `YyDanmaku`（:25），`YYSite.getDanmaku()`（`site/yy/yy_site.dart:27`） | `YyDanmakuConnection`（:654）继承 `DanmakuSocketConnection`；应用登记在 `apps/swipe_world/lib/app/platforms.dart:215`（`YyDanmakuConnection.new`，不传代理） | 一致（已做） |
 | 时长 | `heartbeatTime = 5 * 1000`（:27），`inactivityTimeout` 45 s（:93），15 s 握手计时（:140） | `heartbeatInterval`（:35）、`inactivityTimeout`（:38）、`handshakeTimeout`（:42），`socketPolicy`（:663） | 一致 |
 | 协议状态机 | `utils/yy/yy_protocol.dart` 的 `YyProtocolSession`（:205），聊天 uri `_textChatUri`（:222） | `YyDanmakuSession`（:162），`beginHandshake`（:209）、`consume`（:231） | 发出的包与 3.x 逐字节相同 |
 | XML 正文 | 正文原样当文字（`yy_protocol.dart:441`），录制里 2 条都是整段 XML | `chatText`（:69） | 修好（3.x 问题 1） |
@@ -59,6 +59,6 @@ YY 直播间的弹幕照 3.x 的匿名 H5 协议连上：匿名登录、AP 登�
 - `3165186` 带一个小得多的计数（2050 对热度 146 万），像真实在线人数，但官网不显示它，核对不了：附录 C-18，[specs/UPGRADES.md](../../../specs/UPGRADES.md) 记为“受阻，未排”，没有任务。
 - 礼物：匿名连接收不到，礼物在应用 15012，要多订阅并解新格式：附录 C-20，“受阻，未排”，没有任务。
 - YY 的表情代码（`/{tx`、`/{mg`）原样显示成文字：3.x 没有 YY 的表情表，没有任务；要做先找到网页的表情表，按 D-026 在 V01 提议。
-- 名字为空时的 `YY用户`（`yy.dart:45`）是写死的中文，英文界面也是中文（pure_live_TV 用 `danmaku_anonymous_user`）：归 [Z05.2](../../../Z-工程文档和维护/Z05-多语言/Z05.2-英文界面里平台给的中文/README.md) 的 C 类（弹幕层的中文文字）。
+- 名字为空时的 `YY用户`（`yy.dart:45`）是写死的中文，英文界面也是中文（SwipeWorld_TV 用 `danmaku_anonymous_user`）：归 [Z05.2](../../../Z-工程文档和维护/Z05-多语言/Z05.2-英文界面里平台给的中文/README.md) 的 C 类（弹幕层的中文文字）。
 - 不走代理：用户开着代理时 YY 弹幕仍直连（3.x 如此）。没有任务；要走代理时照 SOOP（B-6）改用 `connectExactWebSocketViaRoute`，并在登记处传代理。
 - YY 不在真机清单第 2 节：建议在清单第 2 节第 1 条加上 YY（文档维护，见报告）；真机结果等 [S03.1](../../../S-质量和验证/S03-统一验证/S03.1-统一验证/README.md) 统一验证。

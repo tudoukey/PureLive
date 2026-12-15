@@ -1,6 +1,6 @@
 """Expected values of the Bigo chat samples (M5.20), from the website's reading.
 
-Neither 3.x, the archived v4 nor pure_live_TV has a Bigo chat, so the
+Neither 3.x, the archived v4 nor SwipeWorld_TV has a Bigo chat, so the
 reference is the website itself: this script restates, step by step, what
 the scripts of https://www.bigo.tv/<id> (downloaded 2026-09-30) do with each
 frame, and what they send. It does not copy them; the places are:

@@ -1,7 +1,7 @@
 # O04.1 Android 17 本地网络权限：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，API 37）。
-- 构建：`com.mystyle.purelive.v4dev`（profile），5.1.0 测试包，提交 `e6cedcd97`。
+- 构建：`com.tudoukey.swipeworld.v4dev`（profile），5.1.0 测试包，提交 `e6cedcd97`。
 - 日期：2026-10-15；验证人：Claude（用户授权，快速测试）。
 
 | 步骤 | 期望 | 结果 |
