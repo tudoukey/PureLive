@@ -827,7 +827,7 @@ class _RoomCardSettingsPageState extends ConsumerState<RoomCardSettingsPage> {
     };
     final sample = RoomCardData(
       platformId: 'bilibili',
-      title: 'Pure Live · ${i18n('room_card_preview_title')}',
+      title: 'SwipeWorld · ${i18n('room_card_preview_title')}',
       anchorName: i18n('room_card_preview_anchor'),
       isLive: true,
       audience: const RoomAudience(kind: RoomAudienceKind.popularity, value: '1.2万'),

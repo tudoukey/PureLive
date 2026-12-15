@@ -6,10 +6,10 @@ import 'package:win32_registry/win32_registry.dart';
 /// The current user's start-up programs (3.x `WindowsAutoStart`).
 const String startupRunKey = r'Software\Microsoft\Windows\CurrentVersion\Run';
 
-/// v4's own value name under [startupRunKey]. 3.x's entry (`PureLive`) and
-/// its install are never read or changed, so both versions can sit side by
-/// side until M15 decides how v4 replaces 3.x.
-const String startupValueName = 'PureLiveV4';
+/// SwipeWorld's own value name under [startupRunKey]. Upstream Pure Live's
+/// entries (`PureLive`, `PureLiveV4`) are never read or changed, so both
+/// apps can sit side by side.
+const String startupValueName = 'SwipeWorld';
 
 /// The command of the entry: the running exe, quoted (3.x).
 String startupCommand(String executable) => '"$executable"';
@@ -33,11 +33,11 @@ bool commandTargets(String? command, String executable) {
 
 /// The Linux start-up entry's file name under `~/.config/autostart/`
 /// (XDG autostart).
-const String linuxAutostartFile = 'purelive.desktop';
+const String linuxAutostartFile = 'swipeworld.desktop';
 
 /// The XDG autostart entry that starts [executable].
 String linuxAutostartEntry(String executable) =>
-    '[Desktop Entry]\nType=Application\nName=PureLive\nExec="$executable"\nX-GNOME-Autostart-enabled=true\n';
+    '[Desktop Entry]\nType=Application\nName=刷界\nExec="$executable"\nX-GNOME-Autostart-enabled=true\n';
 
 /// The folder of the current user's XDG autostart entries.
 Directory linuxAutostartDirectory({Map<String, String>? environment}) {
@@ -47,8 +47,8 @@ Directory linuxAutostartDirectory({Map<String, String>? environment}) {
   return Directory('$base/autostart');
 }
 
-/// Adds or removes this exe's start-up entry (`HKCU\...\Run\PureLiveV4`
-/// on Windows, `~/.config/autostart/purelive.desktop` on Linux); true when
+/// Adds or removes this exe's start-up entry (`HKCU\...\Run\SwipeWorld`
+/// on Windows, `~/.config/autostart/swipeworld.desktop` on Linux); true when
 /// the entry now matches [enabled]. Nothing elsewhere.
 Future<bool> applyStartupEntry({required bool enabled, String? executable, Directory? autostartDirectory}) async {
   if (Platform.isLinux || autostartDirectory != null) {

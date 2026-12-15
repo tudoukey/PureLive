@@ -654,7 +654,7 @@ const GuideStep _lockRecents = GuideStep(
 
 /// The media notification's channel (audio_service's
 /// `androidNotificationChannelId` in `RoomMediaNotification`).
-const String mediaNotificationChannel = 'com.mystyle.purelive.audio';
+const String mediaNotificationChannel = 'com.tudoukey.swipeworld.audio';
 
 /// How many readable steps of [steps] are in the way.
 int pendingSteps(List<GuideStep> steps) => steps.where((step) => step.check == GuideCheck.todo).length;

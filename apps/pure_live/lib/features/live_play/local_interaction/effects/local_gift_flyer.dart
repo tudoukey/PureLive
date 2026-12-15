@@ -4,7 +4,7 @@ import 'package:pure_live/features/live_play/danmaku/gift_count_pulse.dart';
 import 'package:pure_live/features/live_play/local_interaction/local_interaction_scope.dart';
 import 'package:pure_live/i18n/i18n.dart';
 
-/// A small local gift's line (D08.5 c3): "🌶 Pure Live 送出 辣条 ×N" flying
+/// A small local gift's line (D08.5 c3): "🌶 SwipeWorld 送出 辣条 ×N" flying
 /// from beyond the right edge of the gift layer to beyond its left edge,
 /// near its top, in [duration] (the tier's time in the banner queue): fast
 /// in, slowly through the middle where it is read, fast out.
@@ -92,7 +92,7 @@ class _Flight extends FlowDelegate {
   bool shouldRepaint(_Flight oldDelegate) => oldDelegate.flight != flight;
 }
 
-/// The flying line itself: the gift, "Pure Live 送出 辣条" and its "×N" in a
+/// The flying line itself: the gift, "SwipeWorld 送出 辣条" and its "×N" in a
 /// slim pill of the gift's colour (the banner's look, on one line).
 class LocalGiftFlyerLine extends StatelessWidget {
   /// Creates the line of [show].

@@ -429,7 +429,7 @@ void main() {
       await tester.tap(find.text('purelive_2027-01-01T00_00_00.txt'));
       await _settle(tester);
       expect(find.byKey(const ValueKey('backup-preview')), findsNothing);
-      expect(_toasts, ['这个备份来自更新的纯粹直播（版本 9），请先升级应用再恢复']);
+      expect(_toasts, ['这个备份来自更新的刷界（版本 9），请先升级应用再恢复']);
       expect(await tester.runAsync(() => _followIds(services.store)), isEmpty);
     });
 
@@ -845,7 +845,7 @@ void main() {
       await _remoteKey(tester, LogicalKeyboardKey.select);
       await _settle(tester);
       expect(find.byKey(const ValueKey('backup-preview')), findsNothing);
-      expect(_toasts, ['这不是纯粹直播的备份文件，或文件已损坏']);
+      expect(_toasts, ['这不是刷界的备份文件，或文件已损坏']);
       expect(FocusManager.instance.primaryFocus, same(moreFocus));
       await _remoteKey(tester, LogicalKeyboardKey.contextMenu);
       expect(find.byKey(const ValueKey('backup-menu-delete')), findsOneWidget);
@@ -967,7 +967,7 @@ void main() {
       await tester.tap(find.text('恢复备份'));
       await _settle(tester);
       expect(find.byKey(const ValueKey('backup-preview')), findsNothing);
-      expect(_toasts, ['这不是纯粹直播的备份文件，或文件已损坏']);
+      expect(_toasts, ['这不是刷界的备份文件，或文件已损坏']);
       expect(await tester.runAsync(() => _followIds(services.store)), ['1']);
     });
 

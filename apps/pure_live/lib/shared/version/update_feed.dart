@@ -10,10 +10,10 @@ import 'package:pure_live/app/services.dart';
 import 'package:pure_live/i18n/i18n.dart';
 import 'package:pure_live/shared/version/app_version.dart';
 
-/// The repository the update files are read from (3.x `AppConfig`). From
-/// 5.0.0 the app lives in its own repository; the old fork (`wzgrx/pure_live`)
-/// keeps its update files pointing here, so 3.x and 4.x still find 5.x.
-const GitHubMirror updateRepository = GitHubMirror(owner: 'wzgrx', repo: 'PureLive');
+/// The repository the update files are read from (3.x `AppConfig`).
+/// SwipeWorld (刷界) reads its own repository; upstream Pure Live
+/// (`wzgrx/PureLive`) releases are no longer offered as updates.
+const GitHubMirror updateRepository = GitHubMirror(owner: 'tudoukey', repo: 'SwipeWorld');
 
 /// The project page (3.x `VersionUtil.projectUrl`).
 final Uri projectUrl = Uri.parse('https://github.com/${updateRepository.owner}/${updateRepository.repo}');
@@ -241,7 +241,7 @@ final class ReleaseFile {
 /// Older ambiguous names remain available in the explicit release history.
 bool fileMatchesUpdate(UpdateInfo info, ReleaseFile file) {
   final version = info.version.trim().replaceFirst(RegExp('^[vV]'), '');
-  final match = RegExp('^PureLive-${RegExp.escape(version)}-(\\d+)-').firstMatch(file.name);
+  final match = RegExp('^(?:SwipeWorld|PureLive)-${RegExp.escape(version)}-(\\d+)-').firstMatch(file.name);
   final uri = updateDownloadUri(file.url);
   return !file.hasInvalidIntegrity &&
       match != null &&

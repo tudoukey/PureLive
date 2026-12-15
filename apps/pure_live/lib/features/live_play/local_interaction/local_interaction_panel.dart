@@ -154,7 +154,7 @@ class _LocalInteractionPanelState extends ConsumerState<LocalInteractionPanel> {
   }
 }
 
-/// Who you are in this room (c3, c12): the badge, "听众 · Pure Live" and
+/// Who you are in this room (c3, c12): the badge, "听众 · SwipeWorld" and
 /// "哔哩哔哩 · 用户等级 Lv.1 · 1000 电池" in the platform's colours.
 ///
 /// D08.3 c5: under them the level's progress ([LocalLevelBar]); "更多"

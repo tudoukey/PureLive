@@ -52,7 +52,7 @@ Color chatNameInk(LiveMessage message, Color background, ColorScheme scheme) =>
     chatNameColor(message.nameColor ?? message.color, background) ?? scheme.onSurfaceVariant;
 
 /// The text a double tap copies (3.x: "用户名: 内容"). A local gift's words
-/// already start with the name ("Pure Live 送出 辣条 ×1", A08.13); a
+/// already start with the name ("SwipeWorld 送出 辣条 ×1", A08.13); a
 /// platform's gift is copied as its line says it, "名字: 送出 小心心 ×3"
 /// (A08.11 c7).
 String chatCopyText(LiveMessage message) {

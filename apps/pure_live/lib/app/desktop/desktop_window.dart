@@ -327,7 +327,7 @@ final class DesktopShell with AppWindowListener {
       size: size,
       minimumSize: minimumSize,
       center: position == null,
-      title: i18nOr('app_name', 'PureLive'),
+      title: i18nOr('app_name', 'SwipeWorld'),
       titleBarStyle: TitleBarStyle.hidden,
       windowButtonVisibility: DesktopWindow.macStyle ? true : null,
     );
@@ -588,7 +588,7 @@ final class DesktopShell with AppWindowListener {
 
   /// The window's name follows the room on top (c11).
   void _retitle() {
-    final title = nativeWindowTitle(i18nOr('app_name', 'PureLive'), roomNameOf(liveRouteObserver.topPage.value));
+    final title = nativeWindowTitle(i18nOr('app_name', 'SwipeWorld'), roomNameOf(liveRouteObserver.topPage.value));
     if (title == _title) return;
     _title = title;
     unawaited(appWindow.setTitle(title).catchError((Object _) {}));

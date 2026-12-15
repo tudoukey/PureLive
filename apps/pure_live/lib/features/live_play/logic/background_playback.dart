@@ -442,7 +442,7 @@ abstract final class RoomMediaNotification {
       return await audio.AudioService.init(
         builder: _RoomAudioHandler.new,
         config: audio.AudioServiceConfig(
-          androidNotificationChannelId: 'com.mystyle.purelive.audio',
+          androidNotificationChannelId: 'com.tudoukey.swipeworld.audio',
           androidNotificationChannelName: i18n('audio_channel_name'),
           androidNotificationOngoing: true,
           // The one-colour television of the status bar (U.14 c2; 3.x used

@@ -1,8 +1,8 @@
 name: pure_live
-description: Pure Live, a third-party live stream aggregator (docs/specs/ENGINEERING.md). The app shell (M12) - entry, routes, home, languages, Android and Windows.
+description: SwipeWorld (刷界), a third-party live stream aggregator (docs/specs/ENGINEERING.md). The app shell (M12) - entry, routes, home, languages, Android and Windows.
 publish_to: none
-# 3.x's version until the first v4 release (AGENTS.md: changed only when releasing).
-version: 5.9.0+5153
+# SwipeWorld first own release, aligned with the upstream v6.0.0+6000 base.
+version: 6.0.0+6000
 
 environment:
   sdk: ^3.14.0

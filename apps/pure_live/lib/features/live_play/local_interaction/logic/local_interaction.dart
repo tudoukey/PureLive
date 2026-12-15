@@ -77,7 +77,7 @@ final class LocalProfile {
   /// Lv.1", without the [badge] text.
   String get badgeWords => [if (badge != null) ?badgeName, if (level != null) 'Lv.$level'].join(' ');
 
-  /// "听众 · Pure Live".
+  /// "听众 · SwipeWorld".
   String get displayName => '$title · $name';
 
   /// 3.x's sender label (`profileLabel`): "📺 舰队等级 · 听众"; the title alone

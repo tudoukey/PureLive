@@ -73,7 +73,7 @@ Future<void> showLocalDanmakuStyleSheet(BuildContext context) =>
     showRoomPanelSheet(context, heightFactor: 0.86, builder: (_, close) => LocalDanmakuStylePanel(onClose: close));
 
 /// The live preview (3.x `_DanmakuPreview`): a dark stage with
-/// "Pure Live 本地弹幕预览" in the current style, scrolling at the chosen speed
+/// "SwipeWorld 本地弹幕预览" in the current style, scrolling at the chosen speed
 /// or held at the top or bottom. The scrolling runs only while it is shown.
 class LocalDanmakuPreview extends StatelessWidget {
   /// Creates the preview.

@@ -220,10 +220,10 @@ void main() {
       'content://com.android.externalstorage.documents/document/primary%3ADownload%2FPureLiveRecords',
     );
     expect(
-      androidDocumentFolderUri('/storage/emulated/0/Android/data/com.mystyle.purelive.v4dev/files/Records'),
+      androidDocumentFolderUri('/storage/emulated/0/Android/data/com.tudoukey.swipeworld.dev/files/Records'),
       isNull,
     );
-    expect(androidDocumentFolderUri('/data/user/0/com.mystyle.purelive.v4dev/files'), isNull);
+    expect(androidDocumentFolderUri('/data/user/0/com.tudoukey.swipeworld.dev/files'), isNull);
     expect(androidDocumentFolderUri('/storage/emulated/0'), isNull);
   });
 

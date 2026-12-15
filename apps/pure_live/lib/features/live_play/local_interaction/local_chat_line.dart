@@ -9,7 +9,7 @@ import 'package:pure_live/i18n/i18n.dart';
 
 /// A local danmaku or gift in the chat list (U.2k-f, c10): a "本地" chip,
 /// the platform badge chip with the level (each following its switch, as
-/// sent), then "听众 · Pure Live：" and the words; a gift says
+/// sent), then "听众 · SwipeWorld：" and the words; a gift says
 /// "送出 🌶 辣条 ×1" without the name again (L9). The name and the words take
 /// the chat list's two roles (A08.10); with [showName] off the name and the
 /// badge chip are left out and "本地" stays. The text, the chips and the gap

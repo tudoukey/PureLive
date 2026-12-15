@@ -182,11 +182,11 @@ class RemoteSyncService extends ChangeNotifier {
 
   /// This device's name for the others (3.x).
   static String get deviceName => switch (Platform.operatingSystem) {
-    'android' => 'PureLive Android',
-    'ios' => 'PureLive iPhone',
-    'windows' => 'PureLive Windows',
-    'macos' => 'PureLive macOS',
-    'linux' => 'PureLive Linux',
+    'android' => 'SwipeWorld Android',
+    'ios' => 'SwipeWorld iPhone',
+    'windows' => 'SwipeWorld Windows',
+    'macos' => 'SwipeWorld macOS',
+    'linux' => 'SwipeWorld Linux',
     _ => 'PureLive',
   };
 
