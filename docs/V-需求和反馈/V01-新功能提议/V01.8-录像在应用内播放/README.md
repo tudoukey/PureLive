@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：功能（新功能提议，有界面）
-- 来源：上游对照 [W01.3](../../../W-上游借鉴/W01-定期对照/W01.3-2026-10-08上游对照/README.md)：上游 swipe_world 2026-10-06 ～ 10-08 的 45 个提交，主要是 `0b23c32fa`（本地播放器：按房间的录像文件夹做成播放列表，每个文件记住看到哪）、`796823afd`、`555c0bbd3`（和直播间共用控制和手势）、`d8dc94af5`（短视频式布局、选集抽屉）、`ce5c026b1`（±10 秒）、`c63bdb371`（小窗和画中画）
+- 来源：上游对照 [W01.3](../../../W-上游借鉴/W01-定期对照/W01.3-2026-10-08上游对照/README.md)：上游 swipe_flow 2026-10-06 ～ 10-08 的 45 个提交，主要是 `0b23c32fa`（本地播放器：按房间的录像文件夹做成播放列表，每个文件记住看到哪）、`796823afd`、`555c0bbd3`（和直播间共用控制和手势）、`d8dc94af5`（短视频式布局、选集抽屉）、`ce5c026b1`（±10 秒）、`c63bdb371`（小窗和画中画）
 - 相关：决定 D-026；录制 H 组；录制界面 A10；直播间的播放控件 A07
 
 ## 目标
@@ -15,7 +15,7 @@
 
 | 方面 | 3.x | 4.x 现在（文件:行） | 上游 | 提议 |
 |---|---|---|---|---|
-| 播放录像 | `OpenFilex.open`（`v3.2.11:lib/plugins/file_utils.dart:207`） | 同：`apps/swipe_world/lib/shared/record/record_actions.dart:76-78`（`AppNavigator.openFile`），录制中心 `features/recorder/recorder_task_card.dart:281`、直播间录制面板 `features/live_play/record/record_panel.dart:345` | 应用内播放页：手机竖向列表、桌面画面加列表；每个文件记住位置；倍速；选集；小窗、画中画 | 应用内播放页（保留“用其他应用打开”） |
+| 播放录像 | `OpenFilex.open`（`v3.2.11:lib/plugins/file_utils.dart:207`） | 同：`apps/swipe_flow/lib/shared/record/record_actions.dart:76-78`（`AppNavigator.openFile`），录制中心 `features/recorder/recorder_task_card.dart:281`、直播间录制面板 `features/live_play/record/record_panel.dart:345` | 应用内播放页：手机竖向列表、桌面画面加列表；每个文件记住位置；倍速；选集；小窗、画中画 | 应用内播放页（保留“用其他应用打开”） |
 | 播放引擎 | — | 直播用的 `live_player`（mpv）支持 `start`（`mpv_engine.dart:193`），没有拖进度的界面 | 和直播间共用一层播放器 | 复用 `live_player`，加点播用的进度条 |
 
 ## 方案（评估初稿）

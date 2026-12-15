@@ -1,5 +1,5 @@
 name: vod_hongguo
-description: Hongguo short-drama client for SwipeWorld — Dart client for the local hg-bridge gateway (discover, rank, search, series, episodes, CENC-decrypting playback proxy, comments, danmaku).
+description: Hongguo short-drama client for SwipeFlow — Dart client for the local hg-bridge gateway (discover, rank, search, series, episodes, CENC-decrypting playback proxy, comments, danmaku).
 publish_to: none
 version: 0.1.0
 

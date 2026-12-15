@@ -15,7 +15,7 @@
 | 3 `newWindow` 换字形 | 做了 | `Icons.add_to_photos_outlined`（A16.1 c12），对照表跟着改。直播间菜单的文字 `open_room_in_new_window` → `open_in_new_window` 不在本任务范围，交直播间任务 |
 | 4 没人用的名字 | 做了 | 接上 6 个：`toBottom`、`previousPage`、`nextPage`、`decrease`、`increase`（上面），`settingsDanmakuFont`（弹幕字体行显式传它；`FontFamilyTile` 的图标改成必填，应用字体行传 `appFont`）。删掉 10 个：`chatListStyle`、`pausedOverlay`、`recordQueued`、`recordReconnecting`、`recordFailed`、`miniPlay`、`miniPause`（小窗的播放暂停在直播间里，没用它们）、`loginRequired`、`hiddenNote`、`settingsUnmuted`（2026-10-03 之后多出来的）。`allPlatforms` 开工时已经有人用。删之前全仓库搜过（含 `tv/` 和测试），对照表和 A01.4 的“同一意思”测试里去掉了对应几行 |
 | 5 同一字形多个用途 | 做了（建议） | 四组的建议写在 [README.md](README.md)“待选和决定”（G1 保留；G2～G4 各改两三个用途到现成的同义图标）。都是看得见的改动，没有改字形，等维护者定 |
-| 6 门禁锁住 1、2 | 做了 | `tools/gate/check_ui_structure.py`：第 2 条扫描范围加上 `shared/`（扩的时候有 11 处，都是弹幕预设色和描边，记进基线；A01.2 把它们移进 `live_ui` 后基线回到空）和 `packages/live_ui/lib/src/widgets/`（不许 `Icons.*`、`Remix.*`）；新第 4 条：`AppIcons` 的每个名字在 `apps/swipe_world/lib` 或 `packages/*/lib` 里至少用一处 |
+| 6 门禁锁住 1、2 | 做了 | `tools/gate/check_ui_structure.py`：第 2 条扫描范围加上 `shared/`（扩的时候有 11 处，都是弹幕预设色和描边，记进基线；A01.2 把它们移进 `live_ui` 后基线回到空）和 `packages/live_ui/lib/src/widgets/`（不许 `Icons.*`、`Remix.*`）；新第 4 条：`AppIcons` 的每个名字在 `apps/swipe_flow/lib` 或 `packages/*/lib` 里至少用一处 |
 | 7 门禁、测试 | 做了 | 见下 |
 
 `AppIcons` 现在 485 个名、350 个字形（加 11、删 10，加上开工后别的任务加的）。
@@ -24,14 +24,14 @@
 
 - `packages/live_ui/lib/src/icons/app_icons.dart`：上面的增删改；新的一节“live_ui's shared components”。
 - `packages/live_ui/lib/src/widgets/`：`app_chip`、`avatar`、`color_picker`、`count_button`、`jump_buttons`、`qr_code_widget`、`settings_row`、`status_banner`、`status_view`（只换图标写法和 import）。
-- `apps/swipe_world/lib/shared/rooms/paging.dart`；`apps/swipe_world/lib/features/settings/settings_catalog.dart`、`appearance_pages.dart`（`FontFamilyTile` 的图标）。
+- `apps/swipe_flow/lib/shared/rooms/paging.dart`；`apps/swipe_flow/lib/features/settings/settings_catalog.dart`、`appearance_pages.dart`（`FontFamilyTile` 的图标）。
 - `packages/live_ui/test/design_system_test.dart`：对照表加 26 行（接上和新加的名字），`newWindow` 改成新字形，去掉删掉的名字。
 - `tools/gate/check_ui_structure.py`、`tools/gate/tests/test_check_ui_structure.py`（新 4 条测试：`shared/` 算一个区、组件图标按行列出、没人用的名字、失败信息）。
 
 ## 测试
 
 - `packages/live_ui`：`flutter test` 全过（对照表一条覆盖改动的名字）。
-- `apps/swipe_world`：`flutter test` 全过（含 A05.1 的 `accessibility_test.dart`）。
+- `apps/swipe_flow`：`flutter test` 全过（含 A05.1 的 `accessibility_test.dart`）。
 - `python3 tools/gate/check_ui_structure.py` 通过；`python3 -m unittest discover -s tools/gate/tests` 通过。
 
 ## 真机（K90）

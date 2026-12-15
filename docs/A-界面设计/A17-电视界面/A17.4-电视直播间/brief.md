@@ -4,10 +4,10 @@
 
 - 来源：界面重做的电视部分（旧编号 U.15d、T18c.1）。设计第 1 版 2026-10-01 评审确认（“后续全部通过”，确认记录 `62391fdd2`），待选 T1～T4 按建议 A（D-003）：左键切换直播间、右键播放设置（T1）；播放列表和切换直播间合成左侧面板（T2）；电视上提供录制（T3）；控制栏只有焦点按钮显示名字（T4）。设计正文在本文件夹 [README.md](README.md)（c1～c17、P1～P17、弹幕设置项对照、焦点路线），评审页导出在 `page/`。
 - 跨任务记录（2026-10-01）：焦点样式和配色以 A17.1 为准；“长按确认 = 菜单”（屏蔽撤销、列表里关注都靠它）；网络电视频道的播放设置第一组多一行“节目单”（A17.5 c6，节目单面板本身在 A17.5）。
-- 现象（现在的电视直播间，`apps/swipe_world/lib/tv/room/`，X03.1 的基础版）：OK 出一排带字的按钮（画质、线路、弹幕、关注、刷新、房间列表）；左、右、菜单键都打开右侧房间列表；画质和线路是屏幕中间的选择框；状态只有一行字；没有播放设置、弹幕设置、屏蔽、录制、节目单、切换直播间的分组（关注、录播、观看记录）。
+- 现象（现在的电视直播间，`apps/swipe_flow/lib/tv/room/`，X03.1 的基础版）：OK 出一排带字的按钮（画质、线路、弹幕、关注、刷新、房间列表）；左、右、菜单键都打开右侧房间列表；画质和线路是屏幕中间的选择框；状态只有一行字；没有播放设置、弹幕设置、屏蔽、录制、节目单、切换直播间的分组（关注、录播、观看记录）。
 - 为什么现在做：第三档（D-004）。电视阶段在 A17.2、A17.3 之后：看直播是电视的主要用途。
 - 已经做过的：X03.1（进房、换台合并、横幅、控制层、房间列表，逻辑全用手机的 `LiveRoomController`）；A17.1（组件）；手机的直播间界面全部完成或待真机：A07.4 全屏按钮、A07.6 面板和小菜单、A07.7 状态、A07.12 子弹窗统一、A07.13 切换直播间面板、A08.1 弹幕设置和屏蔽组件。
-- 半成品：旧分支 M14.2，工作区 `/home/tudoukey/projects/swipe_world/.claude/worktrees/agent-af79805552a6c7d0e`，提交 `69f12f418`（“WIP M14.2 (stopped 2026-10-01 at the UI redesign; not merged)”，基于 `09c352cb7`，提交之后工作区里没有再改动的文件）。内容：`tv/room/tv_room_panel.dart`（665 行：`TvIndexPanel` 按下标走的侧面板、`TvPanelFrame`、`TvScrollPanel`、`TvRoomBar` 底部按钮带）、`tv_room_panels.dart`（706 行：`TvDanmakuPanel` 左右调值、`TvShieldPanel`、`TvRoomInfoPanel`、`TvSuperChatPanel`、`TvRoomRow`、`TvPlaylistPanel`、`TvChatSidebar`）、`tv_room_switch.dart`（322 行：`TvRoomSwitchDialog` 四个标签和搜索）、`tv_iptv_room.dart`（575 行：网络电视的频道面板和节目单，归 A17.5）、`tv_live_play_page.dart` 改了 1028 行。它照 SwipeWorld_TV 做，**是界面重做之前的样子**（居中对话框、自己的弹幕面板，不是 A07.6 / A08.1 的组件），而且建在重构前的目录（`lib/pages/`）：只参考按键处理和逻辑接线，界面照新设计重写，不要合并这个分支。
+- 半成品：旧分支 M14.2，工作区 `/home/tudoukey/projects/swipe_flow/.claude/worktrees/agent-af79805552a6c7d0e`，提交 `69f12f418`（“WIP M14.2 (stopped 2026-10-01 at the UI redesign; not merged)”，基于 `09c352cb7`，提交之后工作区里没有再改动的文件）。内容：`tv/room/tv_room_panel.dart`（665 行：`TvIndexPanel` 按下标走的侧面板、`TvPanelFrame`、`TvScrollPanel`、`TvRoomBar` 底部按钮带）、`tv_room_panels.dart`（706 行：`TvDanmakuPanel` 左右调值、`TvShieldPanel`、`TvRoomInfoPanel`、`TvSuperChatPanel`、`TvRoomRow`、`TvPlaylistPanel`、`TvChatSidebar`）、`tv_room_switch.dart`（322 行：`TvRoomSwitchDialog` 四个标签和搜索）、`tv_iptv_room.dart`（575 行：网络电视的频道面板和节目单，归 A17.5）、`tv_live_play_page.dart` 改了 1028 行。它照 SwipeFlow_TV 做，**是界面重做之前的样子**（居中对话框、自己的弹幕面板，不是 A07.6 / A08.1 的组件），而且建在重构前的目录（`lib/pages/`）：只参考按键处理和逻辑接线，界面照新设计重写，不要合并这个分支。
 
 ## 目标和验收
 
@@ -28,16 +28,16 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 页面：`apps/swipe_world/lib/tv/room/tv_live_play_page.dart`（473 行）：`TvLivePlayPage`（`:59`）、`TvLivePlayPageState`（`:71`）。时长常量：控制层 6 秒（`controlsTimeout` `:90`）、换台合并 300 毫秒（`switchWindow` `:93`）、横幅 3 秒（`bannerTime` `:96`）。没得换时提示 `tv_no_other_room`（`:217`）。按键 `_onKey`（`:256-299`）：面板开着时只处理左键关闭（`:259-265`）；上下和频道键换台（`:267-273`）；控制层开着时其余交给按钮（`:274-278`）；OK 在失败 / 未开播时重试或刷新（`:279-290`，`_blocked` `:246`）；左、右、`contextMenu`、`info` 都打开房间列表（`:291-297`）。画质、线路是 `showTvChoice`（`:307`、`:325`）。画面 `_Picture`（`:451`）用 `LiveVideoView` 和 `DanmakuOverlay`。
+- 页面：`apps/swipe_flow/lib/tv/room/tv_live_play_page.dart`（473 行）：`TvLivePlayPage`（`:59`）、`TvLivePlayPageState`（`:71`）。时长常量：控制层 6 秒（`controlsTimeout` `:90`）、换台合并 300 毫秒（`switchWindow` `:93`）、横幅 3 秒（`bannerTime` `:96`）。没得换时提示 `tv_no_other_room`（`:217`）。按键 `_onKey`（`:256-299`）：面板开着时只处理左键关闭（`:259-265`）；上下和频道键换台（`:267-273`）；控制层开着时其余交给按钮（`:274-278`）；OK 在失败 / 未开播时重试或刷新（`:279-290`，`_blocked` `:246`）；左、右、`contextMenu`、`info` 都打开房间列表（`:291-297`）。画质、线路是 `showTvChoice`（`:307`、`:325`）。画面 `_Picture`（`:451`）用 `LiveVideoView` 和 `DanmakuOverlay`。
 - 浮层：`tv/room/tv_room_overlays.dart`（468 行）：`TvRoomStatus`（`:14`，加载、失败、未开播、播放出错四种，一行字加“按 OK 重试”）、`TvChannelBanner`（`:101`，“平台 · 标题 · 2/10”）、`TvRoomControls`（`:162`，按钮 `:266-316` 带字，底部提示 `tv_room_keys_hint` `:323`）、`TvRoomList`（`:338`，右侧一列房间）。
-- 逻辑（不改）：`apps/swipe_world/lib/features/live_play/logic/room_controller.dart` 的 `LiveRoomController`（`:84`），`features/live_play/logic/background_playback.dart`。
+- 逻辑（不改）：`apps/swipe_flow/lib/features/live_play/logic/room_controller.dart` 的 `LiveRoomController`（`:84`），`features/live_play/logic/background_playback.dart`。
 - 手机组件（要用它们的电视样式）：面板外壳 `shared/panels/side_panel.dart:24` 的 `RoomSidePanel`；小菜单 `packages/live_ui/lib/src/widgets/anchored_menu.dart:47` 的 `showAnchoredMenu`；弹幕设置 `shared/danmaku/danmaku_settings_content.dart:48` 的 `DanmakuSettingsContent`（直播间的 `features/live_play/danmaku/danmaku_settings_panel.dart:76` `RoomDanmakuSettings` 在它后面加“弹幕列表”“小窗弹幕”两组，电视都不要）；屏蔽 `shared/danmaku/block_manager.dart:29` 的 `DanmakuBlockManager`；状态 `features/live_play/player/player_status.dart:32` 的 `RoomStatusLayer`、`:158` 的 `PictureStateView`、`:333` 的 `AudioOnlyCover`；录制 `features/live_play/record/record_panel.dart:46` 的 `RoomRecordPanel`、`:145` 的 `RecordPanelBody`；切换直播间分组 `features/live_play/switch_room/room_switch_panel.dart:75`（逻辑在 `features/live_play/logic/room_switch.dart`）；节目单 `features/live_play/dialogs/iptv_guide.dart:78` 的 `IptvGuideView`。这些组件大多带手机的触摸手势和 `InkWell`，没有电视焦点样子。
-- 测试：`apps/swipe_world/test/tv/tv_test.dart` 的“进房、换台、返回”用例（右键打开房间列表、控制层焦点在第一个按钮）照设计要改。
+- 测试：`apps/swipe_flow/test/tv/tv_test.dart` 的“进房、换台、返回”用例（右键打开房间列表、控制层焦点在第一个按钮）照设计要改。
 
 ## 3.x 基线
 
-- 3.x 没有电视直播间；基线是 SwipeWorld_TV（`~/ref/SwipeWorld_TV/lib/modules/live/playback/`，设计用 `b9d2f739`，本机 `37660afc`）：按键 `widgets/player_key_scope.dart`（`:91-224`）、信息卡片 `widgets/video_player/tv_video_surface.dart:306-427`、控制栏 `widgets/video_player/video_controller_panel_parts.dart:299-723`、侧面板 `pages/live_play_page.dart:43-107`、播放列表 `widgets/panels/playlist_panel.dart`、弹幕设置 `widgets/panels/danmaku_settings_panel.dart:40-273`、屏蔽 `widgets/panels/shield_panel.dart`、切换 `dialogs/room_switch_dialog_parts.dart:262-375`、状态 `playback_failure_overlay.dart`、`placeholder/not_living_video_widget.dart`、`audio_only_surface.dart`。README 的“文件对照”表写了 SwipeWorld_TV 文件和 4.x 文件的对应。
-- 默认值：SwipeWorld_TV 的弹幕速度 8 被换算成 120 px/s、底部 0.5 换成 0 px（`services/danmaku_settings/danmaku_settings_model.dart:42-55`）；4.x 的弹幕设置用手机已有的键和默认值（D-018），不按 SwipeWorld_TV 改。
+- 3.x 没有电视直播间；基线是 SwipeFlow_TV（`~/ref/SwipeFlow_TV/lib/modules/live/playback/`，设计用 `b9d2f739`，本机 `37660afc`）：按键 `widgets/player_key_scope.dart`（`:91-224`）、信息卡片 `widgets/video_player/tv_video_surface.dart:306-427`、控制栏 `widgets/video_player/video_controller_panel_parts.dart:299-723`、侧面板 `pages/live_play_page.dart:43-107`、播放列表 `widgets/panels/playlist_panel.dart`、弹幕设置 `widgets/panels/danmaku_settings_panel.dart:40-273`、屏蔽 `widgets/panels/shield_panel.dart`、切换 `dialogs/room_switch_dialog_parts.dart:262-375`、状态 `playback_failure_overlay.dart`、`placeholder/not_living_video_widget.dart`、`audio_only_surface.dart`。README 的“文件对照”表写了 SwipeFlow_TV 文件和 4.x 文件的对应。
+- 默认值：SwipeFlow_TV 的弹幕速度 8 被换算成 120 px/s、底部 0.5 换成 0 px（`services/danmaku_settings/danmaku_settings_model.dart:42-55`）；4.x 的弹幕设置用手机已有的键和默认值（D-018），不按 SwipeFlow_TV 改。
 - 要保留：c1 那一行；手机附录 A 第 14 条（长按 = 菜单键）。
 
 ## 先读
@@ -51,7 +51,7 @@
 
 ## 范围
 
-- 可以改：`apps/swipe_world/lib/tv/room/`、`tv/widgets/`；手机组件为了让电视用同一份内容而做的拆分（把内容和外框分开、加 `focusable` 之类的参数），放在原文件或挪到 `apps/swipe_world/lib/shared/`，**手机样子和测试不变**；`packages/live_ui` 的 `anchored_menu.dart`（只加电视样式的参数）和 `TvIcons`（只加）；`packages/live_store`（只加面板左右距离、面板字号两个设置，如果手机没有对应的）；翻译文件（只加键）；`test/tv/`；本文件夹。
+- 可以改：`apps/swipe_flow/lib/tv/room/`、`tv/widgets/`；手机组件为了让电视用同一份内容而做的拆分（把内容和外框分开、加 `focusable` 之类的参数），放在原文件或挪到 `apps/swipe_flow/lib/shared/`，**手机样子和测试不变**；`packages/live_ui` 的 `anchored_menu.dart`（只加电视样式的参数）和 `TvIcons`（只加）；`packages/live_store`（只加面板左右距离、面板字号两个设置，如果手机没有对应的）；翻译文件（只加键）；`test/tv/`；本文件夹。
 - 不能改：手机直播间的样子和行为；`LiveRoomController` 的逻辑（要改另开 C 组任务）；弹幕、屏蔽、录制的设置键名和含义（D-018）；版本号、`assets/version.json`、`assets/releases.json`；签名配置；原生代码。
 
 ## 方案和阶段
@@ -70,7 +70,7 @@
 
 - 改之前会失败：`test/tv/tv_test.dart` 加“直播间里按左键打开左侧切换直播间面板”（现在左右键都打开右侧房间列表，`tv_live_play_page.dart:291-297`）。
 - 每个阶段的用例见上表。另外：
-  - 控制栏开着时上下键仍换台（照 SwipeWorld_TV，README“拿不准的地方”第 3 条）；
+  - 控制栏开着时上下键仍换台（照 SwipeFlow_TV，README“拿不准的地方”第 3 条）；
   - 返回键逐级：小菜单 → 面板 → 控制栏 → 离开，离开后焦点在最后看的房间的卡片；
   - 1080p@2x 和 720p（1280×720@1）各一个布局测试：面板贴边、留 48 / 28、字不小于 14。
 - 用测试里的假平台和假播放会话（照 `tv_test.dart`、`test/features/live_play/` 的写法），不访问真实平台；定时器至少 1 秒。
@@ -100,9 +100,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/A17.4` 或本机工作区；提交信息以 `[A17.4]` 开头（英文）；不推 master。
-- 提交前：改过的包跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：改过的包跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/swipe_flow` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

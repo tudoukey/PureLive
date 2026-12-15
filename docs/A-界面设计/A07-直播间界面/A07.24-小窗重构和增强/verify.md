@@ -1,7 +1,7 @@
 # A07.24 小窗重构和增强：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，HyperOS，120 Hz）
-- 构建：`com.tudoukey.swipeworld.v4dev`，提交 `beb3860c5`（profile，arm64；之后只改了文档）
+- 构建：`com.tudoukey.swipeflow.v4dev`，提交 `beb3860c5`（profile，arm64；之后只改了文档）
 - 日期：2026-10-14 21:36～21:40（快速测试，用户“测试，尽量快速测试”）；验证人：维护者（Claude）
 - 每次点按前确认前台是测试包。
 

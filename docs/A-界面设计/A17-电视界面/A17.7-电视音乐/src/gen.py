@@ -1,7 +1,7 @@
-"""U.15g TV music mockups: SwipeWorld_TV restored (v3-*) and the new design
+"""U.15g TV music mockups: SwipeFlow_TV restored (v3-*) and the new design
 (v4-*). Shared TV pieces come from ../../U.15f/src/tvkit.py.
     python3 docs/ui/compare/U.15g/src/gen.py && python3 tools/ui/mock/render.py docs/ui/compare/U.15g/src/ --annotate
-SwipeWorld_TV sources (~/ref/SwipeWorld_TV/lib/modules/music):
+SwipeFlow_TV sources (~/ref/SwipeFlow_TV/lib/modules/music):
   music_section.dart, music_section_view.dart, widgets/music_mini_bar.dart, widgets/music_song_row.dart,
   widgets/music_song_menu.dart, widgets/music_playlist_cards.dart, widgets/music_video_card.dart
   pages/playback/music_player_page.dart, music_now_playing_queue_widgets.dart,

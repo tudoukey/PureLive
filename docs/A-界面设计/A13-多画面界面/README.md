@@ -9,7 +9,7 @@
 - 不包括（归哪里）：
   - 多画面的播放会话、格数、声音来源、省流、弹幕连接（`logic/multiview_controller.dart` 的行为）→ [N01 多画面](../../N-多画面和投屏/N01-多画面/README.md)；多画面飞行弹幕的帧率 → N01.2。直播间的清晰度、线路小菜单（`StreamMenuButton`）、面板外壳（`RoomSidePanel`）、弹幕设置内容（`DanmakuSettingsContent`）是 A07.6、A08 的组件，A13.2 把它们挪到共用位置后直接用。
   - 多画面开关 `enableMultiView` → [A11](../A11-设置界面/README.md)；首页的多画面入口按钮 → A06。
-  - SwipeWorld_TV 没有多画面，电视不做。
+  - SwipeFlow_TV 没有多画面，电视不做。
 
 ## 现状：做到哪、怎么工作的
 
@@ -33,7 +33,7 @@
 ## 代码地图
 
 
-多画面（`apps/swipe_world/lib/features/multiview/`）：
+多画面（`apps/swipe_flow/lib/features/multiview/`）：
 
 | 文件 | 职责 | 设计 |
 |---|---|---|
@@ -45,15 +45,15 @@
 | `widgets/toolbar.dart`（183）、`focus_bar.dart`（159） | 布局分段 `LayoutSegments`（`:10`）、开关 `ToolbarToggles`（`:75`）、`ToolbarToggle`（`:146`，圆 38 `:136`、点击区 48）；1+3 大格控制条 `FocusControlBar`（`:15`） | A13.2 c10、c14 |
 | `widgets/room_picker.dart`（363） | `PickerSource`（`:11`）、排序 `compareMultiviewRooms`（`:21`）、`pickerRooms`（`:40`，“第 N 格”排最后）、标题 `PickerHeader`（`:70`）、`MultiviewRoomPicker`（`:128`）、一行 `_RoomTile`（`:256`）、开播状态 `_LiveStatus`（`:336`） | A13.2 c9 |
 
-共用（A13.2 从直播间挪出来的）：`apps/swipe_world/lib/shared/panels/side_panel.dart`（209：`roomSidePanelWidth` 360 `:13`、`RoomSidePanel` `:24`、`PanelLink` `:180`）、`shared/danmaku/danmaku_settings_content.dart`（`DanmakuSettingsContent`，直播间、多画面、设置的弹幕页共用）、`packages/live_ui/lib/src/widgets/stream_menu_button.dart`（清晰度、线路小菜单按钮）、`packages/live_ui/lib/src/theme/live_colors.dart`（`OnVideoColors` `:9` 的 `accent`、`error`；`LiveSemanticColors` `:160` 的暖色容器 `:213-219`）。
+共用（A13.2 从直播间挪出来的）：`apps/swipe_flow/lib/shared/panels/side_panel.dart`（209：`roomSidePanelWidth` 360 `:13`、`RoomSidePanel` `:24`、`PanelLink` `:180`）、`shared/danmaku/danmaku_settings_content.dart`（`DanmakuSettingsContent`，直播间、多画面、设置的弹幕页共用）、`packages/live_ui/lib/src/widgets/stream_menu_button.dart`（清晰度、线路小菜单按钮）、`packages/live_ui/lib/src/theme/live_colors.dart`（`OnVideoColors` `:9` 的 `accent`、`error`；`LiveSemanticColors` `:160` 的暖色容器 `:213-219`）。
 
 测试：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/swipe_world/test/features/multiview/multiview_page_test.dart`（7） | 竖屏（工具条、16:9 格子、编号、选台和声音、控制、“第 N 格”、清晰度小菜单、已暂停、关闭这一格、弹幕设置面板、沉浸退出）；暂停时的弹幕（A07.10）；点击区 48（A07.9 收尾）；竖屏 1+3；横屏手机；宽屏和全屏大格控制条；格子状态（深色主题） |
-| `apps/swipe_world/test/features/multiview/multiview_geometry_test.dart`（4）、`multiview_controller_test.dart`（6） | 格数按设备、可见范围、格子位置 16:9；选台和声音、未开播和失败、布局、弹幕跟着选中格、保存和恢复、看不见的格只有声音（N01.1、A13.2） |
-| `apps/swipe_world/test/features/multiview/multiview_support.dart` | 假会话和假房间（测试共用），不是测试用例 |
+| `apps/swipe_flow/test/features/multiview/multiview_page_test.dart`（7） | 竖屏（工具条、16:9 格子、编号、选台和声音、控制、“第 N 格”、清晰度小菜单、已暂停、关闭这一格、弹幕设置面板、沉浸退出）；暂停时的弹幕（A07.10）；点击区 48（A07.9 收尾）；竖屏 1+3；横屏手机；宽屏和全屏大格控制条；格子状态（深色主题） |
+| `apps/swipe_flow/test/features/multiview/multiview_geometry_test.dart`（4）、`multiview_controller_test.dart`（6） | 格数按设备、可见范围、格子位置 16:9；选台和声音、未开播和失败、布局、弹幕跟着选中格、保存和恢复、看不见的格只有声音（N01.1、A13.2） |
+| `apps/swipe_flow/test/features/multiview/multiview_support.dart` | 假会话和假房间（测试共用），不是测试用例 |
 
 ## 3.x 基线
 
@@ -83,7 +83,7 @@
 
 ## 测试和验证
 
-- 自动测试：`cd apps/swipe_world && flutter test test/features/multiview`（上表）。覆盖了每个确认的改动；缺的：多画面真实解码的帧时间（只用假会话）、截图对照。
+- 自动测试：`cd apps/swipe_flow && flutter test test/features/multiview`（上表）。覆盖了每个确认的改动；缺的：多画面真实解码的帧时间（只用假会话）、截图对照。
 - 真机：[S02 的 CHECKLIST](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 1 节第 16 条（多画面 2×2 放 4 个国内直播、点格子换声音、沉浸和全屏进退、返回安全退出，F-MV-01～06）。还没有结果（S02.6 未开始）；S02.2、S02.3 都没有看这一块。
 
 ## 路线

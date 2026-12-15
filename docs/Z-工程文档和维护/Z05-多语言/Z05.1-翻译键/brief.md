@@ -5,7 +5,7 @@
 - 来源：A08.5 的 c3“清理翻译键”按维护者决定没做，18 个键没有字面引用了（[A08.5 记录](../../../A-界面设计/A08-弹幕界面/A08.5-设置里的弹幕页/record.md)“留给以后”）。登记时的旧编号 T00e.1。
 - 教训：2026-10-02 `00f5edf18`（F.5a 第 6 条）按“代码里没有字面引用”删了 930 个键，误删了两组运行时拼出来的键：`portrait_orientation_*`（竖屏诊断信息显示成键名，`b67399a09` 补回）、刷新率三档的说明 `refresh_rate_*_desc`（4.0.0 构建号 5000 的刷新率对话框显示成键名，`584da6662` 补回）。于是定了 D-016（先列运行时拼出来的键）、D-024（这次不再清理，以后按 D-016）。
 - 为什么现在做：第三档；不删键不影响用户，但没有运行时键的清单和测试，下一次清理还会出同样的事。**D-024 说“这次不再清理”，第 3 阶段（删除）开工前请维护者确认**；第 1、2 阶段只加测试和清单，随时可以做。
-- 已经做过的：`apps/swipe_world/test/i18n_test.dart:22` 的“每个字面 `i18n('…')` 键都有翻译”测试（`00f5edf18` 加的）。
+- 已经做过的：`apps/swipe_flow/test/i18n_test.dart:22` 的“每个字面 `i18n('…')` 键都有翻译”测试（`00f5edf18` 加的）。
 
 ## 目标和验收
 
@@ -17,9 +17,9 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 翻译：`apps/swipe_world/lib/i18n/i18n.dart:156` `i18n`、`:159` `i18nOr`、`:163` `i18nExists`；文件 `apps/swipe_world/assets/translations/zh.json`、`en.json` 各 2545 个键，现在都有序。
-- 现有测试 `apps/swipe_world/test/i18n_test.dart`：`:14` 两份文件只差 4 个键；`:22` 正则 `\bi18n\(\s*'([A-Za-z0-9_.]+)'` 扫 `lib/` 的字面键；`:35` 目录说明不是字段名；`:45` 读取和占位；`:60` 语言选择；`:70` 共用组件的文字。
-- 运行时拼出来的键（`apps/swipe_world/lib/` 下，2026-10-07 `grep -rnE "i18n(Or|Exists)?\(\s*'[^']*\\$" lib`）：
+- 翻译：`apps/swipe_flow/lib/i18n/i18n.dart:156` `i18n`、`:159` `i18nOr`、`:163` `i18nExists`；文件 `apps/swipe_flow/assets/translations/zh.json`、`en.json` 各 2545 个键，现在都有序。
+- 现有测试 `apps/swipe_flow/test/i18n_test.dart`：`:14` 两份文件只差 4 个键；`:22` 正则 `\bi18n\(\s*'([A-Za-z0-9_.]+)'` 扫 `lib/` 的字面键；`:35` 目录说明不是字段名；`:45` 读取和占位；`:60` 语言选择；`:70` 共用组件的文字。
+- 运行时拼出来的键（`apps/swipe_flow/lib/` 下，2026-10-07 `grep -rnE "i18n(Or|Exists)?\(\s*'[^']*\\$" lib`）：
   - `features/backup/log_page.dart:123` `settings_log_level_${level.name}`；
   - `features/settings/audience_pages.dart:196` `audience_${id}_detail`（`i18nOr`，没有时空）；
   - `features/settings/settings_editors.dart:297` `settings_twitch_language_$code`（`i18nOr`，没有时用代码）、`:965` `settings_refresh_rate_short_$value`；
@@ -39,12 +39,12 @@
 ## 先读
 
 1. `AGENTS.md`、`docs/PROCESS.md`（第 5 节、第 8 节第 4 条、第 14 节）、`docs/DECISIONS.md` 的 D-005、D-016、D-024。
-2. 本文件夹的 `README.md`；`docs/Z-工程文档和维护/Z05-多语言/README.md`；`apps/swipe_world/test/i18n_test.dart`；`apps/swipe_world/lib/i18n/i18n.dart`。
+2. 本文件夹的 `README.md`；`docs/Z-工程文档和维护/Z05-多语言/README.md`；`apps/swipe_flow/test/i18n_test.dart`；`apps/swipe_flow/lib/i18n/i18n.dart`。
 3. `docs/Z-工程文档和维护/Z05-多语言/Z05.2-英文界面里平台给的中文/README.md`（它会加回的键）。
 
 ## 范围
 
-- 可以改：`apps/swipe_world/assets/translations/zh.json`、`en.json`（只删确认不用的键，不改值）；`apps/swipe_world/test/i18n_test.dart`（加用例），可以新建 `apps/swipe_world/test/i18n_runtime_keys.dart` 放清单；本文件夹的文档。
+- 可以改：`apps/swipe_flow/assets/translations/zh.json`、`en.json`（只删确认不用的键，不改值）；`apps/swipe_flow/test/i18n_test.dart`（加用例），可以新建 `apps/swipe_flow/test/i18n_runtime_keys.dart` 放清单；本文件夹的文档。
 - 不能改：任何 `lib/` 代码（清单要跟着代码走，不为了好列清单改代码）；4 个不对称键；3.x 的设置键名和含义；版本号、`assets/version.json`、`assets/releases.json`；签名配置。
 
 ## 方案和阶段
@@ -60,7 +60,7 @@
 ## 测试
 
 - 改之前会失败的：故意从 zh.json 删掉 `settings_log_level_debug`（或任一个运行时键）时，新测试“运行时键都有翻译”失败，现有的 `:22` 测试不失败——在 `record.md` 写明这个验证做过（不提交这个删除）。
-- 新用例（`apps/swipe_world/test/i18n_test.dart`）：
+- 新用例（`apps/swipe_flow/test/i18n_test.dart`）：
   - `runtime keys built from enums and tables are translated`：用枚举和常量表展开全部拼接键，断言 zh、en 都有；
   - `translation files are sorted by key and indented with four spaces`：读原文，断言键的顺序等于排序后的顺序、每个键行以 4 个空格开头、`jsonEncode` 回去（`JsonEncoder.withIndent('    ')`）和原文一致。
 - 测试不访问网络；定时器至少 1 秒（这里不用定时器）。
@@ -83,9 +83,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/Z05.1` 或本机工作区；提交信息以 `[Z05.1]` 开头（英文）；不推 master。
-- 提交前：`apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/docs/docs.py --check`。
+- 提交前：`apps/swipe_flow` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

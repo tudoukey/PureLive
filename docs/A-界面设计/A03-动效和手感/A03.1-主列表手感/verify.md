@@ -1,7 +1,7 @@
 # A03.1 主列表手感：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.tudoukey.swipeworld.v4dev`，提交 ……（含合并提交 `42638dc3c` 或更新；profile 构建看手感，debug 会卡）
+- 构建：`com.tudoukey.swipeflow.v4dev`，提交 ……（含合并提交 `42638dc3c` 或更新；profile 构建看手感，debug 会卡）
 - 日期：……；验证人：……
 - 准备：关注里有几个直播间；有观看记录；开发者选项“显示刷新率”可开可不开。每次点按前确认前台是测试包；截图缩到宽 540 放在 `verify/`。手感项最好请用户本人在同一台手机上和 3.x 对比（3.x 只看，不碰它的数据）。
 - 步骤来自 [record.md](record.md)“要在 K90 上看的”和 [brief.md](brief.md) 的真机表。

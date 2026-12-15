@@ -10,13 +10,13 @@ mpv0.42在FFmpeg9中默认验证TLS证书，mbedTLS未自动加载Android根证�
 git clone https://github.com/Predidit/libmpv-android-video-build.git android-mpv-042
 cd android-mpv-042
 git checkout 0443048272a511d7a990a2a3d5ca6bbaf55a869a
-git apply /path/to/SwipeWorld/tools/native/libmpv_android/builder.patch
+git apply /path/to/SwipeFlow/tools/native/libmpv_android/builder.patch
 cd buildscripts
 mkdir -p sdk
 ln -s "$ANDROID_HOME" sdk/android-sdk-linux
-cp /path/to/SwipeWorld/tools/native/libmpv_android/ffmpeg.sh scripts/ffmpeg.sh
-cp /path/to/SwipeWorld/tools/native/libmpv_android/api26_vulkan_entrypoints.patch patches/mpv/
-cp /path/to/SwipeWorld/tools/native/ffmpeg_system_ca.patch patches/ffmpeg/system_ca.patch
+cp /path/to/SwipeFlow/tools/native/libmpv_android/ffmpeg.sh scripts/ffmpeg.sh
+cp /path/to/SwipeFlow/tools/native/libmpv_android/api26_vulkan_entrypoints.patch patches/mpv/
+cp /path/to/SwipeFlow/tools/native/ffmpeg_system_ca.patch patches/ffmpeg/system_ca.patch
 bash -e include/download-deps.sh
 bash -e patch.sh
 git -C deps/mpv fetch --depth 1 origin tag v0.42.0

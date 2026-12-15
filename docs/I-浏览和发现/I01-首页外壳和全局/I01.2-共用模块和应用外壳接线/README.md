@@ -32,17 +32,17 @@
   - 统一后的规则 7 条：隐藏不能播放的房间、分区房间翻页（一次取到多一个能显示的为止，最多 5000）、每页都按 `roomMark` 标记、空标题写“未命名直播间”、人数换算一致、“已播时长”可选、“需登录”说明一致。
   - 外壳接线：图片请求头、清除图片缓存后换新缓存键（`imageCacheEpoch`）、启动页、启动后检查更新、首帧后关注核验、哔哩哔哩登录核验、定时关闭。
   - 翻译键删 119 个、加 37 个（`room_mark_*`、`load_error_*`、`room_*`）。
-  - 小修：`live_ui` 的 `SwipeWorldScrollPhysics` 直接用时没有边界、列表能滚出内容（加 `live_ui/test/scrolling_test.dart` 2 个）。
+  - 小修：`live_ui` 的 `SwipeFlowScrollPhysics` 直接用时没有边界、列表能滚出内容（加 `live_ui/test/scrolling_test.dart` 2 个）。
 - 提交 `cc48756fb`（2026-10-01）。
 - 测试：应用 178 个（新 8 个：`test/shared/shared_test.dart` 7 个、`home_test.dart` 1 个）；`live_ui` 37 个。
 
 ## 验证
 
-- 自动测试：`apps/swipe_world/test/shared/shared_test.dart`（现在 8 个：标记、人数、错误说明、卡片和外观、卡片对话框、哔哩哔哩核验）；`test/features/home/home_test.dart` 的 `splash first when it is on, then home; start-up work and image settings are wired`（`:446`）。
+- 自动测试：`apps/swipe_flow/test/shared/shared_test.dart`（现在 8 个：标记、人数、错误说明、卡片和外观、卡片对话框、哔哩哔哩核验）；`test/features/home/home_test.dart` 的 `splash first when it is on, then home; start-up work and image settings are wired`（`:446`）。
 - 真机：当时没装机。之后 S02.2、S02.3 在 K90 上走过五个卡片页的卡片、长按、关注和取消关注、哔哩哔哩封面（请求头）；哔哩哔哩登录过期的提示没有真机记录（要一个过期的 Cookie）。
 
 ## 留下的问题
 
-- record.md“留给后续”现在的去向：`share_plus` 和 `flutter_cache_manager` → O03.1（已加，`apps/swipe_world/pubspec.yaml:41`、`:74`）；卡片带开播时间和简介 → A09.1 和 I02.1 之后（`roomClockProvider`、卡片对话框里的简介）；工具箱、账号页各自 `i18n('site_$id')` 取平台名 → 现在已没有这种写法；直播间“看其他”用共用卡片 → A07.13（已合并，待真机）；热门的 `*_directory_scope` 说明改写 → 热门页用改写过的 `popular_scope_<平台>`（20 个键，`features/popular/popular_grid.dart:14-18` 优先取它，没有才用平台的 `directoryNoticeKey` 原文）；20 个 `*_directory_scope` 原文还在，见 [I02](../../I02-热门/README.md)。
+- record.md“留给后续”现在的去向：`share_plus` 和 `flutter_cache_manager` → O03.1（已加，`apps/swipe_flow/pubspec.yaml:41`、`:74`）；卡片带开播时间和简介 → A09.1 和 I02.1 之后（`roomClockProvider`、卡片对话框里的简介）；工具箱、账号页各自 `i18n('site_$id')` 取平台名 → 现在已没有这种写法；直播间“看其他”用共用卡片 → A07.13（已合并，待真机）；热门的 `*_directory_scope` 说明改写 → 热门页用改写过的 `popular_scope_<平台>`（20 个键，`features/popular/popular_grid.dart:14-18` 优先取它，没有才用平台的 `directoryNoticeKey` 原文）；20 个 `*_directory_scope` 原文还在，见 [I02](../../I02-热门/README.md)。
 - 菜单本身后来被 A09.1 换成居中对话框（`CardDialog`），本任务写的“一列操作”的样子已不是现在的样子；规则（先确认再撤销、未关注先问再设标签）保留。
 - 首帧后才开始关注核验（不是 3.x 的服务启动时）：I04.1 记录“留给后续”里的一条，已由本任务做掉（`app.dart:95-97`、`startup.dart:84`）。

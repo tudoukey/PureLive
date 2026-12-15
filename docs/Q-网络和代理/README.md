@@ -6,9 +6,9 @@
 
 - 管什么：
   - 请求和编码（Q01）：`packages/live_net`（纯 Dart，只依赖 `meta` 和 `dart:io`）：`LiveHttp` 接口、`IoLiveHttp`（每条代理路线一个连接池、gzip 和 deflate、超时、取消）、`LiveRequest`/`LiveResponse`/`LiveStreamedResponse`、`getText`/`getJson`/`postJson`/`head`/`download`、`HttpHeaderPolicy`、`BrowserUserAgent`、`LoggingHttp`（失败只记结构）、`ThrottledHttp`（按平台限速）、`TransportFailure`/`HttpStatusFailure`、`brotliDecode`。
-  - 代理和镜像（Q02）：`live_net/proxy.dart`（`ProxyRoute`、`ProxyPolicy`、地址纠错、端口校验、局域网判断）；应用里的两套代理 `SettingsProxyPolicy`（应用代理）和 `PlaybackProxyPolicy`（播放代理，`apps/swipe_world/lib/app/platforms.dart:13`、`:35`）；`GitHubMirror`、`raceFirst`、`raceJson`、`fastestUrl`（`live_net/race.dart`）和更新、字体用的镜像表。
-  - 原生 HTTP 和 WebSocket（Q03）：`apps/swipe_world/lib/platform/native_http.dart` 的 `AndroidNativeHttp`（Twitch GraphQL 的回退 的全部接口）、`platform/twitch_webview_http.dart`（无界面浏览器拿 Twitch 完整性令牌）；`live_net/socket.dart` 的 `LiveSocket`、`connectIoSocket`、`webSocketClientFor`；弹幕握手的 User-Agent 开关（`app/platforms.dart:245-258`，Q03.1）。
-  - 网络状态和权限（Q04）：`apps/swipe_world/lib/app/network.dart`（`NetworkKind`、断网预检、移动数据提示）；`platform/system_access.dart`（Android 17 本地网络权限、`LocalNetworkGuard`、`ensureLocalNetworkFor`）。
+  - 代理和镜像（Q02）：`live_net/proxy.dart`（`ProxyRoute`、`ProxyPolicy`、地址纠错、端口校验、局域网判断）；应用里的两套代理 `SettingsProxyPolicy`（应用代理）和 `PlaybackProxyPolicy`（播放代理，`apps/swipe_flow/lib/app/platforms.dart:13`、`:35`）；`GitHubMirror`、`raceFirst`、`raceJson`、`fastestUrl`（`live_net/race.dart`）和更新、字体用的镜像表。
+  - 原生 HTTP 和 WebSocket（Q03）：`apps/swipe_flow/lib/platform/native_http.dart` 的 `AndroidNativeHttp`（Twitch GraphQL 的回退 的全部接口）、`platform/twitch_webview_http.dart`（无界面浏览器拿 Twitch 完整性令牌）；`live_net/socket.dart` 的 `LiveSocket`、`connectIoSocket`、`webSocketClientFor`；弹幕握手的 User-Agent 开关（`app/platforms.dart:245-258`，Q03.1）。
+  - 网络状态和权限（Q04）：`apps/swipe_flow/lib/app/network.dart`（`NetworkKind`、断网预检、移动数据提示）；`platform/system_access.dart`（Android 17 本地网络权限、`LocalNetworkGuard`、`ensureLocalNetworkFor`）。
 - 不管什么：
   - 各平台发什么请求、带什么头、签名怎么算 → [E 直播平台](../E-直播平台/README.md)；Cookie 的存储和加密 → J、K 组（本组只定义 `CookieVault` 接口）。
   - 弹幕协议本身（帧格式、心跳内容、登录包）→ [D01](../D-弹幕/D01-平台弹幕协议/README.md)；本组只管 socket 的连接、重连、代理。
@@ -42,11 +42,11 @@
 | 包或目录 | 职责 |
 |---|---|
 | `packages/live_net/lib/src/`（16 个文件约 1700 行，另有 Brotli 三个文件约 2540 行，其中字典 1474 行是生成的） | HTTP、代理、WebSocket、竞速和镜像、诊断、Brotli；测试 84 个（`dart test`） |
-| `apps/swipe_world/lib/app/platforms.dart:13-48`、`:245-258` | 两套代理策略；弹幕握手开关 |
-| `apps/swipe_world/lib/app/bootstrap.dart:150-160` | 建 `LoggingHttp(IoLiveHttp(proxy:))`、原生通道、交给平台 |
-| `apps/swipe_world/lib/platform/native_http.dart`、`twitch_webview_http.dart`；Android `AppChannelsPlugin.kt:191-230` 的 `swipe_world/native_http` | 系统 TLS 通道、无界面浏览器 |
-| `apps/swipe_world/lib/app/network.dart`、`platform/system_access.dart` | 网络状态、本地网络权限 |
-| `apps/swipe_world/lib/features/version/update_feed.dart:271-301`、`app/fonts.dart:73-74` | 下载镜像表、GitHub 镜像的用法 |
+| `apps/swipe_flow/lib/app/platforms.dart:13-48`、`:245-258` | 两套代理策略；弹幕握手开关 |
+| `apps/swipe_flow/lib/app/bootstrap.dart:150-160` | 建 `LoggingHttp(IoLiveHttp(proxy:))`、原生通道、交给平台 |
+| `apps/swipe_flow/lib/platform/native_http.dart`、`twitch_webview_http.dart`；Android `AppChannelsPlugin.kt:191-230` 的 `swipe_flow/native_http` | 系统 TLS 通道、无界面浏览器 |
+| `apps/swipe_flow/lib/app/network.dart`、`platform/system_access.dart` | 网络状态、本地网络权限 |
+| `apps/swipe_flow/lib/features/version/update_feed.dart:271-301`、`app/fonts.dart:73-74` | 下载镜像表、GitHub 镜像的用法 |
 
 ## 当前重点和顺序
 

@@ -68,7 +68,7 @@
 
 ## 验证
 
-- 自动测试：`apps/swipe_world/test/features/live_play/local_platform_packs_test.dart`（11 个，见 record.md）、`local_interaction_test.dart`（改了 3 处）、`packages/live_ui/test/widgets_test.dart`（加 1 个）、`i18n_runtime_keys.dart`（新的键规则）。
+- 自动测试：`apps/swipe_flow/test/features/live_play/local_platform_packs_test.dart`（11 个，见 record.md）、`local_interaction_test.dart`（改了 3 处）、`packages/live_ui/test/widgets_test.dart`（加 1 个）、`i18n_runtime_keys.dart`（新的键规则）。
 - 真机：待真机，步骤在 [record.md](record.md) 的“真机上要看的”。
 
 ## 留下的问题

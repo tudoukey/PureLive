@@ -26,7 +26,7 @@
 
 ## v3 的样子
 
-- **关于**（`modules/about/about_page.dart`）：顶栏只有返回、没有标题；图标 80（桌面 96）圆角 24、浅主色描边和阴影，进场 1 秒 `Curves.elasticOut` 弹跳（`:31-55`）；“刷界”20 号粗；版本小标签 11 号（`:57-77`）。组“关于”：在线更新（`Remix.download_cloud_2_line`，右边主色容器小标签写当前版本）→ 历史记录（`Remix.history_line`，“历史版本更新记录”）→ 开源许可证（`Remix.shield_user_line`）。组“项目”：项目主页（`Remix.code_s_slash_line`，副标题是地址）→ 项目声明（`Remix.error_warning_line` 错误色，副标题是整段声明，不能点）（`:82-128`）。
+- **关于**（`modules/about/about_page.dart`）：顶栏只有返回、没有标题；图标 80（桌面 96）圆角 24、浅主色描边和阴影，进场 1 秒 `Curves.elasticOut` 弹跳（`:31-55`）；“刷流”20 号粗；版本小标签 11 号（`:57-77`）。组“关于”：在线更新（`Remix.download_cloud_2_line`，右边主色容器小标签写当前版本）→ 历史记录（`Remix.history_line`，“历史版本更新记录”）→ 开源许可证（`Remix.shield_user_line`）。组“项目”：项目主页（`Remix.code_s_slash_line`，副标题是地址）→ 项目声明（`Remix.error_warning_line` 错误色，副标题是整段声明，不能点）（`:82-128`）。
 - **版本更新**（`modules/version/version_page.dart`）：标题“版本更新”；本平台一张卡片（Android：`Remix.android_line` +“适用于 Android 移动端系统”；Windows、macOS 各自的卡片）；每种包一个小标题（ARM64 (64位)、ARM32 (通用)、x86_64 (Arch)；EXE 安装包、MSIX 安装包、便携 ZIP；macOS 通用 ZIP），下面两列（桌面 2–4 列）“下载源 1…19”按钮（`Remix.link_m`，开了“只用 GitHub 官方源”时只有一个“GitHub 官方源”）；然后“更新日志”卡片（Markdown）。失败：`Icons.cloud_off_rounded` 48 +“更新信息获取失败”+“请检查网络和更新源后重试。”+“重试”。
 - **下载源对话框**（`:343-438`）：圆形 `Remix.download_cloud_2_line` + 架构名 + “下载源 N”；地址（可选中）；实心“点击下载”、描边“复制链接”；“取消”。
 - **版本历史**（`modules/about/version_history.dart`）：标题“历史版本更新记录”，右边刷新（`Remix.refresh_line`）。屏宽 ≤760：卡片列表（版本小标签 + 日期 +“文件大小: …”+ 箭头），点开大对话框（圆角 28，最高 640）：头像、版本、“发布于 …”、打开发布页面（`Remix.link`）→ 更新日志 →“下载文件”→ 每个文件（`Remix.box_3_line`、文件名、“大小 · 已被下载 N 次”、复制 `Remix.file_copy_2_fill`、下载 `Remix.download_2_line`）→ 最后“关闭”。屏宽 >760：左边 320 的列表（圆点、版本、日期、箭头，选中主色描边），右边详情。
@@ -54,7 +54,7 @@
 | H5 | 下载确认标题按钮都叫“点击下载” | `version_history.dart:404-426` |
 | D1 | 新版本提示不写版本号 | `widgets/version_dialog.dart:26-86` |
 
-## v4 现在的偏差（`apps/swipe_world/lib/features/about/`、`version/`）
+## v4 现在的偏差（`apps/swipe_flow/lib/features/about/`、`version/`）
 
 关于页“在线更新”有副标题“检查新版本并下载安装包”，声明换成 `about_legalese`（没有 Firebase）；版本更新页有状态卡、刷新、每个包“下载并安装”（下载源仍全部展开）、下载源对话框三个按钮、没有本平台包时的说明；版本历史仍按 760 分栏、仍叫“历史记录”。
 
@@ -137,8 +137,8 @@
 |---|---|
 | Android 手机 | 竖屏如图；版本历史横屏左右分栏 |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 关于、版本更新最宽 720；版本历史左右分栏；Windows 的“本机”标在 EXE 安装包 |
-| 电视 | A17.9：SwipeWorld_TV 的关于、应用更新、更新历史，内容和顺序对齐这里 |
-| 苹果平台差异 | iOS 没有安装包，显示“打开发布页面”；macOS 菜单栏有“关于刷界”（A18.2） |
+| 电视 | A17.9：SwipeFlow_TV 的关于、应用更新、更新历史，内容和顺序对齐这里 |
+| 苹果平台差异 | iOS 没有安装包，显示“打开发布页面”；macOS 菜单栏有“关于刷流”（A18.2） |
 
 ## 待选（A 是建议）
 
@@ -163,7 +163,7 @@
 
 定稿：用户确认第 1 版，N1～N3 由维护者按建议 A 定（D-003）：“历史记录”改名“版本历史”、下载源收起、按父组件 840 分栏。
 
-| 编号 | 做到 | 现在的代码（`apps/swipe_world/lib/features/` 省略前缀） |
+| 编号 | 做到 | 现在的代码（`apps/swipe_flow/lib/features/` 省略前缀） |
 |---|---|---|
 | c1 | ✅ | 三页的结构照旧；关于页顶栏只有返回（`about/about_page.dart:78`，v4 原来有标题“关于”）；图标回到 3.x 的 Remix（`AppIcons.onlineUpdate`、`versionHistory`、`licenses`、`projectPage` 等 12 个，`about_page.dart:141-173`） |
 | c2 | ✅ | 新键 `version_history`“版本历史”（`about_page.dart:153`；版本历史页标题 `version/release_history_view.dart:79`）；副标题仍是“历史版本更新记录” |
@@ -188,6 +188,6 @@
 
 **验证**
 
-- 自动测试：`apps/swipe_world/test/features/version/version_page_test.dart`，本任务 9 → 18 个，现在 19 个用例声明：关于页（没有标题、两组五行的顺序、图标、“版本历史”、没有 Firebase、声明、“新版本 v9.0.0”、不弹跳、点“版本历史”）；关于页和版本更新页 852×393、1280×800 最宽 720；启动检查和版本页记下 / 清掉新版本；版本更新页的包（“下载文件 · Android”、三个包的顺序、“下载并安装”在右、48 高、“本机”只在本机的包、下载源收起和展开、下载源对话框的标题和三个按钮）；版本历史（“最新”“当前”、没有文件大小、关闭在右上角、Esc 关）、按父组件 839 / 852 分栏、下载确认的标题文字按钮；`nativePackageTitle` 的对应。照实改了的原有断言 4 条见记录。A06.3 的 `apps/swipe_world/test/features/version/update_dialogs_test.dart` 现在 10 个，照旧通过。
+- 自动测试：`apps/swipe_flow/test/features/version/version_page_test.dart`，本任务 9 → 18 个，现在 19 个用例声明：关于页（没有标题、两组五行的顺序、图标、“版本历史”、没有 Firebase、声明、“新版本 v9.0.0”、不弹跳、点“版本历史”）；关于页和版本更新页 852×393、1280×800 最宽 720；启动检查和版本页记下 / 清掉新版本；版本更新页的包（“下载文件 · Android”、三个包的顺序、“下载并安装”在右、48 高、“本机”只在本机的包、下载源收起和展开、下载源对话框的标题和三个按钮）；版本历史（“最新”“当前”、没有文件大小、关闭在右上角、Esc 关）、按父组件 839 / 852 分栏、下载确认的标题文字按钮；`nativePackageTitle` 的对应。照实改了的原有断言 4 条见记录。A06.3 的 `apps/swipe_flow/test/features/version/update_dialogs_test.dart` 现在 10 个，照旧通过。
 - 真机：**记录里没有 K90 结果**（S02.2、S02.3 没看这几页；登记为“完成”不符合 PROCESS“完成要有真机结果”）。要看的：首页更多菜单 → 关于（顶栏只有返回、Logo 不弹跳、有新版本时“新版本 v…”）；在线更新（状态卡、“本机”标在 ARM64、下载源收起和展开、下载源对话框）；版本历史（竖屏点一行出详情、✕ 关；横屏左右分栏）；“下载并安装”只走到系统安装器出现并取消（会下载正式包，装了会覆盖用户的 3.x）。应用内下载在 [S02.4](../../../S-质量和验证/S02-真机验证/S02.4-K90验证数据和其他/README.md) 第 4 阶段（CHECKLIST 第 5 节第 4 条），页面本身建议同一轮或 [S03.1](../../../S-质量和验证/S03-统一验证/README.md) 补看。
 - 留下的问题和去向：新版本对话框以 A06.3 为准（D-037）；同版本换包收不到提示 → [Y02.1](../../../Y-发布和运营/Y02-更新通道/Y02.1-同版本换包时应用内收不到更新/README.md)；电脑上 Esc 不返回 → A05.1 c3；电视的关于和检查更新 → A17.9；macOS 菜单栏的“关于”→ A18.2。

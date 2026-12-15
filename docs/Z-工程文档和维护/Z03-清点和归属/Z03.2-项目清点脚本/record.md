@@ -40,7 +40,7 @@
 | `shared/danmaku/` | A08、D02、D05 | 按文件：`danmaku_overlay.dart`、`emotes.dart` D03，`danmaku_settings.dart`、`danmaku_templates.dart` D05，`masked_blocks.dart` D02，其余 A08 | D03 的 `code` 只写了 `danmaku_overlay.dart` |
 | `features/shield/` | I07 | A08 | A08 的范围写着“屏蔽页” |
 | `features/area_rooms/`、`hot_areas/` 等功能目录 | 功能子分类和 A 组都写了 | A 组，逻辑文件按文件归功能子分类 | 分法第 2 条 |
-| `apps/swipe_world/lib/platform/` | O04（整个目录） | 按通道的用途分：`display_mode`、`screen_orientation` O05，`native_http`、`twitch_webview_http` Q03，`secret_cipher` J02，`share_channel` O03，`recording_platform` H01，`platform_services` L01，`plugins` I01，`system_*` O04 | 一个目录装了七八个子分类的东西 |
+| `apps/swipe_flow/lib/platform/` | O04（整个目录） | 按通道的用途分：`display_mode`、`screen_orientation` O05，`native_http`、`twitch_webview_http` Q03，`secret_cipher` J02，`share_channel` O03，`recording_platform` H01，`platform_services` L01，`plugins` I01，`system_*` O04 | 一个目录装了七八个子分类的东西 |
 | `app/recording.dart` | H02、H03 | H02 | 录制任务的列表和接线 |
 | `RecorderForegroundService.kt`、`RecorderPlugin.kt` | H05 | O01 | O 组是 Android 原生；H05 管 Dart 侧的通知文字（`app/recording_notice.dart`） |
 | `app/fonts.dart`、`image_cache.dart`、`iptv_*.dart` | I01（`app/`） | A01、R03、L01 | 按内容 |
@@ -57,7 +57,7 @@
 - **本地互动**（`features/live_play/local_interaction/`，含 `logic/`，和 `localInteraction` 分节的 29 个设置）：没有功能子分类，暂归 A08。要不要在 D 组或 C 组开一个子分类？
 - `MainActivity.kt`：多个通道的宿主（显示模式、后台播放、返回、应用、画中画、设备控制），O02 和 O05 的 `code` 都写了它，暂归 O02。
 - `AppChannelsPlugin.kt`：原生 HTTP、加密、GBK、组播锁四个通道，没有子分类写它，暂归 Q03。
-- 通道 `swipe_world/app`：回到后台、电视判断、遥控器输入、启动画面主题，暂归 O06。
+- 通道 `swipe_flow/app`：回到后台、电视判断、遥控器输入、启动画面主题，暂归 O06。
 - `tools/ui/` 下除 `inventory.py` 以外的效果图和评审页工具（`mock/`、`export_compare.py`、`strings.py`、`u0_move.py`）：Z03 说明写“归 A 组的设计流程”，但 A 组没有对应子分类，暂归 Z06。
 - `tools/brotli/` 归 Q01、`tools/timeshift/` 归 S01、`tools/release/` 归 Y01：`code` 里都没写，按各子分类说明归的。
 - 设置里拿不准的几个：`preferResolution`、`preferResolutionCellular`（C01，进房选画质），`enableNewWindowPlay`（A16），`autoShutDownTime`、`enableAutoShutDownTime`（J01，设置页的定时退出），`cache` 分节（Y02，更新包下载目录）。

@@ -20,7 +20,7 @@
 
 ## 现状（读代码得出，写文件:行）
 
-合并后的代码（2026-10-07 核对，`apps/swipe_world/lib/` 省略）：
+合并后的代码（2026-10-07 核对，`apps/swipe_flow/lib/` 省略）：
 
 - `features/live_play/danmaku/chat_feed.dart`（206 行）：`ChatLine.segments`（`:69`）、`scheduleChatFlushForNextFrame`（`:85`）、`ChatFeed`（`:101`，500 条 `:104`、`removalsSince` `:135`、`add` `:145`、`retract` `:154`、`flush` `:187`、`_changed` `:189`）。
 - `features/live_play/danmaku/chat_list.dart`（1001 行）：`chatNameContrast`（`:38`）、`contrastRatio`（`:41`）、`chatNameColor`（`:55`）、`_bottomSlack` 24（`:118`）、`_views`（`:127`）、`_onLines`（`:231`）、`_hold`（`:318`）、`_follow`（`:326`）、`ListView`（`reverse` `:434`、`addAutomaticKeepAlives: false` `:440`、`findChildIndexCallback` `:442`）、`_RoomFacts`（`:499`）。
@@ -73,10 +73,10 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
-- profile 构建：`cd apps/swipe_world && flutter run --profile`（或维护者平时的 profile 构建），DevTools 的 Performance 和 Rebuild Stats。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- profile 构建：`cd apps/swipe_flow && flutter run --profile`（或维护者平时的 profile 构建），DevTools 的 Performance 和 Rebuild Stats。
 - 修补走分支 `ai/D04.1` 或本机工作区；提交信息以 `[D04.1]` 开头（英文）；不推 master。
-- 提交前：`apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`apps/swipe_flow` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

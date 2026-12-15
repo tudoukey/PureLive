@@ -140,7 +140,7 @@
 |---|---|
 | Android 手机 | 同图；后台与助眠、屏幕常亮、兼容模式只有 Android；横屏最宽 720 居中，小窗弹幕页高度不够时左右两栏 |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 最宽 720 居中；电脑上是电脑端默认音量和桌面小窗三项，内核只有 MPV，Windows 有 RTX VSR；悬停高亮，Tab 和方向键移动，空格切换开关 |
-| 电视 | A17.9 出图：SwipeWorld_TV 的视频、内核、观看数据各有一节（`features/settings/pages/video_settings_section.dart`、`player_kernel_settings_section.dart`、`audience_metric_section.dart`），用同一个行组件和对话框的电视样式；移动网络清晰度、后台、助眠、小窗、自动全屏、屏幕常亮在电视上本来就没有（`video_settings_section.dart:13-16`） |
+| 电视 | A17.9 出图：SwipeFlow_TV 的视频、内核、观看数据各有一节（`features/settings/pages/video_settings_section.dart`、`player_kernel_settings_section.dart`、`audience_metric_section.dart`），用同一个行组件和对话框的电视样式；移动网络清晰度、后台、助眠、小窗、自动全屏、屏幕常亮在电视上本来就没有（`video_settings_section.dart:13-16`） |
 | 苹果平台 | iOS、iPadOS 同 Android 排法，照 v3 没有后台播放、助眠、屏幕常亮、兼容模式，默认内核 IJK；自动画中画受系统设置影响。macOS 同 Windows，没有 RTX VSR，硬件解码照 v3 固定关闭 |
 
 ## 待选
@@ -169,7 +169,7 @@
 
 **实现**（详见 [record.md](record.md)；2026-10-02，提交 `4957cce83`（`live_ui`）、`6b87e96f9`“feat(settings): playback, general, network and data pages (U.6c, U.6d, U.6e)”、`5197ec628`（测试），和 A11.4、A11.5 一起合并 `ccd54d3c7`“Merge U.6c-e: playback, general and data settings”；登记表记的是 `e9e41d557`（记录））
 
-| 编号 | 做到 | 现在的代码（`apps/swipe_world/lib/features/settings/` 省略前缀） |
+| 编号 | 做到 | 现在的代码（`apps/swipe_flow/lib/features/settings/` 省略前缀） |
 |---|---|---|
 | c1 | ✅（偏差 2） | 六页：视频 `settings_catalog.dart:672`、竖屏（视频页的子页）`:909`、观看数据（子页）`:1042`、小窗弹幕 `:1085`、播放内核 `:1238`、MPV 驱动选项页 `MpvOptionPage`（`playback_tiles.dart:325`）；键都没改；内核行 `KernelTile`（`:209`）固定显示“Mpv播放器”、不能点 |
 | c2 | ✅（偏差 1、3） | 视频页六组：音频 `:673`、画质 `:706`（末尾多“优先 H.264 编码”`:729`、“画面比例”`:737`）、播放行为 `:743`、后台与助眠 `:776`（后台播放 Android 和 iOS，助眠只在 Android）、小窗 `:822`、弹幕 `:873`；没有“小窗弹幕”行 |
@@ -194,6 +194,6 @@
 
 **验证**
 
-- 自动测试：`apps/swipe_world/test/features/settings/settings_playback_test.dart`（当时 19 个，现在 20 个用例声明）：视频页六组和行序、图标、改名、没有小窗弹幕行、电脑上小窗三行没有“Windows”；852×393、1280×800、1920×1080 行宽 ≤720；全局静音图标；依赖项变灰写原因；时长对话框；选项对话框主色加勾；弹幕样式同一组件；屏蔽跳路由；后台播放权限被拒红字；竖屏页三组、变灰、恢复默认清除记住的方向；观看数据页；内核页四组、内核固定、接管和变灰、驱动选项 9 个解码器和“默认”、恢复默认不动首选清晰度、代理行跳网络页；小窗弹幕页一栏和两栏（740×360、1280×800）、计数、恢复默认。`packages/live_ui/test/settings_playback_widgets_test.dart` 5 个（长值在说明下、红色标题和转圈、按住连续变、预览 16:9 和关闭提示、JSON 树）。共用测试台 `settings_harness.dart`。`switchGateProvider` 的 Android 实现另在 `test/shared/permission_prompts_test.dart`（O03.2）。
+- 自动测试：`apps/swipe_flow/test/features/settings/settings_playback_test.dart`（当时 19 个，现在 20 个用例声明）：视频页六组和行序、图标、改名、没有小窗弹幕行、电脑上小窗三行没有“Windows”；852×393、1280×800、1920×1080 行宽 ≤720；全局静音图标；依赖项变灰写原因；时长对话框；选项对话框主色加勾；弹幕样式同一组件；屏蔽跳路由；后台播放权限被拒红字；竖屏页三组、变灰、恢复默认清除记住的方向；观看数据页；内核页四组、内核固定、接管和变灰、驱动选项 9 个解码器和“默认”、恢复默认不动首选清晰度、代理行跳网络页；小窗弹幕页一栏和两栏（740×360、1280×800）、计数、恢复默认。`packages/live_ui/test/settings_playback_widgets_test.dart` 5 个（长值在说明下、红色标题和转圈、按住连续变、预览 16:9 和关闭提示、JSON 树）。共用测试台 `settings_harness.dart`。`switchGateProvider` 的 Android 实现另在 `test/shared/permission_prompts_test.dart`（O03.2）。
 - 真机：[S02.2 记录](../../../S-质量和验证/S02-真机验证/S02.2-K90冒烟/record.md)：“视频”页通过；打开“后台播放”的通知权限和电池说明流程通过。竖屏直播适配、观看数据、播放内核、驱动选项、小窗弹幕页没有记录（登记表是“完成”，问题见[子分类页](../README.md)“已知问题”）；建议 [S03.1](../../../S-质量和验证/S03-统一验证/S03.1-统一验证/README.md) 补看：小窗弹幕页的预览（改速度、字号即时变）、横屏两栏、内核页“恢复默认”的确认、驱动选项页的“默认”。
 - 留下的问题和去向：libmpv 解码器清单 → G01（G01.2 在 K90 上看硬解时一起看）；设置的弹幕页少两组、小窗弹幕设置两份实现 → A08.6；小窗弹幕颜色两种选法 → A08.7。

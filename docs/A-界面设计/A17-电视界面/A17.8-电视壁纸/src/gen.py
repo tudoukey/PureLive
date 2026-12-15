@@ -1,7 +1,7 @@
-"""U.15h TV wallpaper mockups: SwipeWorld_TV restored (v3-*) and the new
+"""U.15h TV wallpaper mockups: SwipeFlow_TV restored (v3-*) and the new
 design (v4-*). Shared TV pieces come from ../../U.15f/src/tvkit.py.
     python3 docs/ui/compare/U.15h/src/gen.py && python3 tools/ui/mock/render.py docs/ui/compare/U.15h/src/ --annotate
-SwipeWorld_TV sources (~/ref/SwipeWorld_TV/lib):
+SwipeFlow_TV sources (~/ref/SwipeFlow_TV/lib):
   features/wallpaper/wallpaper_page.dart, wallpaper_library_page.dart, wallpaper_api_page.dart,
   wallpaper_api_group_page.dart, wallpaper_gallery_page.dart, wallpaper_items_page.dart, wallpaper_tile.dart,
   wallpaper_preview_page_parts.dart, wallpaper_immersive_page.dart, wallpaper_display_options.dart

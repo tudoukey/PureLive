@@ -169,7 +169,7 @@ class Fetcher {
 
   Future<String> _get(String url) async {
     final request = await _client.getUrl(Uri.parse(url));
-    request.headers.set(HttpHeaders.userAgentHeader, 'swipe_world-check_latest');
+    request.headers.set(HttpHeaders.userAgentHeader, 'swipe_flow-check_latest');
     final token = Platform.environment['GITHUB_TOKEN'];
     if (token != null && token.isNotEmpty && url.startsWith('https://api.github.com/')) {
       request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');

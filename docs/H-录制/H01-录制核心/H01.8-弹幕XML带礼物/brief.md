@@ -15,7 +15,7 @@
 
 ## 现状（读代码得出）
 
-- `apps/swipe_world/lib/app/recording.dart:53`（录制也用弹幕连接和过滤）、`:63`（只收 `chat`）。
+- `apps/swipe_flow/lib/app/recording.dart:53`（录制也用弹幕连接和过滤）、`:63`（只收 `chat`）。
 - `packages/live_record/lib/src/chat.dart:321`（写入器只认 `chat`）。
 - 录制设置在 `packages/live_store/lib/src/settings/settings.dart` 的录制一节；设置页见 A10、H03 的 README。
 
@@ -41,7 +41,7 @@
 ## 测试
 
 - `packages/live_record/test/`：开关关时输出和改之前逐字一样（用现有的用例）；开时有 `<gift>`、转义、时间偏移；连击只写最终一条（有合并时）。
-- `apps/swipe_world/test/`：录制接礼物、屏蔽的用户不写。
+- `apps/swipe_flow/test/`：录制接礼物、屏蔽的用户不写。
 - `packages/live_store/test/`：默认关、备份往返。
 
 ## 真机验证（维护者在 K90 上做）
@@ -57,7 +57,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；各包测试；推送前 `bash tools/gate/gate.sh --all`。
+- `source ~/tools/swipeflow-env.sh`；各包测试；推送前 `bash tools/gate/gate.sh --all`。
 - 分支 `ai/H01.8`；提交信息以 `[H01.8]` 开头（英文）；不推 master。
 
 ## 停下时（额度或时间不够）

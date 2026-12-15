@@ -14,7 +14,7 @@ final class RecordStorage {
   new({required this.defaultDirectory, required this.configuredPath, this.isAndroid = false});
 
   /// Folder created under a user-chosen parent.
-  static const managedFolderName = 'SwipeWorldRecords';
+  static const managedFolderName = 'SwipeFlowRecords';
 
   /// Pre-rename managed folder name, kept only to migrate existing
   /// recordings: a legacy folder under the chosen parent is renamed to
@@ -22,7 +22,7 @@ final class RecordStorage {
   static const legacyManagedFolderName = 'PureLiveRecords';
 
   /// Marker file of a managed root.
-  static const ownershipMarkerName = '.swipe_world_recording_root';
+  static const ownershipMarkerName = '.swipe_flow_recording_root';
 
   /// Pre-rename ownership marker, still accepted as proof of ownership.
   static const legacyOwnershipMarkerName = '.pure_live_recording_root';
@@ -44,7 +44,7 @@ final class RecordStorage {
   /// Resolves [configured] and proves it writable (3.x `prepareRecordDir`).
   Future<Directory> prepare(String? configured) async {
     final directory = await _resolve(configured);
-    final probe = await directory.createTemp('.swipe_world_write_probe_${pid}_');
+    final probe = await directory.createTemp('.swipe_flow_write_probe_${pid}_');
     try {
       await File(p.join(probe.path, 'probe')).writeAsString('ok', flush: true);
       return directory;
@@ -77,7 +77,7 @@ final class RecordStorage {
     }
     await directory.create(recursive: true);
     final marker = File(p.join(directory.path, ownershipMarkerName));
-    if (!marker.existsSync()) await marker.writeAsString('SwipeWorld managed recording directory.\n', flush: true);
+    if (!marker.existsSync()) await marker.writeAsString('SwipeFlow managed recording directory.\n', flush: true);
     return directory;
   }
 

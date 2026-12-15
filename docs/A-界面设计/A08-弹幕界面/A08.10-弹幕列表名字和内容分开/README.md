@@ -18,7 +18,7 @@
 |---|---|---|---|
 | A08.10-01 | 弹幕列表：紧凑行 | 直播间“弹幕列表”标签（竖屏画面下方、宽屏右栏）；手机横着拿时画面右边 280 宽的列表 | 一行“[标签][徽章][粉丝牌]用户名：内容”，自动换行 |
 | A08.10-02 | 弹幕列表：卡片 | 同上，“弹幕列表样式”选“卡片” | 每条一张卡片：左边圆点或头像，右边同 -01 |
-| A08.10-03 | 本地弹幕、本地礼物那一行 | 本地互动发出的弹幕和礼物 | “本地”+ 徽章胶囊 + “听众 · SwipeWorld：”+ 内容 |
+| A08.10-03 | 本地弹幕、本地礼物那一行 | 本地互动发出的弹幕和礼物 | “本地”+ 徽章胶囊 + “听众 · SwipeFlow：”+ 内容 |
 | A08.10-04 | 礼物一行、醒目留言一行 | 平台礼物（“在聊天列表显示礼物”开着）、醒目留言 | 礼物图标 + 名字 + 第三色的礼物文字；彩色底一行“名字 · 价格：内容” |
 | A08.10-05 | 长按弹幕面板的第一张卡片 | 列表长按 / 右键；画面弹幕点按 / 长按 | 竖屏画面下方、横屏和宽屏右侧 360 |
 | A08.10-06 | “显示用户名”开关 | 直播间“弹幕设置”标签、画面上的弹幕设置面板、设置 → 弹幕，“弹幕列表”一组 | 设置行（开关 + 说明），在“弹幕列表样式”和“在聊天列表显示礼物”之间 |
@@ -27,7 +27,7 @@
 
 ## 3.x 和现状
 
-| 方面 | 3.x（`git show v3.2.11:lib/modules/live_play/widgets/danmaku/danmaku_list_view.dart`） | 改之前（`apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart`） | 问题 |
+| 方面 | 3.x（`git show v3.2.11:lib/modules/live_play/widgets/danmaku/danmaku_list_view.dart`） | 改之前（`apps/swipe_flow/lib/features/live_play/danmaku/chat_list.dart`） | 问题 |
 |---|---|---|---|
 | 卡片里的名字 | `DanmakuItem`（`:446`）“用户名: ”14 号 700、和内容同色（`textColor` 黑 87% / 白 70%，`:468-509`）；内容 14 号 500 | `_card`：名字 `bodyLarge` 600，颜色 `onSurface`（有头像时用弹幕颜色，有平台名字颜色时用平台的）；“用户名: ”半角冒号 | 名字和内容同一个颜色，只差字重；有没有头像名字颜色不一样 |
 | 紧凑行的名字 | 没有紧凑行 | `_compact`：名字 `bodyLarge` **400**，颜色 = 平台名字颜色 → 弹幕颜色 → `onSurfaceVariant`；“用户名：”全角冒号 | 名字和内容字号、字重一样，白色弹幕时只差一点颜色（深色主题下 `onSurfaceVariant` 和 `onSurface` 很接近）；彩色弹幕的名字是彩色，同一个平台一会儿灰一会儿彩 |
@@ -58,7 +58,7 @@
 
 ## 结果
 
-- c1 两个角色（新文件 `apps/swipe_world/lib/features/live_play/danmaku/chat_text.dart`，`ChatText`）：`ChatText.name(theme, [colour])`：`bodyLarge`、600、给了颜色用给的，没给用 `onSurfaceVariant`；`ChatText.content(theme)`：`bodyLarge`、400、`onSurface`；`ChatText.nameEnd` 是“：”。所有带名字的行都用它们：紧凑行、卡片、本地弹幕和本地礼物（`local_interaction/local_chat_line.dart`）、礼物一行、醒目留言一行、长按卡片（`danmaku/message_panel.dart`）。
+- c1 两个角色（新文件 `apps/swipe_flow/lib/features/live_play/danmaku/chat_text.dart`，`ChatText`）：`ChatText.name(theme, [colour])`：`bodyLarge`、600、给了颜色用给的，没给用 `onSurfaceVariant`；`ChatText.content(theme)`：`bodyLarge`、400、`onSurface`；`ChatText.nameEnd` 是“：”。所有带名字的行都用它们：紧凑行、卡片、本地弹幕和本地礼物（`local_interaction/local_chat_line.dart`）、礼物一行、醒目留言一行、长按卡片（`danmaku/message_panel.dart`）。
 - c2 名字颜色一条规则（`chat_list.dart` 的 `chatNameInk`）：平台名字颜色 → 弹幕颜色，过 `chatNameColor` 的 4.5:1（紧凑行按 `surface`，卡片和长按卡片按 `surfaceContainerLowest`），白、黑弹幕用次要色。卡片的圆点仍是弹幕颜色（3.x）。
 - c3 顺序（`ChatLineView._lead`）：“对方” → 平台徽章图 → 粉丝牌 → 名字 → 内容，两种样式一样；粉丝牌由通用 `FanBadgeView` 画成 `ChatChip`（`live-play-chat-fans`，“粉丝牌 等级”），按平台分三种：B 站等有原生 RGB 的走原生渐变和自带描边；斗鱼/虎牙用自己的等级色和 tinted 淡色块，不套通用渐变；小红书等没有自有样式的才走通用九档渐变，也可传 `color`，通用无描边。斗鱼（3.x 13f22bb58）在粉丝牌后加 `Lv.N`；浅色主题把斗鱼/虎牙等级色压暗到 40% 亮度，深色主题再压暗，原生 RGB 优先。
 - c4 新设置 `showChatNames`（`packages/live_store/lib/src/settings/settings.dart`，`section: 'danmaku'`，默认开，跟备份和设备同步）；`ChatListSettings`（`shared/danmaku/chat_list_settings.dart`）在“弹幕列表样式”下面加开关行（`danmaku-switch-names`，“显示用户名”，说明“关掉后弹幕列表只显示内容；长按一条仍能看到是谁发的”）；设置搜索 `danmaku_show_names`（“弹幕 › 弹幕列表”，关键字“用户名”“昵称”“名字”）。

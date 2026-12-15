@@ -8,7 +8,7 @@ import 'support.dart';
 
 void main() {
   test('a due daily room is claimed once across concurrent callers and database reopen', () async {
-    final dir = Directory.systemTemp.createTempSync('swipeworld_room_schedule');
+    final dir = Directory.systemTemp.createTempSync('swipeflow_room_schedule');
     addTearDown(() => dir.deleteSync(recursive: true));
     final first = await LiveStore.open(dir, cipher: const FakeCipher());
     final room = LiveRoom(platform: SiteIds.bilibili, roomId: '123', httpHeaders: const {'cookie': 'synthetic'});

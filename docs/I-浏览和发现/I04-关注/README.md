@@ -5,7 +5,7 @@
 ## 范围
 
 - 包括：
-  - `apps/swipe_world/lib/features/favorite/favorite_rules.dart`：分组（`groupOf`）、平台标签（`platformTabs`）、排序（`FollowOrder`）、筛选（`roomsOf`）、可选标签（`tagsOf`）、各组数量（`groupCounts`）。
+  - `apps/swipe_flow/lib/features/favorite/favorite_rules.dart`：分组（`groupOf`）、平台标签（`platformTabs`）、排序（`FollowOrder`）、筛选（`roomsOf`）、可选标签（`tagsOf`）、各组数量（`groupCounts`）。
   - `features/favorite/follow_refresher.dart`：一次刷新（`FollowRefresher`：一个房间一个请求、并发上限、10 秒超时、失败 5 分钟冷却、已下线平台不请求、`bindToFollow`）。
   - `features/favorite/favorite_controller.dart`：`FavoriteController`（整个应用一个，`favoriteControllerProvider`）：监听关注、标签、标签分配和设置；刷新的时机和排队；`firstCheck`（启动页等它）；`lastFailed`、`lastFullRefreshAt`（直播间“看其他”的刷新按钮显示）。
   - `favorite_page.dart` 里调控制器的地方（下拉、刷新失败提示 `:142-146`）。
@@ -55,18 +55,18 @@ FollowRefresher.refresh（follow_refresher.dart:54）
 
 | 文件 | 职责 |
 |---|---|
-| `apps/swipe_world/lib/features/favorite/favorite_rules.dart`（135 行） | `allPlatforms`、`allTags`（`:5`、`:8`）；`groupOf`（`:13`，已下线平台一律未开播）；`platformTabs`（`:22`：平台显示顺序 → 应用平台顺序 → 其余排序）；`onPlatform`（`:39`）；`FollowOrder`（`:42`，`compare` `:58`、`_tagRank` `:71`）；`roomsOf`（`:87`）；`tagsOf`（`:111`）；`groupCounts`（`:129`） |
+| `apps/swipe_flow/lib/features/favorite/favorite_rules.dart`（135 行） | `allPlatforms`、`allTags`（`:5`、`:8`）；`groupOf`（`:13`，已下线平台一律未开播）；`platformTabs`（`:22`：平台显示顺序 → 应用平台顺序 → 其余排序）；`onPlatform`（`:39`）；`FollowOrder`（`:42`，`compare` `:58`、`_tagRank` `:71`）；`roomsOf`（`:87`）；`tagsOf`（`:111`）；`groupCounts`（`:129`） |
 | `features/favorite/follow_refresher.dart`（114） | `FollowRefreshResult`（`:9`）；`FollowRefresher`（`:30`：`timeout` 10 秒、`cooldown` 5 分钟、`refresh` `:54`、worker `:72`、`_load` `:91`）；`bindToFollow`（`:112`） |
 | `features/favorite/favorite_controller.dart`（338） | `favoriteControllerProvider`（`:16`）；`FavoriteController`（`:41`：`rooms`、`tags`、`assignments`、`group`、`platform`、`tagId`、`verifying`、`refreshing`、`progress`、`lastFullRefreshAt` `:81`、`lastFailed` `:84`、`start` `:104`、`roomsFor` `:145`、`selectGroup`/`selectPlatform`/`selectTag` `:153-172`、`showGroup` `:178`、`refreshVisible` `:182`、`refreshAll` `:193`、`firstCheck` `:198`、`_verifyAll` `:201`、`_enqueue` `:223`、`_pass` `:246`、`_reselected` `:276`、`_resumed` `:281`、`_settingChanged` `:288`、`_scheduleAutoRefresh` `:298`） |
 | `features/favorite/favorite_page.dart`（606） | 页面（界面归 A09.3）；和逻辑有关的：下拉和刷新后的失败提示（`:142-146`）、手机 `AppRefreshView`（`:509`）、电脑翻页栏（`:524-544`） |
-| `apps/swipe_world/lib/app/startup.dart:84`、`app/app.dart:86-93` | 首帧后开始核验；直播间“看其他”的刷新用 `refreshAll(visible: false)`，按钮显示 `lastFullRefreshAt`、`lastFailed` |
+| `apps/swipe_flow/lib/app/startup.dart:84`、`app/app.dart:86-93` | 首帧后开始核验；直播间“看其他”的刷新用 `refreshAll(visible: false)`，按钮显示 `lastFullRefreshAt`、`lastFailed` |
 | `packages/live_store/lib/src/settings/settings.dart:738-759` | `autoRefreshFavorite`（默认关）、`refreshFavoriteOnResume`（默认开）、`autoRefreshInterval`（30，5～360 分钟）、`maxConcurrentRefresh`（4，1～20） |
 
 测试：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/swipe_world/test/features/favorite/favorite_test.dart`（16） | 规则 3 个（三组的归属含受限、回放、轮播、已下线；平台标签顺序；排序和标签筛选）；刷新 3 个（合并不清空、失败变待定、已下线不请求；并发上限和冷却、手动绕过；`bindToFollow`）；控制器 2 个（启动等身份迁移、期间“正在核验”；再点只刷当前平台、回到前台刷全部且 15 秒内不重复）；页面 8 个（没有关注；标签、数量、平台、标记、“查看未开播”；手机标签不截断；标签筛选、设置标签、取消关注和撤销；手机平台标签第二排 / 840 起并到顶栏；“全部”卡片标平台、未开播紧凑行；点卡片带着本组房间进直播间；没有在播时的说明） |
+| `apps/swipe_flow/test/features/favorite/favorite_test.dart`（16） | 规则 3 个（三组的归属含受限、回放、轮播、已下线；平台标签顺序；排序和标签筛选）；刷新 3 个（合并不清空、失败变待定、已下线不请求；并发上限和冷却、手动绕过；`bindToFollow`）；控制器 2 个（启动等身份迁移、期间“正在核验”；再点只刷当前平台、回到前台刷全部且 15 秒内不重复）；页面 8 个（没有关注；标签、数量、平台、标记、“查看未开播”；手机标签不截断；标签筛选、设置标签、取消关注和撤销；手机平台标签第二排 / 840 起并到顶栏；“全部”卡片标平台、未开播紧凑行；点卡片带着本组房间进直播间；没有在播时的说明） |
 
 ## 3.x 基线
 
@@ -91,7 +91,7 @@ FollowRefresher.refresh（follow_refresher.dart:54）
 
 ## 测试和验证
 
-- 自动：`cd apps/swipe_world && flutter test test/features/favorite`（16 个）；关注的合并和身份迁移在 `packages/live_store`、`packages/live_core` 的测试里。缺的：定时刷新的计时器（只测了设置变化后重排）；“平台没有适配器”的冷却。
+- 自动：`cd apps/swipe_flow && flutter test test/features/favorite`（16 个）；关注的合并和身份迁移在 `packages/live_store`、`packages/live_core` 的测试里。缺的：定时刷新的计时器（只测了设置变化后重排）；“平台没有适配器”的冷却。
 - 真机：[S02 真机清单](../../S-质量和验证/S02-真机验证/CHECKLIST.md)第 4 节（关注）；S02.3 走过冷启动核验和下拉刷新。
 
 ## 路线

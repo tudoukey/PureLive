@@ -13,7 +13,7 @@
 
 | 方面 | 3.x | 现在 | 要做到 |
 |---|---|---|---|
-| 写什么 | 只写聊天 | `apps/swipe_world/lib/app/recording.dart:63`：`DanmakuReceived` 只收 `chat` 且过滤通过的；`packages/live_record/lib/src/chat.dart:321`：`message.type != LiveMessageType.chat` 直接返回 | 开关开着时也写礼物 |
+| 写什么 | 只写聊天 | `apps/swipe_flow/lib/app/recording.dart:63`：`DanmakuReceived` 只收 `chat` 且过滤通过的；`packages/live_record/lib/src/chat.dart:321`：`message.type != LiveMessageType.chat` 直接返回 | 开关开着时也写礼物 |
 | 格式 | 哔哩哔哩式 `<d p="…">` | 同 | 礼物写 `<gift ts="…" user="…" giftname="…" giftcount="…" price="…"/>`（哔哩哔哩录播姬的格式）；放在同一个文件里，`<d>` 不变（做成的样子见“定稿”） |
 | 醒目留言 | 不录 | 不录（同上两处只认 `chat`） | 归同一个开关，写 `<sc>`（定稿第 5 条） |
 
@@ -51,7 +51,7 @@ DanmakuFactory 解析的小毛病：`giftname` 读到空格就断（`getNextWord
 
 ## 验证
 
-- 自动测试：`packages/live_record/test/chat_gifts_test.dart`（开关关时和 H01.8 之前的写入器逐字一样；格式、转义、连击、摘要、时间顺序、30 秒分段、醒目留言、20 分钟忙直播间的性能）；`apps/swipe_world/test/features/recorder/recording_gifts_test.dart`（连接器开关、过滤、设置、搜索）；`record_settings_page_test.dart`（设置行）；`packages/live_store/test/record_gifts_setting_test.dart`（默认关、备份往返）。
+- 自动测试：`packages/live_record/test/chat_gifts_test.dart`（开关关时和 H01.8 之前的写入器逐字一样；格式、转义、连击、摘要、时间顺序、30 秒分段、醒目留言、20 分钟忙直播间的性能）；`apps/swipe_flow/test/features/recorder/recording_gifts_test.dart`（连接器开关、过滤、设置、搜索）；`record_settings_page_test.dart`（设置行）；`packages/live_store/test/record_gifts_setting_test.dart`（默认关、备份往返）。
 - 真机：见 [verify.md](verify.md)。
 
 ## 留下的问题

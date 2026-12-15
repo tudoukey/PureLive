@@ -1,9 +1,9 @@
 # A08.5 设置里的弹幕页和直播间同一个组件；“录制已停止”通知定位到任务：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.tudoukey.swipeworld.v4dev`，提交 ……（含合并提交 `8fe678164` 或更新；profile 或 debug）
+- 构建：`com.tudoukey.swipeflow.v4dev`，提交 ……（含合并提交 `8fe678164` 或更新；profile 或 debug）
 - 日期：……；验证人：……
-- 准备：关注里有十几个直播间（录制中心要有十几个任务，第 3 步用）；能断网（关 Wi-Fi 和移动数据）。每次点按前确认前台是测试包，不碰 3.x（`com.tudoukey.swipeworld`）；截图缩到宽 540 放在 `verify/`。
+- 准备：关注里有十几个直播间（录制中心要有十几个任务，第 3 步用）；能断网（关 Wi-Fi 和移动数据）。每次点按前确认前台是测试包，不碰 3.x（`com.tudoukey.swipeflow`）；截图缩到宽 540 放在 `verify/`。
 - 步骤来自 [record.md](record.md)“要在真机上看的”。
 
 | 步骤 | 期望 | 结果 | 截图 |
@@ -18,4 +18,4 @@
 ## 结论
 
 - 通过：登记表 A08.5 改成“完成”，写日期。
-- 不通过：写现象和根因线索（c1 看 `apps/swipe_world/lib/features/settings/danmaku_page.dart`、`settings_section_view.dart:129`；c2 看 `RecorderForegroundService.kt` 的请求码、`ShareIntakePlugin.kt:268-270`、`features/recorder/recorder_page.dart` 的 `recorderTaskOf`）；开新任务（标题写“接 A08.5”）或退回修补。
+- 不通过：写现象和根因线索（c1 看 `apps/swipe_flow/lib/features/settings/danmaku_page.dart`、`settings_section_view.dart:129`；c2 看 `RecorderForegroundService.kt` 的请求码、`ShareIntakePlugin.kt:268-270`、`features/recorder/recorder_page.dart` 的 `recorderTaskOf`）；开新任务（标题写“接 A08.5”）或退回修补。

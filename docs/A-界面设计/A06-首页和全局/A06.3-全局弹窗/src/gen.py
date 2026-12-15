@@ -147,7 +147,7 @@ def v4_update(n=False, log_h=None, width=361, hover=False, keys=False):
 
 # ---------- download directory ----------
 DIR_MSG = '当前还没有可用的下载目录。你可以自行选择目录，或使用默认下载目录来存放应用更新、下载文件与字体。'
-DIR_PATH = '/storage/emulated/0/Android/data/com.tudoukey.swipeworld/files/downloads/swipe_world'
+DIR_PATH = '/storage/emulated/0/Android/data/com.tudoukey.swipeflow/files/downloads/swipe_flow'
 
 
 def v3_dir(width=361):
@@ -283,7 +283,7 @@ def build():
     out['v3-dir'] = page(*P, home_v3() + ov(v3_dir()))
     out['v4-dir'] = page(*P, home_v4() + ov(v4_dir(n=True)))
     # download
-    out['v3-download'] = page(*P, home_v3() + ov(v3_download('run')) + '<div class="toast" style="bottom:120px">正在下载 刷界v3.2.11...</div>')
+    out['v3-download'] = page(*P, home_v3() + ov(v3_download('run')) + '<div class="toast" style="bottom:120px">正在下载 刷流v3.2.11...</div>')
     out['v4-download'] = page(*P, home_v4() + ov(v4_download('run')))
     out['v3-download-states'] = states_sheet(False)
     out['v4-download-states'] = states_sheet(True)

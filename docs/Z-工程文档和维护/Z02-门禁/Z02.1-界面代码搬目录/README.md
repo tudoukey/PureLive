@@ -8,7 +8,7 @@
 
 ## 目标
 
-1. `apps/swipe_world/lib/pages/*` 和 `lib/home` 搬到 `lib/features/<3.x 的模块名>/`，直播间照 3.x 的 `live_play` 拆成 `logic/`、`layout/`、`player/`、`danmaku/`、`buttons/`、`dialogs/`；测试跟着搬到 `test/features/<功能>/`。行为不变。
+1. `apps/swipe_flow/lib/pages/*` 和 `lib/home` 搬到 `lib/features/<3.x 的模块名>/`，直播间照 3.x 的 `live_play` 拆成 `logic/`、`layout/`、`player/`、`danmaku/`、`buttons/`、`dialogs/`；测试跟着搬到 `test/features/<功能>/`。行为不变。
 2. 门禁多一步“界面结构”：功能目录之间不能引用对方的内部文件；功能代码和电视外壳不直接写颜色和图标；`logic/` 不引 material。已有的违规记进基线，只能减少。
 
 ## 3.x 和现状

@@ -2,7 +2,7 @@
 
 ## 问题和范围
 
-5.4.13 的构建作业 40094134969 已完成四个 Apple 正式包、正常启动和 iOS 原生小样；macOS 也已打印 available=true、exit_code=0、bytes=16078、passed=true，随后步骤长期不结束。代码中的 EXIT trap 只发 TERM 后无限 wait，作业取消后日志显示清理遗留 SwipeWorld 进程。成功的产物上传步骤和原取消状态必须分别保留。
+5.4.13 的构建作业 40094134969 已完成四个 Apple 正式包、正常启动和 iOS 原生小样；macOS 也已打印 available=true、exit_code=0、bytes=16078、passed=true，随后步骤长期不结束。代码中的 EXIT trap 只发 TERM 后无限 wait，作业取消后日志显示清理遗留 SwipeFlow 进程。成功的产物上传步骤和原取消状态必须分别保留。
 
 ## 修改
 
@@ -20,6 +20,6 @@
 实际清理复现：本机构建只忽略 TERM 的隔离进程，提取工作流同一 stop_owned 函数运行，5.04 秒后 KILL 收尾，退出码 0、目标 PID 消失；所有 shell 步骤 bash 语法及无表达式步骤 shellcheck error 通过。此为清理逻辑验证，不是原生录制验收。
 
 
-完整 all/14、实际忽略 TERM 的进程清理回归通过；两个固定源和最终 ZIP 的独立作业及全部 24 帧核验通过。工作流单独由 [PR #44](https://github.com/tudoukey/SwipeWorld/pull/44) 合并，应用源和十包仍固定原发布提交。原构建 cancelled 与成功的打包、上传及两端原生 WAV 证据分别保留，未改写原流水线结论。
+完整 all/14、实际忽略 TERM 的进程清理回归通过；两个固定源和最终 ZIP 的独立作业及全部 24 帧核验通过。工作流单独由 [PR #44](https://github.com/tudoukey/SwipeFlow/pull/44) 合并，应用源和十包仍固定原发布提交。原构建 cancelled 与成功的打包、上传及两端原生 WAV 证据分别保留，未改写原流水线结论。
 
 独立作业的四张菜单调用后帧只有正常首页／菜单栏高亮，未拍到展开下拉；不计为四次实际展开菜单截图。实际 Edit 下拉展开由正常构建同一候选应用的 macos-menu.png 覆盖。最终 ZIP 的等待和关窗重开有独立逐图证据。

@@ -41,11 +41,11 @@
 | `packages/live_player/lib/src/mpv_engine.dart`（283） | 事件来源：`_bind`（`:106-154`）把 media_kit 的 `playing`、`buffering`、`completed`、`videoParams`、`position` 转成事件，Windows 的 `frameRevision` 转成 `EngineFrame`；`open` 末尾补发当前的缓冲和播放标志（`:186-191`） |
 | `packages/live_player/lib/src/video_view.dart`（141）、`screen_wake.dart`（45） | `LiveVideoView`（`:21`，没有引擎时黑底，`keepScreenOn` 只在播放或缓冲时）、`ScreenWake`（全应用一个常亮计数，O05.1） |
 | `third_party/media_kit/lib/src/player/native/player/real.dart` | `buffering` 标志的真正来源：`START_FILE` 置真（`:1374-1388`）、`core-idle`（`:1402-1420`，打开后第一个为真的通知被 `isBufferingStateChangeAllowed` 吞掉，`:240`）、`paused-for-cache`（`:1421-1427`）；打开时先清成假（`:270-285`） |
-| `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`（1064） | `_openQuality`（`:462-513`，`session.open`）、`_plan`（`:515`）、`_refreshPlan`（`:546`）、`_volume`（`:551`） |
-| `apps/swipe_world/lib/features/live_play/logic/reconnect_watch.dart`（49） | `ReconnectWatch`（`:16`）：“正在重连（第 N 次）”只看 `state.recovering` |
-| `apps/swipe_world/lib/features/live_play/logic/player_standby.dart`（63） | `PlayerStandby`（`:15`）、`playerStandbyProvider`：关闭的直播间留下会话给下一个房间 |
-| `apps/swipe_world/lib/app/services.dart:78` | `newPlaybackSession({config})`：应用建会话（共用 `MediaOpener`） |
-| `apps/swipe_world/lib/features/multiview/logic/multiview_controller.dart`（952） | 多画面每格一个会话（`:636` 建计划） |
+| `apps/swipe_flow/lib/features/live_play/logic/room_controller.dart`（1064） | `_openQuality`（`:462-513`，`session.open`）、`_plan`（`:515`）、`_refreshPlan`（`:546`）、`_volume`（`:551`） |
+| `apps/swipe_flow/lib/features/live_play/logic/reconnect_watch.dart`（49） | `ReconnectWatch`（`:16`）：“正在重连（第 N 次）”只看 `state.recovering` |
+| `apps/swipe_flow/lib/features/live_play/logic/player_standby.dart`（63） | `PlayerStandby`（`:15`）、`playerStandbyProvider`：关闭的直播间留下会话给下一个房间 |
+| `apps/swipe_flow/lib/app/services.dart:78` | `newPlaybackSession({config})`：应用建会话（共用 `MediaOpener`） |
+| `apps/swipe_flow/lib/features/multiview/logic/multiview_controller.dart`（952） | 多画面每格一个会话（`:636` 建计划） |
 
 测试：
 
@@ -53,7 +53,7 @@
 |---|---|
 | `packages/live_player/test/session_test.dart`（21） | 打开和播放；没有刷新回调时换线；刷新后同一线路；不切断的租期预取和使用；硬解失败改软解、音频错误不改；平台拒绝立即发布；恢复用尽后的延迟轮次；缓冲看门狗不被重复通知重置；B02 的恢复次数（两个）；用户暂停和意外暂停；点播播完和拖动；打开期间的诊断被播放否定；停止后闲置释放；重叠的停止；创建中被释放（两个）；打开超时换线；看不见的画面不算停住；线路声明的宽高（G04.1） |
 | `packages/live_player/test/support/fake_engine.dart` | 假引擎：记下调用，测试直接发事件 |
-| `apps/swipe_world/test/features/live_play/live_play_states_test.dart`、`live_play_room_test.dart`、`room_extras_test.dart`、`room_switch_test.dart` | 直播间对会话状态的反应（转圈、重连提示、出错浮层）、播放器复用（`PlayerStandby`）、换房 |
+| `apps/swipe_flow/test/features/live_play/live_play_states_test.dart`、`live_play_room_test.dart`、`room_extras_test.dart`、`room_switch_test.dart` | 直播间对会话状态的反应（转圈、重连提示、出错浮层）、播放器复用（`PlayerStandby`）、换房 |
 
 ## 3.x 基线
 
@@ -82,7 +82,7 @@
 
 ## 测试和验证
 
-- 自动测试：`cd packages/live_player && flutter test test/session_test.dart`（21 个，假引擎，不需要 libmpv）；应用侧 `cd apps/swipe_world && flutter test test/features/live_play/`。缺的：缓冲标志卡住、Android 画面停住（G02.2 补）；没有用真 mpv 的会话测试。
+- 自动测试：`cd packages/live_player && flutter test test/session_test.dart`（21 个，假引擎，不需要 libmpv）；应用侧 `cd apps/swipe_flow && flutter test test/features/live_play/`。缺的：缓冲标志卡住、Android 画面停住（G02.2 补）；没有用真 mpv 的会话测试。
 - 真机：[S02 的真机清单](../../S-质量和验证/S02-真机验证/CHECKLIST.md)第 1 节第 2 条（切清晰度和线路不退出，S02.2、S02.3 看过）、第 3 条（关 Wi-Fi 10 秒再开，显示正在重连、恢复后继续，没有结果）、第 9 条（纯音频）。A07.10 的 [verify.md](../../A-界面设计/A07-直播间界面/A07.10-暂停状态/verify.md) 第 13～16 步也看会话的重连提示。
 
 ## 路线

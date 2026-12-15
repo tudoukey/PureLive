@@ -18,17 +18,17 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 菜单：`apps/swipe_world/lib/features/live_play/buttons/room_menu_button.dart`：
+- 菜单：`apps/swipe_flow/lib/features/live_play/buttons/room_menu_button.dart`：
   - `RoomMenuEntry.newWindow`（`:138`）；`roomMenuGroups({required bool iptv, required bool windows, required bool cast, …})`（`:158-180`），第二组 `if (windows) RoomMenuEntry.newWindow`（`:173`）。
   - `RoomMenuButton`（`:199` 起）的参数 `windows`（`:203`、`:214`），`build` 里把它传给 `roomMenuGroups`（`:330`）。
   - `run` 的 `case RoomMenuEntry.newWindow`（`:254-261`）：`launchNewWindow(services.store, services.cipher, room: room)`，失败时自己 `developer.log` + `AppNavigator.toast(i18n('open_new_window_failed'))`。
   - 文字和图标：`:300` `RoomMenuEntry.newWindow => (AppIcons.newWindow, i18n('open_room_in_new_window'), null)`。
 - `windows` 从哪来：`layout/room_header.dart:108` `RoomMenuButton(controller: controller, windows: widget.windows)`（`live_play_page.dart:1108` 传 `_platform.windows`）；`player/player_controls.dart:374-377` `windows: actions.platform.windows`（`:73` `platform == TargetPlatform.windows`）。
-- 接口（A16.1 备好的）：`apps/swipe_world/lib/app/desktop/desktop_window.dart`：`newWindowLauncher`（`:80`）、`canOpenNewWindow`（`:85`）、`offersNewWindow(SettingsStore)`（`:89`）、`openNewWindow({LiveRoom? room})`（`:94-105`，失败时自己提示并返回 false）；Windows 外壳启动时 `:321` 设 `newWindowLauncher = startWindowProcess`，关窗口时 `:558` 清掉。首页的用法：`features/home/menu_button.dart:56`（`DesktopWindow.canOpenNewWindow && watchSetting(ref, Settings.enableNewWindowPlay)`）、`:84`。
+- 接口（A16.1 备好的）：`apps/swipe_flow/lib/app/desktop/desktop_window.dart`：`newWindowLauncher`（`:80`）、`canOpenNewWindow`（`:85`）、`offersNewWindow(SettingsStore)`（`:89`）、`openNewWindow({LiveRoom? room})`（`:94-105`，失败时自己提示并返回 false）；Windows 外壳启动时 `:321` 设 `newWindowLauncher = startWindowProcess`，关窗口时 `:558` 清掉。首页的用法：`features/home/menu_button.dart:56`（`DesktopWindow.canOpenNewWindow && watchSetting(ref, Settings.enableNewWindowPlay)`）、`:84`。
 - 旧接口：`app/launch_args.dart:108` `startWindowProcess`，`:115` `launchNewWindow(LiveStore store, SecretCipher cipher, {LiveRoom? room}) => startWindowProcess(room: room)`，全仓库只有 `room_menu_button.dart:257` 调它。
-- 翻译：`open_room_in_new_window`“在新窗口播放此直播间”（`apps/swipe_world/assets/translations/zh.json:1145`）在用；`open_in_new_window` 没有（`git show 00f5edf18 -- apps/swipe_world/assets/translations/zh.json` 能看到删掉的那行“在新窗口打开”）；`open_new_window_failed`（`:1142`）在用；设置说明 `settings_new_window_desc`（`:1979`）已经是新说法。
+- 翻译：`open_room_in_new_window`“在新窗口播放此直播间”（`apps/swipe_flow/assets/translations/zh.json:1145`）在用；`open_in_new_window` 没有（`git show 00f5edf18 -- apps/swipe_flow/assets/translations/zh.json` 能看到删掉的那行“在新窗口打开”）；`open_new_window_failed`（`:1142`）在用；设置说明 `settings_new_window_desc`（`:1979`）已经是新说法。
 - 图标：`packages/live_ui/lib/src/icons/app_icons.dart:68` `newPlayerWindow = Icons.add_to_photos_outlined`、`:289` `newWindow = Icons.open_in_new_rounded`。
-- 测试：`apps/swipe_world/test/features/live_play/live_play_popups_test.dart:860` 起“room menu: three groups in order …”（键列表里有 `room-menu-newWindow`，`:914` 断言 `roomMenuGroups(iptv: false, windows: true, cast: false)[1].last == RoomMenuEntry.newWindow`）；`apps/swipe_world/test/desktop_window_test.dart:622` 起“new windows: offered with a launcher and the setting …”（接口本身）、`:692` 起首页菜单用例；`room_switch_test.dart:337`、`:348` 也调了 `roomMenuGroups`（改参数时一起改）。
+- 测试：`apps/swipe_flow/test/features/live_play/live_play_popups_test.dart:860` 起“room menu: three groups in order …”（键列表里有 `room-menu-newWindow`，`:914` 断言 `roomMenuGroups(iptv: false, windows: true, cast: false)[1].last == RoomMenuEntry.newWindow`）；`apps/swipe_flow/test/desktop_window_test.dart:622` 起“new windows: offered with a launcher and the setting …”（接口本身）、`:692` 起首页菜单用例；`room_switch_test.dart:337`、`:348` 也调了 `roomMenuGroups`（改参数时一起改）。
 
 ## 3.x 基线
 
@@ -43,7 +43,7 @@
 
 ## 范围
 
-- 可以改：`apps/swipe_world/lib/features/live_play/buttons/room_menu_button.dart`；`layout/room_header.dart`、`player/player_controls.dart`、`live_play_page.dart`（只为去掉或改 `windows` 参数）；`apps/swipe_world/lib/app/launch_args.dart`（删 `launchNewWindow`）；两个翻译文件（只加 `open_in_new_window`）；上面列的测试；本文件夹。
+- 可以改：`apps/swipe_flow/lib/features/live_play/buttons/room_menu_button.dart`；`layout/room_header.dart`、`player/player_controls.dart`、`live_play_page.dart`（只为去掉或改 `windows` 参数）；`apps/swipe_flow/lib/app/launch_args.dart`（删 `launchNewWindow`）；两个翻译文件（只加 `open_in_new_window`）；上面列的测试；本文件夹。
 - 不能改：`DesktopWindow` 的接口和行为、首页菜单、新窗口的启动参数和共用数据（A16.1）；菜单其他项；`enableNewWindowPlay` 的键名和默认值（D-018）；不删 `open_room_in_new_window`（D-024）；版本号、`assets/version.json`、`assets/releases.json`；签名配置。
 
 ## 方案和阶段
@@ -60,7 +60,7 @@
 - 改：`:914` 的 `roomMenuGroups(…, windows: true, …)` 换成新参数名；`:860` 起的用例里键列表的期望不变（测试环境没有启动器时那一项本来就不在）。
 - 失败提示：启动器抛 `ProcessException` 时只出现一次“新窗口启动失败，请重试”（`desktop_window_test.dart:644` 已测接口，这里测菜单不再重复提示）。
 - 界面：菜单在 393×852 竖屏和 1280×800 宽屏各打开一次，没有溢出（`live_play_layouts_test.dart` 的现有布局用例改完照样通过）。
-- `apps/swipe_world` 的 `i18n_test.dart`（代码里用到的键都存在、中英文键一致）通过。
+- `apps/swipe_flow` 的 `i18n_test.dart`（代码里用到的键都存在、中英文键一致）通过。
 
 ## 真机验证（维护者做）
 
@@ -82,9 +82,9 @@ Windows 要等 X01（D-004），归 [X01.1](../../../X-多端客户端/X01-Windo
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/A16.2` 或本机工作区；提交信息以 `[A16.2]` 开头（英文）；不推 master。
-- 提交前：`apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。不需要 Windows 构建（运行器没改）。
+- 提交前：`apps/swipe_flow` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。不需要 Windows 构建（运行器没改）。
 
 ## 停下时（额度或时间不够）
 

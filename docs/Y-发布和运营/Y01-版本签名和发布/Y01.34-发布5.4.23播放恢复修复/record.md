@@ -14,6 +14,6 @@ _openSource在自动恢复入口与异步初始化后重新核对播放意图；
 
 ## 2026-10-30 发布与收尾
 
-[5.4.23](https://github.com/tudoukey/SwipeWorld/releases/tag/v5.4.23)已公开，最终源码`42ba4d0a423a87be6626a6907fc3dc7cd2829670`；PR#114合并`a882d2263856e3740bc0a42ee57f411f07b2964f`。十包及校验文件的远端SHA-256、匿名下载字节和完整性清单均通过。原机限制见Y01.34/verify.md，#49仍开放。
+[5.4.23](https://github.com/tudoukey/SwipeFlow/releases/tag/v5.4.23)已公开，最终源码`42ba4d0a423a87be6626a6907fc3dc7cd2829670`；PR#114合并`a882d2263856e3740bc0a42ee57f411f07b2964f`。十包及校验文件的远端SHA-256、匿名下载字节和完整性清单均通过。原机限制见Y01.34/verify.md，#49仍开放。
 
 旧库提交`17e358b22b6051de1c3e830e5f002eaf3be614e1`仅更新version.json、releases.json；六项历史失败与新鲜基线完全一致，兼容和全部214条历史保留通过。D-076限定本版；现代库同步README、任务及两个JSON后重新完整门禁，再合并并匿名复读两库公开文件。

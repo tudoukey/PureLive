@@ -46,7 +46,7 @@ WebRTC缓存离线迁移、版本并存、缓存损坏拒绝及缺SHA拒绝4项�
 
 ## 5.7.4 正式交付核对
 
-用户直接授权四组升级、全面审查新增反馈和全部PR，验证后合并与发布。冻结源码 `fd68a2757dc70fb0049d1b9707aa233ce8ed0a57`，源树 `aa2f6dfb4b5f81b06ea26b04952b626b936d0c1b`，完整14成员门禁日志SHA256 `337214bb8167417348a971634ae031e80bb761acbbf931cd09810f39764a981f`。源码PR https://github.com/tudoukey/SwipeWorld/pull/286 已合并，合并提交 `bc2f3b362f0fccf26c6a36438102675086301205` 与冻结源树完全一致。正式发布 https://github.com/tudoukey/SwipeWorld/releases/tag/v5.7.4 。
+用户直接授权四组升级、全面审查新增反馈和全部PR，验证后合并与发布。冻结源码 `fd68a2757dc70fb0049d1b9707aa233ce8ed0a57`，源树 `aa2f6dfb4b5f81b06ea26b04952b626b936d0c1b`，完整14成员门禁日志SHA256 `337214bb8167417348a971634ae031e80bb761acbbf931cd09810f39764a981f`。源码PR https://github.com/tudoukey/SwipeFlow/pull/286 已合并，合并提交 `bc2f3b362f0fccf26c6a36438102675086301205` 与冻结源树完全一致。正式发布 https://github.com/tudoukey/SwipeFlow/releases/tag/v5.7.4 。
 
 四组为 Gradle9.9.3；flutter_webrtc1.7.0、dart_webrtc1.9.0、webrtc_interface1.6.0；android_file_picker2.2.2；cli_util0.6.2。新官方归档重新应用本地屏幕共享、ReplayKit与cross_file兼容补丁，未只改版本号。桌面WebRTC缓存按版本/架构隔离并核对官方SHA，四份SDK归档通过；最终WindowsDLL与LinuxSO确认为m150.7871.09。
 
@@ -58,7 +58,7 @@ RTP的两处升级回归分别为过时的强制MPEG-TS解复用和Android缺失
 
 十个同源客户端和摘要文件完成草稿完整回读、公开匿名完整下载与生产/远端SHA256核对。Android/Windows/Linux正常入口首页和变化HLS画面通过；Linux成品由私有音频服务捕获非零PCM，实测440.023Hz、RMS1480.579。五个系统原生文件及中断录制MP4可解码回归通过；Android content URI连续20次完整读取前后描述符为79/79且数量受控，缺失URI拒绝。Apple同源CI 46487326680、两次独立Mac成品启动和重开通过，iOS模拟器及Mac首页截图已实际查看，遮挡/最小化/手动暂停策略通过。实际producer及job记录已核对，没有用旧候选的CI结果替代本次。未操作共享实体设备、正式Windows安装、主机音频服务或用户账号数据；自有测试进程已关闭，生成数据与证据保留。
 
-旧更新源PR https://github.com/tudoukey/SwipeWorld/pull/48 仅同步version.json与releases.json。原归档SDK目录已被外部移除，新SDK带来的分析诊断另存为被否决的尝试；恢复官方SHA校验的隔离Flutter3.47.8/Dart3.13.7后运行并保留基线完整门禁。其源树、更新文件、工具链及日志摘要再次核对一致后复用，不宣称为每个客户端候选重跑基线；最终两JSON候选重新执行完整门禁。相同六项版本页历史失败、无新增；旧解析、版本比较、选包及全部229条历史保留独立通过。按用户本次发布指令及既有“所有决定自己决定，不要再问我”委托记录D-101，仅限5.7.4旧库两JSON，不声称新取得逐版人工确认。现代仓库继续执行完整14成员收尾门禁。
+旧更新源PR https://github.com/tudoukey/SwipeFlow/pull/48 仅同步version.json与releases.json。原归档SDK目录已被外部移除，新SDK带来的分析诊断另存为被否决的尝试；恢复官方SHA校验的隔离Flutter3.47.8/Dart3.13.7后运行并保留基线完整门禁。其源树、更新文件、工具链及日志摘要再次核对一致后复用，不宣称为每个客户端候选重跑基线；最终两JSON候选重新执行完整门禁。相同六项版本页历史失败、无新增；旧解析、版本比较、选包及全部229条历史保留独立通过。按用户本次发布指令及既有“所有决定自己决定，不要再问我”委托记录D-101，仅限5.7.4旧库两JSON，不声称新取得逐版人工确认。现代仓库继续执行完整14成员收尾门禁。
 
 六项历史失败：
 - features/version/version_page_test.dart: reads the repository update files as 3.x does

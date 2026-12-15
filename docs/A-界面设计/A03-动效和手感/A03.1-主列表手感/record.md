@@ -12,7 +12,7 @@
 | c2 | 做了 | `packages/live_ui/lib/src/widgets/refresh_view.dart` 的 `AppRefreshView`：照 easy_refresh 3.5.1 的 `_ERScrollPhysics` + `ClassicHeader` 移植（没有加依赖）。经典头：向下箭头 + “下拉刷新” → 拉到头部高度箭头转 180° + “松开刷新” → 小转圈（随“加载样式”）+ “正在刷新...”，头部停在顶部 → “刷新成功”（✓）或“刷新失败”（红色 ⓘ + 原因）停 1 秒 → 弹簧收回（质量 1、刚度 500、阻尼比 1）。第二行“上次刷新时间 H:mm”。触发距离 = 头部高度（照 v3 按文字量出来，至少 70 dp，字大了会变高）。上拉加载照旧用 I 的列表尾（到底前自动加载、“没有更多数据了”、“加载失败，点此重试”）；还有更多房间时，快滑到底停在列表尾上，不回弹（v3 的加载尾也是这样） |
 | c3 | 做了 | 8 处 `RefreshIndicator` 全部替换：`room_grid.dart`（网格、状态页）、`favorite_page.dart`、`history_page.dart`（标题栏的刷新按钮改调 `AppRefreshViewState.show()`，照 v3 `callRefresh`：回到顶部、200 ms 拉出头部再松手）、`platform_areas_view.dart`、`web_dav_page.dart`（两处）、`backup_page.dart`。`lib/` 里已经没有 `RefreshIndicator` |
 | c4 | 做了 | `search_widgets.dart` 搜索平台条去掉 `overscroll: false`，和其他横条一样有拉伸（只保留不显示滚动条） |
-| c5 | 做了 | 电脑布局（`usesDesktopPages`）照旧：没有下拉，用翻页栏的刷新按钮，物理还是 `SwipeWorldScrollPhysics`；平板走手机布局，有下拉 |
+| c5 | 做了 | 电脑布局（`usesDesktopPages`）照旧：没有下拉，用翻页栏的刷新按钮，物理还是 `SwipeFlowScrollPhysics`；平板走手机布局，有下拉 |
 
 ### 验收
 
@@ -41,7 +41,7 @@
 
 ## 根因
 
-v3 的热门、分区房间、历史放在 `EasyRefresh(child:)` 里，列表自己没写 physics，于是用的是 `ERScrollBehavior` 给的 `_ERScrollPhysics`（继承 `BouncingScrollPhysics`）：iOS 式减速（摩擦 0.135）、拉过头越拉越沉、不画拉伸，加上经典头。v4 把这些列表换成了 `SwipeWorldScrollPhysics`（Android 上是 Clamping + Material 3 拉伸）和 Material `RefreshIndicator`：减速快得多（500 dp/s 只滑 58 dp）、列表在顶部不跟手、下拉的是一个圆圈。v3 的字还是反的（往下拉写“上拉刷新”，A02.1 P19）。
+v3 的热门、分区房间、历史放在 `EasyRefresh(child:)` 里，列表自己没写 physics，于是用的是 `ERScrollBehavior` 给的 `_ERScrollPhysics`（继承 `BouncingScrollPhysics`）：iOS 式减速（摩擦 0.135）、拉过头越拉越沉、不画拉伸，加上经典头。v4 把这些列表换成了 `SwipeFlowScrollPhysics`（Android 上是 Clamping + Material 3 拉伸）和 Material `RefreshIndicator`：减速快得多（500 dp/s 只滑 58 dp）、列表在顶部不跟手、下拉的是一个圆圈。v3 的字还是反的（往下拉写“上拉刷新”，A02.1 P19）。
 
 ## 前后对比（K90：400×869 dp、3 倍、120 Hz；widget 测试量的）
 
@@ -81,10 +81,10 @@ v3 的热门、分区房间、历史放在 `EasyRefresh(child:)` 里，列表自
 - `packages/live_ui/lib/src/scope.dart`：`LiveUiStrings` 加 6 段文字（有中英文默认值）
 - `packages/live_ui/lib/src/icons/app_icons.dart`：`refreshPull`、`refreshSucceeded`、`refreshFailed`
 - `packages/live_ui/lib/live_ui.dart`：导出
-- `apps/swipe_world/lib/shared/rooms/room_grid.dart`：网格和状态页用 `AppRefreshView`（`stopAtEnd: 还有更多`；失败时头部写原因）
-- `apps/swipe_world/lib/features/favorite/favorite_page.dart`、`history/history_page.dart`、`areas/platform_areas_view.dart`、`areas/area_card.dart`（`AreaGrid.physics`）、`web_dav/web_dav_page.dart`（`_pullLoad`）、`backup/backup_page.dart`、`search/search_widgets.dart`
-- `apps/swipe_world/lib/i18n/i18n.dart`：把新键交给 `LiveUiStrings`
-- `apps/swipe_world/assets/translations/zh.json`、`en.json`：6 个键
+- `apps/swipe_flow/lib/shared/rooms/room_grid.dart`：网格和状态页用 `AppRefreshView`（`stopAtEnd: 还有更多`；失败时头部写原因）
+- `apps/swipe_flow/lib/features/favorite/favorite_page.dart`、`history/history_page.dart`、`areas/platform_areas_view.dart`、`areas/area_card.dart`（`AreaGrid.physics`）、`web_dav/web_dav_page.dart`（`_pullLoad`）、`backup/backup_page.dart`、`search/search_widgets.dart`
+- `apps/swipe_flow/lib/i18n/i18n.dart`：把新键交给 `LiveUiStrings`
+- `apps/swipe_flow/assets/translations/zh.json`、`en.json`：6 个键
 - 测试：见下
 
 ## 新设置和翻译键
@@ -98,7 +98,7 @@ v3 的热门、分区房间、历史放在 `EasyRefresh(child:)` 里，列表自
 
 - `packages/live_ui/test/refresh_view_test.dart`（13，新）：500/1000/3000/6000 dp/s 滑行（和 v3 实测逐帧相同、和报告表 <1%、时长和公式 <1%）；其他列表保持 Clamping 的数字（58/1309/4361 dp）和拉伸；刷新列表没有拉伸和光晕；下拉曲线和 v3 一样、单调、越拉越沉；不够头部高度弹回不刷新（≤400 ms）；到头部高度“松开刷新”、箭头转 180°、松手 ≤400 ms 开始刷新、刷新中停住、“刷新成功”和时间、1 秒后 ≤400 ms 收回；失败显示“刷新失败”和原因；快滑到顶停住、到底弹回、`stopAtEnd` 停在底；手指拉过底部弹回；`show()`；刷新中列表变长头部不动；手指按在头部上也能拖动列表；字放大后头部变高并按新高度触发。
 - `packages/live_ui/test/design_system_test.dart`：三个新图标。
-- `apps/swipe_world/test/features/popular/popular_test.dart`（+1）：热门网格没有拉伸、下拉看到“下拉刷新 / 松开刷新”、重新请求、“刷新成功”后收回；失败时“刷新失败”，卡片留着。
+- `apps/swipe_flow/test/features/popular/popular_test.dart`（+1）：热门网格没有拉伸、下拉看到“下拉刷新 / 松开刷新”、重新请求、“刷新成功”后收回；失败时“刷新失败”，卡片留着。
 - `history_page_test.dart`（+1）：刷新按钮拉出“正在刷新...”并刷新。
 - `web_dav_page_test.dart`（+1）：下拉时行一直在，列完出现新文件。
 - `settings_page_test.dart`（+1）：设置页仍有拉伸、没有刷新组件。
@@ -108,7 +108,7 @@ v3 的热门、分区房间、历史放在 `EasyRefresh(child:)` 里，列表自
 跑过的检查（本地任务，没跑完整门禁）：
 
 - `packages/live_ui`：`dart format --output=none --set-exit-if-changed .` 通过；`flutter analyze` 无问题；`flutter test` 全部 126 个通过。
-- `apps/swipe_world`：`dart format --output=none --set-exit-if-changed .` 通过；`flutter analyze` 无问题；`flutter test` 全部 781 个通过（合并本地 master 之后）。
+- `apps/swipe_flow`：`dart format --output=none --set-exit-if-changed .` 通过；`flutter analyze` 无问题；`flutter test` 全部 781 个通过（合并本地 master 之后）。
 - 根目录 `python3 tools/gate/check_ui_structure.py` 通过（颜色、图标都在 live_ui 里）。
 - 没有改 Android 原生代码，没有编 apk。
 
@@ -138,10 +138,10 @@ v3 的热门、分区房间、历史放在 `EasyRefresh(child:)` 里，列表自
 
 ## 可能和别的任务冲突的文件
 
-- `apps/swipe_world/lib/shared/rooms/room_grid.dart`：R01.1 也要改（顶部进度条和转圈）。这次把网格包成了 `list(physics)` 函数，R01.1 在它之后做。
+- `apps/swipe_flow/lib/shared/rooms/room_grid.dart`：R01.1 也要改（顶部进度条和转圈）。这次把网格包成了 `list(physics)` 函数，R01.1 在它之后做。
 - `packages/live_ui/lib/src/widgets/scrolling.dart`：没有改。
 - A03.2 要新建 `packages/live_ui/lib/src/theme/motion.dart`：这次没有建这个文件，弹簧常量 `appRefreshSpring` 先放在 `refresh_view.dart`；A03.2 可以把它挪进 `motion.dart`（面板也是 1/500/1）。
-- `apps/swipe_world/assets/translations/*.json`、`packages/live_ui/lib/src/scope.dart`、`app_icons.dart`：各任务都会往里加，按键名排序合并即可。
+- `apps/swipe_flow/assets/translations/*.json`、`packages/live_ui/lib/src/scope.dart`、`app_icons.dart`：各任务都会往里加，按键名排序合并即可。
 
 ## K90 复查（2026-10-08，master ce7640a5b）
 

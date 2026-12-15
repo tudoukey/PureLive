@@ -7,7 +7,7 @@
 - 管什么：
   - **设计系统**：`packages/live_ui/lib/src/theme/`（主题、颜色角色、文字样式、尺寸分档、动效常量）和 `packages/live_ui/lib/src/icons/`（`AppIcons`、`CustomIcons`、`DanmakuIcon`、平台标志）。
   - **通用组件和弹窗**：`packages/live_ui/lib/src/widgets/`（状态页、设置行、标签、芯片、计数、二维码、对话框、面板、小菜单、提示条、下拉刷新等，42 个文件）。
-  - **每个页面的样子和交互**：`apps/swipe_world/lib/features/<功能>/` 里画界面的部分（布局、控件顺序、图标、文字、弹法、手势、状态的显示），`apps/swipe_world/lib/shared/` 里跨功能的界面块（房间网格、侧面板、弹幕设置行），电视外壳 `apps/swipe_world/lib/tv/`，桌面窗口 `apps/swipe_world/lib/app/desktop/`，Android 原生资源里看得见的部分（通知图标、启动画面，A14）。
+  - **每个页面的样子和交互**：`apps/swipe_flow/lib/features/<功能>/` 里画界面的部分（布局、控件顺序、图标、文字、弹法、手势、状态的显示），`apps/swipe_flow/lib/shared/` 里跨功能的界面块（房间网格、侧面板、弹幕设置行），电视外壳 `apps/swipe_flow/lib/tv/`，桌面窗口 `apps/swipe_flow/lib/app/desktop/`，Android 原生资源里看得见的部分（通知图标、启动画面，A14）。
   - **界面的工具和门禁**：清点 `tools/ui/inventory.py`、文字提取 `tools/ui/strings.py`、效果图和评审页 `tools/ui/mock/`、导出 `tools/ui/export_compare.py`；门禁“界面结构” `tools/gate/check_ui_structure.py` 和基线 `tools/gate/ui_baseline.json`（规则在 [specs/UI.md](../specs/UI.md) 第 10 节；门禁本身的维护在 [Z02](../Z-工程文档和维护/Z02-门禁/README.md)）。
 - 不管什么（归哪组）：
   - 行为和数据：直播间的进房、换台、小窗逻辑在 [C](../C-直播间/README.md)；弹幕协议、过滤、飞行弹幕引擎在 [D](../D-弹幕/README.md)；首页外壳的路由和服务、热门 / 关注 / 分区 / 搜索的数据在 [I](../I-浏览和发现/README.md)；设置的存储和迁移在 [J](../J-设置和数据/README.md)；录制核心在 [H](../H-录制/README.md)。一个任务两样都有时以主要的那样为准（[README](../README.md) 的“界面和功能怎么分”）。
@@ -37,7 +37,7 @@
 | [A14 系统界面](A14-系统界面/README.md) | 通知、画中画窗口、系统启动画面、分享接收的外观 | 原生逻辑在 O；应用自己的启动页在 A06.4 |
 | [A15 小页面](A15-小页面/README.md) | 工具箱、关于和版本 | 版本检查和下载在 A06.3（同一个对话框） |
 | [A16 桌面界面](A16-桌面界面/README.md) | Windows、Linux 的窗口、标题栏、托盘、窗口内全屏 | 打包和原生在 X01、X02；其余页面和手机同一套代码，宽屏排法来自 A04、A06.2 |
-| [A17 电视界面](A17-电视界面/README.md) | 电视设计系统和通用组件、外壳、浏览、直播间、链接放映、点播、音乐、壁纸、设置 | 以 SwipeWorld_TV 为基线（3.x 没有电视界面）；同一功能的面板、菜单和手机版同一组件的电视样式（specs/UI.md 第 5.5 节）；模式判断、原生和构建在 X03；点播和音乐的逻辑在 L03 |
+| [A17 电视界面](A17-电视界面/README.md) | 电视设计系统和通用组件、外壳、浏览、直播间、链接放映、点播、音乐、壁纸、设置 | 以 SwipeFlow_TV 为基线（3.x 没有电视界面）；同一功能的面板、菜单和手机版同一组件的电视样式（specs/UI.md 第 5.5 节）；模式判断、原生和构建在 X03；点播和音乐的逻辑在 L03 |
 | [A18 苹果平台界面](A18-苹果平台界面/README.md) | iOS、iPadOS、macOS 和 Android 的差异设计 | 本机没有 Mac，只设计不构建（specs/UI.md 第 5.6 节）；4.x 还没有 `ios/`、`macos/` 工程，工程、签名在 X04、X05；快捷键和 A16.1 同一组命令 |
 
 ## 现状（2026-10-07）
@@ -47,10 +47,10 @@
   - 手机和 Windows 的所有区域（A06～A16）都按“先还原 3.x、再逐条列改动、用户确认后开发”的流程走完了第一遍（2026-10-01～02，[specs/UI.md](../specs/UI.md) 第 11 节），4.0.0 在 2026-10-02 发布。A11～A16 的任务全部登记为完成。
   - 2026-10-02 用户的问题和审查报告（[V03.1](../V-需求和反馈/V03-审查和调研/V03.1-全面审查/README.md)）引出的一批修改已合并、还没在 K90 上逐项看：A02.1～A02.3（组件统一）、A03.1～A03.2（手感）、A07.10～A07.13（直播间）、A08.5、A10.3。每个都有 `verify.md`，这批的真机验证是第一档的 S02.5。
   - 设计系统的收尾（A01.2、A01.3）各剩最后一个阶段；直播间拖动手感（A03.3）和尺寸字号适配（A04.1）做到一半暂停；无障碍（A05.1）没开始。
-  - 2026-10-03 之后新登记的：A07.14（双击飞行弹幕时面板一闪）、A07.15（上下滑避开系统手势区，来自上游 swipe_world `1cdcb7b2a`，[W01.1](../W-上游借鉴/W01-定期对照/W01.1-2026-10-03上游对照/README.md)）；功能清点核对（[V03.3](../V-需求和反馈/V03-审查和调研/V03.3-功能清点和已批准升级核对/README.md)）把“未排”的三项开成界面任务：A06.5（系统栏样式和 3.x 核对，F-APP-23）；A08.6、A08.7 是 A08.5 留下的两项。
-  - 电视（A17.2～A17.9）和苹果平台（A18.1、A18.2）设计 2026-10-01 已确认，按 D-004 暂不开发，每个都有任务书。A17.1（电视设计系统和组件）代码已合并。4.x 现在没有 `ios/`、`macos/` 工程；电视有 X03.1 做的外壳和基本直播间（`apps/swipe_world/lib/tv/`），旧分支 M14.2～M14.5 留着重做前的电视半成品（见 [A17](A17-电视界面/README.md)“已知问题”）。
+  - 2026-10-03 之后新登记的：A07.14（双击飞行弹幕时面板一闪）、A07.15（上下滑避开系统手势区，来自上游 swipe_flow `1cdcb7b2a`，[W01.1](../W-上游借鉴/W01-定期对照/W01.1-2026-10-03上游对照/README.md)）；功能清点核对（[V03.3](../V-需求和反馈/V03-审查和调研/V03.3-功能清点和已批准升级核对/README.md)）把“未排”的三项开成界面任务：A06.5（系统栏样式和 3.x 核对，F-APP-23）；A08.6、A08.7 是 A08.5 留下的两项。
+  - 电视（A17.2～A17.9）和苹果平台（A18.1、A18.2）设计 2026-10-01 已确认，按 D-004 暂不开发，每个都有任务书。A17.1（电视设计系统和组件）代码已合并。4.x 现在没有 `ios/`、`macos/` 工程；电视有 X03.1 做的外壳和基本直播间（`apps/swipe_flow/lib/tv/`），旧分支 M14.2～M14.5 留着重做前的电视半成品（见 [A17](A17-电视界面/README.md)“已知问题”）。
   - **登记“完成”但没有真机结果的**（不符合 [PROCESS.md](../PROCESS.md) 第 3.2 节，2026-10-07 逐份核对的结论）：A08.1、A08.3、A08.4（只在 S02.2 冒烟看过一部分）；A07.2、A07.3、A07.5（平板）、A07.7、A07.8 的应用内小窗；A09 的观看记录、标签管理、平台显示、关注分区、网页搜索；A10.1、A10.2；A11.1～A11.5 的大部分页面；A12.1～A12.6、A13.1、A13.2（S02.3 写明没测）；A14.1 的大部分原生改动（小图标、录制已停止、画中画暂停按钮、桌面图标、启动画面、分享提示、快捷方式）；A15.1、A15.2；A16.1（Windows 从没构建过）；A17.1（没有在电视上看过）。各任务 README 的“实现和验证”写了要看的步骤；手机的并入 S02.4、S02.6、S03.1，Windows 并入 X01.1，电视等电视阶段。
-- **和 3.x 比**：控件位置、顺序、图标默认照 3.x（[specs/UI.md](../specs/UI.md) 第 3 节第 2 条），改动都在各任务 README 的“确认的改动”里。多出来的：统一的状态页（受限、离线）、带操作的提示条（撤销、重试）、键盘焦点框、悬停和按下状态、宽屏侧边栏的观看记录入口、横屏手机的状态左图右文、下拉刷新经典头的文字改对（3.x 写反了）、电视界面（3.x 没有，基线是上游电视版 SwipeWorld_TV）。少了的：无（3.x 的功能和入口都保留，A06.1 c1 等）。
+- **和 3.x 比**：控件位置、顺序、图标默认照 3.x（[specs/UI.md](../specs/UI.md) 第 3 节第 2 条），改动都在各任务 README 的“确认的改动”里。多出来的：统一的状态页（受限、离线）、带操作的提示条（撤销、重试）、键盘焦点框、悬停和按下状态、宽屏侧边栏的观看记录入口、横屏手机的状态左图右文、下拉刷新经典头的文字改对（3.x 写反了）、电视界面（3.x 没有，基线是上游电视版 SwipeFlow_TV）。少了的：无（3.x 的功能和入口都保留，A06.1 c1 等）。
 - **主要的代码**：
 
 | 位置 | 职责 |
@@ -58,11 +58,11 @@
 | `packages/live_ui/lib/src/theme/` | `LiveTheme`（Material 3 主题，3.x `MyTheme` 加 `main.dart` 的覆盖）、颜色角色（`OnVideoColors`、`LiveSemanticColors`、`TvColors` 等）、`AppTextStyles`、`WindowWidthClass` 和 `GridColumns`、`AppMotion` |
 | `packages/live_ui/lib/src/icons/` | `AppIcons`（483 个按用途命名的图标）、`CustomIcons`（3.x 的图标字体）、`DanmakuIcon`（3.x 的弹幕开关图）、`PlatformLogos`、`TvIcons` |
 | `packages/live_ui/lib/src/widgets/` | 通用组件和弹窗组件（42 个文件，A02）、下拉刷新（A03.1）、房间卡片（A09.1）、录制图形（A10.3）、画面上的状态（A07.7） |
-| `apps/swipe_world/lib/features/` | 每个功能一个目录（25 个），目录名和 3.x `lib/modules/<模块>` 相同（Z02.1）；门禁要求不直接写颜色和图标（基线现在是 0） |
-| `apps/swipe_world/lib/shared/` | 跨功能、依赖应用服务的界面块：房间网格和列表外壳（`rooms/room_grid.dart`）、侧面板（`panels/side_panel.dart`）、弹幕设置和屏蔽组件（`danmaku/`）、录制状态（`record/`）、应用提示队列（`app_prompts.dart`） |
-| `apps/swipe_world/lib/tv/` | 电视外壳、组件、页面和直播间（A17，28 个文件） |
-| `apps/swipe_world/lib/app/desktop/` | 桌面窗口：标题栏、托盘、关闭对话框、桌面小窗（A16，现在只在 Windows 启用；macOS 在 A18.2） |
-| `apps/swipe_world/lib/app/app.dart` | 把主题、动态取色、字号、文字缩放、提示条、`LiveUiScope` 接到 `MaterialApp`；按 `uiMode` 选手机或电视的路由（电视固定深色） |
+| `apps/swipe_flow/lib/features/` | 每个功能一个目录（25 个），目录名和 3.x `lib/modules/<模块>` 相同（Z02.1）；门禁要求不直接写颜色和图标（基线现在是 0） |
+| `apps/swipe_flow/lib/shared/` | 跨功能、依赖应用服务的界面块：房间网格和列表外壳（`rooms/room_grid.dart`）、侧面板（`panels/side_panel.dart`）、弹幕设置和屏蔽组件（`danmaku/`）、录制状态（`record/`）、应用提示队列（`app_prompts.dart`） |
+| `apps/swipe_flow/lib/tv/` | 电视外壳、组件、页面和直播间（A17，28 个文件） |
+| `apps/swipe_flow/lib/app/desktop/` | 桌面窗口：标题栏、托盘、关闭对话框、桌面小窗（A16，现在只在 Windows 启用；macOS 在 A18.2） |
+| `apps/swipe_flow/lib/app/app.dart` | 把主题、动态取色、字号、文字缩放、提示条、`LiveUiScope` 接到 `MaterialApp`；按 `uiMode` 选手机或电视的路由（电视固定深色） |
 
 ## 当前重点和顺序
 
@@ -75,7 +75,7 @@
 ## 风险和注意
 
 - **用户确认过的设计不改**：各任务 README 里“确认的改动”是用户逐条表态的结果；要改就开新任务、出新的评审页（[PROCESS.md](../PROCESS.md) 第 4.1 节）。“需要你选的”按建议 A 由维护者定（[D-003](../DECISIONS.md)），定稿时在 README 注明。电视和苹果平台的设计正文里还留着“改动（待确认）”“待评审”这类定稿前的字样，确认记录写在各任务 README 开头和“实现和验证”。
-- **3.x 是基线**（[D-001](../DECISIONS.md)）：功能、入口、手势、快捷键不能少（[specs/UI.md](../specs/UI.md) 附录 A 的回归清单）；还原 3.x 时文字从代码和 `assets/translations/zh.json` 取（`tools/ui/strings.py`），不凭印象（A07.6 五版才定稿的教训）。电视的基线是 SwipeWorld_TV：设计用的是提交 `b9d2f739`，本机副本已到 `37660afc`（多 167 个提交），开发前先对照变化。
+- **3.x 是基线**（[D-001](../DECISIONS.md)）：功能、入口、手势、快捷键不能少（[specs/UI.md](../specs/UI.md) 附录 A 的回归清单）；还原 3.x 时文字从代码和 `assets/translations/zh.json` 取（`tools/ui/strings.py`），不凭印象（A07.6 五版才定稿的教训）。电视的基线是 SwipeFlow_TV：设计用的是提交 `b9d2f739`，本机副本已到 `37660afc`（多 167 个提交），开发前先对照变化。
 - **“完成”要有真机结果**：这一组有二十多个任务登记完成却没有 K90 或对应设备的结果（见“现状”）；以后合并界面任务时按 PROCESS 第 8 节第 6 条，看不了的停在“待真机”。
 - **各处一致**：同一个功能在竖屏、横屏、宽屏、电视是同一个组件，只换位置和样式（specs/UI.md 第 3 节第 7 条、第 5.5 节）；弹法照 3.x，不先定规则再套（第 8 条）。
 - **门禁“界面结构”**：`features/`、`tv/` 不直接写 `Color(0x…)`、`Colors.*`、`Icons.*`、`Remix.*`，基线 `ui_baseline.json` 只减不增，现在是 0；功能目录之间不引用内部文件（现有 17 条例外；`tv/` 可以引用 `features/`）。`shared/` 不在扫描范围内（直接写的颜色和图标见 A01）。

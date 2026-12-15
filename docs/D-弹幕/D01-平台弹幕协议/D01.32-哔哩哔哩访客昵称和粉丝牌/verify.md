@@ -1,7 +1,7 @@
 # D01.32 哔哩哔哩访客昵称提示和登录引导、粉丝牌和头像：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.tudoukey.swipeworld.v4dev`，合并后的 master，提交 ……（包含合并提交 `944bab5fc` 的任一提交；profile / debug）
+- 构建：`com.tudoukey.swipeflow.v4dev`，合并后的 master，提交 ……（包含合并提交 `944bab5fc` 的任一提交；profile / debug）
 - 日期：YYYY-MM-DD；验证人：……
 - 准备：测试包里先退出哔哩哔哩登录（设置 → 账号 → 哔哩哔哩）；手机上装好哔哩哔哩 App 或准备另一台设备扫码；选一个弹幕多、观众常戴粉丝牌的哔哩哔哩直播间（例如虚拟主播或比赛直播间）。截图放本文件夹的 `verify/`。可以和 [D02.1 的验证](../../D02-过滤和屏蔽/D02.1-打码昵称不能屏蔽/verify.md)同一轮做（同样要未登录）。
 

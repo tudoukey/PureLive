@@ -10,7 +10,7 @@
 
 ## 范围
 
-packages/live_core/lib/src/sites/douyu/、对应离线测试、apps/swipe_world/lib/features/live_play/logic/、相关诊断测试，以及本任务文档和 docs/tasks.toml。
+packages/live_core/lib/src/sites/douyu/、对应离线测试、apps/swipe_flow/lib/features/live_play/logic/、相关诊断测试，以及本任务文档和 docs/tasks.toml。
 
 ## 禁止
 

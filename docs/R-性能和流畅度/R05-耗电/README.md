@@ -21,7 +21,7 @@
   - 渲染：弹幕层没有弹幕时停（D03.1）；R01.1 去掉了浮窗透明和转圈的离屏绘制、列表尾多余的转圈；静止的列表不出帧（`popular_test` 有用例）。
   - 解码：硬解 `auto-safe`（`packages/live_player/lib/src/mpv_options.dart:88-96`），失败时软解（软解明显更耗电、更热）。
   - 纯音频：Android 关控制器的视频输出（`mpv_engine.dart:232-233`），mpv 仍在解码视频（切回更快，但省电不如不解码）。
-  - 后台：开着后台播放或助眠时持有唤醒锁和 Wi-Fi 锁（`BackgroundKeepAlive`，通道 `swipe_world/background_playback`），离开直播间释放；没开时离开应用 1.5 秒后暂停。
+  - 后台：开着后台播放或助眠时持有唤醒锁和 Wi-Fi 锁（`BackgroundKeepAlive`，通道 `swipe_flow/background_playback`），离开直播间释放；没开时离开应用 1.5 秒后暂停。
   - 屏幕常亮：只在播放或缓冲时（O05.1，`packages/live_player/lib/src/screen_wake.dart`）。
 - 完成度：**没有任何耗电数字**。R02.1 的设计“以后在 K90 上怎么测”和 V03.2 调研 4.3 节写了方法，R02.2 的记录把耗电对比交给了后面，一直没人测；“省电档不高于 3.x”没判定。
 
@@ -31,13 +31,13 @@
 
 | 文件 | 和耗电的关系 |
 |---|---|
-| `apps/swipe_world/lib/platform/display_mode.dart:142-148`（`playbackRefreshRate`）、`packages/live_ui/lib/src/widgets/refresh_rate.dart`（三档） | 刷新率（R02） |
+| `apps/swipe_flow/lib/platform/display_mode.dart:142-148`（`playbackRefreshRate`）、`packages/live_ui/lib/src/widgets/refresh_rate.dart`（三档） | 刷新率（R02） |
 | `packages/live_player/lib/src/mpv_options.dart:88-99`、`:133-158` | 硬解选择、缓冲（G01） |
 | `packages/live_store/lib/src/settings/settings.dart:289`（`enableCodec`）、`:293`（`preferH264`）、`:64`（`refreshRateMode`）、`:73`（`matchVideoFrameRate`）、`:33`（`enableScreenKeepOn`）、`:21`（`enableBackgroundPlay`） | 默认值 |
 | `packages/live_player/lib/src/mpv_engine.dart:230-258` | 纯音频只关视频输出（G05） |
-| `apps/swipe_world/lib/features/live_play/logic/background_playback.dart`（`BackgroundKeepAlive`、`RoomBackgroundPolicy`） | 后台的唤醒锁、离开应用后暂停（C02、O03） |
+| `apps/swipe_flow/lib/features/live_play/logic/background_playback.dart`（`BackgroundKeepAlive`、`RoomBackgroundPolicy`） | 后台的唤醒锁、离开应用后暂停（C02、O03） |
 | `packages/live_player/lib/src/screen_wake.dart`、`video_view.dart` | 屏幕常亮只在播放或缓冲（O05.1） |
-| `apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`、`danmaku_templates.dart` 的 `resolvedDanmakuFps` | 弹幕帧率（D03、D05） |
+| `apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart`、`danmaku_templates.dart` 的 `resolvedDanmakuFps` | 弹幕帧率（D03、D05） |
 
 测试：没有耗电测试（只能真机测）。相关的行为测试在各组：`room_refresh_rate_test.dart`（选法）、`popular_test.dart`（静止不出帧）、O05.1 的常亮用例。
 
@@ -45,7 +45,7 @@
 
 - 3.x 的“界面刷新率”默认省电（`git show v3.2.11:lib/common/widgets/adaptive_refresh_rate_scope.dart`），播放时不按帧率选；弹幕帧率省电档上限 60（`lib/common/services/settings/danmaku_settings_controller.dart:158`）。
 - 3.x 有截图探测（默认关）和多引擎（fvp 等），4.x 都去掉了。
-- 3.x 在 K90 上是用户的正式包，**不能拿来测**；对比要另装改包名的 v3.2.11 构建（`com.tudoukey.swipeworld.v3bench`，和 G03.1、R04.1 共用）。
+- 3.x 在 K90 上是用户的正式包，**不能拿来测**；对比要另装改包名的 v3.2.11 构建（`com.tudoukey.swipeflow.v3bench`，和 G03.1、R04.1 共用）。
 - specs/UI.md 第 9.1 节、V03.2 调研 1.5 节和 4.3 节第 6 条：`dumpsys batterystats --reset`，固定亮度看 30 分钟，新做法的省电档不能比 3.x 省电档更耗电。
 
 ## 已知问题和限制

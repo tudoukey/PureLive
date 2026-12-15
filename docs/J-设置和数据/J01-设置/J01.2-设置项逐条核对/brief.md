@@ -15,12 +15,12 @@
 4. “不一样”的处理完：注册表写错的在本任务里改（`settings.dart` 的 `defaultValue`、`min`、`max`，键名不动）；行为不对的已在登记表的对应组开了任务（报告里列编号，登记表由维护者改）；有意的改动写进报告，请维护者加进 DECISIONS。
 5. 新测试 `packages/live_store/test/settings_defaults_test.dart`：每个沿用 3.x 的设置，`Settings.xxx.defaultValue` 等于表里的 3.x 默认值；确认过的改动作为例外列出并注明编号。
 6. 每个设置在设置页目录里有没有登记（`SettingsEntry.settings`）写在表里；应该登记而没登记的补上（只改 `settings_catalog.dart` 里的 `settings:` 参数，不改界面）。
-7. `packages/live_store`、`apps/swipe_world` 全部测试和门禁通过。
+7. `packages/live_store`、`apps/swipe_flow` 全部测试和门禁通过。
 
 ## 现状（读代码得出，写文件:行）
 
 - 注册表：`packages/live_store/lib/src/settings/settings.dart`（1592 行），`Settings.all` `:1413`，`byKey` `:1591`；类型和修复 `setting.dart`（`IntSetting` `:86` 夹紧 `:113`，`DoubleSetting` `:121` 夹紧 `:150`，`StringSetting` `:158`）。
-- 读设置：界面 `watchSetting`（`apps/swipe_world/lib/app/services.dart:143`），逻辑 `store.settings.get/watch`；写 `writeSetting`（`features/settings/settings_tiles.dart:16`）。
+- 读设置：界面 `watchSetting`（`apps/swipe_flow/lib/app/services.dart:143`），逻辑 `store.settings.get/watch`；写 `writeSetting`（`features/settings/settings_tiles.dart:16`）。
 - 设置页目录 `features/settings/settings_catalog.dart:321` 起，129 行；滑块和数字框的范围写在每行的参数里（例如 `..slider(... min:, max:, divisions:)`）。
 - **64 个要展开的 3.x 默认值**（V03.3 的脚本结果，2026-10-07 复跑一致；位置是 `git show v3.2.11:lib/<路径>` 的行号）：
   - `common/services/settings/app_settings_controller.dart`：`refreshRateMode`（:53，`_initialRefreshRateMode()` :36-40）、`realOnlinePlatforms`（:55）、`savedMenuIds`（:69）。
@@ -50,11 +50,11 @@
 1. `AGENTS.md`、`docs/PROCESS.md`（第 5 节、第 8 节、第 14 节）。
 2. `docs/specs/ENGINEERING.md`。
 3. 本文件夹的 `README.md`；`docs/J-设置和数据/J01-设置/README.md`；`docs/inventory/FEATURES.md` 第 15 节；`docs/J-设置和数据/J02-存储和加密/J02.1-存储和迁移/record.md`（“做法”“有意差异”）；`docs/J-设置和数据/J01-设置/J01.1-设置/record.md`（“live_store 的改动”）。
-4. 代码：`packages/live_store/lib/src/settings/` 三个文件；`apps/swipe_world/lib/features/settings/settings_catalog.dart`。
+4. 代码：`packages/live_store/lib/src/settings/` 三个文件；`apps/swipe_flow/lib/features/settings/settings_catalog.dart`。
 
 ## 范围
 
-- 可以改：`packages/live_store/lib/src/settings/settings.dart`（只改 `defaultValue`、`min`、`max`、可选值，且每处在 `settings.md` 写依据）；`apps/swipe_world/lib/features/settings/settings_catalog.dart`（只改 `settings:` 登记和滑块、数字框的范围参数，让它和注册表一致）；`packages/live_store/test/`（新测试）；`tools/docs/settings_audit.py`（新脚本，只读）；本文件夹（`settings.md`、`record.md`）。
+- 可以改：`packages/live_store/lib/src/settings/settings.dart`（只改 `defaultValue`、`min`、`max`、可选值，且每处在 `settings.md` 写依据）；`apps/swipe_flow/lib/features/settings/settings_catalog.dart`（只改 `settings:` 登记和滑块、数字框的范围参数，让它和注册表一致）；`packages/live_store/test/`（新测试）；`tools/docs/settings_audit.py`（新脚本，只读）；本文件夹（`settings.md`、`record.md`）。
 - 不能改：任何键名、`section`、`backupKey`、`scope`（D-018）；设置页的界面（A11）；读设置的功能代码（行为不对的开任务，不在这里修）；`legacy/` 的迁移规则（J06）；其他组的界面和逻辑；版本号、`assets/version.json`、`assets/releases.json`；签名配置。
 
 ## 方案和阶段
@@ -79,7 +79,7 @@
 
 | 步骤 | 期望 |
 |---|---|
-| 1. 清掉测试包数据（`adb shell pm clear com.tudoukey.swipeworld.v4dev`）后打开，进设置逐页看改过默认值的那几项 | 显示的值和 `settings.md` 的 v4 默认值一致 |
+| 1. 清掉测试包数据（`adb shell pm clear com.tudoukey.swipeflow.v4dev`）后打开，进设置逐页看改过默认值的那几项 | 显示的值和 `settings.md` 的 v4 默认值一致 |
 | 2. 对每个改了默认值的设置，照它的功能走一遍（例如弹幕默认值改了就进一个弹幕多的直播间看） | 行为和 3.x 新装时一致 |
 
 没有改默认值时跳过真机。
@@ -93,10 +93,10 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 3.x 代码：`git show v3.2.11:lib/...` 或本机只读副本 `~/ref/v3ref/lib/`。
 - 分支 `ai/J01.2` 或本机工作区；提交信息以 `[J01.2]` 开头（英文）；不推 master。
-- 提交前：`packages/live_store` 跑 `dart format --output=none --set-exit-if-changed .`、`dart analyze`、`dart test`；改了 `apps/swipe_world` 时跑 `flutter analyze` 和全部 `flutter test`；`python3 tools/docs/docs.py --check`。
+- 提交前：`packages/live_store` 跑 `dart format --output=none --set-exit-if-changed .`、`dart analyze`、`dart test`；改了 `apps/swipe_flow` 时跑 `flutter analyze` 和全部 `flutter test`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

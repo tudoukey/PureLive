@@ -9,7 +9,7 @@
 
 ### 根因
 
-1. 断网预检：`apps/swipe_world/lib/shared/rooms/room_feed.dart:427`（改前）只有 `refresh` 调 `precheck`，`open`/`ensure`/`_fill` 不调；分区房间页 `features/area_rooms/area_rooms_page.dart:72-81`、电视 `tv/pages/tv_area_rooms_page.dart:54` 没传 `precheck`；分区目录 `features/areas/area_catalog.dart` `_load` 直接请求。
+1. 断网预检：`apps/swipe_flow/lib/shared/rooms/room_feed.dart:427`（改前）只有 `refresh` 调 `precheck`，`open`/`ensure`/`_fill` 不调；分区房间页 `features/area_rooms/area_rooms_page.dart:72-81`、电视 `tv/pages/tv_area_rooms_page.dart:54` 没传 `precheck`；分区目录 `features/areas/area_catalog.dart` `_load` 直接请求。
 2. 分区目录：`features/areas/areas_page.dart:52`（改前）`_catalogs` 在页面 State 里，`dispose`（`:62-72`）全部释放；首页切走标签就销毁页面。
 3. 借图：`features/areas/area_artwork.dart:104-121`（改前）`learn` 不等 `load()`，`:117` 把内存里的表整份写回，覆盖还没读进来的存档。
 4. 分区房间页：`area_rooms_page.dart:71`（改前）只在 `initState` 读一次 `showUnplayableInDiscover`。
@@ -25,7 +25,7 @@
 
 - `test/features/popular/popular_test.dart`：`I03.2 c1: the first load and loading more also check the network`（`open`、`loadMore` 各查一次；断网 `error` 是 `Offline`、不发请求）。
 - `test/features/areas/areas_test.dart` 新组 `I03.2 browsing lists`：分区房间页移动数据有 `mobile-data-notice`、断网显示“没有网络连接”；分区页断网显示“没有网络连接”且不请求；首页 分区 → 热门 → 分区：第一帧就有分区、`getCategories` 次数不变；借图：存档里已有的和新学的都在；分区房间页开着时改设置，不能播放的房间出现、消失。
-- 改后 `apps/swipe_world` 全部通过（997 个）。
+- 改后 `apps/swipe_flow` 全部通过（997 个）。
 
 ### 说明
 
@@ -37,7 +37,7 @@
 
 ### 根因
 
-5. `apps/swipe_world/lib/shared/rooms/room_feed.dart:372-373`（改前）`retry` 不是刷新时用 `ensure(rooms.length + 1)`，丢了调用方传的 `count`（`room_grid.dart` 传 `rooms.length + 20`）。
+5. `apps/swipe_flow/lib/shared/rooms/room_feed.dart:372-373`（改前）`retry` 不是刷新时用 `ensure(rooms.length + 1)`，丢了调用方传的 `count`（`room_grid.dart` 传 `rooms.length + 20`）。
 6. `features/favorite/follow_refresher.dart:91-93`（改前）`_load` 对没有适配器的平台返回 null → `failed++`，也不写 `_failedAt`，每轮都算失败；已下线平台在 `:64` 单独跳过。
 7. `features/history/history_refresh.dart:15`（改前）`siteHistoryLoader` 对没有适配器的平台抛 `StateError`，`refreshHistoryRooms` 算失败并标成状态待定。
 8. 标签名 15、说明 40 在 `features/tags/tag_editor_dialog.dart:10`、`:13` 和 `shared/rooms/room_tags_dialog.dart:13`、`:16` 各定义一份（电视的设标签框用前一份）。
@@ -56,7 +56,7 @@
 - `favorite_test.dart`：`I03.2 c6: a platform without an adapter is skipped like a retired one, not failed`（`failed == 0`，结果里只有有适配器的房间；改前 `failed == 1`）。
 - `history_page_test.dart`：`I03.2 c7: a platform without an adapter is kept as it is, not counted as failed`（`failed 0`、`skipped 1`、状态不变成待定）。
 - `tags_page_test.dart`、`test/shared/shared_test.dart`：两个对话框的 `maxLength` 等于 `TagStore.maxNameLength`、`maxDescriptionLength`（15、40）。
-- 改后 `packages/live_store`、`apps/swipe_world` 全部通过。
+- 改后 `packages/live_store`、`apps/swipe_flow` 全部通过。
 
 ## 真机
 

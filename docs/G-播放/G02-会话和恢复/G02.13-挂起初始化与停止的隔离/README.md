@@ -2,4 +2,4 @@
 
 初始化超时后隔离旧创建，允许有上限的替换；停止中的内核不被新房间复用，释放不无限等；增加有限脱敏原生阶段诊断。
 
-来源：https://github.com/tudoukey/SwipeWorld/issues/33；https://github.com/tudoukey/SwipeWorld/issues/49。调研见本地swipeworld-root-causes-20261031。原设备尚无5.4.24同序列复验，不能把受控故障注入或AVD成功当作原机根因已闭环。
+来源：https://github.com/tudoukey/SwipeFlow/issues/33；https://github.com/tudoukey/SwipeFlow/issues/49。调研见本地swipeflow-root-causes-20261031。原设备尚无5.4.24同序列复验，不能把受控故障注入或AVD成功当作原机根因已闭环。

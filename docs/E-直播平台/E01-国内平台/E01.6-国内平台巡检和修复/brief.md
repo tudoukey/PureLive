@@ -23,7 +23,7 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 适配器在 `packages/live_core/lib/src/sites/{bilibili,douyu,huya,douyin,kuaishou}/`，应用在 `apps/swipe_world/lib/app/platforms.dart:141-150` 建：哔哩哔哩带 `storedUid`，斗鱼带续期 `StoreDouyuLogin` 和 `forceRenewal`，虎牙、快手带 `preferH264`。巡检时不经过应用：`BilibiliSite(IoLiveHttp(), cookies: MemoryCookieVault())` 这样自己建（`IoLiveHttp` 在 `packages/live_net/lib/src/io_http.dart:17`，`MemoryCookieVault` 在 `cookies.dart:15`）。
+- 适配器在 `packages/live_core/lib/src/sites/{bilibili,douyu,huya,douyin,kuaishou}/`，应用在 `apps/swipe_flow/lib/app/platforms.dart:141-150` 建：哔哩哔哩带 `storedUid`，斗鱼带续期 `StoreDouyuLogin` 和 `forceRenewal`，虎牙、快手带 `preferH264`。巡检时不经过应用：`BilibiliSite(IoLiveHttp(), cookies: MemoryCookieVault())` 这样自己建（`IoLiveHttp` 在 `packages/live_net/lib/src/io_http.dart:17`，`MemoryCookieVault` 在 `cookies.dart:15`）。
 - 要调的公共接口：`LiveSite` 的 `getRecommendRooms`、`getCategories`、`getCategoryRooms`、`searchRooms`、`searchAnchors`、`getRoomDetail`（`packages/live_core/lib/src/live_site.dart:30-46`）；扩展 `discoverPlayQualities`（`:468`）、`resolvePlayUrls`（`:421`）；线路 `LivePlayLine`（`play_line.dart:41`：地址、请求头、格式、编码、线路编号、租期 `PlayLease` `:18`）；错误 `SiteError` 9 种（`site_error.dart:9-112`）；链接 `roomIdFromUrl`、`needsResolving`/`resolveUrl`（哔哩哔哩 `bilibili_site.dart:600-625`、斗鱼 `douyu_site.dart:527-555`、虎牙 `huya_site.dart:813-829`、抖音 `douyin_site.dart:761-804`、快手 `kuaishou_site.dart:433`）。
 - 弹幕连接（`--danmaku` 或临时程序里连）：`packages/live_danmaku/lib/src/sites/{bilibili,douyu,huya,douyin,kuaishou}.dart`，应用的表 `platforms.dart:202-211`（抖音的 `DouyinDanmakuArgs` 由 `DouyinSite.danmakuArgs` 给，`douyin_site.dart:604`；快手用 `http`）。
 - 各平台最容易坏的地方：
@@ -89,7 +89,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/E01.6` 或本机工作区；提交信息以 `[E01.6]` 开头（英文）；不推 master。
 - 提交前：改过的包跑 `dart format --output=none --set-exit-if-changed .`、`dart analyze`、`dart test`；`python3 tools/gate/check_fixtures.py`；`python3 tools/docs/docs.py --check`。
 

@@ -27,7 +27,7 @@ void main() {
   });
 
   test('schema10 upgrade preserves existing data and creates only the bilibili table', () async {
-    final dir = await Directory.systemTemp.createTemp('swipeworld-bilibili-migration-');
+    final dir = await Directory.systemTemp.createTemp('swipeflow-bilibili-migration-');
     addTearDown(() => dir.delete(recursive: true));
     var store = await LiveStore.open(dir, cipher: const FakeCipher());
     await store.database.run(

@@ -7,7 +7,7 @@
 ## 范围
 
 - 包括：
-  - `apps/swipe_world/lib/features/auth/auth_page.dart`（119 行）：`AuthPage`，接住 3.x 的三个路由 `RoutePath.kSignIn`、`kMine`、`kUserManage`，说明云端账号已停用、旧的云端配置怎么搬（用 3.x 下载后导出备份，再在 4.x 里恢复），并给出 WebDAV、设备同步、备份与恢复、平台账号四个入口。
+  - `apps/swipe_flow/lib/features/auth/auth_page.dart`（119 行）：`AuthPage`，接住 3.x 的三个路由 `RoutePath.kSignIn`、`kMine`、`kUserManage`，说明云端账号已停用、旧的云端配置怎么搬（用 3.x 下载后导出备份，再在 4.x 里恢复），并给出 WebDAV、设备同步、备份与恢复、平台账号四个入口。
   - 和 3.x 云端账号有关的数据：没有。3.x 的 Firebase 登录状态、云端配置不在本地 Hive 里，迁移时没有可导的东西（J06）。
 - 不包括（归哪里）：
   - 说明页的样子 → [A12.3](../../A-界面设计/A12-账号和数据界面/A12.3-云账号停用说明/README.md)。
@@ -25,14 +25,14 @@
 
 | 文件 | 职责 |
 |---|---|
-| `apps/swipe_world/lib/features/auth/auth_page.dart`（119 行） | `AuthPage`（`:22`）：说明块（`auth-retired`）、四个入口；路由由 `routes/` 注册到 `kSignIn`、`kMine`、`kUserManage` |
-| `apps/swipe_world/lib/routes/route_path.dart` | 三个路由常量（3.x 的名字不变） |
+| `apps/swipe_flow/lib/features/auth/auth_page.dart`（119 行） | `AuthPage`（`:22`）：说明块（`auth-retired`）、四个入口；路由由 `routes/` 注册到 `kSignIn`、`kMine`、`kUserManage` |
+| `apps/swipe_flow/lib/routes/route_path.dart` | 三个路由常量（3.x 的名字不变） |
 
 测试：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/swipe_world/test/features/account/account_page_test.dart` | 三个旧路由都显示停用说明、点 WebDAV 进对应路由（`:651`）；宽屏和横屏最宽 720（`:692`） |
+| `apps/swipe_flow/test/features/account/account_page_test.dart` | 三个旧路由都显示停用说明、点 WebDAV 进对应路由（`:651`）；宽屏和横屏最宽 720（`:692`） |
 
 ## 3.x 基线
 
@@ -53,7 +53,7 @@
 
 ## 测试和验证
 
-- 自动测试：`cd apps/swipe_world && flutter test test/features/account/account_page_test.dart`（云账号的两个用例）。
+- 自动测试：`cd apps/swipe_flow && flutter test test/features/account/account_page_test.dart`（云账号的两个用例）。
 - 真机：不需要单独验证；A12.3 的界面在 S03.1 统一验证时看一眼。
 
 ## 路线

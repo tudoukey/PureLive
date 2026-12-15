@@ -66,7 +66,7 @@
 | `frame_rate.dart`（36） | `parseFrameRate`（`:5`）、`probeFrameRate`（`:16`，`container-fps` 优先，读不到时等 `estimated-vf-fps` 稳定） |
 | `engine.dart`（198） | `EngineMedia`（`:9`）、`EngineEvent` 一族（`:59-159`）、`PlayerEngine` 接口（`:165`）、`EngineFactory`（`:198`） |
 
-其他：`third_party/media_kit/lib/src/player/native/player/real.dart`（缓冲、播放状态从 mpv 属性来：`START_FILE` `:1374-1388`、`core-idle` `:1402-1420`、`paused-for-cache` `:1421-1427`）；`third_party/media_kit_video/SWIPEWORLD_PATCH.md`（补丁清单）；`third_party/media_kit/hook/native_bundles.json`（原生包地址和 SHA-256）。
+其他：`third_party/media_kit/lib/src/player/native/player/real.dart`（缓冲、播放状态从 mpv 属性来：`START_FILE` `:1374-1388`、`core-idle` `:1402-1420`、`paused-for-cache` `:1421-1427`）；`third_party/media_kit_video/SWIPEFLOW_PATCH.md`（补丁清单）；`third_party/media_kit/hook/native_bundles.json`（原生包地址和 SHA-256）。
 
 测试：
 
@@ -117,7 +117,7 @@
 
 1. G01.2：K90 上逐平台测 HEVC 硬解，定“优先 H.264”的默认值并写进 DECISIONS；顺带给出“按名字选原画”和“优先 H.264”谁优先的建议。
 3. G03.1 测量后如果要调探测和缓冲参数，改的是 `mpv_options.dart`；按 G03.1 的数字做，不在本子分类单独开任务。
-4. 以后：做到 Windows、Linux、苹果平台时核对各自原生包的 FFmpeg 和 HEVC 改写（X 组）；跟进 media_kit 上游时按 `SWIPEWORLD_PATCH.md` 保留补丁。新想法写进 V01 提议。
+4. 以后：做到 Windows、Linux、苹果平台时核对各自原生包的 FFmpeg 和 HEVC 改写（X 组）；跟进 media_kit 上游时按 `SWIPEFLOW_PATCH.md` 保留补丁。新想法写进 V01 提议。
 
 <!-- docs:生成开始（下面由 tools/docs/docs.py 根据 docs/tasks.toml 生成，不要手改） -->
 

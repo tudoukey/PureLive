@@ -9,7 +9,7 @@
 
 - **编号**：`F-<模块>-<序号>`，例如 `F-ROOM-13`。任务（[TASKS.md](../TASKS.md)）按编号引用；功能点编号不是任务编号，保持不变。
 - **v3 位置**：`lib/` 下的路径省略 `lib/`；Android 原生写 `android/...`；`文件:行` 指主要实现的起点。
-- **依据**：v4 代码路径省略 `apps/swipe_world/lib/`；包写 `packages/<包>`；`C01.1` 这类是任务编号，记录在任务的文件夹里（旧编号见 [MAPPING.md](../MAPPING.md)）。
+- **依据**：v4 代码路径省略 `apps/swipe_flow/lib/`；包写 `packages/<包>`；`C01.1` 这类是任务编号，记录在任务的文件夹里（旧编号见 [MAPPING.md](../MAPPING.md)）。
 - **Android**：是 / 否 / 部分（只在某种条件下适用）。
 - **v4 现状**：
 
@@ -71,7 +71,7 @@ v3 没有的、不在清点里的：开播提醒（v3 没有通知开播的功�
 | F-APP-11 | 首页菜单（关注、热门、分区、录制），可排序、隐藏 | `modules/home/home_page.dart:113`、`modules/settings/pages/navigation_settings_page.dart:7` | 是 | 完成 | `features/home/`（I01.1、A06.1） | |
 | F-APP-12 | 再点“关注”刷新关注 | `modules/home/home_page.dart:108` | 是 | 完成 | I01.1、I04.1 | |
 | F-APP-13 | 后台 15 秒以上回来刷新当前页 | `modules/home/home_page.dart:151` | 是 | 完成 | I01.1（`HomeSignals`） | |
-| F-APP-14 | 返回键退到后台，不退出应用 | `modules/home/home_page.dart:220` | 是 | 完成 | 原生通道 `swipe_world/app`（I01.1） | |
+| F-APP-14 | 返回键退到后台，不退出应用 | `modules/home/home_page.dart:220` | 是 | 完成 | 原生通道 `swipe_flow/app`（I01.1） | |
 | F-APP-15 | 界面刷新率三档（省电、均衡、性能），显示当前和最高刷新率 | `common/widgets/adaptive_refresh_rate_scope.dart:88`、`common/services/display_mode_service.dart:5` | 是 | 没验证 | I01.1、`platform/display_mode.dart`（I01.3）；播放时按帧率切换 `matchVideoFrameRate`（R02.1）、策略修正（R02.2） | 真机看当前和最高刷新率、播放时的帧率匹配 → R02.2 的真机验证（R02.2 待真机） |
 | F-APP-16 | 图片解码缓存上限 | `common/global/initialized.dart:31` | 是 | 完成 | I01.1 | |
 | F-APP-17 | 系统内存紧张时清图片缓存 | `common/global/platform/desktop_manager.dart:774` | 是 | 完成 | `app/app.dart:116` 的 `didHaveMemoryPressure` → `releaseImageMemory`（清缓存，并清“正在用的图片”记录）；C02.1 c5，测试 `test/features/live_play/room_extras_test.dart` | 2026-10-02 C02.1（提交 `7b37e6f5f`） |
@@ -88,13 +88,13 @@ v3 没有的、不在清点里的：开播提醒（v3 没有通知开播的功�
 | 编号 | 功能 | v3 位置 | Android | v4 现状 | 依据 | 备注 |
 |---|---|---|---|---|---|---|
 | F-AND-01 | 剪贴板识别分享口令（启动时、回前台 1 秒后），弹“进入直播间” | `common/global/platform/desktop_manager.dart:621`、`plugins/share_command_handler.dart:28`、`common/widgets/share_command_import_dialog.dart:6` | 是 | 没验证 | O03.2 c1：`app/intake/clipboard_rooms.dart:34` 的 `ClipboardRoomWatcher`（启动时、回前台 1 秒后检查；Android 先经原生通道读剪贴板的变化时间，没变不读内容）、`shared/rooms/share_code.dart:69` 的 `decodeRoomShareCode`、`:181` 的 `OwnClipboardTexts`；提示用 A06.3 的 `showRoomPrompt`；设置 `detectClipboardRooms`；测试 `test/intake_test.dart` | 2026-10-02 O03.2（提交 `8cf3c21b7`）合并；K90 上没试过（S02.3 记录“没测的”：剪贴板口令），读剪贴板变化时间靠原生 → S02.6 |
-| F-AND-02 | 接收系统分享和“打开方式”：直播链接进房 | `main.dart:105`、`common/utils/shared_media_intake.dart:9`、`common/utils/shared_live_link_opener.dart:12`、`android/app/src/main/AndroidManifest.xml:38,78` | 是 | 完成 | O03.2 c3：`app/intake/share_intake.dart:52` 的 `ShareIntake`、`platform/share_channel.dart:75`、`android/.../ShareIntakePlugin.kt`（通道 `swipe_world/share_intake`）；测试 `test/intake_test.dart` | 2026-10-02 O03.2；K90 上从别的应用分享哔哩哔哩直播链接直接进房，通过（S02.3 记录）。 |
+| F-AND-02 | 接收系统分享和“打开方式”：直播链接进房 | `main.dart:105`、`common/utils/shared_media_intake.dart:9`、`common/utils/shared_live_link_opener.dart:12`、`android/app/src/main/AndroidManifest.xml:38,78` | 是 | 完成 | O03.2 c3：`app/intake/share_intake.dart:52` 的 `ShareIntake`、`platform/share_channel.dart:75`、`android/.../ShareIntakePlugin.kt`（通道 `swipe_flow/share_intake`）；测试 `test/intake_test.dart` | 2026-10-02 O03.2；K90 上从别的应用分享哔哩哔哩直播链接直接进房，通过（S02.3 记录）。 |
 | F-AND-03 | 打开后台播放、助眠时申请通知权限和“忽略电池优化”，被拒时说明并给系统设置入口 | `player/core/live_audio_service.dart:207` | 是 | 完成 | O03.2 c4：`shared/permission_prompts.dart:72` 的 `BackgroundPermissions`、`platform/system_permissions.dart`、`android/.../PermissionsPlugin.kt`（`notificationState`） | 2026-10-02 O03.2；K90 上打开后台播放：说明 → 系统通知权限 → 电池说明 → 系统电量页，回来开关是开的，通过（S02.2 记录） |
 | F-AND-04 | Android 17 本地网络权限（代理指向局域网、设备同步） | `common/services/local_network_access.dart:10` | 是 | 完成 | `platform/system_access.dart`（I01.3）；4.0.0 发布前修复（Y01.1 第 4 节）：投屏搜索和局域网直播源也先申请 `ACCESS_LOCAL_NETWORK`（`ensureLocalNetworkFor`），请求码改成 `20261003` | O04.1 K90 验证：设备同步、投屏弹框和拒绝后提示正常 |
 | F-AND-05 | Cookie、密码加密存储 | `common/services/settings/cookie_settings_controller.dart:9`（v3 明文） | 是 | 完成 | `platform/secret_cipher.dart`（Android Keystore，I01.1） | v3 明文，v4 加密；K02.1 在模拟器上验证（库、日志无明文，重启解密正常，换安装有提示） |
-| F-AND-06 | 系统画中画（系统关了画中画时说明并去设置） | `player/core/player_manager.dart:2808`、`modules/live_play/widgets/video_player/video_controller_panel.dart:423` | 是 | 完成 | `features/live_play/mini/room_mini_window.dart`、`MainActivity` 的 `swipe_world/pip`（C01.2、A07.8） | 2026-10-02 K90：直播间上栏小窗按钮进入系统画中画，画面在别的应用上方继续播，通过（S02.3 记录）。从画中画回来后控制条卡住（第二轮发现，S02.1 已防御性修改）没复验 → O02.1 |
+| F-AND-06 | 系统画中画（系统关了画中画时说明并去设置） | `player/core/player_manager.dart:2808`、`modules/live_play/widgets/video_player/video_controller_panel.dart:423` | 是 | 完成 | `features/live_play/mini/room_mini_window.dart`、`MainActivity` 的 `swipe_flow/pip`（C01.2、A07.8） | 2026-10-02 K90：直播间上栏小窗按钮进入系统画中画，画面在别的应用上方继续播，通过（S02.3 记录）。从画中画回来后控制条卡住（第二轮发现，S02.1 已防御性修改）没复验 → O02.1 |
 | F-AND-07 | 系统媒体通知（标题、主播、封面、播放暂停、停止） | `player/core/live_audio_handler.dart:12` | 是 | 完成 | `features/live_play/logic/background_playback.dart`（C01.2） | 2026-10-02 K90：通知标题是直播间标题、正文是主播名，“暂停”“停止”是中文，通过（S02.2 记录）。v4 只在后台播放或助眠打开时显示（C01.2 确认的改动） |
-| F-AND-08 | Android 14 起的预测返回手势 | `modules/live_play/services/android_predictive_back_service.dart:7`、`android/.../MainActivity.kt:26` | 是 | 没验证 | C03.1 c3：`features/live_play/logic/predictive_back.dart:15` 的 `RoomBackChannel`（原生通道 `swipe_world/predictive_back`，`MainActivity.kt:92`）；直播间打开时接管返回（`live_play_page.dart:262`），按对话框 → 面板、全屏 → 退出直播间的顺序处理（`:646` 的 `_nativeBack`）；测试 `room_extras_test.dart` | 2026-10-02 C03.1（提交 `7b37e6f5f`）合并；K90 验证用的构建（`288fec0ec`）在它之前，接管后的手势返回没在真机走过 → S02.6；ColorOS 另见 O06.1 |
+| F-AND-08 | Android 14 起的预测返回手势 | `modules/live_play/services/android_predictive_back_service.dart:7`、`android/.../MainActivity.kt:26` | 是 | 没验证 | C03.1 c3：`features/live_play/logic/predictive_back.dart:15` 的 `RoomBackChannel`（原生通道 `swipe_flow/predictive_back`，`MainActivity.kt:92`）；直播间打开时接管返回（`live_play_page.dart:262`），按对话框 → 面板、全屏 → 退出直播间的顺序处理（`:646` 的 `_nativeBack`）；测试 `room_extras_test.dart` | 2026-10-02 C03.1（提交 `7b37e6f5f`）合并；K90 验证用的构建（`288fec0ec`）在它之前，接管后的手势返回没在真机走过 → S02.6；ColorOS 另见 O06.1 |
 | F-AND-09 | 原生 HTTP 通道（系统 TLS，Twitch 用） | `android/.../NativeHttpChannel.kt:16`、`core/common/android_native_http.dart:13` | 是 | 没验证 | `platform/native_http.dart`（I01.1） | 有代理时进 Twitch → S02.4（CHECKLIST 5 第 7 条） |
 
 ## 3 网络和代理（NET）
@@ -289,7 +289,7 @@ v3 没有的、不在清点里的：开播提醒（v3 没有通知开播的功�
 | F-ACC-08 | 云账号（Firebase 登录、云端配置） | `modules/auth/auth_controller.dart:8` | 否 | 不做 | 用户已决定（I01.1、A12.3） | |
 | F-BAK-01 | 完整备份和恢复（3.x 格式） | `plugins/backup_recovery_service.dart:13`、`modules/backup/backup_page.dart:14` | 是 | 完成 | `features/backup/`（J03.1；界面 A12.4） |  |
 | F-BAK-02 | 仅关注备份和恢复 | `plugins/backup_recovery_service.dart:46` | 是 | 完成 | J03.1 | |
-| F-BAK-03 | 备份目录 | `plugins/backup_recovery_service.dart:14` | 是 | 没验证 | J03.1 | Android 11 起 `Download/SwipeWorld` 免权限写入没在真机试 → S02.4（CHECKLIST 5 第 1 条） |
+| F-BAK-03 | 备份目录 | `plugins/backup_recovery_service.dart:14` | 是 | 没验证 | J03.1 | Android 11 起 `Download/SwipeFlow` 免权限写入没在真机试 → S02.4（CHECKLIST 5 第 1 条） |
 | F-BAK-04 | WebDAV（配置、浏览、上传、恢复、删除、帮助） | `modules/web_dav/web_dav_page.dart:12`、`modules/web_dav/web_dav_controller.dart:50` | 是 | 完成 | `features/web_dav/`（J03.1）；J04.1 加 Digest：`features/web_dav/web_dav_auth.dart:18` 的 `parseAuthChallenges`、`:69` 的 `DigestChallenge`、`:127` 的 `digestAuthorization`，按服务器的要求选认证方式；测试 `web_dav_auth_test.dart`（含本机回环的真实 HTTP 栈） | 2026-10-02 J04.1（提交 `c168fdb99`）；坚果云真机 → S02.4（CHECKLIST 5 第 2 条） |
 | F-BAK-05 | 设备同步（局域网配对、收发、和 3.x 设备互相发现） | `modules/remote_receiver/remote_sync_service.dart:14`、`:45` | 是 | 没验证 | `features/remote_receiver/`（I08.1、I01.3） | → S02.4（CHECKLIST 5 第 3 条） |
 | F-BAK-06 | 扫码（设备同步、同步到电视） | `modules/backup/scan_page.dart:50` | 是 | 没验证 | `shared/qr_scan.dart`（O03.1） | → S02.4（CHECKLIST 5 第 3 条） |
@@ -342,7 +342,7 @@ v4 的平台层（`packages/live_core`、`packages/live_danmaku`）在各平台�
 2026-10-03 重新扫了一遍（V03.3），方法：
 
 1. 从 `packages/live_store/lib/src/settings/settings.dart` 取出每个 `static const xxx = …Setting('键', …)`，和 `Settings.all`（`:1413`，直接列 170 个，加上展开的 `recorder` 19 个、`localInteraction` 29 个）对过，一共 **218 个**，都在 `Settings.all` 里；其中 10 个是 `SettingScope.internal`（本机记录，不进备份）。
-2. 在 `apps/swipe_world/lib` 和 `packages/*/lib`（不含测试）里找 `Settings.<名字>`，看设置页（`features/settings/`）以外有没有读取它的代码。
+2. 在 `apps/swipe_flow/lib` 和 `packages/*/lib`（不含测试）里找 `Settings.<名字>`，看设置页（`features/settings/`）以外有没有读取它的代码。
 3. 3.x 的键：从 `v3.2.11` 的 `lib/` 取 `hiveBool/hiveInt/hiveDouble/hiveString/hiveStringList('键', …)`、`RecorderKeys` 和 `HivePrefUtil` 用到的键，和 v4 的键名比。
 
 ### 数量

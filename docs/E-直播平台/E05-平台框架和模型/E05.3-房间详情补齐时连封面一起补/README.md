@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：功能
-- 来源：上游对照 [W01.1](../../../W-上游借鉴/W01-定期对照/W01.1-2026-10-03上游对照/README.md)：swipe_world `fa67c637f`（2026-10-01，“修正垫底缺口：fillFromDetail 只补 nick/avatar/area，不含 cover——而封面恰是用户报告‘不显示’的字段”）、SwipeWorld_TV `5bc53016` 修了同一个问题；4.x 的 `fillFromDetail` 是照 3.x 搬的，同样漏了封面
+- 来源：上游对照 [W01.1](../../../W-上游借鉴/W01-定期对照/W01.1-2026-10-03上游对照/README.md)：swipe_flow `fa67c637f`（2026-10-01，“修正垫底缺口：fillFromDetail 只补 nick/avatar/area，不含 cover——而封面恰是用户报告‘不显示’的字段”）、SwipeFlow_TV `5bc53016` 修了同一个问题；4.x 的 `fillFromDetail` 是照 3.x 搬的，同样漏了封面
 - 旧编号：T02g.3
 - 相关：模型 [E05.1](../E05.1-基础模型与接口/README.md)、[E05.2](../E05.2-模型扩展/README.md)（A-3 让 `fillFromDetail` 也补标题）；观看记录 I 组（I06）；关注刷新的合并 `mergeFrom`（UPGRADES X-2）；决定 D-001、D-017
 - 任务书：[brief.md](brief.md)
@@ -21,18 +21,18 @@
 | 方面 | 3.x（`~/ref/v3ref/lib/`） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
 | 补齐函数 | `common/models/live_room.dart:899-906` `fillFromDetail`：只补 `area`、`nick`、`avatar` | `packages/live_core/lib/src/live_room.dart:652-660` `fillFromDetail`：补 `title`（A-3，E05.2）、`area`、`nick`、`avatar`，**没有 `cover`** | 加上 `cover`：`cover.trim().isEmpty` 时用 `detail.cover` |
-| 直播间进房 | `modules/live_play/controllers/live_play_controller.dart:699-702`：`fetchedRoom.withAudienceFallbackFrom(requestedRoom)` → `fillFromDetail(requestedRoom)` | `apps/swipe_world/lib/features/live_play/logic/room_controller.dart:384`：同样的两步 | 不改调用，补齐函数改了就好 |
-| 多画面格子 | `modules/multiview/multiview_controller.dart:729`（离线格子） | `apps/swipe_world/lib/features/multiview/logic/multiview_controller.dart:499` | 同上 |
+| 直播间进房 | `modules/live_play/controllers/live_play_controller.dart:699-702`：`fetchedRoom.withAudienceFallbackFrom(requestedRoom)` → `fillFromDetail(requestedRoom)` | `apps/swipe_flow/lib/features/live_play/logic/room_controller.dart:384`：同样的两步 | 不改调用，补齐函数改了就好 |
+| 多画面格子 | `modules/multiview/multiview_controller.dart:729`（离线格子） | `apps/swipe_flow/lib/features/multiview/logic/multiview_controller.dart:499` | 同上 |
 | 写观看记录 | 3.x `upsertHistoryRoom` 整条写入 | `room_controller.dart:438-441` 第一次开播成功后 `store.history.record(_room)`；`packages/live_store/lib/src/rooms.dart:173-183` 先删后插，**不合并** | 记录里带上补齐的封面（补齐函数改了就好，不改 `record`） |
 | 关注快照 | — | `room_controller.dart:386`、`:790` `follows.update([_room])` 用 `mergeFrom`（`live_room.dart:587`，空封面保留已存的，`rooms.dart:100-116`） | 不变（这里本来就不丢封面） |
-| 上游的修法 | — | swipe_world `fa67c637f` 在 8 个平台的 `getRoomDetailForRoom` 里各自补 `cover`；4.x 没有 `getRoomDetailForRoom`，所有进房都走 `fillFromDetail` | 在 `fillFromDetail` 一处补，不在各平台补 |
+| 上游的修法 | — | swipe_flow `fa67c637f` 在 8 个平台的 `getRoomDetailForRoom` 里各自补 `cover`；4.x 没有 `getRoomDetailForRoom`，所有进房都走 `fillFromDetail` | 在 `fillFromDetail` 一处补，不在各平台补 |
 
 现在已知详情可能不给封面的平台（读代码得出）：抖音没开播时 `douyin_api.dart:485`（`cover: live ? … : ''`）；京东播放回答没有封面 `jdlive_api.dart:36-41`；快手房间页的封面取 `stream['poster']`（`kuaishou_api.dart:267`），没开播时没有；猫耳的默认灰猫图当作空（`missevan_api.dart:153-154`、`:452`）。另有几个平台在适配器里已经用“看到过的卡片”补封面（六间房 `sixroom_api.dart:157`、Steam `steambroadcast_api.dart:239`、百度 `baidulive_api.dart:255`、LOOK `looklive_api.dart:249`、京东 `jdlive_api.dart:126`），不受影响。
 
 ## 方案
 
 - c1 `packages/live_core/lib/src/live_room.dart:652-660`：`fillFromDetail` 加一行 `cover: cover.trim().isEmpty ? detail.cover : cover`（和标题一样用 `trim()`，`nick`、`avatar` 现在没用 `trim()`，一起改成同样的判断，写进记录）；文档注释从“Area, name, avatar and title”改为包括封面。
-- c2 测试：`packages/live_core/test/live_room_test.dart:178` 的“fillFromDetail fills only what is empty”加封面断言（详情空 → 用卡片的；详情有 → 用详情的；`null` 原样）；`apps/swipe_world/test/features/live_play/` 加一个用例：卡片带封面、假平台的详情封面为空，进房后观看记录里那条有封面（改之前失败）。
+- c2 测试：`packages/live_core/test/live_room_test.dart:178` 的“fillFromDetail fills only what is empty”加封面断言（详情空 → 用卡片的；详情有 → 用详情的；`null` 原样）；`apps/swipe_flow/test/features/live_play/` 加一个用例：卡片带封面、假平台的详情封面为空，进房后观看记录里那条有封面（改之前失败）。
 - 不改：`mergeFrom`、`HistoryStore.record`、各平台适配器。
 
 ## 验证

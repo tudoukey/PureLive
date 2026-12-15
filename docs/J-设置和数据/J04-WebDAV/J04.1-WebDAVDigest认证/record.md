@@ -37,7 +37,7 @@ webdav_client 1.2.2 的 `lib/src/webdav_dio.dart:75-134`（选方式、重发）
 4. Basic 服务器（坚果云等的回法）用 Basic；Basic 和 Digest 都给用 Digest；401 不带 `WWW-Authenticate` 用 Basic；只给 Bearer 不发密码；Basic 密码错第二次只发一个请求。
 5. 真的 HTTP 栈（`IoLiveHttp` + 本机回环端口上的服务器）：两行 `WWW-Authenticate` 能读到，用 Digest 连上。
 
-改之前 2、3、5 会失败（原来每个请求都带 Basic，Digest 服务器回 401）。原有的 9 个 WebDAV 页面测试没改，照旧通过（它的假服务器只认 Basic、401 不带 `WWW-Authenticate`，走 c4）。`apps/swipe_world` 全部测试通过。
+改之前 2、3、5 会失败（原来每个请求都带 Basic，Digest 服务器回 401）。原有的 9 个 WebDAV 页面测试没改，照旧通过（它的假服务器只认 Basic、401 不带 `WWW-Authenticate`，走 c4）。`apps/swipe_flow` 全部测试通过。
 
 ## 没验证的
 

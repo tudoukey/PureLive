@@ -46,7 +46,7 @@
 | G8 | 详情按钮叫“确认”，不能直接编辑 | `:277-343` |
 | G9 | 编辑对话框按钮样式另一套，没有字数提示 | `:600-732` |
 
-### 设计时 v4 的偏差（`apps/swipe_world/lib/features/tags/`）
+### 设计时 v4 的偏差（`apps/swipe_flow/lib/features/tags/`）
 
 一列卡片：拖动把手、名字、描述、“N 个直播间”、置顶 / 编辑 / 删除图标按钮（Material 图标）；顶部说明“拖动左侧把手调整顺序……”；空状态说明；删除确认说影响几个直播间，删除后提示；详情加直播间数。新设计保留，图标回到 v3 的 Remix 图标，宽度 720。
 
@@ -111,7 +111,7 @@
 |---|---|
 | Android 手机 | 竖屏如图；横屏同一列表 |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 一列最宽 720；鼠标拖把手 |
-| 电视 | A17.9：SwipeWorld_TV 有标签列表、添加和详情，内容和顺序对齐这里；遥控器排序在 A17.9 定 |
+| 电视 | A17.9：SwipeFlow_TV 有标签列表、添加和详情，内容和顺序对齐这里；遥控器排序在 A17.9 定 |
 | 苹果平台差异 | 无，同手机和宽屏 |
 
 ## 待选和决定
@@ -137,7 +137,7 @@
 
 ## 实现和验证
 
-- 实现：c1～c7、J1、J2 都做了（逐条见 [record.md](record.md)）。现在的代码（`apps/swipe_world/lib/features/tags/`）：
+- 实现：c1～c7、J1、J2 都做了（逐条见 [record.md](record.md)）。现在的代码（`apps/swipe_flow/lib/features/tags/`）：
   - `tags_page.dart`（298 行）：`tagListProvider`（`:18`）、`TagsPage`（`:39`，所有宽度一列、最宽 720 居中 `:238`，窗口高 <480 时顶栏 48 `:185`；空状态 `AppStatusView` 加“＋ 添加标签”；删除确认说影响几个直播间、删除后提示），路由 `RoutePath.kSettingsTags`（`routes/app_router.dart:81`，入口在设置 → 平台显示与授权的“账号和标签”组，`features/settings/settings_catalog.dart:565-572`）。
   - `tag_tile.dart`（235 行）：`followedTagCounts`（`:10`）、`TagTile`（`:25`，把手、名字 15/600、描述 12 号次要色或“暂无描述”斜体、“N 个直播间”、置顶 / 编辑 / 删除三个 48 的按钮；第一个标签的置顶是实心 `AppIcons.pinned`、不能点、悬停“‘名字’已位于顶部”（`tag_already_at_top_named`，`tag_tile.dart:149`），其余是线框 `AppIcons.unpinned` `:150`）、`showTagDetails`（`:189`，加直播间数，“编辑标签”“关闭”）。
   - `tag_editor_dialog.dart`（249 行）：`tagNameMaxLength` 15（`:10`）、`tagDescriptionMaxLength` 40（`:13`）、`showTagEditor`（`:18`，标签名放在输入框的边框上、下面字数 0/15、0/40、名字的错误写在框下，“取消”普通文字按钮、“确认”实心，按钮 14 号，清除按钮 `AppIcons.clearField`）。
@@ -146,6 +146,6 @@
 - 新文字：中英各加 1 条 `tags_empty_title`（“暂无自定义标签。”），其余用已有的键；`live_ui` 加 `AppIcons.edit`、`AppIcons.tagRooms`。没有新设置。门禁：`tags` 直接写的颜色和图标 13 → 0。
 - 提交：`3b00b519f`（`feat(tags): tag management per the U.12c design`，登记表写的是这个）；合并 `6f13ced71`（2026-10-02，和 A15.1、A15.2、A08.3 一起）。
 - 后来的变化：A02.1（`914784264`）、A02.2（`fc5bcdd46`）的共用组件；D-011（`e320e0e72`）：标签管理不在 D-011 的居中名单里，标题靠左。
-- 自动测试：`apps/swipe_world/test/features/tags/tags_page_test.dart`（4 → 7 个）：竖屏（说明在列表上方、一行一个、宽度、把手 → 文字 → 置顶 → 编辑 → 删除的顺序、三个按钮 ≥48、名字 600、“暂无描述”、五个图标、第一个的实心置顶不能点）；详情（“编辑标签”在“关闭”左边）和编辑对话框（标签在框上、0/15 和 0/40、错误在名字框和描述框之间、按钮顺序）；852×393 和 1280×800 最宽 720 居中、顶栏高度。
+- 自动测试：`apps/swipe_flow/test/features/tags/tags_page_test.dart`（4 → 7 个）：竖屏（说明在列表上方、一行一个、宽度、把手 → 文字 → 置顶 → 编辑 → 删除的顺序、三个按钮 ≥48、名字 600、“暂无描述”、五个图标、第一个的实心置顶不能点）；详情（“编辑标签”在“关闭”左边）和编辑对话框（标签在框上、0/15 和 0/40、错误在名字框和描述框之间、按钮顺序）；852×393 和 1280×800 最宽 720 居中、顶栏高度。
 - 真机：**没有记录**（S02.2、S02.3 都没看标签管理；没有 `verify.md`）。要看的：设置 → 平台显示与授权 → 标签管理：添加、编辑（字数和错误提示）、按住把手或长按卡片拖动排序、置顶、删除先确认并说影响几个直播间；卡片长按“设置标签”里新建的标签在这里出现。登记表问题见[子分类页](../README.md)“已知问题”。
 - 留下的问题：真机（上一条）；电视的标签（A17.9）；电脑上 Esc 不返回（A05.1）。

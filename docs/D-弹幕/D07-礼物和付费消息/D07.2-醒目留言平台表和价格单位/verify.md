@@ -1,7 +1,7 @@
 # D07.2 醒目留言的平台表和价格单位；舰长、会员进醒目留言；六间房飞屏：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.tudoukey.swipeworld.v4dev`，合并 D07.2 之后的 master 提交
+- 构建：`com.tudoukey.swipeflow.v4dev`，合并 D07.2 之后的 master 提交
 - 日期：（待填）；验证人：（待填）
 - 说明：卡片和醒目留言页的样子没变（A08.1），只看平台表、价格文字、上舰和会员的卡、六间房飞屏。“上舰和开会员进醒目留言”默认开着。
 

@@ -28,7 +28,7 @@
 
 **4.0.0 的样子和问题**（设计时，行号是当时的）
 
-`apps/swipe_world/lib/features/live_play/dialogs/room_switcher.dart`：70% 高的底部表单，三个标签（已开播 / 关注的回放 / 观看记录），普通 `ListTile`（头像、主播名、“平台 · 标题”、在播的加一个电视图标）。
+`apps/swipe_flow/lib/features/live_play/dialogs/room_switcher.dart`：70% 高的底部表单，三个标签（已开播 / 关注的回放 / 观看记录），普通 `ListTile`（头像、主播名、“平台 · 标题”、在播的加一个电视图标）。
 
 | 编号 | 问题 | 位置 |
 |---|---|---|
@@ -145,7 +145,7 @@
 |---|---|
 | Android 手机 | 竖屏在画面下方，竖屏全屏在底部 60%，横屏全屏在右侧 360 |
 | 平板（这一轮只做 Android） | 宽屏布局在右侧 360 全高、盖在聊天栏上；竖着拿的平板（宽 < 840）在画面下方，列数随宽度增加 |
-| 电视 | 不适用（电视用上下键换台，SwipeWorld_TV 的做法） |
+| 电视 | 不适用（电视用上下键换台，SwipeFlow_TV 的做法） |
 | 苹果平台 | 同宽屏 |
 
 ## 待选和决定（按建议 A 定稿）
@@ -167,7 +167,7 @@
 
 **实现**（详见 [record.md](record.md)；2026-10-02，合并提交 `531fcd0ba`“Merge B05: the room switcher is one panel everywhere, v3's small-card grid by default, switching in place”；登记表记的是 `4a09a48bc`（面板改用 A02.2 的统一部件和记录））
 
-| 编号 | 做到 | 现在的代码（`apps/swipe_world/lib/features/live_play/` 省略前缀） |
+| 编号 | 做到 | 现在的代码（`apps/swipe_flow/lib/features/live_play/` 省略前缀） |
 |---|---|---|
 | c1 | ✅ | `layout/room_panel.dart:11` 的 `RoomPanelKind.switchRoom`；面板 `switch_room/room_switch_panel.dart:75` 的 `RoomSwitchPanel`（`RoomSidePanel`，头部是 A02.2 的 `PanelHeader`，52 高、标题 17 号）；位置由页面的 `_panelLayer` 决定（竖屏画面下方、竖屏流三档面板里、竖屏全屏底部 60%、横屏全屏和平板右侧 360） |
 | c2 | ✅ | `live_play_page.dart:342` 的 `_pickRoom(room, group)`：所选分组（去掉已下线平台）变成竖屏全屏上下滑的列表，再调 `_switchRoom`（`:360`）；平台已下线时提示“该平台已下线” |
@@ -176,7 +176,7 @@
 | c5 | ✅ | `logic/room_switch.dart:10` 的 `RoomSwitchGroup`、`:134` 的 `roomSwitchLists`：在播和回放按人数排（`AudiencePolicy.rank`）；来源列表原样顺序，从关注进来时不显示（X3 A）；打开时停在上次选的，否则来源列表，否则关注在播（X1 A） |
 | c6 | ✅ | `switch_room/room_switch_panel.dart:529` 的 `_WatchingLine`（36 高，跟着房间信息更新）；各分组不再列出当前房间 |
 | c7 | ✅ | 头部搜索按钮出搜索框，`logic/room_switch.dart:172` 的 `filterByStreamer`（不分大小写） |
-| c8 | ✅ | `switch_room/room_switch_panel.dart:409` 的 `_RefreshButton`：带时间（“5 分钟前”“刚刚”，`switch_room/room_switch_tiles.dart:13` 的 `agoText`，每分钟更新）；刷新中转圈不能再点；失败变红写“刷新失败”并弹 `AppToast`“N 个直播间刷新失败，显示的是上次的状态”带“重试”（X5 A）；时间和失败数由 `apps/swipe_world/lib/app/app.dart:86` 接上的 `FollowsRefresher`（`room_switch_panel.dart:22`）给 |
+| c8 | ✅ | `switch_room/room_switch_panel.dart:409` 的 `_RefreshButton`：带时间（“5 分钟前”“刚刚”，`switch_room/room_switch_tiles.dart:13` 的 `agoText`，每分钟更新）；刷新中转圈不能再点；失败变红写“刷新失败”并弹 `AppToast`“N 个直播间刷新失败，显示的是上次的状态”带“重试”（X5 A）；时间和失败数由 `apps/swipe_flow/lib/app/app.dart:86` 接上的 `FollowsRefresher`（`room_switch_panel.dart:22`）给 |
 | c9 | ✅ | 封面压 54% 黑，网格写在封面左上、列表写在第三行；观看记录里关注的直播间用关注的最新状态 |
 | c10 | ✅ | 长按卡片：`room_switch_panel.dart:227` 调 `shared/rooms/room_menu.dart` 的 `showRoomMenu` |
 | c11 | ✅ | 每个分组一句话；筛选没结果“没有名字包含“X”的主播”；读取出错“列表读取失败”加“重试”（`_PanelMessage` `:576`） |
@@ -190,6 +190,6 @@
 
 **验证**
 
-- 自动测试：`apps/swipe_world/test/features/live_play/room_switch_test.dart`（新，17 个）：逻辑 6 个（各手机宽度下列数和 v3 一样、宽处多列；六种布局一屏卡片数不少于 v3；卡高；分组；筛选和时间；菜单去重）；面板 11 个（竖屏从画面下沿升起、列数、正在观看、数量；横屏全屏 ⇄ 在右侧 360、点一个原地换台：同一个播放器、同一个页面、还在全屏；竖屏全屏底部 60%、换台后上下滑列表换成所选分组；平板右侧 360；状态里的按钮；网格和列表切换并记住；来源列表和分组记忆；未开播压暗和长按菜单；筛选、空状态、没有结果；刷新时间、转圈、失败变红和提示；全屏菜单去重）。改了 `room_extras_test.dart`、`live_play_layouts_test.dart`（全屏菜单少了栏上已有的项）、`packages/live_store/test/stores_test.dart`（+1）。当时 `apps/swipe_world` 797 个、`live_store` 46 个、`live_ui` 148 个全部通过。
+- 自动测试：`apps/swipe_flow/test/features/live_play/room_switch_test.dart`（新，17 个）：逻辑 6 个（各手机宽度下列数和 v3 一样、宽处多列；六种布局一屏卡片数不少于 v3；卡高；分组；筛选和时间；菜单去重）；面板 11 个（竖屏从画面下沿升起、列数、正在观看、数量；横屏全屏 ⇄ 在右侧 360、点一个原地换台：同一个播放器、同一个页面、还在全屏；竖屏全屏底部 60%、换台后上下滑列表换成所选分组；平板右侧 360；状态里的按钮；网格和列表切换并记住；来源列表和分组记忆；未开播压暗和长按菜单；筛选、空状态、没有结果；刷新时间、转圈、失败变红和提示；全屏菜单去重）。改了 `room_extras_test.dart`、`live_play_layouts_test.dart`（全屏菜单少了栏上已有的项）、`packages/live_store/test/stores_test.dart`（+1）。当时 `apps/swipe_flow` 797 个、`live_store` 46 个、`live_ui` 148 个全部通过。
 - 真机：待真机，步骤见 [verify.md](verify.md)（从记录的“要在 K90 上看的”九条整理）。S02.3 当时看的是 4.0.0 之后、本任务之前的菜单（有“切换直播间”），不算本任务的验证。
 - 留下的问题和去向：没有必须决定的；想要“打开时总在关注在播”（X1 B）或“v3 那样最多两列”（X2 B）各是一两行的改动；issue #37 的回复已由维护者在 GitHub 上做（V02.4）。

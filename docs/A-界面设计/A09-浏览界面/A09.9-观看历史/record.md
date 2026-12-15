@@ -2,7 +2,7 @@
 
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A09-浏览界面/A09.9-观看历史/README.md](README.md)（用户已确认；Z1～Z3 按 A）；卡片见 [A09.1 记录](../A09.1-房间卡片/record.md)
-- 改动的目录：`apps/swipe_world/lib/features/history/`（`history_page.dart`、`history_limit_dialog.dart`）、`packages/live_ui`（`AppIcons`、`PageTitle`，见 [A09.7 记录](../A09.7-搜索/record.md)）、翻译文件。没有改原生部分
+- 改动的目录：`apps/swipe_flow/lib/features/history/`（`history_page.dart`、`history_limit_dialog.dart`）、`packages/live_ui`（`AppIcons`、`PageTitle`，见 [A09.7 记录](../A09.7-搜索/record.md)）、翻译文件。没有改原生部分
 
 ## 逐条对照
 

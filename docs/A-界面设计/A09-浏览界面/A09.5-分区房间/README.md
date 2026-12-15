@@ -3,7 +3,7 @@
 - 状态：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)（登记为完成，2026-10-01；S02.3 在 K90 上看过，见“实现和验证”）
 - 旧编号：U.4e、T07c.3（见 [MAPPING.md](../../../MAPPING.md)）
 - 范围：点分区卡片打开的“一个分区里的房间”页：顶栏、房间网格、关注分区、取消关注确认框、各种状态
-- 对应：[inventory/UI.md](../../../inventory/UI.md#a095)（A09.5-01、02）、[inventory/UI_FILES.md](../../../inventory/UI_FILES.md#a095)；功能点 F-BRW-05、F-BRW-06（[inventory/FEATURES.md](../../../inventory/FEATURES.md)）；房间列表的来源（`areaRoomLoader`、`AreaRoomSource`，`apps/swipe_world/lib/shared/rooms/room_feed.dart:179`、`:215`）在 [I03](../../../I-浏览和发现/I03-分区/README.md)；相关决定 D-003（Y1、Y2 按建议 A）、D-009
+- 对应：[inventory/UI.md](../../../inventory/UI.md#a095)（A09.5-01、02）、[inventory/UI_FILES.md](../../../inventory/UI_FILES.md#a095)；功能点 F-BRW-05、F-BRW-06（[inventory/FEATURES.md](../../../inventory/FEATURES.md)）；房间列表的来源（`areaRoomLoader`、`AreaRoomSource`，`apps/swipe_flow/lib/shared/rooms/room_feed.dart:179`、`:215`）在 [I03](../../../I-浏览和发现/I03-分区/README.md)；相关决定 D-003（Y1、Y2 按建议 A）、D-009
 - 评审页：源文件 [page.json](page.json)，效果图源文件 [src/gen.py](src/gen.py)（`python3 docs/A-界面设计/A09-浏览界面/A09.5-分区房间/src/gen.py && python3 tools/ui/mock/render.py docs/A-界面设计/A09-浏览界面/A09.5-分区房间/src --annotate`）；按章节导出在 [page/](page/01-说明.jpg)
 - 图片：v3 按 `v3.2.11` 代码还原（文字取自 `assets/translations/zh.json`）；封面、头像是示意图片，房间标题和人数是示意数据
 - **房间卡片照 A09.1**：设计时 A09.1（房间卡片）在同时设计，新设计图里用的是 v3 的房间卡片原样（`common/widgets/room_card.dart`，默认“标准”外观、紧凑尺寸），长按菜单也归 A09.1；实现时用的是 A09.1 定稿的 `LiveRoomCard` 和它的列数规则
@@ -47,7 +47,7 @@
 
 ### 设计时 v4 的偏差（参考）
 
-`apps/swipe_world/lib/features/area_rooms/`：顶栏右边多了刷新按钮；关注按钮已关注时小图上加心形；隐藏了不能播放的房间并提示数量；列表底部有“加载更多 / 已经到底了”；电脑上没有翻页条。
+`apps/swipe_flow/lib/features/area_rooms/`：顶栏右边多了刷新按钮；关注按钮已关注时小图上加心形；隐藏了不能播放的房间并提示数量；列表底部有“加载更多 / 已经到底了”；电脑上没有翻页条。
 
 ## 各版的经过
 
@@ -127,7 +127,7 @@
 |---|---|
 | Android 手机 | 竖屏 2 列；横屏 4 列；下拉刷新、上拉加载更多 |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 1280 宽 6 列；Windows、Linux、macOS 有翻页条和 ← → 键（照 v3），平板下拉刷新；电脑上关注胶囊悬停有提示，右键卡片等于长按 |
-| 电视 | 这个任务不出图。电视的分区房间页在 A17.3（SwipeWorld_TV `modules/live/areas/area_rooms_page.dart`），用同一个房间卡片的电视样式；关注分区在电视上同样放在顶部，焦点可达 |
+| 电视 | 这个任务不出图。电视的分区房间页在 A17.3（SwipeFlow_TV `modules/live/areas/area_rooms_page.dart`），用同一个房间卡片的电视样式；关注分区在电视上同样放在顶部，焦点可达 |
 | 苹果平台 | iPhone 同 Android 手机，左边缘滑动返回；iPad 同平板；macOS 同 Windows（翻页条、右键菜单）。没有别的差异 |
 
 ## 待选和决定
@@ -155,13 +155,13 @@
 ## 实现和验证
 
 - 实现：c1～c8、Y1、Y2 都做了（逐条见 [record.md](record.md)）。现在的代码：
-  - `apps/swipe_world/lib/features/area_rooms/area_rooms_page.dart`：`AreaRoomsPage`（`:20`）、`AreaRoomsView`（`:46`）：标题分区名，下面一行“平台 · 大类”（键 `area-rooms-subtitle`，`:118`；大类为空时只写平台），顶栏右边 `FollowAreaButton`（`:125`），页面主体是和热门同一个 `RoomFeedView`（`:127`，`apps/swipe_world/lib/shared/rooms/room_grid.dart:357`），没有直播时的说明 `area_rooms_empty_hint`（`:135`）。
+  - `apps/swipe_flow/lib/features/area_rooms/area_rooms_page.dart`：`AreaRoomsPage`（`:20`）、`AreaRoomsView`（`:46`）：标题分区名，下面一行“平台 · 大类”（键 `area-rooms-subtitle`，`:118`；大类为空时只写平台），顶栏右边 `FollowAreaButton`（`:125`），页面主体是和热门同一个 `RoomFeedView`（`:127`，`apps/swipe_flow/lib/shared/rooms/room_grid.dart:357`），没有直播时的说明 `area_rooms_empty_hint`（`:135`）。
   - `features/area_rooms/follow_area_button.dart`：`FollowAreaButton`（`:14`，`FollowPill` `:44`；处理中变灰不可点；取消先确认，确认框是 `features/areas/areas_common.dart:131` 的 `confirmUnfollow` → `shared/rooms/room_menu.dart:158` 的 `confirmUnfollowRoom`，红色“取消关注”）。
   - 去掉了 v4 顶栏的刷新按钮和右下角的分区小图按钮；回到顶部、回到底部在右下角最下面（电脑在翻页栏上方）；电脑翻页栏是 v4 之前没有的，这次补上；有被隐藏的不能播放的直播时说明数量，第一个按钮“显示”、第二个“刷新”；“前往登录”用登录图标。
 - 偏差：列表底部的文字统一成热门的“没有更多数据了”“加载更多”（两页共用一个列表组件）。
 - 没有新设置。门禁：`area_rooms` 直接写的颜色和图标 12 → 0；跨功能引用 `area_rooms -> home/home_menu.dart` 去掉，`area_rooms -> areas/areas_common.dart` 仍在基线里（`tools/gate/ui_baseline.json`）。
 - 提交：代码 `8b66eed6b`（`feat(ui): U.4d areas, U.4e area rooms, U.4f followed areas and platform display`）；合并 `0e46099b2`（2026-10-01）；登记表写的是记录提交 `7daeb3805`。
 - 后来的变化：A03.1（`a048ea540`）下拉刷新用 `AppRefreshView`（D-009）；E06.1（`1239eb087`）卡片加“· 已播 N”；A07.3（`5a43d18b5`）竖屏全屏上下滑换台用的就是这一页的房间列表。
-- 自动测试：`apps/swipe_world/test/features/areas/areas_test.dart` 的分区房间用例照实改：底部文字用共用列表的“没有更多数据了”；新增“虎牙 · 分类”副标题；隐藏和显示不能播放的房间、关注胶囊照旧；列数在 `packages/live_ui/test/live_room_card_test.dart` 的表里。
+- 自动测试：`apps/swipe_flow/test/features/areas/areas_test.dart` 的分区房间用例照实改：底部文字用共用列表的“没有更多数据了”；新增“虎牙 · 分类”副标题；隐藏和显示不能播放的房间、关注胶囊照旧；列数在 `packages/live_ui/test/live_room_card_test.dart` 的表里。
 - 真机：没有单独的 `verify.md`。S02.3（2026-10-02，K90，`288fec0ec`）“分区、分区房间（平台 · 大类、关注按钮）”通过，返回逐级退出到分区房间也看过（[S02.3 记录](../../../S-质量和验证/S02-真机验证/S02.3-K90验证主流程/record.md)）。取消关注的确认框、需要登录、电脑翻页栏没有记录。
 - 留下的问题：跨功能引用 `area_rooms -> areas/areas_common.dart`（分区共用部分挪到 `shared/` 时一起处理）；电脑上 Esc 不返回（A05.1）；电视（A17.3）。

@@ -22,7 +22,7 @@
 | 1 版本号和发布说明 | 文档做了 | 发布说明 `releases/v4.1.0.md` 补了四项、改成 5003；登记 Y01.5。填：版本号 `4.1.0+5003` 的提交（维护者） |
 | 2 构建和检查 | 做了 | `b2776992b`，结果见下面“检查结果”，全部通过 |
 | 3 K90 冒烟 | 做了（轻量） | 同一提交的 v4dev 测试包（4.1.0 / 5003），2026-10-09 22:30～22:38：冷启动 590 毫秒；设置翻到“数据”进“缓存与数据管理”再返回，位置不变（A11.6）；后台播放设置页认出 Xiaomi 25102RKBEC / HyperOS 4.0 / Android 17，通知和电池优化“已设置”，“自启动”跳到 `AutoStartManagementActivity`（O01.3）；直播间身份卡是哔哩哔哩图标和粉色底（D08.6）；横屏全屏右上角打开右侧“菜单”面板，三组卡片、不用滚动（A07.23）；按 Home 20 秒后 `AudioService` `isForeground=true`、类型 mediaPlayback；应用日志没有报错。没测：锁屏 30 分钟、后台断网恢复、其他品牌手机 |
-| 4 标签、发布页和安装包 | 做了 | 附注标签 `v4.1.0`（“SwipeWorld 4.1.0 (Android), build 5003”）在 `b2776992b`；发布页 https://github.com/tudoukey/SwipeWorld/releases/tag/v4.1.0 ，2026-10-14 12:17（UTC）上线，三个 APK 和 `SHA256SUMS.txt`，正文是 `releases/v4.1.0.md` 填上哈希 |
+| 4 标签、发布页和安装包 | 做了 | 附注标签 `v4.1.0`（“SwipeFlow 4.1.0 (Android), build 5003”）在 `b2776992b`；发布页 https://github.com/tudoukey/SwipeFlow/releases/tag/v4.1.0 ，2026-10-14 12:17（UTC）上线，三个 APK 和 `SHA256SUMS.txt`，正文是 `releases/v4.1.0.md` 填上哈希 |
 | 5 更新文件 | 做了 | `assets/version.json`（顶层和 android：4.1.0、5003、401005003、新的说明和链接）、`assets/releases.json`（最前面加 4.1.0，changelog 是发布说明去掉“下载哪个”“SHA-256”）、`version_page_test.dart` 跟着改 |
 
 ## 发布说明怎么写的
@@ -43,7 +43,7 @@
 |---|---|---|---|
 | 文件大小（字节） | 111413930 | 98583846 | 123062928 |
 | SHA-256 | `852083f34ed681673fb7df2b610a4506e8c8621bfe52634a90bed52414230e6d` | `4798f7a2e77978d004307ad6a5397057ddb8685200d29053c2f803f501ecd6b5` | `1eed111e26390614430a16f8bd6a5ac97fb754ed79a830a5b3234906329cad84` |
-| `aapt2 dump badging`：包名、versionCode、versionName | `com.tudoukey.swipeworld`、`7003`、`4.1.0` | `6003` | `9003` |
+| `aapt2 dump badging`：包名、versionCode、versionName | `com.tudoukey.swipeflow`、`7003`、`4.1.0` | `6003` | `9003` |
 | 证书 SHA-256（`apksigner verify --print-certs`） | `1e832295a696cf8210bca063e458bad0be12dfa64939d3362ff11b8f237ff7b9`（只有 v2） | 同左 | 同左 |
 | 保留的资源（四个图标） | 四个都在 | 四个都在 | 四个都在 |
 | 16 KB 对齐（`zipalign -c -P 16`） | 全部 `.so` OK | 全部 `.so` OK | 全部 `.so` OK |
@@ -62,7 +62,7 @@
 |---|---|---|---|
 | 文件大小（字节） | `111376418` | `98497182` | `123025416` |
 | SHA-256 | `21a717d36b7ac804add05e9db1fe4792b8a2b902601c1d0aa898f231adae93bf` | `a8fe56da3c5e67de0b842574de677ea2fa619d40307eaa4d9423182eaf35a367` | `1491d7c3fc382f40322673a6204a5c28040c64ea177190f9122cbe85e9703f61` |
-| `aapt2 dump badging`：包名、versionCode、versionName | `com.tudoukey.swipeworld`、`7002`、`4.1.0` | `6002` | `9002` |
+| `aapt2 dump badging`：包名、versionCode、versionName | `com.tudoukey.swipeflow`、`7002`、`4.1.0` | `6002` | `9002` |
 | 证书 SHA-256（`apksigner verify --print-certs`） | `1e832295a696cf8210bca063e458bad0be12dfa64939d3362ff11b8f237ff7b9`（只有 v2 签名） | 同左 | 同左 |
 | 保留的资源（四个图标） | 四个都在 | 四个都在 | 四个都在 |
 | 16 KB 对齐（`zipalign -c -P 16`） | 全部 `.so` OK | 全部 `.so` OK | 全部 `.so` OK |
@@ -81,7 +81,7 @@
 - `version`：`"4.1.0"`
 - `build_number`：`5003`
 - `version_num`：`401005003`（算法照现有的：主版本 × 10⁸ + 次版本 × 10⁶ + 修订号 × 10⁴ + 构建号，例如 `4.0.0+5001` 是 400005001，`3.2.11+4134` 是 302114134）
-- `download_url`：`"https://github.com/tudoukey/SwipeWorld/releases/tag/v4.1.0"`
+- `download_url`：`"https://github.com/tudoukey/SwipeFlow/releases/tag/v4.1.0"`
 - `prerelease`、`android_abis` 不变
 - `version_desc`（和 4.0.0 一样，每行以“- ”开头，用 `\n` 分行）：
 
@@ -98,18 +98,18 @@
 在列表最前面加一条，字段和 4.0.0 那条一样：
 
 - `version`：`"4.1.0"`
-- `title`：`"SwipeWorld v4.1.0"`
+- `title`：`"SwipeFlow v4.1.0"`
 - `date`：发布页上线那天，例如 `"2026-10-09"`
-- `github`：`"https://github.com/tudoukey/SwipeWorld/releases/tag/v4.1.0"`
+- `github`：`"https://github.com/tudoukey/SwipeFlow/releases/tag/v4.1.0"`
 - `author`：照 4.0.0 那条
 - `files`：四项，顺序照 4.0.0：`SHA256SUMS.txt`（`"0.00mb"`）和三个 APK。
   - `size` 是字节数 ÷ 1048576，保留两位小数，再加 `mb`；例如 110526630 字节写成 `"105.41mb"`。
   - `downloads` 填 `0`。
-  - `url` 是 `https://github.com/tudoukey/SwipeWorld/releases/download/v4.1.0/<文件名>`。
+  - `url` 是 `https://github.com/tudoukey/SwipeFlow/releases/download/v4.1.0/<文件名>`。
 - `changelog`（Markdown，简短版；要和 4.0.0 一样放整份发布说明的话，就用 `releases/v4.1.0.md` 去掉“下载哪个”“SHA-256”两节）：
 
 ```markdown
-# 刷界 4.1.0（Android）
+# 刷流 4.1.0（Android）
 
 4.0.0 之后一周的更新，完整说明见发布页。
 
@@ -124,7 +124,7 @@
 第一次打开 4.1.0 会升级数据库，之后不能再装回 4.0.0。
 ```
 
-- 跟着改的测试：`apps/swipe_world/test/features/version/version_page_test.dart:142`“reads the repository update files as 3.x does”断言 `version` 是 `'4.0.0'`、`buildNumber` 是 `5001`、`releases.first.version` 是 `'4.0.0'`，要改成 4.1.0 和 5003（Y01.3 的 `e3f644d67` 也是这样一起改的）。
+- 跟着改的测试：`apps/swipe_flow/test/features/version/version_page_test.dart:142`“reads the repository update files as 3.x does”断言 `version` 是 `'4.0.0'`、`buildNumber` 是 `5001`、`releases.first.version` 是 `'4.0.0'`，要改成 4.1.0 和 5003（Y01.3 的 `e3f644d67` 也是这样一起改的）。
 
 ## 真机上要看的
 

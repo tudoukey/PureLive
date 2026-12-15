@@ -1,6 +1,6 @@
 # A07.26 全屏醒目留言入口
 
-来源：issue [23](https://github.com/tudoukey/SwipeWorld/issues/23)。选择依据：维护者本次“全面分析评估解决”与 D-003；沿用现有组件、图标和状态，小范围补齐，不扩大重构。
+来源：issue [23](https://github.com/tudoukey/SwipeFlow/issues/23)。选择依据：维护者本次“全面分析评估解决”与 D-003；沿用现有组件、图标和状态，小范围补齐，不扩大重构。
 
 ## 现状与根因
 
@@ -12,16 +12,16 @@
 
 ## 范围
 
-- apps/swipe_world/lib/features/live_play/
-- apps/swipe_world/lib/features/settings/settings_catalog.dart
-- apps/swipe_world/assets/translations/
+- apps/swipe_flow/lib/features/live_play/
+- apps/swipe_flow/lib/features/settings/settings_catalog.dart
+- apps/swipe_flow/assets/translations/
 - packages/live_store/lib/src/settings/settings.dart
-- apps/swipe_world/test/features/live_play/
+- apps/swipe_flow/test/features/live_play/
 
 不改版本号、发布资产、两个更新 JSON、签名与正式安装数据。功能验证与物理设备验收分开记录。
 
 
-电视实现同时覆盖 apps/swipe_world/lib/tv/room/ 和 apps/swipe_world/test/tv/；与主播放器复用同一 SC 列表、同一设置和会话历史，电视方向键只滚动留言，不换台。
+电视实现同时覆盖 apps/swipe_flow/lib/tv/room/ 和 apps/swipe_flow/test/tv/；与主播放器复用同一 SC 列表、同一设置和会话历史，电视方向键只滚动留言，不换台。
 
 
 设置默认值基线范围还包括 packages/live_store/test/settings_defaults_test.dart：新键归入 v4 新增、默认 true，不改 3.x 基线值。

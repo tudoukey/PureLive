@@ -28,14 +28,14 @@
 
 ## 改了哪些文件
 
-- 新：`apps/swipe_world/lib/features/live_play/danmaku/gift_line.dart`。
-- `apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart`：礼物分支用 `giftLineOf`；`chatLineActionable`、`chatCopyText`、`chatMessageWords`；行缓存 `(ChatLineView, LiveMessage?)`；`ChatLineView.giftRoom`；`ChatList` 传 `GiftLineRoom`；行内小块用 `chatInline`。
-- `apps/swipe_world/lib/features/live_play/danmaku/chat_text.dart`：`chatInline`、`ChatInline`。
-- `apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart`：卡片的话（`_words`）、关键词的初始值。
-- `apps/swipe_world/lib/features/live_play/local_interaction/local_chat_line.dart`：两个小块用 `chatInline`（样子不变）。
+- 新：`apps/swipe_flow/lib/features/live_play/danmaku/gift_line.dart`。
+- `apps/swipe_flow/lib/features/live_play/danmaku/chat_list.dart`：礼物分支用 `giftLineOf`；`chatLineActionable`、`chatCopyText`、`chatMessageWords`；行缓存 `(ChatLineView, LiveMessage?)`；`ChatLineView.giftRoom`；`ChatList` 传 `GiftLineRoom`；行内小块用 `chatInline`。
+- `apps/swipe_flow/lib/features/live_play/danmaku/chat_text.dart`：`chatInline`、`ChatInline`。
+- `apps/swipe_flow/lib/features/live_play/danmaku/message_panel.dart`：卡片的话（`_words`）、关键词的初始值。
+- `apps/swipe_flow/lib/features/live_play/local_interaction/local_chat_line.dart`：两个小块用 `chatInline`（样子不变）。
 - `packages/live_core/lib/src/live_gift.dart`：注释（表定稿）。
-- 翻译：`apps/swipe_world/assets/translations/zh.json`、`en.json`。
-- 测试：新 `apps/swipe_world/test/features/live_play/gift_line_test.dart`；`chat_line_roles_test.dart` 加一个、两个辅助函数认 `ChatInline`。
+- 翻译：`apps/swipe_flow/assets/translations/zh.json`、`en.json`。
+- 测试：新 `apps/swipe_flow/test/features/live_play/gift_line_test.dart`；`chat_line_roles_test.dart` 加一个、两个辅助函数认 `ChatInline`。
 - 文档：本文件夹 README、record、verify；A08 子分类 README 的现状和代码地图；`docs/tasks.toml`；生成的 STATUS、TASKS 等。
 
 ## 新设置、翻译键、门禁基线
@@ -58,7 +58,7 @@
   - 直播间竖屏：适配器的礼物进列表、很值钱用哔哩哔哩色、长按开面板（卡片“送出 小心心 ×3 · 3000 金瓜子”、关键词“小心心”）、双击复制“舰长大人: 开通 舰长 ×1 个月”、关掉“在聊天列表显示礼物”行都没了；手机横着拿 869×400、宽屏 1280×800（卡片和紧凑）不溢出；50 条礼物每行只构建一次。
   - 改之前的代码上：除了“没有 LiveGift 的旧消息”和开关那一步，都会失败（没有图、价值、档位、动词，礼物行不能长按）。
 - `chat_line_roles_test.dart` 加“内容和小块随系统字号只放大一次”（1、1.3、2 倍，聊天行和本地行）：修之前 1.3 倍时失败（35.1 对 27.3）。
-- `apps/swipe_world/test/features/live_play/` 全部 422 个、`test/i18n_test.dart` 通过。
+- `apps/swipe_flow/test/features/live_play/` 全部 422 个、`test/i18n_test.dart` 通过。
 - 基准 `chat_benchmark_test.dart`（每秒 200 条聊天、3 秒、120 赫兹，没改测试；加礼物的场景是 D07.1 的）：改之前 `ChatLineView` 602 次构建、每帧 45.2 个组件构建；改之后 602 次、每帧 48.6 个（每行多 `ChatInline` 和它的 `MediaQuery` 两个组件，内容那一块）；帧时间这台机器上前后都在 17～33 毫秒之间跳（同时有别的任务在跑），看不出差别。
 
 ## 真机上要看的
@@ -81,7 +81,7 @@
 
 ## 门禁
 
-- 第一次在 `94b05f540` 上跑：只有 `apps/swipe_world format` 不过（`chat_text.dart` 的 `ChatInline.build` 最后改的一行没格式化），其余全过，测试全过。
+- 第一次在 `94b05f540` 上跑：只有 `apps/swipe_flow format` 不过（`chat_text.dart` 的 `ChatInline.build` 最后改的一行没格式化），其余全过，测试全过。
 - 格式化后在 `32045cd1e` 上：`bash tools/gate/gate.sh --all` 通过（`gate: passed (all, 14 members)`）。
 
 ## 和 D07.1 合并（2026-10-09，维护者）

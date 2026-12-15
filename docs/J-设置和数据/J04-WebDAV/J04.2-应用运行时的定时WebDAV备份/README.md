@@ -7,7 +7,7 @@
 
 ## 做什么
 
-在应用运行时，按用户设置的间隔把备份上传到当前 WebDAV 服务器的 `swipeworld` 文件夹（可改），保留最近 N 份自动备份，成功后弹应用内通知。
+在应用运行时，按用户设置的间隔把备份上传到当前 WebDAV 服务器的 `swipeflow` 文件夹（可改），保留最近 N 份自动备份，成功后弹应用内通知。
 
 不做的：Android WorkManager 后台、自动下载恢复、修改手动上传行为。
 
@@ -22,15 +22,15 @@
 | `webdavAutoBackupEnabled` | `false` | — |
 | `webdavAutoBackupHours` | `24` | 1..168 |
 | `webdavAutoBackupScope` | `'all'` | `all` / `follows` |
-| `webdavAutoBackupFolder` | `'swipeworld'` | 安全相对路径 |
+| `webdavAutoBackupFolder` | `'swipeflow'` | 安全相对路径 |
 | `webdavAutoBackupKeep` | `7` | 1..100 |
 | `webdavAutoBackupIncludeAccounts` | `false` | — |
 
 ### 文件名和保留
 
-- 全部：`swipeworld_auto_YYYY-MM-DDTHH_MM_SS.txt`
-- 仅关注：`swipeworld_favorites_auto_YYYY-MM-DDTHH_MM_SS.txt`
-- 保留只匹配严格正则 `^swipeworld(?:_favorites)?_auto_<时间>\.txt$`，按文件名时间从新到旧保留 N 份，手动备份不匹配。
+- 全部：`swipeflow_auto_YYYY-MM-DDTHH_MM_SS.txt`
+- 仅关注：`swipeflow_favorites_auto_YYYY-MM-DDTHH_MM_SS.txt`
+- 保留只匹配严格正则 `^swipeflow(?:_favorites)?_auto_<时间>\.txt$`，按文件名时间从新到旧保留 N 份，手动备份不匹配。
 
 ### 目录
 
@@ -53,23 +53,23 @@
 | 文件 | 职责 |
 |---|---|
 | `packages/live_store/lib/src/settings/settings.dart` | 6 个设置 |
-| `apps/swipe_world/lib/shared/backup/backup_files.dart` | `autoBackupFileName`、`isAutoBackupFile` |
-| `apps/swipe_world/lib/shared/backup/backup_data.dart` | `exportBackup(includeSensitiveData:)` |
-| `apps/swipe_world/lib/features/web_dav/web_dav_client.dart` | `_send(accept:)`、`ensureFolder` |
-| `apps/swipe_world/lib/features/web_dav/web_dav_auto_backup.dart` | 目录解析、到期/退避、上传、保留、meta |
-| `apps/swipe_world/lib/features/web_dav/web_dav_auto_backup_scheduler.dart` | 前台定时、生命周期、通知 |
-| `apps/swipe_world/lib/app/startup.dart` | 主窗口启动和释放 |
+| `apps/swipe_flow/lib/shared/backup/backup_files.dart` | `autoBackupFileName`、`isAutoBackupFile` |
+| `apps/swipe_flow/lib/shared/backup/backup_data.dart` | `exportBackup(includeSensitiveData:)` |
+| `apps/swipe_flow/lib/features/web_dav/web_dav_client.dart` | `_send(accept:)`、`ensureFolder` |
+| `apps/swipe_flow/lib/features/web_dav/web_dav_auto_backup.dart` | 目录解析、到期/退避、上传、保留、meta |
+| `apps/swipe_flow/lib/features/web_dav/web_dav_auto_backup_scheduler.dart` | 前台定时、生命周期、通知 |
+| `apps/swipe_flow/lib/app/startup.dart` | 主窗口启动和释放 |
 
 ## 测试
 
-- `apps/swipe_world/test/features/web_dav/web_dav_auto_backup_test.dart`
-- `apps/swipe_world/test/features/web_dav/web_dav_auto_backup_scheduler_test.dart`
-- `apps/swipe_world/test/features/web_dav/web_dav_page_test.dart`（对话框和 FakeDav MKCOL）
+- `apps/swipe_flow/test/features/web_dav/web_dav_auto_backup_test.dart`
+- `apps/swipe_flow/test/features/web_dav/web_dav_auto_backup_scheduler_test.dart`
+- `apps/swipe_flow/test/features/web_dav/web_dav_page_test.dart`（对话框和 FakeDav MKCOL）
 - `packages/live_store/test/settings_defaults_test.dart`
 
 ## 真机/桌面验证
 
-1. 本机临时 WebDAV，目录设 `backup/swipeworld`，间隔 1 小时，启用；首次立即上传，逐层建目录，弹成功通知。
+1. 本机临时 WebDAV，目录设 `backup/swipeflow`，间隔 1 小时，启用；首次立即上传，逐层建目录，弹成功通知。
 2. 手动“备份到当前目录”仍上传到当前目录，自动文件不受影响。
 3. 预置多份自动文件和一份手动文件，上传后只删最旧的自动文件。
 4. 密码错误：本次运行第一次失败弹一次原因，之后只日志；修正后恢复。

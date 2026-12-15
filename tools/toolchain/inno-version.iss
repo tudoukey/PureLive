@@ -7,7 +7,7 @@
 #endif
 
 [Setup]
-AppName=SwipeWorld compiler check
+AppName=SwipeFlow compiler check
 AppVersion=0.0.0
 CreateAppDir=no
 Uninstallable=no

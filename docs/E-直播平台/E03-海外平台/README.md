@@ -1,13 +1,13 @@
 # E03 海外平台
 
-2 个海外平台的适配器：Twitch、YouTube。在国内要用户开代理（应用代理走请求，播放代理走媒体，`apps/swipe_world/lib/app/platforms.dart:13-48`）；几个平台的取流是“配方”（会话型输入）而不是地址。
+2 个海外平台的适配器：Twitch、YouTube。在国内要用户开代理（应用代理走请求，播放代理走媒体，`apps/swipe_flow/lib/app/platforms.dart:13-48`）；几个平台的取流是“配方”（会话型输入）而不是地址。
 
 ## 范围
 
 - 包括：`packages/live_core/lib/src/sites/{twitch,youtube}/`，它们在 `platforms.dart` 的构造，样本和测试；3.x 关注身份的迁移规则（YouTube 按主播，`platforms.dart:265-277`）。
 - 不包括（归哪里）：
   - 弹幕协议 → [D01](../../D-弹幕/D01-平台弹幕协议/README.md)（D01.9 Twitch、D01.20 YouTube）。
-  - 会话型输入的打开在 `packages/live_media/lib/src/inputs/recipes.dart` → G 组；录制 → H 组；Twitch 的 Android TLS 和浏览器令牌后备 的原生 HTTP 通道（`apps/swipe_world/lib/platform/native_http.dart:16`）→ Q 组。
+  - 会话型输入的打开在 `packages/live_media/lib/src/inputs/recipes.dart` → G 组；录制 → H 组；Twitch 的 Android TLS 和浏览器令牌后备 的原生 HTTP 通道（`apps/swipe_flow/lib/platform/native_http.dart:16`）→ Q 组。
   - 平台层新数据接到界面（Twitch Cookie 提示和编码 实际档名 控制连接接手 名字颜色和徽章）→ [E06.2](../E06-平台层升级/E06.2-平台层新数据接到界面/README.md)； 的 Windows 通道 → X01.2。
 
 ## 现状：做到哪、怎么工作的
@@ -19,7 +19,7 @@
 | Twitch | 直播和未开播 | 完成 | 登录名（不分大小写） | GraphQL 有 Android TLS、浏览器两个后备；按语言筛选（`twitchLanguages`） |
 | YouTube | 只搜直播中 | 无（推荐是“直播”频道页） | 频道（23-1） | 3.x 的视频号关注启动时迁移 |
 
-- 内部怎么工作：和 E01、E02 一样分解析、编排两层。取流有三种：普通线路（地址 + 请求头 + 租期）；带中转的 HLS（播放层的 `LoopbackRelay` 加每个路径的 Cookie）；配方 `LivePlayUrlResolution.owned(...)`（：平台层只给参数，播放和录制各自用 `RecipeOpener` 打开，`apps/swipe_world/lib/app/recording.dart:31-36`）。代理：请求按平台走应用代理，媒体走播放代理（3.x 同样分开） 的 WebSocket 按 `proxy` 策略连。
+- 内部怎么工作：和 E01、E02 一样分解析、编排两层。取流有三种：普通线路（地址 + 请求头 + 租期）；带中转的 HLS（播放层的 `LoopbackRelay` 加每个路径的 Cookie）；配方 `LivePlayUrlResolution.owned(...)`（：平台层只给参数，播放和录制各自用 `RecipeOpener` 打开，`apps/swipe_flow/lib/app/recording.dart:31-36`）。代理：请求按平台走应用代理，媒体走播放代理（3.x 同样分开） 的 WebSocket 按 `proxy` 策略连。
 - 完成度（和 3.x 对照）：3.x 的功能都在；UPGRADES 第 8 节在 2026-09-29～10-01 落地；
 
 ## 代码地图
@@ -29,7 +29,7 @@
 | Twitch | `twitch/`（1569） | 56 / 55 | 26 | 1029 | [E03.2](E03.2-Twitch/README.md) |
 | YouTube | `youtube/`（2160） | 46 / 56 | 27 | 1020 | [E03.10](E03.10-YouTube/README.md) |
 
-应用：`apps/swipe_world/lib/app/platforms.dart`（构造、代理策略 `:13-48`、`PlatformDeps.twitchFallbacks:121`、 `:126`）；`apps/swipe_world/lib/app/bootstrap.dart:175-179`（Twitch 后备 的原生通道在启动时给）；`packages/live_media/lib/src/inputs/recipes.dart`（配方打开器）。
+应用：`apps/swipe_flow/lib/app/platforms.dart`（构造、代理策略 `:13-48`、`PlatformDeps.twitchFallbacks:121`、 `:126`）；`apps/swipe_flow/lib/app/bootstrap.dart:175-179`（Twitch 后备 的原生通道在启动时给）；`packages/live_media/lib/src/inputs/recipes.dart`（配方打开器）。
 
 ## 3.x 基线
 

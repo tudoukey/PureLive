@@ -20,7 +20,7 @@
 - `features/live_play/dialogs/playback_info_panel.dart`
 - `features/live_play/live_play_page.dart`
 - `assets/translations/zh.json`、`en.json`
-- 测试：`apps/swipe_world/test/features/live_play/playback_info_test.dart`、`playback_info_panel_test.dart`，更新菜单布局测试
+- 测试：`apps/swipe_flow/test/features/live_play/playback_info_test.dart`、`playback_info_panel_test.dart`，更新菜单布局测试
 
 ## 未做/待验证
 

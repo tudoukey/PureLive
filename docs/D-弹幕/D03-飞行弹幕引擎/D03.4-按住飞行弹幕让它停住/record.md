@@ -21,11 +21,11 @@
 
 ## 改了哪些文件
 
-- `apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`
-- `apps/swipe_world/lib/features/live_play/player/player_view.dart`
-- `apps/swipe_world/lib/shared/danmaku/danmaku_settings_content.dart`、`apps/swipe_world/lib/features/settings/settings_catalog.dart`
+- `apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart`
+- `apps/swipe_flow/lib/features/live_play/player/player_view.dart`
+- `apps/swipe_flow/lib/shared/danmaku/danmaku_settings_content.dart`、`apps/swipe_flow/lib/features/settings/settings_catalog.dart`
 - `packages/live_store/lib/src/settings/settings.dart`
-- `apps/swipe_world/assets/translations/zh.json`、`en.json`
+- `apps/swipe_flow/assets/translations/zh.json`、`en.json`
 - `docs/inventory/OWNERS.toml`（`holdDanmakuOnPress` 归 A08，和点按、长按开关一样）、`tools/docs/settings_audit_notes.py`；重新生成 J01.2 的 `settings.md`（221 个设置）
 - 测试：见下
 
@@ -38,10 +38,10 @@
 ## 测试
 
 - 新增 5 个用例，改了 4 个：
-  - `apps/swipe_world/test/shared/danmaku_overlay_test.dart` 新增 2 个：“钉住的那一条 2 秒不动、另一条照飞 240 像素、`messageAt` 还找得到它；放开后 0.5 秒走 60 像素；整层停住时钉住再放开不跳；撤回后不再钉着”；“只有一条轨道时钉着它，新弹幕等 2 秒也不进（不钉时 1 秒后就能进），放开后马上进”。
-  - `apps/swipe_world/test/features/live_play/live_play_page_test.dart` 新增 2 个：“默认关：按住 0.3 秒它照飞”；“开了：按住它不动、别的照飞、整层不停；抬手后不再钉着，单击照旧在等双击时间过后打开它的面板，关面板后它接着飞；长按打开面板、整层停住，抬手后不再钉着；从它上面拖 40 像素就放开；双击只切全屏、面板不出”。
-  - `apps/swipe_world/test/features/live_play/live_play_popups_test.dart`：弹幕设置面板的逐项标题表加了这一行；在“长按”下面、有说明、默认关、点了存进设置。
-  - `apps/swipe_world/test/features/settings/settings_danmaku_test.dart` 新增 1 个：设置 → 弹幕有这个开关，点了是设置；搜索“按住”在“弹幕 › 画面弹幕交互”下。
+  - `apps/swipe_flow/test/shared/danmaku_overlay_test.dart` 新增 2 个：“钉住的那一条 2 秒不动、另一条照飞 240 像素、`messageAt` 还找得到它；放开后 0.5 秒走 60 像素；整层停住时钉住再放开不跳；撤回后不再钉着”；“只有一条轨道时钉着它，新弹幕等 2 秒也不进（不钉时 1 秒后就能进），放开后马上进”。
+  - `apps/swipe_flow/test/features/live_play/live_play_page_test.dart` 新增 2 个：“默认关：按住 0.3 秒它照飞”；“开了：按住它不动、别的照飞、整层不停；抬手后不再钉着，单击照旧在等双击时间过后打开它的面板，关面板后它接着飞；长按打开面板、整层停住，抬手后不再钉着；从它上面拖 40 像素就放开；双击只切全屏、面板不出”。
+  - `apps/swipe_flow/test/features/live_play/live_play_popups_test.dart`：弹幕设置面板的逐项标题表加了这一行；在“长按”下面、有说明、默认关、点了存进设置。
+  - `apps/swipe_flow/test/features/settings/settings_danmaku_test.dart` 新增 1 个：设置 → 弹幕有这个开关，点了是设置；搜索“按住”在“弹幕 › 画面弹幕交互”下。
   - `packages/live_store/test/danmaku_new_settings_test.dart`（D05.2 加的文件改了名，原来叫 `danmaku_on_screen_test.dart`）加 1 个：默认关、`danmaku` 一节、跟备份往返、3.x 备份没有它时保持关；`settings_defaults_test.dart` 的 `newInV4` 加一行。
 - 默认值下行为不变的证据：原来的 F.2b、A07.14、A08.9 的手势用例（单击、双击、长按、暂停时单击）一行没改照样通过；新的“默认关”用例。
 - 测试里遇到的坑：同一个用户的同一句话 2.5 秒（真实时间）内只过一次（`DanmakuMessageGate` 的去重），所以“开了”那个用例每次 `fly` 用不同的用户名。
@@ -49,11 +49,11 @@
 
 ## 门禁
 
-- 2026-10-08 本机 `bash tools/gate/gate.sh --all`（D05.2 和 D03.4 两个提交的内容一起）：`gate: passed`。第一次跑时 `apps/swipe_world analyze` 报了一条 `avoid_escaping_inner_quotes`（本任务新加的测试名），改成双引号后重跑通过。
+- 2026-10-08 本机 `bash tools/gate/gate.sh --all`（D05.2 和 D03.4 两个提交的内容一起）：`gate: passed`。第一次跑时 `apps/swipe_flow analyze` 报了一条 `avoid_escaping_inner_quotes`（本任务新加的测试名），改成双引号后重跑通过。
 
 ## 真机上要看的
 
-K90（`com.tudoukey.swipeworld.v4dev`，每次点按前确认前台是测试包）：
+K90（`com.tudoukey.swipeflow.v4dev`，每次点按前确认前台是测试包）：
 
 1. 覆盖安装后先不改设置，进一个弹幕多的直播间（哔哩哔哩或斗鱼热门），手指按住一条飞过的弹幕 1 秒：它照常飞走（和装这个版本之前一样）。
 2. 点画面调出控制层 → 点“弹幕设置”按钮 → “画面弹幕交互”一组：在“长按画面弹幕打开屏蔽操作”下面有“按住飞行弹幕让它停住”，下面一行说明，开关是关的。把它打开，关掉面板。

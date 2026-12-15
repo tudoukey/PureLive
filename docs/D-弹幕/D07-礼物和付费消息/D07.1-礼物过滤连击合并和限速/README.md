@@ -16,10 +16,10 @@
 
 | 方面 | 3.x | 现在（V03.5 的行号，master `87dd63729`） | 要做到 |
 |---|---|---|---|
-| 过滤 | 不上报礼物 | `DanmakuMessageFilter.accepts` 非聊天直接放行（`packages/live_danmaku/lib/src/filters/message_filter.dart:105`）；控制器的礼物分支不调过滤（`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:1148-1151`）。上游对礼物查屏蔽（`upstream/master:lib/domains/live/presentation/playback/controllers/danmaku_controller.dart:230`） | 礼物过屏蔽用户、屏蔽词、去重闸门（年龄、重复） |
+| 过滤 | 不上报礼物 | `DanmakuMessageFilter.accepts` 非聊天直接放行（`packages/live_danmaku/lib/src/filters/message_filter.dart:105`）；控制器的礼物分支不调过滤（`apps/swipe_flow/lib/features/live_play/logic/room_controller.dart:1148-1151`）。上游对礼物查屏蔽（`upstream/master:lib/domains/live/presentation/playback/controllers/danmaku_controller.dart:230`） | 礼物过屏蔽用户、屏蔽词、去重闸门（年龄、重复） |
 | 合并 | — | 一条礼物一行；斗鱼 `S13-live` 60 秒 125 条 `dgb`，119 条是“粉丝荧光棒”的连击（`hits` > 1） | 5 秒内同一连击合成一行 |
-| 行数 | — | 礼物和聊天共用 `ChatFeed` 500 行（`apps/swipe_world/lib/features/live_play/danmaku/chat_feed.dart:107`） | 礼物最多 150 行，先丢最老的礼物行 |
-| 基准 | — | `apps/swipe_world/test/features/live_play/chat_benchmark_test.dart` 只有聊天 | 加“每秒 50 条礼物” |
+| 行数 | — | 礼物和聊天共用 `ChatFeed` 500 行（`apps/swipe_flow/lib/features/live_play/danmaku/chat_feed.dart:107`） | 礼物最多 150 行，先丢最老的礼物行 |
+| 基准 | — | `apps/swipe_flow/test/features/live_play/chat_benchmark_test.dart` 只有聊天 | 加“每秒 50 条礼物” |
 
 ## 方案
 

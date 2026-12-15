@@ -8,7 +8,7 @@ import 'package:remixicon/remixicon.dart';
 /// from `AppIcons`; these are the TV shell's own and the shared components
 /// the TV draws first (the card dialog, the status page, the tag dialog).
 abstract final class TvIcons {
-  // ---- the side menu (SwipeWorld_TV `TvMenuType`); the phone's glyphs where
+  // ---- the side menu (SwipeFlow_TV `TvMenuType`); the phone's glyphs where
   // the phone has the same destination (A17.2 c4) ----
 
   /// Follows.
@@ -75,7 +75,7 @@ abstract final class TvIcons {
   static const IconData menuExpand = Remix.side_bar_line;
 
   /// The icons a side menu entry can take instead of its own (A17.9-31,
-  /// SwipeWorld_TV "选择图标"), by a stored name.
+  /// SwipeFlow_TV "选择图标"), by a stored name.
   static const Map<String, IconData> menuChoices = {
     'heart': Remix.heart_3_line,
     'star': Remix.star_line,
@@ -150,7 +150,7 @@ abstract final class TvIcons {
   /// The "录播" chip of a replay (3.x `Icons.videocam_rounded`).
   static const IconData replay = Icons.videocam_rounded;
 
-  /// "All platforms" in a platform tab row (SwipeWorld_TV `Icons.apps_rounded`).
+  /// "All platforms" in a platform tab row (SwipeFlow_TV `Icons.apps_rounded`).
   static const IconData allPlatforms = Icons.apps_rounded;
 
   /// Set a room's tags (3.x `Remix.price_tag_3_line`).

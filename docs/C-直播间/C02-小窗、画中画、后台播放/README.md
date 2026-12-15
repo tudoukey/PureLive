@@ -14,7 +14,7 @@
   - 冷门播放设置里和离开、小窗有关的：播放器留给下一个房间、小窗跟随竖屏源（C02.1）。
 - 不包括（归哪里）：
   - 小窗、画中画窗口、通知的样子 → A07.8、A14.1。
-  - `MainActivity.kt` 的 `swipe_world/pip`、`swipe_world/background_playback`、`swipe_world/device_controls` 原生实现 → O02、O01；画中画回来后控制条的复验 → O02.1。
+  - `MainActivity.kt` 的 `swipe_flow/pip`、`swipe_flow/background_playback`、`swipe_flow/device_controls` 原生实现 → O02、O01；画中画回来后控制条的复验 → O02.1。
   - 纯音频和音量的播放层 → G05；录制的前台服务 → O01、H。
   - 小窗拖角改尺寸、尺寸设置、画中画弹幕随窗口缩放（新功能提议）→ V01.5。
 
@@ -46,12 +46,12 @@
 
 ## 代码地图
 
-`apps/swipe_world/lib/features/live_play/` 下：
+`apps/swipe_flow/lib/features/live_play/` 下：
 
 | 文件 | 职责 |
 |---|---|
 | `logic/mini_window.dart`（259 行） | 小窗的规则，不含组件：`MiniKind`、`MiniStatus` 和 `miniStatusOf`、`expectedPictureSize`、`miniPictureSize`（:83，竖屏不跟随时 9:16）、`inAppMiniSize` 和 `inAppMiniOffset`（大小、位置）、`shouldFloatOnLeave`（离开时转不转小窗）、`shouldAutoEnterPip`（自动画中画的条件）、`CompactDanmakuMetrics` 和 `compactDanmakuFps`（小窗弹幕字号、速度、帧率）、`withoutEmoteCodes`（纯文字） |
-| `logic/background_playback.dart`（517 行） | `PictureInPicture`（:42，`swipe_world/pip`：`supported`、`availability`、`enter`、`openSettings`、`setAutoEnter`、窗口按钮 `bindPlayback`、`active`）；`DeviceControls`（:180，`swipe_world/device_controls`：媒体音量、窗口亮度）；`BackgroundKeepAlive`（:233，`swipe_world/background_playback` 的唤醒锁和 Wi-Fi 锁）；`mediaControls`（:276）和 `RoomMediaNotification`（:299，audio_service 的通知）；`RoomBackgroundPolicy`（:393：`_syncNotification` :431、`onHidden` :472、`onResumed` :493） |
+| `logic/background_playback.dart`（517 行） | `PictureInPicture`（:42，`swipe_flow/pip`：`supported`、`availability`、`enter`、`openSettings`、`setAutoEnter`、窗口按钮 `bindPlayback`、`active`）；`DeviceControls`（:180，`swipe_flow/device_controls`：媒体音量、窗口亮度）；`BackgroundKeepAlive`（:233，`swipe_flow/background_playback` 的唤醒锁和 Wi-Fi 锁）；`mediaControls`（:276）和 `RoomMediaNotification`（:299，audio_service 的通知）；`RoomBackgroundPolicy`（:393：`_syncNotification` :431、`onHidden` :472、`onResumed` :493） |
 | `logic/room_runtime.dart` | `FloatingRoom`：应用内小窗持有的房间（见 [C01](../C01-进房和房间逻辑/README.md)） |
 | `logic/player_standby.dart` | 离开时留播放器（见 C01） |
 | `mini/room_mini_window.dart`（328 行） | `RoomMiniWindow`（:31）：小窗按钮做什么（`enter` :123、Android 画中画 `_enterPip` :132、桌面小窗）、`compact`（:75，页面只画播放器）、比例 `_pictureSize`（:106）；`_AutoPip`（:256）跟着设置、路由和播放状态登记自动画中画；`showPipDisabledToast`（:316）；`RoomMiniScope` |
@@ -59,7 +59,7 @@
 | `mini/mini_player.dart`（616 行） | `MiniPlayerSurface`（:47）：三种小窗共用的画面和按钮（回直播间、关闭、中间播放/暂停或刷新、桌面的置顶和滚轮音量）、状态层、纯音频封面 |
 | `mini/compact_danmaku.dart`（220 行） | `CompactDanmakuLayer`（:24）：小窗弹幕（“小窗弹幕”页的设置），单独一层，不重画画面；暂停时照“暂停时的弹幕”设置停住或继续飞 |
 
-测试（`apps/swipe_world/test/`）：
+测试（`apps/swipe_flow/test/`）：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
@@ -95,7 +95,7 @@
 
 ## 测试和验证
 
-- 自动测试：`cd apps/swipe_world && flutter test test/features/live_play/live_play_mini_window_test.dart test/features/live_play/live_play_more_test.dart test/platform/system_surfaces_test.dart`。原生进出画中画、通知、锁只能测到通道的调用。
+- 自动测试：`cd apps/swipe_flow && flutter test test/features/live_play/live_play_mini_window_test.dart test/features/live_play/live_play_more_test.dart test/platform/system_surfaces_test.dart`。原生进出画中画、通知、锁只能测到通道的调用。
 - 真机：[CHECKLIST](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 1 节第 10（后台播放和通知）、11（画中画）、12（应用内小窗）条。
 
 ## 路线

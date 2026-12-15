@@ -18,7 +18,7 @@
 
 ## 现状（读代码得出）
 
-- `apps/swipe_world/lib/features/live_play/local_interaction/local_gift_effect.dart`：`LocalGiftLayer`（`:13`）、`LocalGiftBanner`（`:54-123`）；画面上的位置 `features/live_play/player/player_view.dart`（V03.6 写 `:829`）。
+- `apps/swipe_flow/lib/features/live_play/local_interaction/local_gift_effect.dart`：`LocalGiftLayer`（`:13`）、`LocalGiftBanner`（`:54-123`）；画面上的位置 `features/live_play/player/player_view.dart`（V03.6 写 `:829`）。
 - `logic/local_interaction.dart` 的 `sendGift`：`data['effect']` = `full` / `ticker` / `none`、`big`。
 - 设置 `packages/live_store/lib/src/settings/settings.dart:1264`（`localInteraction.enableGiftEffects`）；设置页 `local_interaction/local_interaction_settings_page.dart` 的“画面上”一组。
 - 参考 `~/ref/flame_barrage/lib/src/effect/motion/`（见 README 的表）。
@@ -70,7 +70,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；`apps/swipe_world` 全部 `flutter test`；推送前 `bash tools/gate/gate.sh --all`；profile 构建在门禁不跑的时候做。
+- `source ~/tools/swipeflow-env.sh`；`apps/swipe_flow` 全部 `flutter test`；推送前 `bash tools/gate/gate.sh --all`；profile 构建在门禁不跑的时候做。
 - 分支 `ai/D08.5`；每个阶段一次提交，信息以 `[D08.5]` 开头（英文）；不推 master。
 
 ## 停下时（额度或时间不够）

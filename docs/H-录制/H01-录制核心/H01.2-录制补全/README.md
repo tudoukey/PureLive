@@ -14,7 +14,7 @@
 
 | 方面 | 3.x（`v3.2.11`） | 做之前 | 现在 |
 |---|---|---|---|
-| 录制弹幕 | `recorder/services/recording_danmaku_service.dart`（241 行）：每次尝试一个 B 站 XML，结束时才写 `</i>`，不看屏蔽词 | 没有，设置页“同时录制弹幕”不可开 | `packages/live_record/lib/src/chat.dart`：`RecordChatRecorder` + `RecordChatWriter`，每 2 秒写入并重写 `</i>`，用屏蔽词和屏蔽用户过滤；连接器 `apps/swipe_world/lib/app/recording.dart:43` |
+| 录制弹幕 | `recorder/services/recording_danmaku_service.dart`（241 行）：每次尝试一个 B 站 XML，结束时才写 `</i>`，不看屏蔽词 | 没有，设置页“同时录制弹幕”不可开 | `packages/live_record/lib/src/chat.dart`：`RecordChatRecorder` + `RecordChatWriter`，每 2 秒写入并重写 `</i>`，用屏蔽词和屏蔽用户过滤；连接器 `apps/swipe_flow/lib/app/recording.dart:43` |
 | HLS 预取和保留窗口 | `hls_prefetch_*`、`hls_retained_*`、`hls_low_latency.dart` 等约 2900 行 | 没有，FFmpeg 一次只取一段，慢 CDN 和短窗口会漏段 | `packages/live_media/lib/src/relay/hls_window.dart`（`HlsMediaWindow`，约 400 行），录制的中继默认打开 |
 | 录制设置的存储 | Hive 19 个键，不进备份 | `meta['recorder.settings']` 一个 JSON | `live_store` 设置注册表 `Settings.recordXxx`（`packages/live_store/lib/src/settings/settings.dart:908` 起，键名沿用 3.x），进备份的 `recorder` 分区，录制目录不进备份 |
 | 打开录制文件夹（Android） | android_intent 发文件夹意图，打不开时没反应（`recorder_controller.dart:1599-1601`） | 复制路径 | `android_intent_plus` 发 DocumentsUI 的文件夹意图；应用专属目录直接复制路径并说明（`features/recorder/recorder_page.dart:28-63`、`platform/plugins.dart:70` 起） |

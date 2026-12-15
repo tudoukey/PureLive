@@ -55,7 +55,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；分支 `ai/A02.4`；提交以 `[A02.4]` 开头；不推 master。
+- `source ~/tools/swipeflow-env.sh`；分支 `ai/A02.4`；提交以 `[A02.4]` 开头；不推 master。
 
 ## 停下时
 

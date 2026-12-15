@@ -18,7 +18,7 @@
 
 **3.x**（`git show v3.2.11:lib/modules/live_play/widgets/video_player/video_controller_panel.dart`）：画面的 `GestureDetector` 同时挂 `onTap` 和 `onDoubleTap`（`:196-249`）。Flutter 的单击识别器要等双击识别器放弃（300 毫秒）才回调 `onTap`，`onTap` 里才判断点没点中弹幕（`:213-215` 的 `handleDanmakuPointer`）。所以：单击弹幕慢 300 毫秒打开操作面板；双击弹幕直接全屏，面板从没出现。
 
-**现在（v4，A07.11 c1 之后）**（`apps/swipe_world/lib/features/live_play/` 省略前缀）：
+**现在（v4，A07.11 c1 之后）**（`apps/swipe_flow/lib/features/live_play/` 省略前缀）：
 
 - `player/player_view.dart:333-366` 的 `_onTap`：手指抬起时立即生效；按下时已经记下点中的弹幕（`:653-656` 的 `onTapDown` → `_tapHit`，`:416-438` 的 `_danmakuAt`）。点中弹幕时调 `_tapMessage`（`:389-398`）立即打开面板，并把“关掉这个面板”记成撤销动作 `_undoTap`。
 - 300 毫秒、100 以内来了第二下（`:338-350`）：先调撤销（关面板），再 `widget.onToggleFullscreen()`。

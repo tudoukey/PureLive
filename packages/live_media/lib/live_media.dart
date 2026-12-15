@@ -1,4 +1,4 @@
-/// Playback core of SwipeWorld, independent of the player engine
+/// Playback core of SwipeFlow, independent of the player engine
 /// (docs/G-播放/G01-引擎/G01.1-播放核心/record.md): sources and plans, engine inputs, the
 /// loopback relay (FLV splicing and HEVC rewriting, HLS with cookies,
 /// descrambling and renewal), the source transaction, line and decoder

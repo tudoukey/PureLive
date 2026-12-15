@@ -5,9 +5,9 @@
 ## 范围
 
 - 管什么：
-  - 平台弹幕协议（D01）：`packages/live_danmaku`（纯 Dart）的连接框架和 5 个平台的实现，应用里的平台登记（`apps/swipe_world/lib/app/platforms.dart:196`），连接状态变成聊天里的系统行；哔哩哔哩访客昵称提示、粉丝牌和头像。
-  - 过滤和屏蔽（D02）：`packages/live_danmaku/lib/src/filters/` 的去重闸门、屏蔽、合并重复、相似度，屏蔽表的存储（`packages/live_store/lib/src/block_lists.dart`），打码昵称不能屏蔽（`apps/swipe_world/lib/shared/danmaku/masked_blocks.dart`）。
-  - 飞行弹幕引擎（D03）：`apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`（直播间、小窗、多画面、电视共用）。
+  - 平台弹幕协议（D01）：`packages/live_danmaku`（纯 Dart）的连接框架和 5 个平台的实现，应用里的平台登记（`apps/swipe_flow/lib/app/platforms.dart:196`），连接状态变成聊天里的系统行；哔哩哔哩访客昵称提示、粉丝牌和头像。
+  - 过滤和屏蔽（D02）：`packages/live_danmaku/lib/src/filters/` 的去重闸门、屏蔽、合并重复、相似度，屏蔽表的存储（`packages/live_store/lib/src/block_lists.dart`），打码昵称不能屏蔽（`apps/swipe_flow/lib/shared/danmaku/masked_blocks.dart`）。
+  - 飞行弹幕引擎（D03）：`apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart`（直播间、小窗、多画面、电视共用）。
   - 数据流和性能（D04）：直播间控制器的弹幕分发（`features/live_play/logic/room_controller.dart`）、聊天记录 `ChatFeed`、聊天列表的跟随和定住、表情解析缓存、昵称对比度。
   - 弹幕设置生效（D05）：设置换算成弹幕层参数（`shared/danmaku/danmaku_settings.dart`、`danmaku_templates.dart`），在直播间、小窗、多画面、电视上真的生效。
   - 弹幕功能余项（D06）：清点和审查里发现的零散弹幕问题。
@@ -51,11 +51,11 @@
 | `packages/live_danmaku/lib/src/`（连接框架、`filters/`、`sites/` 5 个平台、`codec/protobuf.dart`、`exact_websocket.dart`） | 协议和过滤，纯 Dart，只依赖 `live_core`、`live_net` |
 | `packages/live_core/lib/src/live_message.dart` | 消息模型 `LiveMessage`（E05 管模型，本组用） |
 | `packages/live_store/lib/src/block_lists.dart`、`settings/settings.dart` 的弹幕一组 | 屏蔽表和弹幕设置的存储 |
-| `apps/swipe_world/lib/shared/danmaku/` | 飞行弹幕层、设置换算、观看模板、表情表、打码昵称清理（界面块 `block_manager.dart`、`danmaku_settings_content.dart`、`setting_rows.dart`、`danmaku_color_dialog.dart` 归 A08） |
-| `apps/swipe_world/lib/features/live_play/danmaku/` | `chat_feed.dart`（D04）、`chat_list.dart`（数据部分 D04，样子 A08） |
-| `apps/swipe_world/lib/features/live_play/logic/room_controller.dart` | 弹幕连接、过滤、分发（和 C01 共用这个文件） |
-| `apps/swipe_world/lib/app/platforms.dart` | 平台弹幕登记 |
-| `apps/swipe_world/lib/features/live_play/local_interaction/logic/` | 本地互动的数据和规则（D08；界面在同目录的其他文件，归 A08） |
+| `apps/swipe_flow/lib/shared/danmaku/` | 飞行弹幕层、设置换算、观看模板、表情表、打码昵称清理（界面块 `block_manager.dart`、`danmaku_settings_content.dart`、`setting_rows.dart`、`danmaku_color_dialog.dart` 归 A08） |
+| `apps/swipe_flow/lib/features/live_play/danmaku/` | `chat_feed.dart`（D04）、`chat_list.dart`（数据部分 D04，样子 A08） |
+| `apps/swipe_flow/lib/features/live_play/logic/room_controller.dart` | 弹幕连接、过滤、分发（和 C01 共用这个文件） |
+| `apps/swipe_flow/lib/app/platforms.dart` | 平台弹幕登记 |
+| `apps/swipe_flow/lib/features/live_play/local_interaction/logic/` | 本地互动的数据和规则（D08；界面在同目录的其他文件，归 A08） |
 | `fixtures/<平台>/danmaku/` | 5 个平台的弹幕样本和冻结输出 |
 
 ## 当前重点和顺序

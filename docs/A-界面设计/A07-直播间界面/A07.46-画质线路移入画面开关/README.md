@@ -29,4 +29,4 @@
 
 ## 验证
 
-自动测试见 `apps/swipe_world/test/features/live_play/live_play_layouts_test.dart` 的 A07.46 用例（手机竖屏、宽屏底栏开/关、运行时切换）。按用户要求不在本机跑测试，由 GitHub Actions `.github/workflows/test.yml`（workflow `Test`）跑定向测试和完整门禁；真机项待维护者验证。
+自动测试见 `apps/swipe_flow/test/features/live_play/live_play_layouts_test.dart` 的 A07.46 用例（手机竖屏、宽屏底栏开/关、运行时切换）。按用户要求不在本机跑测试，由 GitHub Actions `.github/workflows/test.yml`（workflow `Test`）跑定向测试和完整门禁；真机项待维护者验证。

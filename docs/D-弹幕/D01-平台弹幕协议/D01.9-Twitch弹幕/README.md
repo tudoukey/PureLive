@@ -30,7 +30,7 @@ Twitch 直播间的聊天照 3.x 用 IRC over WebSocket 拿到，有登录 Cooki
 
 | 方面 | 3.x（`~/ref/v3ref/lib/core/danmaku/twitch_danmaku.dart`） | 现在（`packages/live_danmaku/lib/src/sites/twitch.dart`） | 要做到 |
 |---|---|---|---|
-| 入口 | `TwitchDanmaku`（:9），`TwitchSite.getDanmaku()`（`core/site/twitch/twitch_site.dart:523`） | `TwitchDanmakuConnection`（:407）继承 `DanmakuSocketConnection`；应用登记在 `apps/swipe_world/lib/app/platforms.dart:212`，传应用的 `ProxyPolicy` | 一致（已做） |
+| 入口 | `TwitchDanmaku`（:9），`TwitchSite.getDanmaku()`（`core/site/twitch/twitch_site.dart:523`） | `TwitchDanmakuConnection`（:407）继承 `DanmakuSocketConnection`；应用登记在 `apps/swipe_flow/lib/app/platforms.dart:212`，传应用的 `ProxyPolicy` | 一致（已做） |
 | 地址和心跳 | `serverUrl`（:29），`heartbeatTime = 40 * 1000`（:27），心跳 :45 | `endpoint`（:127），`heartbeatInterval`（:130），`socketPolicy`（:418） | 一致 |
 | 加入 | `joinRoom`（:76），每次加入去设置里读 Cookie（`_parseCookie`，:90），匿名昵称 :82，`PASS` :84 | `join`（:151），匿名 `anonymousPassword`（:141）、`anonymousNick`（:145）；登录取自参数（E03.2 进房时从 `CookieVault` 读） | 加入行与 3.x 读同一 Cookie 的结果相同（11 种写法核对）；换 Cookie 要重新进房 |
 | Cookie 失效 | 不看 `NOTICE *`，用同一令牌每约 14 s 重连一次，永不停 | 被拒改匿名重开（`loginRejected`，:24、:210；`_loginRejected`，:477），报 `cookieExpiredNotice`（:187） | 修好（3.x 问题 1）；提示是 B-7 |

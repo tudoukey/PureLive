@@ -17,7 +17,7 @@
    - RTMP、RTSP、文件等其他协议直接交给 FFmpeg，带线路请求头和本平台代理（`-http_proxy`）。
 4. **FFmpeg**（`ffmpeg.dart`）：`FfmpegRunner`/`FfmpegExecution` 是注入接口（日志行、统计、返回码、取消），I01.1 用 v3 的 FFmpegKit 插件或桌面的 `ffmpeg` 进程实现。`FfmpegCommand.record` 和 `merge` 生成参数列表，选项逐条照 v3 `FFmpegCommandBuilder`、`VideoProcessorService`（clock-v1 分段、`-segment_list` CSV、`flush_packets=1:...:output_ts_offset=1.4`、只对网络错误和 5xx 重连、`-xerror` 合并）。失败分类（`classifyFfmpegFailure`）、介质损坏判定（`FfmpegMediaIntegrity`）、统计时间纠偏（`normalizeLiveRecordedSeconds`）照 v3。
 5. **一次录制**（`capture.dart`）：`RecordCapture` 照 v3 `FFmpegService` 的单次会话：类型化事件（`CaptureAcknowledged`、`CaptureStarted`、`CaptureProgress`、`CaptureCoverageGap`、`CaptureEnded`）。直播录制没有“正常结束”：返回 0 或 EOF 当作 CDN 断开，静默、可重试；只有用户停止算完成。停止时先关输入（中继关闭 → FFmpeg 读到结尾 → 写完最后一个分段），5 秒没结束再取消；直连输入直接取消。日志保留最后 120 行/12000 字符，并去掉地址、Cookie、签名。
-6. **分段和命名**（`segments.dart`、`naming.dart`、`storage.dart`）：目录 `<根>/<平台>/<主播>/<yyyy-MM-dd>/<HH-mm-ss>/`（可选拼音），文件 `<yyyyMMdd_HHmmss_SSS>_%06d.clock-v1.ts` 和同名 `.clock-v1.csv`，合并成 `<前缀>.mp4`（重名加 `-N`）。`SegmentClock` 校验日志后生成 concat 清单（时长取下一段的起点，不猜末尾）；`SegmentReservation` 防止同一前缀被两个写入者使用。`RecordStorage` 照 v3 `CacheService`：用户选的目录只是父目录，实际写进带标记文件的 `SwipeWorldRecords`；在用的目录受保护，不被清理。
+6. **分段和命名**（`segments.dart`、`naming.dart`、`storage.dart`）：目录 `<根>/<平台>/<主播>/<yyyy-MM-dd>/<HH-mm-ss>/`（可选拼音），文件 `<yyyyMMdd_HHmmss_SSS>_%06d.clock-v1.ts` 和同名 `.clock-v1.csv`，合并成 `<前缀>.mp4`（重名加 `-N`）。`SegmentClock` 校验日志后生成 concat 清单（时长取下一段的起点，不猜末尾）；`SegmentReservation` 防止同一前缀被两个写入者使用。`RecordStorage` 照 v3 `CacheService`：用户选的目录只是父目录，实际写进带标记文件的 `SwipeFlowRecords`；在用的目录受保护，不被清理。
 7. **合并**（`merge.dart`）：`RecordMerger.merge` 照 v3：有损坏标记的尝试直接拒绝（保留源文件）；写 `.partial`，FFmpeg 正常退出、日志无损坏、文件非空才改名提交，然后删分段和日志；超时按大小和时长算（30 秒～1 小时）。
 8. **调度**（`scheduler.dart`）：`RecordScheduler` 照 v3 `FFmpegScheduler`：先进先出，并发上限每次读设置，两次启动至少隔 5 秒，取消等待最多 20 秒。
 9. **内核**（`recorder.dart`）：`Recorder` 是 v3 `RecorderController` 去掉界面后的部分：
@@ -85,7 +85,7 @@ v3 调用方（`git grep` v3.2.11 `lib`）：`common/global/initial_services.dar
 - 一个会话里多次尝试的时长、大小累计；合并后用 MP4 实际大小替换这次分段的大小。
 - 分段日志（clock-v1）的校验和 concat 清单；只合并本次尝试的文件，3.x 旧格式只在崩溃恢复时允许。
 - 合并：损坏的尝试保留源文件；`.partial` 改名才算提交；有删不掉的分段时保留日志。
-- 目录：用户目录下建 `SwipeWorldRecords` 和标记文件；Android 私有目录不能选；在用目录不清理。
+- 目录：用户目录下建 `SwipeFlowRecords` 和标记文件；Android 私有目录不能选；在用目录不清理。
 - 调度：先进先出，同一任务只排一次，两次启动隔 5 秒。
 - 恢复：录制中被杀的任务合并分段后标为停止；开机自启三路并发检测。
 

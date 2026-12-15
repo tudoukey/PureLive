@@ -39,7 +39,7 @@
 
 | 成员 | 测试文件 | 用例（运行器 `+N`） | 行覆盖率 | 行（命中/总数） | 库文件 | 测试没加载的文件 |
 |---|---:|---:|---:|---:|---:|---:|
-| `apps/swipe_world` | 87 | 1026 | 86.1% | 29625/34423 | 292 | 4 |
+| `apps/swipe_flow` | 87 | 1026 | 86.1% | 29625/34423 | 292 | 4 |
 | `packages/live_cast` | 7 | 57 | 84.9% | 493/581 | 8 | 0 |
 | `packages/live_core` | 78 | 3666 | 98.4% | 19096/19410 | 90 | 2 |
 | `packages/live_danmaku` | 38 | 1595 | 98.7% | 7223/7315 | 45 | 0 |
@@ -97,7 +97,7 @@
 
 | 成员 | 目录 | 行覆盖率 | 行（命中/总数） | 文件（加载/全部） |
 |---|---|---:|---:|---:|
-| `apps/swipe_world` | `lib/main.dart` | 0.0% | 0/0 | 0/1 |
+| `apps/swipe_flow` | `lib/main.dart` | 0.0% | 0/0 | 0/1 |
 | `tools/live_cli` | `lib/src/probe` | 0.0% | 0/59 | 1/1 |
 | `tools/live_cli` | `lib/src` | 19.2% | 15/78 | 1/1 |
 | `packages/live_media` | `lib/src/inputs` | 19.7% | 14/71 | 1/1 |
@@ -110,11 +110,11 @@
 | `tools/live_cli` | `lib/src` | 19.2% | 15/78 | 1/1 |
 | `packages/live_media` | `lib/src/inputs` | 19.7% | 14/71 | 1/1 |
 | `tools/check_latest` | `lib` | 38.2% | 47/123 | 1/1 |
-| `apps/swipe_world` | `lib/platform` | 50.7% | 363/716 | 11/11 |
-| `apps/swipe_world` | `lib/features/backup` | 55.4% | 326/588 | 4/4 |
+| `apps/swipe_flow` | `lib/platform` | 50.7% | 363/716 | 11/11 |
+| `apps/swipe_flow` | `lib/features/backup` | 55.4% | 326/588 | 4/4 |
 | `packages/live_vod` | `lib/src` | 58.1% | 660/1135 | 9/9 |
-| `apps/swipe_world` | `lib/routes` | 70.3% | 121/172 | 5/6 |
-| `apps/swipe_world` | `lib/app` | 71.1% | 1913/2690 | 30/30 |
+| `apps/swipe_flow` | `lib/routes` | 70.3% | 121/172 | 5/6 |
+| `apps/swipe_flow` | `lib/app` | 71.1% | 1913/2690 | 30/30 |
 | `packages/live_ui` | `lib/src/theme` | 71.3% | 346/485 | 7/8 |
 
 ### 0% 的文件
@@ -123,14 +123,14 @@
 
 | 成员 | 文件 | 情况 |
 |---|---|---|
-| `apps/swipe_world` | `lib/features/backup/file_browser.dart` | 0/87 行 |
-| `apps/swipe_world` | `lib/features/settings/loading_style_names.dart` | 没加载 |
-| `apps/swipe_world` | `lib/main.dart` | 没加载 |
-| `apps/swipe_world` | `lib/platform/plugins.dart` | 0/46 行 |
-| `apps/swipe_world` | `lib/platform/secret_cipher.dart` | 0/29 行 |
-| `apps/swipe_world` | `lib/routes/route_path.dart` | 没加载 |
-| `apps/swipe_world` | `lib/shared/under_construction.dart` | 没加载 |
-| `apps/swipe_world` | `lib/tv/pages/tv_area_rooms_page.dart` | 0/63 行 |
+| `apps/swipe_flow` | `lib/features/backup/file_browser.dart` | 0/87 行 |
+| `apps/swipe_flow` | `lib/features/settings/loading_style_names.dart` | 没加载 |
+| `apps/swipe_flow` | `lib/main.dart` | 没加载 |
+| `apps/swipe_flow` | `lib/platform/plugins.dart` | 0/46 行 |
+| `apps/swipe_flow` | `lib/platform/secret_cipher.dart` | 0/29 行 |
+| `apps/swipe_flow` | `lib/routes/route_path.dart` | 没加载 |
+| `apps/swipe_flow` | `lib/shared/under_construction.dart` | 没加载 |
+| `apps/swipe_flow` | `lib/tv/pages/tv_area_rooms_page.dart` | 0/63 行 |
 | `packages/live_core` | `lib/src/input_recipe.dart` | 没加载 |
 | `packages/live_core` | `lib/src/legacy_placeholders.dart` | 没加载 |
 | `packages/live_net` | `lib/src/live_http.dart` | 没加载 |
@@ -149,7 +149,7 @@
 
 | 范围 | 文件 | 固定等待 | 后面直接断言 |
 |---|---:|---:|---:|
-| `apps/swipe_world/test` | 48 | 799 | 495 |
+| `apps/swipe_flow/test` | 48 | 799 | 495 |
 | `packages/live_danmaku/test` | 29 | 190 | 145 |
 | `packages/live_net/test` | 3 | 10 | 7 |
 | `packages/live_store/test` | 2 | 4 | 3 |
@@ -166,10 +166,10 @@
 | 位置 | 等多久 | 为什么危险 |
 |---|---|---|
 | `packages/live_net/test/socket_test.dart:154`、`:200` | 10 毫秒 | 关掉假通道或放开握手后只等 10 毫秒就断言失败回调、关闭次数；同文件已经有 `_eventually`，没用上 |
-| `apps/swipe_world/test/features/live_play/live_play_controller_test.dart`（`settle()` 49 处，`:110` 定义） | 20 毫秒 | 直播间控制器的启动链（取房间、选清晰度、写历史、连弹幕）全靠 20 毫秒，S01.1 修过的 `remote_sync_test` 是同一种写法 |
-| `apps/swipe_world/test/features/multiview/multiview_controller_test.dart`（`_settle()` 11 处，`:13` 定义） | 20 毫秒 | 多画面分配、静音切换后等 20 毫秒看音量 |
-| `apps/swipe_world/test/features/live_play/live_play_popups_test.dart:622`、`:640`、`:649` | 5 轮 × 10 毫秒 | 录制面板选清晰度、自动录制后的弹窗 |
-| `apps/swipe_world/test/features/search/search_test.dart`（17 处直接断言，`submit()` `:360` 定义） | 50 毫秒 | 多平台并发搜索、写搜索记录后马上看结果和失败横幅 |
+| `apps/swipe_flow/test/features/live_play/live_play_controller_test.dart`（`settle()` 49 处，`:110` 定义） | 20 毫秒 | 直播间控制器的启动链（取房间、选清晰度、写历史、连弹幕）全靠 20 毫秒，S01.1 修过的 `remote_sync_test` 是同一种写法 |
+| `apps/swipe_flow/test/features/multiview/multiview_controller_test.dart`（`_settle()` 11 处，`:13` 定义） | 20 毫秒 | 多画面分配、静音切换后等 20 毫秒看音量 |
+| `apps/swipe_flow/test/features/live_play/live_play_popups_test.dart:622`、`:640`、`:649` | 5 轮 × 10 毫秒 | 录制面板选清晰度、自动录制后的弹窗 |
+| `apps/swipe_flow/test/features/search/search_test.dart`（17 处直接断言，`submit()` `:360` 定义） | 50 毫秒 | 多平台并发搜索、写搜索记录后马上看结果和失败横幅 |
 
 `live_danmaku` 的 145 处直接断言多数是本机假服务器上的 `_wait(Duration)`（时长由调用处给），数量多但每个文件都已经有 `_until` 可以替换，排在应用之后。
 
@@ -177,54 +177,54 @@
 
 | 文件 | 处数 | 直接断言 | 直接断言的行（等待） | 已有按条件等 |
 |---|---:|---:|---|---|
-| `apps/swipe_world/test/features/live_play/live_play_controller_test.dart` | 54 | 49 | settle()：117、136、149、160、166、190、260、267、274、303、312、324、331、345、353、356、372、380、394、412、415、418、426、428、445、463、473、484、502、513、522、533、547、555、565、580、596、601、624、704、717、727、729、739、755、765、776、782、823 | — |
-| `apps/swipe_world/test/features/multiview/multiview_page_test.dart` | 68 | 47 | _wait()：230、235、249、254、264、268、306、310、314、317、367、370、375、397、421、433、437、443、452、459、468、508、516、520、526、530、536、544、553、557、582、615、621、632、652、656、658、662、683、688、692、709、715、728、732、750、763 | — |
-| `apps/swipe_world/test/features/live_play/live_play_mini_window_test.dart` | 52 | 29 | _settle()：457、482、490、511、519、551、564、588、624、633、777、808、825、838、851、857、865、870、887、895、945、953、963、975、980、995、999、1002、1005 | — |
-| `apps/swipe_world/test/features/areas/areas_test.dart` | 33 | 28 | _settle()：179、186、206、211、216、241、244、247、355、363、369、377、380、385、389、503、513、518、524、544、548、554、559、624、628、638、644、660 | — |
-| `apps/swipe_world/test/shared/shared_test.dart` | 27 | 26 | settle()：183、207、212、214、219、221、225、229、241、246、255、267、274、284、292、294、298、302、307、312、314、323、327、342、344、349 | — |
-| `apps/swipe_world/test/features/live_play/room_popups_test.dart` | 48 | 22 | _settle()：164、190、240、332、348、439、446、454、458、468、470、477、482、497、501、504、525、537、566、581、598、614 | — |
-| `apps/swipe_world/test/features/live_play/live_play_more_test.dart` | 26 | 21 | settle()：90、123、132、142、152、171、192、220、242、261、267、300、306、329、351、359、367、372、385、404、406 | 是 |
-| `apps/swipe_world/test/features/live_play/live_play_room_test.dart` | 35 | 18 | _settle()：177、254、261、263、278、290、331、372、413、448、526、561、578、589、594、610、615、625 | — |
-| `apps/swipe_world/test/tv/tv_test.dart` | 26 | 18 | _settle()：173、178、219、222、239、249、255、271、280、286、288、304、315、321、324、349、356、380 | — |
-| `apps/swipe_world/test/features/search/search_test.dart` | 22 | 17 | submit()：387、507、535、582、615、739、862；100 milliseconds：410；50 milliseconds：547、574、597、622、746、850、868、890、1004 | — |
-| `apps/swipe_world/test/features/web_dav/web_dav_page_test.dart` | 18 | 17 | _settle()：213、220、224、227、239、247、250、274、338、355、358、364、380、394、418、428、431 | — |
-| `apps/swipe_world/test/features/live_play/live_play_popups_test.dart` | 29 | 15 | _settle()：240、252、267、278、287、317、332、711、809、829、850；10 milliseconds：622、640、649；20 milliseconds：1005 | — |
-| `apps/swipe_world/test/features/toolbox/toolbox_page_test.dart` | 15 | 15 | _settle()：137、147、156、159、162、171、174、184、189、194、199、205、279、294、301 | — |
-| `apps/swipe_world/test/features/recorder/recorder_centre_test.dart` | 16 | 13 | _settle()：472、475、518、523、527、534、548、551、554、599、611、636、805 | — |
-| `apps/swipe_world/test/features/history/history_page_test.dart` | 16 | 12 | _settle()：162、168、177、213、231、255、320、330、343、350、355、363 | — |
-| `apps/swipe_world/test/features/backup/backup_page_test.dart` | 15 | 12 | _settle()：236、262、277、282、284、336、351、361、367、379、390、398 | — |
-| `apps/swipe_world/test/features/account/account_page_test.dart` | 14 | 12 | _settle()：298、395、443、450、469、577、589、608、686、719、734、851 | — |
-| `apps/swipe_world/test/features/multiview/multiview_controller_test.dart` | 11 | 11 | _settle()：41、45、151、154、180、201、209、215、228、253、263 | — |
-| `apps/swipe_world/test/features/live_play/room_switch_test.dart` | 28 | 10 | _settle()：398、408、432、438、463、478、617、687、696；_close()：708 | — |
-| `apps/swipe_world/test/features/live_play/live_play_page_test.dart` | 25 | 10 | 50 milliseconds：115、138、145、182；_close()：193、440、538；_settle()：496、533、536 | — |
-| `apps/swipe_world/test/features/live_play/live_play_tabs_test.dart` | 21 | 9 | _settle()：199、328、332、391、398、405、408、413；_close()：424 | — |
-| `apps/swipe_world/test/features/shield/shield_page_test.dart` | 10 | 9 | _settle()：107、112、120、130、135、139、144、147、185 | — |
-| `apps/swipe_world/test/tv/tv_components_test.dart` | 9 | 8 | _settle()：807、816、821、842、848、866、873、884 | — |
-| `apps/swipe_world/test/features/live_play/live_play_layouts_test.dart` | 48 | 7 | _close()：403、434、581；_settle()：788、808；20 milliseconds：1035、1106 | — |
-| `apps/swipe_world/test/features/live_play/live_play_states_test.dart` | 18 | 7 | _settle()：445、520、528；_close()：483；20 milliseconds：671、690、703 | — |
-| `apps/swipe_world/test/features/live_play/room_extras_test.dart` | 15 | 6 | _settle()：308、506、509、512；_close()：405、464 | — |
-| `apps/swipe_world/test/features/live_play/live_play_more_page_test.dart` | 14 | 6 | 20 milliseconds：174、195、200、278；_settle()：233、241 | — |
-| `apps/swipe_world/test/features/live_play/chat_names_test.dart` | 11 | 5 | _settle()：138、147、153、166、175 | — |
-| `apps/swipe_world/test/features/live_play/room_on_phone_test.dart` | 13 | 4 | _close()：197、343；_settle()：341、392 | — |
-| `apps/swipe_world/test/features/iptv/iptv_page_test.dart` | 6 | 4 | _settle()：335、399、471、550 | — |
-| `apps/swipe_world/test/features/settings/settings_page_test.dart` | 4 | 4 | frames()：421、429、432、433 | 是 |
-| `apps/swipe_world/test/features/favorite/favorite_test.dart` | 6 | 3 | 50 milliseconds：463、483、488 | — |
-| `apps/swipe_world/test/features/popular/popular_test.dart` | 3 | 3 | 20 milliseconds：359；50 milliseconds：641、647 | — |
-| `apps/swipe_world/test/features/live_play/room_swipe_test.dart` | 11 | 2 | _settle()：330、363 | — |
-| `apps/swipe_world/test/features/live_play/platform_texts_room_test.dart` | 3 | 2 | _settle()：73、94 | — |
-| `apps/swipe_world/test/features/settings/settings_data_test.dart` | 3 | 2 | 100 milliseconds：61；50 milliseconds：91 | — |
-| `apps/swipe_world/test/features/live_play/local_interaction_test.dart` | 2 | 2 | 50 milliseconds：129、559 | — |
-| `apps/swipe_world/test/features/settings/refresh_rate_limited_test.dart` | 2 | 2 | mode()：60、62 | — |
-| `apps/swipe_world/test/shared/danmaku_overlay_test.dart` | 2 | 2 | 50 milliseconds：327、373 | — |
-| `apps/swipe_world/test/features/tags/tags_page_test.dart` | 3 | 1 | _settle()：188 | — |
-| `apps/swipe_world/test/features/home/home_test.dart` | 2 | 1 | 50 milliseconds：502 | — |
-| `apps/swipe_world/test/features/live_play/chat_benchmark_test.dart` | 2 | 1 | 20 milliseconds：97 | — |
-| `apps/swipe_world/test/features/settings/match_frame_rate_test.dart` | 1 | 1 | 20 milliseconds：62 | — |
-| `apps/swipe_world/test/features/version/version_page_test.dart` | 1 | 1 | 100 milliseconds：245 | — |
-| `apps/swipe_world/test/platform/system_surfaces_test.dart` | 1 | 1 | 1100 milliseconds：196 | — |
-| `apps/swipe_world/test/features/live_play/chat_list_follow_test.dart` | 6 | 0 | — | — |
-| `apps/swipe_world/test/features/remote_receiver/remote_sync_test.dart` | 3 | 0 | — | 是 |
-| `apps/swipe_world/test/features/live_play/local_interaction_support.dart` | 1 | 0 | — | — |
+| `apps/swipe_flow/test/features/live_play/live_play_controller_test.dart` | 54 | 49 | settle()：117、136、149、160、166、190、260、267、274、303、312、324、331、345、353、356、372、380、394、412、415、418、426、428、445、463、473、484、502、513、522、533、547、555、565、580、596、601、624、704、717、727、729、739、755、765、776、782、823 | — |
+| `apps/swipe_flow/test/features/multiview/multiview_page_test.dart` | 68 | 47 | _wait()：230、235、249、254、264、268、306、310、314、317、367、370、375、397、421、433、437、443、452、459、468、508、516、520、526、530、536、544、553、557、582、615、621、632、652、656、658、662、683、688、692、709、715、728、732、750、763 | — |
+| `apps/swipe_flow/test/features/live_play/live_play_mini_window_test.dart` | 52 | 29 | _settle()：457、482、490、511、519、551、564、588、624、633、777、808、825、838、851、857、865、870、887、895、945、953、963、975、980、995、999、1002、1005 | — |
+| `apps/swipe_flow/test/features/areas/areas_test.dart` | 33 | 28 | _settle()：179、186、206、211、216、241、244、247、355、363、369、377、380、385、389、503、513、518、524、544、548、554、559、624、628、638、644、660 | — |
+| `apps/swipe_flow/test/shared/shared_test.dart` | 27 | 26 | settle()：183、207、212、214、219、221、225、229、241、246、255、267、274、284、292、294、298、302、307、312、314、323、327、342、344、349 | — |
+| `apps/swipe_flow/test/features/live_play/room_popups_test.dart` | 48 | 22 | _settle()：164、190、240、332、348、439、446、454、458、468、470、477、482、497、501、504、525、537、566、581、598、614 | — |
+| `apps/swipe_flow/test/features/live_play/live_play_more_test.dart` | 26 | 21 | settle()：90、123、132、142、152、171、192、220、242、261、267、300、306、329、351、359、367、372、385、404、406 | 是 |
+| `apps/swipe_flow/test/features/live_play/live_play_room_test.dart` | 35 | 18 | _settle()：177、254、261、263、278、290、331、372、413、448、526、561、578、589、594、610、615、625 | — |
+| `apps/swipe_flow/test/tv/tv_test.dart` | 26 | 18 | _settle()：173、178、219、222、239、249、255、271、280、286、288、304、315、321、324、349、356、380 | — |
+| `apps/swipe_flow/test/features/search/search_test.dart` | 22 | 17 | submit()：387、507、535、582、615、739、862；100 milliseconds：410；50 milliseconds：547、574、597、622、746、850、868、890、1004 | — |
+| `apps/swipe_flow/test/features/web_dav/web_dav_page_test.dart` | 18 | 17 | _settle()：213、220、224、227、239、247、250、274、338、355、358、364、380、394、418、428、431 | — |
+| `apps/swipe_flow/test/features/live_play/live_play_popups_test.dart` | 29 | 15 | _settle()：240、252、267、278、287、317、332、711、809、829、850；10 milliseconds：622、640、649；20 milliseconds：1005 | — |
+| `apps/swipe_flow/test/features/toolbox/toolbox_page_test.dart` | 15 | 15 | _settle()：137、147、156、159、162、171、174、184、189、194、199、205、279、294、301 | — |
+| `apps/swipe_flow/test/features/recorder/recorder_centre_test.dart` | 16 | 13 | _settle()：472、475、518、523、527、534、548、551、554、599、611、636、805 | — |
+| `apps/swipe_flow/test/features/history/history_page_test.dart` | 16 | 12 | _settle()：162、168、177、213、231、255、320、330、343、350、355、363 | — |
+| `apps/swipe_flow/test/features/backup/backup_page_test.dart` | 15 | 12 | _settle()：236、262、277、282、284、336、351、361、367、379、390、398 | — |
+| `apps/swipe_flow/test/features/account/account_page_test.dart` | 14 | 12 | _settle()：298、395、443、450、469、577、589、608、686、719、734、851 | — |
+| `apps/swipe_flow/test/features/multiview/multiview_controller_test.dart` | 11 | 11 | _settle()：41、45、151、154、180、201、209、215、228、253、263 | — |
+| `apps/swipe_flow/test/features/live_play/room_switch_test.dart` | 28 | 10 | _settle()：398、408、432、438、463、478、617、687、696；_close()：708 | — |
+| `apps/swipe_flow/test/features/live_play/live_play_page_test.dart` | 25 | 10 | 50 milliseconds：115、138、145、182；_close()：193、440、538；_settle()：496、533、536 | — |
+| `apps/swipe_flow/test/features/live_play/live_play_tabs_test.dart` | 21 | 9 | _settle()：199、328、332、391、398、405、408、413；_close()：424 | — |
+| `apps/swipe_flow/test/features/shield/shield_page_test.dart` | 10 | 9 | _settle()：107、112、120、130、135、139、144、147、185 | — |
+| `apps/swipe_flow/test/tv/tv_components_test.dart` | 9 | 8 | _settle()：807、816、821、842、848、866、873、884 | — |
+| `apps/swipe_flow/test/features/live_play/live_play_layouts_test.dart` | 48 | 7 | _close()：403、434、581；_settle()：788、808；20 milliseconds：1035、1106 | — |
+| `apps/swipe_flow/test/features/live_play/live_play_states_test.dart` | 18 | 7 | _settle()：445、520、528；_close()：483；20 milliseconds：671、690、703 | — |
+| `apps/swipe_flow/test/features/live_play/room_extras_test.dart` | 15 | 6 | _settle()：308、506、509、512；_close()：405、464 | — |
+| `apps/swipe_flow/test/features/live_play/live_play_more_page_test.dart` | 14 | 6 | 20 milliseconds：174、195、200、278；_settle()：233、241 | — |
+| `apps/swipe_flow/test/features/live_play/chat_names_test.dart` | 11 | 5 | _settle()：138、147、153、166、175 | — |
+| `apps/swipe_flow/test/features/live_play/room_on_phone_test.dart` | 13 | 4 | _close()：197、343；_settle()：341、392 | — |
+| `apps/swipe_flow/test/features/iptv/iptv_page_test.dart` | 6 | 4 | _settle()：335、399、471、550 | — |
+| `apps/swipe_flow/test/features/settings/settings_page_test.dart` | 4 | 4 | frames()：421、429、432、433 | 是 |
+| `apps/swipe_flow/test/features/favorite/favorite_test.dart` | 6 | 3 | 50 milliseconds：463、483、488 | — |
+| `apps/swipe_flow/test/features/popular/popular_test.dart` | 3 | 3 | 20 milliseconds：359；50 milliseconds：641、647 | — |
+| `apps/swipe_flow/test/features/live_play/room_swipe_test.dart` | 11 | 2 | _settle()：330、363 | — |
+| `apps/swipe_flow/test/features/live_play/platform_texts_room_test.dart` | 3 | 2 | _settle()：73、94 | — |
+| `apps/swipe_flow/test/features/settings/settings_data_test.dart` | 3 | 2 | 100 milliseconds：61；50 milliseconds：91 | — |
+| `apps/swipe_flow/test/features/live_play/local_interaction_test.dart` | 2 | 2 | 50 milliseconds：129、559 | — |
+| `apps/swipe_flow/test/features/settings/refresh_rate_limited_test.dart` | 2 | 2 | mode()：60、62 | — |
+| `apps/swipe_flow/test/shared/danmaku_overlay_test.dart` | 2 | 2 | 50 milliseconds：327、373 | — |
+| `apps/swipe_flow/test/features/tags/tags_page_test.dart` | 3 | 1 | _settle()：188 | — |
+| `apps/swipe_flow/test/features/home/home_test.dart` | 2 | 1 | 50 milliseconds：502 | — |
+| `apps/swipe_flow/test/features/live_play/chat_benchmark_test.dart` | 2 | 1 | 20 milliseconds：97 | — |
+| `apps/swipe_flow/test/features/settings/match_frame_rate_test.dart` | 1 | 1 | 20 milliseconds：62 | — |
+| `apps/swipe_flow/test/features/version/version_page_test.dart` | 1 | 1 | 100 milliseconds：245 | — |
+| `apps/swipe_flow/test/platform/system_surfaces_test.dart` | 1 | 1 | 1100 milliseconds：196 | — |
+| `apps/swipe_flow/test/features/live_play/chat_list_follow_test.dart` | 6 | 0 | — | — |
+| `apps/swipe_flow/test/features/remote_receiver/remote_sync_test.dart` | 3 | 0 | — | 是 |
+| `apps/swipe_flow/test/features/live_play/local_interaction_support.dart` | 1 | 0 | — | — |
 
 各包的位置：
 
@@ -302,7 +302,7 @@
 | `packages/live_ui`：`card_dialog.dart` 0%（`room_menu.dart:105` 在用）、`json_tree.dart` 26%、`dynamic_color.dart` 35% | 组件和主题 | A02、A01 | 是（合成一个） | 小 |
 | `packages/live_vod` 64.7%（`ugc_api.dart` 20%、`pgc_api.dart` 24%） | 应用还没用这个包 | L03，等点播开工时补 | 否 | — |
 | `tools/live_cli` 的 `probe` 0%、`tools/check_latest` 38% | 维护工具，靠真实网络 | E07、Z01，不补 | 否 | — |
-| `apps/swipe_world/lib/shared/under_construction.dart` 没有任何文件引用 | 死代码 | A02：确认后删掉 | 是（顺手） | 小 |
+| `apps/swipe_flow/lib/shared/under_construction.dart` 没有任何文件引用 | 死代码 | A02：确认后删掉 | 是（顺手） | 小 |
 | 原来以为没测试的 `features/about/`、`auth/`、`hot_areas/` | 实际 85%、96%、90%（测试在别的目录） | 不需要 | 否 | — |
 
 需要维护者决定：S01.3（合并 `until`、改固定等待）的范围和先后；`tools/timeshift/run.sh` 要不要加 `live_iptv`、`live_store`；表里“是”的几项开到哪个组。

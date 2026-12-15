@@ -1,10 +1,10 @@
 [package]
-name = "swipeworld_core"
+name = "swipeflow_core"
 version = "0.2.0"
 edition = "2021"
 
 [lib]
-name = "swipeworld_core"
+name = "swipeflow_core"
 crate-type = ["cdylib", "staticlib", "rlib"]
 
 [dependencies]

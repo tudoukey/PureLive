@@ -58,7 +58,7 @@
   - 恢复原因：`_recover`、`_noticeStall`、`_retryRound`、`_probe`、断网（`networkLostCode`）、恢复中重开的来源都带上 `recoveryCause`。
 - `packages/live_player/lib/src/state.dart`：`recoveryCause`（只添加）；`copyWith` 在 `recovery` 为 0 时一律清空它。
 - `packages/live_player/lib/src/mpv_engine.dart`：`_watchBuffering`（诊断行，release 不做）。
-- `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`：`_logRecovery`（`:325`），`start` 里订阅会话状态，恢复次数变大时写一行。
+- `apps/swipe_flow/lib/features/live_play/logic/room_controller.dart`：`_logRecovery`（`:325`），`start` 里订阅会话状态，恢复次数变大时写一行。
 
 阈值的理由：mpv 在 `paused-for-cache` 时 `time-pos` 不走，前进 1 秒的媒体时间足以说明数据在到；以“这次缓冲里看到的第一个位置”为基准、位置增量不超过墙钟增量 + 2 秒，排除流的起始时间戳、拖动和时间戳跳变（跳了就以新位置重新计）。画面帧 1 秒 10 帧，低于任何正常直播的帧率，又远高于偶发的一两帧。
 
@@ -70,12 +70,12 @@
 ## 测试
 
 - `packages/live_player/test/session_test.dart` 新增 8 个（`G02.2 buffering reconciliation` 组）：位置在走补回播放且 13 秒内不重开、只发一次状态（改前失败）；位置不走 12 秒照旧恢复、原因 `buffering_stall_timeout`（改前失败：没有原因）；Windows 画面帧（改前失败）；纯音频的画面帧不算；用户暂停不被位置改掉；点播拖动跳 60 秒不算、之后正常前进算（改前失败）；旧代的位置不算；恢复结束 `recoveryCause` 清空（改前失败）。改前 5 个失败、3 个守住原有行为。
-- `apps/swipe_world/test/features/live_play/live_play_controller_test.dart` 新增 1 个：每次恢复一行 `recovering #N <代码>`，格式化后是 `[INFO] playback: recovering #1 transport`（改前失败）。
-- 全部通过：`live_player` 49、`apps/swipe_world` 920；`dart format`、`dart analyze --fatal-infos`、`check_ui_structure.py`、`docs.py --check` 通过。
+- `apps/swipe_flow/test/features/live_play/live_play_controller_test.dart` 新增 1 个：每次恢复一行 `recovering #N <代码>`，格式化后是 `[INFO] playback: recovering #1 transport`（改前失败）。
+- 全部通过：`live_player` 49、`apps/swipe_flow` 920；`dart format`、`dart analyze --fatal-infos`、`check_ui_structure.py`、`docs.py --check` 通过。
 
 ## 真机上要看的
 
-K90，profile 包（`com.tudoukey.swipeworld.v4dev`），`adb -s 192.168.1.2:5555 logcat -s flutter`：
+K90，profile 包（`com.tudoukey.swipeflow.v4dev`），`adb -s 192.168.1.2:5555 logcat -s flutter`：
 
 1. 哔哩哔哩、斗鱼、虎牙、抖音、快手各连续播 15 分钟：每次恢复 logcat 有一行 `playback: recovering #N <代码>`；数 `buffering_stall_timeout`，不多于改前；没有“画面在动却一直转圈”。
 2. 出现 `mpv: buffering for 3 s: …` 的行全部抄进本记录（两个属性的值、`time-pos` 是否在走、耗时），据此定 c6、c5。

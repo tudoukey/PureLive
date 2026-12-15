@@ -31,7 +31,7 @@ void main() {
   });
 
   test('schema9 upgrade preserves existing data and creates only the downloads table', () async {
-    final dir = await Directory.systemTemp.createTemp('swipeworld-downloads-migration-');
+    final dir = await Directory.systemTemp.createTemp('swipeflow-downloads-migration-');
     addTearDown(() => dir.delete(recursive: true));
     var store = await LiveStore.open(dir, cipher: const FakeCipher());
     await store.database.run('INSERT INTO fanqie_shelf (book_id, payload, added_at, updated_at) VALUES (?, ?, ?, ?)', [

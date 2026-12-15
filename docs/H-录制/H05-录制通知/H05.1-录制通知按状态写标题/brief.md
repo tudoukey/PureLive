@@ -17,16 +17,16 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 标题：`apps/swipe_world/lib/app/recording_notice.dart:22-55` 的 `recordNotificationContent`：只看 `status.isActive` 的任务（准备中、录制中、重连中、整理文件，`packages/live_record/lib/src/task.dart:50-53`）；一个时标题 `i18n(_oneTitleKey(task.status), …)`（`:43`），`_oneTitleKey`（`:59-64`）；几个时 `record_notify_many`（`:50`）。
-- 送到通知：`RecordingNotices.changed`（`recording_notice.dart:147`）每次任务变化都调 `refresh`；`AndroidRecordKeepAlive.refresh`（`apps/swipe_world/lib/platform/recording_platform.dart:216-228`）在服务开着、文字和上次不同时 `invokeMethod('update', …)`；原生 `RecorderPlugin.kt:82-85` → `RecorderForegroundService.update`（`RecorderForegroundService.kt:113-124`，服务不在前台时不更新）。
+- 标题：`apps/swipe_flow/lib/app/recording_notice.dart:22-55` 的 `recordNotificationContent`：只看 `status.isActive` 的任务（准备中、录制中、重连中、整理文件，`packages/live_record/lib/src/task.dart:50-53`）；一个时标题 `i18n(_oneTitleKey(task.status), …)`（`:43`），`_oneTitleKey`（`:59-64`）；几个时 `record_notify_many`（`:50`）。
+- 送到通知：`RecordingNotices.changed`（`recording_notice.dart:147`）每次任务变化都调 `refresh`；`AndroidRecordKeepAlive.refresh`（`apps/swipe_flow/lib/platform/recording_platform.dart:216-228`）在服务开着、文字和上次不同时 `invokeMethod('update', …)`；原生 `RecorderPlugin.kt:82-85` → `RecorderForegroundService.update`（`RecorderForegroundService.kt:113-124`，服务不在前台时不更新）。
 - 提醒：`recording_notice.dart:149-160` 在任务新变成 `failed` 且（`lastErrorStage == 'background'` 或应用不在前台）时 `alert`；`recordStoppedContent`（`:76-86`）写原因和已保存时长；原生 `RecorderForegroundService.alert`（`:130-149`）用 `R.drawable.ic_stat_record_stopped`（`:135`），标签 `record_alert:<id>`、通知 id `20260906 + 1`，点开 `openRecordings(context, taskRequest(id), id)`（`:133`）。
-- 图标文件：`apps/swipe_world/android/app/src/main/res/drawable/ic_stat_record_stopped.xml`（提醒）、`ic_stat_recording.xml`（前台通知，A10.3 c10 的形状）。
-- 测试：`apps/swipe_world/test/platform/system_surfaces_test.dart:52-58`（四种标题）、`:105-162`（提醒的文字和发不发）。
+- 图标文件：`apps/swipe_flow/android/app/src/main/res/drawable/ic_stat_record_stopped.xml`（提醒）、`ic_stat_recording.xml`（前台通知，A10.3 c10 的形状）。
+- 测试：`apps/swipe_flow/test/platform/system_surfaces_test.dart:52-58`（四种标题）、`:105-162`（提醒的文字和发不发）。
 
 ## 3.x 基线
 
 - `git show v3.2.11:lib/recorder/services/recorder_background_service.dart:110-121`：通知文字固定“直播录制进行中”“录制与封装由独立后台服务保护，点按返回应用”，开了服务就不再更新。
-- `git show v3.2.11:android/app/src/main/kotlin/com/mystyle/swipe_world/RecorderForegroundService.kt:229-248`：小图标 `ic_launcher_foreground`、没有按钮；3.x 没有“录制已停止”提醒。
+- `git show v3.2.11:android/app/src/main/kotlin/com/mystyle/swipe_flow/RecorderForegroundService.kt:229-248`：小图标 `ic_launcher_foreground`、没有按钮；3.x 没有“录制已停止”提醒。
 - 本任务是 4.x 的改动（A14.1 c3～c5 之上），没有要保留的 3.x 行为；3.x 的两个文字键仍是没有活动任务时的兜底。
 
 ## 先读
@@ -38,8 +38,8 @@
 
 ## 范围
 
-- 可以改（只在验证不通过、需要修时）：`apps/swipe_world/lib/app/recording_notice.dart`；`apps/swipe_world/lib/platform/recording_platform.dart` 的 `AndroidRecordKeepAlive.refresh`、`alert`；`apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/RecorderForegroundService.kt` 的 `update`、`alert`；`res/drawable/ic_stat_record_stopped.xml`；`test/platform/system_surfaces_test.dart`；翻译文件里的 `record_notify_one_*`、`record_stopped_*`；本文件夹的 `verify.md`、`record.md`。
-- 不能改：前台通知的小图标形状（A10.3）；通知的按钮、点按去向（H05.2）、进度（H05.3）；前台服务的启停和保活（H02）；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义；通知类别 id `swipe_world_recording`、`swipe_world_recording_alerts`（改了用户的通知设置会丢）。
+- 可以改（只在验证不通过、需要修时）：`apps/swipe_flow/lib/app/recording_notice.dart`；`apps/swipe_flow/lib/platform/recording_platform.dart` 的 `AndroidRecordKeepAlive.refresh`、`alert`；`apps/swipe_flow/android/app/src/main/kotlin/com/mystyle/swipeflow/RecorderForegroundService.kt` 的 `update`、`alert`；`res/drawable/ic_stat_record_stopped.xml`；`test/platform/system_surfaces_test.dart`；翻译文件里的 `record_notify_one_*`、`record_stopped_*`；本文件夹的 `verify.md`、`record.md`。
+- 不能改：前台通知的小图标形状（A10.3）；通知的按钮、点按去向（H05.2）、进度（H05.3）；前台服务的启停和保活（H02）；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义；通知类别 id `swipe_flow_recording`、`swipe_flow_recording_alerts`（改了用户的通知设置会丢）。
 
 ## 方案和阶段
 
@@ -74,9 +74,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`；装测试包 `cd apps/swipe_world && flutter build apk --debug`（或 profile），`adb -s 192.168.1.2:5555 install -r …`。
+- `source ~/tools/swipeflow-env.sh`；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`；装测试包 `cd apps/swipe_flow && flutter build apk --debug`（或 profile），`adb -s 192.168.1.2:5555 install -r …`。
 - 只验证时：结果写进 `verify.md`，提交信息 `[H05.1] Record the K90 check`（英文），改登记表后运行 `python3 tools/docs/docs.py`。
-- 需要修时：分支 `ai/H05.1`，提交信息以 `[H05.1]` 开头；提交前 `apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。不推 master。
+- 需要修时：分支 `ai/H05.1`，提交信息以 `[H05.1]` 开头；提交前 `apps/swipe_flow` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。不推 master。
 
 ## 停下时（额度或时间不够）
 

@@ -1,6 +1,6 @@
 # V02.26 issue #29：抖音自定义字母房间链接被纯数字规则拒绝
 
-来源：[issue #29](https://github.com/tudoukey/SwipeWorld/issues/29)。基线 d94f1c934（5.4.9 发布后），分支 ai/V02.26。
+来源：[issue #29](https://github.com/tudoukey/SwipeFlow/issues/29)。基线 d94f1c934（5.4.9 发布后），分支 ai/V02.26。
 
 ## 根因与范围
 

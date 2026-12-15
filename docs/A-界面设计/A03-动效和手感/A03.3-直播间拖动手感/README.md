@@ -21,7 +21,7 @@
 
 | 方面 | 3.x（文件:行） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 竖屏全屏换台 | 3.x 没有（A07.3 新加，C-9） | `apps/swipe_world/lib/features/live_play/player/room_swipe.dart`：拖动 `update`（`:67-76`）在没有邻居的一边硬停（`:70-71`）；松手 `_settleTo`（`:94-105`）用 220 毫秒（`:182`）easeOutCubic（`:111`），从 0 速起步；动画完了 `_finish`（`:121-128`）才 `onSwitch` 开始换房间；阈值 1/3 屏或 800 dp/s 且 48 dp（`logic/room_layout.dart:208-215`，写死的数） | `ReleaseSpringSimulation(spring: AppMotion.roomSwipeSpring)` 带松手速度、夹住目标不过冲；没有邻居时 `AppMotion.rubberBand`（最多 R/3）、`overscrollSpring` 约 0.4 秒回 0；松手就 `onSwitch`；阈值引用 `AppMotion.roomSwipeFlingVelocity`/`roomSwipeFlingDistance`（数值不变） |
+| 竖屏全屏换台 | 3.x 没有（A07.3 新加，C-9） | `apps/swipe_flow/lib/features/live_play/player/room_swipe.dart`：拖动 `update`（`:67-76`）在没有邻居的一边硬停（`:70-71`）；松手 `_settleTo`（`:94-105`）用 220 毫秒（`:182`）easeOutCubic（`:111`），从 0 速起步；动画完了 `_finish`（`:121-128`）才 `onSwitch` 开始换房间；阈值 1/3 屏或 800 dp/s 且 48 dp（`logic/room_layout.dart:208-215`，写死的数） | `ReleaseSpringSimulation(spring: AppMotion.roomSwipeSpring)` 带松手速度、夹住目标不过冲；没有邻居时 `AppMotion.rubberBand`（最多 R/3）、`overscrollSpring` 约 0.4 秒回 0；松手就 `onSwitch`；阈值引用 `AppMotion.roomSwipeFlingVelocity`/`roomSwipeFlingDistance`（数值不变） |
 | 三档面板 | `lib/modules/live_play/widgets/layout/live_play_content.dart:279`（180 毫秒）；阈值 `portrait_fullscreen_interaction.dart:12-41`（30% 夹在 72–144、900 且 28；上滑 64 或 −850 且 24） | `layout/portrait_panel.dart`：`_drag`（`:127-149`）每帧 `setState` 整个布局；`build` 里 `widget.player(covered)`（`:212`），`live_play_page.dart:1225` 每次新建 `RoomPlayer`；松手 `_release`（`:151-159`）→ `_settle`（`:162-171`）用 `AnimatedPositioned` 180 毫秒 easeOutCubic（`:207-216`）；把手 `DragStartBehavior.down`（`:275`，越过起拖阈值时跳约 8 dp）；阈值 `room_layout.dart:166-170`、`:178-179` 写死 | 带速度的弹簧（`AppMotion.panelSpring`）吸到最近一档；拖动只重建面板（播放器按 `covered` 缓存，或把拖动状态放进只包住面板的子组件）；`DragStartBehavior.start`；阈值引用 `AppMotion.panelFullscreenFling*`、`panelRestoreFling*`（数值不变） |
 | 详情面板 | 3.x 没有（A07.1 c6 新加） | `layout/room_details.dart`：越界下拉 64 关（`:59`、`_onScroll` `:72-88`）；把手拖动 >600 dp/s 关（`:108-117`），拖动时面板不跟手；把手只有 20 高（`:119`） | 把手热区 48 dp；下拉时面板跟手；`AppMotion.panelSpring` 关闭或回位；快滑阈值 `AppMotion.panelFlingVelocity`（700） |
 | 亮度和音量 | `lib/modules/live_play/widgets/video_player/video_controller_panel.dart:817`（`BrightnessVolumnDargArea`）：同样每次移动调一次 `setBrightness`/`setVolume`（`:896`、`:898`）；整屏高拖动改 1.2 | `player/player_gestures.dart`：`_onDragUpdate`（`:185-200`）每次手指移动都 `unawaited(_apply(...))`（`:199`）→ `DeviceControls.setVolume` / `setBrightness`（`:126`、`:128`、`:133`） | 合并成每帧最多一次平台调用 |
@@ -43,7 +43,7 @@
 
 | 指标 | 改之前（读代码和调研报告） | 目标 | 怎么测 |
 |---|---|---|---|
-| 换台松手后第一帧位移 / 松手前最后一帧 | 0（220 毫秒曲线从 0 速起步） | 0.8～1.25（快甩） | widget 测试逐帧（8.33 毫秒）推，同 `apps/swipe_world/test/shared/side_panel_test.dart` 的做法 |
+| 换台松手后第一帧位移 / 松手前最后一帧 | 0（220 毫秒曲线从 0 速起步） | 0.8～1.25（快甩） | widget 测试逐帧（8.33 毫秒）推，同 `apps/swipe_flow/test/shared/side_panel_test.dart` 的做法 |
 | 换台停稳 | 220 毫秒曲线 | ≤350 毫秒（1/400/1 约 0.33 秒） | 同上，按 1% 算 |
 | 换台开始连新房间 | 动画结束后（+220 毫秒） | 松手当帧 | 测试：松手后下一帧 `onSwitch` 已被调用 |
 | 没有邻居时越界 | 硬停（0） | 单调、≤R/3、400 毫秒内回 0 | 单元测试 `AppMotion.rubberBand` 已有；加换台的 widget 测试 |
@@ -55,7 +55,7 @@
 
 ## 验证
 
-- 自动测试：每条 c 至少一个（松手速度连续、橡皮筋单调且 ≤R/3、`RoomPlayer` 拖动 2 秒重建 0 次、起拖第一帧位移 ≤1 dp、把手热区 48 dp），写在 `apps/swipe_world/test/features/live_play/` 下（现有 `room_swipe_test.dart`、`live_play_layouts_test.dart`、`live_play_room_test.dart` 可以加）。
+- 自动测试：每条 c 至少一个（松手速度连续、橡皮筋单调且 ≤R/3、`RoomPlayer` 拖动 2 秒重建 0 次、起拖第一帧位移 ≤1 dp、把手热区 48 dp），写在 `apps/swipe_flow/test/features/live_play/` 下（现有 `room_swipe_test.dart`、`live_play_layouts_test.dart`、`live_play_room_test.dart` 可以加）。
 - 真机：竖屏全屏上下滑换台（跟手，快滑一下就换，到最后一个房间有橡皮筋）；竖屏拖三档面板（跟手、松手顺滑；`flutter run --profile` 下 DevTools 没有红帧）。完成后写 `verify.md`。
 
 ## 留下的问题

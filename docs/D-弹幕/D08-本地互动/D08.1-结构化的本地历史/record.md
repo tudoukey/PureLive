@@ -19,7 +19,7 @@
 
 ## 根因（为什么以前做不到）
 
-- P2：`apps/swipe_world/lib/features/live_play/local_interaction/logic/local_interaction.dart` 的 `recharge`、`sendGift` 只往 `localInteraction.history`（`StringListSetting`，`packages/live_store/lib/src/settings/settings.dart`）写拼好的中文句子，所以换语言、按房间看、再发一次都无从谈起。
+- P2：`apps/swipe_flow/lib/features/live_play/local_interaction/logic/local_interaction.dart` 的 `recharge`、`sendGift` 只往 `localInteraction.history`（`StringListSetting`，`packages/live_store/lib/src/settings/settings.dart`）写拼好的中文句子，所以换语言、按房间看、再发一次都无从谈起。
 - P3：`LocalRoomSession.sendChat`（`logic/local_room_session.dart`）只调 `createChat` 再 `room.addLocal`（`features/live_play/logic/room_controller.dart` 的 `addLocal`），本地弹幕只进当场的 `ChatFeed`，没有任何地方存它；离开直播间 `ChatFeed` 跟着控制器一起没了。
 
 ## 改了哪些文件
@@ -46,7 +46,7 @@
   - `features/live_play/live_play_page.dart`：建 `LocalRoomSession` 时传 `events: store.localEvents`。
 - 备份和同步（J03、J05）：`shared/backup/backup_data.dart`（`RestorePartKind.localEvents`，恢复前的预览列出它）、`shared/backup/sync_parts.dart`（`SyncPart.localEvents`、`optIn`、整节一类、条数）、`features/remote_receiver/remote_receiver_page.dart`（`optIn` 的勾选框一开始不勾；不勾时其他没有勾选框的部分照旧跟着走）。
 - `packages/live_ui/lib/src/icons/app_icons.dart`：`localReplay`（`Icons.history_toggle_off_rounded`）。
-- 翻译：`apps/swipe_world/assets/translations/zh.json`、`en.json`。
+- 翻译：`apps/swipe_flow/assets/translations/zh.json`、`en.json`。
 - 文档和登记：`docs/tasks.toml`（D08.1）、`tools/docs/settings_audit_notes.py`（新设置）、生成的 J01.2 `settings.md`、`docs/inventory/OWNERS.md`（`localInteraction` 一节默认归 D08，`OWNERS.toml` 不用改）、本文件夹 README 和本记录、D08 子分类 README（代码地图、已知问题）、A08.2 README。
 
 ## 新设置、翻译键、门禁基线
@@ -60,7 +60,7 @@
 
 - `packages/live_store/test/local_events_test.dart`（新，7 个）：新库有表、新的在前、`AUTOINCREMENT` 的 id 不复用、清空后按原 id 放回；2000 条上限从旧的删；进房查询（同房间、同平台、只弹幕、时间窗、最近 N 条、从旧到新）；真实的 4.0.0 库文件升到 2（设置、关注都在，旧句子转一次、第二次不转、原键不变，重新打开还是 2）；备份往返（没记录不写这一节、恢复整表替换、恢复后不再转旧记录、没有这一节的文件不动记录）；备份里坏的条目跳过；JSON 往返。
 - `packages/live_store/test/settings_defaults_test.dart`：`newInV4` 加 `localInteraction.replayOnEnter: true`。
-- `apps/swipe_world/test/features/live_play/local_history_test.dart`（新，9 个）：
+- `apps/swipe_flow/test/features/live_play/local_history_test.dart`（新，9 个）：
   - 逻辑（假时钟）：弹幕、礼物、加币各写一条，带直播间、时间和样式；3.x 的句子照旧写；旧句子转一次（再启动不重复）；换英文后同一条记录变英文、旧句子不变；分段的条数。
   - 清空连表一起清，撤销后按原 id 回来（中间新加的一条留在上面）。
   - 进房放回：竖屏、横屏手机（852×393）、宽屏（1280×800）各一个：24 小时内同房间的 2 条在列表顶上（在平台消息上面）、标“之前发的”、不飞过（画面上只有平台的那一条）、没有“N 条新弹幕”、25 小时前的、别的房间的、礼物都不放回。
@@ -68,15 +68,15 @@
   - 发 3 条、离开、再进：3 条按顺序回来；这次发的不重复。
   - 面板：5 条（含旧记录，写“旧记录”、没有“再发一次”）；“弹幕”“礼物”“币”分段；“时间 · 主播”；只看本直播间；弹幕再发一次（提示“已再发一次”、多一条记录）；礼物再发一次扣 10 币；余额不够“体验币余额不足”。
   - 设置页：同一份记录、没有“再发一次”和“只看本直播间”；导出到剪贴板的 5 行；“进房放回”默认开、点了存成关。
-- `apps/swipe_world/test/features/live_play/local_interaction_test.dart`：改了 2 个（`clearHistory` 的返回值；面板清空撤销后记录也回来）。
-- `apps/swipe_world/test/shared/sync_parts_test.dart`：加 1 个（本地记录是单独一类、`optIn`、条数、恢复预览、不勾时这台的记录不动、只勾它时替换）。
-- `apps/swipe_world/test/features/remote_receiver/remote_sync_test.dart`：加 1 个（发送对话框里“本地互动记录（1）”一开始不勾，发出去的部分里没有它、其他照旧）。
+- `apps/swipe_flow/test/features/live_play/local_interaction_test.dart`：改了 2 个（`clearHistory` 的返回值；面板清空撤销后记录也回来）。
+- `apps/swipe_flow/test/shared/sync_parts_test.dart`：加 1 个（本地记录是单独一类、`optIn`、条数、恢复预览、不勾时这台的记录不动、只勾它时替换）。
+- `apps/swipe_flow/test/features/remote_receiver/remote_sync_test.dart`：加 1 个（发送对话框里“本地互动记录（1）”一开始不勾，发出去的部分里没有它、其他照旧）。
 - `packages/live_ui/test/design_system_test.dart`：图标对照表加 `localReplay`。
 - 门禁：`tools/gate/gate.sh --all` 通过（见下面“门禁”）。
 
 ## 真机上要看的
 
-只用测试包 `com.tudoukey.swipeworld.v4dev`（不碰 3.x）；每次点按前看前台是不是测试包。
+只用测试包 `com.tudoukey.swipeflow.v4dev`（不碰 3.x）；每次点按前看前台是不是测试包。
 
 | 步骤 | 期望 |
 |---|---|
@@ -95,4 +95,4 @@
 
 ## 门禁
 
-- `bash tools/gate/gate.sh --all`：`gate: passed (all, 14 members)`（提交 `ed1c8582c` 上跑的；日志 `/tmp/claude-1000/-home-tudoukey/79949b22-868f-4748-bbdd-3bd3eeb9db12/scratchpad/d081-1791509225/gate.log`）。`apps/swipe_world` 全部 1196 个测试通过，`live_store` 83 个、`live_ui` 217 个。
+- `bash tools/gate/gate.sh --all`：`gate: passed (all, 14 members)`（提交 `ed1c8582c` 上跑的；日志 `/tmp/claude-1000/-home-tudoukey/79949b22-868f-4748-bbdd-3bd3eeb9db12/scratchpad/d081-1791509225/gate.log`）。`apps/swipe_flow` 全部 1196 个测试通过，`live_store` 83 个、`live_ui` 217 个。

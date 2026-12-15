@@ -37,9 +37,9 @@
 - `packages/live_record/lib/src/merge.dart`：c4、c5。
 - `packages/live_record/lib/src/segments.dart`：`SegmentClock.parse`/`read` 的 `ignoredTail`；`discardEmptyAttempt`。
 - `packages/live_record/lib/src/capture.dart`：停止或租期结束之后的 packet 报错记为 `inputTailDiscarded`，不再记为损坏；`CaptureEnded` 加 `inputTailDiscarded`。
-- `apps/swipe_world/lib/features/recorder/recorder_texts.dart`：c7。
-- `apps/swipe_world/assets/translations/zh.json`、`en.json`：`recorder_merge_failed`。
-- 测试：`packages/live_record/test/ffmpeg_test.dart`、`recorder_test.dart`、`merge_empty_test.dart`（新）、`support/fakes.dart`（加可选的 `captureBytes`、`joinManifests`、`stopLog`，默认行为不变）；`apps/swipe_world/test/features/recorder/recording_wiring_test.dart`。
+- `apps/swipe_flow/lib/features/recorder/recorder_texts.dart`：c7。
+- `apps/swipe_flow/assets/translations/zh.json`、`en.json`：`recorder_merge_failed`。
+- 测试：`packages/live_record/test/ffmpeg_test.dart`、`recorder_test.dart`、`merge_empty_test.dart`（新）、`support/fakes.dart`（加可选的 `captureBytes`、`joinManifests`、`stopLog`，默认行为不变）；`apps/swipe_flow/test/features/recorder/recording_wiring_test.dart`。
 
 ## 新设置、翻译键、门禁基线
 
@@ -65,14 +65,14 @@
 
 ## 真机上要看的
 
-前提：K90 装本分支的测试包（`com.tudoukey.swipeworld.v4dev`），录制设置里“自动断线重连”开、最大重试次数 5、开播检测先关。
+前提：K90 装本分支的测试包（`com.tudoukey.swipeflow.v4dev`），录制设置里“自动断线重连”开、最大重试次数 5、开播检测先关。
 
 1. 手动停止（追加的问题）：进 YY“小颖儿”（或任一 YY 直播间）→ 录制 → 开始录制，等 45 秒 → 停止录制。期望：卡片“正在整理文件 N%”后“已停止”，不是“录制失败”；录制目录里是一个 MP4（系统播放器能放）；卡片可能多一行“停止时部分输入未完整接收，已跳过”。如果每次停止都出这一行、觉得吵，告诉我，另开 live_media 的任务让中继停止时在 tag 边界结束。
 2. 模拟主播下播。注意关手机网络模拟不了（那是断网，次数不受限，见第 6 步）。办法：
    - 办法 A（推荐，可控）：用自己的哔哩哔哩账号在电脑上开播（直播姬或 OBS 推流），手机上录这个直播间 1 分钟，然后在电脑上**只停止推流、不点“下播”**：平台一段时间内仍说“直播中”，但流地址断开或 404，正是本任务的场景。之后再点“下播”可顺便看第 5b 步。
    - 办法 B：找一个快下播的主播，录到他下播。
    - 期望：卡片“重连中 · 第 N 次”，N 不超过 10（最大重试次数 5 的两倍）；半分钟内变“正在整理文件 N%”，再变“等待开播”，上面有“开播检测关着”的提示；前台通知消失。想快一点可以先把最大重试次数调成 1（上限 2 次）。
-3. 看录制目录：用文件管理器打开 `Android/data/com.tudoukey.swipeworld.v4dev/files/Records/<平台>/<主播>/<日期>/`：每个时间文件夹里一个 MP4；没有空文件夹、没有 0 字节的 `.ts`、没有 `.clock-v1.csv`。
+3. 看录制目录：用文件管理器打开 `Android/data/com.tudoukey.swipeflow.v4dev/files/Records/<平台>/<主播>/<日期>/`：每个时间文件夹里一个 MP4；没有空文件夹、没有 0 字节的 `.ts`、没有 `.clock-v1.csv`。
 4. 在直播间的录制面板关掉“开播自动录”，再录一场到下播：最后是“已保存”，不是“录制失败”；应用在后台时也没有“录制已停止”提醒。
 5. 打开开播检测（间隔 30 秒），开着开播自动录，录到下播：合并后“等待开播”，之后每 30 秒检测一次（卡片上的“上次检测”时间会变）；主播再开播时自动开始新的一场。
 5b. 开着开播自动录和开播检测，录一个下播后平台马上显示“未开播”的直播间（例如哔哩哔哩）到下播：卡片先“正在整理文件 N%”，再“等待开播”；目录里这一场已经有 MP4，不用手动停止。
@@ -85,7 +85,7 @@
 
 ## 可能冲突的文件
 
-- `packages/live_record/lib/src/recorder.dart`（大文件，A10.x、H04、H05 也可能改）；`apps/swipe_world/lib/features/recorder/recorder_texts.dart`；两个翻译文件（按键名排序合并）。
+- `packages/live_record/lib/src/recorder.dart`（大文件，A10.x、H04、H05 也可能改）；`apps/swipe_flow/lib/features/recorder/recorder_texts.dart`；两个翻译文件（按键名排序合并）。
 
 ## K90 复查（2026-10-08，提交 `9126ec299`）
 

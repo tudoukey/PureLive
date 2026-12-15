@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/Y-发布和运营/Y03-发布说明和README/readme/banner-en.jpg" alt="SwipeWorld" width="100%">
+  <img src="docs/Y-发布和运营/Y03-发布说明和README/readme/banner-en.jpg" alt="SwipeFlow" width="100%">
 </p>
 
-<h1 align="center">SwipeWorld</h1>
+<h1 align="center">SwipeFlow</h1>
 
 <p align="center"><a href="README.md">简体中文</a> · <b>English</b></p>
 
@@ -12,15 +12,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tudoukey/SwipeWorld/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/tudoukey/SwipeWorld?include_prereleases&label=release&color=2e6fe0"></a>
-  <a href="https://github.com/tudoukey/SwipeWorld/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/tudoukey/SwipeWorld/total?label=downloads&color=2e6fe0"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/tudoukey/SwipeWorld?label=license&color=555"></a>
+  <a href="https://github.com/tudoukey/SwipeFlow/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/tudoukey/SwipeFlow?include_prereleases&label=release&color=2e6fe0"></a>
+  <a href="https://github.com/tudoukey/SwipeFlow/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/tudoukey/SwipeFlow/total?label=downloads&color=2e6fe0"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/tudoukey/SwipeFlow?label=license&color=555"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/tudoukey/SwipeWorld/releases/tag/v6.0.0%2B6000"><b>Download v6.0.0 (Build 6000 · Pre-release)</b></a>
-  &nbsp;·&nbsp; <a href="https://github.com/tudoukey/SwipeWorld/releases">All Releases</a>
-  &nbsp;·&nbsp; <a href="https://github.com/tudoukey/SwipeWorld/issues">Issues</a>
+  <a href="https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.0%2B6000"><b>Download v6.0.0 (Build 6000 · Pre-release)</b></a>
+  &nbsp;·&nbsp; <a href="https://github.com/tudoukey/SwipeFlow/releases">All Releases</a>
+  &nbsp;·&nbsp; <a href="https://github.com/tudoukey/SwipeFlow/issues">Issues</a>
   &nbsp;·&nbsp; <a href="#features">Features</a>
   &nbsp;·&nbsp; <a href="#supported-platforms">Platforms</a>
   &nbsp;·&nbsp; <a href="#building-from-source">Build</a>
@@ -30,15 +30,15 @@
 
 ## About this fork
 
-SwipeWorld (刷界) is an independent fork, aligned with upstream v6.0.0+6000 for its first release (see License below for the upstream source and acknowledgements). The package id is `com.tudoukey.swipeworld`, and in-app updates point to this repository, [tudoukey/SwipeWorld](https://github.com/tudoukey/SwipeWorld). The upstream icon is retained for now.
+SwipeFlow (刷流) is an independent fork, aligned with upstream v6.0.0+6000 for its first release (see License below for the upstream source and acknowledgements). The package id is `com.tudoukey.swipeflow`, and in-app updates point to this repository, [tudoukey/SwipeFlow](https://github.com/tudoukey/SwipeFlow). The upstream icon is retained for now.
 
-Release signing is bring-your-own: place `key.properties` and your keystore in `apps/swipe_world/android/` (never commit them); without them release builds are debug-signed and only fit for self-testing. Debug/profile builds use the `.dev` package suffix and install alongside the release.
+Release signing is bring-your-own: place `key.properties` and your keystore in `apps/swipe_flow/android/` (never commit them); without them release builds are debug-signed and only fit for self-testing. Debug/profile builds use the `.dev` package suffix and install alongside the release.
 
 ---
 
-## About SwipeWorld & the v6.0 Progressive UI Overhaul
+## About SwipeFlow & the v6.0 Progressive UI Overhaul
 
-SwipeWorld aggregates 5 domestic and international live-streaming platforms (Bilibili, Douyin and Missevan; Twitch and YouTube) into one native client powered by `mpv` and SQLite.
+SwipeFlow aggregates 5 domestic and international live-streaming platforms (Bilibili, Douyin and Missevan; Twitch and YouTube) into one native client powered by `mpv` and SQLite.
 
 **v6.0.0 (Pre-release)** preserves 100% of 5.x playback, danmaku, recording, backup and upgrade compatibility while delivering a 4-wave progressive UI redesign across **Phone, Tablet, Desktop, and Android TV**:
 
@@ -251,11 +251,11 @@ Accessing international platforms from mainland China usually needs a proxy, whi
 
 Douyin short videos, Hongguo short dramas, Bilibili videos, YouTube and TVBox.
 
-The platform without danmaku has no public chat API or requires sign-in or signatures. Platform APIs change often; if something stops working, please report it in [Issues](https://github.com/tudoukey/SwipeWorld/issues).
+The platform without danmaku has no public chat API or requires sign-in or signatures. Platform APIs change often; if something stops working, please report it in [Issues](https://github.com/tudoukey/SwipeFlow/issues).
 
 ## Download and install
 
-Download packages from [Releases](https://github.com/tudoukey/SwipeWorld/releases) (latest pre-release: **[v6.0.0+6000](https://github.com/tudoukey/SwipeWorld/releases/tag/v6.0.0%2B6000)** with `SHA256SUMS.txt`):
+Download packages from [Releases](https://github.com/tudoukey/SwipeFlow/releases) (latest pre-release: **[v6.0.0+6000](https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.0%2B6000)** with `SHA256SUMS.txt`):
 
 | Platform | Requirement | Package |
 |---|---|---|
@@ -278,32 +278,32 @@ Direct workspace dependencies use current official versions. Six transitive pack
 You need Flutter on Windows (the Android build also works on Linux). Toolchain versions are pinned in [`toolchain.env`](toolchain.env) (Flutter 3.50.1, Dart 3.14.0, Gradle 9.9.3, AGP 9.5.3, Kotlin 2.4.21, JDK 27, Android SDK 37.2, build-tools 37.0.0, platform-tools 37.0.3, cmdline-tools 23.0, NDK 30.0.16248370, CMake 4.1.2); upgrade them there only (the Android build reads compileSdk, build-tools, NDK and CMake from it).
 
 ```bash
-git clone https://github.com/tudoukey/SwipeWorld.git
-cd SwipeWorld
+git clone https://github.com/tudoukey/SwipeFlow.git
+cd SwipeFlow
 
 # 1. Environment: install the toolchain from toolchain.env and source an env script before each build
 #    (example paths, use your own)
-export FLUTTER_ROOT="$HOME/tools/flutter-sdk/3.50.1-swipeworld"
+export FLUTTER_ROOT="$HOME/tools/flutter-sdk/3.50.1-swipeflow"
 export JAVA_HOME="$HOME/tools/jdk-27"
 export ANDROID_HOME="$HOME/Android/Sdk"
 export PATH="$FLUTTER_ROOT/bin:$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
 python3 tools/flutter_sdk/prepare.py --apply --bootstrap-tests --sdk "$FLUTTER_ROOT"
 
-# 2. FFmpeg native packages for recording: downloaded once into ~/.cache/swipe_world/ffmpeg_kit, offline afterwards
+# 2. FFmpeg native packages for recording: downloaded once into ~/.cache/swipe_flow/ffmpeg_kit, offline afterwards
 bash tools/ffmpeg_kit/fetch.sh android
 
 # 3. Dependencies: the repository is a pub workspace sharing the root pubspec.lock
 flutter pub get
 
 # 4. One APK per CPU architecture
-cd apps/swipe_world
+cd apps/swipe_flow
 flutter build apk --release --split-per-abi
 ```
 
-- Output goes to `apps/swipe_world/build/app/outputs/flutter-apk/`, one APK per architecture. The libmpv native packages are downloaded by the build.
+- Output goes to `apps/swipe_flow/build/app/outputs/flutter-apk/`, one APK per architecture. The libmpv native packages are downloaded by the build.
 - **Windows**: with Flutter, Visual Studio (Desktop development with C++) and NuGet 8.0.0 on Windows, run `pwsh tools/release/package_windows.ps1` for the portable ZIP and the Inno Setup 7.1.1 installer.
-- Signing keys are not in the repository: without `apps/swipe_world/android/key.properties`, release builds are signed with the debug key.
-- Debug and profile builds use the package name suffix `.dev` and the name “刷界 dev”, so they install alongside the release.
+- Signing keys are not in the repository: without `apps/swipe_flow/android/key.properties`, release builds are signed with the debug key.
+- Debug and profile builds use the package name suffix `.dev` and the name “刷流 dev”, so they install alongside the release.
 - Run the gate before committing: `bash tools/gate/gate.sh --all` checks formatting, package dependency direction, `dart analyze` and all tests, and must print `gate: passed`. While working on one package, `bash tools/gate/gate.sh` is enough.
 
 ## Project structure
@@ -311,7 +311,7 @@ flutter build apk --release --split-per-abi
 The core is pure Dart packages that can be tested on their own; Flutter only appears in the player binding, UI components and the app. Dependencies only point downwards, enforced by the gate.
 
 ```text
-apps/swipe_world          Flutter app: pages, routing, Android/Windows native code and the TV interface
+apps/swipe_flow          Flutter app: pages, routing, Android/Windows native code and the TV interface
 packages/live_ui        Theme, icons and shared widgets
 packages/live_player    Player binding on media_kit (mpv)
 packages/live_media     Stream pipeline, local relay, playback recovery
@@ -339,9 +339,9 @@ Plans and progress: [docs/PLAN.md](docs/PLAN.md); UI design: [docs/specs/UI.md](
 
 ## Feedback and contributing
 
-- **Bug reports (v6.0+ latest only, version & logs mandatory)**: Use [Bug report](https://github.com/tudoukey/SwipeWorld/issues/new?template=1-bug.yml), [Platform broken](https://github.com/tudoukey/SwipeWorld/issues/new?template=2-platform.yml), or [Translation](https://github.com/tudoukey/SwipeWorld/issues/new?template=4-translation.yml). Reports without exact version or logs are closed without processing.
+- **Bug reports (v6.0+ latest only, version & logs mandatory)**: Use [Bug report](https://github.com/tudoukey/SwipeFlow/issues/new?template=1-bug.yml), [Platform broken](https://github.com/tudoukey/SwipeFlow/issues/new?template=2-platform.yml), or [Translation](https://github.com/tudoukey/SwipeFlow/issues/new?template=4-translation.yml). Reports without exact version or logs are closed without processing.
 - **New feature / UI PRs**: Idea-only requests are not accepted. Read [MAINTENANCE.md](MAINTENANCE.md) and [CONTRIBUTING.md](CONTRIBUTING.md), complete UI design & code using **Opus 5.5 high or higher** with full declarations, before/after screenshots, regression tests, `bash tools/gate/gate.sh --all`, and real-platform verification.
-- **Security**: Report privately via [Security Advisory](https://github.com/tudoukey/SwipeWorld/security/advisories/new) (see [SECURITY.md](SECURITY.md)).
+- **Security**: Report privately via [Security Advisory](https://github.com/tudoukey/SwipeFlow/security/advisories/new) (see [SECURITY.md](SECURITY.md)).
 
 ## License
 
@@ -349,11 +349,11 @@ Released under the [GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE).
 
 Third-party components are used under their own licenses, listed on the app's About page.
 
-Acknowledgements: SwipeWorld is a fork of [wzgrx/PureLive](https://github.com/wzgrx/PureLive) (Pure Live), which derives from [liuchuancong/pure_live](https://github.com/liuchuancong/pure_live); earlier history is kept in [wzgrx/pure_live](https://github.com/wzgrx/pure_live), all under AGPL-3.0. Thanks to the original author and all contributors.
+Acknowledgements: SwipeFlow is a fork of [wzgrx/PureLive](https://github.com/wzgrx/PureLive) (Pure Live), which derives from [liuchuancong/pure_live](https://github.com/liuchuancong/pure_live); earlier history is kept in [wzgrx/pure_live](https://github.com/wzgrx/pure_live), all under AGPL-3.0. Thanks to the original author and all contributors.
 
 ## Disclaimer
 
-- SwipeWorld is only a player. It provides no live content and stores or relays none on any server. Video, danmaku, covers and other content belong to the platforms and streamers.
+- SwipeFlow is only a player. It provides no live content and stores or relays none on any server. Video, danmaku, covers and other content belong to the platforms and streamers.
 - Recordings stay on your own device; please use them for personal viewing only and respect the rights of streamers and platforms.
 - This project is for learning and technical exchange. Follow the laws where you live and each platform's terms of service, and don't use it to infringe on others' rights.
 - Platform names and trademarks belong to their owners; this project is not affiliated with any of them.

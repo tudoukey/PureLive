@@ -57,7 +57,7 @@ final class LyricDocument {
   }
 }
 
-/// LRC parsing and the checks that keep a wrong song's lyric out (SwipeWorld_TV
+/// LRC parsing and the checks that keep a wrong song's lyric out (SwipeFlow_TV
 /// `b9d2f739` `music_lyric_service.dart`, rewritten as a parser).
 ///
 /// Formats read: `[mm:ss]`, `[mm:ss.xx]`, `[mm:ss.xxx]`, `[mm:ss:xx]`,

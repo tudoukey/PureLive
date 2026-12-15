@@ -512,7 +512,7 @@ void main() {
       expect(http.requests, isEmpty);
     });
 
-    test('recommendations: later pages give only rooms not delivered since page 1 (SwipeWorld_TV)', () async {
+    test('recommendations: later pages give only rooms not delivered since page 1 (SwipeFlow_TV)', () async {
       final (:site, :http) = _replay(['S01-home', 'S02-feed']);
       final first = await site.getRecommendRooms();
       expect(first, hasLength(20));

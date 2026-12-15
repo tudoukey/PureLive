@@ -4,4 +4,4 @@
 
 旧代码回归失败、修正代码专项通过，合成截图与真机证据分开。未新增颜色和图标，也不调整播放器、抖音接口和小窗行为。全量门禁和真机/候选包尚未执行。
 
-5.6.3+5142已正式交付，源码`cab17b098a40e1c999baee8bbf8d6a20ed894c0a`、PR187及分层验证见[Y01.43发布验证](https://github.com/tudoukey/SwipeWorld/blob/master/docs/Y-发布和运营/Y01-版本签名和发布/Y01.43-5.6.3界面过滤优化发布/verify.md)。物理手机/iPad/Apple原机边界保留，状态待真机。
+5.6.3+5142已正式交付，源码`cab17b098a40e1c999baee8bbf8d6a20ed894c0a`、PR187及分层验证见[Y01.43发布验证](https://github.com/tudoukey/SwipeFlow/blob/master/docs/Y-发布和运营/Y01-版本签名和发布/Y01.43-5.6.3界面过滤优化发布/verify.md)。物理手机/iPad/Apple原机边界保留，状态待真机。

@@ -20,9 +20,9 @@
 
 ## 现状（读代码得出）
 
-- 主仓库的远程：`upstream` = `git@github.com:liuchuancong/swipe_world.git`，`remote.upstream.tagopt = --no-tags`（上游的标签和 4.x 的 `v4.0.0` 等冲突，不拉）；`upstream/master` 现在在 `20817480d`（2026-10-03 00:17，“chore(architecture): 校验脚本成为 CI 门禁”）；`git rev-list --count v3.2.11..upstream/master` 是 271。
-- 本机副本（各自 `main`）：`~/ref/SwipeWorld_TV`（`37660afc`）、`~/ref/media_core`（`69af860`）、`~/ref/flame_barrage`（`3eddae8`）、`~/ref/flv_lzc`（`162030d`）；许可证：swipe_world、SwipeWorld_TV、media_core 是 AGPL-3.0，flame_barrage、flv_lzc 是 MIT（[specs/ENGINEERING.md](../../../specs/ENGINEERING.md) 第 5 节）。
-- 4.x 里对应的位置：平台 `packages/live_core/lib/src/sites/`、弹幕 `packages/live_danmaku/lib/src/sites/`、播放 `packages/live_player/`、录制 `packages/live_record/`、应用 `apps/swipe_world/lib/`；3.x 的原代码 `git show v3.2.11:lib/...` 或 `~/ref/v3ref/lib/`。
+- 主仓库的远程：`upstream` = `git@github.com:liuchuancong/swipe_flow.git`，`remote.upstream.tagopt = --no-tags`（上游的标签和 4.x 的 `v4.0.0` 等冲突，不拉）；`upstream/master` 现在在 `20817480d`（2026-10-03 00:17，“chore(architecture): 校验脚本成为 CI 门禁”）；`git rev-list --count v3.2.11..upstream/master` 是 271。
+- 本机副本（各自 `main`）：`~/ref/SwipeFlow_TV`（`37660afc`）、`~/ref/media_core`（`69af860`）、`~/ref/flame_barrage`（`3eddae8`）、`~/ref/flv_lzc`（`162030d`）；许可证：swipe_flow、SwipeFlow_TV、media_core 是 AGPL-3.0，flame_barrage、flv_lzc 是 MIT（[specs/ENGINEERING.md](../../../specs/ENGINEERING.md) 第 5 节）。
+- 4.x 里对应的位置：平台 `packages/live_core/lib/src/sites/`、弹幕 `packages/live_danmaku/lib/src/sites/`、播放 `packages/live_player/`、录制 `packages/live_record/`、应用 `apps/swipe_flow/lib/`；3.x 的原代码 `git show v3.2.11:lib/...` 或 `~/ref/v3ref/lib/`。
 - 上游不适用的大方向（W01.1 已判断，下次不用再分析）：上游把播放换成 media_core（kernel player）以及由此修的一串问题；Windows 画中画和原生窗口；点播、音乐、壁纸、电视样式（等 X 组）；Anime4K（V04.2）。
 
 ## 3.x 基线
@@ -47,8 +47,8 @@
 
 | 步 | 做什么 | 命令 | 怎么算做完 |
 |---|---|---|---|
-| 1 拉取 | 手机版上游；其余四个 | 主仓库根目录：`git fetch --no-tags upstream master`；`for r in SwipeWorld_TV media_core flame_barrage flv_lzc; do git -C ~/ref/$r pull --ff-only; done` | 没有报错；`~/ref/*/.git/FETCH_HEAD` 是今天 |
-| 2 列提交 | 从上次看到的接着列 | `git log --oneline --no-merges 20817480d..upstream/master`；`git -C ~/ref/SwipeWorld_TV log --oneline 37660afc..HEAD`（media_core 从 `69af860`、flame_barrage 从 `3eddae8`、flv_lzc 从 `162030d`） | 每个仓库的提交数记下 |
+| 1 拉取 | 手机版上游；其余四个 | 主仓库根目录：`git fetch --no-tags upstream master`；`for r in SwipeFlow_TV media_core flame_barrage flv_lzc; do git -C ~/ref/$r pull --ff-only; done` | 没有报错；`~/ref/*/.git/FETCH_HEAD` 是今天 |
+| 2 列提交 | 从上次看到的接着列 | `git log --oneline --no-merges 20817480d..upstream/master`；`git -C ~/ref/SwipeFlow_TV log --oneline 37660afc..HEAD`（media_core 从 `69af860`、flame_barrage 从 `3eddae8`、flv_lzc 从 `162030d`） | 每个仓库的提交数记下 |
 | 3 筛 | 只看修复（`fix`）和新功能（`feat`）；`chore`、`docs`、`style`、纯电视界面的跳过（记数量） | `git show --stat <提交>`、`git show <提交> -- <文件>` | 留下要看的提交清单 |
 | 4 对照 | 每条在 4.x 里找对应位置（文件:行），判断四类之一；“4.x 也有”的写清根因 | `grep -rn` 4.x 代码；`git show v3.2.11:<路径>` | 每条都有结论 |
 | 5 写记录 | 新文件夹的 README（照 W01.1）；更新 W01 子分类说明的“上次看到的提交” | — | `python3 tools/docs/docs.py --check` 通过（新任务没登记前会报文件夹和登记表不一致，在报告里说明，由维护者登记后再跑） |

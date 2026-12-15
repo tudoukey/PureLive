@@ -112,7 +112,7 @@ void main() {
   // What the pages had before A03.2: a hard edge and Flutter's spring and
   // fling thresholds.
   const before = ClampingScrollPhysics();
-  const after = SwipeWorldPageScrollPhysics();
+  const after = SwipeFlowPageScrollPhysics();
 
   group('tab pages (S3)', () {
     testWidgets('the pages read the spring and the fling rule through TabBarView', (tester) async {
@@ -122,7 +122,7 @@ void main() {
       expect(physics.minFlingVelocity, 400);
       expect(physics.minFlingDistance, 25);
       // Still bounded, as the tab strip's physics.
-      expect(after.applyTo(null), isA<SwipeWorldBoundedScrollPhysics>());
+      expect(after.applyTo(null), isA<SwipeFlowBoundedScrollPhysics>());
     });
 
     testWidgets('300 dp/s does not turn the page; it did before', (tester) async {

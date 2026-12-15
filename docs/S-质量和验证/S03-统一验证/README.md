@@ -8,7 +8,7 @@ Android 4.x 的整体验收：A 组的界面任务都合并以后，把所有界
   - A06～A15 每个完成的界面任务（约 45 个）README 里“确认的改动”表（c1、c2……）逐条核对：保留的还在、修改的是新样子、增强的有、去掉的没了；`page/` 里的对比页导出图作参照。
   - 形态：K90 竖屏和横屏（869×400 dp，“横屏手机”布局）；`adb shell wm size 1600x2560`、`wm density` 模拟的宽屏分栏（≥840 dp）和窄横屏（740×360）；分屏（上下、左右）；有平板时真平板；深色主题；系统字号最大和应用文字大小 150%（A04.1 合并后）。
   - S02 各任务看不到或没有归属的：设置各页（A11.1～A11.5 的大部分）、宽屏首页（A06.2）、宽屏左右分栏（A07.5）、下载对话框和启动页的观感（A06.3、A06.4）、A07.13 的平板布局、A14.1 的跟主题模式的启动画面（宽屏）；以及 CHECKLIST 里“由谁验证”写“S03.1（回归）”的条目。
-  - 基准测试报告：用 R01.1 的 `apps/swipe_world/integration_test/perf_test.dart` 在 K90 上跑一遍，和 R01.2 的判定一起写进报告。
+  - 基准测试报告：用 R01.1 的 `apps/swipe_flow/integration_test/perf_test.dart` 在 K90 上跑一遍，和 R01.2 的判定一起写进报告。
 - 不包括（归哪里）：
   - 单个改动的真机验证（S02.5 的 18 个、S02.6、S02.4）——S03.1 只回归它们，不重复第一次验证。
   - 3.x 覆盖安装 → S04；数据迁移内容 → J06.1。
@@ -31,12 +31,12 @@ Android 4.x 的整体验收：A 组的界面任务都合并以后，把所有界
 | `docs/A-界面设计/<子分类>/<任务>/README.md` | 每个界面任务的“确认的改动”表和“实现和验证”（偏差、已知问题），验收的依据 |
 | `docs/A-界面设计/<子分类>/<任务>/page/` | 评审页按章节导出的图（新设计的样子） |
 | [inventory/UI.md](../../inventory/UI.md) | 逐项界面清单（3.x 的页面、对话框、底部面板、菜单、覆盖层），按任务分，用来查漏 |
-| `apps/swipe_world/lib/features/live_play/logic/room_layout.dart:59-70` | 直播间布局怎么选（横屏手机、宽屏 ≥840、竖屏流），决定要模拟哪些尺寸 |
+| `apps/swipe_flow/lib/features/live_play/logic/room_layout.dart:59-70` | 直播间布局怎么选（横屏手机、宽屏 ≥840、竖屏流），决定要模拟哪些尺寸 |
 | `packages/live_ui/lib/src/theme/grid_columns.dart` | 列表的列数和断点（A04.1 会加高度分档） |
-| `apps/swipe_world/integration_test/perf_test.dart`、`perf_driver.dart`、`perf/` | profile 基准；`flutter drive --profile` 跑，JSON 写到 `apps/swipe_world/build/perf/` |
+| `apps/swipe_flow/integration_test/perf_test.dart`、`perf_driver.dart`、`perf/` | profile 基准；`flutter drive --profile` 跑，JSON 写到 `apps/swipe_flow/build/perf/` |
 | [S02 的 CHECKLIST.md](../S02-真机验证/CHECKLIST.md) | 功能回归清单；“S03.1（回归）”的条目在这里 |
 
-测试：本子分类没有自动测试；各界面的布局测试在 `apps/swipe_world/test/`（每个界面任务至少竖屏、横屏、宽屏各一个），S03.1 不改它们。
+测试：本子分类没有自动测试；各界面的布局测试在 `apps/swipe_flow/test/`（每个界面任务至少竖屏、横屏、宽屏各一个），S03.1 不改它们。
 
 ## 3.x 基线
 

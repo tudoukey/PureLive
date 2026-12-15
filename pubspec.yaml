@@ -1,14 +1,14 @@
-# SwipeWorld workspace (docs/specs/ENGINEERING.md §3). Members are added one refactored
+# SwipeFlow workspace (docs/specs/ENGINEERING.md §3). Members are added one refactored
 # module at a time and share this directory's pubspec.lock. Dependency
 # overrides may only be declared here.
-name: swipe_world_workspace
+name: swipe_flow_workspace
 publish_to: none
 
 environment:
   sdk: ^3.14.0
 
 workspace:
-  - apps/swipe_world
+  - apps/swipe_flow
   - packages/live_cast
   - packages/live_download
   - packages/live_core
@@ -57,11 +57,11 @@ dependency_overrides:
   # Same Material APIs; tested hue-normalization patch over Flutter pin.
   material_color_utilities: 0.13.1
   # flutter_webrtc 1.7.0 with track-scoped Android projection-stop events.
-  # Source, license and minimal patch are in SWIPEWORLD_PATCH.md.
+  # Source, license and minimal patch are in SWIPEFLOW_PATCH.md.
   flutter_webrtc:
     path: third_party/flutter_webrtc
   # Self-maintained fork of Predidit/media-kit (toolchain.env pins the
-  # upstream commit; patches in third_party/media_kit_video/SWIPEWORLD_PATCH.md).
+  # upstream commit; patches in third_party/media_kit_video/SWIPEFLOW_PATCH.md).
   media_kit:
     path: third_party/media_kit
   media_kit_video:
@@ -97,7 +97,7 @@ dependency_overrides:
   # wakelock_plus 1.8.1 needs (3.x shipped the same override). Linux only.
   dbus: 0.8.1
 
-# Native FFmpeg of the recorder (apps/swipe_world depends on
+# Native FFmpeg of the recorder (apps/swipe_flow depends on
 # ffmpeg_kit_extended_flutter 1.0.2, native API FFmpegKit 0.11.2). The
 # plugin's build hook reads this block from the pubspec next to
 # .dart_tool/package_config.json, which in a pub workspace is this one. The

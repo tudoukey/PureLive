@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：功能（新包 `packages/live_vod`；按平台任务的做法带了真实接口样本）
-- 来源：模块重构计划 M14.0（电视版的点播和音乐搬进 4.x，先做没有界面的核心）；参考 SwipeWorld_TV `b9d2f739`（本机 `~/ref/SwipeWorld_TV`）
+- 来源：模块重构计划 M14.0（电视版的点播和音乐搬进 4.x，先做没有界面的核心）；参考 SwipeFlow_TV `b9d2f739`（本机 `~/ref/SwipeFlow_TV`）
 - 旧编号：M14.0、T11c.1
 - 相关：复用 E01.1（`BilibiliSite.wbiSign`、`BilibiliApi.wbiKeys`、`buvid`、`userAgent`）、Q01.1（`LiveHttp`）、J02.1（`CookieVault` 的 Cookie）、G01.1（`LivePlayLine` 的线路回退和租期）；之后的界面 A17.6（电视点播）、A17.7（电视音乐，第三档）；记录 [record.md](record.md)
 
@@ -12,7 +12,7 @@
 
 ## 3.x 和现状
 
-| 方面 | 电视版 SwipeWorld_TV（3.x 手机版没有这个功能） | 现在（`packages/live_vod/lib/src/`） | 要做到 |
+| 方面 | 电视版 SwipeFlow_TV（3.x 手机版没有这个功能） | 现在（`packages/live_vod/lib/src/`） | 要做到 |
 |---|---|---|---|
 | 请求和登录 | 单例客户端、全局设置；所有请求带游客 buvid（取流因此 412，`bilibili_api_client.dart` 的 `headers`） | 注入 `LiveHttp` 和 `CookieVault`；取流只带登录 Cookie（`client.dart:26`） | 完成 |
 | 取流 | 删掉了 DASH，只播合流 MP4（画质封顶、没有音频档），注释说 COS 节点对 FFmpeg 回 400 | 恢复 DASH（`fnval=4048`），线路带浏览器 UA 和稿件页 Referer（实测是请求头的问题，不是节点）；MP4 留作备选（`streams.dart`） | 完成；播放器的外挂音轨没做 |

@@ -8,10 +8,10 @@ v3 (tag v3.2.11), every text from assets/translations/zh.json:
   modules/live_play/widgets/content_first_panel_layout.dart:214-310 card height and columns
   modules/live_play/widgets/button/live_play_menu_button.dart:88-94 the portrait menu opens it as a dialog
   modules/live_play/widgets/video_player/video_controller_panel.dart:394-410 the fullscreen ⇄
-v4.0.0: apps/swipe_world/lib/features/live_play/dialogs/room_switcher.dart (70 % bottom sheet, ListTiles).
+v4.0.0: apps/swipe_flow/lib/features/live_play/dialogs/room_switcher.dart (70 % bottom sheet, ListTiles).
 
 `python3 gen.py --counts` prints the card counts of the README's table (the
-same formulas as apps/swipe_world/lib/features/live_play/logic/room_switch.dart
+same formulas as apps/swipe_flow/lib/features/live_play/logic/room_switch.dart
 and its test)."""
 import math
 import os

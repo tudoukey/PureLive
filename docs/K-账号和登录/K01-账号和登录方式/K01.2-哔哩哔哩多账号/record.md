@@ -20,7 +20,7 @@
 
 ## 根因（为什么原来换账号会丢掉旧登录）
 
-- 一个平台只有一份 Cookie：`packages/live_store/lib/src/secrets.dart` 的 `SecretRefs.cookie(site)`；`AccountActions.save`（`apps/swipe_world/lib/features/account/account_services.dart`）直接覆盖，旧的就没了。新功能，不是 bug，没有“改之前会失败”的测试；行为测试见下。
+- 一个平台只有一份 Cookie：`packages/live_store/lib/src/secrets.dart` 的 `SecretRefs.cookie(site)`；`AccountActions.save`（`apps/swipe_flow/lib/features/account/account_services.dart`）直接覆盖，旧的就没了。新功能，不是 bug，没有“改之前会失败”的测试；行为测试见下。
 
 ## 改了哪些文件
 
@@ -29,15 +29,15 @@
 - `packages/live_store/lib/src/live_store.dart`、`lib/live_store.dart`：`LiveStore.accounts`，导出。
 - `packages/live_store/lib/src/backup/backup_service.dart`：带账号时写 `<平台>Accounts`；恢复时 `merge`。
 - `packages/live_store/lib/src/legacy/legacy_snapshot.dart`：`savedAccounts`、`accountsSuffix`，读 `cookie` 分区里的名册。
-- `apps/swipe_world/lib/features/account/account_services.dart`：`rememberBilibili`（替换 `rememberBilibiliUid`）、`bilibiliAccounts`、`isCurrentBilibili`、`bilibiliCurrentUnremembered`、`switchBilibili`、`forgetBilibili`；`signOut` 忘掉当前账号；`storeBilibiliLogin` 传名字。
-- `apps/swipe_world/lib/features/account/bilibili_accounts.dart`（新）：`BilibiliAccountsGroup`、`savedAccountName`。
-- `apps/swipe_world/lib/features/account/platform_cookie_view.dart`：名册一组、`_switchTo`、`_forget`、`_addAccount`、`_reloadStored`；调用改名。
-- `apps/swipe_world/lib/features/account/cookie_editor.dart`：`CookieEditorScaffold.accounts`（状态卡下面）、`storedRevision`。
-- `apps/swipe_world/lib/features/account/account_list_view.dart`：没登录但有记住的账号时进账号页；调用改名。
-- `apps/swipe_world/lib/app/startup.dart`：调用改名，传名字。
-- `apps/swipe_world/lib/shared/backup/backup_data.dart`：`accountEntriesIn`（预览的账号数量）；`sync_parts.dart`：勾选框的账号数量用它。
-- `apps/swipe_world/assets/translations/zh.json`、`en.json`。
-- 测试：`packages/live_store/test/accounts_test.dart`（新）、`apps/swipe_world/test/features/account/account_page_test.dart`、`apps/swipe_world/test/shared/shared_test.dart`、`apps/swipe_world/test/shared/sync_parts_test.dart`、`apps/swipe_world/test/features/remote_receiver/remote_sync_test.dart`。
+- `apps/swipe_flow/lib/features/account/account_services.dart`：`rememberBilibili`（替换 `rememberBilibiliUid`）、`bilibiliAccounts`、`isCurrentBilibili`、`bilibiliCurrentUnremembered`、`switchBilibili`、`forgetBilibili`；`signOut` 忘掉当前账号；`storeBilibiliLogin` 传名字。
+- `apps/swipe_flow/lib/features/account/bilibili_accounts.dart`（新）：`BilibiliAccountsGroup`、`savedAccountName`。
+- `apps/swipe_flow/lib/features/account/platform_cookie_view.dart`：名册一组、`_switchTo`、`_forget`、`_addAccount`、`_reloadStored`；调用改名。
+- `apps/swipe_flow/lib/features/account/cookie_editor.dart`：`CookieEditorScaffold.accounts`（状态卡下面）、`storedRevision`。
+- `apps/swipe_flow/lib/features/account/account_list_view.dart`：没登录但有记住的账号时进账号页；调用改名。
+- `apps/swipe_flow/lib/app/startup.dart`：调用改名，传名字。
+- `apps/swipe_flow/lib/shared/backup/backup_data.dart`：`accountEntriesIn`（预览的账号数量）；`sync_parts.dart`：勾选框的账号数量用它。
+- `apps/swipe_flow/assets/translations/zh.json`、`en.json`。
+- 测试：`packages/live_store/test/accounts_test.dart`（新）、`apps/swipe_flow/test/features/account/account_page_test.dart`、`apps/swipe_flow/test/shared/shared_test.dart`、`apps/swipe_flow/test/shared/sync_parts_test.dart`、`apps/swipe_flow/test/features/remote_receiver/remote_sync_test.dart`。
 - 文档：V01.2 README（评估结论和设计 S1～S17、经过）；本文件夹 README、brief、record、verify；K、K01、J02、J03、J05、A12 的说明；`docs/inventory/OWNERS.toml`（`accounts.dart` 归 K01）；`docs/tasks.toml`（V01.2 改“已确认”、`to = ["K01.2"]`；新登记 K01.2，“待真机”）；`python3 tools/docs/docs.py`、`tools/docs/owners.py` 生成的文件。
 
 ## 新设置、翻译键、门禁基线

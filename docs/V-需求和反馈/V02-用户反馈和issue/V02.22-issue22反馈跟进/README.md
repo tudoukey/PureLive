@@ -1,6 +1,6 @@
 # V02.22 issue22反馈跟进
 
-来源：issue [22](https://github.com/tudoukey/SwipeWorld/issues/22)。选择依据：维护者本次“全面分析评估解决”与 D-003；沿用现有组件、图标和状态，小范围补齐，不扩大重构。
+来源：issue [22](https://github.com/tudoukey/SwipeFlow/issues/22)。选择依据：维护者本次“全面分析评估解决”与 D-003；沿用现有组件、图标和状态，小范围补齐，不扩大重构。
 
 ## 现状与根因
 
@@ -12,7 +12,7 @@ settings_editors.dart:183 的 PreferPlatformTile 绕过 AppOptionPresenter，直
 
 ## 范围
 
-- apps/swipe_world/lib/features/settings/settings_editors.dart
-- apps/swipe_world/test/tv/
+- apps/swipe_flow/lib/features/settings/settings_editors.dart
+- apps/swipe_flow/test/tv/
 
 不改版本号、发布资产、两个更新 JSON、签名与正式安装数据。功能验证与物理设备验收分开记录。

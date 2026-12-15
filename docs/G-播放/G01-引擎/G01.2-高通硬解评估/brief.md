@@ -19,13 +19,13 @@
 ## 现状（读代码得出，写文件:行）
 
 - 设置：`packages/live_store/lib/src/settings/settings.dart:293` `preferH264 = BoolSetting('preferH264', section: 'player', defaultValue: true)`；硬解开关 `enableCodec`（`:289`，默认开）、兼容模式 `playerCompatMode`（`:296`）、自定义输出的 `videoHardwareDecoder`（`:308`，默认 `auto`）。
-- 排序：`packages/live_media/lib/src/source.dart:156-177`：`PlaybackPlan.of(resolution, preferH264:)` 开时 `codec != 'hevc'` 的线路在前、`hevc` 的在后，其余照平台顺序。直播间 `apps/swipe_world/lib/features/live_play/logic/room_controller.dart:515-519` 的 `_plan`、多画面 `features/multiview/logic/multiview_controller.dart:636` 读设置。平台层也按它排画质：`apps/swipe_world/lib/app/platforms.dart:139` 的 `preferH264()` 传给虎牙（`:148`）、快手（`:150`）、映客（`:165`）、TikTok（`:174`）、酷狗（`:181`）、百度（`:182`）、17LIVE（`:185`）等。
-- 默认清晰度：`apps/swipe_world/lib/shared/rooms/play_quality.dart:7-16` 的 `defaultQualityIndex`：先找名字等于偏好（默认“原画”，`settings.dart:270-273`）的档（`:9`），找不到才按相对位置。映客 `packages/live_core/lib/src/sites/inke/inke_site.dart:346-351`：开着“优先 H.264”时画质是 `[InkeApi.flv, InkeApi.original]`，`InkeApi.original` 的名字就是“原画”（`inke_api.dart:169`，即构 HEVC，`codecInfo=8192`，`:611-615`），所以名字匹配选中 HEVC 档。17LIVE 的档名是“原画 · FLV”这类（`seventeenlive_api.dart:775`），不会被名字匹配命中，按位置落在第一档（H.264），不受影响。
+- 排序：`packages/live_media/lib/src/source.dart:156-177`：`PlaybackPlan.of(resolution, preferH264:)` 开时 `codec != 'hevc'` 的线路在前、`hevc` 的在后，其余照平台顺序。直播间 `apps/swipe_flow/lib/features/live_play/logic/room_controller.dart:515-519` 的 `_plan`、多画面 `features/multiview/logic/multiview_controller.dart:636` 读设置。平台层也按它排画质：`apps/swipe_flow/lib/app/platforms.dart:139` 的 `preferH264()` 传给虎牙（`:148`）、快手（`:150`）、映客（`:165`）、TikTok（`:174`）、酷狗（`:181`）、百度（`:182`）、17LIVE（`:185`）等。
+- 默认清晰度：`apps/swipe_flow/lib/shared/rooms/play_quality.dart:7-16` 的 `defaultQualityIndex`：先找名字等于偏好（默认“原画”，`settings.dart:270-273`）的档（`:9`），找不到才按相对位置。映客 `packages/live_core/lib/src/sites/inke/inke_site.dart:346-351`：开着“优先 H.264”时画质是 `[InkeApi.flv, InkeApi.original]`，`InkeApi.original` 的名字就是“原画”（`inke_api.dart:169`，即构 HEVC，`codecInfo=8192`，`:611-615`），所以名字匹配选中 HEVC 档。17LIVE 的档名是“原画 · FLV”这类（`seventeenlive_api.dart:775`），不会被名字匹配命中，按位置落在第一档（H.264），不受影响。
 - 硬解：`packages/live_player/lib/src/mpv_options.dart:88-99`：`preferredHardwareDecoder` 一般是 `auto-safe`，兼容模式在 Android 上是 `mediacodec`；软解是 `no`（`hwdecFor` `:99`）；`hwdec-software-fallback=1`（`:151`，第一个失败帧就离开硬解）。`MpvEngine.open`（`packages/live_player/lib/src/mpv_engine.dart:165`）每次打开设 `hwdec`。
 - 回退：`packages/live_media/lib/src/fallback.dart:73` 的 `DecoderFallback`（`shouldFallback` `:93`）；`packages/live_player/lib/src/session.dart:915-929`（恢复顺序第 4 步：非音频的解码类错误改软解）；状态 `PlaybackState.decoder`。
 - 看不到用的哪种解码：media_kit 的日志级别默认 `error`（`third_party/media_kit/lib/src/player/platform_player.dart:543`，`MpvEngine.create` 没改，`mpv_engine.dart:57`），mpv 选 `hwdec` 的信息不进日志；应用里没有读 `hwdec-current` 的地方，也没有播放统计面板。
 - 读属性的现成写法：`packages/live_player/lib/src/frame_rate.dart:16-36` 的 `probeFrameRate(read, current:)` 和 `mpv_engine.dart:196-210` 的 `_probeFrameRate`、`_readProperty`（每次打开一个代号 `_opens`，换了打开就停）。
-- 应用日志：`apps/swipe_world/lib/app/app_log.dart:256` 的 `AppLog.instance.info(tag, message)`（日志页能看、能导出；写文件要“启用本地日志”）。
+- 应用日志：`apps/swipe_flow/lib/app/app_log.dart:256` 的 `AppLog.instance.info(tag, message)`（日志页能看、能导出；写文件要“启用本地日志”）。
 
 ## 3.x 基线
 
@@ -41,7 +41,7 @@
 
 ## 范围
 
-- 可以改：`packages/live_player/lib/src/mpv_engine.dart`（只加 c1 的属性读取和回调）、`engine.dart`（如果要加一个诊断事件，只添加）、`session.dart`（只把诊断转出去）、`packages/live_player/test/`；`apps/swipe_world/lib/features/live_play/logic/room_controller.dart`（只把诊断写进应用日志）；`packages/live_store/lib/src/settings/settings.dart`（只改 `preferH264` 的默认值）和 `packages/live_store/test/stores_test.dart`；`docs/DECISIONS.md`、`docs/specs/UPGRADES.md` 的相关行；本文件夹。
+- 可以改：`packages/live_player/lib/src/mpv_engine.dart`（只加 c1 的属性读取和回调）、`engine.dart`（如果要加一个诊断事件，只添加）、`session.dart`（只把诊断转出去）、`packages/live_player/test/`；`apps/swipe_flow/lib/features/live_play/logic/room_controller.dart`（只把诊断写进应用日志）；`packages/live_store/lib/src/settings/settings.dart`（只改 `preferH264` 的默认值）和 `packages/live_store/test/stores_test.dart`；`docs/DECISIONS.md`、`docs/specs/UPGRADES.md` 的相关行；本文件夹。
 - 不能改：选源、选路和回退的逻辑（发现问题另开任务）；`play_quality.dart` 和映客的平台代码（c5 只写建议）；其他设置；界面（不加统计面板）；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义。
 
 ## 方案和阶段
@@ -61,11 +61,11 @@
   - `a failing property read is silent`：读属性抛错，回调不收到、不抛出。
   - 定时器至少 1 秒；不访问真实平台。
 - 阶段 2 改默认值时：`stores_test.dart:146` 的断言改成新默认值。
-- 改过的包跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`apps/swipe_world` 跑全部 `flutter test`。
+- 改过的包跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`apps/swipe_flow` 跑全部 `flutter test`。
 
 ## 真机验证（维护者在 K90 上做）
 
-准备：装阶段 1 合并后的 profile 包（`com.tudoukey.swipeworld.v4dev`）；设置 → 数据 → 日志管理打开“启用本地日志”；固定亮度 50%、音量 30%、关自动亮度、不充电；`adb -s 192.168.1.2:5555 logcat -s flutter`。
+准备：装阶段 1 合并后的 profile 包（`com.tudoukey.swipeflow.v4dev`）；设置 → 数据 → 日志管理打开“启用本地日志”；固定亮度 50%、音量 30%、关自动亮度、不充电；`adb -s 192.168.1.2:5555 logcat -s flutter`。
 
 | 步骤 | 期望 |
 |---|---|
@@ -86,9 +86,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/G01.2` 或本机工作区；提交信息以 `[G01.2]` 开头（英文）；不推 master。
-- 提交前：改过的包跑 format、analyze、测试；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`、`python3 tools/gate/check_deps.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：改过的包跑 format、analyze、测试；`apps/swipe_flow` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`、`python3 tools/gate/check_deps.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

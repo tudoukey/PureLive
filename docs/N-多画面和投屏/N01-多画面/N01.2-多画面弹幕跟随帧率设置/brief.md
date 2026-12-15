@@ -18,11 +18,11 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 多画面：`apps/swipe_world/lib/features/multiview/multiview_page.dart:868-884`：`danmaku: showDanmaku ? Consumer(builder: … DanmakuOverlay(messages: _controller.flying, retractions: _controller.retractions, look: look, running: danmakuRunning(...))) : null`；`look` 来自 `danmakuLookOf(ref)`（`:873`，已有字体和纯文字），`pausedBehavior`（`:874`）。没有 `fps`、`refreshRate`、`emotes`。
-- 弹幕层：`apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`：`fps` 参数（`:159`）和字段（`:185`），`refreshRate`（`:188`），`emotes`（`:164`，默认 `EmoteTable.empty`，字段 `:203`）；`fps` 为 null 时每个刷新周期都画；`danmakuFrameDivisor`（`:130`）按刷新率的整数分之一，`:433` 算间隔。
-- 直播间（照抄的对象）：`apps/swipe_world/lib/features/live_play/player/player_view.dart:457-490`（`_danmaku`：`ValueListenableBuilder<DisplayModeInfo?>(valueListenable: DisplayMode.info, …)` 里 `fps: resolvedDanmakuFps(automatic:, configured:, mode:, maxRefreshRate:, currentRefreshRate:)`、`refreshRate:`、`emotes: _emotes`）；三个设置在 `:551-555` 读；`_FpsSettings`（`:824`）；表情表 `_emotes`（`:212`，`:231-236` 按平台取、取不到时等下载）；屏幕常亮 `:503-516`（`keepScreenOn: watchSetting(ref, Settings.enableScreenKeepOn)`）。
-- `apps/swipe_world/lib/shared/danmaku/danmaku_templates.dart:210-232` 的 `resolvedDanmakuFps({automatic, configured, mode, maxRefreshRate, currentRefreshRate, pip})`：手动时夹到 30～240；跟随时按 `performance` / `balanced` / 省电取设备最高刷新率或 60。
-- 格子的视频：`apps/swipe_world/lib/features/multiview/widgets/cell_view.dart:92`：`LiveVideoView(session: session, outputSize: …)`，没传 `keepScreenOn`（`packages/live_player/lib/src/video_view.dart:28` 默认 `true`）。
+- 多画面：`apps/swipe_flow/lib/features/multiview/multiview_page.dart:868-884`：`danmaku: showDanmaku ? Consumer(builder: … DanmakuOverlay(messages: _controller.flying, retractions: _controller.retractions, look: look, running: danmakuRunning(...))) : null`；`look` 来自 `danmakuLookOf(ref)`（`:873`，已有字体和纯文字），`pausedBehavior`（`:874`）。没有 `fps`、`refreshRate`、`emotes`。
+- 弹幕层：`apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart`：`fps` 参数（`:159`）和字段（`:185`），`refreshRate`（`:188`），`emotes`（`:164`，默认 `EmoteTable.empty`，字段 `:203`）；`fps` 为 null 时每个刷新周期都画；`danmakuFrameDivisor`（`:130`）按刷新率的整数分之一，`:433` 算间隔。
+- 直播间（照抄的对象）：`apps/swipe_flow/lib/features/live_play/player/player_view.dart:457-490`（`_danmaku`：`ValueListenableBuilder<DisplayModeInfo?>(valueListenable: DisplayMode.info, …)` 里 `fps: resolvedDanmakuFps(automatic:, configured:, mode:, maxRefreshRate:, currentRefreshRate:)`、`refreshRate:`、`emotes: _emotes`）；三个设置在 `:551-555` 读；`_FpsSettings`（`:824`）；表情表 `_emotes`（`:212`，`:231-236` 按平台取、取不到时等下载）；屏幕常亮 `:503-516`（`keepScreenOn: watchSetting(ref, Settings.enableScreenKeepOn)`）。
+- `apps/swipe_flow/lib/shared/danmaku/danmaku_templates.dart:210-232` 的 `resolvedDanmakuFps({automatic, configured, mode, maxRefreshRate, currentRefreshRate, pip})`：手动时夹到 30～240；跟随时按 `performance` / `balanced` / 省电取设备最高刷新率或 60。
+- 格子的视频：`apps/swipe_flow/lib/features/multiview/widgets/cell_view.dart:92`：`LiveVideoView(session: session, outputSize: …)`，没传 `keepScreenOn`（`packages/live_player/lib/src/video_view.dart:28` 默认 `true`）。
 - 选中的格：`logic/multiview_controller.dart` 的 `selectedIndex`（`:238`）、`_danmakuTarget`（`:861`）——弹幕只连选中格的房间，表情表按这个房间的平台取。
 
 ## 3.x 基线
@@ -39,7 +39,7 @@
 
 ## 范围
 
-- 可以改：`apps/swipe_world/lib/features/multiview/multiview_page.dart`；（c4）`apps/swipe_world/lib/features/multiview/widgets/cell_view.dart`；需要提共用函数或组件时 `apps/swipe_world/lib/shared/danmaku/`（只加，直播间的行为不变；改了 `player_view.dart` 去用共用函数也可以，但断言不变）；`apps/swipe_world/test/features/multiview/multiview_page_test.dart`、`multiview_support.dart`。
+- 可以改：`apps/swipe_flow/lib/features/multiview/multiview_page.dart`；（c4）`apps/swipe_flow/lib/features/multiview/widgets/cell_view.dart`；需要提共用函数或组件时 `apps/swipe_flow/lib/shared/danmaku/`（只加，直播间的行为不变；改了 `player_view.dart` 去用共用函数也可以，但断言不变）；`apps/swipe_flow/test/features/multiview/multiview_page_test.dart`、`multiview_support.dart`。
 - 不能改：直播间的弹幕层和布局的行为；`packages/live_danmaku`、`packages/live_player`；设置项（不加新设置）；其他组的界面和逻辑；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义。
 
 ## 方案和阶段
@@ -55,7 +55,7 @@
 - 再加：跟随界面刷新率、界面刷新率是省电（`powerSaving`）时是 60；在测试里 `services.store.settings.set(Settings.danmakuFps, 45)` 后不重进多画面，`fps` 跟着变成 45。
 - 可选阶段：表情表不为空（选中格的平台有表情时）；`Settings.enableScreenKeepOn` 关时格子的 `LiveVideoView.keepScreenOn` 是 `false`。
 - 测试里的定时器至少 1 秒；不访问真实平台（用 `multiview_support.dart` 的假会话和假弹幕）。
-- `apps/swipe_world` 跑 `flutter analyze`、全部 `flutter test`、`dart format --output=none --set-exit-if-changed .`。
+- `apps/swipe_flow` 跑 `flutter analyze`、全部 `flutter test`、`dart format --output=none --set-exit-if-changed .`。
 
 ## 真机验证（维护者在 K90 上做）
 
@@ -65,7 +65,7 @@
 | 2. 不退出多画面，回设置把“弹幕帧率”改成 60 再回来 | 弹幕变顺，不用重进 |
 | 3. 打开“弹幕帧率跟随界面刷新率”，设置 → 通用 → 界面刷新率选“性能” | 弹幕恢复最流畅（120） |
 | 4. 进一个直播间再回多画面 | 两边的弹幕帧率一致 |
-| 5. 4 格都放弹幕多的直播间，profile 构建下 `adb shell dumpsys gfxinfo com.tudoukey.swipeworld.v4dev`，分别在帧率 30 和 120 时各记一次 | 30 时 UI 线程帧时间的分位数明显低于 120 时（数字写进 record.md） |
+| 5. 4 格都放弹幕多的直播间，profile 构建下 `adb shell dumpsys gfxinfo com.tudoukey.swipeflow.v4dev`，分别在帧率 30 和 120 时各记一次 | 30 时 UI 线程帧时间的分位数明显低于 120 时（数字写进 record.md） |
 | 6.（做了 c3）选中一个有表情的哔哩哔哩直播间 | 弹幕里的表情是图片，和直播间一样 |
 | 7.（做了 c4）设置 → 视频 → 关“屏幕常亮”，多画面播放，不碰手机等过系统的灭屏时间 | 屏幕按系统超时熄灭；打开“屏幕常亮”后播放时不灭 |
 
@@ -78,9 +78,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/N01.2` 或本机工作区；提交信息以 `[N01.2]` 开头（英文）；不推 master。
-- 提交前：`dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`apps/swipe_world` 全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`apps/swipe_flow` 全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

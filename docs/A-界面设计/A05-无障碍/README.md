@@ -10,20 +10,20 @@
   - 全应用的检查：读屏文字、键盘焦点、对比度、48dp 触控区域、跟随“减少动态效果”（A05.1）。
 - 不包括（归哪里）：
   - 尺寸和字号适配（高度分档、字号上限、主要页面的触控区域自动检查）→ [A04](../A04-尺寸和适配/README.md)（A04.1）；颜色和字重角色本身 → [A01](../A01-设计系统/README.md)；组件的样子 → [A02](../A02-组件/README.md)。
-  - 电视的遥控器焦点（焦点放大、近白描边、方向键可达）→ A17.1（`apps/swipe_world/lib/tv/widgets/tv_focusable.dart:59`）。
+  - 电视的遥控器焦点（焦点放大、近白描边、方向键可达）→ A17.1（`apps/swipe_flow/lib/tv/widgets/tv_focusable.dart:59`）。
   - 看得见的改动（颜色深浅、按钮变大）→ 提出它的界面任务出图确认，本子分类只提出。
 
 ## 现状：做到哪、怎么工作的
 
 - 用户看得到的（或听得到的）：
   - 键盘焦点：用键盘（或遥控器）移动焦点时才画焦点框，触摸时不画（`packages/live_ui/lib/src/widgets/focus_ring.dart:5` 的 `focusFramesShown` 看 `FocusHighlightMode.traditional`）。按钮、芯片、标签由主题和组件画 2 像素主色框（`live_theme.dart:31`、`app_chip.dart:73`、`tab_label.dart:62-66`）；头像、回到顶部用 `FocusRing`；设置行、房间卡片自己画（`settings_row.dart:475-480`、`live_room_card.dart:137`、`:757`）。
-  - 键盘操作：直播间空格和媒体键暂停、R 刷新、↑↓ 音量 ±5%、F 全屏、Esc 依次退出（`apps/swipe_world/lib/features/live_play/live_play_page.dart:736-753`，照 3.x）；设置 Ctrl/Cmd+F 搜索、Esc 清搜索（`features/settings/settings_page.dart:235-239`）；电脑上房间列表 ← → 翻页（`shared/rooms/room_grid.dart:583`、`features/favorite/favorite_page.dart:510`、`features/areas/platform_areas_view.dart:244`）；对话框回车 = 主要按钮、Esc = 取消、危险确认焦点在“取消”（`packages/live_ui/lib/src/widgets/dialog_keys.dart:12`）；小菜单方向键、回车、Esc，焦点在菜单里循环（`anchored_menu.dart:89`）；计数 ← → 调（`count_button.dart:204`）。Esc 返回（`EscapeBack`）只用在搜索、网页搜索、观看记录，加上直播间、多画面（`features/multiview/multiview_page.dart:380`）；其他二级页面没有。
+  - 键盘操作：直播间空格和媒体键暂停、R 刷新、↑↓ 音量 ±5%、F 全屏、Esc 依次退出（`apps/swipe_flow/lib/features/live_play/live_play_page.dart:736-753`，照 3.x）；设置 Ctrl/Cmd+F 搜索、Esc 清搜索（`features/settings/settings_page.dart:235-239`）；电脑上房间列表 ← → 翻页（`shared/rooms/room_grid.dart:583`、`features/favorite/favorite_page.dart:510`、`features/areas/platform_areas_view.dart:244`）；对话框回车 = 主要按钮、Esc = 取消、危险确认焦点在“取消”（`packages/live_ui/lib/src/widgets/dialog_keys.dart:12`）；小菜单方向键、回车、Esc，焦点在菜单里循环（`anchored_menu.dart:89`）；计数 ← → 调（`count_button.dart:204`）。Esc 返回（`EscapeBack`）只用在搜索、网页搜索、观看记录，加上直播间、多画面（`features/multiview/multiview_page.dart:380`）；其他二级页面没有。
   - 读屏：`IconButton` 102 个，粗查（看构造参数里有没有 `tooltip:`）都写了按钮名称（悬停和长按显示，读屏念）；三档面板把手能“增大 / 减小”（`features/live_play/layout/portrait_panel.dart:255-267`，照 3.x）；设置的数值行能增减（`features/settings/settings_tiles.dart:497-498`、`appearance_pages.dart:222-223`、`features/record_settings/record_settings_page.dart:567-568`）；开着读屏时带操作的提示条不自动消失（`packages/live_ui/lib/src/widgets/app_toast.dart:63`、`:137`）；状态页、横幅、面板标题、对话框、设置行、画面中间按钮、录制图形、表情、卡片封面上的标签都有读屏信息（`status_view.dart:162`、`status_banner.dart:103`、`adaptive_panel.dart:125`、`app_dialog.dart:186`、`:357`、`settings_row.dart:216`、`:492`、`video_centre_button.dart:51`、`record_glyph.dart:370`、`emote_text.dart:100`、`live_room_card.dart:559`、`danmaku_icon.dart:56`）。自绘的可点组件（`InkWell` 66、`GestureDetector` 20，62 个文件，不含电视）在手机的主要页面和直播间上由自动检查看过（A05.1 第一轮：只有直播画面和平台管理的开关缺名字，已补），其他页面没逐个查过。
   - 对比度：品牌蓝白字 4.7:1（A11.2）；设置行说明、组标题、横幅、状态页、计数、开关在深浅主题下 ≥4.5:1（A02.1，有测试）；画面上的白字在最亮画面上 5.7:1；平台给的颜色上按对比度选深字或白字（`InkOnColor`）。画面上的次要白（70%）在最亮画面上约 3.8:1，还没处理。
   - 触控：A02.1 的组件都到 48；其余见 A04。
   - 减少动态效果：小菜单、录制图形、小窗弹幕预览、侧面板、直播间的面板和换台都跟随；下拉刷新头、回到顶部按钮不跟随。
-- 内部怎么工作：焦点框靠 Flutter 的 `FocusManager.highlightMode`（最后一次输入是键盘还是触摸）决定画不画；主题里的 `FocusFrame` 是一个 `WidgetStateProperty<BorderSide?>`，按钮在 `WidgetState.focused` 且用键盘时画框，相等的框比较相等，主题重建不触发动画。读屏文字和用户看到的文字一样走翻译（`apps/swipe_world/assets/translations/zh.json`、`en.json`）。
-- 完成度：没有专门的无障碍任务做完过；焦点框、对比度、触控是 A02.1 顺带做的，读屏和 Esc 返回零散。全应用的检查是 [A05.1](A05.1-无障碍检查/README.md)：第一轮（2026-10-08，Android 手机）用 Flutter 的三条指南查了主要页面和直播间，修了读屏文字、对比度、点击区，加了自动检查 `apps/swipe_world/test/accessibility_test.dart`；键盘、Esc 返回、减少动态效果在下一轮。和 3.x 比：3.x 没有焦点框（主题 `NoSplash`，焦点只是底色）、对比度几处不够（默认蓝 3.1:1、设置组标题约 2.9:1、说明约 3.3:1），4.x 已修；3.x 的读屏调节（三档面板、音量）保留了（音量改成自带读屏的 `Slider`，`features/live_play/player/bar_parts.dart:206`）。
+- 内部怎么工作：焦点框靠 Flutter 的 `FocusManager.highlightMode`（最后一次输入是键盘还是触摸）决定画不画；主题里的 `FocusFrame` 是一个 `WidgetStateProperty<BorderSide?>`，按钮在 `WidgetState.focused` 且用键盘时画框，相等的框比较相等，主题重建不触发动画。读屏文字和用户看到的文字一样走翻译（`apps/swipe_flow/assets/translations/zh.json`、`en.json`）。
+- 完成度：没有专门的无障碍任务做完过；焦点框、对比度、触控是 A02.1 顺带做的，读屏和 Esc 返回零散。全应用的检查是 [A05.1](A05.1-无障碍检查/README.md)：第一轮（2026-10-08，Android 手机）用 Flutter 的三条指南查了主要页面和直播间，修了读屏文字、对比度、点击区，加了自动检查 `apps/swipe_flow/test/accessibility_test.dart`；键盘、Esc 返回、减少动态效果在下一轮。和 3.x 比：3.x 没有焦点框（主题 `NoSplash`，焦点只是底色）、对比度几处不够（默认蓝 3.1:1、设置组标题约 2.9:1、说明约 3.3:1），4.x 已修；3.x 的读屏调节（三档面板、音量）保留了（音量改成自带读屏的 `Slider`，`features/live_play/player/bar_parts.dart:206`）。
 
 ## 代码地图
 
@@ -38,15 +38,15 @@
 | `packages/live_ui/lib/src/widgets/app_toast.dart` | 开着读屏时带操作的提示条不自动消失（`:63`、`:137`） |
 | `packages/live_ui/lib/src/widgets/anchored_menu.dart` | 小菜单焦点循环（`:89`）、读屏的关闭标签（`:63`）、减少动态效果（`:62`） |
 | `packages/live_ui/lib/src/theme/live_colors.dart` | `OnVideoColors`（`:9`，`secondary` 70% 白 `:17`、`scrim` 60% 黑 `:24`）；`InkOnColor`（`:258`，`contrastOn` 按对比度选字色） |
-| `apps/swipe_world/lib/features/live_play/live_play_page.dart` | `:736-753` 直播间快捷键（照 3.x `video_keyboard.dart`） |
-| `apps/swipe_world/lib/features/settings/settings_page.dart` | `:235-239` Ctrl/Cmd+F、Esc |
-| `apps/swipe_world/lib/shared/rooms/room_grid.dart:583`、`features/favorite/favorite_page.dart:510`、`features/areas/platform_areas_view.dart:244` | 电脑 ← → 翻页 |
-| `apps/swipe_world/lib/features/search/search_view.dart:371`、`search/web_search_view.dart:163`、`history/history_page.dart:229` | 用 `EscapeBack` 的三页 |
-| `apps/swipe_world/lib/features/multiview/multiview_page.dart:380` | 多画面的 Esc |
-| `apps/swipe_world/lib/features/account/cookie_editor.dart:398` | Cookie 编辑器的快捷键 |
-| `apps/swipe_world/lib/features/live_play/layout/portrait_panel.dart:255-267` | 三档面板把手的读屏“增大 / 减小” |
-| `apps/swipe_world/lib/features/settings/settings_tiles.dart:497-498`、`appearance_pages.dart:222-223`、`features/record_settings/record_settings_page.dart:567-568` | 数值设置的读屏增减 |
-| `apps/swipe_world/lib/tv/widgets/tv_focusable.dart:59` | 电视的焦点（A17.1，这里只列出） |
+| `apps/swipe_flow/lib/features/live_play/live_play_page.dart` | `:736-753` 直播间快捷键（照 3.x `video_keyboard.dart`） |
+| `apps/swipe_flow/lib/features/settings/settings_page.dart` | `:235-239` Ctrl/Cmd+F、Esc |
+| `apps/swipe_flow/lib/shared/rooms/room_grid.dart:583`、`features/favorite/favorite_page.dart:510`、`features/areas/platform_areas_view.dart:244` | 电脑 ← → 翻页 |
+| `apps/swipe_flow/lib/features/search/search_view.dart:371`、`search/web_search_view.dart:163`、`history/history_page.dart:229` | 用 `EscapeBack` 的三页 |
+| `apps/swipe_flow/lib/features/multiview/multiview_page.dart:380` | 多画面的 Esc |
+| `apps/swipe_flow/lib/features/account/cookie_editor.dart:398` | Cookie 编辑器的快捷键 |
+| `apps/swipe_flow/lib/features/live_play/layout/portrait_panel.dart:255-267` | 三档面板把手的读屏“增大 / 减小” |
+| `apps/swipe_flow/lib/features/settings/settings_tiles.dart:497-498`、`appearance_pages.dart:222-223`、`features/record_settings/record_settings_page.dart:567-568` | 数值设置的读屏增减 |
+| `apps/swipe_flow/lib/tv/widgets/tv_focusable.dart:59` | 电视的焦点（A17.1，这里只列出） |
 
 测试：
 
@@ -57,7 +57,7 @@
 | `packages/live_ui/test/popups_test.dart` | 对话框回车 / Esc、危险确认焦点在“取消” |
 | `packages/live_ui/test/widgets_test.dart` | `InkOnColor.contrastOn`；二维码和暖色容器的对比度 |
 | `packages/live_ui/test/design_system_test.dart` | 关闭按钮红和录制提示 4.5:1；录制图形减少动态效果时静止 |
-| `apps/swipe_world/test/features/live_play/live_play_layouts_test.dart` | 读屏查找（2 处） |
+| `apps/swipe_flow/test/features/live_play/live_play_layouts_test.dart` | 读屏查找（2 处） |
 
 没有 `meetsGuideline`（`androidTapTargetGuideline`、`labeledTapTargetGuideline`、`textContrastGuideline`）的测试。
 
@@ -73,9 +73,9 @@
 
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
-| 二级页面在电脑上 Esc 不返回 | 只有 6 处处理 Esc（见代码地图）；`apps/swipe_world/lib/app/`、`routes/` 没有全局处理 | 规范 5.4 的 Esc 返回链不全 | A05.1 c3 |
+| 二级页面在电脑上 Esc 不返回 | 只有 6 处处理 Esc（见代码地图）；`apps/swipe_flow/lib/app/`、`routes/` 没有全局处理 | 规范 5.4 的 Esc 返回链不全 | A05.1 c3 |
 | 自绘可点组件的读屏文字没查过 | `InkWell` 66、`GestureDetector` 20 处（62 个文件） | 读屏可能只念“按钮”或什么都不念 | A05.1 c2 |
-| 没有自动的无障碍检查 | `apps/swipe_world/test`、`packages/live_ui/test` 0 处 `meetsGuideline` | 以后改页面会退回去 | A05.1 c1（主要页面的触控在 A04.1） |
+| 没有自动的无障碍检查 | `apps/swipe_flow/test`、`packages/live_ui/test` 0 处 `meetsGuideline` | 以后改页面会退回去 | A05.1 c1（主要页面的触控在 A04.1） |
 | 画面上的次要白在最亮画面上约 3.8:1 | `live_colors.dart:17`（20 处用到） | 提示在亮画面上看不清 | A05.1 X3，维护者定（看得见的改动） |
 | 下拉刷新头、回到顶部按钮不跟随减少动态效果 | `refresh_view.dart`、`jump_buttons.dart:98-100` | 开了“移除动画”还有动画 | A05.1 c5 |
 | Tab 顺序没查过 | 设置两栏、直播间分栏、多画面 | 键盘用户可能乱跳 | A05.1 |

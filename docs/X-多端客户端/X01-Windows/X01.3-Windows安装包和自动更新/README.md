@@ -17,27 +17,27 @@
 
 | 方面 | 3.x（`v3.2.11`） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 构建 | GitHub Actions `windows-latest`，`flutter_distributor --platform windows --targets exe,msix`（`.github/workflows/build_swipe_world_release.yml:212-365`） | 没有在 Windows 上构建过；工程 `apps/swipe_world/windows/CMakeLists.txt`（`BINARY_NAME swipe_world`）；FFmpeg 的 Windows 包 `tools/ffmpeg_kit/fetch.ps1`、`bundles.txt` 的 `bundle-base-windows-x86_64-shared-lgpl.zip`；libmpv 由 `third_party/media_kit/hook/native_bundles.json` 的 `windows_x64` 下载 | 本机 Windows 主机能构建 |
+| 构建 | GitHub Actions `windows-latest`，`flutter_distributor --platform windows --targets exe,msix`（`.github/workflows/build_swipe_flow_release.yml:212-365`） | 没有在 Windows 上构建过；工程 `apps/swipe_flow/windows/CMakeLists.txt`（`BINARY_NAME swipe_flow`）；FFmpeg 的 Windows 包 `tools/ffmpeg_kit/fetch.ps1`、`bundles.txt` 的 `bundle-base-windows-x86_64-shared-lgpl.zip`；libmpv 由 `third_party/media_kit/hook/native_bundles.json` 的 `windows_x64` 下载 | 本机 Windows 主机能构建 |
 | 安装包 | Inno Setup：`windows/packaging/exe/inno_setup.iss`（`CloseApplications=yes`，`ChineseSimplified.isl`）、`local_release.iss` | 无 | 定方案后做 |
-| MSIX | `windows/packaging/msix/make_config.yaml`（`identity_name: com.tudoukey.swipeworld`，自签名证书 `MSIX_CERT_PATH`，用户要手动信任证书，`docs/MSIX_INSTALL.md`） | 无；`version.json` 的 `windows_msix_available: false` | 维护者定要不要 |
-| 便携 ZIP | `SwipeWorld-<版本>-windows-x64-portable.zip`，检查不含运行时数据（工作流 `:325-365`） | 数据目录默认就是 exe 旁边的 `UserData`（`apps/swipe_world/lib/app/data_root.dart:10-13`），天然便携 | 打包时不能带 `UserData` |
-| 应用内更新 | 下载安装包运行、ZIP 打开文件夹 | `apps/swipe_world/lib/features/version/update_feed.dart:214-221` 的 `PackageKind.windowsSetup`（`windows-x64-setup.exe`）、`windowsMsix`、`windowsPortable`；`update_download.dart:295-340` Windows 运行安装包、ZIP 用 `explorer.exe /select,` | 实际在 Windows 上走通 |
+| MSIX | `windows/packaging/msix/make_config.yaml`（`identity_name: com.tudoukey.swipeflow`，自签名证书 `MSIX_CERT_PATH`，用户要手动信任证书，`docs/MSIX_INSTALL.md`） | 无；`version.json` 的 `windows_msix_available: false` | 维护者定要不要 |
+| 便携 ZIP | `SwipeFlow-<版本>-windows-x64-portable.zip`，检查不含运行时数据（工作流 `:325-365`） | 数据目录默认就是 exe 旁边的 `UserData`（`apps/swipe_flow/lib/app/data_root.dart:10-13`），天然便携 | 打包时不能带 `UserData` |
+| 应用内更新 | 下载安装包运行、ZIP 打开文件夹 | `apps/swipe_flow/lib/features/version/update_feed.dart:214-221` 的 `PackageKind.windowsSetup`（`windows-x64-setup.exe`）、`windowsMsix`、`windowsPortable`；`update_download.dart:295-340` Windows 运行安装包、ZIP 用 `explorer.exe /select,` | 实际在 Windows 上走通 |
 | 更新文件 | `platforms.windows` | 还是 3.2.11 / 4134（`assets/version.json`） | 4.1 发布时改成 4.x |
 | 3.x 用户升级 | — | 3.x 便携版数据在 `<exe 目录>\AppData`，4.x 只在导入时读 | 写清 3.x 用户怎么升级（覆盖还是另装）；导入验证在 X01.2 c5 和 J06 |
-| 开机启动 | 3.x 的 `swipe_world`（用户机器上有） | 4.x 写 `SwipeWorldV4`，只 release 构建按设置写（`lib/app/desktop/startup_entry.dart:12`） | 安装包卸载时删掉 `SwipeWorldV4` |
+| 开机启动 | 3.x 的 `swipe_flow`（用户机器上有） | 4.x 写 `SwipeFlowV4`，只 release 构建按设置写（`lib/app/desktop/startup_entry.dart:12`） | 安装包卸载时删掉 `SwipeFlowV4` |
 | 版本信息 | — | `windows/runner/Runner.rc:92-98`（公司 `com.tudoukey`、版权 2025） | 定发布者信息 |
 
 ## 方案
 
 - c1（第 1 阶段）能构建运行：Windows 主机拉分支，`tools\ffmpeg_kit\fetch.ps1`、`flutter pub get`、`flutter build windows --release`；修编译和启动的问题（插件的 Windows 部分、原生包下载、`flutter_inappwebview` 预发布版在 Windows 上的情况）；启动到首页、能进一个哔哩哔哩直播间播放。
-- c2 包的方案（维护者定，建议 A）：A 安装包 + 便携 ZIP（和 3.x 一样，不做 MSIX：自签名 MSIX 要用户手动信任证书，体验差）；B 三种都做；C 只做便携 ZIP。安装包用 Inno Setup（照 3.x 的 `.iss`），默认装到用户目录（不需要管理员），卸载时删开机启动项 `SwipeWorldV4`，不删 `UserData`（问用户）。
-- c3 打包脚本：`tools/release/windows/`（`build.ps1`：构建、打 ZIP（排除 `UserData`）、调 Inno Setup 编译 `.iss`、算 SHA-256），命名照 3.x：`SwipeWorld-<版本>-<构建号>-windows-x64-setup.exe`、`…-windows-x64-portable.zip`。
+- c2 包的方案（维护者定，建议 A）：A 安装包 + 便携 ZIP（和 3.x 一样，不做 MSIX：自签名 MSIX 要用户手动信任证书，体验差）；B 三种都做；C 只做便携 ZIP。安装包用 Inno Setup（照 3.x 的 `.iss`），默认装到用户目录（不需要管理员），卸载时删开机启动项 `SwipeFlowV4`，不删 `UserData`（问用户）。
+- c3 打包脚本：`tools/release/windows/`（`build.ps1`：构建、打 ZIP（排除 `UserData`）、调 Inno Setup 编译 `.iss`、算 SHA-256），命名照 3.x：`SwipeFlow-<版本>-<构建号>-windows-x64-setup.exe`、`…-windows-x64-portable.zip`。
 - c4 应用内更新：在 Windows 上从一个更低版本的 4.x 走一遍检查更新、下载、运行安装包（或打开 ZIP 文件夹）。
 - c5 发布 4.1：照 PROCESS 第 11 节，最后改 `platforms.windows`；发布说明写 Windows 一节（Y03）。
 
 ## 验证
 
-- 自动测试：打包脚本没有单元测试条件（PowerShell）；应用内挑包的逻辑已有测试（`apps/swipe_world/test/features/version/version_page_test.dart` 的“按平台和 ABI 挑包”，`:158` 起已经有 Windows 的用例：读 `platforms.windows` 得到 3.2.11、挑出安装包和便携 ZIP）；发布 4.1 改 `version.json` 后这个用例要跟着改。
+- 自动测试：打包脚本没有单元测试条件（PowerShell）；应用内挑包的逻辑已有测试（`apps/swipe_flow/test/features/version/version_page_test.dart` 的“按平台和 ABI 挑包”，`:158` 起已经有 Windows 的用例：读 `platforms.windows` 得到 3.2.11、挑出安装包和便携 ZIP）；发布 4.1 改 `version.json` 后这个用例要跟着改。
 - 真机：Windows 主机（brief 的真机步骤）；不碰 `D:\Soft` 下的 3.x。
 
 ## 留下的问题

@@ -5,9 +5,9 @@
 ## 范围
 
 - 包括：
-  - `apps/swipe_world/android/app/build.gradle.kts` 的三种构建类型（debug、profile、release）、包名后缀、资源压缩和保留表 `res/raw/keep.xml`、release 签名的读取逻辑（签名方案本身在 Y01）。
+  - `apps/swipe_flow/android/app/build.gradle.kts` 的三种构建类型（debug、profile、release）、包名后缀、资源压缩和保留表 `res/raw/keep.xml`、release 签名的读取逻辑（签名方案本身在 Y01）。
   - `tools/ffmpeg_kit/`（`fetch.sh`、`fetch.ps1`、`bundles.txt`）：录制用的 FFmpeg 9.0.2 原生包下载、校验、缓存和链接；`tools/ffmpeg_kit/rebuild/` 和 `.github/workflows/ffmpeg-kit-apple.yml`：从源码重编这些包。
-  - 本机环境脚本 `~/tools/swipeworld-env.sh`、装机和截图助手 `~/tools/pl-adb.sh`（都在仓库外，Z04.1 要把助手放进仓库）。
+  - 本机环境脚本 `~/tools/swipeflow-env.sh`、装机和截图助手 `~/tools/pl-adb.sh`（都在仓库外，Z04.1 要把助手放进仓库）。
 - 不包括（归哪里）：
   - 版本号、正式包的签名、发布页、`SHA256SUMS` → Y01。
   - Windows、Linux、苹果平台的构建 → X01.3、X02.1、X04.1。
@@ -21,50 +21,50 @@
 
 | 类型 | 包名 | 应用名 | 签名 | 压缩 | 用途 |
 |---|---|---|---|---|---|
-| debug | `com.tudoukey.swipeworld.v4dev`（`applicationIdSuffix = ".v4dev"`） | 刷界 v4dev | 调试密钥 | 关 | 开发 |
-| profile | 同上 | 刷界 v4dev | 调试密钥 | 照 release | 真机验证、基准测试 |
-| release | `com.tudoukey.swipeworld`（覆盖安装 3.x） | 刷界 | 有完整的 `android/key.properties` 用它，否则用调试密钥并打警告；`-PswipeWorld.requireReleaseSigning=true` 时缺了直接失败（`:9-25`、`:66-71`） | `isMinifyEnabled`、`isShrinkResources`，ProGuard 规则 `proguard-rules.pro` | 发布 |
+| debug | `com.tudoukey.swipeflow.v4dev`（`applicationIdSuffix = ".v4dev"`） | 刷流 v4dev | 调试密钥 | 关 | 开发 |
+| profile | 同上 | 刷流 v4dev | 调试密钥 | 照 release | 真机验证、基准测试 |
+| release | `com.tudoukey.swipeflow`（覆盖安装 3.x） | 刷流 | 有完整的 `android/key.properties` 用它，否则用调试密钥并打警告；`-PswipeWorld.requireReleaseSigning=true` 时缺了直接失败（`:9-25`、`:66-71`） | `isMinifyEnabled`、`isShrinkResources`，ProGuard 规则 `proguard-rules.pro` | 发布 |
 
   测试包和正式包并存，不碰用户的 3.x（D-019）。`minSdk = 26`、`targetSdk = 37`、`compileSdk = 37`；versionCode 由 Flutter 按 ABI 算：`--split-per-abi` 时 armeabi-v7a、arm64-v8a、x86_64 分别是 `1000、2000、4000 + 构建号`（构建号 5001 → 6001、7001、9001，PROCESS 第 11 节）。
-- 调试密钥：环境脚本设 `ANDROID_USER_HOME=~/.android-swipeworld`，Gradle 用其中的 `debug.keystore`；这把密钥和 Windows 主机共用，也是 3.2.11 正式包的签名密钥，所以本机构建的正式包能覆盖安装 3.x（D-006，细节在 Y01）。
+- 调试密钥：环境脚本设 `ANDROID_USER_HOME=~/.android-swipeflow`，Gradle 用其中的 `debug.keystore`；这把密钥和 Windows 主机共用，也是 3.2.11 正式包的签名密钥，所以本机构建的正式包能覆盖安装 3.x（D-006，细节在 Y01）。
 - 资源压缩的坑：只在 Dart 里按名字引用的资源会被压缩器删掉，`res/raw/keep.xml` 保留 `ic_stat_playback` 和 audio_service 的三个媒体按钮图标（Y01.1 第 1 条：删掉后 Android 13 起媒体通知和前台服务起不来），`test/platform/system_surfaces_test.dart` 守着。
-- FFmpeg 包：`bundles.txt` 写 5 个包（Android `.aar`，Linux、Windows、iOS、macOS 的 zip）和 SHA-256，在内部预发布 `native-ffmpeg-9.0.2-b2`；`fetch.sh [android|linux|windows]` 下载到 `~/.cache/swipe_world/ffmpeg_kit/`（可用 `SWIPE_WORLD_FFMPEG_KIT_CACHE` 改），校验后链接进 `<仓库>/.ffmpeg_kit/`（`.gitignore` 排除）；根 `pubspec.yaml` 的 `ffmpeg_kit_extended_config` 指向这些本地路径，因为插件的构建钩子遇到远程地址每次都重新下载。克隆或新建工作区后先跑一次；门禁在改了应用时自动跑 `fetch.sh linux`（`flutter test` 要构建 Linux 那一份）。
+- FFmpeg 包：`bundles.txt` 写 5 个包（Android `.aar`，Linux、Windows、iOS、macOS 的 zip）和 SHA-256，在内部预发布 `native-ffmpeg-9.0.2-b2`；`fetch.sh [android|linux|windows]` 下载到 `~/.cache/swipe_flow/ffmpeg_kit/`（可用 `SWIPE_FLOW_FFMPEG_KIT_CACHE` 改），校验后链接进 `<仓库>/.ffmpeg_kit/`（`.gitignore` 排除）；根 `pubspec.yaml` 的 `ffmpeg_kit_extended_config` 指向这些本地路径，因为插件的构建钩子遇到远程地址每次都重新下载。克隆或新建工作区后先跑一次；门禁在改了应用时自动跑 `fetch.sh linux`（`flutter test` 要构建 Linux 那一份）。
 - 重编 FFmpeg 包（换 ffmpeg_kit_extended_flutter 的原生接口版本、换 FFmpeg 版本时；第一次是 2026-10-21，Z01.2 记录）：
   - 包要按插件构建钩子锁的原生接口编（1.0.0 → FFmpegKit 0.11.2，也就是 ffmpeg-kit-builders 的标签 v0.11.2-android）；接口对不上，函数名一样也会崩（0.11.2 改了全局回调的参数）。
-  - Android、Linux、Windows：`source ~/tools/swipeworld-env.sh` 后 `tools/ffmpeg_kit/rebuild/build.sh <工作目录> [android] [linux] [windows]`（要 Docker）。它克隆 builders 到固定提交、打 `builders.patch`（FFmpeg 固定 n9.0.2、git 重试修正、镜像源）、建上游的 manylinux_2_28 镜像、把 NDK 29.0.14206865 复制进 Docker 卷，然后以 root 在容器里跑 `in_container.sh`（上游的 `runner.sh`、`build_all.sh`、`build_aar.sh`，依赖全部从源码编），最后 `check.sh` 检查并写 `out/SHA256SUMS`。2026-10-21 在本机从空目录跑一遍三个平台用了 38 分钟（含第一次建工具链镜像约 6 分钟，之后复用）。容器里下载偶尔被断开（TLS），脚本的几处下载都会重试。
+  - Android、Linux、Windows：`source ~/tools/swipeflow-env.sh` 后 `tools/ffmpeg_kit/rebuild/build.sh <工作目录> [android] [linux] [windows]`（要 Docker）。它克隆 builders 到固定提交、打 `builders.patch`（FFmpeg 固定 n9.0.2、git 重试修正、镜像源）、建上游的 manylinux_2_28 镜像、把 NDK 29.0.14206865 复制进 Docker 卷，然后以 root 在容器里跑 `in_container.sh`（上游的 `runner.sh`、`build_all.sh`、`build_aar.sh`，依赖全部从源码编），最后 `check.sh` 检查并写 `out/SHA256SUMS`。2026-10-21 在本机从空目录跑一遍三个平台用了 38 分钟（含第一次建工具链镜像约 6 分钟，之后复用）。容器里下载偶尔被断开（TLS），脚本的几处下载都会重试。
   - iOS、macOS：GitHub 上手动运行 “FFmpegKit Apple” 工作流（D-041），产物和 SHA-256 在运行的 artifact 里；下载后同样跑 `check.sh`。
   - 五个包都过了 `check.sh`，Linux、Windows 实际加载报出版本，K90 录一段跨分段的录像，再发新的 `native-ffmpeg-<版本>-b<n>` 预发布，改 `bundles.txt` 和根 `pubspec.yaml`。
-- 常用命令：测试包 `flutter build apk --profile --split-per-abi`（在 `apps/swipe_world`），装机 `adb -s 192.168.1.2:5555 install -r build/app/outputs/flutter-apk/app-arm64-v8a-profile.apk`；正式包 `flutter build apk --release --split-per-abi`（门禁不在跑时）。构建产物在 `apps/swipe_world/build/`（`.gitignore` 排除）；4.0.0 两次发布的正式包和 `SHA256SUMS.txt` 留在本机 `~/ref/release/v4.0.0/`、`v4.0.0-5001/`。
-- 装机和截图助手（仓库外，`~/tools/pl-adb.sh`，16 行，`source` 后用）：`fg` 读前台应用；`need_pl` 前台不是 `$PL_APP` 就中止；`tap`、`key`、`text`、`swipe` 每次先 `need_pl`；`shot` 截屏到会话的 scratchpad；`ui`、`tapl` 用 `uiautomator dump` 按文字找控件。**默认 `PL_APP` 还是旧的 `com.tudoukey.swipeworld.next`**，用之前要 `export PL_APP=com.tudoukey.swipeworld.v4dev`；截图路径写死成某一次会话的 scratchpad。
+- 常用命令：测试包 `flutter build apk --profile --split-per-abi`（在 `apps/swipe_flow`），装机 `adb -s 192.168.1.2:5555 install -r build/app/outputs/flutter-apk/app-arm64-v8a-profile.apk`；正式包 `flutter build apk --release --split-per-abi`（门禁不在跑时）。构建产物在 `apps/swipe_flow/build/`（`.gitignore` 排除）；4.0.0 两次发布的正式包和 `SHA256SUMS.txt` 留在本机 `~/ref/release/v4.0.0/`、`v4.0.0-5001/`。
+- 装机和截图助手（仓库外，`~/tools/pl-adb.sh`，16 行，`source` 后用）：`fg` 读前台应用；`need_pl` 前台不是 `$PL_APP` 就中止；`tap`、`key`、`text`、`swipe` 每次先 `need_pl`；`shot` 截屏到会话的 scratchpad；`ui`、`tapl` 用 `uiautomator dump` 按文字找控件。**默认 `PL_APP` 还是旧的 `com.tudoukey.swipeflow.next`**，用之前要 `export PL_APP=com.tudoukey.swipeflow.v4dev`；截图路径写死成某一次会话的 scratchpad。
 - 完成度：构建和 FFmpeg 包都在用；Z04.1（助手进仓库）未开始。
 
 ## 代码地图
 
 | 文件 | 职责 |
 |---|---|
-| `apps/swipe_world/android/app/build.gradle.kts`（112 行） | 读 `key.properties`（`:9-25`）、`defaultConfig`（`:42-51`，包名、SDK、versionCode/Name、应用名占位）、签名（`:53-62`）、三种构建类型（`:64-92`）、Flutter 任务不进配置缓存（`:106-112`） |
-| `apps/swipe_world/android/app/proguard-rules.pro` | release 的代码压缩规则 |
-| `apps/swipe_world/android/app/src/main/res/raw/keep.xml` | 资源压缩时保留只在 Dart 里引用的 4 个图标 |
-| `apps/swipe_world/android/gradle.properties` | Gradle 内存、并行、配置缓存、AGP 内置 Kotlin |
+| `apps/swipe_flow/android/app/build.gradle.kts`（112 行） | 读 `key.properties`（`:9-25`）、`defaultConfig`（`:42-51`，包名、SDK、versionCode/Name、应用名占位）、签名（`:53-62`）、三种构建类型（`:64-92`）、Flutter 任务不进配置缓存（`:106-112`） |
+| `apps/swipe_flow/android/app/proguard-rules.pro` | release 的代码压缩规则 |
+| `apps/swipe_flow/android/app/src/main/res/raw/keep.xml` | 资源压缩时保留只在 Dart 里引用的 4 个图标 |
+| `apps/swipe_flow/android/gradle.properties` | Gradle 内存、并行、配置缓存、AGP 内置 Kotlin |
 | `tools/ffmpeg_kit/bundles.txt` | 5 个 FFmpeg 包的文件名、SHA-256、下载地址（`native-ffmpeg-9.0.2-b2`） |
 | `tools/ffmpeg_kit/rebuild/build.sh`、`in_container.sh`、`builders.patch` | 在本机容器里重编 Android、Linux、Windows 的包（见上） |
 | `tools/ffmpeg_kit/rebuild/check.sh` | 发布前检查包：FFmpeg 标签、ABI、strip、16 KiB 对齐、glibc 上限、依赖的库和 DLL |
 | `.github/workflows/ffmpeg-kit-apple.yml` | 在 GitHub 的 macOS 机器上重编 iOS、macOS 的包 |
 | `tools/ffmpeg_kit/fetch.sh`（WSL/Linux）、`fetch.ps1`（37 行，Windows） | 下载、校验、缓存、链接；可按平台筛选 |
 | 根 `pubspec.yaml` 的 `ffmpeg_kit_extended_config` | 五个平台的本地包路径 |
-| `~/tools/swipeworld-env.sh`（仓库外） | Flutter、JDK、Android SDK、`ANDROID_USER_HOME`、`GRADLE_USER_HOME`、代理、Flutter 镜像 |
+| `~/tools/swipeflow-env.sh`（仓库外） | Flutter、JDK、Android SDK、`ANDROID_USER_HOME`、`GRADLE_USER_HOME`、代理、Flutter 镜像 |
 | `~/tools/pl-adb.sh`（仓库外，16 行） | 装机后点按和截图的助手（见上） |
 
 测试：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/swipe_world/test/platform/system_surfaces_test.dart` | 只在 Dart 里引用的图标都在 `keep.xml` 里；各插件的权限请求码不重复 |
+| `apps/swipe_flow/test/platform/system_surfaces_test.dart` | 只在 Dart 里引用的图标都在 `keep.xml` 里；各插件的权限请求码不重复 |
 | （没有） | `build.gradle.kts` 的签名分支、`fetch.sh`、`tools/ffmpeg_kit/rebuild/` 都没有自动测试；靠构建和 `aapt2 dump`、`apksigner verify` 核对，FFmpeg 包靠 `check.sh`（拿上游 0.11.2 的包试过，能查出它 armeabi-v7a 的 FFmpeg 版本不对） |
 
 ## 3.x 基线
 
-- 3.x 的构建在 GitHub Actions（`git show v3.2.11:.github/workflows/local-signed-android.yml`、`publish-signed-android.yml`、`build_swipe_world_release.yml`），本地有 `tool/` 下的构建脚本；包名 `com.tudoukey.swipeworld`，正式包文件名 `SwipeWorld-<版本>-<构建号>-debug-signed-android-<ABI>-release.apk`（4.x 沿用这个命名）。
+- 3.x 的构建在 GitHub Actions（`git show v3.2.11:.github/workflows/local-signed-android.yml`、`publish-signed-android.yml`、`build_swipe_flow_release.yml`），本地有 `tool/` 下的构建脚本；包名 `com.tudoukey.swipeflow`，正式包文件名 `SwipeFlow-<版本>-<构建号>-debug-signed-android-<ABI>-release.apk`（4.x 沿用这个命名）。
 - 3.x 的 `android/app/src/main/res/raw/keep.xml` 保留的正是 audio_service 的三个图标（Y01.1 第 1 条的依据）。
 - 3.x 没有独立的测试包：开发版和正式版同包名（4.x 改成 `.v4dev`，和用户的 3.x 并存）。
 
@@ -73,8 +73,8 @@
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
 | 装机助手不在仓库里，其他执行者（其他 AI、换机器）用不了；默认 `PL_APP` 是旧包名 `.next`，截图路径写死成某次会话的 scratchpad | `~/tools/pl-adb.sh:4`、`:7` | 忘了改 `PL_APP` 时前台检查拦住所有输入；截图落到别的会话目录 | Z04.1 |
-| `build.gradle.kts` 的注释写“Release signing (docs/specs/ENGINEERING.md §9)”，ENGINEERING 只有 7 节 | `apps/swipe_world/android/app/build.gradle.kts:9` | 按注释找不到说明 | Z06 已知问题统一记；改时指向 Y01 |
-| `docs/specs/ENGINEERING.md` 第 6 节和 AGENTS.md 说 `apps/swipe_world` 有 Linux，但仓库里没有 `linux/` 运行器 | `AGENTS.md`“目录”一节 | 文档和代码不符 | X02.1 |
+| `build.gradle.kts` 的注释写“Release signing (docs/specs/ENGINEERING.md §9)”，ENGINEERING 只有 7 节 | `apps/swipe_flow/android/app/build.gradle.kts:9` | 按注释找不到说明 | Z06 已知问题统一记；改时指向 Y01 |
+| `docs/specs/ENGINEERING.md` 第 6 节和 AGENTS.md 说 `apps/swipe_flow` 有 Linux，但仓库里没有 `linux/` 运行器 | `AGENTS.md`“目录”一节 | 文档和代码不符 | X02.1 |
 | 构建时 FFmpeg 构建钩子遇到远程地址会每次重新下载；现在靠本地路径绕开，换包时 `bundles.txt` 和根 `pubspec.yaml` 两处要一起改 | `tools/ffmpeg_kit/bundles.txt` 注释、根 `pubspec.yaml` 的 `ffmpeg_kit_extended_config` 上面的注释 | 只改一处会构建失败或用旧包 | 两处注释都写了；没有任务 |
 | 门禁和正式包构建不能同时在一份代码里跑 | PROCESS 第 8 节第 5 条 | 互相改生成的文件 | 规则；没有技术上的锁 |
 
@@ -99,7 +99,7 @@
 
 属于 [Z 工程文档和维护](../README.md)。
 
-- 代码：`apps/swipe_world/android/`、`tools/ffmpeg_kit/`
+- 代码：`apps/swipe_flow/android/`、`tools/ffmpeg_kit/`
 - 进度：`████████████████████` 100%
 
 

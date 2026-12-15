@@ -1,6 +1,6 @@
 # V02.52 手机设置入口动画统一
 
-来源：[#60](https://github.com/tudoukey/SwipeWorld/issues/60)。
+来源：[#60](https://github.com/tudoukey/SwipeFlow/issues/60)。
 
 ## 评估
 
@@ -8,9 +8,9 @@
 
 ## 代码入口
 
-- [settings_page.dart](../../../../apps/swipe_world/lib/features/settings/settings_page.dart)
-- [app_router.dart](../../../../apps/swipe_world/lib/routes/app_router.dart)
-- [settings_route_pages.dart](../../../../apps/swipe_world/lib/routes/settings_route_pages.dart)
+- [settings_page.dart](../../../../apps/swipe_flow/lib/features/settings/settings_page.dart)
+- [app_router.dart](../../../../apps/swipe_flow/lib/routes/app_router.dart)
+- [settings_route_pages.dart](../../../../apps/swipe_flow/lib/routes/settings_route_pages.dart)
 
 ## 当前进度
 

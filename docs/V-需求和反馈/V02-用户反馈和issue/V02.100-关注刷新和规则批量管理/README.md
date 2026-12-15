@@ -1,6 +1,6 @@
 # V02.100 关注刷新和规则批量管理
 
-来源：https://github.com/tudoukey/SwipeWorld/issues/323；https://github.com/tudoukey/SwipeWorld/issues/324。维护者要求包含问题与需求，在同一个版本完成；本任务当前开发中。
+来源：https://github.com/tudoukey/SwipeFlow/issues/323；https://github.com/tudoukey/SwipeFlow/issues/324。维护者要求包含问题与需求，在同一个版本完成；本任务当前开发中。
 
 ## 设计与行为
 

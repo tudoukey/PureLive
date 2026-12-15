@@ -5,7 +5,7 @@
 ## 范围
 
 - 包括：
-  - 五个上游仓库（清单和本机副本见 [W02](../W02-参考仓库/README.md)）：手机版 swipe_world（主仓库的远程 `upstream`）、电视版 SwipeWorld_TV、播放核心 media_core、弹幕引擎 flame_barrage、flv_lzc。
+  - 五个上游仓库（清单和本机副本见 [W02](../W02-参考仓库/README.md)）：手机版 swipe_flow（主仓库的远程 `upstream`）、电视版 SwipeFlow_TV、播放核心 media_core、弹幕引擎 flame_barrage、flv_lzc。
   - 每次对照一个任务（W01.n），任务的 `README.md` 是对照记录：看了哪些（仓库、起止提交、提交数）、4.x 也有的问题、可以借鉴的新功能、已经有的、不适用的。
   - 对照出的任务登记（目标组的修复、V01 的提议）和它们的 `from`（上游仓库和提交）。
 - 不包括（归哪里）：
@@ -15,11 +15,11 @@
 
 ## 现状：做到哪、怎么工作的
 
-- **做过一次**：[W01.1](W01.1-2026-10-03上游对照/README.md)（2026-10-03，提交 `d54772d54`）：swipe_world `v3.2.11..20817480d` 271 个、SwipeWorld_TV `e1cca224..37660afc` 167 个、media_core `34b3cca..69af860` 66 个、flame_barrage 和 flv_lzc 没有新提交。结论：4.x 也有的问题 5 条（开成 H01.5、E05.3、A07.15、G02.2、O06.1，都“未开始”）；可借鉴的新功能 5 条（V01.2～V01.6）；已经有的 5 条；不适用的 4 类（含 Anime4K → V04.2）。
-- **第二次**：[W01.3](W01.3-2026-10-08上游对照/README.md)（2026-10-08）：swipe_world `20817480d..4bf28f0b6` 321 个（96 个是移植 4.x 的，45 个是录像播放页）、SwipeWorld_TV 24 个、media_core 44 个、flame_barrage 2 个，flv_lzc 没有新提交。结论：4.x 也有的问题 5 条（ 第二档；A07.20、 第三档）；新功能提议 2 个（V01.7、V01.8），另有 3 条并进 V01.4、V01.5、V01.6。
+- **做过一次**：[W01.1](W01.1-2026-10-03上游对照/README.md)（2026-10-03，提交 `d54772d54`）：swipe_flow `v3.2.11..20817480d` 271 个、SwipeFlow_TV `e1cca224..37660afc` 167 个、media_core `34b3cca..69af860` 66 个、flame_barrage 和 flv_lzc 没有新提交。结论：4.x 也有的问题 5 条（开成 H01.5、E05.3、A07.15、G02.2、O06.1，都“未开始”）；可借鉴的新功能 5 条（V01.2～V01.6）；已经有的 5 条；不适用的 4 类（含 Anime4K → V04.2）。
+- **第二次**：[W01.3](W01.3-2026-10-08上游对照/README.md)（2026-10-08）：swipe_flow `20817480d..4bf28f0b6` 321 个（96 个是移植 4.x 的，45 个是录像播放页）、SwipeFlow_TV 24 个、media_core 44 个、flame_barrage 2 个，flv_lzc 没有新提交。结论：4.x 也有的问题 5 条（ 第二档；A07.20、 第三档）；新功能提议 2 个（V01.7、V01.8），另有 3 条并进 V01.4、V01.5、V01.6。
 - **每周跟踪**：[W01.2](W01.2-上游跟踪/README.md) 完成（2026-10-08，第一次按新流程做的就是 W01.3）；以后每周一一次，各自登记成 W01.n。
 - **怎么做一次对照**（PROCESS 第 9 节）：
-  1. 拉取：主仓库 `git fetch --no-tags upstream master`；`~/ref/SwipeWorld_TV`、`media_core`、`flame_barrage`、`flv_lzc` 各 `git pull`。
+  1. 拉取：主仓库 `git fetch --no-tags upstream master`；`~/ref/SwipeFlow_TV`、`media_core`、`flame_barrage`、`flv_lzc` 各 `git pull`。
   2. 看提交：`git log --oneline <上次看到的提交>..upstream/master`；其余仓库在各自目录 `git log --oneline <上次>..HEAD`。上次看到的提交写在上一份对照记录的“看了哪些”表里。
   3. 逐条对照：只看修复和新功能；每条先在 4.x 代码里找对应位置（文件:行），判断四类之一。
   4. 记录：新登记一个 W01.n（标题“<日期> 上游对照：<仓库> N 个……”），README 写对照表和提交范围。
@@ -32,8 +32,8 @@
 
 | 位置 | 用途 |
 |---|---|
-| 主仓库远程 `upstream`（`git@github.com:liuchuancong/swipe_world.git`，`tagOpt = --no-tags`） | 手机版上游；`upstream/master` 是上次拉到的位置 |
-| `~/ref/SwipeWorld_TV`、`~/ref/media_core`、`~/ref/flame_barrage`、`~/ref/flv_lzc`（各自 `main`） | 其余四个上游的本机副本（只读） |
+| 主仓库远程 `upstream`（`git@github.com:liuchuancong/swipe_flow.git`，`tagOpt = --no-tags`） | 手机版上游；`upstream/master` 是上次拉到的位置 |
+| `~/ref/SwipeFlow_TV`、`~/ref/media_core`、`~/ref/flame_barrage`、`~/ref/flv_lzc`（各自 `main`） | 其余四个上游的本机副本（只读） |
 | `~/ref/v3ref` | 3.x（`v3.2.11`）的只读副本，对照时看 3.x 原来的代码 |
 | `~/ref/notes/` | 本机笔记（不进仓库） |
 
@@ -41,8 +41,8 @@
 
 | 仓库 | 上次看到 | 日期 |
 |---|---|---|
-| swipe_world | `4bf28f0b6` | 2026-10-08 |
-| SwipeWorld_TV | `6a118663` | 2026-10-06 |
+| swipe_flow | `4bf28f0b6` | 2026-10-08 |
+| SwipeFlow_TV | `6a118663` | 2026-10-06 |
 | media_core | `5b04714` | 2026-10-07 |
 | flame_barrage | `1f1dec4` | 2026-10-04 |
 | flv_lzc | `162030d` | —（2026-10-08 拉取时没有新提交） |
@@ -92,9 +92,9 @@
 
 | 编号 | 任务 | 类型 | 状态 | 日期 | 提交 | 资料 |
 |---|---|---|---|---|---|---|
-| W01.1 | 2026-10-03 上游对照：swipe_world 271 个、SwipeWorld_TV 167 个、media_core 66 个提交 | 工程 | 完成 | 2026-10-03 | d54772d54 | [设计或说明](W01.1-2026-10-03上游对照/README.md) |
-| W01.2 | 上游跟踪：每周看一次 swipe_world、SwipeWorld_TV、media_core、flame_barrage、flv_lzc 的新提交，结论写进 W01 的对照记录 | 工程 | 完成 | 2026-10-08 | — | [设计或说明](W01.2-上游跟踪/README.md)、[任务书](W01.2-上游跟踪/brief.md)、[记录](W01.2-上游跟踪/record.md) |
-| W01.3 | 2026-10-08 上游对照：swipe_world 321 个、SwipeWorld_TV 24 个、media_core 44 个、flame_barrage 2 个 | 工程 | 完成 | 2026-10-08 | — | [设计或说明](W01.3-2026-10-08上游对照/README.md) |
+| W01.1 | 2026-10-03 上游对照：swipe_flow 271 个、SwipeFlow_TV 167 个、media_core 66 个提交 | 工程 | 完成 | 2026-10-03 | d54772d54 | [设计或说明](W01.1-2026-10-03上游对照/README.md) |
+| W01.2 | 上游跟踪：每周看一次 swipe_flow、SwipeFlow_TV、media_core、flame_barrage、flv_lzc 的新提交，结论写进 W01 的对照记录 | 工程 | 完成 | 2026-10-08 | — | [设计或说明](W01.2-上游跟踪/README.md)、[任务书](W01.2-上游跟踪/brief.md)、[记录](W01.2-上游跟踪/record.md) |
+| W01.3 | 2026-10-08 上游对照：swipe_flow 321 个、SwipeFlow_TV 24 个、media_core 44 个、flame_barrage 2 个 | 工程 | 完成 | 2026-10-08 | — | [设计或说明](W01.3-2026-10-08上游对照/README.md) |
 | W01.4 | 2026-10-23：播放控制、电视焦点和苹果常亮上游对照 | 文档 | 完成 | 2026-10-23 | b9a83362b96577dbe78333074c183f285fc7a107 | [设计或说明](W01.4-播放反馈上游对照/README.md)、[任务书](W01.4-播放反馈上游对照/brief.md)、[记录](W01.4-播放反馈上游对照/record.md)、[真机验证](W01.4-播放反馈上游对照/verify.md)、[合并审查](W01.4-播放反馈上游对照/review.md) |
 
 <!-- docs:生成结束 -->

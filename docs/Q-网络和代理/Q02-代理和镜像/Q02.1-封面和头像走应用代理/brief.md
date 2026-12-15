@@ -18,11 +18,11 @@
 ## 现状（读代码得出，写文件:行）
 
 - 图片组件：`packages/live_ui/lib/src/widgets/network_image.dart:40-57` `LiveNetworkImage.build`：`CachedNetworkImage(cacheKey: config.imageCacheKey(url), httpHeaders: config.imageHeaders?.call(url), cacheManager: config.imageCacheManager, …)`（`:42-46`）。配置：`packages/live_ui/lib/src/scope.dart:218-285` `LiveUiConfig`（`imageCacheManager` `:224`、`:242`；`imageCacheEpoch` `:226`、`:249`；`imageCacheKey` `:253`）。
-- 应用：`apps/swipe_world/lib/app/app.dart:179-185` 建 `LiveUiConfig`，没有 `imageCacheManager`。
-- 代理：`apps/swipe_world/lib/app/platforms.dart:13-26` `SettingsProxyPolicy`（读 `enableAppProxy`、`appProxyHost`、`appProxyPort`，每次都读）；`packages/live_net/lib/src/proxy.dart`：`ProxyRoute.directive`（`:9`），直连 `'DIRECT'`（`:18`），代理 `'PROXY host:port'`（`:40`，IPv6 加方括号），`:91` 起的注释说明 Android 上 `findProxy` 的坑；HTTP 客户端的用法 `packages/live_net/lib/src/io_http.dart:38`、WebSocket `socket.dart:62`。
-- 清缓存：`apps/swipe_world/lib/platform/plugins.dart:39` `ImageCacheTools.clearDisk = () => DefaultCacheManager().emptyCache()`；`apps/swipe_world/lib/features/settings/data_tools.dart:29-45` `ImageCacheTools.folder`（固定 `<临时目录>/libCachedImageData`）、`size()`。
-- 别的网络图片：`apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart:890-893` `_load`（没有打包的表情用 `NetworkImage(emote.url)`）；`packages/live_ui/lib/src/widgets/emote_text.dart:122`（`LiveNetworkImage`，跟着改好）；`features/version/release_history_view.dart:378`（`Image.network`，不在本任务）。
-- 测试：`apps/swipe_world/test/image_cache_budget_test.dart`；`apps/swipe_world/test/platforms_test.dart`（代理策略）；`packages/live_ui/test/`（图片组件）。
+- 应用：`apps/swipe_flow/lib/app/app.dart:179-185` 建 `LiveUiConfig`，没有 `imageCacheManager`。
+- 代理：`apps/swipe_flow/lib/app/platforms.dart:13-26` `SettingsProxyPolicy`（读 `enableAppProxy`、`appProxyHost`、`appProxyPort`，每次都读）；`packages/live_net/lib/src/proxy.dart`：`ProxyRoute.directive`（`:9`），直连 `'DIRECT'`（`:18`），代理 `'PROXY host:port'`（`:40`，IPv6 加方括号），`:91` 起的注释说明 Android 上 `findProxy` 的坑；HTTP 客户端的用法 `packages/live_net/lib/src/io_http.dart:38`、WebSocket `socket.dart:62`。
+- 清缓存：`apps/swipe_flow/lib/platform/plugins.dart:39` `ImageCacheTools.clearDisk = () => DefaultCacheManager().emptyCache()`；`apps/swipe_flow/lib/features/settings/data_tools.dart:29-45` `ImageCacheTools.folder`（固定 `<临时目录>/libCachedImageData`）、`size()`。
+- 别的网络图片：`apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart:890-893` `_load`（没有打包的表情用 `NetworkImage(emote.url)`）；`packages/live_ui/lib/src/widgets/emote_text.dart:122`（`LiveNetworkImage`，跟着改好）；`features/version/release_history_view.dart:378`（`Image.network`，不在本任务）。
+- 测试：`apps/swipe_flow/test/image_cache_budget_test.dart`；`apps/swipe_flow/test/platforms_test.dart`（代理策略）；`packages/live_ui/test/`（图片组件）。
 
 ## 3.x 基线
 
@@ -38,7 +38,7 @@
 
 ## 范围
 
-- 可以改：新文件 `apps/swipe_world/lib/app/image_cache.dart`；`apps/swipe_world/lib/app/app.dart`（只传管理器）；`apps/swipe_world/lib/platform/plugins.dart`（`clearDisk`）；`apps/swipe_world/lib/features/settings/data_tools.dart`（`folder`）；`apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`（只改网络表情的 provider）；（需要时）`apps/swipe_world/pubspec.yaml` 直接依赖 `http`（`IOClient`，已是间接依赖）；测试；`docs/inventory/FEATURES.md` 的 F-NET-01（完成后改状态）；本文件夹。
+- 可以改：新文件 `apps/swipe_flow/lib/app/image_cache.dart`；`apps/swipe_flow/lib/app/app.dart`（只传管理器）；`apps/swipe_flow/lib/platform/plugins.dart`（`clearDisk`）；`apps/swipe_flow/lib/features/settings/data_tools.dart`（`folder`）；`apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart`（只改网络表情的 provider）；（需要时）`apps/swipe_flow/pubspec.yaml` 直接依赖 `http`（`IOClient`，已是间接依赖）；测试；`docs/inventory/FEATURES.md` 的 F-NET-01（完成后改状态）；本文件夹。
 - 不能改：`live_ui` 的接口（`imageCacheManager` 已经有）；代理策略和设置；播放代理；内存解码缓存预算；版本号、`assets/version.json`、`assets/releases.json`；签名配置。
 
 ## 方案和阶段
@@ -51,11 +51,11 @@
 
 ## 测试
 
-- 改之前会失败：新文件 `apps/swipe_world/test/image_cache_test.dart`：
+- 改之前会失败：新文件 `apps/swipe_flow/test/image_cache_test.dart`：
   - “images follow the app proxy (Q02.1)”：`LiveStore.memory` 设 `enableAppProxy = true`、`127.0.0.1:7897`，取管理器里 `HttpClient` 的 `findProxy`（把客户端的建法抽成可测的函数 `imageHttpClient(settings)`）→ `PROXY 127.0.0.1:7897`；关掉 → `DIRECT`；地址没填完 → `DIRECT`（`proxyRouteFrom` 的规则）。
-  - “the app gives live_ui its image cache”：pump `SwipeWorldApp`（照 `desktop_window_test.dart:692` 的写法），`LiveUiScope.of(context).imageCacheManager` 不为空。
+  - “the app gives live_ui its image cache”：pump `SwipeFlowApp`（照 `desktop_window_test.dart:692` 的写法），`LiveUiScope.of(context).imageCacheManager` 不为空。
   - “clearing the image cache clears the app's manager; the old default cache once”：`clearDisk` 调新管理器；meta 标记后不再清旧的。
-- 弹幕层：`apps/swipe_world/test/shared/danmaku_overlay_test.dart` 的网络表情用例（如果有）照样通过；不发真实请求（测试里给管理器换成假的 `FileService`）。
+- 弹幕层：`apps/swipe_flow/test/shared/danmaku_overlay_test.dart` 的网络表情用例（如果有）照样通过；不发真实请求（测试里给管理器换成假的 `FileService`）。
 - 测试里的定时器至少 1 秒（D-017）；不访问真实网络。
 
 ## 真机验证（维护者在 K90 上做）
@@ -77,9 +77,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/Q02.1` 或本机工作区；提交信息以 `[Q02.1]` 开头（英文）；不推 master。
-- 提交前：`apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`apps/swipe_flow` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

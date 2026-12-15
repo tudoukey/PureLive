@@ -93,7 +93,7 @@ Object? _encodable(Object? value) => switch (value) {
   _ => '$value',
 };
 
-/// SwipeWorld's storage: one SQLite database (drift, on a background isolate)
+/// SwipeFlow's storage: one SQLite database (drift, on a background isolate)
 /// with follows, history, followed areas, groups, block lists, settings,
 /// sealed secrets and WebDAV servers.
 ///
@@ -118,7 +118,7 @@ final class LiveStore {
       roomLiveOpen = RoomLiveOpenStore(database),
       roomTools = RoomToolsStore(database, now: now);
 
-  /// Opens (or creates) the store in [directory] (`<directory>/swipe_world.db`)
+  /// Opens (or creates) the store in [directory] (`<directory>/swipe_flow.db`)
   /// with the platform's [cipher]. Settings and secrets are loaded before
   /// this returns, so the UI can read them synchronously.
   ///
@@ -232,7 +232,7 @@ final class LiveStore {
   }
 
   /// The database file name.
-  static const fileName = 'swipe_world.db';
+  static const fileName = 'swipe_flow.db';
 
   /// The pre-rename database file name, migrated to [fileName] on open.
   static const legacyFileName = 'pure_live.db';

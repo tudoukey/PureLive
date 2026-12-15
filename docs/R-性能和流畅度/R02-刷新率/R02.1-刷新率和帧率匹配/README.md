@@ -45,13 +45,13 @@
 
 - **三档**（`lib/common/models/app_refresh_rate_mode.dart:1-22`）：省电（默认，交给系统）、均衡、最高（设备上限）。文字和说明见 `general_settings_page.dart:173-209`；行 `:24-39`，对话框 `:195-260`（A11.4 已还原）。
 - **控制器**（`lib/common/widgets/adaptive_refresh_rate_scope.dart:15-86`）：均衡：按下要最高（`:42-47`），滑动保持（`:49-53`、`:134-143`），松手或滚动结束 1.5 秒后交还系统（`:21`、`:55-58`、`:74-77`）；最高：前台一直最高；进后台释放，画中画（Flutter 报 inactive）保持（`:115-125`）；请求排队只发最后一个（`:22-24`）。
-- **原生**（`android/app/src/main/kotlin/com/mystyle/swipe_world/MainActivity.kt`）：`setHighRefreshRate`（`:128-134`）→ `applyPreferredDisplayMode`（`:309-339`）：在同分辨率的模式里取刷新率最高的，只设 `window.attributes.preferredRefreshRate`（高 = 最高，否则 0 = 系统决定），`preferredDisplayModeId` 固定 0（注释：只改刷新率时官方推荐这样，避免重的模式切换，`:324-327`）；显示变化 160 毫秒合并后重新应用并通知 Dart（`:61-71`、`:300-303`）；信息：当前、最高、支持列表、分辨率（`:341-377`）。
+- **原生**（`android/app/src/main/kotlin/com/mystyle/swipe_flow/MainActivity.kt`）：`setHighRefreshRate`（`:128-134`）→ `applyPreferredDisplayMode`（`:309-339`）：在同分辨率的模式里取刷新率最高的，只设 `window.attributes.preferredRefreshRate`（高 = 最高，否则 0 = 系统决定），`preferredDisplayModeId` 固定 0（注释：只改刷新率时官方推荐这样，避免重的模式切换，`:324-327`）；显示变化 160 毫秒合并后重新应用并通知 Dart（`:61-71`、`:300-303`）；信息：当前、最高、支持列表、分辨率（`:341-377`）。
 - **弹幕帧率跟随**（`common/services/settings/danmaku_settings_controller.dart:135-162`）：省电 = min(设备最高, 60)，均衡 = 60，最高 = 设备最高。
 - 没有按视频帧率选刷新率，也没有告诉系统画面里是视频。
 
 ## v4 现在的实现
 
-- 控制器搬到 `packages/live_ui/lib/src/widgets/refresh_rate.dart:29-133`（逻辑同 v3），挂在应用根上（`apps/swipe_world/lib/app/app.dart:61`、`:226`）；通道 `apps/swipe_world/lib/platform/display_mode.dart:86-137`；原生 `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/MainActivity.kt:608-700`（同 v3）；设置行 `features/settings/settings_catalog.dart:1266-1288`。
+- 控制器搬到 `packages/live_ui/lib/src/widgets/refresh_rate.dart:29-133`（逻辑同 v3），挂在应用根上（`apps/swipe_flow/lib/app/app.dart:61`、`:226`）；通道 `apps/swipe_flow/lib/platform/display_mode.dart:86-137`；原生 `apps/swipe_flow/android/app/src/main/kotlin/com/mystyle/swipeflow/MainActivity.kt:608-700`（同 v3）；设置行 `features/settings/settings_catalog.dart:1266-1288`。
 - 播放器是 mpv（`third_party/media_kit`），视频画进 Flutter 的纹理（`third_party/media_kit_video/lib/src/video/video_texture.dart:411`），和界面是同一个窗口画面，系统看不到单独的视频层；没有读 mpv 的帧率（`container-fps`、`estimated-vf-fps`）。
 - 弹幕帧率设置不生效（D03.1 V1）。
 
@@ -182,7 +182,7 @@ K90（60/90/120 Hz）上看直播：
 ## 实现和验证
 
 - 实现（提交 `b8462638a`，2026-10-02，代码在 `c6def3c0b` 等；详见 [record.md](record.md)）：
-  - c1～c6 都做到了。c2 设置键 `matchVideoFrameRate`（`packages/live_store/lib/src/settings/settings.dart:73`，默认开，4.x 新加）；c3 `playbackRefreshRate`（`apps/swipe_world/lib/platform/display_mode.dart:142`）；c4 `RoomRefreshRate`（`apps/swipe_world/lib/features/live_play/logic/room_refresh_rate.dart:13`，只在播放或缓冲、开关开、前台或画中画时声明）和原生 `setVideoFrameRate`；c5 照 D03.1 c3；c6 开关变灰的文字。帧率来源：`MpvEngine` 打开后 2 秒读 `container-fps`，读不到（直播 FLV 常报 1000）每 2 秒读 `estimated-vf-fps`、两次相差 1% 以内才算，最多 4 次（`packages/live_player/lib/src/frame_rate.dart`）。
+  - c1～c6 都做到了。c2 设置键 `matchVideoFrameRate`（`packages/live_store/lib/src/settings/settings.dart:73`，默认开，4.x 新加）；c3 `playbackRefreshRate`（`apps/swipe_flow/lib/platform/display_mode.dart:142`）；c4 `RoomRefreshRate`（`apps/swipe_flow/lib/features/live_play/logic/room_refresh_rate.dart:13`，只在播放或缓冲、开关开、前台或画中画时声明）和原生 `setVideoFrameRate`；c5 照 D03.1 c3；c6 开关变灰的文字。帧率来源：`MpvEngine` 打开后 2 秒读 `container-fps`，读不到（直播 FLV 常报 1000）每 2 秒读 `estimated-vf-fps`、两次相差 1% 以内才算，最多 4 次（`packages/live_player/lib/src/frame_rate.dart`）。
   - 偏差：c4 只在 Android 12 起声明（设计写 11 起：11 的接口不能限定“只在无缝时切换”，可能黑一下），11 只改窗口的希望刷新率；设置行加在 `settings_catalog.dart`（任务书写 `settings_model.dart`）。
   - I1～I3 按建议 A（D-003）。
   - **后来被 R02.2 修订**（`584da6662`，见上面“4.0.x 修订”）：c3 在播放中改成只用画面上的帧率声明（窗口提示对已声明的画面无效）、没有整数倍时取设备最高、加了限制提示；c4 的原生方法合并成一个 `applyRefreshRate`（`MainActivity.kt:784`）。现在的行为以 [R02 子分类说明](../README.md)和 R02.2 为准。

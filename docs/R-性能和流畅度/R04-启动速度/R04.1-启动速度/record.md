@@ -10,7 +10,7 @@
 | 条 | 做了没有 | 说明 |
 |---|---|---|
 | 1 打点 | 做了 | 冷启动时首页第一屏内容出现后写一行 `startup-timing …`，进应用日志（info，标签 `startup`）并 `debugPrint`；温启动（进程还在，Activity 重建后 Dart 重新跑 `main`，或同一进程里 Dart 重启）不写 |
-| 2 `reportFullyDrawn` | 做了 | `swipe_world/app` 通道加 `reportFullyDrawn`；首页第一屏内容出现时调用一次（规则见下） |
+| 2 `reportFullyDrawn` | 做了 | `swipe_flow/app` 通道加 `reportFullyDrawn`；首页第一屏内容出现时调用一次（规则见下） |
 | 3 现状表 | 做了（2026-10-15，见“K90 测量（5.1.0）”） | 开 / 关启动页冷启动各 10 次、温启动 5 次 |
 | 4 v3bench（可选） | 没做（真机） | 见“测量计划” |
 
@@ -24,7 +24,7 @@
 
 ## “首页第一屏内容”的规则（`reportFullyDrawn` 和 `firstPage`）
 
-每个 `main` 只算第一次（`StartupTiming.firstContent`，`apps/swipe_world/lib/app/startup.dart:310`），之后再刷新、换页签、换平台都不再调用：
+每个 `main` 只算第一次（`StartupTiming.firstContent`，`apps/swipe_flow/lib/app/startup.dart:310`），之后再刷新、换页签、换平台都不再调用：
 
 | 首页第一个页签 | 什么时候算 | `content=` |
 |---|---|---|
@@ -35,7 +35,7 @@
 
 - 开着启动页时：首页的路由在启动页离开（`AppNavigator.offAllNamed(RoutePath.kInitial)`）后才建，热门的请求也是那时才发，所以内容一定在启动页离开之后；关注在启动页期间已经读好，首页第一帧就算。
 - 关着启动页时：首页是第一个路由，第一帧就是首页。
-- 规则写在 `StartupTiming` 的文档注释里（`apps/swipe_world/lib/app/startup.dart:222-243`），热门的部分在 `popular_page.dart:158-173`、`:255-280`，首页部分在 `app.dart:111-154`。
+- 规则写在 `StartupTiming` 的文档注释里（`apps/swipe_flow/lib/app/startup.dart:222-243`），热门的部分在 `popular_page.dart:158-173`、`:255-280`，首页部分在 `app.dart:111-154`。
 - 启动失败（显示失败原因页、点重试）的那次不写日志行（数字里含失败页和重试），但首页出来时仍然 `reportFullyDrawn`。
 - 没有 Activity 的引擎（例如媒体服务先起了引擎）问不到原生：算温启动，不写日志行。
 
@@ -59,13 +59,13 @@ startup-timing cold=true splash=on tab=popular content=rooms process=180 binding
 
 ## 改了哪些文件
 
-- `apps/swipe_world/lib/app/startup.dart`：`startupSteps`、`startupMarks`（`:153`、`:171`）、`StartupProcess`、`processToMainMs`、`formatStartupTiming`（`:178-221`）、`StartupTiming`（`:244`：`begin`、`step`、`mark`、`askProcess`、`abandon`、`firstContent`、`askAndroidProcess`）、`followsFirstContent`（`:373`）。
-- `apps/swipe_world/lib/main.dart`：`main` 第一行 `StartupTiming.begin()`（`:26`）；`_launch` 失败时 `abandon`（`:46`）、`splash` 和 `runApp`（`:50-52`）、第一帧（`:63-65`）；`_finish` 的 `log`、`strings`、`fonts`、`desktop`（`:105`、`:112`、`:121`、`:131`）。
-- `apps/swipe_world/lib/app/bootstrap.dart`：`AppBootstrap.start` 的 `binding`（同时问原生）到 `wire`（`:250-284`）。
-- `apps/swipe_world/lib/app/app.dart`：`_watchHome`、`_homeShown`（`:111-154`）：路由到了首页记 `home`，按第一个页签报告（热门由热门页自己报）。
-- `apps/swipe_world/lib/features/popular/popular_page.dart`：首页里的热门页第一次加载时等第一屏内容（`:104`、`:146`、`:158-173`），`popularContentOf`、`popularFirstContent`（`:258`、`:267`）。
-- `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/MainActivity.kt`：`swipe_world/app` 通道加 `startupInfo`（`cold`：进程里第一次问时为真，静态 `AtomicBoolean` `coldStartTaken`，`:107`；`sinceProcessStart`：`SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime()`）和 `reportFullyDrawn`（`:266-275`）。
-- 测试：`apps/swipe_world/test/startup_timing_test.dart`（新）、`apps/swipe_world/test/features/popular/popular_test.dart`（加 1 个）。
+- `apps/swipe_flow/lib/app/startup.dart`：`startupSteps`、`startupMarks`（`:153`、`:171`）、`StartupProcess`、`processToMainMs`、`formatStartupTiming`（`:178-221`）、`StartupTiming`（`:244`：`begin`、`step`、`mark`、`askProcess`、`abandon`、`firstContent`、`askAndroidProcess`）、`followsFirstContent`（`:373`）。
+- `apps/swipe_flow/lib/main.dart`：`main` 第一行 `StartupTiming.begin()`（`:26`）；`_launch` 失败时 `abandon`（`:46`）、`splash` 和 `runApp`（`:50-52`）、第一帧（`:63-65`）；`_finish` 的 `log`、`strings`、`fonts`、`desktop`（`:105`、`:112`、`:121`、`:131`）。
+- `apps/swipe_flow/lib/app/bootstrap.dart`：`AppBootstrap.start` 的 `binding`（同时问原生）到 `wire`（`:250-284`）。
+- `apps/swipe_flow/lib/app/app.dart`：`_watchHome`、`_homeShown`（`:111-154`）：路由到了首页记 `home`，按第一个页签报告（热门由热门页自己报）。
+- `apps/swipe_flow/lib/features/popular/popular_page.dart`：首页里的热门页第一次加载时等第一屏内容（`:104`、`:146`、`:158-173`），`popularContentOf`、`popularFirstContent`（`:258`、`:267`）。
+- `apps/swipe_flow/android/app/src/main/kotlin/com/mystyle/swipeflow/MainActivity.kt`：`swipe_flow/app` 通道加 `startupInfo`（`cold`：进程里第一次问时为真，静态 `AtomicBoolean` `coldStartTaken`，`:107`；`sinceProcessStart`：`SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime()`）和 `reportFullyDrawn`（`:266-275`）。
+- 测试：`apps/swipe_flow/test/startup_timing_test.dart`（新）、`apps/swipe_flow/test/features/popular/popular_test.dart`（加 1 个）。
 - 文档：本记录；`docs/tasks.toml`（R04.1 开发中，`done = 1`）。
 
 行为不变：启动页的停留和样子、3.x 导入、语言、字体、启动失败页的代码都没动；打点只是读时钟、记数字。问原生的调用不等（`askProcess` 不 `await`），第一帧前只多了一次异步的通道消息。
@@ -98,19 +98,19 @@ startup-timing cold=true splash=on tab=popular content=rooms process=180 binding
 adb -s 192.168.1.2:5555 logcat -c
 adb -s 192.168.1.2:5555 logcat | grep -E "startup-timing|Fully drawn|Displayed"
 # 另一个窗口，冷启动一次：
-adb -s 192.168.1.2:5555 shell am force-stop com.tudoukey.swipeworld.v4dev
-adb -s 192.168.1.2:5555 shell am start -W -n com.tudoukey.swipeworld.v4dev/com.tudoukey.swipeworld.MainActivity
+adb -s 192.168.1.2:5555 shell am force-stop com.tudoukey.swipeflow.v4dev
+adb -s 192.168.1.2:5555 shell am start -W -n com.tudoukey.swipeflow.v4dev/com.tudoukey.swipeflow.MainActivity
 ```
 
 - `am start -W` 的 `TotalTime`：点图标（启动意图）到第一帧（系统启动画面换成应用的第一帧）。
 - logcat 的 `ActivityTaskManager: Displayed …: +XXXms`：同上，系统记的第一帧。
-- logcat 的 `Fully drawn com.tudoukey.swipeworld.v4dev/com.tudoukey.swipeworld.MainActivity: +XXXms`：启动意图到首页第一屏内容（我们调用 `reportFullyDrawn` 后的那一帧）。
+- logcat 的 `Fully drawn com.tudoukey.swipeflow.v4dev/com.tudoukey.swipeflow.MainActivity: +XXXms`：启动意图到首页第一屏内容（我们调用 `reportFullyDrawn` 后的那一帧）。
 - `startup-timing` 行（logcat 里是 `flutter` 标签的 `I/flutter`；应用的“日志”页也有，标签 `startup`）：`process` 是进程启动到 `main`，`runApp` 之前每一步的耗时，之后是从 `main` 起的累计；`total` 应该略小于 `Fully drawn`（`Fully drawn` 还含进程启动前系统的准备和最后一帧）。
 - 温启动（返回键退到后台再 `am start -W`）：应用把自己移到后台而不是关掉 Activity，引擎也是缓存的，`main` 不会再跑，所以没有 `startup-timing` 行，也没有 `Fully drawn`，只有 `TotalTime`。
 
 ## 测量计划（阶段 1 第 3、4 条，维护者在 K90 上做）
 
-1. 构建 profile 包（`com.tudoukey.swipeworld.v4dev`，这个分支合并后的提交），装到 K90；设置里把热门排到首页第一个（量任务书说的“热门第一页”）；Wi-Fi、亮度 50%、开机 10 分钟以上、不充电、关后台应用；记电量、温度（`adb shell dumpsys battery`）。
+1. 构建 profile 包（`com.tudoukey.swipeflow.v4dev`，这个分支合并后的提交），装到 K90；设置里把热门排到首页第一个（量任务书说的“热门第一页”）；Wi-Fi、亮度 50%、开机 10 分钟以上、不充电、关后台应用；记电量、温度（`adb shell dumpsys battery`）。
 2. 冷启动、开启动页（默认）10 次：每次 `am force-stop` → `am start -W`，等首页房间出来再下一次；记 `TotalTime`、`Displayed`、`Fully drawn`、`startup-timing`。
 3. 设置里关掉启动页，重复第 2 步；`Fully drawn` 应该比开着时少约 1 秒。
 4. 温启动 10 次（返回键退到后台 → `am start -W`），开 / 关启动页各一组：只记 `TotalTime`，确认没有 `startup-timing` 行。
@@ -157,7 +157,7 @@ adb -s 192.168.1.2:5555 shell am start -W -n com.tudoukey.swipeworld.v4dev/com.t
 
 ## K90 测量（5.1.0，2026-10-15）
 
-- 设备：K90（Android 17），测试包 `com.tudoukey.swipeworld.v4dev`（profile，5.1.0），Wi-Fi；首页停在“关注”（有关注的直播间）。冷启动 = `am force-stop` 后 `am start -W`；温启动 = 按 Home 后 `am start -W`（系统报 HOT）。
+- 设备：K90（Android 17），测试包 `com.tudoukey.swipeflow.v4dev`（profile，5.1.0），Wi-Fi；首页停在“关注”（有关注的直播间）。冷启动 = `am force-stop` 后 `am start -W`；温启动 = 按 Home 后 `am start -W`（系统报 HOT）。
 
 | 场景 | 次数 | `TotalTime` 中位数（范围） | `Fully drawn`（首页可用） | Dart `main` → 第一帧 | Dart `main` → 首页 |
 |---|---|---|---|---|---|

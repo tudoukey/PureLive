@@ -6,7 +6,7 @@
 
 ## 5.6.3+5142 正式交付
 
-正式页：[5.6.3](https://github.com/tudoukey/SwipeWorld/releases/tag/v5.6.3)。冻结源码 `cab17b098a40e1c999baee8bbf8d6a20ed894c0a`，源PR [#187](https://github.com/tudoukey/SwipeWorld/pull/187)，最终完整all/14通过。十个同源安装包和SHA256SUMS逐一核对本地、GitHub摘要与匿名完整下载；新版更新JSON保留全部旧历史对象，完整性清单通过。
+正式页：[5.6.3](https://github.com/tudoukey/SwipeFlow/releases/tag/v5.6.3)。冻结源码 `cab17b098a40e1c999baee8bbf8d6a20ed894c0a`，源PR [#187](https://github.com/tudoukey/SwipeFlow/pull/187)，最终完整all/14通过。十个同源安装包和SHA256SUMS逐一核对本地、GitHub摘要与匿名完整下载；新版更新JSON保留全部旧历史对象，完整性清单通过。
 
 #177：游客分类和带游标目录、短时隔离网页初始化、原生RWP鉴权/注册/入房、文字弹幕与在线/累计人数分别处理。成功入房后重置连续鉴权失败计数，后续真实过期仍可更新；每轮失败有界。最终源API37独立模拟器实测分类7个，两页各27/27个房间，27条文字，在线与累计各12次，正常关闭且默认Cookie保持。普通同源profile恢复并实际显示首页；探针入口在仓库外，正式三ABI APK无探针标记。先前复用模拟器出现启动停滞，保留原数据与失败过程后另建独立模拟器，不以重建冒充原机修复。未把模拟器、接口和协议验证称作物理手机全流程。Linux仍限分享链接播放；关键词全站搜索、账号互动、跨场主播追踪及官方回放不在本轮。
 

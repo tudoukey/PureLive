@@ -99,7 +99,7 @@
 | `showModalBottomSheet`、直播间右侧面板 | `features/live_play/layout/room_panel.dart`（`RoomSidePanel`，直播间专用） |
 | `common/utils/toast_util.dart`（SmartDialog） | `app/app.dart:70-76`（浮起 `SnackBar`）、`routes/app_navigator.dart` 的 `ToastPresenter` |
 
-开发后（2026-10-03 读代码）：公共组件在 `packages/live_ui/lib/src/widgets/app_dialog.dart`（对话框）、`adaptive_panel.dart`（`PanelHeader`、`PanelFrame`、`showAdaptivePanel`）、`app_toast.dart`（提示条）；直播间的面板 `RoomSidePanel` 在 `apps/swipe_world/lib/shared/panels/side_panel.dart`（原来在 `features/live_play/layout/room_panel.dart`）；提示条接在 `apps/swipe_world/lib/app/app.dart:70,78-79` 和 `routes/app_navigator.dart:33,38`。
+开发后（2026-10-03 读代码）：公共组件在 `packages/live_ui/lib/src/widgets/app_dialog.dart`（对话框）、`adaptive_panel.dart`（`PanelHeader`、`PanelFrame`、`showAdaptivePanel`）、`app_toast.dart`（提示条）；直播间的面板 `RoomSidePanel` 在 `apps/swipe_flow/lib/shared/panels/side_panel.dart`（原来在 `features/live_play/layout/room_panel.dart`）；提示条接在 `apps/swipe_flow/lib/app/app.dart:70,78-79` 和 `routes/app_navigator.dart:33,38`。
 
 ## 各版的经过
 
@@ -114,7 +114,7 @@
 2. v3 `AlertDialog` 的宽度按 `IntrinsicWidth` 推算（选项 280，确认 300 多），没有截图核对。
 3. v3 Windows 标题栏在对话框遮罩外面（`DesktopManager.buildWithTitleBar` 包在导航器外），图里遮罩盖住了示意标题栏；以 A16.1 为准。
 4. 全屏时 v3 提示条离底 50，按 A07.4 的 v3 下栏（56 高）是紧贴下栏、略压一点；新设计放到下栏上方，差别不大。
-5. 电视上危险确认的默认焦点放“取消”是建议，SwipeWorld_TV 的做法没逐个查。
+5. 电视上危险确认的默认焦点放“取消”是建议，SwipeFlow_TV 的做法没逐个查。
 
 ### 需要改工具的地方
 
@@ -235,10 +235,10 @@
   - 提示条：`AppToast`（`app_toast.dart:23`）、`AppToaster`（`:145`）；主题 `snackBarTheme`（`live_theme.dart:370-378`）：反色底（D1）、圆角 8、14 号、离导航栏 16；最多两行左对齐（D3）；可带一个操作和 ✕；一句 3 秒，带操作 4 秒，`persistent` 不自动消失；宽屏底部居中最宽 560；同一句显示期间不重复，新的替换旧的。
   - 全应用替换：`features/`（直播间、多画面除外）和 `shared/` 的对话框、底部表单、提示条都换成统一组件（清单见记录“替换了哪些”）；`CardDialog` 宽 428 → 400。
 - 根因（记录里核对的）：3.x 和 4.0 都没有公共的对话框、提示条组件（`showDialog` 在 40 多个文件各写一份）；Flutter 3.47 起带 `action` 的 SnackBar 默认 `persist`，所以“撤销”的提示条一直不消失；面板标题栏 `live_ui` 和直播间各画一份。
-- 偏差：版本历史详情、“发现新版本”、下载进度三个 `Dialog` 保留各自版式（A06.3）；版本历史详情仍是 680 宽；当时部分设置对话框主要按钮仍写“确认”（后来 A02.1 由维护者另定改成“保存”等，现在应用里没有 `i18n('confirm')` 的主要按钮）；选项行说明 14 号（以前设置里是 12）；选项行最少 48 高（工具箱的以前是 56）；全屏时提示条的位置要直播间配合（后来 A07.12 做了：横屏 16 在下栏上方、竖屏全屏在两行之上，`apps/swipe_world/test/features/live_play/room_popups_test.dart`）；转屏时已显示的提示条宽度不变；改了 `app/app.dart` 和 `i18n/i18n.dart` 几行（任务单写“其他目录不改”）。
+- 偏差：版本历史详情、“发现新版本”、下载进度三个 `Dialog` 保留各自版式（A06.3）；版本历史详情仍是 680 宽；当时部分设置对话框主要按钮仍写“确认”（后来 A02.1 由维护者另定改成“保存”等，现在应用里没有 `i18n('confirm')` 的主要按钮）；选项行说明 14 号（以前设置里是 12）；选项行最少 48 高（工具箱的以前是 56）；全屏时提示条的位置要直播间配合（后来 A07.12 做了：横屏 16 在下栏上方、竖屏全屏在两行之上，`apps/swipe_flow/test/features/live_play/room_popups_test.dart`）；转屏时已显示的提示条宽度不变；改了 `app/app.dart` 和 `i18n/i18n.dart` 几行（任务单写“其他目录不改”）。
 - 新翻译键：`got_it`（知道了）；没有新设置。
 - 提交：合并提交 `276925183`（2026-10-02，“Merge U02: one dialog, one panel frame, one toast across the app”）；开发提交 `680c2241f`（`live_ui` 组件）、`fc5bcdd46`（应用改用）、`b2b95d024`（测试）；记录 `1c572a5cc`（登记表写的是这个）。
-- 自动测试：新 `packages/live_ui/test/popups_test.dart`（16 个用例声明，其中几条按尺寸或主题循环；记录里写 22 条）；`apps/swipe_world` 改了 15 个测试文件的查找和三处随设计变化的断言。合并时 `live_ui` 148 条、`apps/swipe_world` 781 条通过。
+- 自动测试：新 `packages/live_ui/test/popups_test.dart`（16 个用例声明，其中几条按尺寸或主题循环；记录里写 22 条）；`apps/swipe_flow` 改了 15 个测试文件的查找和三处随设计变化的断言。合并时 `live_ui` 148 条、`apps/swipe_flow` 781 条通过。
 - 真机：待真机，步骤在 [verify.md](verify.md)。
 - 留下的问题和去向：
   - 直播间里的弹窗（记录末尾的表）：A07.12（`c112f5415`，待真机）和 A07.13（待真机）做了——直播间里已经没有 `AlertDialog`、`showModalBottomSheet`；屏蔽关键词改成面板里的输入（`features/live_play/danmaku/message_panel.dart:237`），所以 `showAppMessageDialog`、`showAppInputDialog` 应用里没有调用者。

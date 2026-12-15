@@ -61,7 +61,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；`dart test`（`live_danmaku`）；推送前 `bash tools/gate/gate.sh --all`。
+- `source ~/tools/swipeflow-env.sh`；`dart test`（`live_danmaku`）；推送前 `bash tools/gate/gate.sh --all`。
 - 分支 `ai/D07.4`；提交信息以 `[D07.4]` 开头（英文）；不推 master。
 
 ## 停下时（额度或时间不够）

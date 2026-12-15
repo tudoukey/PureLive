@@ -127,7 +127,7 @@ void main() {
       _app(
         ListView.builder(
           controller: controller,
-          physics: const AlwaysScrollableScrollPhysics(parent: SwipeWorldScrollPhysics()),
+          physics: const AlwaysScrollableScrollPhysics(parent: SwipeFlowScrollPhysics()),
           itemCount: 200,
           itemExtent: 100,
           itemBuilder: (_, i) => Text('row $i'),

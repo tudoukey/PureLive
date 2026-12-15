@@ -2,15 +2,15 @@
 
 ## 背景
 
-- 来源：界面重做的电视部分（旧编号 U.15h、T18e.1）。设计第 1 版 2026-10-01 评审确认（“后续全部通过”，确认记录 `1e4b0b24e`），待选按建议 A（D-003）：预览里调填充、模糊、遮罩只作用在预览上，设为背景时一起保存（Z1）；静态图在设为背景时模糊一次存下来，视频壁纸不能模糊（Z2）；壁纸从设置 → 主题外观 → 背景设置进（Z3，照 SwipeWorld_TV，不在导航轨单独一项）。设计正文在本文件夹 [README.md](README.md)（界面清点表、h1～h8、W1～W7、焦点路线），评审页导出在 `page/`。
-- **还没有定的一件事**（设计“拿不准的地方”第 3 条，旧界面任务表 2026-10-01 记“设计照代码保留，等用户定”）：SwipeWorld_TV 内置的随机壁纸接口里有“性感美女”分组和“黑丝”“白丝”等来源（本机 `~/ref/SwipeWorld_TV/lib/features/wallpaper/wallpaper_api_source.dart:140`、`:309-318`）。电视常是全家一起用。**已定（2026-10-07，D-032）：去掉“性感美女”分组和“黑丝”“白丝”等来源，其余保留**；用户仍可自己加接口地址。
-- 现象：电视界面的背景是纯色（`apps/swipe_world/lib/tv/tv_theme.dart:216` 的 `TvBackground`），导航轨里“壁纸”是不显示的占位（`tv/home/tv_home_page.dart:54`，`available: false`），没有背景设置。
+- 来源：界面重做的电视部分（旧编号 U.15h、T18e.1）。设计第 1 版 2026-10-01 评审确认（“后续全部通过”，确认记录 `1e4b0b24e`），待选按建议 A（D-003）：预览里调填充、模糊、遮罩只作用在预览上，设为背景时一起保存（Z1）；静态图在设为背景时模糊一次存下来，视频壁纸不能模糊（Z2）；壁纸从设置 → 主题外观 → 背景设置进（Z3，照 SwipeFlow_TV，不在导航轨单独一项）。设计正文在本文件夹 [README.md](README.md)（界面清点表、h1～h8、W1～W7、焦点路线），评审页导出在 `page/`。
+- **还没有定的一件事**（设计“拿不准的地方”第 3 条，旧界面任务表 2026-10-01 记“设计照代码保留，等用户定”）：SwipeFlow_TV 内置的随机壁纸接口里有“性感美女”分组和“黑丝”“白丝”等来源（本机 `~/ref/SwipeFlow_TV/lib/features/wallpaper/wallpaper_api_source.dart:140`、`:309-318`）。电视常是全家一起用。**已定（2026-10-07，D-032）：去掉“性感美女”分组和“黑丝”“白丝”等来源，其余保留**；用户仍可自己加接口地址。
+- 现象：电视界面的背景是纯色（`apps/swipe_flow/lib/tv/tv_theme.dart:216` 的 `TvBackground`），导航轨里“壁纸”是不显示的占位（`tv/home/tv_home_page.dart:54`，`available: false`），没有背景设置。
 - 为什么现在做：第三档（D-004）。电视阶段的最后：入口在 A17.9 的设置目录，背景层要在 A17.2 的外壳里。
-- 已经做过的：无。旧分支 M14.5（`37ef8cbf0`）的名字是“壁纸”阶段，但内容是网页遥控和 SwipeWorld_TV 备份导入，**没有壁纸代码**。
+- 已经做过的：无。旧分支 M14.5（`37ef8cbf0`）的名字是“壁纸”阶段，但内容是网页遥控和 SwipeFlow_TV 备份导入，**没有壁纸代码**。
 
 ## 目标和验收
 
-1. （h1）四种来源：纯色和渐变、视频壁纸、壁纸库（来源 → 分类 → 网格）、随机壁纸 API（分组 → 来源）；显示设置：填充模式（7 种）、遮罩（0～100%）、高斯模糊（关闭、2、4、6、8、12、16、24、32、48）、清除背景；默认值照 SwipeWorld_TV（等比覆盖、遮罩 35%、不模糊，`background_config_model.dart:12-16`）；壁纸在电视界面所有页面后面。
+1. （h1）四种来源：纯色和渐变、视频壁纸、壁纸库（来源 → 分类 → 网格）、随机壁纸 API（分组 → 来源）；显示设置：填充模式（7 种）、遮罩（0～100%）、高斯模糊（关闭、2、4、6、8、12、16、24、32、48）、清除背景；默认值照 SwipeFlow_TV（等比覆盖、遮罩 35%、不模糊，`background_config_model.dart:12-16`）；壁纸在电视界面所有页面后面。
 2. （h2）预览按钮写“填充 · 等比覆盖”“遮罩 · 35%”“模糊 · 关闭”；填充弹小菜单（`showAnchoredMenu` 电视样式），遮罩和模糊弹滑块。
 3. （h3，Z1 A）预览里调的只作用在预览上，按“设为背景”时一起保存；不设就退出，正在用的背景不变。
 4. （h4）背景设置页里遮罩、模糊是设置滑块行（`TvSliderRow`），←→ 调整，到头才放行。
@@ -23,7 +23,7 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 背景：`apps/swipe_world/lib/tv/tv_theme.dart:216` 的 `TvBackground`：一个 `ColoredBox(color: palette.background)` 加默认文字和图标颜色；在 `tv/home/tv_home_page.dart` 的 `Scaffold` 里（`backgroundColor: palette.background` 加 `TvBackground`，`build` `:320` 起）。直播间、分区房间、搜索这些单独的路由页没有这一层，各自画纯色。壁纸要放在导航器下面一层（SwipeWorld_TV 是 `core/widgets/tv_scaffold_background.dart`），各页面背景透明，面板和设置行有自己的底色。
+- 背景：`apps/swipe_flow/lib/tv/tv_theme.dart:216` 的 `TvBackground`：一个 `ColoredBox(color: palette.background)` 加默认文字和图标颜色；在 `tv/home/tv_home_page.dart` 的 `Scaffold` 里（`backgroundColor: palette.background` 加 `TvBackground`，`build` `:320` 起）。直播间、分区房间、搜索这些单独的路由页没有这一层，各自画纯色。壁纸要放在导航器下面一层（SwipeFlow_TV 是 `core/widgets/tv_scaffold_background.dart`），各页面背景透明，面板和设置行有自己的底色。
 - 外框：`tv/tv_app.dart:28` 的 `TvAppFrame` 包在导航器外面（`app/app.dart:239`），壁纸层可以放在这里。
 - 入口：`tv/home/tv_home_page.dart:54` 的 `TvPane.wallpaper` 占位（Z3 A 定了不在导航轨，开发时删掉这个占位或保持不显示）；设置目录是 A17.9 的，现在电视设置只有一页（`tv/pages/tv_settings_pane.dart:46`）。
 - 存储：`live_store` 没有背景设置。图片缓存：应用已有 `shared/images.dart`（网络图片），下载的壁纸和模糊后的图要存到应用目录（看 `app/` 里现有的文件目录用法）。
@@ -31,7 +31,7 @@
 
 ## 3.x 基线
 
-- 3.x 和手机版没有界面壁纸。基线是 SwipeWorld_TV（设计用 `b9d2f739`，本机 `37660afc`，开工前看 `git log b9d2f739..HEAD -- lib/features/wallpaper lib/services/background_config`）：`lib/features/wallpaper/`（17 个文件：`wallpaper_page.dart` 背景设置 `:77-99`、`wallpaper_display_options.dart:18-44`、`wallpaper_library_page.dart`、`wallpaper_gallery_page.dart`、`wallpaper_api_page.dart`、`wallpaper_api_group_page.dart`、`wallpaper_api_source.dart`、`wallpaper_items_page.dart`、`wallpaper_tile.dart:78`、`wallpaper_preview_page_parts.dart:285-355`、`wallpaper_immersive_page.dart:151`、`:241`）、`lib/services/background_config/background_config_model.dart:12-16`、`background_blur.dart:17`、`lib/core/widgets/tv_scaffold_background.dart`；入口 `features/settings/` 的 `theme_settings_section.dart:65`。壁纸库的来源和分类来自远端目录（`backgroundCatalogProvider`），代码里没有具体名字。
+- 3.x 和手机版没有界面壁纸。基线是 SwipeFlow_TV（设计用 `b9d2f739`，本机 `37660afc`，开工前看 `git log b9d2f739..HEAD -- lib/features/wallpaper lib/services/background_config`）：`lib/features/wallpaper/`（17 个文件：`wallpaper_page.dart` 背景设置 `:77-99`、`wallpaper_display_options.dart:18-44`、`wallpaper_library_page.dart`、`wallpaper_gallery_page.dart`、`wallpaper_api_page.dart`、`wallpaper_api_group_page.dart`、`wallpaper_api_source.dart`、`wallpaper_items_page.dart`、`wallpaper_tile.dart:78`、`wallpaper_preview_page_parts.dart:285-355`、`wallpaper_immersive_page.dart:151`、`:241`）、`lib/services/background_config/background_config_model.dart:12-16`、`background_blur.dart:17`、`lib/core/widgets/tv_scaffold_background.dart`；入口 `features/settings/` 的 `theme_settings_section.dart:65`。壁纸库的来源和分类来自远端目录（`backgroundCatalogProvider`），代码里没有具体名字。
 - 要保留（h1）：四种来源、列表、分类、网格、预览、沉浸式、显示设置的选项和默认值、视频壁纸。
 
 ## 先读
@@ -39,11 +39,11 @@
 1. `AGENTS.md`、`docs/PROCESS.md`（第 5、8、14 节）。
 2. `docs/specs/ENGINEERING.md`（第 5 节 AGPL）；`docs/specs/UI.md` 第 5.5 节、第 9.3 节（不用模糊）。
 3. 本文件夹 `README.md` 和 `page/`；`A17.9-电视设置/README.md`（设置行、滑块行、目录）、`A17.2-电视外壳/README.md`（外壳）、`A17.6-电视点播/README.md`（字号、焦点、子页面默认焦点）。
-4. 代码：`apps/swipe_world/lib/tv/tv_theme.dart`、`tv/tv_app.dart`、`tv/home/tv_home_page.dart`、`tv/widgets/tv_settings_rows.dart`、`packages/live_ui/lib/src/widgets/anchored_menu.dart`。
+4. 代码：`apps/swipe_flow/lib/tv/tv_theme.dart`、`tv/tv_app.dart`、`tv/home/tv_home_page.dart`、`tv/widgets/tv_settings_rows.dart`、`packages/live_ui/lib/src/widgets/anchored_menu.dart`。
 
 ## 范围
 
-- 可以改：新目录 `apps/swipe_world/lib/tv/wallpaper/`；`tv/tv_theme.dart`、`tv/tv_app.dart`（加壁纸层）、各电视页面的背景（改透明、面板加底色）；`packages/live_store`（只加背景设置：来源、地址、填充、遮罩、模糊，默认值照 h1）；翻译文件（只加键）；`test/tv/`；本文件夹。
+- 可以改：新目录 `apps/swipe_flow/lib/tv/wallpaper/`；`tv/tv_theme.dart`、`tv/tv_app.dart`（加壁纸层）、各电视页面的背景（改透明、面板加底色）；`packages/live_store`（只加背景设置：来源、地址、填充、遮罩、模糊，默认值照 h1）；翻译文件（只加键）；`test/tv/`；本文件夹。
 - 不能改：手机界面；`live_player` 的行为（视频壁纸只是用它）；设置键名和含义；版本号、`assets/version.json`、`assets/releases.json`；签名配置。
 
 ## 方案和阶段
@@ -85,9 +85,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/A17.8` 或本机工作区；提交信息以 `[A17.8]` 开头（英文）；不推 master。
-- 提交前：改过的包跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：改过的包跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/swipe_flow` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

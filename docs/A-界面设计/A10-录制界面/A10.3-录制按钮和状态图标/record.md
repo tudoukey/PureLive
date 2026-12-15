@@ -53,12 +53,12 @@
 - 设计：`docs/A-界面设计/A10-录制界面/A10.3-录制按钮和状态图标`（README、`src/gen.py` 和生成的 `src/*.html`、效果图、`page.json`、`page/` 章节图）
 - `packages/live_ui/lib/src/widgets/record_glyph.dart`（`RecordGlyphState` 七态、`RecordGlyph`、`RecordGlyphPainter`、`RecordingBadge`）
 - `packages/live_ui/lib/src/theme/live_colors.dart`（新角色 `OnVideoColors.onError`；`recordingHalo` 改成光晕静止时的 30%）
-- `apps/swipe_world/lib/shared/record/record_look.dart`（新）、`record_status_card.dart`
-- `apps/swipe_world/lib/features/live_play/buttons/record_button.dart`（按状态画；新参数 `showTime`、`now`）
-- `apps/swipe_world/lib/features/live_play/player/recording_badge.dart`（按状态；新参数 `showsRecording`）、`player_controls.dart`（横屏顶栏传 `showTime`）、`player_view.dart`（横屏控制栏下面录制中不重复角标）
-- `apps/swipe_world/android/app/src/main/res/drawable/ic_stat_recording.xml`
-- `apps/swipe_world/assets/translations/zh.json`、`en.json`（两个键）
-- 测试：`packages/live_ui/test/design_system_test.dart`、`apps/swipe_world/test/features/recorder/recorder_page_test.dart`、`recorder_centre_test.dart`、`test/features/live_play/live_play_popups_test.dart`、`test/platform/system_surfaces_test.dart`
+- `apps/swipe_flow/lib/shared/record/record_look.dart`（新）、`record_status_card.dart`
+- `apps/swipe_flow/lib/features/live_play/buttons/record_button.dart`（按状态画；新参数 `showTime`、`now`）
+- `apps/swipe_flow/lib/features/live_play/player/recording_badge.dart`（按状态；新参数 `showsRecording`）、`player_controls.dart`（横屏顶栏传 `showTime`）、`player_view.dart`（横屏控制栏下面录制中不重复角标）
+- `apps/swipe_flow/android/app/src/main/res/drawable/ic_stat_recording.xml`
+- `apps/swipe_flow/assets/translations/zh.json`、`en.json`（两个键）
+- 测试：`packages/live_ui/test/design_system_test.dart`、`apps/swipe_flow/test/features/recorder/recorder_page_test.dart`、`recorder_centre_test.dart`、`test/features/live_play/live_play_popups_test.dart`、`test/platform/system_surfaces_test.dart`
 
 ## 新设置和翻译键
 
@@ -67,10 +67,10 @@
 
 ## 测试
 
-- 新写 7 个：`live_ui` 4 个（七种状态的颜色、只有录制中有红色、未录只画同色的环和点；画面上的深色色调；呼吸和转圈、减少动态效果时都不动、合成按进度不转；角标三种状态的底色、文字和紧凑形）；`swipe_world` 3 个（顶栏八个房间七种状态的图形、红色、提示文字、合成进度、横屏带时间的按钮、角标三种文字和不显示的情况、`showsRecording`；九种卡片状态到图形的映射和角标映射；录制中心九张卡片头的图形、琥珀色、合成进度、已保存仍是绿勾）。
+- 新写 7 个：`live_ui` 4 个（七种状态的颜色、只有录制中有红色、未录只画同色的环和点；画面上的深色色调；呼吸和转圈、减少动态效果时都不动、合成按进度不转；角标三种状态的底色、文字和紧凑形）；`swipe_flow` 3 个（顶栏八个房间七种状态的图形、红色、提示文字、合成进度、横屏带时间的按钮、角标三种文字和不显示的情况、`showsRecording`；九种卡片状态到图形的映射和角标映射；录制中心九张卡片头的图形、琥珀色、合成进度、已保存仍是绿勾）。
 - 改了 2 个：横屏全屏面板测试改为点顶栏录制按钮（录制中时控制栏下面不再有角标，并断言按钮带时间）；通知资源测试加一条新图形的路径。
 - 删掉 `live_ui` 原来的 3 个（闪烁白点、旧角标、白色圆环），由上面的新测试代替。
-- 跑过：`packages/live_ui` 和 `apps/swipe_world` 的 `dart format --set-exit-if-changed`、`flutter analyze`（都无问题）；`packages/live_ui` 全部测试 100 个通过；`apps/swipe_world` 全部测试 743 个通过；`python3 tools/gate/check_ui_structure.py` 通过（功能目录没有新增直接写的颜色和图标）。
+- 跑过：`packages/live_ui` 和 `apps/swipe_flow` 的 `dart format --set-exit-if-changed`、`flutter analyze`（都无问题）；`packages/live_ui` 全部测试 100 个通过；`apps/swipe_flow` 全部测试 743 个通过；`python3 tools/gate/check_ui_structure.py` 通过（功能目录没有新增直接写的颜色和图标）。
 - APK：`flutter build apk --debug --target-platform android-arm64` 构建成功（新的通知图标资源能编译），之后 `./gradlew --stop`。没有往手机安装。
 
 ## 要在 K90 上看的地方

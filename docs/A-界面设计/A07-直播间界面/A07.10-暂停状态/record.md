@@ -31,18 +31,18 @@
 - `packages/live_player/lib/src/session.dart`：`_recoveries` 计数；`_recover`、`_retryRound` 发出带次数的 buffering；`_openSource(recovering:)` 区分恢复步骤和用户操作；播放、暂停、停止、完成、报错时清零；`open` / `selectLine` / `retry` 和恢复预算重置时归零。
 - `packages/live_store/lib/src/settings/settings.dart`：`danmakuPausedBehavior`。
 - `packages/live_ui/lib/src/widgets/video_centre_button.dart`（新）、`packages/live_ui/lib/live_ui.dart`（导出）。
-- `apps/swipe_world/lib/features/live_play/logic/reconnect_watch.dart`：改成照会话的 `recovery`。
-- `apps/swipe_world/lib/features/live_play/logic/room_status.dart`：新状态 `buffering`、`pictureBuffering()`；暂停排在纯音频前面。
-- `apps/swipe_world/lib/features/live_play/player/player_status.dart`：▶ 和缓冲用 `VideoCentreButton`；“加载较慢”的计时不算画面已出来后的缓冲；`AudioOnlyCover(paused:)`；去掉 `expectReopen`。
-- `apps/swipe_world/lib/features/live_play/player/player_view.dart`：c1、c3（主画面）、c5、纯音频暂停；去掉 `onReopen: expectReopen`。
-- `apps/swipe_world/lib/features/live_play/mini/mini_player.dart`：中间按钮换成共用组件，缓冲时转圈。
-- `apps/swipe_world/lib/features/live_play/mini/compact_danmaku.dart`：c3（小窗和画中画）。
-- `apps/swipe_world/lib/features/live_play/live_play_page.dart`：`ReconnectWatch(session.states)`，信息行不再传 `onReopen`（两行）。
-- `apps/swipe_world/lib/features/multiview/multiview_page.dart`：c3（多画面）。
-- `apps/swipe_world/lib/shared/danmaku/danmaku_settings.dart`：`DanmakuPausedBehavior`、`danmakuRunning`。
-- `apps/swipe_world/lib/shared/danmaku/danmaku_settings_content.dart`：“暂停时的弹幕”一行。
-- `apps/swipe_world/assets/translations/zh.json`、`en.json`：6 个新键。
-- 测试：`packages/live_player/test/session_test.dart`、`packages/live_store/test/stores_test.dart`、`packages/live_ui/test/widgets_test.dart`、`apps/swipe_world/test/features/live_play/`（`live_play_layouts_test`、`live_play_mini_window_test`、`live_play_page_test`、`live_play_popups_test`、`live_play_room_test`、`live_play_states_test`、`live_play_support`）、`apps/swipe_world/test/features/multiview/multiview_page_test.dart`、`apps/swipe_world/test/shared/danmaku_overlay_test.dart`。
+- `apps/swipe_flow/lib/features/live_play/logic/reconnect_watch.dart`：改成照会话的 `recovery`。
+- `apps/swipe_flow/lib/features/live_play/logic/room_status.dart`：新状态 `buffering`、`pictureBuffering()`；暂停排在纯音频前面。
+- `apps/swipe_flow/lib/features/live_play/player/player_status.dart`：▶ 和缓冲用 `VideoCentreButton`；“加载较慢”的计时不算画面已出来后的缓冲；`AudioOnlyCover(paused:)`；去掉 `expectReopen`。
+- `apps/swipe_flow/lib/features/live_play/player/player_view.dart`：c1、c3（主画面）、c5、纯音频暂停；去掉 `onReopen: expectReopen`。
+- `apps/swipe_flow/lib/features/live_play/mini/mini_player.dart`：中间按钮换成共用组件，缓冲时转圈。
+- `apps/swipe_flow/lib/features/live_play/mini/compact_danmaku.dart`：c3（小窗和画中画）。
+- `apps/swipe_flow/lib/features/live_play/live_play_page.dart`：`ReconnectWatch(session.states)`，信息行不再传 `onReopen`（两行）。
+- `apps/swipe_flow/lib/features/multiview/multiview_page.dart`：c3（多画面）。
+- `apps/swipe_flow/lib/shared/danmaku/danmaku_settings.dart`：`DanmakuPausedBehavior`、`danmakuRunning`。
+- `apps/swipe_flow/lib/shared/danmaku/danmaku_settings_content.dart`：“暂停时的弹幕”一行。
+- `apps/swipe_flow/assets/translations/zh.json`、`en.json`：6 个新键。
+- 测试：`packages/live_player/test/session_test.dart`、`packages/live_store/test/stores_test.dart`、`packages/live_ui/test/widgets_test.dart`、`apps/swipe_flow/test/features/live_play/`（`live_play_layouts_test`、`live_play_mini_window_test`、`live_play_page_test`、`live_play_popups_test`、`live_play_room_test`、`live_play_states_test`、`live_play_support`）、`apps/swipe_flow/test/features/multiview/multiview_page_test.dart`、`apps/swipe_flow/test/shared/danmaku_overlay_test.dart`。
 
 ## 新设置和翻译键
 
@@ -59,7 +59,7 @@
 - c4：`session_test` 新增两个（会话只在恢复时带次数；缓冲、继续播放、用户换线都不是恢复；重试轮次也算一次；报错结束恢复）；`live_play_room_test` 的 `ReconnectWatch`（改写：缓冲和暂停后继续都不算，只照会话的次数）和 E3（改写：用真的掉线驱动“正在重连（第 1 次）”）；`live_play_states_test` 的单元测试也查了“画面已出来的缓冲只转圈”。
 - c5：`live_play_states_test` 新增 “B-4: locked in fullscreen, the unlock button stays …”（改之前失败：找不到解锁按钮）。
 
-跑过的：`apps/swipe_world` 的 `flutter analyze`（无问题）和全部 `flutter test`（747 个通过）；`packages/live_player` `flutter analyze`、`flutter test`（36 个通过）；`packages/live_ui` `flutter analyze`、`flutter test`（100 个通过）；`packages/live_store` `dart analyze`、`dart test`（45 个通过）；四个包 `dart format` 无改动；根目录 `python3 tools/gate/check_ui_structure.py` 通过（没有新的直接颜色和图标）、`check_deps.py` 0 错误。没有跑完整门禁。
+跑过的：`apps/swipe_flow` 的 `flutter analyze`（无问题）和全部 `flutter test`（747 个通过）；`packages/live_player` `flutter analyze`、`flutter test`（36 个通过）；`packages/live_ui` `flutter analyze`、`flutter test`（100 个通过）；`packages/live_store` `dart analyze`、`dart test`（45 个通过）；四个包 `dart format` 无改动；根目录 `python3 tools/gate/check_ui_structure.py` 通过（没有新的直接颜色和图标）、`check_deps.py` 0 错误。没有跑完整门禁。
 
 ## 要在 K90 上看的（Redmi K90 Pro Max，Android 17，120 Hz）
 

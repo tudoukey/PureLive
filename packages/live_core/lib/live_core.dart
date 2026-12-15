@@ -1,4 +1,4 @@
-/// Domain model and platform interfaces of SwipeWorld: rooms, areas,
+/// Domain model and platform interfaces of SwipeFlow: rooms, areas,
 /// qualities, danmaku messages and what a platform adapter offers
 /// (docs/E-直播平台/E05-平台框架和模型/E05.1-基础模型与接口/record.md).
 library;

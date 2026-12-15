@@ -9,9 +9,9 @@ case "$relative" in
   packages/*|apps/*|tools/*) ;;
   *) exit 0 ;;
 esac
-if ! command -v dart >/dev/null 2>&1 && [[ -f "$HOME/tools/swipeworld-env.sh" ]]; then
+if ! command -v dart >/dev/null 2>&1 && [[ -f "$HOME/tools/swipeflow-env.sh" ]]; then
   # shellcheck disable=SC1091
-  source "$HOME/tools/swipeworld-env.sh" >/dev/null 2>&1
+  source "$HOME/tools/swipeflow-env.sh" >/dev/null 2>&1
 fi
 command -v dart >/dev/null 2>&1 || exit 0
 dart format "$path" >/dev/null 2>&1 || true

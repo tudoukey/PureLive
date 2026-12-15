@@ -1,6 +1,6 @@
 # V02.70 电视自动模式异常与导航受困
 
-来源：https://github.com/tudoukey/SwipeWorld/issues/131；用户要求新issue一起解决后再发布。
+来源：https://github.com/tudoukey/SwipeFlow/issues/131；用户要求新issue一起解决后再发布。
 
 原生TV模式与设备特征分别核对；启动失败不能永久缓存为手机；恢复与显式用户选择互不干扰。覆盖嵌套设置导航的左右逃逸、滑块上下导航及正常手机行为。Sony原电视不在本轮设备范围，不将模拟器证据当作原电视验收。
 

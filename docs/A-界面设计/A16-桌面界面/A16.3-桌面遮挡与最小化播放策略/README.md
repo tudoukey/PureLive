@@ -1,6 +1,6 @@
 # A16.3 桌面遮挡与最小化播放策略
 
-来源：https://github.com/tudoukey/SwipeWorld/issues/58。
+来源：https://github.com/tudoukey/SwipeFlow/issues/58。
 
 ## 范围与方案
 

@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 const double tabStripEndFade = 24;
 
 /// A [TabBar] that desktop users can also scroll with the mouse wheel and by
-/// dragging with the mouse (from liuchuancong/swipe_world). Touch behaviour and
+/// dragging with the mouse (from liuchuancong/swipe_flow). Touch behaviour and
 /// the given scroll physics are unchanged. With [endFade] a scrolling strip
 /// fades out over its last [endFade] points while more tabs lie beyond, so
 /// a tab cut by the edge (or by a button after the strip) fades instead of

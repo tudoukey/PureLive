@@ -7,7 +7,7 @@
 
 ## 做法
 
-1. **media_kit 分支**：v3 的本地补丁分支（Predidit/media-kit 加 SwipeWorld 补丁：`setVideoOutputEnabled`、Windows `frameRevision`、`setSize(force:)`、Android Surface 统一管理、Windows 退出释放顺序）放进 `third_party/media_kit`、`third_party/media_kit_video`，用归档 v4 同步到上游 `803c4a27` 的版本（`toolchain.env` 已固定这个提交；比 v3.2.11 的 `d13fc22b` 多了上游对空属性数据的保护和 `MPV_FORMAT_FLAG` 按 32 位读取的修正）。根 `pubspec.yaml` 的 `dependency_overrides` 写这两个路径；分支把 `xml` 钉在 6.x、`wakelock_plus` 钉在 1.3.3，覆盖成最新稳定版 7.1.0、1.8.1（只用到两版都有的接口）。
+1. **media_kit 分支**：v3 的本地补丁分支（Predidit/media-kit 加 SwipeFlow 补丁：`setVideoOutputEnabled`、Windows `frameRevision`、`setSize(force:)`、Android Surface 统一管理、Windows 退出释放顺序）放进 `third_party/media_kit`、`third_party/media_kit_video`，用归档 v4 同步到上游 `803c4a27` 的版本（`toolchain.env` 已固定这个提交；比 v3.2.11 的 `d13fc22b` 多了上游对空属性数据的保护和 `MPV_FORMAT_FLAG` 按 32 位读取的修正）。根 `pubspec.yaml` 的 `dependency_overrides` 写这两个路径；分支把 `xml` 钉在 6.x、`wakelock_plus` 钉在 1.3.3，覆盖成最新稳定版 7.1.0、1.8.1（只用到两版都有的接口）。
 2. **原生库**：照 v3，由 media_kit 的构建钩子（Native Assets，`third_party/media_kit/hook/native_bundles.json`）在构建时下载并校验 SHA-256，缓存在构建目录，不进 git：
    - Android arm64、armeabi-v7a、x86_64 和 Linux x64：本仓库 Releases 的 `native-libmpv-android-0.41.0-ff9.0.2-b1`、`native-libmpv-linux-0.41.0-ff9.0.2-b1`（mpv 0.41.0 + FFmpeg 9.0.2）；
    - Windows x64/arm64：Predidit `libmpv-win32-video-cmake` 20260915（mpv 0.41.0 开发版 + FFmpeg master）；
@@ -53,7 +53,7 @@
 | `player/core/live_audio_service.dart`、`live_audio_handler.dart`、`background_playback_service.dart`、`playback_lifecycle_coordinator.dart` | 779 | 留给 I01.1 | 系统媒体通知、前后台；会话已有 `pause`/`resume` 可接 |
 | `player/core/portrait_stream_support.dart`、`live_stream_geometry_hint.dart` | 1175 | 留给 M13、live_core | 会话给出视频宽高和 `isPortrait`；平台提示要 live_core 抖音数据带宽高 |
 | `player/utils/fullscreen.dart`、`window_helper.dart`、`pip_window_widget.dart`、`popup_route_tracker.dart`、`mpv_option_labels.dart` | 1041 | 留给 I01.1/M13 | 窗口、全屏、画中画、设置页文字 |
-| `third_party/media_kit`、`media_kit_video` | — | `third_party/`（上游 803c4a27） | 补丁同 v3，见 `SWIPEWORLD_PATCH.md` |
+| `third_party/media_kit`、`media_kit_video` | — | `third_party/`（上游 803c4a27） | 补丁同 v3，见 `SWIPEFLOW_PATCH.md` |
 | `third_party/fvp` | — | 删除 | 有意差异 1 |
 
 v3 调用方（`git grep` v3.2.11 `lib`，`lib/player` 之外）：`modules/live_play/widgets/video_player/video_controller.dart`（37 处）、`video_controller_panel.dart`（14）、`routes/navigation_observer.dart`（10）、`live_play_controller.dart`（10）、`video_keyboard.dart`（4）、`player_controller.dart`（3）、`player_kernel_settings_page.dart`（3）、`main.dart`、`home_page.dart`、`live_play_content.dart`、`multiview_controller.dart`（各 2）、`live_play_page.dart`、`video_player.dart`、`multiview_cell_player.dart`、`portrait_live_settings_page.dart`、`app_navigation.dart`（各 1）。M13 的替换：

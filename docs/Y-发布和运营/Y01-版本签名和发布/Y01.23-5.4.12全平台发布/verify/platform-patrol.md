@@ -105,7 +105,7 @@
 | P5 搜索主播 | 正常 | “王者荣耀”3 个（在播 0） |
 | P6 在播详情 | 正常 | 试了 3 个，在播 3 个：DDD2007D（经典单机） 标题取自卡片；3xfqr4xqcr3a7ty（街机游戏） 标题取自卡片；3xzut8nq4ycvrfa（植物大战僵尸） 标题取自卡片 |
 | P7 未开播详情 | 正常 | tianci666（未开播）→ offline；kpl704668133（小写的用户 id（平台答 KPL704668133））→ live |
-| P8 不存在的房间 | 正常 | swipeworld_fixture_404 → NotFound |
+| P8 不存在的房间 | 正常 | swipeflow_fixture_404 → NotFound |
 | P9 清晰度 | 正常 | DDD2007D 2 档（蓝光 质臻、超清）；3xfqr4xqcr3a7ty 4 档（蓝光Plus、蓝光、超清、高清）；3xzut8nq4ycvrfa 4 档（蓝光 质臻、蓝光 4M、超清、高清） |
 | P10 线路 | 正常 | DDD2007D“蓝光 质臻”：1 条，FLV 1；3xfqr4xqcr3a7ty“蓝光Plus”：1 条，FLV 1；3xzut8nq4ycvrfa“蓝光 质臻”：1 条，FLV 1 |
 | P11 租期 | 正常 | 3/3 条有租期，最短 1429 分钟后续期 |

@@ -1,4 +1,4 @@
-"""Writes apps/swipe_world/assets/translations/zh_Hant.json from zh.json.
+"""Writes apps/swipe_flow/assets/translations/zh_Hant.json from zh.json.
 
 Traditional Chinese with Taiwan's words (OpenCC `s2twp`: 设置 → 設定,
 视频 → 影片), key for key; `{placeholders}` and Latin text are left as
@@ -17,8 +17,8 @@ import sys
 import opencc
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SOURCE = ROOT / 'apps/swipe_world/assets/translations/zh.json'
-TARGET = ROOT / 'apps/swipe_world/assets/translations/zh_Hant.json'
+SOURCE = ROOT / 'apps/swipe_flow/assets/translations/zh.json'
+TARGET = ROOT / 'apps/swipe_flow/assets/translations/zh_Hant.json'
 
 # Words s2twp turns into something else than the app means.
 FIXES: dict[str, str] = {

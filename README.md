@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/Y-发布和运营/Y03-发布说明和README/readme/banner.jpg" alt="刷界 SwipeWorld" width="100%">
+  <img src="docs/Y-发布和运营/Y03-发布说明和README/readme/banner.jpg" alt="刷流 SwipeFlow" width="100%">
 </p>
 
-<h1 align="center">刷界 SwipeWorld</h1>
+<h1 align="center">刷流 SwipeFlow</h1>
 
 <p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
 
@@ -12,15 +12,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tudoukey/SwipeWorld/releases"><img alt="最新版本" src="https://img.shields.io/github/v/release/tudoukey/SwipeWorld?include_prereleases&label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=2e6fe0"></a>
-  <a href="https://github.com/tudoukey/SwipeWorld/releases"><img alt="下载次数" src="https://img.shields.io/github/downloads/tudoukey/SwipeWorld/total?label=%E4%B8%8B%E8%BD%BD&color=2e6fe0"></a>
-  <a href="LICENSE"><img alt="许可证" src="https://img.shields.io/github/license/tudoukey/SwipeWorld?label=%E8%AE%B8%E5%8F%AF%E8%AF%81&color=555"></a>
+  <a href="https://github.com/tudoukey/SwipeFlow/releases"><img alt="最新版本" src="https://img.shields.io/github/v/release/tudoukey/SwipeFlow?include_prereleases&label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=2e6fe0"></a>
+  <a href="https://github.com/tudoukey/SwipeFlow/releases"><img alt="下载次数" src="https://img.shields.io/github/downloads/tudoukey/SwipeFlow/total?label=%E4%B8%8B%E8%BD%BD&color=2e6fe0"></a>
+  <a href="LICENSE"><img alt="许可证" src="https://img.shields.io/github/license/tudoukey/SwipeFlow?label=%E8%AE%B8%E5%8F%AF%E8%AF%81&color=555"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/tudoukey/SwipeWorld/releases/tag/v6.0.0%2B6000"><b>下载 v6.0.0（构建 6000 · 测试版）</b></a>
-  &nbsp;·&nbsp; <a href="https://github.com/tudoukey/SwipeWorld/releases">全部版本</a>
-  &nbsp;·&nbsp; <a href="https://github.com/tudoukey/SwipeWorld/issues">反馈</a>
+  <a href="https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.0%2B6000"><b>下载 v6.0.0（构建 6000 · 测试版）</b></a>
+  &nbsp;·&nbsp; <a href="https://github.com/tudoukey/SwipeFlow/releases">全部版本</a>
+  &nbsp;·&nbsp; <a href="https://github.com/tudoukey/SwipeFlow/issues">反馈</a>
   &nbsp;·&nbsp; <a href="#功能详解">功能</a>
   &nbsp;·&nbsp; <a href="#支持的平台">支持的平台</a>
   &nbsp;·&nbsp; <a href="#从源码构建">从源码构建</a>
@@ -28,19 +28,19 @@
 
 ---
 
-## 刷界自有版说明
+## 刷流自有版说明
 
-刷界（SwipeWorld）是自有 fork，首版与上游 v6.0.0+6000 对齐（上游来源与致谢见文末「开源许可」）。应用名刷界 / SwipeWorld，包名 `com.tudoukey.swipeworld`，应用内更新源指向本仓库 [tudoukey/SwipeWorld](https://github.com/tudoukey/SwipeWorld)，不再更新回上游版。图标暂时保留上游图标，尚未更换。
+刷流（SwipeFlow）是自有 fork，首版与上游 v6.0.0+6000 对齐（上游来源与致谢见文末「开源许可」）。应用名刷流 / SwipeFlow，包名 `com.tudoukey.swipeflow`，应用内更新源指向本仓库 [tudoukey/SwipeFlow](https://github.com/tudoukey/SwipeFlow)，不再更新回上游版。图标暂时保留上游图标，尚未更换。
 
-Release 签名需自备：把 `key.properties` 与 keystore 放在 `apps/swipe_world/android/`（不要提交进 Git）；缺失时 release 包用调试密钥签名，仅适合自测。debug / profile 包名带 `.dev` 后缀、应用名「刷界 dev」，与正式版并存。
+Release 签名需自备：把 `key.properties` 与 keystore 放在 `apps/swipe_flow/android/`（不要提交进 Git）；缺失时 release 包用调试密钥签名，仅适合自测。debug / profile 包名带 `.dev` 后缀、应用名「刷流 dev」，与正式版并存。
 
-上游维护公告与贡献规范见上游仓库；本仓库的 Issue 只受理刷界自有版的问题，反馈时请写明版本号并附日志（`设置 → 通用与网络 → 高级诊断 → 日志管理`）。
+上游维护公告与贡献规范见上游仓库；本仓库的 Issue 只受理刷流自有版的问题，反馈时请写明版本号并附日志（`设置 → 通用与网络 → 高级诊断 → 日志管理`）。
 
 ---
 
-## 关于刷界与 v6.0 全端重构
+## 关于刷流与 v6.0 全端重构
 
-刷界是一款开源跨平台第三方直播聚合播放器，将哔哩哔哩、抖音、猫耳 FM 等国内平台，以及 Twitch、YouTube 等海外平台整合在同一个客户端内，统一提供关注、弹幕、录制、多画面、小窗与后台播放。
+刷流是一款开源跨平台第三方直播聚合播放器，将哔哩哔哩、抖音、猫耳 FM 等国内平台，以及 Twitch、YouTube 等海外平台整合在同一个客户端内，统一提供关注、弹幕、录制、多画面、小窗与后台播放。
 
 **v6.0.0（测试版）** 在保留 5.x 全部稳定核心能力与数据无缝升级的基础上，完成了覆盖 **手机、平板、桌面端与 Android TV** 的四波渐进式全量 UI 重构：
 
@@ -277,11 +277,11 @@ Release 签名需自备：把 `key.properties` 与 keystore 放在 `apps/swipe_w
 
 抖音短视频、红果短剧、B站视频、YouTube、TVBox。
 
-说明：没有弹幕的平台，是平台不提供公开的聊天接口，或者需要登录、签名才能接入。平台接口时常变化，遇到打不开的请到 [Issues](https://github.com/tudoukey/SwipeWorld/issues) 反馈。
+说明：没有弹幕的平台，是平台不提供公开的聊天接口，或者需要登录、签名才能接入。平台接口时常变化，遇到打不开的请到 [Issues](https://github.com/tudoukey/SwipeFlow/issues) 反馈。
 
 ## 下载和安装
 
-前往 [Releases](https://github.com/tudoukey/SwipeWorld/releases) 下载对应平台安装包（当前最新测试版为 **[v6.0.0+6000](https://github.com/tudoukey/SwipeWorld/releases/tag/v6.0.0%2B6000)**，均附 `SHA256SUMS.txt` 校验）：
+前往 [Releases](https://github.com/tudoukey/SwipeFlow/releases) 下载对应平台安装包（当前最新测试版为 **[v6.0.0+6000](https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.0%2B6000)**，均附 `SHA256SUMS.txt` 校验）：
 
 | 平台 | 系统要求 | 安装包 |
 |---|---|---|
@@ -301,39 +301,39 @@ Release 签名需自备：把 `key.properties` 与 keystore 放在 `apps/swipe_w
 
 本轮升级固定Flutter 3.50.1 / Dart 3.14、Gradle 9.9.3 / AGP 9.5.3和JDK 27.0.1.1+4；Windows使用Visual Studio 18.12.1。准确版本以`toolchain.env`为准。SDK语义补丁须在独立副本显式准备，不能直接使用未准备的共享SDK。
 
-本地文件选择与分享兼容补丁的上游版本、归档哈希、许可证和精确差异记录在 `third_party/cross_file_consumers.json` 及各包的 `SWIPEWORLD_PATCH.md`/`SWIPEWORLD_PATCH.diff`。最新版 cross_file 0.4 与六项依赖已统一解算；这些消费者沿用上游稳定版本号，并明确标注本地适配。
+本地文件选择与分享兼容补丁的上游版本、归档哈希、许可证和精确差异记录在 `third_party/cross_file_consumers.json` 及各包的 `SWIPEFLOW_PATCH.md`/`SWIPEFLOW_PATCH.diff`。最新版 cross_file 0.4 与六项依赖已统一解算；这些消费者沿用上游稳定版本号，并明确标注本地适配。
 
 工作区直接依赖已更新到当前官方版本；六项间接依赖受 Flutter SDK 或上游范围约束，保留最新可解算版本，未强行覆盖跨主版本约束。具体锁定结果见 `pubspec.lock`。
 
 需要 Windows 上的 Flutter 环境（编 Android 包也可在 Linux 上）。工具链的版本统一写在 [`toolchain.env`](toolchain.env)（Flutter 3.50.1、Dart 3.14.0、Gradle 9.9.3、AGP 9.5.3、Kotlin 2.4.21、JDK 27、Android SDK 37.2、build-tools 37.0.0、platform-tools 37.0.3、cmdline-tools 23.0、NDK 30.0.16248370、CMake 4.1.2），升级时只改这一处（Android 构建直接读取其中的 compileSdk、build-tools、NDK、CMake；Gradle、AGP 另见 Z01）。
 
 ```bash
-git clone https://github.com/tudoukey/SwipeWorld.git
-cd SwipeWorld
+git clone https://github.com/tudoukey/SwipeFlow.git
+cd SwipeFlow
 
 # 1. 环境：按 toolchain.env 装好工具链，写一个环境脚本，每次构建前 source 一下
 #    （下面是示例路径，换成你自己的）
-export FLUTTER_ROOT="$HOME/tools/flutter-sdk/3.50.1-swipeworld"
+export FLUTTER_ROOT="$HOME/tools/flutter-sdk/3.50.1-swipeflow"
 export JAVA_HOME="$HOME/tools/jdk-27"
 export ANDROID_HOME="$HOME/Android/Sdk"
 export PATH="$FLUTTER_ROOT/bin:$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
 python3 tools/flutter_sdk/prepare.py --apply --bootstrap-tests --sdk "$FLUTTER_ROOT"
 
-# 2. 录制用的 FFmpeg 原生包：下载一次后缓存在 ~/.cache/swipe_world/ffmpeg_kit，之后离线也能构建
+# 2. 录制用的 FFmpeg 原生包：下载一次后缓存在 ~/.cache/swipe_flow/ffmpeg_kit，之后离线也能构建
 bash tools/ffmpeg_kit/fetch.sh android
 
 # 3. 依赖：仓库是 pub workspace，所有包共用根目录的 pubspec.lock
 flutter pub get
 
 # 4. 按 CPU 架构分别打包
-cd apps/swipe_world
+cd apps/swipe_flow
 flutter build apk --release --split-per-abi
 ```
 
-- 产物在 `apps/swipe_world/build/app/outputs/flutter-apk/`，每个架构一个 APK。播放用的 libmpv 原生包由构建自动下载。
+- 产物在 `apps/swipe_flow/build/app/outputs/flutter-apk/`，每个架构一个 APK。播放用的 libmpv 原生包由构建自动下载。
 - **Windows**：在 Windows 上装好 Flutter、Visual Studio（C++ 桌面开发）和 NuGet 8.0.0，运行 `pwsh tools/release/package_windows.ps1`，得到便携 ZIP 和 Inno Setup 7.1.1 安装包。
-- 签名密钥不在仓库里：没有 `apps/swipe_world/android/key.properties` 时，release 包用调试密钥签名。
-- debug 和 profile 包的包名带 `.dev`、应用名是“刷界 dev”，和正式版互不影响，适合开发调试。
+- 签名密钥不在仓库里：没有 `apps/swipe_flow/android/key.properties` 时，release 包用调试密钥签名。
+- debug 和 profile 包的包名带 `.dev`、应用名是“刷流 dev”，和正式版互不影响，适合开发调试。
 - 提交前跑门禁：`bash tools/gate/gate.sh --all`，依次检查格式、包之间的依赖方向、`dart analyze` 和全部测试，输出 `gate: passed` 才算通过。开发中改了哪个包，只跑 `bash tools/gate/gate.sh` 即可。
 
 ## 项目结构
@@ -341,7 +341,7 @@ flutter build apk --release --split-per-abi
 内核是纯 Dart 包，可以单独测试；Flutter 只出现在播放绑定、界面组件和应用里。依赖只能从上往下，由门禁检查。
 
 ```text
-apps/swipe_world          Flutter 应用：页面、路由，Android、Windows 的原生部分和电视界面
+apps/swipe_flow          Flutter 应用：页面、路由，Android、Windows 的原生部分和电视界面
 packages/live_ui        主题、图标和通用组件
 packages/live_player    基于 media_kit（mpv）的播放器绑定
 packages/live_media     取流管线、本地中继、播放恢复
@@ -371,9 +371,9 @@ docs/                   开发计划、模块记录、界面设计和功能清�
 
 ## 反馈和参与
 
-- **Bug 反馈（仅受理 6.0 最新版，必填版本号与日志）**：前往 [Issues](https://github.com/tudoukey/SwipeWorld/issues/new/choose) 选择 [问题反馈](https://github.com/tudoukey/SwipeWorld/issues/new?template=1-bug.yml)、[直播平台失效](https://github.com/tudoukey/SwipeWorld/issues/new?template=2-platform.yml) 或 [翻译和文字](https://github.com/tudoukey/SwipeWorld/issues/new?template=4-translation.yml)。导出日志路径：`设置 → 通用与网络 → 高级诊断 → 日志管理`。**未填写版本号或未提供日志将不予处理，直接关闭。**
+- **Bug 反馈（仅受理 6.0 最新版，必填版本号与日志）**：前往 [Issues](https://github.com/tudoukey/SwipeFlow/issues/new/choose) 选择 [问题反馈](https://github.com/tudoukey/SwipeFlow/issues/new?template=1-bug.yml)、[直播平台失效](https://github.com/tudoukey/SwipeFlow/issues/new?template=2-platform.yml) 或 [翻译和文字](https://github.com/tudoukey/SwipeFlow/issues/new?template=4-translation.yml)。导出日志路径：`设置 → 通用与网络 → 高级诊断 → 日志管理`。**未填写版本号或未提供日志将不予处理，直接关闭。**
 - **新功能与 UI 改动 PR**：不接受纯想法、设计稿或半成品 Issue；请先完整阅读 [MAINTENANCE.md](MAINTENANCE.md) 与 [CONTRIBUTING.md](CONTRIBUTING.md)，使用 **Opus 5.5 high 或更高规格 AI 模型**自行完成 UI 设计与代码实现，附模型声明、前后截图、回归测试、完整门禁（`bash tools/gate/gate.sh --all`）与实测证据后提交可审查 PR。
-- **安全漏洞**：请勿公开提 Issue，通过 [Security Advisory](https://github.com/tudoukey/SwipeWorld/security/advisories/new) 私密报告（见 [SECURITY.md](SECURITY.md)）。
+- **安全漏洞**：请勿公开提 Issue，通过 [Security Advisory](https://github.com/tudoukey/SwipeFlow/security/advisories/new) 私密报告（见 [SECURITY.md](SECURITY.md)）。
 
 ## 开源许可
 
@@ -381,11 +381,11 @@ docs/                   开发计划、模块记录、界面设计和功能清�
 
 应用用到的第三方组件按各自的许可证使用，可以在应用的“关于”页查看。
 
-致谢：刷界 fork 自 [wzgrx/PureLive](https://github.com/wzgrx/PureLive)（纯粹直播），其源头为 [liuchuancong/pure_live](https://github.com/liuchuancong/pure_live)，更早的历史保留在 [wzgrx/pure_live](https://github.com/wzgrx/pure_live)，均为 AGPL-3.0。感谢原作者和所有贡献者。
+致谢：刷流 fork 自 [wzgrx/PureLive](https://github.com/wzgrx/PureLive)（纯粹直播），其源头为 [liuchuancong/pure_live](https://github.com/liuchuancong/pure_live)，更早的历史保留在 [wzgrx/pure_live](https://github.com/wzgrx/pure_live)，均为 AGPL-3.0。感谢原作者和所有贡献者。
 
 ## 免责声明
 
-- 刷界只是一个播放工具，本身不提供任何直播内容，也不在任何服务器上存储或转发直播内容。直播画面、弹幕、封面等内容的版权归各直播平台和主播所有。
+- 刷流只是一个播放工具，本身不提供任何直播内容，也不在任何服务器上存储或转发直播内容。直播画面、弹幕、封面等内容的版权归各直播平台和主播所有。
 - 录制下来的内容只保存在你自己的设备上，请仅用于个人观看，尊重主播和平台的版权。
 - 本项目只用于学习和技术交流。请遵守你所在地区的法律法规和各平台的用户协议，不要用于侵犯他人权益的用途。
 - 各平台的名称和商标归其所有者所有，本项目与这些平台没有任何关联。

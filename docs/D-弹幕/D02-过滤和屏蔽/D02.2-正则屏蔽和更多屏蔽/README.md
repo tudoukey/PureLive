@@ -15,7 +15,7 @@
 
 | 方面 | 3.x | 现在 | 要做到 |
 |---|---|---|---|
-| 关键词 | 包含即屏蔽（`v3.2.11:lib/modules/live_play/controllers/danmaku_controller.dart:252-269`） | 同：`DanmakuBlockList.blocks`（`packages/live_danmaku/lib/src/filters/block_list.dart:35-40`：整名相同或小写后包含）；每个最多 40 字（`apps/swipe_world/lib/shared/danmaku/block_manager.dart:14` 的 `blockKeywordMaxLength`） | 加正则 |
+| 关键词 | 包含即屏蔽（`v3.2.11:lib/modules/live_play/controllers/danmaku_controller.dart:252-269`） | 同：`DanmakuBlockList.blocks`（`packages/live_danmaku/lib/src/filters/block_list.dart:35-40`：整名相同或小写后包含）；每个最多 40 字（`apps/swipe_flow/lib/shared/danmaku/block_manager.dart:14` 的 `blockKeywordMaxLength`） | 加正则 |
 | 纯表情、超长 | 没有 | `noEmojiMode` 只去掉表情，不屏蔽整条 | 两个开关 |
 | 计数 | 没有 | 没有 | 本场计数（只数不存） |
 

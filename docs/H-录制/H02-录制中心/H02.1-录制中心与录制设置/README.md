@@ -15,7 +15,7 @@
 | 方面 | 3.x（`v3.2.11`） | 现在 | 结果 |
 |---|---|---|---|
 | FFmpeg | `lib/recorder/services/ffmpeg_service.dart` 直接用 `ffmpeg_kit_extended_flutter` | `lib/platform/recording_platform.dart:23` `FfmpegKitRunner`（同一插件 0.6.2、同一个 FFmpeg 9.0.2 原生包），实现 `live_record` 的 `FfmpegRunner` | 一致 |
-| 前台服务 | `RecorderForegroundService.kt`（249 行）+ `RecorderBackgroundPlugin.kt`（557 行） | `RecorderForegroundService.kt` + `RecorderPlugin.kt`（通道 `swipe_world/recorder`），Dart 侧 `AndroidRecordKeepAlive`（`recording_platform.dart:166`） | 同样 dataSync、唤醒锁、Wi-Fi 锁、Android 15 时限回调 |
+| 前台服务 | `RecorderForegroundService.kt`（249 行）+ `RecorderBackgroundPlugin.kt`（557 行） | `RecorderForegroundService.kt` + `RecorderPlugin.kt`（通道 `swipe_flow/recorder`），Dart 侧 `AndroidRecordKeepAlive`（`recording_platform.dart:166`） | 同样 dataSync、唤醒锁、Wi-Fi 锁、Android 15 时限回调 |
 | 存储权限 | `recorder_controller.dart:665`，用 permission_handler、device_info_plus | `androidStorageAccess`（`recording_platform.dart:322`）+ `RecorderPlugin.requestStorage`，自己的原生通道 | 只在用户操作时申请，自动恢复时不弹（同 3.x） |
 | 录制中心 | `pages/recorder/recorder_page.dart`（842 行），九个状态筛选，失败原样显示英文（:682） | `features/recorder/`：H02.1 时九个筛选加数量；A10.1 之后改成五个筛选、卡片用状态卡 | 失败说明本地化 |
 | “立即检测” | 实际是强制开始一次新录制（`recorder_page.dart:423,440`），检测不到会把任务标失败 | 调 `refreshTaskStatus`，只检测、开播才开始 | 修了 3.x 问题 3 |
@@ -35,7 +35,7 @@
 
 ## 验证
 
-- 自动测试：现在 `apps/swipe_world/test/features/recorder/` 共 31 个（之后 A10.1、H01.3 加的），`test/features/record_settings/` 12 个。
+- 自动测试：现在 `apps/swipe_flow/test/features/recorder/` 共 31 个（之后 A10.1、H01.3 加的），`test/features/record_settings/` 12 个。
 - 真机：S02.2（录 75 秒：面板、通知、录制中心“已保存”卡片，[记录](../../../S-质量和验证/S02-真机验证/S02.2-K90冒烟/record.md)）、S02.3（录 5 分 39 秒两段合成，[记录](../../../S-质量和验证/S02-真机验证/S02.3-K90验证主流程/record.md)）。所有文件访问权限页的返回、Android 15 时限回调没在真机上看过，归 [H01.4](../../H01-录制核心/H01.4-录制余项/README.md)。
 
 ## 留下的问题

@@ -19,7 +19,7 @@
 
 | 方面 | 3.x（`git show v3.2.11:lib/...`，文件:行） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 访客提示 | 每次连接第一次见到打码昵称时插一条系统消息“哔哩哔哩访客连接会隐藏弹幕昵称；登录该平台后使用其返回的完整昵称”（`modules/live_play/controllers/danmaku_controller.dart:209-214`，正则 `\*{2,}|＊{2,}`）；没有登录入口 | `LiveRoomController.nameHint`（`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:265`，枚举 `ChatNameHint` `:67`）：哔哩哔哩直播间、弹幕开着、没有哔哩哔哩 Cookie → `guest`；聊天列表顶上 `ChatNameHintBar`（`features/live_play/danmaku/chat_list.dart:529`，选择在 `_nameHint` `:366`），按钮调 `AppNavigator.toBiliBiliLogin()`（`:371`）；系统消息不再插 | 常驻提示 + 一键登录（做到） |
+| 访客提示 | 每次连接第一次见到打码昵称时插一条系统消息“哔哩哔哩访客连接会隐藏弹幕昵称；登录该平台后使用其返回的完整昵称”（`modules/live_play/controllers/danmaku_controller.dart:209-214`，正则 `\*{2,}|＊{2,}`）；没有登录入口 | `LiveRoomController.nameHint`（`apps/swipe_flow/lib/features/live_play/logic/room_controller.dart:265`，枚举 `ChatNameHint` `:67`）：哔哩哔哩直播间、弹幕开着、没有哔哩哔哩 Cookie → `guest`；聊天列表顶上 `ChatNameHintBar`（`features/live_play/danmaku/chat_list.dart:529`，选择在 `_nameHint` `:366`），按钮调 `AppNavigator.toBiliBiliLogin()`（`:371`）；系统消息不再插 | 常驻提示 + 一键登录（做到） |
 | 登录后重连 | 没有（要手动刷新直播间） | 订阅 `store.secrets.cookieChanges`（`room_controller.dart:309`）→ `_onLoginChanged`（`:281`）：重新取房间详情拿新的弹幕凭据，再强制重连（`_syncDanmaku(force: true)`） | 扫码成功就重连（做到） |
 | 登录失效 | 没有 | 有 Cookie 但这次连接已收到 3 条打码昵称、一条全名都没有（`maskedChatsForExpiredLogin` `room_controller.dart:259`，计数 `:870-886`）→ `loginExpired` | 推断式提示（做到，见“偏差”） |
 | 昵称取法 | `_preferredBilibiliUserName`（`core/danmaku/bilibili_danmaku.dart:449`，调用 `:380`） | `_userName`（`packages/live_danmaku/lib/src/sites/bilibili.dart:706`）：`user.base.name` → `origin_info.name` → 顶层 `uinfo` → `data.uinfo` → `info[2][1]`，取第一个不打码的；打码判断 `isMaskedName`（`:344`，正则 `:341`） | 顺序同 3.x，登录后取到全名（做到，测试用合成样本） |
@@ -39,7 +39,7 @@
   3. 重连凭据用 `site.getRoomDetail` 重新取（多一次详情请求），房间控制器不依赖哔哩哔哩的类型。
   4. 没解析 `LOG_IN_NOTICE`（会和顶上的提示重复）。
 - 后来的改动：D04.1 让控制器不再为每条聊天通知，`nameHint` 只在**翻转时**通知（第 3 条打码昵称、之后第一条全名，`room_controller.dart:881-886`），聊天列表经 `_RoomFacts`（`chat_list.dart:500`）只在提示变化时重建。
-- 没有新设置。翻译键 3 个：`bilibili_guest_names_hidden`、`bilibili_login_expired_short`、`bilibili_login_again`（`apps/swipe_world/assets/translations/zh.json:221`、`:225`、`:223`）；“去登录”用已有的 `live_play_go_login`；3.x 的 `bilibili_guest_name_masked`（`:220`）不再用，按约定保留（D-024）。
+- 没有新设置。翻译键 3 个：`bilibili_guest_names_hidden`、`bilibili_login_expired_short`、`bilibili_login_again`（`apps/swipe_flow/assets/translations/zh.json:221`、`:225`、`:223`）；“去登录”用已有的 `live_play_go_login`；3.x 的 `bilibili_guest_name_masked`（`:220`）不再用，按约定保留（D-024）。
 - 没有做的“绕过”：用同场进场、点赞消息里的“头像 + 全名”对上访客弹幕，或从发送者摘要反推 uid 查名字——平台明说为保护隐私而隐藏，而且只能对上进过场、点过赞的人，默认头像会撞（D-013）。
 - 提交：代码 `2eea8022a`（`feat(danmaku): Bilibili guest name hint with login, fan badges and avatars`），和 D02.1 一起合并 `944bab5fc`（2026-10-02）。
 
@@ -47,8 +47,8 @@
 
 - 自动测试（新增 10 个、改 4 个，record“测试”）：
   - `packages/live_danmaku/test/sites/bilibili_test.dart`：两份访客录制里每条弹幕每个字段都打码、uid 0，粉丝牌和头像照样解析出来（有牌子的 61 / 41 条，和 `info[3]` 一致，`:538` 起）；登录态合成样本取全名和 uid；粉丝牌的来源和边界（`info[3]` 兜底、等级 0、名字不是文字）；头像地址（https、尺寸、已有尺寸不再加、非 http 不要）。4 个和 3.x 的冻结对照去掉了新加的粉丝牌和头像（3.x 不读）。
-  - `apps/swipe_world/test/features/live_play/live_play_controller_test.dart`（`:253`、`:270`、`:296`）：访客有提示、不再插系统消息、弹幕关掉后没有提示；登录后 2 条打码不提示、3 条提示失效、来一条全名就消失，退出登录后用访客凭据重连；其他平台没有提示、别的平台 Cookie 变化不重连。
-  - `apps/swipe_world/test/features/live_play/chat_names_test.dart`（3 个，`:123`、`:161`、`:182`）：提示在聊天行上面、点“去登录”打开扫码页、写入 Cookie 后重取详情重连、提示消失；失效提示和“重新登录”；粉丝牌小标签，卡片样式头像 24dp 代替圆点、没头像照旧。
+  - `apps/swipe_flow/test/features/live_play/live_play_controller_test.dart`（`:253`、`:270`、`:296`）：访客有提示、不再插系统消息、弹幕关掉后没有提示；登录后 2 条打码不提示、3 条提示失效、来一条全名就消失，退出登录后用访客凭据重连；其他平台没有提示、别的平台 Cookie 变化不重连。
+  - `apps/swipe_flow/test/features/live_play/chat_names_test.dart`（3 个，`:123`、`:161`、`:182`）：提示在聊天行上面、点“去登录”打开扫码页、写入 Cookie 后重取详情重连、提示消失；失效提示和“重新登录”；粉丝牌小标签，卡片样式头像 24dp 代替圆点、没头像照旧。
 - 真实接口：仓库没有登录态的真实录制，“登录后昵称完整”只有合成样本，**在线没有验证**。
 - 真机：**待真机**，步骤在 [verify.md](verify.md)（record“要在 K90 上看的”6 条）。
 

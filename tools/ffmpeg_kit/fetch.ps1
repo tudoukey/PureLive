@@ -6,12 +6,12 @@
 #   pwsh tools\ffmpeg_kit\fetch.ps1           # every bundle
 #   pwsh tools\ffmpeg_kit\fetch.ps1 windows   # only names containing "windows"
 #
-# Cache: $env:SWIPE_WORLD_FFMPEG_KIT_CACHE, else %LOCALAPPDATA%\swipe_world\ffmpeg_kit.
+# Cache: $env:SWIPE_FLOW_FFMPEG_KIT_CACHE, else %LOCALAPPDATA%\swipe_flow\ffmpeg_kit.
 param([string]$Filter = '')
 $ErrorActionPreference = 'Stop'
 
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..')
-$cache = if ($env:SWIPE_WORLD_FFMPEG_KIT_CACHE) { $env:SWIPE_WORLD_FFMPEG_KIT_CACHE } else { Join-Path $env:LOCALAPPDATA 'swipe_world\ffmpeg_kit' }
+$cache = if ($env:SWIPE_FLOW_FFMPEG_KIT_CACHE) { $env:SWIPE_FLOW_FFMPEG_KIT_CACHE } else { Join-Path $env:LOCALAPPDATA 'swipe_flow\ffmpeg_kit' }
 $target = Join-Path $root '.ffmpeg_kit'
 New-Item -ItemType Directory -Force -Path $cache, $target | Out-Null
 

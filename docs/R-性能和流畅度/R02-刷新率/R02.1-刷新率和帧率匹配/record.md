@@ -3,7 +3,7 @@
 - 日期：2026-10-02
 - 设计：[docs/R-性能和流畅度/R02-刷新率/R02.1-刷新率和帧率匹配/README.md](README.md)（第 1 版，用户已确认；I1～I3 按建议 A）
 - 同批：D03.1、O05.1、D05.1、A08.4
-- 改动的文件：`apps/swipe_world/lib/platform/display_mode.dart`、`features/live_play/logic/room_refresh_rate.dart`（新）、`live_play_page.dart`、`features/settings/settings_catalog.dart`（一行设置）、`packages/live_player`（帧率）、`packages/live_store`（新设置）、`packages/live_ui`（一个图标）、Android `MainActivity.kt`、翻译
+- 改动的文件：`apps/swipe_flow/lib/platform/display_mode.dart`、`features/live_play/logic/room_refresh_rate.dart`（新）、`live_play_page.dart`、`features/settings/settings_catalog.dart`（一行设置）、`packages/live_player`（帧率）、`packages/live_store`（新设置）、`packages/live_ui`（一个图标）、Android `MainActivity.kt`、翻译
 - `flutter build apk --debug` 通过（只编译，没有安装）
 
 ## 逐条对照
@@ -33,7 +33,7 @@
 
 ## 测试
 
-新增 6 个（`apps/swipe_world/test/features/live_play/room_refresh_rate_test.dart`）：帧率归整和整数倍、三档的选法（4 个）、通道上发什么（声明帧率 + 希望的刷新率，撤掉时两个都清）、直播间（没帧率不发、播放发、改档位重发、画中画保持、后台撤掉、暂停撤掉、关开关撤掉、离开撤掉）。设置行 1 个（`test/features/settings/match_frame_rate_test.dart`：位置、只在 Android、默认开、一个刷新率时变灰和文字、能切换）。`packages/live_player` 新增 3 个（`container-fps` 优先且 1000 不算、估计值稳定才算且换了打开就不算、会话带上帧率且停止时清掉）。
+新增 6 个（`apps/swipe_flow/test/features/live_play/room_refresh_rate_test.dart`）：帧率归整和整数倍、三档的选法（4 个）、通道上发什么（声明帧率 + 希望的刷新率，撤掉时两个都清）、直播间（没帧率不发、播放发、改档位重发、画中画保持、后台撤掉、暂停撤掉、关开关撤掉、离开撤掉）。设置行 1 个（`test/features/settings/match_frame_rate_test.dart`：位置、只在 Android、默认开、一个刷新率时变灰和文字、能切换）。`packages/live_player` 新增 3 个（`container-fps` 优先且 1000 不算、估计值稳定才算且换了打开就不算、会话带上帧率且停止时清掉）。
 
 ## 没验证的
 

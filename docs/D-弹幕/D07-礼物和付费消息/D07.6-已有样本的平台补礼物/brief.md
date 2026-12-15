@@ -19,7 +19,7 @@
 
 - 见本文件夹 README 的表（文件:行来自 V03.5，master `87dd63729`；按函数名再找）。
 - 样本位置：`fixtures/huya/danmaku/S11*`、`S18-gift`（`meta.json` 写了删掉的字段）；`fixtures/missevan/danmaku/S09-events`；`fixtures/kilakila/danmaku/`；`fixtures/acfun/danmaku/S07-live/frames.jsonl`（第 3 行礼物表，负载用会话密钥加密，样本里有密钥）；`fixtures/17live/danmaku/S06-live`；`fixtures/bigo/danmaku/S05-live`（第 63、64 行）；`fixtures/twitch/danmaku/`；`fixtures/chzzk/danmaku/`；`fixtures/youtube/danmaku/`。
-- 归档 v4 的 AcFun 礼物：`~/ref/swipe_world_archive/packages/live_danmaku/lib/src/sites/acfun.dart`（本机参考，不要整份照搬）。
+- 归档 v4 的 AcFun 礼物：`~/ref/swipe_flow_archive/packages/live_danmaku/lib/src/sites/acfun.dart`（本机参考，不要整份照搬）。
 
 ## 3.x 基线
 
@@ -66,7 +66,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；`dart test`（`live_danmaku`、`live_core`）；推送前 `bash tools/gate/gate.sh --all`。
+- `source ~/tools/swipeflow-env.sh`；`dart test`（`live_danmaku`、`live_core`）；推送前 `bash tools/gate/gate.sh --all`。
 - 分支 `ai/D07.6`；每个阶段一次提交，信息以 `[D07.6]` 开头（英文）；不推 master。
 
 ## 停下时（额度或时间不够）

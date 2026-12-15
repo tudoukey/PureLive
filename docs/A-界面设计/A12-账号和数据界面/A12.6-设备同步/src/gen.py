@@ -70,7 +70,7 @@ def p(html):
 
 ADDR = '192.168.1.100:39888'
 CODE = '482916'
-DEVICES = [('computer', 'SwipeWorld Windows', '192.168.1.101:39888', 'v4'), ('phone_android', 'SwipeWorld Android', '192.168.1.102:39888', '3.x 版本的设备')]
+DEVICES = [('computer', 'SwipeFlow Windows', '192.168.1.101:39888', 'v4'), ('phone_android', 'SwipeFlow Android', '192.168.1.102:39888', '3.x 版本的设备')]
 
 
 def qr(size=180):
@@ -201,7 +201,7 @@ def v4_dialog(title, content, acts, top=300):
 def preview(top=170):
     li = lambda t: f'<div class="li"><i></i><span>{t}</span></div>'
     return ('<div class="dim"></div><div class="dlg2" style="top:' + str(top) + 'px"><h3>接收配置</h3>'
-            '<div class="c" style="margin-top:14px"><div style="font-size:14px;font-weight:600">来自 SwipeWorld Windows</div>'
+            '<div class="c" style="margin-top:14px"><div style="font-size:14px;font-weight:600">来自 SwipeFlow Windows</div>'
             '<div style="font-size:12px;color:var(--onv);margin-top:2px">192.168.1.101:39888 · v4</div>'
             '<div style="font-size:13px;font-weight:600;margin-top:12px">接收后会这样变化：</div>'
             + li('设置：对方 92 项，其中 11 项与本机不同') + li('关注的直播间：42 → 57（新增 15，移除 0）') + li('屏蔽词：12 → 20（新增 8，移除 0）')
@@ -246,17 +246,17 @@ OUT['v4-sync-states'] = composite([
     (phone('<div style="margin-top:-380px">' + v4_body(devices=[]) + '</div>', v4_bar()), '正在搜索'),
     (phone('<div style="margin-top:-380px">' + v4_body(syncing=True) + '</div>', '' if False else v4_bar() + '<div class="lp2"><i></i></div>'), '同步中：顶栏下进度条，按钮变灰'),
 ])
-CODEBOX = ('输入“SwipeWorld Windows”上显示的 6 位配对码<div class="codebox"><span>4</span><span>8</span><span>2</span>'
+CODEBOX = ('输入“SwipeFlow Windows”上显示的 6 位配对码<div class="codebox"><span>4</span><span>8</span><span>2</span>'
            '<span class="foc"></span><span></span><span></span></div>')
 OUT['v4-sync-dialogs'] = composite([
-    (phone(v4_body(), v4_bar(), v4_dialog('发送配置', '确定要将当前设备的全部配置发送到“SwipeWorld Windows”吗？对方确认后会覆盖它的配置。', '<span>取消</span><span class="fb2">发送</span>')), '发送：写清发给谁、会覆盖对方'),
+    (phone(v4_body(), v4_bar(), v4_dialog('发送配置', '确定要将当前设备的全部配置发送到“SwipeFlow Windows”吗？对方确认后会覆盖它的配置。', '<span>取消</span><span class="fb2">发送</span>')), '发送：写清发给谁、会覆盖对方'),
     (phone(v4_body(), v4_bar(), v4_dialog('配对码', CODEBOX, '<span>取消</span><span class="fb2">确认</span>', 260)), '配对码：写清是哪台设备的'),
     (phone(v4_body(), v4_bar(), preview(170)), '接收：先看会改变什么（同备份页）'),
-    (phone(v4_body(), v4_bar(), v4_dialog('设备同步', '设备 192.168.1.101（SwipeWorld Windows）请求用它的设置覆盖本机设置，是否允许？', '<span>拒绝</span><span class="fb2">允许</span>')), '对方要覆盖本机：拒绝 / 允许'),
+    (phone(v4_body(), v4_bar(), v4_dialog('设备同步', '设备 192.168.1.101（SwipeFlow Windows）请求用它的设置覆盖本机设置，是否允许？', '<span>拒绝</span><span class="fb2">允许</span>')), '对方要覆盖本机：拒绝 / 允许'),
 ])
 OUT['v4-scan'] = composite([
     (scanner(), '扫码：同备份页的扫码页'),
-    (phone(v4_body(), v4_bar(), v4_dialog('选择同步操作', 'SwipeWorld Windows · 192.168.1.101:39888', '<span>接收配置</span><span class="fb2">发送配置</span>')), '扫到以后选方向（照 v3）'),
+    (phone(v4_body(), v4_bar(), v4_dialog('选择同步操作', 'SwipeFlow Windows · 192.168.1.101:39888', '<span>接收配置</span><span class="fb2">发送配置</span>')), '扫到以后选方向（照 v3）'),
 ])
 OUT['v4-sync-land'] = page('852x393@2', land(v4_body(), v4_bar()), 'win', '--w:852px;--h:393px', css=CSS2)
 WIDE = ('<div class="cols"><div>' + v4_mine() + '</div><div>' + v4_found() + v4_manual() + '</div></div>')

@@ -13,10 +13,10 @@
 
 | 方面 | 3.x | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 进横屏全屏 | Flutter 的 landscapeLeft + landscapeRight（Android `USER_LANDSCAPE`，旋转锁开着时不翻转） | `ScreenOrientation.landscape()`（`apps/swipe_world/lib/platform/screen_orientation.dart:13-27`）先设两个横向，再走原生 `sensorLandscape`（`apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/SystemAccessPlugin.kt:112-116`，`SCREEN_ORIENTATION_SENSOR_LANDSCAPE`） | 不变（D-023） |
-| 退出全屏 | `exitFullscreenWithOrientationRestore`：先转回竖屏再放开 | `_exitFullscreen`（`apps/swipe_world/lib/features/live_play/live_play_page.dart:575-591`）→ `_restoreSystemUi(upright: _restorePortrait)`（`:595-606`）：只有菜单“横屏全屏”进的才先要竖屏、3 秒后放开；全屏按钮和双击进的直接 `setPreferredOrientations(const [])`（UNSPECIFIED） | 不管怎么进的，手机上退出时都先要竖屏，再放开 |
+| 进横屏全屏 | Flutter 的 landscapeLeft + landscapeRight（Android `USER_LANDSCAPE`，旋转锁开着时不翻转） | `ScreenOrientation.landscape()`（`apps/swipe_flow/lib/platform/screen_orientation.dart:13-27`）先设两个横向，再走原生 `sensorLandscape`（`apps/swipe_flow/android/app/src/main/kotlin/com/mystyle/swipeflow/SystemAccessPlugin.kt:112-116`，`SCREEN_ORIENTATION_SENSOR_LANDSCAPE`） | 不变（D-023） |
+| 退出全屏 | `exitFullscreenWithOrientationRestore`：先转回竖屏再放开 | `_exitFullscreen`（`apps/swipe_flow/lib/features/live_play/live_play_page.dart:575-591`）→ `_restoreSystemUi(upright: _restorePortrait)`（`:595-606`）：只有菜单“横屏全屏”进的才先要竖屏、3 秒后放开；全屏按钮和双击进的直接 `setPreferredOrientations(const [])`（UNSPECIFIED） | 不管怎么进的，手机上退出时都先要竖屏，再放开 |
 | 系统旋转锁 | — | K90（HyperOS，Android 17）实测：自动旋转关着时，应用用 SENSOR_LANDSCAPE 横过来后，`settings get system user_rotation` 从 0 变成 3；退出后 UNSPECIFIED 跟着 user_rotation 停在横屏，首页和别的应用也横着 | 退出后 user_rotation 回到进全屏前的值 |
-| 多画面全屏 | — | `apps/swipe_world/lib/features/multiview/multiview_page.dart:403-416` 同一种做法 | 同上 |
+| 多画面全屏 | — | `apps/swipe_flow/lib/features/multiview/multiview_page.dart:403-416` 同一种做法 | 同上 |
 
 ## 方案
 
@@ -26,7 +26,7 @@
 
 ## 验证
 
-- 自动测试：`apps/swipe_world/test/features/live_play/` 里加退出全屏的测试：不论 `_restorePortrait`，手机上退出后先请求 `portraitUp`（用 `SystemChannels.platform` 的假调用记录）。
+- 自动测试：`apps/swipe_flow/test/features/live_play/` 里加退出全屏的测试：不论 `_restorePortrait`，手机上退出后先请求 `portraitUp`（用 `SystemChannels.platform` 的假调用记录）。
 - 真机：见任务书。
 
 ## 留下的问题

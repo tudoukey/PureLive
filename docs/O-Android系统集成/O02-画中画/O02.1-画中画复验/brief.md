@@ -15,18 +15,18 @@
 4. 横屏全屏时进画中画再回来：回到横屏全屏，锁已解除，返回键先退出全屏。
 5. 开着“离开应用时自动画中画”按 Home：进画中画；回来同第 1 条；记下画中画第一帧是不是整个直播间页面（截图或录屏）。
 6. 画中画窗口里系统画的按钮：在播时“暂停”，点了暂停、文字变“播放”；再点继续。
-7. 关掉本应用画中画权限后点小窗按钮：不进画中画，下栏上方提示条“无法打开画中画：系统设置里关掉了“刷界”的画中画”，带“去设置”和 ✕；“去设置”打开系统页。测完恢复权限。
+7. 关掉本应用画中画权限后点小窗按钮：不进画中画，下栏上方提示条“无法打开画中画：系统设置里关掉了“刷流”的画中画”，带“去设置”和 ✕；“去设置”打开系统页。测完恢复权限。
 8. 结果逐条写进 `verify.md`；第 1、2 条通过时，登记表改“完成”，并告诉维护者更新 CHECKLIST 第 1 节第 11 条和清点 F-AND-06 的备注（本任务不改 S 组和清点）。
 9. 任何一条不通过：现象、日志、根因线索写进 `verify.md`，报告里建议开的修复任务（编号由维护者定）。
 
 ## 现状（读代码得出，写文件:行）
 
-`apps/swipe_world/lib/` 下：
+`apps/swipe_flow/lib/` 下：
 
 - 页面：`features/live_play/live_play_page.dart`：`_pip`（:140）由 `_onMini`（:424-427）按 `RoomMiniWindow.compact` 设；`_pip` 为真时只画播放器（:757）；播放器用同一个 `_playerKey`（:771，传给 `RoomPlayer` :784-789），三种布局之间不重建。
 - 播放器：`features/live_play/player/player_view.dart`：`didUpdateWidget`（:241-268）进画中画时停掉隐藏计时，回来时 `_controls = true`、`_locked = false`、`_scheduleHide()`、`SchedulerBinding.instance.scheduleForcedFrame()`；`_scheduleHide`（:312-319）4 秒，暂停时不计时；画中画时画 `MiniPlayerSurface`（:560-576）。
 - 小窗：`features/live_play/mini/room_mini_window.dart`：`compact`（:75）= 画中画中、或 Android 上准备中、或桌面小窗；`enter`（:123）→ `_enterPip`（:132-170：`availability`，被系统关了就 `showPipDisabledToast`，否则 `preparing = true`、等一帧、`PictureInPicture.enter`）；`_AutoPip`（:256-300）跟着设置、路由、播放状态调 `setAutoEnter`（:290）。
-- 通道：`features/live_play/logic/background_playback.dart` 的 `PictureInPicture`（:42），`active`（:47）由原生 `changed` 设；原生 `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/MainActivity.kt`：`enterPictureInPicture`（:447）、`setAutoEnterPictureInPicture`（:490）、`onPictureInPictureModeChanged`（:585）、窗口按钮（:532-567）。
+- 通道：`features/live_play/logic/background_playback.dart` 的 `PictureInPicture`（:42），`active`（:47）由原生 `changed` 设；原生 `apps/swipe_flow/android/app/src/main/kotlin/com/mystyle/swipeflow/MainActivity.kt`：`enterPictureInPicture`（:447）、`setAutoEnterPictureInPicture`（:490）、`onPictureInPictureModeChanged`（:585）、窗口按钮（:532-567）。
 - 根因线索（S02.1）：修改前每次进出画中画都会丢掉播放器整棵子树（控制条状态、手势层、视频纹理都重建）；现象像是“界面帧没再更新、只有视频纹理在刷新”。如果还卡：重点看回来时 Flutter 有没有收到 `resumed`（`AppLifecycleState`）、有没有出新帧。
 
 ## 3.x 基线
@@ -43,7 +43,7 @@
 ## 范围
 
 - 可以改：本文件夹（`verify.md`、`verify/` 截图）。
-- 不能改：任何代码（`apps/`、`packages/`）；登记表以外的其他组文档（CHECKLIST、FEATURES 的更新写进报告由维护者做）；用户的正式包 `com.tudoukey.swipeworld` 和 3.x 数据；版本号、`assets/version.json`、`assets/releases.json`；签名配置。
+- 不能改：任何代码（`apps/`、`packages/`）；登记表以外的其他组文档（CHECKLIST、FEATURES 的更新写进报告由维护者做）；用户的正式包 `com.tudoukey.swipeflow` 和 3.x 数据；版本号、`assets/version.json`、`assets/releases.json`；签名配置。
 
 ## 方案和阶段
 
@@ -55,29 +55,29 @@
 
 ## 测试
 
-- 不改代码，不加测试。上机前在本机跑一遍相关的自动测试，确认构建的提交是好的：`cd apps/swipe_world && flutter test test/features/live_play/live_play_page_test.dart test/features/live_play/live_play_mini_window_test.dart test/platform/system_surfaces_test.dart`。
+- 不改代码，不加测试。上机前在本机跑一遍相关的自动测试，确认构建的提交是好的：`cd apps/swipe_flow && flutter test test/features/live_play/live_play_page_test.dart test/features/live_play/live_play_mini_window_test.dart test/platform/system_surfaces_test.dart`。
 
 ## 真机验证（维护者在 K90 上做）
 
-准备：构建合并后的 master（profile 或 debug，测试包 `com.tudoukey.swipeworld.v4dev`）装到 K90；关注里有一个正常的横屏直播间（例如哔哩哔哩）和一个竖屏主播（抖音）；每次点按前确认前台是测试包；截图缩到宽 540。
+准备：构建合并后的 master（profile 或 debug，测试包 `com.tudoukey.swipeflow.v4dev`）装到 K90；关注里有一个正常的横屏直播间（例如哔哩哔哩）和一个竖屏主播（抖音）；每次点按前确认前台是测试包；截图缩到宽 540。
 
 | 步骤 | 期望 |
 |---|---|
 | 1. 进横屏画面的直播间（竖屏普通布局），点上栏小窗按钮 | 进系统画中画，只有画面和小窗弹幕，没有应用自己的按钮 |
 | 2. 点画中画窗口放大回到应用 | 回到直播间，控制条显示；不碰屏幕 4 秒后控制条隐藏；点画面控制条出来；点全屏进横屏全屏；返回退出全屏 |
-| 3. 再进画中画，然后从最近任务（多任务界面）点刷界回来 | 同第 2 步 |
+| 3. 再进画中画，然后从最近任务（多任务界面）点刷流回来 | 同第 2 步 |
 | 4. 暂停后进画中画，再回来 | 控制条一直显示（不自动隐藏），中间 ▶ 点了继续播放 |
 | 5. 双击进横屏全屏，点右侧锁，然后点上栏小窗进画中画，再回来 | 回到横屏全屏、锁已解除（手势可用）；返回先退出全屏 |
 | 6. 设置 → 视频 → 小窗 → 打开“离开应用时自动画中画”；进直播间播放中按 Home | 自动进画中画（录屏看第一帧是不是整个直播间页面缩小，记下来）；点窗口回来同第 2 步 |
 | 7. 画中画里点系统画的按钮 | 在播时是“暂停”，点了暂停、按钮变“播放”；再点继续播放 |
 | 8. 进抖音竖屏主播，点小窗按钮；在画中画里等 10 秒 | 窗口是竖的（按真实比例）；记下有没有黑边 |
-| 9. `adb shell appops set com.tudoukey.swipeworld.v4dev PICTURE_IN_PICTURE ignore`，回直播间点小窗按钮；点“去设置”；回来后 `adb shell appops set com.tudoukey.swipeworld.v4dev PICTURE_IN_PICTURE allow` | 不进画中画；下栏上方提示条“无法打开画中画：系统设置里关掉了“刷界”的画中画”，带“去设置”和 ✕，不自动消失；“去设置”打开系统的画中画设置页（或应用详情页）；恢复权限后小窗按钮正常 |
+| 9. `adb shell appops set com.tudoukey.swipeflow.v4dev PICTURE_IN_PICTURE ignore`，回直播间点小窗按钮；点“去设置”；回来后 `adb shell appops set com.tudoukey.swipeflow.v4dev PICTURE_IN_PICTURE allow` | 不进画中画；下栏上方提示条“无法打开画中画：系统设置里关掉了“刷流”的画中画”，带“去设置”和 ✕，不自动消失；“去设置”打开系统的画中画设置页（或应用详情页）；恢复权限后小窗按钮正常 |
 
 卡住时抓什么（第 2～6 步任何一步控制条不消失、点了没反应）：
 
-- `adb logcat -c` 后重做一遍，再 `adb logcat -d -v time | grep -iE 'swipeworld|flutter|ActivityTaskManager|PictureInPicture' > verify/logcat.txt`；看回来时 Activity 的 `onResume`、Flutter 的 `AppLifecycleState.resumed` 有没有到。
-- profile 构建时用 DevTools 的 Performance 看回来后有没有新帧；或者 `adb shell dumpsys gfxinfo com.tudoukey.swipeworld.v4dev` 回来前后各一次，看帧数有没有增加。
-- `adb shell dumpsys activity activities | grep -i -A5 swipeworld` 看 Activity 是否还停在画中画模式。
+- `adb logcat -c` 后重做一遍，再 `adb logcat -d -v time | grep -iE 'swipeflow|flutter|ActivityTaskManager|PictureInPicture' > verify/logcat.txt`；看回来时 Activity 的 `onResume`、Flutter 的 `AppLifecycleState.resumed` 有没有到。
+- profile 构建时用 DevTools 的 Performance 看回来后有没有新帧；或者 `adb shell dumpsys gfxinfo com.tudoukey.swipeflow.v4dev` 回来前后各一次，看帧数有没有增加。
+- `adb shell dumpsys activity activities | grep -i -A5 swipeflow` 看 Activity 是否还停在画中画模式。
 
 ## 风险和注意
 
@@ -88,7 +88,7 @@
 
 ## 环境和提交
 
-- 构建：`source ~/tools/swipeworld-env.sh`；根目录 `bash tools/ffmpeg_kit/fetch.sh`、`flutter pub get`；`cd apps/swipe_world && flutter build apk --profile`（或 `--debug`），`adb -s 192.168.1.2:5555 install -r build/app/outputs/flutter-apk/app-profile.apk`。
+- 构建：`source ~/tools/swipeflow-env.sh`；根目录 `bash tools/ffmpeg_kit/fetch.sh`、`flutter pub get`；`cd apps/swipe_flow && flutter build apk --profile`（或 `--debug`），`adb -s 192.168.1.2:5555 install -r build/app/outputs/flutter-apk/app-profile.apk`。
 - 提交只有文档：`verify.md` 和截图，提交信息以 `[O02.1]` 开头（英文）；登记表改状态后运行 `python3 tools/docs/docs.py`、`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）

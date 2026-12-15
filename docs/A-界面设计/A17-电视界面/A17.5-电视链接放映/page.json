@@ -1,46 +1,46 @@
 {
   "id": "A17.5",
   "short": "电视网络电视和链接放映对比",
-  "title": "A17.5 电视网络电视设置和链接放映：SwipeWorld_TV 与新设计对比",
+  "title": "A17.5 电视网络电视设置和链接放映：SwipeFlow_TV 与新设计对比",
   "version": 1,
   "date": "2026-10-01",
   "status": "待你确认",
-  "intro": "<p>电视上的 IPTV 设置（订阅源、导入、自动同步、请求头）、网络电视直播间的节目单，以及“链接放映”页（用手机把直播间链接发给电视）。左边照 SwipeWorld_TV 的代码还原（<code>lib/modules/live/iptv/pages/</code>、<code>lib/modules/live/movie_playback/</code>，尺寸按 1920×1080 设计像素折半画在 960×540 上），右边是新设计。</p><p>手机上同样的功能是 v3 的 IPTV 设置页和订阅源管理页（<code>modules/iptv/iptv_page.dart</code>、<code>iptv_manage.dart</code>，手机版 A13.1 还没设计）、工具箱的链接解析（<code>modules/toolbox/toolbox_page.dart</code>，A15.1）、直播间的节目单（A07.7）；新设计用它们的分组、文字和对话框，换电视样式。SwipeWorld_TV 独有的手机扫码编辑、热门资源地址、Referer 和 Cookie 请求头、链接放映入口照 SwipeWorld_TV 保留。白色描边是当前焦点。</p>",
+  "intro": "<p>电视上的 IPTV 设置（订阅源、导入、自动同步、请求头）、网络电视直播间的节目单，以及“链接放映”页（用手机把直播间链接发给电视）。左边照 SwipeFlow_TV 的代码还原（<code>lib/modules/live/iptv/pages/</code>、<code>lib/modules/live/movie_playback/</code>，尺寸按 1920×1080 设计像素折半画在 960×540 上），右边是新设计。</p><p>手机上同样的功能是 v3 的 IPTV 设置页和订阅源管理页（<code>modules/iptv/iptv_page.dart</code>、<code>iptv_manage.dart</code>，手机版 A13.1 还没设计）、工具箱的链接解析（<code>modules/toolbox/toolbox_page.dart</code>，A15.1）、直播间的节目单（A07.7）；新设计用它们的分组、文字和对话框，换电视样式。SwipeFlow_TV 独有的手机扫码编辑、热门资源地址、Referer 和 Cookie 请求头、链接放映入口照 SwipeFlow_TV 保留。白色描边是当前焦点。</p>",
   "notes": [
     {"kind": "info", "html": "<b>电视直播间的其余部分</b>（信息栏、控制栏、左右两个面板、焦点样式）见 A17.4；这里的节目单就是 A17.4 播放设置里网络电视多出来的一项。焦点样式和配色以 A17.1 为准。"}
   ],
   "sections": [
     {"h": "对比：IPTV 设置", "cols": 2, "figs": [
-      {"img": "v3-iptv.jpg", "cap": "SwipeWorld_TV", "sub": "入口页：上半屏是二维码，下面四个子页入口；焦点在“返回”", "frame": "land"},
+      {"img": "v3-iptv.jpg", "cap": "SwipeFlow_TV", "sub": "入口页：上半屏是二维码，下面四个子页入口；焦点在“返回”", "frame": "land"},
       {"img": "v4-iptv.jpg", "cap": "新设计", "sub": "一页，分组同手机；二维码固定在右边；焦点在第一行", "frame": "land"},
-      {"img": "v3-sync.jpg", "cap": "SwipeWorld_TV", "sub": "子页：自动化周期同步设置", "frame": "land"},
+      {"img": "v3-sync.jpg", "cap": "SwipeFlow_TV", "sub": "子页：自动化周期同步设置", "frame": "land"},
       {"img": "v4-iptv-full.jpg", "cap": "新设计", "sub": "左栏完整内容（往下滚）", "frame": "long"},
-      {"img": "v3-headers.jpg", "cap": "SwipeWorld_TV", "sub": "子页：直播源请求头", "frame": "land"},
+      {"img": "v3-headers.jpg", "cap": "SwipeFlow_TV", "sub": "子页：直播源请求头", "frame": "land"},
       {"img": "v4-ua.jpg", "cap": "新设计", "sub": "点请求头：手机的“修改请求头 (User-Agent)”对话框", "frame": "land"}
     ]},
     {"h": "对比：订阅源", "cols": 2, "figs": [
-      {"img": "v3-resources.jpg", "cap": "SwipeWorld_TV", "sub": "资源列表第一屏：二维码、热门资源地址，列表只露出开头", "frame": "land"},
+      {"img": "v3-resources.jpg", "cap": "SwipeFlow_TV", "sub": "资源列表第一屏：二维码、热门资源地址，列表只露出开头", "frame": "land"},
       {"img": "v4-sources.jpg", "cap": "新设计", "sub": "订阅源管理：一张卡片一个源，三个按钮；焦点在第一个“同步”", "frame": "land"},
-      {"img": "v3-resources-full.jpg", "cap": "SwipeWorld_TV", "sub": "资源列表完整内容：每行三个小按钮挤在行尾", "frame": "land"},
+      {"img": "v3-resources-full.jpg", "cap": "SwipeFlow_TV", "sub": "资源列表完整内容：每行三个小按钮挤在行尾", "frame": "land"},
       {"img": "v4-confirm.jpg", "cap": "新设计", "sub": "删除先确认，焦点默认在“取消”", "frame": "land"},
-      {"img": "v3-confirm.jpg", "cap": "SwipeWorld_TV", "sub": "删除确认：焦点默认在“确认”", "frame": "land"}
+      {"img": "v3-confirm.jpg", "cap": "SwipeFlow_TV", "sub": "删除确认：焦点默认在“确认”", "frame": "land"}
     ]},
     {"h": "对比：导入", "cols": 2, "figs": [
-      {"img": "v3-import.jpg", "cap": "SwipeWorld_TV", "sub": "导入直播源：两个输入框 + 一行“从 URL 导入”；“手机网页导入”是说明", "frame": "land"},
+      {"img": "v3-import.jpg", "cap": "SwipeFlow_TV", "sub": "导入直播源：两个输入框 + 一行“从 URL 导入”；“手机网页导入”是说明", "frame": "land"},
       {"img": "v4-import.jpg", "cap": "新设计", "sub": "导入播放源：手机的“导入播放列表 (M3U / TXT)”对话框，本地导入换成用手机导入", "frame": "land"},
       {"img": "v4-import-url.jpg", "cap": "新设计", "sub": "网络导入：手机的“请输入下载地址”对话框；也可以在手机上填", "frame": "land"}
     ]},
-    {"h": "网络电视直播间：节目单（新）", "html": "<p>SwipeWorld_TV 的电视直播间没有节目单和回看。手机有（A07.7：横屏是右侧面板）。电视上放在右键的播放设置里（网络电视频道多一行“节目单”），是同一个组件：按日期分组、正在播的“正在直播”红标签、过去的节目可以回看、回看时顶上一条“返回直播”，画面左上角有回看角标。</p>", "cols": 2, "figs": [
+    {"h": "网络电视直播间：节目单（新）", "html": "<p>SwipeFlow_TV 的电视直播间没有节目单和回看。手机有（A07.7：横屏是右侧面板）。电视上放在右键的播放设置里（网络电视频道多一行“节目单”），是同一个组件：按日期分组、正在播的“正在直播”红标签、过去的节目可以回看、回看时顶上一条“返回直播”，画面左上角有回看角标。</p>", "cols": 2, "figs": [
       {"img": "v4-guide.jpg", "cap": "新设计", "sub": "回看中；焦点在 18:30 那一行", "frame": "land"}
     ]},
     {"h": "对比：链接放映", "cols": 2, "figs": [
-      {"img": "v3-link.jpg", "cap": "SwipeWorld_TV", "sub": "标题叫人“粘贴或输入”，页面上却没有输入框；只能扫码用手机发", "frame": "land"},
+      {"img": "v3-link.jpg", "cap": "SwipeFlow_TV", "sub": "标题叫人“粘贴或输入”，页面上却没有输入框；只能扫码用手机发", "frame": "land"},
       {"img": "v4-link.jpg", "cap": "新设计", "sub": "二维码和遥控器输入框并排；焦点在输入框", "frame": "land"}
     ]},
     {"h": "链接放映的状态", "cols": 1, "figs": [
       {"img": "v4-link-states.jpg", "cap": "新设计", "sub": "服务启动中、正在解析、解析失败、服务未启动", "frame": "plain"}
     ]},
-    {"h": "SwipeWorld_TV 的问题", "problems": [
+    {"h": "SwipeFlow_TV 的问题", "problems": [
       ["E1", "五个页面各放一次同样的大二维码，占上半屏，设置行被挤到下面", "<code>iptv_manage_section.dart:22</code>、<code>iptv_resources_section.dart:146</code>、<code>iptv_import_section.dart:83</code>、<code>iptv_sync_section.dart:62</code>、<code>iptv_headers_section.dart:51</code>"],
       ["E2", "设置页打开时焦点在“返回”，要先按下键才到第一行；按两下确认就退出了", "<code>core/widgets/tv_page_shell.dart:163-172</code>"],
       ["E3", "同一个页面三个名字：电视入口“资源列表”，手机入口“播放列表管理”、页面标题“订阅源管理”，空状态又写“暂无订阅源”", "<code>iptv_manage_section.dart:28</code>、<code>iptv_resources_section.dart:221</code>；v3 <code>iptv_page.dart:147</code>、<code>iptv_manage.dart:227</code>"],
@@ -121,20 +121,20 @@
     {"h": "各客户端", "table": {"hdr": ["客户端", "怎么做"], "rows": [
       ["Android 手机", "不适用（电视界面）。手机上同样的功能：IPTV 设置和订阅源管理（A13.1）、工具箱链接解析（A15.1）、节目单（A07.7），这里用的分组、文字、对话框都取自它们。"],
       ["宽屏（平板、Windows、Linux、iPad、macOS）", "不适用。"],
-      ["电视（Android TV）", "本页。二维码编辑和链接放映是电视独有的（SwipeWorld_TV）。"],
+      ["电视（Android TV）", "本页。二维码编辑和链接放映是电视独有的（SwipeFlow_TV）。"],
       ["苹果平台", "不适用（不做 Apple TV）。"]
     ]}},
     {"h": "需要你选的", "choices": [
-      {"id": "N1", "title": "IPTV 设置的结构", "options": ["一页，分组同手机；订阅源管理单独一页。", "照 SwipeWorld_TV：入口页 + 四个子页。"]},
-      {"id": "N2", "title": "手机扫码的二维码", "options": ["只放一个，固定在右边一栏。", "照 SwipeWorld_TV：每页顶部一个大码。"]},
-      {"id": "N3", "title": "电视上的节目单", "options": ["提供：设置里能导入、选择节目单源，直播间能看节目单和回看（同手机）。", "照 SwipeWorld_TV 不提供。"]},
-      {"id": "N4", "title": "链接放映的输入", "options": ["加遥控器输入框，和二维码并排。", "照 SwipeWorld_TV 只能用手机发，把标题改成“用手机发送链接”。"]}
+      {"id": "N1", "title": "IPTV 设置的结构", "options": ["一页，分组同手机；订阅源管理单独一页。", "照 SwipeFlow_TV：入口页 + 四个子页。"]},
+      {"id": "N2", "title": "手机扫码的二维码", "options": ["只放一个，固定在右边一栏。", "照 SwipeFlow_TV：每页顶部一个大码。"]},
+      {"id": "N3", "title": "电视上的节目单", "options": ["提供：设置里能导入、选择节目单源，直播间能看节目单和回看（同手机）。", "照 SwipeFlow_TV 不提供。"]},
+      {"id": "N4", "title": "链接放映的输入", "options": ["加遥控器输入框，和二维码并排。", "照 SwipeFlow_TV 只能用手机发，把标题改成“用手机发送链接”。"]}
     ]},
     {"h": "性能要点", "list": [
       "设置页是普通列表，行高固定、懒加载；二维码只生成一次（地址不变不重画）。",
-      "同步、导入在后台进行，界面只更新对应按钮的转圈和提示条，不整页重建（SwipeWorld_TV 每次操作后整页重读数据库）。",
+      "同步、导入在后台进行，界面只更新对应按钮的转圈和提示条，不整页重建（SwipeFlow_TV 每次操作后整页重读数据库）。",
       "节目单按天分组懒加载，打开时滚到正在播的一行；每 30 秒刷新只更新“正在直播”的位置（同 A07.7）。",
-      "局域网服务按需启动：打开这些页面时才启动（SwipeWorld_TV 的做法保留）。"
+      "局域网服务按需启动：打开这些页面时才启动（SwipeFlow_TV 的做法保留）。"
     ]}
   ]
 }

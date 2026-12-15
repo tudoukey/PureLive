@@ -9,7 +9,7 @@
 
 | 编号 | 做了没有 | 偏差和原因 |
 |---|---|---|
-| c1 依赖 | 做了 | `apps/swipe_world/pubspec.yaml` 加 `audio_session: ^0.2.4`；锁文件不变（0.2.4，原来就是 `audio_service` 带进来的） |
+| c1 依赖 | 做了 | `apps/swipe_flow/pubspec.yaml` 加 `audio_session: ^0.2.4`；锁文件不变（0.2.4，原来就是 `audio_service` 带进来的） |
 | c2 `RoomAudioFocus` + `AudioFocusPort` | 做了 | 另加两条：别的应用永久拿走焦点（Android 的 `AUDIOFOCUS_LOSS`，`audio_session` 报 `unknown`）时暂停、不自动恢复，再播放时重新拿焦点（3.x 忽略 `unknown`，于是网易云一开直播照样出声，和 README 目标 1 不符）；中断结束时如果直播间现在不能播（后台且没开后台播放），等回到前台再恢复 |
 | c3 接线 | 做了 | `RoomRuntime.audioFocus`（可空），`live_play_page.dart` 的 `_newRuntime` 只在 Android 建；`dispose` 时释放焦点；应用内小窗接手同一个运行时 |
 | c4 多画面 | 没做 | 任务书写明“开工前请维护者确认”，没有确认，留着 |
@@ -40,13 +40,13 @@
 
 ## 改了哪些文件
 
-- `apps/swipe_world/lib/features/live_play/logic/audio_focus.dart`（新）：
+- `apps/swipe_flow/lib/features/live_play/logic/audio_focus.dart`（新）：
   - `AudioFocusPort`（`activate`、`interruptions`、`becomingNoisy`）；
   - `SystemAudioFocus`：包 `AudioSession.instance`，`configure(music())` 只做一次；`available` 只在 Android 为真（测试在主机上跑，不碰插件）；
   - `RoomAudioFocus`：会话进入 `playing` 且没拿着焦点时拿（失败只记日志）；`pause` 类中断在出声时暂停并记下，结束时仍是暂停就恢复（不能播就等回前台）；`unknown` 暂停不恢复、下次播放重新拿；`duck` 压低、结束恢复；拔耳机暂停并清掉记录；状态离开“暂停”就作废记录（用户点了播放、换了房间、失败）；事件排队顺序执行；`dispose` 释放焦点。
-- `apps/swipe_world/lib/features/live_play/logic/room_runtime.dart`：`audioFocus` 字段，`dispose` 时释放。
-- `apps/swipe_world/lib/features/live_play/live_play_page.dart`：`_newRuntime` 建 `RoomAudioFocus`；“现在能不能播”= 后台规则的 `mayStartInBackground` 或者开了后台播放/助眠（`shouldContinueInBackground`），没改 `RoomBackgroundPolicy`。
-- `apps/swipe_world/pubspec.yaml`：`audio_session: ^0.2.4`。
+- `apps/swipe_flow/lib/features/live_play/logic/room_runtime.dart`：`audioFocus` 字段，`dispose` 时释放。
+- `apps/swipe_flow/lib/features/live_play/live_play_page.dart`：`_newRuntime` 建 `RoomAudioFocus`；“现在能不能播”= 后台规则的 `mayStartInBackground` 或者开了后台播放/助眠（`shouldContinueInBackground`），没改 `RoomBackgroundPolicy`。
+- `apps/swipe_flow/pubspec.yaml`：`audio_session: ^0.2.4`。
 - `docs/inventory/FEATURES.md`：F-MINI-05 和统计。
 
 ## 和后台规则同时触发时
@@ -62,12 +62,12 @@
 
 ## 测试
 
-- 新文件 `apps/swipe_world/test/features/live_play/audio_focus_test.dart`，9 个：开播拿焦点、暂停再播不重复拿、离开释放；来电暂停并恢复；中断期间用户点了播放和暂停不恢复；用户先暂停的不被来电结束启动；压低到 20% 并恢复、期间用户改的音量保留；激活失败照常播放；别的应用永久拿走焦点暂停不恢复、再播放重新拿；拔耳机暂停、之后不恢复；来电结束时不能播则回前台恢复一次。功能是新的，改前这些用例不存在（文件编译失败）。
-- 全部通过：`apps/swipe_world` 929；`dart format`、`dart analyze --fatal-infos`、`check_ui_structure.py`、`check_deps.py`、`docs.py --check` 通过。
+- 新文件 `apps/swipe_flow/test/features/live_play/audio_focus_test.dart`，9 个：开播拿焦点、暂停再播不重复拿、离开释放；来电暂停并恢复；中断期间用户点了播放和暂停不恢复；用户先暂停的不被来电结束启动；压低到 20% 并恢复、期间用户改的音量保留；激活失败照常播放；别的应用永久拿走焦点暂停不恢复、再播放重新拿；拔耳机暂停、之后不恢复；来电结束时不能播则回前台恢复一次。功能是新的，改前这些用例不存在（文件编译失败）。
+- 全部通过：`apps/swipe_flow` 929；`dart format`、`dart analyze --fatal-infos`、`check_ui_structure.py`、`check_deps.py`、`docs.py --check` 通过。
 
 ## 真机上要看的
 
-K90，测试包 `com.tudoukey.swipeworld.v4dev`，任务书“真机验证”的 7 步：
+K90，测试包 `com.tudoukey.swipeflow.v4dev`，任务书“真机验证”的 7 步：
 
 1. 在播的直播间，用另一部手机打 K90：响铃时直播暂停。
 2. 挂断：1～2 秒内继续播放。

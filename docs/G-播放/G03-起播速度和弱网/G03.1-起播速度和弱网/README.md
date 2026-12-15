@@ -31,7 +31,7 @@
 - 阶段 1 测量现状：
   - c1 打点（代码，测完保留）：直播间记 `T0`（`initState`）、`T1` 详情回来、`T2` 画质回来、`T3` 地址回来；会话记 `T4` 引擎就绪（新建或复用）、`T5` 输入打开（`MediaOpener.open` 返回，带路线 `direct`/`flvSplice`/`hlsRelay`/`owned`）、`T6` `engine.open` 返回、`T7` 第一个 `EngineVideoSize`（首帧画面参数）、`T8` 第一次 `playing`。每次打开结束（首次 `playing`、出错或被新打开取代）时写一行：`playback-timing site=<平台> route=<路线> engine=<new|reused> detail=<ms> qualities=<ms> urls=<ms> engineReady=<ms> input=<ms> load=<ms> firstFrame=<ms> playing=<ms> total=<ms>`，进应用日志（info）并 `debugPrint`。
   - c2 K90 测量：国内五大平台（哔哩哔哩、斗鱼、虎牙、抖音、快手）各选 2 个热门房间，每个房间冷进房 5 次（杀进程或等 45 秒让引擎释放）、复用进房 5 次（从首页连续点）；上下滑换房 10 次；弱网（见任务书的做法）对哔哩哔哩、斗鱼、虎牙各 5 次，外加 10 分钟连续播放数重连。
-  - c3（可选）3.x 基线：另装一个把包名改成 `com.tudoukey.swipeworld.v3bench` 的 v3.2.11 构建（不碰用户的 3.x），用录屏数帧测同样的房间。
+  - c3（可选）3.x 基线：另装一个把包名改成 `com.tudoukey.swipeflow.v3bench` 的 v3.2.11 构建（不碰用户的 3.x），用录屏数帧测同样的房间。
 - 阶段 2 找出慢的环节：c4 按分段数字排出最慢的段；c5 对 mpv 参数做 A/B（探测 2 MiB / 2 秒 vs 1 MiB / 1 秒 vs 512 KiB / 0.5 秒，各平台各 5 次，同时看音轨和画面是否正常）；c6 写结论和要做的改动，有用户可见取舍的列给维护者确认。
 - 阶段 3 改进（候选，按阶段 2 的结论选做）：c7 进房即预建引擎（会话加 `prepare()`，`initState` 时调用，和取详情并行）；c8 `start` 里读屏蔽表、meta 和 `load` 并行；c9 换房时新房间先取详情和地址，只有 `session.open` 等旧房间释放；c10 调 mpv 探测参数（只在 A/B 证明更快且没有副作用时）；c11 弱网时限（例如缓冲期限按“有数据在进”延长，而不是一刀切 12 秒；只在弱网测试证明反复重连时）；c12 应用启动后空闲时预热本地中继（只在 `flvSplice`/`hlsRelay` 平台的首个输入明显慢时）。
 - 阶段 4 真机对比：c13 同样的矩阵再测一遍，表格写改前改后。
@@ -50,7 +50,7 @@
 
 ## 验证
 
-- 自动测试：打点（`packages/live_player/test/session_test.dart` 新用例：一次打开各段只记一次、被新打开取代时不写、复用引擎时 `engine=reused`；`apps/swipe_world/test/features/live_play/` 新用例：直播间的 T0～T3 顺序对、写出一行日志）；阶段 3 的每个编排改动各有用例（见任务书）。
+- 自动测试：打点（`packages/live_player/test/session_test.dart` 新用例：一次打开各段只记一次、被新打开取代时不写、复用引擎时 `engine=reused`；`apps/swipe_flow/test/features/live_play/` 新用例：直播间的 T0～T3 顺序对、写出一行日志）；阶段 3 的每个编排改动各有用例（见任务书）。
 - 真机：任务书“真机验证”一节的矩阵；结果和改前改后对比写进 `record.md`。
 
 ## 留下的问题

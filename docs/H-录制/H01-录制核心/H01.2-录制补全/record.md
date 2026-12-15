@@ -2,8 +2,8 @@
 
 - 日期：2026-10-01
 - 范围：H01.1（`docs/H-录制/H01-录制核心/H01.1-录制内核/record.md`）“审查发现的 v3 问题”第 4 条（HLS 预取没搬）和“留给后续”、H02.1（`docs/H-录制/H02-录制中心/H02.1-录制中心与录制设置/record.md`）“留给后续”、`~/ref/notes/m13_notes.md` 的 “From H02.1 recording”。
-- 改动：`packages/live_record`（`chat.dart` 新、`input.dart`）、`packages/live_media`（`relay/hls_window.dart` 新，`hls_relay.dart`、`loopback_relay.dart` 只加可选参数）、`packages/live_store`（录制设置 19 项、`LegacyMigration.adoptLegacyValues`、`MetaStore.forgetLegacyValues`，都是添加）、`apps/swipe_world`（`lib/app/recording.dart`、`lib/app/bootstrap.dart` 一处、`lib/platform/recording_platform.dart`、`lib/platform/plugins.dart`、`pages/recorder/`、`pages/record_settings/`、翻译、`android/` 的 `RecorderForegroundService.kt`）、根 `pubspec.yaml` 的 `ffmpeg_kit_extended_config`、`.gitignore`、`tools/ffmpeg_kit/`（新）、`tools/gate/gate.sh` 一步。
-- 没动：`apps/swipe_world/lib/features/live_play/`；直播间“录制”按钮用的接口（`recordingProvider`、`available`、`taskFor`、`addTask`、`startTask`、`recorder.stopTask/removeTask/changes/notices`）不变。
+- 改动：`packages/live_record`（`chat.dart` 新、`input.dart`）、`packages/live_media`（`relay/hls_window.dart` 新，`hls_relay.dart`、`loopback_relay.dart` 只加可选参数）、`packages/live_store`（录制设置 19 项、`LegacyMigration.adoptLegacyValues`、`MetaStore.forgetLegacyValues`，都是添加）、`apps/swipe_flow`（`lib/app/recording.dart`、`lib/app/bootstrap.dart` 一处、`lib/platform/recording_platform.dart`、`lib/platform/plugins.dart`、`pages/recorder/`、`pages/record_settings/`、翻译、`android/` 的 `RecorderForegroundService.kt`）、根 `pubspec.yaml` 的 `ffmpeg_kit_extended_config`、`.gitignore`、`tools/ffmpeg_kit/`（新）、`tools/gate/gate.sh` 一步。
+- 没动：`apps/swipe_flow/lib/features/live_play/`；直播间“录制”按钮用的接口（`recordingProvider`、`available`、`taskFor`、`addTask`、`startTask`、`recorder.stopTask/removeTask/changes/notices`）不变。
 
 ## 1. 录制弹幕
 
@@ -65,9 +65,9 @@
 
 - 原因：插件构建钩子对远程地址**每次构建都重新下载**（`_downloadFile` 不看缓存）：Android 约 40 MB、`flutter test` 时 Linux 约 17 MB，离线就失败。本地路径只在大小不同时复制，不联网。
 - 做法：根 `pubspec.yaml` 的 `ffmpeg_kit_extended_config` 改为相对路径 `.ffmpeg_kit/<文件名>`（相对根 pubspec，`.ffmpeg_kit/` 已加进 `.gitignore`）；`tools/ffmpeg_kit/bundles.txt` 列出三个包的文件名、SHA-256（取自 GitHub 发布 `native-ffmpeg-9.0.2-b1` 的 digest）和地址；
-  - WSL/Linux：`tools/ffmpeg_kit/fetch.sh [android|linux|windows]`，缓存在 `$SWIPE_WORLD_FFMPEG_KIT_CACHE` 或 `${XDG_CACHE_HOME:-~/.cache}/swipe_world/ffmpeg_kit/`，缺少或校验不符才下载（走 `HTTPS_PROXY`），然后在 `.ffmpeg_kit/` 建符号链接；
-  - Windows：`pwsh tools\ffmpeg_kit\fetch.ps1 [windows]`，缓存在 `%LOCALAPPDATA%\swipe_world\ffmpeg_kit\`，复制到 `.ffmpeg_kit\`（符号链接在 Windows 要开发者模式）；
-  - 门禁 `gate.sh` 在测 `apps/swipe_world` 前自动跑 `fetch.sh linux`；CI（缓存为空）每次照常下载。
+  - WSL/Linux：`tools/ffmpeg_kit/fetch.sh [android|linux|windows]`，缓存在 `$SWIPE_FLOW_FFMPEG_KIT_CACHE` 或 `${XDG_CACHE_HOME:-~/.cache}/swipe_flow/ffmpeg_kit/`，缺少或校验不符才下载（走 `HTTPS_PROXY`），然后在 `.ffmpeg_kit/` 建符号链接；
+  - Windows：`pwsh tools\ffmpeg_kit\fetch.ps1 [windows]`，缓存在 `%LOCALAPPDATA%\swipe_flow\ffmpeg_kit\`，复制到 `.ffmpeg_kit\`（符号链接在 Windows 要开发者模式）；
+  - 门禁 `gate.sh` 在测 `apps/swipe_flow` 前自动跑 `fetch.sh linux`；CI（缓存为空）每次照常下载。
 - **怎么配置**：克隆或新建工作树后先跑一次 `tools/ffmpeg_kit/fetch.sh`（之后离线也能构建和测试）；换原生包时同时改 `bundles.txt` 和根 pubspec 的文件名。没跑脚本时钩子报 “Local override not found: .ffmpeg_kit/…”。二进制不进 Git。
 - 实测：本机缓存后 `flutter test test/pages/recorder` 在不设代理时通过，钩子日志 “Using local override path”。
 
@@ -102,7 +102,7 @@
 - `RecordSettingsStore` 的接口变了：构造参数是 `LiveStore`（原来是 `MetaStore`），`set(Settings.recordXxx, 值)` 是类型化的，去掉了 `storageKey`、`keys`、`flush`、`close`；直播间（`live_play/`）没有用它。
 - `packages/live_store/lib/src/settings/settings.dart`：在 `enableStartUp` 和 `backupDirectory` 之间加了一段，`all` 里加了 `...recorder`；别的分支加设置时可能在这里相邻冲突。
 - `packages/live_media/lib/src/relay/hls_relay.dart`、`loopback_relay.dart`：只加了可选参数和几行接线。
-- `apps/swipe_world/lib/app/recording.dart`、`lib/app/bootstrap.dart`（`platformAppRecording` 多传 `danmaku`）、`lib/platform/recording_platform.dart`、`lib/platform/plugins.dart`（`installPluginHooks` 多一行）。
+- `apps/swipe_flow/lib/app/recording.dart`、`lib/app/bootstrap.dart`（`platformAppRecording` 多传 `danmaku`）、`lib/platform/recording_platform.dart`、`lib/platform/plugins.dart`（`installPluginHooks` 多一行）。
 - 翻译：删 `record_settings_danmaku_pending`，加 `recorder_folder_private_copied`（中英文，按键名排序）。
-- `apps/swipe_world/pubspec.yaml`、根 `pubspec.lock`（`android_intent_plus` 6.1.0）、根 `pubspec.yaml`（`ffmpeg_kit_extended_config`）、`.gitignore`、`tools/gate/gate.sh`、`AGENTS.md`（目录一行）。
+- `apps/swipe_flow/pubspec.yaml`、根 `pubspec.lock`（`android_intent_plus` 6.1.0）、根 `pubspec.yaml`（`ffmpeg_kit_extended_config`）、`.gitignore`、`tools/gate/gate.sh`、`AGENTS.md`（目录一行）。
 - `android/.../RecorderForegroundService.kt`（绑定 audio_service 的媒体服务、通知意图）；`MainActivity.kt` 和清单没动。

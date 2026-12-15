@@ -9,7 +9,7 @@ docs/tasks.toml looks after what:
            `section`, single settings overridden by key;
 - site:    every source of `SiteIds.supported`, its playback and its
            danmaku sub-category (`danmaku = "无"`: the platform has none);
-- channel: every `swipe_world/...` method or event channel.
+- channel: every `swipe_flow/...` method or event channel.
 
 The script reports, one line each, and exits 1 on: a code file no rule
 matches (`unowned: <path>`), a setting, source or channel without an owner, an
@@ -18,8 +18,8 @@ nothing (a rule shadowed by earlier ones, a setting, source or channel that is
 gone), a task id in the 依据 or 备注 column of docs/inventory/FEATURES.md that
 the registry does not have, and a stale docs/inventory/OWNERS.md.
 
-Code files: the Dart files of apps/swipe_world/lib/, apps/swipe_world/tool/ and packages/*/lib/, the
-Kotlin files of apps/swipe_world/android/, the Windows runner, the Swift files
+Code files: the Dart files of apps/swipe_flow/lib/, apps/swipe_flow/tool/ and packages/*/lib/, the
+Kotlin files of apps/swipe_flow/android/, the Windows runner, the Swift files
 of the iOS and macOS runners and the scripts under tools/. Standard library
 only (the gate runs it).
 
@@ -52,17 +52,17 @@ NO_DANMAKU = '无'
 
 # (directory, file suffixes); `packages/*` is every package.
 CODE = [
-    ('apps/swipe_world/lib', ('.dart',)),
-    ('apps/swipe_world/tool', ('.dart',)),
+    ('apps/swipe_flow/lib', ('.dart',)),
+    ('apps/swipe_flow/tool', ('.dart',)),
     ('packages/*/lib', ('.dart',)),
-    ('apps/swipe_world/android', ('.kt',)),
-    ('apps/swipe_world/windows/runner', ('.cpp', '.h')),
+    ('apps/swipe_flow/android', ('.kt',)),
+    ('apps/swipe_flow/windows/runner', ('.cpp', '.h')),
     ('tools', ('.py', '.sh', '.dart', '.ps1', '.js', '.mjs', '.c')),
 ]
 SKIP = {'build', 'node_modules', '__pycache__'}
 # Where channel names are looked for.
-CHANNEL_CODE = [('apps/swipe_world/lib', '.dart'), ('packages/*/lib', '.dart'), ('apps/swipe_world/android', '.kt')]
-CHANNEL = re.compile(r"""['"](swipe_world/[A-Za-z0-9_/]+)['"]""")
+CHANNEL_CODE = [('apps/swipe_flow/lib', '.dart'), ('packages/*/lib', '.dart'), ('apps/swipe_flow/android', '.kt')]
+CHANNEL = re.compile(r"""['"](swipe_flow/[A-Za-z0-9_/]+)['"]""")
 TASK_ID = re.compile(r'(?<![\w.])[A-Z]\d\d\.\d+(?!\w)')
 PART = re.compile(r"""^\s*part\s+['"]([^'"]+)['"]\s*;""", re.M)
 
@@ -417,7 +417,7 @@ class Owners:
             if entry['id'] == thing:
                 out.append(f"play {entry.get('play')}, danmaku {entry.get('danmaku')}  (site)")
         for entry in self.table.get('channel', []):
-            if entry['name'] in (thing, f'swipe_world/{thing}'):
+            if entry['name'] in (thing, f'swipe_flow/{thing}'):
                 out.append(f"{entry['sub']} {self.subs.get(entry['sub'], '?')}  (channel)")
         return out
 

@@ -54,7 +54,7 @@ void main() {
   };
   for (final entry in sharedCases.entries) {
     test(entry.key, () async {
-      final dir = await Directory.systemTemp.createTemp('swipeworld-follow-refresh-store-');
+      final dir = await Directory.systemTemp.createTemp('swipeflow-follow-refresh-store-');
       final one = await LiveStore.open(dir, cipher: const _Cipher());
       final two = await LiveStore.open(dir, cipher: const _Cipher());
       addTearDown(() async {
@@ -72,7 +72,7 @@ void main() {
   });
 
   test('stale view editor cannot recreate a deleted identity', () async {
-    final dir = await Directory.systemTemp.createTemp('swipeworld-refresh-cas-view-');
+    final dir = await Directory.systemTemp.createTemp('swipeflow-refresh-cas-view-');
     final one = await LiveStore.open(dir, cipher: const _Cipher());
     final two = await LiveStore.open(dir, cipher: const _Cipher());
     addTearDown(() async {
@@ -89,7 +89,7 @@ void main() {
     expect((await one.followRefresh.read()).views, isEmpty);
   });
   test('stale job editor cannot reverse a peer pause or recreate a deletion', () async {
-    final dir = await Directory.systemTemp.createTemp('swipeworld-refresh-cas-job-');
+    final dir = await Directory.systemTemp.createTemp('swipeflow-refresh-cas-job-');
     final one = await LiveStore.open(dir, cipher: const _Cipher());
     final two = await LiveStore.open(dir, cipher: const _Cipher());
     addTearDown(() async {

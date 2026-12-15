@@ -1,5 +1,5 @@
 name: vod_douyin
-description: Douyin short-video client for SwipeWorld — Dart client for the local rust-core gateway (feed, picks, social, comments, author, account lists).
+description: Douyin short-video client for SwipeFlow — Dart client for the local rust-core gateway (feed, picks, social, comments, author, account lists).
 publish_to: none
 version: 0.1.0
 

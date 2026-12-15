@@ -68,7 +68,7 @@
   - `bilibili_site_test.dart` “1-1: a carousel room is its own state…”：游客的轮播从报 `StreamUnavailable` 改为只有“轮播”一档；
   - `kugoulive_test.dart` 3 处：S09 对方房间的聊天从“不报”改为上报并带对方房间号；合成帧里 400305 的几种情况；对方聊天的颜色；
   - `picarto_site_test.dart` 2 处只是加断言（`appliedQuality`）。
-- 通过：`live_core` 3640 个、`live_danmaku` 1589 个全部通过，`dart analyze`、`dart format --set-exit-if-changed` 无问题；`apps/swipe_world` 的 `flutter analyze` 无问题，全部 `flutter test` 696 个通过（第一次整体运行有 1 个失败，输出被截断看不到是哪个；紧接着重跑全部通过，`search_test.dart` 单独跑也通过，判断是偶发的计时问题，和本任务无关）；`check_ui_structure.py` 通过。
+- 通过：`live_core` 3640 个、`live_danmaku` 1589 个全部通过，`dart analyze`、`dart format --set-exit-if-changed` 无问题；`apps/swipe_flow` 的 `flutter analyze` 无问题，全部 `flutter test` 696 个通过（第一次整体运行有 1 个失败，输出被截断看不到是哪个；紧接着重跑全部通过，`search_test.dart` 单独跑也通过，判断是偶发的计时问题，和本任务无关）；`check_ui_structure.py` 通过。
 - 没有样本、只用合成回答测的：`getRoundPlayVideo` 的回答（字段按 E01.1 记录：`bvid`、`cid`、`play_time`）；Twitch 的 `codecs`；酷狗 400305 除 S09 外的几种来源写法。
 
 ## 要在 K90 上看的（界面接上之后）
@@ -91,4 +91,4 @@
   - B-14：弹幕层完成（E06.1：`nameColor`、`badges`），余下聊天行显示
   - 8-8：平台层完成（E06.1：`TwitchSite(codecs:)`），余下应用按引擎填能力
 - `packages/live_core/lib/src/live_message.dart`、`live_site.dart`（`LivePlayUrlResolution` 的构造函数加了两个可选参数）、`bilibili_site.dart`：别的分支同时改这几个文件时注意。
-- `apps/swipe_world` 里如果有测试期望哔哩哔哩游客轮播取流报错，会受 c6 影响（本分支的全部 `flutter test` 已通过）。
+- `apps/swipe_flow` 里如果有测试期望哔哩哔哩游客轮播取流报错，会受 c6 影响（本分支的全部 `flutter test` 已通过）。

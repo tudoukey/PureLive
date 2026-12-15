@@ -1,5 +1,5 @@
 name: live_cli
-description: Command-line platform probe and patrol for SwipeWorld (real network, run by hand; never in the gate).
+description: Command-line platform probe and patrol for SwipeFlow (real network, run by hand; never in the gate).
 publish_to: none
 version: 0.1.0
 

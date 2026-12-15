@@ -7,7 +7,7 @@
 
 ## 根因
 
-- `apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart:131-151`（改前，`_actions` 的卡片）只放了一个 `Text.rich`（“用户名：内容”），重写面板时没有带上 3.x `danmaku_message_actions.dart:17-20` 的 `subtitle: Text('Lv.${message.userLevel}')`。平台层（`LiveMessage.userLevel`）一直有值，只是界面没读。
+- `apps/swipe_flow/lib/features/live_play/danmaku/message_panel.dart:131-151`（改前，`_actions` 的卡片）只放了一个 `Text.rich`（“用户名：内容”），重写面板时没有带上 3.x `danmaku_message_actions.dart:17-20` 的 `subtitle: Text('Lv.${message.userLevel}')`。平台层（`LiveMessage.userLevel`）一直有值，只是界面没读。
 
 ## 做了什么
 
@@ -20,7 +20,7 @@
 - `room_popups_test.dart` 新组 `A08.8: the message panel shows the sender's level`，竖屏（下方面板）和横屏全屏（右侧面板）各两个：
   - `message panel shows the sender level`：`userLevel: '12'` → 卡片里有“Lv.12”，字号等于 `bodySmall`，颜色 `onSurfaceVariant`，读屏标签“等级 12”。
   - `message panel without a level has no level line`：卡片里没有“Lv.”，“路人：前排”照旧。
-- 改之前：两个“shows the sender level”失败（找不到“Lv.12”）；改后 `apps/swipe_world` 全部通过。
+- 改之前：两个“shows the sender level”失败（找不到“Lv.12”）；改后 `apps/swipe_flow` 全部通过。
 
 ## 真机
 

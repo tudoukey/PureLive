@@ -14,6 +14,8 @@ typedef _FreeDart = void Function(Pointer<Utf8>);
 
 /// Starts and stops the bundled rust-core gateway through its C ABI
 /// (`swipeworld_core_start`), Android arm64 only in stage 1.
+/// The exported symbol names keep the pre-rename `swipeworld_` prefix:
+/// they are the shipped binary's ABI and only change on a Rust rebuild.
 abstract final class DouyinCore {
   static DouyinEndpoint? _endpoint;
   static DynamicLibrary? _library;
@@ -27,7 +29,7 @@ abstract final class DouyinCore {
   static Future<DouyinEndpoint> start({required String filesDir, required String cacheDir}) async {
     if (_endpoint case final endpoint?) return endpoint;
     if (!isSupported) throw UnsupportedError('Douyin core ships on Android only');
-    final library = _library ??= DynamicLibrary.open('libswipeworld_core.so');
+    final library = _library ??= DynamicLibrary.open('libswipeflow_core.so');
     final start = library.lookupFunction<_StartNative, _StartDart>('swipeworld_core_start');
     final free = library.lookupFunction<_FreeNative, _FreeDart>('swipeworld_core_free_string');
     final files = filesDir.toNativeUtf8();
@@ -35,7 +37,7 @@ abstract final class DouyinCore {
     final empty = ''.toNativeUtf8();
     try {
       final result = start(files, cache, 0, empty);
-      if (result == nullptr) throw StateError('swipeworld_core_start returned null');
+      if (result == nullptr) throw StateError('swipeflow_core_start returned null');
       try {
         final json = jsonDecode(result.toDartString());
         if (json is! Map<String, Object?>) throw StateError('core start returned non-object JSON');

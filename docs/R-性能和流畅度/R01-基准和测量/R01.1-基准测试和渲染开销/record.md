@@ -9,7 +9,7 @@
 
 | 条 | 做了没有 | 说明 |
 |---|---|---|
-| c1 P1 | 做了（K90 数字待跑） | `apps/swipe_world/integration_test/perf_test.dart`：计划书 9.4 的 5 个场景 + P4 的封面圆角对比，共 9 组数字：热门快速滚动（`hot_scroll`）、直播间每秒 50/200 条弹幕（`danmaku_50`、`danmaku_200`）、4 格多画面（`multiview_4`）、设置页滚动（`settings_scroll`）、进出直播间 20 次（`room_enter_exit_20`，附内存）、封面圆角三种画法（`cover_corners_*`）。用 `SchedulerBinding.addTimingsCallback` 收每帧的 build、raster、总时长，算 P50/P90/P99/最大/平均、卡顿帧数和卡顿率、最长连续卡顿，按报告 4.1 节判定，写成 JSON。数据全是假的：真实的 `SwipeWorldApp` + 内存数据库 + 假平台（300 个直播间，每页 300 ms 才返回，像网络）+ 本机 127.0.0.1 上的封面服务器（每个房间自己的封面地址，照真实情况各自下载、解码）+ 测试自己发的弹幕 + 不出画面的假播放器，不连任何真实平台。本机用 `flutter test ... -d flutter-tester` 无头跑通（7 个测试全部通过）；`flutter build apk --profile -t integration_test/perf_test.dart` 编译通过 |
+| c1 P1 | 做了（K90 数字待跑） | `apps/swipe_flow/integration_test/perf_test.dart`：计划书 9.4 的 5 个场景 + P4 的封面圆角对比，共 9 组数字：热门快速滚动（`hot_scroll`）、直播间每秒 50/200 条弹幕（`danmaku_50`、`danmaku_200`）、4 格多画面（`multiview_4`）、设置页滚动（`settings_scroll`）、进出直播间 20 次（`room_enter_exit_20`，附内存）、封面圆角三种画法（`cover_corners_*`）。用 `SchedulerBinding.addTimingsCallback` 收每帧的 build、raster、总时长，算 P50/P90/P99/最大/平均、卡顿帧数和卡顿率、最长连续卡顿，按报告 4.1 节判定，写成 JSON。数据全是假的：真实的 `SwipeFlowApp` + 内存数据库 + 假平台（300 个直播间，每页 300 ms 才返回，像网络）+ 本机 127.0.0.1 上的封面服务器（每个房间自己的封面地址，照真实情况各自下载、解码）+ 测试自己发的弹幕 + 不出画面的假播放器，不连任何真实平台。本机用 `flutter test ... -d flutter-tester` 无头跑通（7 个测试全部通过）；`flutter build apk --profile -t integration_test/perf_test.dart` 编译通过 |
 | c2 P2 | 做了 | ① 浮窗拖动时不再给视频加 80% 透明（`floating_window.dart` 去掉 `AnimatedOpacity`）；② 默认加载转圈不用 `ShaderMask`，改成 `CustomPaint` 用 `Paint.shader`（扫描渐变）直接描边，外面包 `RepaintBoundary`；③ `room_grid.dart`：核对过，顶部进度条和列表尾转圈本来就只在 `busy` 时出现、静止时不出帧；实际的问题是列表尾转圈在“刷新”时也转（刷新不是在加载更多），已改成只在加载更多时转；两个指示器各自包 `RepaintBoundary`，转动时只重画自己 |
 | c3 D2 | 做了（数值有偏差） | 应用启动处（`AppBootstrap.start` → `configureDecodedImageCache`）按 `/proc/meminfo` 的 `MemTotal` 分档：≤4 GiB 或读不到 → 160 张 / 48 MiB（3.x 的值，不变）；>4 GiB → 320 张 / 128 MiB；电脑照旧 240 张 / 72 MiB。偏差见下面第 1 条 |
 | c4 P4 | 没改（待 K90 数字） | 本次不能在手机上跑，没法测；按任务单“改善超过 0.5 ms 才改”，卡片（`room_card.dart:396`、`live_room_card.dart:362,718`）保持 `ClipRRect`。基准里加了专门的对比（`cover_corners_clipOverFade` / `clip` / `decoration`），维护者在 K90 上跑一次就能按规则决定 |
@@ -54,16 +54,16 @@
 
 ## 改了哪些文件
 
-- `apps/swipe_world/integration_test/perf_test.dart`（新）：基准场景和封面圆角对比（`CornerGrid`、`CoverCorners`）
-- `apps/swipe_world/integration_test/perf_driver.dart`（新）：`flutter drive` 的主机端，把结果写成 `build/perf/perf-<时间>.json` 并逐行打印
-- `apps/swipe_world/integration_test/perf/frame_report.dart`（新）：`FrameRecorder`、`appFrames`、`Percentiles`、`FrameReport`（P90/P99、卡顿、4.1 节判定、JSON）
-- `apps/swipe_world/integration_test/perf/frame_requests.dart`（新）：记下哪些帧是应用要的
-- `apps/swipe_world/integration_test/perf/bench_app.dart`（新）：基准用的应用（假平台、封面服务器、弹幕、设置、等待工具）
-- `apps/swipe_world/lib/features/live_play/mini/floating_window.dart`：拖动时不加透明
+- `apps/swipe_flow/integration_test/perf_test.dart`（新）：基准场景和封面圆角对比（`CornerGrid`、`CoverCorners`）
+- `apps/swipe_flow/integration_test/perf_driver.dart`（新）：`flutter drive` 的主机端，把结果写成 `build/perf/perf-<时间>.json` 并逐行打印
+- `apps/swipe_flow/integration_test/perf/frame_report.dart`（新）：`FrameRecorder`、`appFrames`、`Percentiles`、`FrameReport`（P90/P99、卡顿、4.1 节判定、JSON）
+- `apps/swipe_flow/integration_test/perf/frame_requests.dart`（新）：记下哪些帧是应用要的
+- `apps/swipe_flow/integration_test/perf/bench_app.dart`（新）：基准用的应用（假平台、封面服务器、弹幕、设置、等待工具）
+- `apps/swipe_flow/lib/features/live_play/mini/floating_window.dart`：拖动时不加透明
 - `packages/live_ui/lib/src/widgets/loading_styles.dart`：默认转圈改成 `CustomPaint` + `Paint.shader`，加 `RepaintBoundary`
-- `apps/swipe_world/lib/shared/rooms/room_grid.dart`：列表尾转圈只在加载更多时出现；进度条和转圈各自包 `RepaintBoundary`（键 `<前缀>-progress`、`<前缀>-load-more-busy`）
-- `apps/swipe_world/lib/app/bootstrap.dart`：`decodedImageBudget`、`readTotalMemoryBytes`，启动时按内存设图片缓存
-- `apps/swipe_world/pubspec.yaml`、`pubspec.lock`：开发依赖 `integration_test`、`flutter_driver`
+- `apps/swipe_flow/lib/shared/rooms/room_grid.dart`：列表尾转圈只在加载更多时出现；进度条和转圈各自包 `RepaintBoundary`（键 `<前缀>-progress`、`<前缀>-load-more-busy`）
+- `apps/swipe_flow/lib/app/bootstrap.dart`：`decodedImageBudget`、`readTotalMemoryBytes`，启动时按内存设图片缓存
+- `apps/swipe_flow/pubspec.yaml`、`pubspec.lock`：开发依赖 `integration_test`、`flutter_driver`
 - 测试：见下
 
 ## 新设置和翻译键
@@ -76,16 +76,16 @@
 新增 10 个测试，改了 1 个，外加基准本身 7 个集成测试：
 
 - `packages/live_ui/test/loading_ring_test.dart`（1，新）：默认转圈没有 `ShaderMask`、没有 `ShaderMaskLayer`/`OpacityLayer`；画一个 3.5 宽、半径 14.25 的描边圆，画笔带渐变着色器且抗锯齿；每秒一圈；在自己的重绘边界里。改之前会失败（有 `ShaderMask`）。
-- `apps/swipe_world/test/features/popular/popular_test.dart`（+2）：静止时没有任何进度条和转圈、不要帧；下拉刷新时下拉头和顶部进度条在、列表尾不转（改之前会失败）；滑到底加载更多时列表尾转圈和顶部进度条在、加载完都消失；两个指示器各自是重绘边界。
-- `apps/swipe_world/test/features/live_play/live_play_mini_window_test.dart`（改 1）：拖动中视频上方没有 `Opacity`/`AnimatedOpacity`/`FadeTransition`（原来断言 0.8）。改之前会失败（已核对）。
-- `apps/swipe_world/test/image_cache_budget_test.dart`（3，新）：分档（3.7 GiB、4 GiB、5.6 GiB、16 GiB、未知、电脑）；`MemTotal` 解析、读不到为空；设到缓存上。
-- `apps/swipe_world/test/perf_frame_report_test.dart`（4，新）：最近秩百分位；120 Hz 下卡顿帧、最长连续、4.1 节各项判定和 JSON；直播间 0.6 周期和 200 条弹幕 3 ms 的限制；只留录制期间、应用要的帧，帧号对不上时全留。
-- `apps/swipe_world/integration_test/perf_test.dart`（7 个集成测试，9 组数字）：本机 `flutter test integration_test/perf_test.dart -d flutter-tester --dart-define=PERF_QUICK=true` 全部通过；不加 `PERF_QUICK` 的完整版也跑通一次（结果见下）。
+- `apps/swipe_flow/test/features/popular/popular_test.dart`（+2）：静止时没有任何进度条和转圈、不要帧；下拉刷新时下拉头和顶部进度条在、列表尾不转（改之前会失败）；滑到底加载更多时列表尾转圈和顶部进度条在、加载完都消失；两个指示器各自是重绘边界。
+- `apps/swipe_flow/test/features/live_play/live_play_mini_window_test.dart`（改 1）：拖动中视频上方没有 `Opacity`/`AnimatedOpacity`/`FadeTransition`（原来断言 0.8）。改之前会失败（已核对）。
+- `apps/swipe_flow/test/image_cache_budget_test.dart`（3，新）：分档（3.7 GiB、4 GiB、5.6 GiB、16 GiB、未知、电脑）；`MemTotal` 解析、读不到为空；设到缓存上。
+- `apps/swipe_flow/test/perf_frame_report_test.dart`（4，新）：最近秩百分位；120 Hz 下卡顿帧、最长连续、4.1 节各项判定和 JSON；直播间 0.6 周期和 200 条弹幕 3 ms 的限制；只留录制期间、应用要的帧，帧号对不上时全留。
+- `apps/swipe_flow/integration_test/perf_test.dart`（7 个集成测试，9 组数字）：本机 `flutter test integration_test/perf_test.dart -d flutter-tester --dart-define=PERF_QUICK=true` 全部通过；不加 `PERF_QUICK` 的完整版也跑通一次（结果见下）。
 
 跑过的检查（本地任务，没跑完整门禁）：
 
 - `packages/live_ui`：`dart format --output=none --set-exit-if-changed .` 通过；`flutter analyze` 无问题；`flutter test` 全部 166 个通过（合并本地 master 之后）。
-- `apps/swipe_world`：`dart format --output=none --set-exit-if-changed .` 通过；`flutter analyze` 无问题（含 `integration_test/`）；`flutter test` 全部 838 个通过（合并本地 master 之后）；无头基准快速版合并后再跑一次，7 个通过。
+- `apps/swipe_flow`：`dart format --output=none --set-exit-if-changed .` 通过；`flutter analyze` 无问题（含 `integration_test/`）；`flutter test` 全部 838 个通过（合并本地 master 之后）；无头基准快速版合并后再跑一次，7 个通过。
 - 根目录 `python3 tools/gate/check_ui_structure.py`、`python3 tools/gate/check_deps.py` 通过。
 - `flutter build apk --profile --target-platform android-arm64 -t integration_test/perf_test.dart` 编译通过（在合并 A07.12 之前的 `63e7e694f` 上编的；A07.12 没有改原生代码；基准的 profile 包 146 MB，含 `integration_test` 的 Android 插件），之后 `./gradlew --stop`。没有改 Android 原生代码和资源。第一次构建失败在 media_kit 的构建钩子：新 worktree 里要下载 libmpv 预编译包，下载中途断了（`archive.zip.partial`），和本任务的代码无关；从主仓库的 `.dart_tool` 缓存拷过同一个包（按哈希命名）后重编通过。
 
@@ -108,18 +108,18 @@
 ### 1. 跑基准（约 5 分钟，跑的时候不要碰手机）
 
 ```bash
-source ~/tools/swipeworld-env.sh
+source ~/tools/swipeflow-env.sh
 adb connect 192.168.1.2:5555
-cd apps/swipe_world
+cd apps/swipe_flow
 flutter drive --profile -d 192.168.1.2:5555 \
   --driver=integration_test/perf_driver.dart \
   --target=integration_test/perf_test.dart \
   --dart-define=PERF_HZ=120
 ```
 
-- 会把基准的 profile 包装成 `com.tudoukey.swipeworld.v4dev`（覆盖手机上现有的 v4dev 测试包，不碰 3.x 的 `com.tudoukey.swipeworld`）。跑完要用回平时的测试包，重新装一次 debug 包即可。
+- 会把基准的 profile 包装成 `com.tudoukey.swipeflow.v4dev`（覆盖手机上现有的 v4dev 测试包，不碰 3.x 的 `com.tudoukey.swipeflow`）。跑完要用回平时的测试包，重新装一次 debug 包即可。
 - 跑之前：屏幕常亮、解锁、竖屏；“界面刷新率”不用管（基准自己用内存数据库，设成“性能”档，一直最高刷新率）。`PERF_HZ=120` 让预算固定按 120 Hz（8.33 ms）算；不加时按系统报的刷新率算。
-- 结果：控制台每个场景一行（帧数、build/raster 的 P90 和 P99、卡顿率、最长连续卡顿、PASS/FAIL），完整 JSON 在 `apps/swipe_world/build/perf/perf-<时间>.json`（`device` 里有刷新率、内存、图片缓存上限，可以顺便确认 K90 读到了内存、缓存是 128 MiB）。
+- 结果：控制台每个场景一行（帧数、build/raster 的 P90 和 P99、卡顿率、最长连续卡顿、PASS/FAIL），完整 JSON 在 `apps/swipe_flow/build/perf/perf-<时间>.json`（`device` 里有刷新率、内存、图片缓存上限，可以顺便确认 K90 读到了内存、缓存是 128 MiB）。
 - 判定（报告 4.1 节，JSON 的 `checks`）：build、raster 的 P90 ≤ 8.33 ms（直播间和多画面的 raster ≤ 5.0 ms）；P99 ≤ 12.5 ms；卡顿帧 <1%；没有连续两帧卡顿；`danmaku_200` 的 build P90 还要 ≤ 3 ms（计划书 9.4）。`room_enter_exit_20` 的 `extra.residentMiB` 是每次退出后的常驻内存，看是否一直涨。
 - **P4 的决定**：比较 `cover_corners_clipOverFade`（现在的卡片）和 `cover_corners_decoration` 的 raster P90。差 >0.5 ms 才把卡片封面改成装饰圆角（另开任务改 `room_card.dart:396`、`live_room_card.dart:362,718`）；否则保持不改。
 - 请把控制台的那几行和结论追加到本记录末尾。
@@ -129,7 +129,7 @@ flutter drive --profile -d 192.168.1.2:5555 \
 1. **浮窗拖动时视频不变暗**：设置里打开“退出小窗播放”→ 进任一直播间 → 返回，右下角出现小窗 → 按住拖来拖去：画面和松手时一样亮，不透出后面的页面；松手后停在原地。
 2. **默认加载转圈外观不变**：“加载样式”选默认 → 进直播间时画面中央、热门页下拉刷新的下拉头：仍是带渐变尾巴的圆环，每秒一圈，颜色跟主题。
 3. **热门列表的加载指示**：热门 → 下拉刷新：下拉头转圈、顶部细进度条在走，刷新完都消失；列表尾不会跟着转。快速滑到底：列表尾转圈 + 顶部细进度条，新房间出来后都消失；停下后开发者选项“显示刷新率”看得到刷新率回落（“均衡”档时）。
-4. （可选，D2）热门页快速来回滑 2 分钟，`adb shell dumpsys meminfo com.tudoukey.swipeworld.v4dev` 看 PSS 预热后不再增长。
+4. （可选，D2）热门页快速来回滑 2 分钟，`adb shell dumpsys meminfo com.tudoukey.swipeflow.v4dev` 看 PSS 预热后不再增长。
 
 ## 需要维护者决定的
 
@@ -140,12 +140,12 @@ flutter drive --profile -d 192.168.1.2:5555 \
 
 ## 可能和别的任务冲突的文件
 
-- `apps/swipe_world/lib/shared/rooms/room_grid.dart`：只改了底部 `Stack` 里的进度条和 `_phoneFooter`，在 A03.1 的 `list(physics)` 之外。
-- `apps/swipe_world/lib/features/live_play/mini/floating_window.dart`、`apps/swipe_world/test/features/live_play/live_play_mini_window_test.dart`：A07.13 在改 `features/live_play/`，这两处各只有一小段。
+- `apps/swipe_flow/lib/shared/rooms/room_grid.dart`：只改了底部 `Stack` 里的进度条和 `_phoneFooter`，在 A03.1 的 `list(physics)` 之外。
+- `apps/swipe_flow/lib/features/live_play/mini/floating_window.dart`、`apps/swipe_flow/test/features/live_play/live_play_mini_window_test.dart`：A07.13 在改 `features/live_play/`，这两处各只有一小段。
 - `packages/live_ui/lib/src/widgets/loading_styles.dart`：只改了 `DefaultLoadingIndicator` 的 `build` 和新的私有画笔类。
-- `apps/swipe_world/lib/app/bootstrap.dart`：只改了 `configureDecodedImageCache` 和它的调用。
-- `apps/swipe_world/pubspec.yaml`、`pubspec.lock`：开发依赖；别的任务改依赖时按块合并即可。
-- `apps/swipe_world/test/features/popular/popular_test.dart`：`_FakeSite` 加了 `gate`，加了一个 `group`。
+- `apps/swipe_flow/lib/app/bootstrap.dart`：只改了 `configureDecodedImageCache` 和它的调用。
+- `apps/swipe_flow/pubspec.yaml`、`pubspec.lock`：开发依赖；别的任务改依赖时按块合并即可。
+- `apps/swipe_flow/test/features/popular/popular_test.dart`：`_FakeSite` 加了 `gate`，加了一个 `group`。
 
 ## 2026-10-15 K90 基准（verify 第 1 部分）
 

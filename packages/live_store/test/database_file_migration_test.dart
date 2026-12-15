@@ -7,7 +7,7 @@ import 'package:test/test.dart';
 import 'support.dart';
 
 void main() {
-  test('a pre-rename pure_live.db is migrated to swipe_world.db on open, data kept', () async {
+  test('a pre-rename pure_live.db is migrated to swipe_flow.db on open, data kept', () async {
     final temp = await Directory.systemTemp.createTemp('live_store_db_migration_');
     addTearDown(() => temp.delete(recursive: true));
 

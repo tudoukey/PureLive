@@ -13,18 +13,18 @@
 
 | 方面 | 3.x（文件:行） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 工程 | `git ls-tree -r v3.2.11 macos`：`Runner.xcodeproj`、`AppDelegate.swift`、`MainFlutterWindow.swift`、`MainMenu.xib`、`Configs/AppInfo.xcconfig:11`（`com.tudoukey.swipeWorld`）、`DebugProfile.entitlements`、`Release.entitlements`、`Podfile` | 没有 `apps/swipe_world/macos/` | 新建 `macos/`，包名按方案 |
-| 构建 | 3.x 发布工作流能出 macOS 通用包（`git show v3.2.11:.github/workflows/build_swipe_world_release.yml:21-22`、`:512-565`，`macos-15`） | 4.x 只在本机构建（ENGINEERING 第 3 节），本机没有 Mac | 在 Mac 上 `flutter build macos` 成功 |
-| 加密存储 | 3.x 不加密 | `apps/swipe_world/lib/platform/secret_cipher.dart:12-14` 除 Android、Windows 外抛异常 | Keychain 加密器（和 X04.1 共用 Dart 侧） |
+| 工程 | `git ls-tree -r v3.2.11 macos`：`Runner.xcodeproj`、`AppDelegate.swift`、`MainFlutterWindow.swift`、`MainMenu.xib`、`Configs/AppInfo.xcconfig:11`（`com.tudoukey.swipeWorld`）、`DebugProfile.entitlements`、`Release.entitlements`、`Podfile` | 没有 `apps/swipe_flow/macos/` | 新建 `macos/`，包名按方案 |
+| 构建 | 3.x 发布工作流能出 macOS 通用包（`git show v3.2.11:.github/workflows/build_swipe_flow_release.yml:21-22`、`:512-565`，`macos-15`） | 4.x 只在本机构建（ENGINEERING 第 3 节），本机没有 Mac | 在 Mac 上 `flutter build macos` 成功 |
+| 加密存储 | 3.x 不加密 | `apps/swipe_flow/lib/platform/secret_cipher.dart:12-14` 除 Android、Windows 外抛异常 | Keychain 加密器（和 X04.1 共用 Dart 侧） |
 | 播放 | media_kit | `third_party/media_kit/hook/native_bundles.json` 有 `macos_arm64`、`macos_x64` | 通用包里两种架构都能播 |
 | 录制 | 3.x 有 | 根 `pubspec.yaml:66-72` 的 `ffmpeg_kit_extended_config` 没有 macOS | 方案里定：做（加 macOS 的 FFmpeg 包）还是先隐藏录制 |
-| 桌面外壳 | — | 只在 Windows 启用（`apps/swipe_world/lib/app/desktop/desktop_window.dart:257`，注释 “macOS is U.17b”）；桌面小窗在 macOS 隐藏标题栏（`app/desktop/mini_window.dart:166-199`）；没有 `PlatformMenuBar` | A18.2 c2～c8 的工程部分：系统窗口按钮、中文菜单栏、Cmd 快捷键、关窗不退出、菜单栏图标、系统全屏 |
+| 桌面外壳 | — | 只在 Windows 启用（`apps/swipe_flow/lib/app/desktop/desktop_window.dart:257`，注释 “macOS is U.17b”）；桌面小窗在 macOS 隐藏标题栏（`app/desktop/mini_window.dart:166-199`）；没有 `PlatformMenuBar` | A18.2 c2～c8 的工程部分：系统窗口按钮、中文菜单栏、Cmd 快捷键、关窗不退出、菜单栏图标、系统全屏 |
 | 权限 | `Release.entitlements` 缺 `com.apple.security.network.server`（A12.6 设备同步要监听） | — | 正式版权限文件补上；A11.4 的“登录时打开”一起处理 |
 
 ## 方案
 
 - c1 方案（不需要 Mac）：包名（沿用 3.x 的 `com.tudoukey.swipeWorld` 能不能覆盖 3.x，3.x 用户怎么升级）、沙盒和权限清单、录制做不做、14 个平台通道每个在 macOS 怎么处理（照 X04.1 的表）。写进 `record.md`，维护者确认。
-- c2 工程：`flutter create --platforms=macos` 生成后只提交需要的文件；`Info.plist`（显示名“刷界”，权限说明中文）、`entitlements`（网络客户端和服务端、用户选择的文件读写）、`Podfile`；`.gitignore` 加 `*.p12`、`*.mobileprovision`、`*.p8`（和 X04.1 共用）。
+- c2 工程：`flutter create --platforms=macos` 生成后只提交需要的文件；`Info.plist`（显示名“刷流”，权限说明中文）、`entitlements`（网络客户端和服务端、用户选择的文件读写）、`Podfile`；`.gitignore` 加 `*.p12`、`*.mobileprovision`、`*.p8`（和 X04.1 共用）。
 - c3 原生：Keychain 加密器；通道按方案降级；`desktop_window.dart` 在 macOS 启用外壳。
 - c4 桌面外壳的 macOS 做法：A18.2 c2（标题栏和系统按钮）、c4（菜单栏）、c5（Cmd 快捷键）、c6（关闭和退出）、c7（菜单栏图标）、c8（全屏）的工程部分；界面细节按 A18.2 的设计。
 

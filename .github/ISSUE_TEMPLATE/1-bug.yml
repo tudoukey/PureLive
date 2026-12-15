@@ -7,9 +7,9 @@ body:
     attributes:
       value: |
         > **重要公告（提交前必读）**
-        > - **仅处理基于 6.0 最新版本**（见 [Releases](https://github.com/tudoukey/SwipeWorld/releases)）的 Bug 反馈；旧版（5.x / 4.x / 3.x）请先升级复测。
+        > - **仅处理基于 6.0 最新版本**（见 [Releases](https://github.com/tudoukey/SwipeFlow/releases)）的 Bug 反馈；旧版（5.x / 4.x / 3.x）请先升级复测。
         > - **必须填写完整版本号，并附上运行日志；未写版本号或无日志将不予处理，直接关闭。**
-        > - **不接受纯功能需求或 UI 许愿**（功能/UI 类改动一般一个月以上才考虑，需自行使用 Opus 5.5 high 或更高规格 AI 模型完成 UI 设计与代码实现后提交可审查 PR，详见 [维护方针](https://github.com/tudoukey/SwipeWorld/blob/master/MAINTENANCE.md)）。
+        > - **不接受纯功能需求或 UI 许愿**（功能/UI 类改动一般一个月以上才考虑，需自行使用 Opus 5.5 high 或更高规格 AI 模型完成 UI 设计与代码实现后提交可审查 PR，详见 [维护方针](https://github.com/tudoukey/SwipeFlow/blob/master/MAINTENANCE.md)）。
         > - 某个**直播平台**打不开、没弹幕、搜不到、登录失败，请改用「直播平台失效」模板。
         > - **不要**贴 Cookie、令牌、账号、手机号、真实 IP；日志贴出前请再确认一遍。
   - type: checkboxes
@@ -53,7 +53,7 @@ body:
     attributes:
       label: 安装包文件名
       description: 下载的是发布页上哪个文件；自行构建请写明 commit。
-      placeholder: SwipeWorld-6.0.0-6000-debug-signed-android-arm64-v8a-release.apk
+      placeholder: SwipeFlow-6.0.0-6000-debug-signed-android-arm64-v8a-release.apk
     validations:
       required: true
   - type: input

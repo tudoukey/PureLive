@@ -1,12 +1,12 @@
 # A12.8 电视备份文件操作（接 A12.4）
 
-- 来源：[GitHub issue #71](https://github.com/tudoukey/SwipeWorld/issues/71)。
+- 来源：[GitHub issue #71](https://github.com/tudoukey/SwipeFlow/issues/71)。
 - 范围：备份与恢复 → 目录中的备份；补齐遥控器操作，不改变备份格式、WebDAV 或全局导航。
 - 状态：见 [record.md](record.md)；真机步骤见 [verify.md](verify.md)。
 
 ## 根因
 
-`apps/swipe_world/lib/features/backup/backup_page.dart` 的 `_BackupFileRow` 把更多按钮放进 `SettingsRow.trailing`。`packages/live_ui/lib/src/widgets/settings_row.dart` 的可用行由整行 `InkWell` 获得焦点，按钮的中心仍在整行焦点矩形内。Flutter 的方向遍历按当前矩形边界筛选候选点，因此右键方向不能进入这个嵌套按钮。可用行并没有被 `ExcludeFocus` 排除；禁用行中的 `ExcludeFocus` 不是此问题的根因。
+`apps/swipe_flow/lib/features/backup/backup_page.dart` 的 `_BackupFileRow` 把更多按钮放进 `SettingsRow.trailing`。`packages/live_ui/lib/src/widgets/settings_row.dart` 的可用行由整行 `InkWell` 获得焦点，按钮的中心仍在整行焦点矩形内。Flutter 的方向遍历按当前矩形边界筛选候选点，因此右键方向不能进入这个嵌套按钮。可用行并没有被 `ExcludeFocus` 排除；禁用行中的 `ExcludeFocus` 不是此问题的根因。
 
 原来的 `GestureDetector.onLongPress` 只处理指针长按，没有把遥控器确认键长按或菜单键转为同一个菜单。原来的 `_usable(_Action.file)` 还会让恢复期间其他文件行继续显示可用，尽管底层动作会被并发保护拒绝。
 

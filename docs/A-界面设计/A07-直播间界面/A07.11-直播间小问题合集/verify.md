@@ -1,7 +1,7 @@
 # A07.11 直播间小问题合集：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.tudoukey.swipeworld.v4dev`，提交 ……（master 上包含合并提交 `df67f1147` 的任一提交；profile / debug）
+- 构建：`com.tudoukey.swipeflow.v4dev`，提交 ……（master 上包含合并提交 `df67f1147` 的任一提交；profile / debug）
 - 日期：YYYY-MM-DD；验证人：……
 - 准备：一个横屏直播间（能录制）、一个竖屏主播；设置里打开“点击弹幕”；一个录制失败过的直播间（或断网后让录制失败）；录制中心里有一个已保存的任务。截图放 `verify/`。
 

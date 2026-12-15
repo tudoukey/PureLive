@@ -47,10 +47,10 @@ def composite(phones, **kw):  # noqa: F811
 RX = dict(down='ecd9', up='ed15', folder='ed70', text='ed0f', globe='edcf', cloud='eb9d', scan='f03f', qr='f03d',
           account='ea09', arrow='ea6e', heart='ee0f', tv='f235', ext='ecaf', back='ea58', more=None)
 
-FOLDER = '/storage/emulated/0/Download/SwipeWorld'
-FILES = [('swipeworld_2026-10-01T21_30_12.txt', '2026-10-01 21:30 · 48.2 KB · 完整备份', False),
-         ('swipeworld_favorites_2026-09-28T09_12_40.txt', '2026-09-28 09:12 · 6.1 KB · 仅关注列表', True),
-         ('swipeworld_2026-09-15T22_05_03.txt', '2026-09-15 22:05 · 45.7 KB · 完整备份', False)]
+FOLDER = '/storage/emulated/0/Download/SwipeFlow'
+FILES = [('swipeflow_2026-10-01T21_30_12.txt', '2026-10-01 21:30 · 48.2 KB · 完整备份', False),
+         ('swipeflow_favorites_2026-09-28T09_12_40.txt', '2026-09-28 09:12 · 6.1 KB · 仅关注列表', True),
+         ('swipeflow_2026-09-15T22_05_03.txt', '2026-09-15 22:05 · 45.7 KB · 完整备份', False)]
 
 
 def p(html, css=CSS2):
@@ -145,7 +145,7 @@ def v4_list(n=False, busy=None, files=FILES, files_state=None, custom=True, desk
         fl = ncd(rows)
         head = ns(f'目录中的备份 · {len(files)}')
     k, t = N(10, 'chg')
-    folder = [nr(rx(RX['folder'], 22), '备份目录' if custom else '备份目录（默认）', FOLDER if not desktop else r'D:\Backup\SwipeWorld', 'chev', n=k, tag=t,
+    folder = [nr(rx(RX['folder'], 22), '备份目录' if custom else '备份目录（默认）', FOLDER if not desktop else r'D:\Backup\SwipeFlow', 'chev', n=k, tag=t,
                  cls='dis' if busy else '')]
     if custom:
         k, t = N(11, 'add')
@@ -163,7 +163,7 @@ V4BAR = bar('备份与恢复')
 def preview_dialog(top=150):
     li = lambda t: f'<div class="li"><i></i><span>{t}</span></div>'
     return ('<div class="dim"></div><div class="dlg2" style="top:' + str(top) + 'px"><h3 style="font-size:16px;font-weight:700">恢复备份</h3>'
-            '<div class="c" style="margin-top:14px"><div style="font-size:14px;font-weight:600">swipeworld_2026-09-15T22_05_03.txt</div>'
+            '<div class="c" style="margin-top:14px"><div style="font-size:14px;font-weight:600">swipeflow_2026-09-15T22_05_03.txt</div>'
             '<div style="font-size:12px;color:var(--onv);margin-top:2px">3.x 备份（版本 3）</div>'
             '<div style="font-size:13px;font-weight:600;margin-top:12px">恢复后会这样变化：</div>'
             + li('设置：文件中 86 项，其中 7 项与当前不同') + li('关注的直播间：42 → 38（新增 1，移除 5）')
@@ -239,7 +239,7 @@ OUT['v4-backup'] = p(phone(v4_list(), V4BAR))
 OUT['v4-backup-full'] = page('393x1900@2 crop', V4BAR + v4_list(n=True), 'long', css=CSS2)
 OUT['v4-backup-states'] = composite([
     (phone(v4_list(busy='create'), V4BAR), '创建中：行尾转圈，其他操作变灰'),
-    (phone(v4_list(files=[('swipeworld_2026-10-01T21_36_08.txt', '2026-10-01 21:36 · 48.3 KB · 完整备份', False)] + FILES), V4BAR, '<div class="toast2"><span>已备份到 swipeworld_2026-10-01T21_36_08.txt</span></div>'), '完成：提示条写文件名，列表多一条'),
+    (phone(v4_list(files=[('swipeflow_2026-10-01T21_36_08.txt', '2026-10-01 21:36 · 48.3 KB · 完整备份', False)] + FILES), V4BAR, '<div class="toast2"><span>已备份到 swipeflow_2026-10-01T21_36_08.txt</span></div>'), '完成：提示条写文件名，列表多一条'),
     (phone(v4_list(files_state='empty', custom=False), V4BAR), '目录里还没有备份（默认目录）'),
     (phone(v4_list(files_state='error'), V4BAR), '读不了备份目录'),
 ])

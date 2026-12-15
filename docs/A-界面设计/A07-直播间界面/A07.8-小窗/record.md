@@ -3,7 +3,7 @@
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A07-直播间界面/A07.8-小窗/README.md](README.md)（第 1 版，用户已确认；J1～J4 按建议 A）；计划书 [specs/UI.md](../../../specs/UI.md) 第 3、5、9.3 节
 - 范围：应用内悬浮小窗、Android 系统画中画、桌面小窗（Windows；Linux、macOS 的代码同一份）和置顶、三种小窗共用的小窗弹幕
-- 改动的目录：`apps/swipe_world/lib/features/live_play/`（新目录 `mini/`、`logic/` 三个新文件）、`apps/swipe_world/lib/app/`（应用外壳挂悬浮层、桌面窗口）、`apps/swipe_world/lib/routes/route_observer.dart`（弹层计数）、`apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`（只加可选参数）、`packages/live_ui`（只加图标和两个画面颜色）、`packages/live_store`（只加一个设置）、Android `MainActivity.kt`、翻译文件、文档
+- 改动的目录：`apps/swipe_flow/lib/features/live_play/`（新目录 `mini/`、`logic/` 三个新文件）、`apps/swipe_flow/lib/app/`（应用外壳挂悬浮层、桌面窗口）、`apps/swipe_flow/lib/routes/route_observer.dart`（弹层计数）、`apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart`（只加可选参数）、`packages/live_ui`（只加图标和两个画面颜色）、`packages/live_store`（只加一个设置）、Android `MainActivity.kt`、翻译文件、文档
 - 同时进行的 A07.2～A07.5（画面三种排法）改画面上栏：小窗按钮由那边放，这里只提供它调用的方法（见“给上栏的接口”）；`player_controls.dart` 没有改
 - 原生：改了 Android（画中画状态、去设置、离开时自动进入），`flutter build apk --debug` 通过，没有安装；Windows 没有改原生代码（桌面小窗用 window_manager 已有的接口）
 
@@ -97,7 +97,7 @@ mini?.enter(context);   // Android 进系统画中画（含 c9 对话框）；�
   - 桌面小窗 2 个：进入时窗口缩小（假的窗口系统记录调用）、只剩画面；图钉位置、点了写设置并置顶、变主色；滚轮音量和音量条；Esc 回到直播间；再进入时沿用置顶；✕ 依次隐藏、恢复、回到首页、最小化，且不转成应用内小窗；不能置顶时图钉变灰并提示，双击回到直播间。
   - Android 画中画 3 个：系统关掉时弹对话框（文字照设计）、“去设置”调原生、不尝试进入；进入后只剩画面和弹幕、没有我们的按钮，退出后恢复；失败时提示“打开画中画失败，请重试”；J1 默认不生效，打开后在播时生效、暂停和纯音频时撤销、离开直播间时撤销。
 - `live_ui` 45 个（`AppIcons` 对照表加了 5 个图标）；`live_store` 32 个。
-- `apps/swipe_world` 全部测试 300 个通过（A07.6 后 278 个，加这次 22 个）；`flutter analyze` 无问题；`check_ui_structure.py` 通过。原有测试没有和新设计冲突的断言，没有改（`live_play_support.dart` 的假播放引擎加了一个“已释放”标记）。
+- `apps/swipe_flow` 全部测试 300 个通过（A07.6 后 278 个，加这次 22 个）；`flutter analyze` 无问题；`check_ui_structure.py` 通过。原有测试没有和新设计冲突的断言，没有改（`live_play_support.dart` 的假播放引擎加了一个“已释放”标记）。
 - 附录 A：第 8 条（应用内小窗：有弹层时隐藏；手机第一次点击显示控件、再点回到直播间；只有有画面且没有加载错误时才转为小窗）、第 15 条（小窗可选置顶）写成了测试。
 
 ## 没有在真机上看的

@@ -1,6 +1,6 @@
 # X01.8 多显卡与虚拟显示兼容
 
-来源：[327](https://github.com/tudoukey/SwipeWorld/issues/327)。
+来源：[327](https://github.com/tudoukey/SwipeFlow/issues/327)。
 
 核已发布DLL/源码、实际adapter与device-lost路径、上游和报告证据，先定位再最小修复，不改用户驱动或全局GPU设置。
 

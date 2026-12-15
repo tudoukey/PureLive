@@ -1,4 +1,4 @@
-"""Counts the screens of v3 (v3.2.11) and SwipeWorld_TV and assigns every UI
+"""Counts the screens of v3 (v3.2.11) and SwipeFlow_TV and assigns every UI
 file to a task of docs/TASKS.md, so no screen is left out.
 
 The rules below keep the old U ids of the first inventory (2026-10-01); the
@@ -9,7 +9,7 @@ A UI file is a Dart file that declares a widget class or opens a dialog,
 sheet or menu. RULES maps path prefixes to task ids, first match wins; a UI
 file no rule matches is printed as unassigned and the script exits 1.
 
-usage: python3 tools/ui/inventory.py [--v3 ~/ref/v3ref] [--tv ~/ref/SwipeWorld_TV] [--tv-ref COMMIT] [--files | --items]
+usage: python3 tools/ui/inventory.py [--v3 ~/ref/v3ref] [--tv ~/ref/SwipeFlow_TV] [--tv-ref COMMIT] [--files | --items]
   --tv-ref: scan that commit of the TV repository (git archive, the work tree is left alone)
   default output: per-task counts as a Markdown table
   --files: Markdown list of files per task (docs/inventory/UI_FILES.md)
@@ -244,7 +244,7 @@ def checkout(repo, ref, into):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--v3', default=os.path.expanduser('~/ref/v3ref'))
-    ap.add_argument('--tv', default=os.path.expanduser('~/ref/SwipeWorld_TV'))
+    ap.add_argument('--tv', default=os.path.expanduser('~/ref/SwipeFlow_TV'))
     ap.add_argument('--tv-ref')
     ap.add_argument('--files', action='store_true')
     ap.add_argument('--items', action='store_true')
@@ -253,7 +253,7 @@ def main():
     # Next to the TV repository: the same file system lists directories in the same order.
     tmp = tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(args.tv)))
     tv = checkout(args.tv, args.tv_ref, tmp.name) if args.tv_ref else args.tv
-    versions = f'v3 `{commit(args.v3)}`（`v3.2.11`），SwipeWorld_TV `{commit(args.tv, args.tv_ref or "HEAD")}`'
+    versions = f'v3 `{commit(args.v3)}`（`v3.2.11`），SwipeFlow_TV `{commit(args.tv, args.tv_ref or "HEAD")}`'
     for root, rules, label in ((args.v3, V3, 'v3'), (tv, TV, 'tv')):
         c, f, m, it = scan(os.path.join(root, 'lib'), rules, label, load_zh(root))
         for k, v in c.items():
@@ -266,7 +266,7 @@ def main():
     ids = new_ids()
     counts, files, items = renamed(counts, ids, Counter), renamed(files, ids, list), renamed(items, ids, list)
     if args.items:
-        print('# 界面清单（逐项，生成）\n\n由 `tools/ui/inventory.py --items` 生成，不要手改。每个任务列出 v3（`v3.2.11`）和 SwipeWorld_TV 代码里的页面、对话框、底部面板、菜单和覆盖层，名称取代码旁边的中文文案（取不到时用方法名或类名），位置是“文件:行”。同一个弹窗可能在两处出现（组件类和调用处），设计时按实际界面合并。\n')
+        print('# 界面清单（逐项，生成）\n\n由 `tools/ui/inventory.py --items` 生成，不要手改。每个任务列出 v3（`v3.2.11`）和 SwipeFlow_TV 代码里的页面、对话框、底部面板、菜单和覆盖层，名称取代码旁边的中文文案（取不到时用方法名或类名），位置是“文件:行”。同一个弹窗可能在两处出现（组件类和调用处），设计时按实际界面合并。\n')
         print(f'扫描的提交：{versions}。\n')
         kinds = ('页面', '对话框', '底部面板', '菜单', '覆盖层')
         print('| 任务 | ' + ' | '.join(kinds) + ' | 提示条 |')
@@ -283,7 +283,7 @@ def main():
                 print(f'| {task}-{i:02d} | {kind} | {name} | `{where}` |')
             print()
     elif args.files:
-        print('# 界面文件对照（生成）\n\n由 `tools/ui/inventory.py --files` 生成，不要手改。`v3:` 是 `v3.2.11` 的 `lib/`，`tv:` 是 SwipeWorld_TV 的 `lib/`。\n')
+        print('# 界面文件对照（生成）\n\n由 `tools/ui/inventory.py --files` 生成，不要手改。`v3:` 是 `v3.2.11` 的 `lib/`，`tv:` 是 SwipeFlow_TV 的 `lib/`。\n')
         print(f'扫描的提交：{versions}。\n')
         for task in sorted(files, key=order):
             print(f'## {task}\n')

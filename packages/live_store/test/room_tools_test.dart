@@ -193,7 +193,7 @@ void main() {
   });
 
   test('schema 2 upgrades on a real file without modifying the retained original or previous data', () async {
-    final directory = await Directory.systemTemp.createTemp('swipeworld-room-tools-');
+    final directory = await Directory.systemTemp.createTemp('swipeflow-room-tools-');
     addTearDown(() => directory.delete(recursive: true));
     final path = p.join(directory.path, LiveStore.fileName);
     var store = await LiveStore.open(directory, cipher: const FakeCipher());

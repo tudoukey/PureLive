@@ -1,6 +1,6 @@
 # V02.102 Linux硬解复测失败重新跟进
 
-来源：[300复测](https://github.com/tudoukey/SwipeWorld/issues/300#issuecomment-7386356635)。作者确认5.8.0仍无法硬解、CPU高；PipeWire正常。已重新打开，当前原GPU/驱动/编码日志不足，不能把全部问题标作解决。
+来源：[300复测](https://github.com/tudoukey/SwipeFlow/issues/300#issuecomment-7386356635)。作者确认5.8.0仍无法硬解、CPU高；PipeWire正常。已重新打开，当前原GPU/驱动/编码日志不足，不能把全部问题标作解决。
 
 ## 已确认并修正的选项合同
 

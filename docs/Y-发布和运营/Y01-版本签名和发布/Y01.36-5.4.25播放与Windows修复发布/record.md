@@ -1,6 +1,6 @@
 # 发布记录
 
-5.4.25+5129，构建源码`7c3136d04c96982be9b7252af985962b0829b314`，代码PR [#119](https://github.com/tudoukey/SwipeWorld/pull/119)，合并提交`a98239d167b4ae261d06b42677bfb2b9e1472173`，发布页[5.4.25](https://github.com/tudoukey/SwipeWorld/releases/tag/v5.4.25)。
+5.4.25+5129，构建源码`7c3136d04c96982be9b7252af985962b0829b314`，代码PR [#119](https://github.com/tudoukey/SwipeFlow/pull/119)，合并提交`a98239d167b4ae261d06b42677bfb2b9e1472173`，发布页[5.4.25](https://github.com/tudoukey/SwipeFlow/releases/tag/v5.4.25)。
 
 修改前6项会话故障回归全部失败；真实mpv配置中途失败的释放计数为0；旧Windows异步callback越过最大化屏障。修复后全部通过，播放器124项及现代all/14门禁通过，检查期间源码无漂移。原始失败证据保留。
 

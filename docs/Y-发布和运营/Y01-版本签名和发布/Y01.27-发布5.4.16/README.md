@@ -8,7 +8,7 @@
 
 ## 源码与允许修改
 
-apps/swipe_world/lib/features/settings；routes/app_router.dart；features/iptv/iptv_page.dart；features/record_settings；features/backup；features/live_play/local_interaction；packages/live_ui/lib/src/widgets/settings_page_frame.dart；test/features/settings。跨模块只改必要的页面构造、导航和应用内导出入口；共用组件保持默认行为兼容，测试只用生成数据。
+apps/swipe_flow/lib/features/settings；routes/app_router.dart；features/iptv/iptv_page.dart；features/record_settings；features/backup；features/live_play/local_interaction；packages/live_ui/lib/src/widgets/settings_page_frame.dart；test/features/settings。跨模块只改必要的页面构造、导航和应用内导出入口；共用组件保持默认行为兼容，测试只用生成数据。
 
 ## 验收
 

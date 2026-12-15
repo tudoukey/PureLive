@@ -57,7 +57,7 @@
     {"h": "各客户端", "table": {"hdr": ["客户端", "怎么做"], "rows": [
       ["Android 手机", "竖屏如上；横屏同一列表，最宽 720。"],
       ["宽屏（平板、Windows、Linux、iPad、macOS）", "同一列表最宽 720 居中；鼠标拖把手，悬停按钮有说明。"],
-      ["电视", "A17.9：SwipeWorld_TV 有标签列表、添加和详情（<code>tag_management_dialogs.dart</code>），内容和顺序对齐这里；遥控器怎么排序（没有拖动）在 A17.9 定。"],
+      ["电视", "A17.9：SwipeFlow_TV 有标签列表、添加和详情（<code>tag_management_dialogs.dart</code>），内容和顺序对齐这里；遥控器怎么排序（没有拖动）在 A17.9 定。"],
       ["苹果平台", "同手机和宽屏。"]
     ]}},
     {"h": "需要你选的", "choices": [

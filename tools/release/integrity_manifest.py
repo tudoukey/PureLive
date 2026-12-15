@@ -32,7 +32,7 @@ MAX_EXACT_INTEGER = (1 << 53) - 1
 SUM_NAMES = frozenset({'SHA256SUMS', 'SHA256SUMS.txt'})
 VERSION = re.compile(r'[0-9]+(?:\.[0-9]+)+')
 DIGEST = re.compile(r'[0-9a-fA-F]{64}')
-PACKAGE = re.compile(r'(?:SwipeWorld|SwipeWorld)-(?P<version>[0-9]+(?:\.[0-9]+)+)-(?P<build>[0-9]+)-(?P<suffix>.+)')
+PACKAGE = re.compile(r'(?:SwipeFlow|SwipeFlow)-(?P<version>[0-9]+(?:\.[0-9]+)+)-(?P<build>[0-9]+)-(?P<suffix>.+)')
 SUFFIX_PLATFORMS = {
     **{f'{prefix}android-{abi}-release.apk': 'android'
        for prefix in ('', 'debug-signed-')

@@ -80,7 +80,7 @@ final class _Released extends GeneratedDatabase {
 }
 
 Future<Directory> _fixture() async {
-  final dir = await Directory.systemTemp.createTemp('swipeworld-issue327-');
+  final dir = await Directory.systemTemp.createTemp('swipeflow-issue327-');
   addTearDown(() => dir.delete(recursive: true));
   final old = _Released(File(p.join(dir.path, LiveStore.fileName)), 3);
   await old.customSelect('SELECT 1').get();

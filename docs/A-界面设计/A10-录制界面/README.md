@@ -13,7 +13,7 @@
   - 录制本身（FFmpeg、分段、合并、重连、受限判断）→ [H01 录制核心](../../H-录制/H01-录制核心/README.md)；录制中心的接线和录制器的任务列表 → [H02](../../H-录制/H02-录制中心/README.md)；设置的存储、迁移、生效 → [H03](../../H-录制/H03-录制设置和存储/README.md)；开播自动录的轮询和排队 → [H04](../../H-录制/H04-自动录制和排队/README.md)；通知的文字、按钮、前台服务 → [H05](../../H-录制/H05-录制通知/README.md)。A10 只管这些东西长什么样、怎么点、各状态怎么说。
   - 直播间里的录制面板（`features/live_play/record/record_panel.dart`，604 行）的布局、位置、清晰度和分段选项 → [A07.6](../A07-直播间界面/A07.6-直播间弹窗/README.md)；这里只管它里面的状态卡（和录制中心是同一个 `RecordStatusCard`）和图形。录制按钮在顶栏的位置 → A07.1、A07.4。
   - 通知栏的整体外观（标题、正文、按钮的排法）→ [A14.1](../A14-系统界面/A14.1-系统界面/README.md)；首页导航的“录制中心”入口和首页标签顶栏的搜索、更多 → [A06](../A06-首页和全局/README.md)；设置行组件 `SettingsGroup`、`SettingsCounterRow` 等 → A02.1、A11.1。
-  - 电视：SwipeWorld_TV 没有录制，电视界面不做（A17 各任务写明“不适用”）；电视卡片 `tv/widgets/tv_room_card.dart` 不显示录制状态。
+  - 电视：SwipeFlow_TV 没有录制，电视界面不做（A17 各任务写明“不适用”）；电视卡片 `tv/widgets/tv_room_card.dart` 不显示录制状态。
   - iOS、macOS 的“打开文件夹”和目录行 → [A18.1](../A18-苹果平台界面/A18.1-iOS和iPadOS差异设计/README.md)、A18.2。
 
 ## 现状：做到哪、怎么工作的
@@ -23,7 +23,7 @@
   - **录制设置**：顶栏“录制设置”；五组 21 行（基本 3、录制文件 5、性能与画质 5、断线重连 3、开播检测 5），内容最宽 720 居中（`SettingsPageList`）；依赖开关的项变灰不消失（总大小上限、最大重试次数、重连间隔、检测间隔、指数退避、最大检测间隔）；值在右边、标题下写意思（读写超时“15 秒 · 响应迅速”、缓冲队列“2048 · 原画推荐”）；中文单位、大小用 GB / MB 一位小数；“缓存”改叫“录制文件”，“挂机轮询检测”改叫“开播检测”；最大同时录制任务数行内减、加（1～10）；切片 1～60 整分钟；目录行右边“打开文件夹”；清空确认写删多少、不能恢复，“清空”错误色。从录制面板或录制中心的“改上限”进来时滚到“最大同时录制任务数”并主色边框高亮 2 秒。
   - **状态图形**：没在录是和旁边图标同色的圆环 + 中心圆点（没有红色）；等待开播（也用于名额满的排队中）圆环右下角小钟；准备中中性色 1/4 段弧转圈；录制中红色实心圆 + 白色圆角方块，外圈光晕 2.4 秒一呼一吸；重连中琥珀色 8 段虚线圆环；合成中中性色进度弧（没有进度时同准备中）；失败圆环右下角错误色“!”。减少动态效果时呼吸和转圈都停住（光晕常亮 30%）。画面角标只在录制中（红底“录制中 12:34”）、重连中、合成中（黑 60% 底“重连中 12:34”“合成中 45%”）出现；横屏全屏顶栏录制中时按钮右边带 `mm:ss`，这时控制栏下面不再重复“录制中”角标。录制通知小图标是实心圆挖出方块，“录制已停止”提醒是圆环开口加“!”。
 - 内部怎么工作：
-  - 任务来自 `packages/live_record` 的 `Recorder`，应用里由 `AppRecording`（`apps/swipe_world/lib/app/recording.dart:369`，`recordingProvider`）持有；设置是 `RecordSettingsStore`（`:212`），读写 `live_store` 的 `Settings.record*`，存储键和 3.x 一样（D-018）。
+  - 任务来自 `packages/live_record` 的 `Recorder`，应用里由 `AppRecording`（`apps/swipe_flow/lib/app/recording.dart:369`，`recordingProvider`）持有；设置是 `RecordSettingsStore`（`:212`），读写 `live_store` 的 `Settings.record*`，存储键和 3.x 一样（D-018）。
   - 每个任务的 `task.status` 加上名额（`recordSlotsInUserecord_state.dart:57`、`maxTaskCount`）经 `recordCardState`（`record_state.dart:39`）变成九种卡片状态 `RecordCardState`（`:7`）：排队中有空位时算“准备中”，停止但录到东西的算“已保存”。图形用 `recordGlyphState`从卡片状态映射，按钮提示 `recordButtonLabel`（`:25`），画面角标 `recordBadgeState`（`:39`）只认 running / reconnecting / processing，合并进度 `recordJoinProgress`（`:55`）。顶栏按钮、角标、状态卡、录制中心都走这几个函数，不再用 `RecordStatus.isActive` 二分（A10.3 的根因）。
   - 录制中心：`RecorderPage` 听录制器的 `changes`，筛选、计数、排序、列数是纯 Dart（`features/recorder/logic/recorder_view.dart`，不引 material）；数量变化只重建筛选行（`ListenableSelector<RecorderCounts>` `recorder_page.dart:388`），每张卡自己听 `changes`。按钮动作（开播自动录、打开开播检测、再录一次、播放、查看原因、改上限）在 `shared/record/record_actions.dart`，直播间面板和录制中心调同一份。“播放”按钮先在后台问文件还在不在（`SavedFileCheck`，`shared/record/saved_file.dart:12`），不在就不显示。
   - 录制设置：`RecordSettingsPage` 读 `recording.settings`，改一项就写回（滑块在拖完时存）；“改上限”是带参数 `recordSettingsMaxTasks`（`'max-tasks'`，`record_actions.dart:18`）打开 `RoutePath.kRecordSettings`。
@@ -35,7 +35,7 @@
 
 ## 代码地图
 
-录制中心和录制设置（`apps/swipe_world/lib/features/`）：
+录制中心和录制设置（`apps/swipe_flow/lib/features/`）：
 
 | 文件 | 职责 | 设计 |
 |---|---|---|
@@ -47,7 +47,7 @@
 | `record_settings/record_settings_dialogs.dart`（347） | 系统目录选择器的注入点 `recordDirectoryPickerProvider`（`:13`）、`RecordOption`（`:16`）、单选对话框 `showRecordRadioDialog`（`:34`，当前项主色加勾）、整数对话框 `RecordIntegerDialog`（`:79`，总大小上限）、清空确认 `confirmRecordClear`（`:218`）、没有系统选择器时的目录对话框 `RecordDirectoryDialog`（`:231`） | A10.2 c8、c13、c14 |
 | `record_settings/record_settings_texts.dart`（60） | 中文时长和单位（`:12`、`:20`、`:23`）、GB / MB（`:26`）、清晰度名（`:38`）、读写超时和缓冲队列的意思（`:48`、`:55`） | A10.2 c5、c6 |
 
-共用（`apps/swipe_world/lib/shared/record/`）：
+共用（`apps/swipe_flow/lib/shared/record/`）：
 
 | 文件 | 职责 | 设计 |
 |---|---|---|
@@ -62,22 +62,22 @@
 |---|---|---|
 | `packages/live_ui/lib/src/widgets/record_glyph.dart`（400） | `RecordGlyphState` 七种（`:10`）、`RecordGlyph`（`:41`，呼吸 2.4 秒 `:64`、转圈 1.2 秒 `:67`、减少动态效果时不动 `:80`）、画法 `RecordGlyphPainter`（`:154`，各状态 `:235-298`，右下角挖空用 `saveLayer` + `BlendMode.clear` `:240-244`）、`formatRecordingTime`（`:314`）、角标 `RecordingBadge`（`:328`） | A10.3 c1～c7 |
 | `packages/live_ui/lib/src/theme/live_colors.dart` | `LiveSemanticColors.recording`（`:173`，`#D92D20`）、`onRecording`（`:176`）、`recordingHalo`（`:180`，静止时 30%）、`OnVideoColors.onError`（`:104`，画面上的“!”） | A10.3 |
-| `apps/swipe_world/lib/features/live_play/buttons/record_button.dart`（217） | 直播间顶栏和全屏顶栏的录制按钮 `RecordButton`（`:23`）：按卡片状态画图形和提示（`:93-110`）；等待开播且开着开播自动录时是“自动录”胶囊（`:111-139`）；横屏全屏录制中带时间（`:140-165`，`_RecordTime` `:178` 每秒只重画这段字） | A10.3 c3、c8 |
-| `apps/swipe_world/lib/features/live_play/player/recording_badge.dart`（102） | 画面上的录制角标 `RoomRecordingBadge`（`:18`）：录制中、重连中、合成中；`showsRecording` 关掉录制中（横屏全屏）；控制栏隐藏和小窗时紧凑形 | A10.3 c7、c8 |
-| `apps/swipe_world/lib/features/live_play/player/player_controls.dart`、`player_view.dart`、`layout/room_header.dart`、`mini/mini_player.dart` | 放按钮和角标的地方：竖屏顶栏 `room_header.dart:106`；横屏全屏顶栏带时间 `player_controls.dart:294`、`:372`；竖屏全屏第一行 `:310`；竖屏画面标题前的角标 `_RecordingMark` `:447-458`；控制栏隐藏时左上角紧凑角标 `player_view.dart:724`、全屏控制栏下面的角标 `:734-736`；小窗 `mini_player.dart:229` | A07 各任务；A10.3 c8 |
-| `apps/swipe_world/lib/app/recording_notice.dart`（174） | 前台录制通知的标题和正文（`recordNotificationContent` `:22`，单个直播间按状态 `_oneTitleKey` `:59`）、“录制已停止”提醒（`:76`）、`RecordingNotices`（`:94`） | H05.1、A14.1 |
-| `apps/swipe_world/android/app/src/main/res/drawable/ic_stat_recording.xml`、`ic_stat_record_stopped.xml` | 录制通知小图标（实心圆挖出圆角方块）、“录制已停止”提醒小图标（圆环开口加“!”）；`RecorderForegroundService.kt:331`、`:135` 使用 | A10.3 c10、H05.1 |
+| `apps/swipe_flow/lib/features/live_play/buttons/record_button.dart`（217） | 直播间顶栏和全屏顶栏的录制按钮 `RecordButton`（`:23`）：按卡片状态画图形和提示（`:93-110`）；等待开播且开着开播自动录时是“自动录”胶囊（`:111-139`）；横屏全屏录制中带时间（`:140-165`，`_RecordTime` `:178` 每秒只重画这段字） | A10.3 c3、c8 |
+| `apps/swipe_flow/lib/features/live_play/player/recording_badge.dart`（102） | 画面上的录制角标 `RoomRecordingBadge`（`:18`）：录制中、重连中、合成中；`showsRecording` 关掉录制中（横屏全屏）；控制栏隐藏和小窗时紧凑形 | A10.3 c7、c8 |
+| `apps/swipe_flow/lib/features/live_play/player/player_controls.dart`、`player_view.dart`、`layout/room_header.dart`、`mini/mini_player.dart` | 放按钮和角标的地方：竖屏顶栏 `room_header.dart:106`；横屏全屏顶栏带时间 `player_controls.dart:294`、`:372`；竖屏全屏第一行 `:310`；竖屏画面标题前的角标 `_RecordingMark` `:447-458`；控制栏隐藏时左上角紧凑角标 `player_view.dart:724`、全屏控制栏下面的角标 `:734-736`；小窗 `mini_player.dart:229` | A07 各任务；A10.3 c8 |
+| `apps/swipe_flow/lib/app/recording_notice.dart`（174） | 前台录制通知的标题和正文（`recordNotificationContent` `:22`，单个直播间按状态 `_oneTitleKey` `:59`）、“录制已停止”提醒（`:76`）、`RecordingNotices`（`:94`） | H05.1、A14.1 |
+| `apps/swipe_flow/android/app/src/main/res/drawable/ic_stat_recording.xml`、`ic_stat_record_stopped.xml` | 录制通知小图标（实心圆挖出圆角方块）、“录制已停止”提醒小图标（圆环开口加“!”）；`RecorderForegroundService.kt:331`、`:135` 使用 | A10.3 c10、H05.1 |
 
 测试：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/swipe_world/test/features/recorder/recorder_centre_test.dart`（23 个用例声明） | A10.1：首页标签里的顶栏和从别处进来的返回；没有任务；五个筛选一行、数量、高 48；九种状态的卡片头和紧凑状态卡；A10.3 九张卡片头的图形；已保存的播放、打开文件夹、查看原因；“播放”在后台问磁盘；筛选和空筛选；开播检测提示；更多菜单的三种打开方式和开播自动录；删除确认；手机横屏两列、宽屏 1280 三列；筛选、排序、列数的逻辑；3.x 默认目录的录像搬一次；A08.5 从提醒进来滚到并高亮（5 个） |
+| `apps/swipe_flow/test/features/recorder/recorder_centre_test.dart`（23 个用例声明） | A10.1：首页标签里的顶栏和从别处进来的返回；没有任务；五个筛选一行、数量、高 48；九种状态的卡片头和紧凑状态卡；A10.3 九张卡片头的图形；已保存的播放、打开文件夹、查看原因；“播放”在后台问磁盘；筛选和空筛选；开播检测提示；更多菜单的三种打开方式和开播自动录；删除确认；手机横屏两列、宽屏 1280 三列；筛选、排序、列数的逻辑；3.x 默认目录的录像搬一次；A08.5 从提醒进来滚到并高亮（5 个） |
 | `.../recorder/recorder_page_test.dart`（5） | 录制设置值从 meta 和 3.x 搬进存储一次；Android 文件夹地址；A10.3 顶栏七种状态的图形、红色、提示、合成进度、横屏带时间和角标；九种卡片状态到图形和角标的映射；没有 FFmpeg 时“录制不可用” |
 | `.../recorder/recording_wiring_test.dart`（3） | 受限房间的说明、画质受限的说法、录制器接线（H02.1） |
-| `apps/swipe_world/test/features/record_settings/record_settings_page_test.dart`（12） | A10.2：文字和单位；21 行的顺序、图标、值和意思；3.x 存的值和依赖项变灰；行内加减；“改上限”高亮 2 秒；单选对话框；总大小上限对话框；清空确认；系统选择器和不能写入；没有选择器时的目录对话框；横屏和宽屏最宽 720 |
+| `apps/swipe_flow/test/features/record_settings/record_settings_page_test.dart`（12） | A10.2：文字和单位；21 行的顺序、图标、值和意思；3.x 存的值和依赖项变灰；行内加减；“改上限”高亮 2 秒；单选对话框；总大小上限对话框；清空确认；系统选择器和不能写入；没有选择器时的目录对话框；横屏和宽屏最宽 720 |
 | `packages/live_ui/test/design_system_test.dart`（11，其中录制 4 个） | A10.3：只有录制中有红色、其余用图标色；画面上的深色色调；呼吸和转圈、减少动态效果时都不动；角标三种状态；录制提示的对比度 4.5:1 |
-| `apps/swipe_world/test/platform/system_surfaces_test.dart`（12，其中录制 5 个） | 录制通知按状态写标题（X4）、“录制已停止”提醒的文字、通知小图标资源和发行包不被资源压缩删掉 |
+| `apps/swipe_flow/test/platform/system_surfaces_test.dart`（12，其中录制 5 个） | 录制通知按状态写标题（X4）、“录制已停止”提醒的文字、通知小图标资源和发行包不被资源压缩删掉 |
 
 ## 3.x 基线
 
@@ -115,7 +115,7 @@
 
 ## 测试和验证
 
-- 自动测试：`cd apps/swipe_world && flutter test test/features/recorder test/features/record_settings test/platform/system_surfaces_test.dart`；`cd packages/live_ui && flutter test test/design_system_test.dart`（上表）。覆盖了每个确认的改动。缺：深色主题下录制中心和录制设置的布局测试（只在开发时本机渲染看过）；1.3 倍字号下的卡片头和筛选行；没有截图对照。
+- 自动测试：`cd apps/swipe_flow && flutter test test/features/recorder test/features/record_settings test/platform/system_surfaces_test.dart`；`cd packages/live_ui && flutter test test/design_system_test.dart`（上表）。覆盖了每个确认的改动。缺：深色主题下录制中心和录制设置的布局测试（只在开发时本机渲染看过）；1.3 倍字号下的卡片头和筛选行；没有截图对照。
 - 真机：[S02 的 CHECKLIST](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 3 节（录制）第 1 条（通过：S02.2 录 75 秒、S02.3 录 5 分 39 秒两段合成一个 MP4，录制中心显示“已保存”卡片的时长、大小、播放、打开文件夹、再录一次）、第 4 条（断网重连，没看）、第 5 条（等开播，没看）、第 6 条（换目录和打开文件夹，没看）。A10.3 的图形按 [verify.md](A10.3-录制按钮和状态图标/verify.md) 看。
 
 ## 路线

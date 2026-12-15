@@ -15,29 +15,29 @@
 3. 两个包的签名证书 SHA-256 一样（`apksigner verify --print-certs`）。
 4. 第一次启动：不崩溃、不卡在启动页；`adb logcat` 有 `3.x import: LegacyImportReport(imported: 1, before: 0, failed: 0, …)` 和 `3.x IPTV import: …`，`skippedSecrets: 0`；没有“部分平台需要重新登录”的提示（模拟器的 Keystore 正常时）。
 5. 第二次启动：日志是 `imported: 0, before: 1`（不再导入）；第一次启动后在 4.x 里改的东西（例如删掉一个关注）没被 3.x 的数据盖回来。
-6. （模拟器能 `adb root` 时）3.x 的 `app_settings.hive` 和 `pure_live_tv.db` 覆盖前后 SHA-256 一样；4.x 的 `files/swipe_world.db` 出现。
-7. 3.x 时授予的权限（通知、所有文件访问、画中画）和通知类别（`com.tudoukey.swipeworld.audio`）还在。
+6. （模拟器能 `adb root` 时）3.x 的 `app_settings.hive` 和 `pure_live_tv.db` 覆盖前后 SHA-256 一样；4.x 的 `files/swipe_flow.db` 出现。
+7. 3.x 时授予的权限（通知、所有文件访问、画中画）和通知类别（`com.tudoukey.swipeflow.audio`）还在。
 8. 装完冒烟：首页关注能看到造的关注、进一个直播间能播、录制中心有造的任务、网络电视有造的播放列表、版本页显示 4.0.0 且“已是最新”。
 9. 回退：试着用 `adb install -r` 装回 3.2.11，记下系统的报错（预期 `INSTALL_FAILED_VERSION_DOWNGRADE`）；不要用 `-d` 强行降级。
 10. 结果写进本文件夹的 `verify.md`（照 `docs/templates/verify.md`），截图在 `verify/`；CHECKLIST 第 4 节第 10 条、第 5 节第 9 条填结果；J06.1 拿到造数据清单和导入后的截图。
 
 ## 现状（读代码得出，写文件:行）
 
-- 正式包：`apps/swipe_world/android/app/build.gradle.kts:44`（`applicationId = "com.tudoukey.swipeworld"`）、`:42-50`（`minSdk 26`、`targetSdk 37`、版本号取 `apps/swipe_world/pubspec.yaml:5` 的 `4.0.0+5001`）；签名 `:9-24`（读 `android/key.properties`，没有就 `:63-75` 用调试密钥 `~/.android-swipeworld/debug.keystore`）；release 开 R8 和资源压缩。
-- 启动时的导入：`apps/swipe_world/lib/app/bootstrap.dart:114-135`（只在主窗口）：
-  - `legacyHiveFiles()`（`app/data_root.dart:51-58`）在 Android 上找 `<应用文档目录>/SWIPE_WORLD/HIVE_DB/app_settings.hive`（`packages/live_store/lib/src/legacy/legacy_import.dart:29-31`），即 `/data/data/com.tudoukey.swipeworld/app_flutter/SWIPE_WORLD/HIVE_DB/app_settings.hive`。
+- 正式包：`apps/swipe_flow/android/app/build.gradle.kts:44`（`applicationId = "com.tudoukey.swipeflow"`）、`:42-50`（`minSdk 26`、`targetSdk 37`、版本号取 `apps/swipe_flow/pubspec.yaml:5` 的 `4.0.0+5001`）；签名 `:9-24`（读 `android/key.properties`，没有就 `:63-75` 用调试密钥 `~/.android-swipeflow/debug.keystore`）；release 开 R8 和资源压缩。
+- 启动时的导入：`apps/swipe_flow/lib/app/bootstrap.dart:114-135`（只在主窗口）：
+  - `legacyHiveFiles()`（`app/data_root.dart:51-58`）在 Android 上找 `<应用文档目录>/SWIPE_FLOW/HIVE_DB/app_settings.hive`（`packages/live_store/lib/src/legacy/legacy_import.dart:29-31`），即 `/data/data/com.tudoukey.swipeflow/app_flutter/SWIPE_FLOW/HIVE_DB/app_settings.hive`。
   - `LegacyMigration.importHiveFiles`（`legacy_import.dart` 的 `LegacyMigration`）：每个源按 `绝对路径|大小|修改时间毫秒` 记账（meta 键 `legacy.importedSources`；3.x 自己的 `settingsUpgradeImportedSources` 也算），只读字节（`HiveBoxReader`），读失败不记账、下次再试；合并时 4.x 已有的数据优先，关注、历史、分区、屏蔽按身份合并；Cookie 和 WebDAV 密码最后一起加密写入，Keystore 失败只跳过这一步（`skippedSecrets`）。
   - `LegacyReloginNotice.record`（`app/startup.dart:35-37`）：有跳过的凭据时记一笔，启动 1 秒后 `showOnce` 提示“部分平台需要重新登录：从 3.x 导入的登录信息和 WebDAV 密码无法在本机加密保存。”（`legacy_import_relogin`）。
-  - `LegacyIptvMigration.importDatabases`（`app/iptv_legacy.dart:104`）：3.x 网络电视库 `<SWIPE_WORLD>/IPTV_CACHE/pure_live_tv/pure_live_tv.db`（`:16-25`）先复制到临时目录再用 sqlite 打开（`:152-164`），本地播放列表文件复制到 4.x 的播放列表目录（`:414`）。
+  - `LegacyIptvMigration.importDatabases`（`app/iptv_legacy.dart:104`）：3.x 网络电视库 `<SWIPE_FLOW>/IPTV_CACHE/pure_live_tv/pure_live_tv.db`（`:16-25`）先复制到临时目录再用 sqlite 打开（`:152-164`），本地播放列表文件复制到 4.x 的播放列表目录（`:414`）。
   - 两次导入的结果都 `log('3.x import: $report', name: 'AppBootstrap')`，在 `adb logcat` 里能看到。
 - 录制设置里 3.x 的值：导入时停在 `legacy_values`，录制服务启动时 `LegacyMigration.adoptLegacyValues`（`app/recording.dart:254`）接管。
 - 丢掉的 3.x 键：`audioOnly`、`taobaoCookie` 等（`legacy_snapshot.dart:419`，3.x 自己启动时也删）。
-- 4.x 的数据库：`/data/data/com.tudoukey.swipeworld/files/swipe_world.db`（`data_root.dart:21-27` 取应用支持目录；文件名 `packages/live_store/lib/src/live_store.dart:165`）。
+- 4.x 的数据库：`/data/data/com.tudoukey.swipeflow/files/swipe_flow.db`（`data_root.dart:21-27` 取应用支持目录；文件名 `packages/live_store/lib/src/live_store.dart:165`）。
 - 旧关注换成主播身份（F-FAV-08，niconico、YouTube、抖音按场次存的关注）：`migration_test.dart:261` 的用例；启动后 `AppServices.followsReady` 在后台做。
 
 ## 3.x 基线
 
-- 包：GitHub `tudoukey/SwipeWorld` 发布页 `v3.2.11`（2026-09-27），`SwipeWorld-3.2.11-4134-debug-signed-android-x86_64-release.apk`（模拟器用）、`…-arm64-v8a-release.apk`（备用机用），`SHA256SUMS.txt` 核对；包名 `v3.2.11:android/app/build.gradle.kts:49`，`minSdk 26`（`:53`），签名写法 `:74-78`。
+- 包：GitHub `tudoukey/SwipeFlow` 发布页 `v3.2.11`（2026-09-27），`SwipeFlow-3.2.11-4134-debug-signed-android-x86_64-release.apk`（模拟器用）、`…-arm64-v8a-release.apk`（备用机用），`SHA256SUMS.txt` 核对；包名 `v3.2.11:android/app/build.gradle.kts:49`，`minSdk 26`（`:53`），签名写法 `:74-78`。
 - 数据位置：`v3.2.11:lib/common/global/initialized.dart:65`（`AppPathManager().getDir(AppPathManager.dirHiveDB)`）；3.x 自己的升级导入 `:69` 调 `SettingsUpgradeMigration.migrate`（`lib/common/services/utils/settings_upgrade_migration.dart:29`，账本键 `:32`）。
 - 要保留的：3.x 的设置键名和含义（D-018），所以导入后设置的效果应该和 3.x 一样（例如弹幕速度、首选清晰度）。
 
@@ -46,12 +46,12 @@
 1. `AGENTS.md`、`docs/PROCESS.md`（第 10 节真机验证、第 11 节发布、第 14 节规则）。
 2. 本文件夹的 `README.md`、本子分类的 `README.md`（“覆盖安装时发生什么”）。
 3. `docs/J-设置和数据/J06-3.x数据迁移/J06.1-3.x数据迁移的真机验证/README.md`（同一次做，它要的数据清单）；`docs/Y-发布和运营/Y01-版本签名和发布/Y01.1-4.0.0发布前修复/record.md` 的 release 构建一节（`aapt2` 的用法）。
-4. 代码：`apps/swipe_world/lib/app/bootstrap.dart:80-137`、`packages/live_store/lib/src/legacy/legacy_import.dart`、`apps/swipe_world/lib/app/iptv_legacy.dart:1-170`。
+4. 代码：`apps/swipe_flow/lib/app/bootstrap.dart:80-137`、`packages/live_store/lib/src/legacy/legacy_import.dart`、`apps/swipe_flow/lib/app/iptv_legacy.dart:1-170`。
 
 ## 范围
 
 - 可以改：本文件夹（`verify.md`、`verify/`、README 的结果）；CHECKLIST 第 4 节第 10 条、第 5 节第 9 条的“结果”；`docs/inventory/FEATURES.md` 的 F-APP-01、F-APP-02（和 J06.1 一起改）。
-- 不能改：任何代码；签名文件和密钥（不进 git、不出现在记录里）；版本号、`assets/version.json`、`assets/releases.json`；K90 和它上面的 3.x、正式包；Windows 上 `D:\Soft\SwipeWorld`、`D:\Soft\swipe_world`。
+- 不能改：任何代码；签名文件和密钥（不进 git、不出现在记录里）；版本号、`assets/version.json`、`assets/releases.json`；K90 和它上面的 3.x、正式包；Windows 上 `D:\Soft\SwipeFlow`、`D:\Soft\swipe_flow`。
 - 不能做：在 K90 上装正式包；把模拟器里取出的 `app_settings.hive`、`pure_live_tv.db` 放进仓库（里面有造的 Cookie 和地址；要做测试样本先交给 J06.1 脱敏）；用 `adb install -d` 强行降级。
 
 ## 方案和阶段
@@ -79,10 +79,10 @@ adb devices                                   # 记下 emulator-5554 这类序�
 3.2.11（在仓库外的临时目录，例如会话的 scratchpad）：
 
 ```bash
-gh --repo tudoukey/SwipeWorld release download v3.2.11 -p '*x86_64-release.apk' -p 'SHA256SUMS.txt'
+gh --repo tudoukey/SwipeFlow release download v3.2.11 -p '*x86_64-release.apk' -p 'SHA256SUMS.txt'
 sha256sum -c --ignore-missing SHA256SUMS.txt
-~/Android/Sdk/build-tools/37.0.0/aapt2 dump badging SwipeWorld-3.2.11-4134-*-x86_64-release.apk | head -1   # versionCode 应是 8134
-adb -s emulator-5554 install SwipeWorld-3.2.11-4134-debug-signed-android-x86_64-release.apk
+~/Android/Sdk/build-tools/37.0.0/aapt2 dump badging SwipeFlow-3.2.11-4134-*-x86_64-release.apk | head -1   # versionCode 应是 8134
+adb -s emulator-5554 install SwipeFlow-3.2.11-4134-debug-signed-android-x86_64-release.apk
 ```
 
 造数据（在 3.x 里手动做，每项记下名字和值）：
@@ -104,10 +104,10 @@ adb -s emulator-5554 install SwipeWorld-3.2.11-4134-debug-signed-android-x86_64-
 
 ```bash
 adb -s emulator-5554 root
-adb -s emulator-5554 shell sha256sum /data/data/com.tudoukey.swipeworld/app_flutter/SWIPE_WORLD/HIVE_DB/app_settings.hive \
-  /data/data/com.tudoukey.swipeworld/app_flutter/PURE_LIVE/IPTV_CACHE/pure_live_tv/pure_live_tv.db
-adb -s emulator-5554 shell dumpsys package com.tudoukey.swipeworld | grep -E "versionCode|versionName|firstInstallTime|lastUpdateTime|granted=true"
-adb -s emulator-5554 shell cmd notification list_channels com.tudoukey.swipeworld 0   # 记下通知类别
+adb -s emulator-5554 shell sha256sum /data/data/com.tudoukey.swipeflow/app_flutter/SWIPE_FLOW/HIVE_DB/app_settings.hive \
+  /data/data/com.tudoukey.swipeflow/app_flutter/PURE_LIVE/IPTV_CACHE/pure_live_tv/pure_live_tv.db
+adb -s emulator-5554 shell dumpsys package com.tudoukey.swipeflow | grep -E "versionCode|versionName|firstInstallTime|lastUpdateTime|granted=true"
+adb -s emulator-5554 shell cmd notification list_channels com.tudoukey.swipeflow 0   # 记下通知类别
 # 把两个文件复制到 scratchpad 留底（不进仓库）：adb pull …
 # 模拟器窗口里“快照”存一个 v3-data
 ```
@@ -115,14 +115,14 @@ adb -s emulator-5554 shell cmd notification list_channels com.tudoukey.swipeworl
 ### 阶段 2：覆盖
 
 ```bash
-APK4=~/ref/release/v4.0.0-5001/SwipeWorld-4.0.0-5001-debug-signed-android-x86_64-release.apk
-APK3=<scratchpad>/SwipeWorld-3.2.11-4134-debug-signed-android-x86_64-release.apk
+APK4=~/ref/release/v4.0.0-5001/SwipeFlow-4.0.0-5001-debug-signed-android-x86_64-release.apk
+APK3=<scratchpad>/SwipeFlow-3.2.11-4134-debug-signed-android-x86_64-release.apk
 ~/Android/Sdk/build-tools/37.0.0/apksigner verify --print-certs "$APK3" | grep SHA-256
 ~/Android/Sdk/build-tools/37.0.0/apksigner verify --print-certs "$APK4" | grep SHA-256    # 两行一样
 ~/Android/Sdk/build-tools/37.0.0/aapt2 dump badging "$APK4" | head -1                      # versionCode='9001'
 adb -s emulator-5554 logcat -c
 adb -s emulator-5554 install -r "$APK4"                                                    # Success
-adb -s emulator-5554 shell monkey -p com.tudoukey.swipeworld -c android.intent.category.LAUNCHER 1
+adb -s emulator-5554 shell monkey -p com.tudoukey.swipeflow -c android.intent.category.LAUNCHER 1
 adb -s emulator-5554 logcat -d | grep -E "AppBootstrap|3.x import|3.x IPTV import|FATAL|Exception"
 ```
 
@@ -130,13 +130,13 @@ adb -s emulator-5554 logcat -d | grep -E "AppBootstrap|3.x import|3.x IPTV impor
 |---|---|
 | 1. 覆盖前看两个包的证书和版本号 | 证书 SHA-256 一样；4.x versionCode 9001 > 3.x 8134 |
 | 2. `adb install -r` 4.x | `Success`；不是 `INSTALL_FAILED_UPDATE_INCOMPATIBLE`（证书不同）或 `INSTALL_FAILED_VERSION_DOWNGRADE` |
-| 3. `dumpsys package com.tudoukey.swipeworld` | versionName 4.0.0、versionCode 9001；`firstInstallTime` 和阶段 1 记的一样，`lastUpdateTime` 是刚才；阶段 1 记的 `granted=true` 权限还在 |
+| 3. `dumpsys package com.tudoukey.swipeflow` | versionName 4.0.0、versionCode 9001；`firstInstallTime` 和阶段 1 记的一样，`lastUpdateTime` 是刚才；阶段 1 记的 `granted=true` 权限还在 |
 | 4. 第一次打开 | 启动画面 → 启动页 → 首页，不崩溃、不卡住（10 秒内到首页）；日志 `3.x import: LegacyImportReport(imported: 1, before: 0, failed: 0, follows: N, history: M, skipped: k, skippedSecrets: 0)`，N、M 和造的数对得上；`3.x IPTV import:` 一行导入了 2 个播放列表；没有 FATAL |
 | 5. 等 2 秒 | 没有“部分平台需要重新登录……”提示（Keystore 正常）；出现了就记下 `skippedSecrets` 的数，再重启确认只出一次 |
 | 6. 首页关注、观看记录、标签、录制中心、网络电视、设置的几项、平台账号、WebDAV、关注的分区 | 造的数据都在（逐项对照交给 J06.1，这里只看“有”）；niconico、YouTube、抖音的关注刷新后状态正常（CHECKLIST 4.10） |
-| 7. 删掉一个关注；`adb shell am force-stop com.tudoukey.swipeworld` 后再打开 | 日志 `imported: 0, before: 1`；删掉的关注没有回来 |
-| 8. `adb root` 后再算两个 3.x 文件的 SHA-256；`ls -l /data/data/com.tudoukey.swipeworld/files/` | 和阶段 1 一样；`swipe_world.db` 在 |
-| 9. `cmd notification list_channels com.tudoukey.swipeworld 0` | 3.x 的 `com.tudoukey.swipeworld.audio` 还在，用户在 3.x 里对它的设置没变；多了 4.x 的“录制”“录制提醒” |
+| 7. 删掉一个关注；`adb shell am force-stop com.tudoukey.swipeflow` 后再打开 | 日志 `imported: 0, before: 1`；删掉的关注没有回来 |
+| 8. `adb root` 后再算两个 3.x 文件的 SHA-256；`ls -l /data/data/com.tudoukey.swipeflow/files/` | 和阶段 1 一样；`swipe_flow.db` 在 |
+| 9. `cmd notification list_channels com.tudoukey.swipeflow 0` | 3.x 的 `com.tudoukey.swipeflow.audio` 还在，用户在 3.x 里对它的设置没变；多了 4.x 的“录制”“录制提醒” |
 | 10. 冒烟：进一个国内直播间看 30 秒；开后台播放按 Home；录制中心点那个任务；版本页 | 能播；后台播放通知的小图标和“暂停”“停止”正常（release 包的资源压缩没删掉图标）；任务状态对；版本页 4.0.0、检查更新说已是最新 |
 
 ### 阶段 3：回退和收尾
@@ -144,7 +144,7 @@ adb -s emulator-5554 logcat -d | grep -E "AppBootstrap|3.x import|3.x IPTV impor
 | 步骤 | 期望 |
 |---|---|
 | 11. `adb -s emulator-5554 install -r "$APK3"` | 失败，记下原文（预期 `INSTALL_FAILED_VERSION_DOWNGRADE`）；应用和数据不受影响 |
-| 12. （master 在 `v4.0.0` 之后改过 `apps/`、`packages/` 时）模拟器回到快照“v3-data”；在 WSL 里 `cd apps/swipe_world && flutter build apk --release --split-per-abi --target-platform android-x64`（门禁不在跑的时候；没有 `key.properties` 时用调试密钥，看构建日志里的警告）；用 `build/app/outputs/flutter-apk/app-x86_64-release.apk` 重复第 1～10 步 | 结果同上；记下提交号 |
+| 12. （master 在 `v4.0.0` 之后改过 `apps/`、`packages/` 时）模拟器回到快照“v3-data”；在 WSL 里 `cd apps/swipe_flow && flutter build apk --release --split-per-abi --target-platform android-x64`（门禁不在跑的时候；没有 `key.properties` 时用调试密钥，看构建日志里的警告）；用 `build/app/outputs/flutter-apk/app-x86_64-release.apk` 重复第 1～10 步 | 结果同上；记下提交号 |
 | 13. 写 `verify.md`、填 CHECKLIST、把造数据清单和截图交给 J06.1 | — |
 
 备用机（用户提供的 arm64 手机）代替模拟器时：用 arm64 包（3.x 6134 → 4.x 7001）；没有 root 时第 8 步跳过；其余一样。
@@ -168,7 +168,7 @@ adb -s emulator-5554 logcat -d | grep -E "AppBootstrap|3.x import|3.x IPTV impor
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）；需要构建时根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）；需要构建时根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 本机工作区；只提交文档：提交信息以 `[S04.1]` 开头（英文），例如 `[S04.1] install over 3.2.11 on an emulator: results`；不推 master。
 - 提交前：`python3 tools/docs/docs.py --check`。
 

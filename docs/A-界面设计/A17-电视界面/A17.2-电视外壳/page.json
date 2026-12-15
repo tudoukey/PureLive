@@ -1,40 +1,40 @@
 {
   "id": "A17.2",
   "short": "电视外壳",
-  "title": "A17.2 电视外壳：SwipeWorld_TV 与新设计对比",
+  "title": "A17.2 电视外壳：SwipeFlow_TV 与新设计对比",
   "version": 1,
   "date": "2026-10-01",
   "status": "待你确认",
-  "intro": "<p>电视首页的外壳：左侧导航栏（时钟、模式按钮、各目的地、设置）和右边的页面，以及选择模式、退出确认、新版本提示、协议页（第一次启动）、启动解锁（账号上了密码锁时）。左边照 SwipeWorld_TV 代码还原（基线；尺寸按设计稿减半画到 960×540），右边是新设计。焦点、按钮、卡片、对话框的样子在 A17.1，右边页面本身在 A17.3。图上的黄色“焦点”小签是标注。</p>",
+  "intro": "<p>电视首页的外壳：左侧导航栏（时钟、模式按钮、各目的地、设置）和右边的页面，以及选择模式、退出确认、新版本提示、协议页（第一次启动）、启动解锁（账号上了密码锁时）。左边照 SwipeFlow_TV 代码还原（基线；尺寸按设计稿减半画到 960×540），右边是新设计。焦点、按钮、卡片、对话框的样子在 A17.1，右边页面本身在 A17.3。图上的黄色“焦点”小签是标注。</p>",
   "notes": [
     {"kind": "info", "html": "<b>遥控器按键</b>：确认（OK）、返回、上下左右、菜单（长按 OK）。新设计导航栏平时只显示图标，焦点移进去时展开显示名字（计划书 5.5）；每种场合的默认焦点见“焦点路线”。"}
   ],
   "sections": [
     {"h": "对比：首页", "cols": 2, "figs": [
-      {"img": "v3-home.jpg", "cap": "SwipeWorld_TV", "sub": "导航栏收起：图标加 8 号短名（分类、分区……），启动时焦点在“关注”", "frame": "land"},
+      {"img": "v3-home.jpg", "cap": "SwipeFlow_TV", "sub": "导航栏收起：图标加 8 号短名（分类、分区……），启动时焦点在“关注”", "frame": "land"},
       {"img": "v4-home.jpg", "cap": "新设计", "sub": "导航栏收起只显示图标，焦点在页面；名字和图标和手机一致", "frame": "land"},
-      {"img": "v3-home-expanded.jpg", "cap": "SwipeWorld_TV", "sub": "设置里打开“展开导航栏”：一直展开，焦点进去也是这样", "frame": "land"},
+      {"img": "v3-home-expanded.jpg", "cap": "SwipeFlow_TV", "sub": "设置里打开“展开导航栏”：一直展开，焦点进去也是这样", "frame": "land"},
       {"img": "v4-home-rail.jpg", "cap": "新设计", "sub": "焦点移进导航栏时展开，盖在页面上（页面压暗、不动）", "frame": "land"}
     ]},
     {"h": "对比：选择模式、退出", "cols": 2, "figs": [
-      {"img": "v3-mode.jpg", "cap": "SwipeWorld_TV", "sub": "选择模式：自己画的一套行", "frame": "land"},
+      {"img": "v3-mode.jpg", "cap": "SwipeFlow_TV", "sub": "选择模式：自己画的一套行", "frame": "land"},
       {"img": "v4-mode.jpg", "cap": "新设计", "sub": "通用选择框：当前项主色加勾，写明会停止音乐", "frame": "land"},
-      {"img": "v3-exit.jpg", "cap": "SwipeWorld_TV", "sub": "退出：竖排，按钮“确定”", "frame": "land"},
+      {"img": "v3-exit.jpg", "cap": "SwipeFlow_TV", "sub": "退出：竖排，按钮“确定”", "frame": "land"},
       {"img": "v4-exit.jpg", "cap": "新设计", "sub": "左右排，主按钮“退出”", "frame": "land"}
     ]},
     {"h": "对比：新版本", "cols": 2, "figs": [
-      {"img": "v3-update.jpg", "cap": "SwipeWorld_TV", "sub": "“下载”只是打开下载页面（交给浏览器）", "frame": "land"},
+      {"img": "v3-update.jpg", "cap": "SwipeFlow_TV", "sub": "“下载”只是打开下载页面（交给浏览器）", "frame": "land"},
       {"img": "v4-update.jpg", "cap": "新设计", "sub": "和手机 A06.3 同一个对话框：应用里下载，“不再提醒这个版本”", "frame": "land"},
       {"img": "v4-update-download.jpg", "cap": "新设计", "sub": "下载进度：A06.3 下载对话框的电视样式", "frame": "land"}
     ]},
     {"h": "对比：协议页", "cols": 2, "figs": [
-      {"img": "v3-agreement.jpg", "cap": "SwipeWorld_TV", "sub": "按钮写“确定退出吗?”；正文超出一屏时遥控器滚不动", "frame": "land"},
+      {"img": "v3-agreement.jpg", "cap": "SwipeFlow_TV", "sub": "按钮写“确定退出吗?”；正文超出一屏时遥控器滚不动", "frame": "land"},
       {"img": "v4-agreement.jpg", "cap": "新设计", "sub": "按钮“退出”；正文过长时上下键滚动", "frame": "land"}
     ]},
     {"h": "对比：启动解锁", "cols": 2, "figs": [
-      {"img": "v3-unlock.jpg", "cap": "SwipeWorld_TV", "sub": "选择账号", "frame": "land"},
+      {"img": "v3-unlock.jpg", "cap": "SwipeFlow_TV", "sub": "选择账号", "frame": "land"},
       {"img": "v4-unlock.jpg", "cap": "新设计", "sub": "统一的卡片焦点，写明有没有密码，底部写怎么操作", "frame": "land"},
-      {"img": "v3-unlock-pin.jpg", "cap": "SwipeWorld_TV", "sub": "输入解锁密码：没说怎么用遥控器输入", "frame": "land"},
+      {"img": "v3-unlock-pin.jpg", "cap": "SwipeFlow_TV", "sub": "输入解锁密码：没说怎么用遥控器输入", "frame": "land"},
       {"img": "v4-unlock-pin.jpg", "cap": "新设计", "sub": "圆点显示位数，写清方向键输入、返回键删除", "frame": "land"}
     ]},
     {"h": "v3 的问题", "problems": [
@@ -103,16 +103,16 @@
       ["苹果平台", "不适用"]
     ]}},
     {"h": "需要你选的", "choices": [
-      {"id": "B1", "title": "首页按返回键", "options": ["照 SwipeWorld_TV 弹退出确认（改成左右排，带捐赠说明）。", "照 v4 现在“再按一次返回键退出”，退到后台。"]},
-      {"id": "B2", "title": "导航栏", "options": ["收起只显示图标，焦点进去时展开；设置里可以改成始终展开。", "照 SwipeWorld_TV：收起时图标加短名，靠设置切换，焦点进去不展开。"]},
-      {"id": "B3", "title": "在导航栏按 OK", "options": ["切换并进入页面。", "照 SwipeWorld_TV 只切换，焦点留在导航栏。"]},
-      {"id": "B4", "title": "新版本", "options": ["和手机同一个对话框，在应用里下载安装包。", "照 SwipeWorld_TV 打开下载页面（交给浏览器）。"]}
+      {"id": "B1", "title": "首页按返回键", "options": ["照 SwipeFlow_TV 弹退出确认（改成左右排，带捐赠说明）。", "照 v4 现在“再按一次返回键退出”，退到后台。"]},
+      {"id": "B2", "title": "导航栏", "options": ["收起只显示图标，焦点进去时展开；设置里可以改成始终展开。", "照 SwipeFlow_TV：收起时图标加短名，靠设置切换，焦点进去不展开。"]},
+      {"id": "B3", "title": "在导航栏按 OK", "options": ["切换并进入页面。", "照 SwipeFlow_TV 只切换，焦点留在导航栏。"]},
+      {"id": "B4", "title": "新版本", "options": ["和手机同一个对话框，在应用里下载安装包。", "照 SwipeFlow_TV 打开下载页面（交给浏览器）。"]}
     ]},
     {"h": "性能要点", "list": [
       "导航栏展开是盖在页面上的一层，页面不重新排版；展开和收起只做宽度和透明度动画。",
       "页面压暗用一层纯色半透明，不用模糊。",
       "时钟每分钟刷新一次，只重画时钟自己。",
-      "各目的地的页面保留状态（照 SwipeWorld_TV），切回来不重新加载；设置里可以关掉。"
+      "各目的地的页面保留状态（照 SwipeFlow_TV），切回来不重新加载；设置里可以关掉。"
     ]}
   ]
 }

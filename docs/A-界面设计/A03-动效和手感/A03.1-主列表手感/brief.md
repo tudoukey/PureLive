@@ -23,15 +23,15 @@
 合并后的代码（2026-10-03）：
 
 - `packages/live_ui/lib/src/widgets/refresh_view.dart`：`AppRefreshFailure`（`:23`）、`AppRefreshMode`（`:32`）、`AppRefreshView`（`:73`，`onRefresh`、`builder`、`stopAtEnd`）、`minTriggerOffset` 70（`:83`）、`AppRefreshViewState.show()`（`:113`）、`_RefreshTracker`（`:197`）、`_RefreshScrollPhysics`（`:448`）、`_HeaderLayout`（`:479`）、`_RefreshHeader`（`:544`）。弹簧 `AppMotion.refreshSpring`（`packages/live_ui/lib/src/theme/motion.dart:41`，A03.2 挪过去的）。
-- 用在：`apps/swipe_world/lib/shared/rooms/room_grid.dart:616`（网格）、`:699`（状态页）；`features/favorite/favorite_page.dart:509`；`features/history/history_page.dart:386`；`features/areas/platform_areas_view.dart:229`；`features/web_dav/web_dav_page.dart:506`、`:526`；`features/backup/backup_page.dart:280`。应用里没有 `RefreshIndicator`。
-- 其他列表：`apps/swipe_world/lib/app/app.dart:283-302` 的 `AppScrollBehavior` 给 `SwipeWorldScrollPhysics`（`packages/live_ui/lib/src/widgets/scrolling.dart:12`）。
-- 文字：`apps/swipe_world/assets/translations/zh.json` 的 `refresh_pull_to_refresh`、`refresh_release_to_refresh`、`refresh_refreshing`、`refresh_succeeded`、`refresh_failed`、`refresh_last_updated_at`。
+- 用在：`apps/swipe_flow/lib/shared/rooms/room_grid.dart:616`（网格）、`:699`（状态页）；`features/favorite/favorite_page.dart:509`；`features/history/history_page.dart:386`；`features/areas/platform_areas_view.dart:229`；`features/web_dav/web_dav_page.dart:506`、`:526`；`features/backup/backup_page.dart:280`。应用里没有 `RefreshIndicator`。
+- 其他列表：`apps/swipe_flow/lib/app/app.dart:283-302` 的 `AppScrollBehavior` 给 `SwipeFlowScrollPhysics`（`packages/live_ui/lib/src/widgets/scrolling.dart:12`）。
+- 文字：`apps/swipe_flow/assets/translations/zh.json` 的 `refresh_pull_to_refresh`、`refresh_release_to_refresh`、`refresh_refreshing`、`refresh_succeeded`、`refresh_failed`、`refresh_last_updated_at`。
 
 ## 3.x 基线
 
 - 列表套在 `EasyRefresh` 里：`lib/common/base/base_page_view_extension.dart:46`、`lib/modules/history/history_page.dart:202`；自己不写 physics，实际用 easy_refresh 3.5.1 的 `_ERScrollPhysics`（`easy_refresh-3.5.1/lib/src/physics/scroll_physics.dart:10`，在 `:492` 建 `BouncingScrollSimulation`）；`ERScrollBehavior.buildOverscrollIndicator` 不画拉伸；`hitOver: false`。可以 `dart pub cache add easy_refresh --version 3.5.1` 下来看。
 - 头和尾：`lib/plugins/global.dart:17-38`（`ClassicHeader`，触发距离 = 头部高度）、`:40-62`（`ClassicFooter`）；字写反了（A02.1 P19）。关注页 `lib/modules/favorite/room_grid_view.dart:129-134`（`MaterialHeader(triggerOffset: 72, clamping: true)`）。
-- 其他列表 Clamping（`lib/common/widgets/swipe_world_scroll_physics.dart:6-17`）。
+- 其他列表 Clamping（`lib/common/widgets/swipe_flow_scroll_physics.dart:6-17`）。
 - 要保留：滑行减速和下拉曲线和 3.x 一样；快滑到顶停住；上拉加载“没有更多数据了”。
 
 ## 先读
@@ -60,7 +60,7 @@
 
 ## 测试
 
-- 已有：`packages/live_ui/test/refresh_view_test.dart`（13 条）；`apps/swipe_world` 的热门、观看记录、WebDAV、设置页各 +1，关注、分区、备份、搜索、多语言加断言（见 [README.md](README.md)“验证”）。
+- 已有：`packages/live_ui/test/refresh_view_test.dart`（13 条）；`apps/swipe_flow` 的热门、观看记录、WebDAV、设置页各 +1，关注、分区、备份、搜索、多语言加断言（见 [README.md](README.md)“验证”）。
 - 固定 500 / 3000 / 6000 dp/s 的滑行距离和时长（和报告 2.2 节表里 3.x 一列误差 <1%）；下拉位移随手指距离单调变沉、到头部高度触发、刷新期间头部停住、完成后 ≤400 ms 收回；文字和状态。
 - 定时器至少 1 秒（“刷新成功”停 1 秒）；不访问真实平台。
 
@@ -82,9 +82,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/A03.1` 或本机工作区；提交信息以 `[A03.1]` 开头（英文）；不推 master。
-- 提交前：`packages/live_ui`、`apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`packages/live_ui`、`apps/swipe_flow` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

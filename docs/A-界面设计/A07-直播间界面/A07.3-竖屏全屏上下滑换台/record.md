@@ -2,7 +2,7 @@
 
 - 日期：2026-10-02
 - 设计：[docs/A-界面设计/A07-直播间界面/A07.2-竖屏流和竖屏全屏/README.md](../A07.2-竖屏流和竖屏全屏/README.md) 的 c14（X1 选 A，用户已确认）和末尾“A07.3”一节（对比和 c1～c5）；[A07.2 的记录](../A07.2-竖屏流和竖屏全屏/record.md)“没做的”第 1 条
-- 改动的目录：`apps/swipe_world/lib/features/live_play/`、`features/favorite/`、`features/search/`（只改进直播间时带上列表）、`routes/`、`features/settings/settings_catalog.dart`（一行设置，另把它加进本页的“恢复默认”）、`shared/rooms/room_grid.dart`（一处，见“偏差”2）、`packages/live_store`（只加一个设置）、翻译、文档。没有原生改动，没有构建 APK。
+- 改动的目录：`apps/swipe_flow/lib/features/live_play/`、`features/favorite/`、`features/search/`（只改进直播间时带上列表）、`routes/`、`features/settings/settings_catalog.dart`（一行设置，另把它加进本页的“恢复默认”）、`shared/rooms/room_grid.dart`（一处，见“偏差”2）、`packages/live_store`（只加一个设置）、翻译、文档。没有原生改动，没有构建 APK。
 
 ## 逐条对照
 
@@ -54,7 +54,7 @@ v3（v3.2.11）没有这个功能（对比见设计 A07.3 一节）。对照的�
 - `popular_test.dart`、`areas_test.dart`：原有的“点卡片进直播间”测试加断言，参数是 `LiveRoomArgs`，列表和卡片顺序一致。
 - `settings_playback_test.dart` 的竖屏页测试：行的顺序里加 `portrait_swipe`（**和原有断言冲突，照实改**：新加了一行），并检查默认关、点了打开、“恢复默认”关掉。
 
-跑过：`apps/swipe_world` 的 `flutter analyze` 无问题、全部 `flutter test` 通过（722 个）；`packages/live_store` 的 analyze、format、`dart test`（43）通过；`python3 tools/gate/check_ui_structure.py` 通过。
+跑过：`apps/swipe_flow` 的 `flutter analyze` 无问题、全部 `flutter test` 通过（722 个）；`packages/live_store` 的 analyze、format、`dart test`（43）通过；`python3 tools/gate/check_ui_structure.py` 通过。
 
 ## 要在 K90 上看的
 

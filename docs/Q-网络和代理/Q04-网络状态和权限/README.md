@@ -5,8 +5,8 @@
 ## 范围
 
 - 包括：
-  - `apps/swipe_world/lib/app/network.dart`：`NetworkKind`（没有网、只有移动数据、其他）、`networkKindOf`、`readNetworkKind`（connectivity_plus；电脑上一律“其他”、插件出错也当“其他”）、`networkProbeProvider`、`networkChangesProvider`（网络变化）、`Offline` 异常、`MobileDataNotice`（列表加载前的断网预检和移动数据提示）。
-  - `apps/swipe_world/lib/platform/system_access.dart`：`SystemAccess`（通道 `swipe_world/system_access`：能否安装应用、打开安装设置、本地网络是否允许、申请本地网络）、`isLocalNetworkUrl`、`ensureLocalNetworkFor`（打开局域网直播源前申请）、`LocalNetworkGuard`（代理指向局域网时申请，启动时和代理设置停 1 秒后检查）；Kotlin `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/SystemAccessPlugin.kt`、清单 `AndroidManifest.xml:21` 的 `ACCESS_LOCAL_NETWORK`。
+  - `apps/swipe_flow/lib/app/network.dart`：`NetworkKind`（没有网、只有移动数据、其他）、`networkKindOf`、`readNetworkKind`（connectivity_plus；电脑上一律“其他”、插件出错也当“其他”）、`networkProbeProvider`、`networkChangesProvider`（网络变化）、`Offline` 异常、`MobileDataNotice`（列表加载前的断网预检和移动数据提示）。
+  - `apps/swipe_flow/lib/platform/system_access.dart`：`SystemAccess`（通道 `swipe_flow/system_access`：能否安装应用、打开安装设置、本地网络是否允许、申请本地网络）、`isLocalNetworkUrl`、`ensureLocalNetworkFor`（打开局域网直播源前申请）、`LocalNetworkGuard`（代理指向局域网时申请，启动时和代理设置停 1 秒后检查）；Kotlin `apps/swipe_flow/android/app/src/main/kotlin/com/mystyle/swipeflow/SystemAccessPlugin.kt`、清单 `AndroidManifest.xml:21` 的 `ACCESS_LOCAL_NETWORK`。
   - 移动数据下的默认清晰度用哪个设置（`preferResolutionCellular`，由直播间按 `NetworkKind` 选，`room_controller.dart:407-411`）。
 - 不包括（归哪里）：
   - 离线、加载失败、移动数据提示条的样子 → A02.1（通用状态组件）、`shared/rooms/room_grid.dart` 的提示条（A09）；错误文字 `room_texts.dart` 的 `describeLoadError`（A 组）。
@@ -35,16 +35,16 @@
 
 | 文件 | 职责 |
 |---|---|
-| `apps/swipe_world/lib/app/network.dart`（87 行） | `NetworkKind`（`:8`）、`NetworkProbe`（`:20`）、`networkKindOf`（`:26`）、`readNetworkKind`（`:40`）、`networkProbeProvider`（`:50`）、`networkChangesProvider`（`:55`）、`Offline`（`:62`）、`MobileDataNotice`（`:73`，`precheck` `:82`） |
-| `apps/swipe_world/lib/platform/system_access.dart`（125） | `SystemAccess`（`:12`：`canInstallPackages` `:32`、`openInstallSettings` `:35`、`localNetworkGranted` `:38`、`requestLocalNetwork` `:41`）、`isLocalNetworkUrl`（`:47`）、`ensureLocalNetworkFor`（`:56`）、`LocalNetworkGuard`（`:67`，`needed` `:88`、`ensure` `:107`） |
-| `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/SystemAccessPlugin.kt`（143） | 通道实现：`LOCAL_NETWORK`（`:37`）、请求码（`:42`）、`localNetworkGranted`（`:106`）、申请（`:119` 起） |
-| `apps/swipe_world/lib/shared/rooms/room_feed.dart` | `precheck` 参数（`:260`、`:280`）和刷新前调用（`:427`） |
-| `apps/swipe_world/lib/shared/rooms/room_grid.dart` | 移动数据提示条（`:227-242`）、网络恢复后重新加载（`:270`） |
-| `apps/swipe_world/lib/features/popular/popular_catalog.dart:57` | 唯一传了 `precheck` 的地方 |
-| `apps/swipe_world/lib/app/startup.dart:76` | Android 上启动 `LocalNetworkGuard` |
-| `apps/swipe_world/lib/features/live_play/logic/room_controller.dart` | `_preferredQuality`（`:407-411`，移动数据用 `preferResolutionCellular`）；`ensureLocalNetworkFor`（`:489`、`:691`） |
+| `apps/swipe_flow/lib/app/network.dart`（87 行） | `NetworkKind`（`:8`）、`NetworkProbe`（`:20`）、`networkKindOf`（`:26`）、`readNetworkKind`（`:40`）、`networkProbeProvider`（`:50`）、`networkChangesProvider`（`:55`）、`Offline`（`:62`）、`MobileDataNotice`（`:73`，`precheck` `:82`） |
+| `apps/swipe_flow/lib/platform/system_access.dart`（125） | `SystemAccess`（`:12`：`canInstallPackages` `:32`、`openInstallSettings` `:35`、`localNetworkGranted` `:38`、`requestLocalNetwork` `:41`）、`isLocalNetworkUrl`（`:47`）、`ensureLocalNetworkFor`（`:56`）、`LocalNetworkGuard`（`:67`，`needed` `:88`、`ensure` `:107`） |
+| `apps/swipe_flow/android/app/src/main/kotlin/com/mystyle/swipeflow/SystemAccessPlugin.kt`（143） | 通道实现：`LOCAL_NETWORK`（`:37`）、请求码（`:42`）、`localNetworkGranted`（`:106`）、申请（`:119` 起） |
+| `apps/swipe_flow/lib/shared/rooms/room_feed.dart` | `precheck` 参数（`:260`、`:280`）和刷新前调用（`:427`） |
+| `apps/swipe_flow/lib/shared/rooms/room_grid.dart` | 移动数据提示条（`:227-242`）、网络恢复后重新加载（`:270`） |
+| `apps/swipe_flow/lib/features/popular/popular_catalog.dart:57` | 唯一传了 `precheck` 的地方 |
+| `apps/swipe_flow/lib/app/startup.dart:76` | Android 上启动 `LocalNetworkGuard` |
+| `apps/swipe_flow/lib/features/live_play/logic/room_controller.dart` | `_preferredQuality`（`:407-411`，移动数据用 `preferResolutionCellular`）；`ensureLocalNetworkFor`（`:489`、`:691`） |
 
-测试：`apps/swipe_world/test/plugins_test.dart`（`:68` 网络类型的判定；`:77` 列表刷新的断网预检和移动数据提示）；`apps/swipe_world/test/services_test.dart`（`:336` 局域网代理只问一次本地网络权限；`:366` 局域网直播源先申请、拒绝时提示）。网络恢复后重新加载没有单独的用例。
+测试：`apps/swipe_flow/test/plugins_test.dart`（`:68` 网络类型的判定；`:77` 列表刷新的断网预检和移动数据提示）；`apps/swipe_flow/test/services_test.dart`（`:336` 局域网代理只问一次本地网络权限；`:366` 局域网直播源先申请、拒绝时提示）。网络恢复后重新加载没有单独的用例。
 
 ## 3.x 基线
 
@@ -56,7 +56,7 @@
 
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
-| 断网预检和移动数据提示只在热门页：`RoomFeed` 的 `precheck` 只有 `popular_catalog.dart:57` 传了；分区房间（`features/area_rooms/area_rooms_page.dart:72`）、电视分区房间（`tv/pages/tv_area_rooms_page.dart:54`）没传，分区目录、搜索也没有。3.x 的所有分页列表都预检 | `apps/swipe_world/lib/features/area_rooms/area_rooms_page.dart:72-80` 等 | 断网时这些页面要等请求失败（最多 20 秒超时）才显示错误，而且是“加载失败”不是“没有网络连接”；移动数据下不提示。F-NET-03 登记“完成”只核对了热门 | 需要维护者决定：建议开小任务（Q04，第三档）给分区房间、分区目录、搜索补 `precheck`；或确认是有意的改动并写进 A02.1 |
+| 断网预检和移动数据提示只在热门页：`RoomFeed` 的 `precheck` 只有 `popular_catalog.dart:57` 传了；分区房间（`features/area_rooms/area_rooms_page.dart:72`）、电视分区房间（`tv/pages/tv_area_rooms_page.dart:54`）没传，分区目录、搜索也没有。3.x 的所有分页列表都预检 | `apps/swipe_flow/lib/features/area_rooms/area_rooms_page.dart:72-80` 等 | 断网时这些页面要等请求失败（最多 20 秒超时）才显示错误，而且是“加载失败”不是“没有网络连接”；移动数据下不提示。F-NET-03 登记“完成”只核对了热门 | 需要维护者决定：建议开小任务（Q04，第三档）给分区房间、分区目录、搜索补 `precheck`；或确认是有意的改动并写进 A02.1 |
 | 本地网络权限没有真机结果（K90 就是 Android 17） | [O04.1](../../O-Android系统集成/O04-权限/O04.1-Android17本地网络权限/README.md)、CHECKLIST 第 5 节第 8 条 | — | O04.1 |
 | 拒绝本地网络权限后本次运行不再问，要用户自己去系统设置 | `system_access.dart:110-113` | 照 3.x | 不做 |
 | Q04.1 不做（功能清点余项，D-029） | [Q04.1](Q04.1-网络余项/README.md) | — | 缺的播放代理已由 O03.2 做完；F-NET-02、F-NET-04 的验证在 S02.4 |
@@ -70,7 +70,7 @@
 
 ## 测试和验证
 
-- 自动测试：`cd apps/swipe_world && flutter test test/plugins_test.dart test/services_test.dart`。缺的：分区和搜索的预检（功能没做）；网络恢复后自动重新加载（`room_grid.dart:270`）没有用例。
+- 自动测试：`cd apps/swipe_flow && flutter test test/plugins_test.dart test/services_test.dart`。缺的：分区和搜索的预检（功能没做）；网络恢复后自动重新加载（`room_grid.dart:270`）没有用例。
 - 真机：[CHECKLIST](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 1 节第 1 条（WLAN 和移动数据下进直播间，移动数据用“移动数据清晰度”）；第 5 节第 6 条（播放代理指向局域网代理）、第 8 条（本地网络权限：投屏、设备同步、局域网直播源）——S02.4、O04.1。
 
 ## 路线

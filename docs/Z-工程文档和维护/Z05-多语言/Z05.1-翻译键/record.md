@@ -9,7 +9,7 @@
 
 | 编号 | 做了没有 | 偏差和原因 |
 |---|---|---|
-| c1 列运行时键 | 做了 | 清单在 `apps/swipe_world/test/i18n_runtime_keys.dart`：21 条拼键规则，展开成 227 个键（197 个在翻译文件里；没有的 30 个都属于有回退的“可选”规则：`audience_*_detail`、`popular_scope_*` 只给部分平台写了）。取值直接用代码里的枚举和表（`LogLevel.values`、`PortraitDisplayMode.values`、`LocalCatalog`、`SearchCapabilities`、`TwitchLanguagesTile.languages`、`RefreshRateTile.options()`、`SiteIds.supported` 加 `SiteIds.retired`、`PlayerErrorType.values`）；`room_mark_*` 的对照表是私有的，用“把每个键原样返回”的文字表调 `restrictionLabel`、`restrictionReason` 拿到；字号页的 5 个键在私有表里，从 `appearance_pages.dart` 源码读。brief 说 19 处，现在 `lib/` 里拼键的字面量还有 `popular_scope_*`、`local_currency_*`、`local_level_*`、`*_title`、`*_desc`（字号页），一并列入 |
+| c1 列运行时键 | 做了 | 清单在 `apps/swipe_flow/test/i18n_runtime_keys.dart`：21 条拼键规则，展开成 227 个键（197 个在翻译文件里；没有的 30 个都属于有回退的“可选”规则：`audience_*_detail`、`popular_scope_*` 只给部分平台写了）。取值直接用代码里的枚举和表（`LogLevel.values`、`PortraitDisplayMode.values`、`LocalCatalog`、`SearchCapabilities`、`TwitchLanguagesTile.languages`、`RefreshRateTile.options()`、`SiteIds.supported` 加 `SiteIds.retired`、`PlayerErrorType.values`）；`room_mark_*` 的对照表是私有的，用“把每个键原样返回”的文字表调 `restrictionLabel`、`restrictionReason` 拿到；字号页的 5 个键在私有表里，从 `appearance_pages.dart` 源码读。brief 说 19 处，现在 `lib/` 里拼键的字面量还有 `popular_scope_*`、`local_currency_*`、`local_level_*`、`*_title`、`*_desc`（字号页），一并列入 |
 | c1 变量传参 | 做了 | 226 处 `i18n(变量)` 的来源：设置目录（`settingsCatalog` 的标题、说明、分组，`SettingsArea`、`SettingsSection`、`SettingsSubpage` 的标题，`settingsGroupNotes`）、本地互动的平台包和礼物、搜索的平台说明，三张表都由测试遍历检查；其余是三元式和 switch 里的字面键，算字面引用 |
 | c2 核对 18 个键 | 做了 | 见下表：18 个都不能被任何规则拼出来，`lib/`、`test/`、`integration_test/`、`packages/*/lib`、`packages/*/test`、`tools/` 里都没有出现 |
 | c3 删除 | **没删，等维护者** | D-024（“翻译键这次不再清理”）没有解除，brief 写明删除前要维护者确认。现在的做法是“标记”：18 个键写进 `keptUnusedKeys`（注明 A08.5 留下、等 D-024），测试要求“没人用的键必须在这张表里”。维护者同意后：两份翻译文件删这 18 行、表里删同样 18 行，测试会核对两边一致 |
@@ -46,8 +46,8 @@
 
 ## 改了哪些文件
 
-- `apps/swipe_world/test/i18n_runtime_keys.dart`（新）：拼键规则、表里的键、不是翻译键的拼接字面量、留着的不用的键、扫描函数。
-- `apps/swipe_world/test/i18n_test.dart`：新增 4 个用例。
+- `apps/swipe_flow/test/i18n_runtime_keys.dart`（新）：拼键规则、表里的键、不是翻译键的拼接字面量、留着的不用的键、扫描函数。
+- `apps/swipe_flow/test/i18n_test.dart`：新增 4 个用例。
 - 翻译文件、`lib/` 都没改。
 
 ## 新的检查（以后谁清理翻译键都会被拦住）
@@ -59,7 +59,7 @@
 | `Z05.1: every key is asked for, or kept on purpose` | 出现新的没人用的键（要么删、要么登记到 `keptUnusedKeys` 写明原因）；登记了却又被用上、或已经删掉的键 |
 | `Z05.1: translation files are sorted by key and indented with four spaces` | 两份文件顺序乱、缩进不是 4 空格、末尾换行变了 |
 
-“有人用”的判断：`apps/swipe_world/lib`、`packages/*/lib` 里用引号写出的字符串，加上规则展开的键。所以写在常量、switch、三元式里的键都算在用。
+“有人用”的判断：`apps/swipe_flow/lib`、`packages/*/lib` 里用引号写出的字符串，加上规则展开的键。所以写在常量、switch、三元式里的键都算在用。
 
 ## 测试
 
@@ -74,4 +74,4 @@
 
 - 做完的阶段：第 1 阶段（列出拼接键，测试）、第 2 阶段（核对 18 个键）。
 - 第 3 阶段：等维护者决定 D-024 是否解除；解除后删 18 个键只需改两份翻译文件和 `keptUnusedKeys`。
-- 和 Z05.2 的核对：Z05.2 加回的键写在 `apps/swipe_world/lib/shared/rooms/platform_texts.dart` 的表里（字面引用），本任务的“有人用”检查自动认得。
+- 和 Z05.2 的核对：Z05.2 加回的键写在 `apps/swipe_flow/lib/shared/rooms/platform_texts.dart` 的表里（字面引用），本任务的“有人用”检查自动认得。

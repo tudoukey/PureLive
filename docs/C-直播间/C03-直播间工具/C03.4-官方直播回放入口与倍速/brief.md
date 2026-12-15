@@ -24,4 +24,4 @@
 
 ## 实现和验证入口
 
-先读AGENTS.md、MAINTENANCE.md、docs/PROCESS.md、docs/specs/ENGINEERING.md与UI.md；代码在packages/live_vod、packages/live_danmaku、apps/swipe_world/lib/features/replay、shared/rooms/archive和live_play。先运行对应包测试，再运行完整门禁。不得把在线请求放入测试。
+先读AGENTS.md、MAINTENANCE.md、docs/PROCESS.md、docs/specs/ENGINEERING.md与UI.md；代码在packages/live_vod、packages/live_danmaku、apps/swipe_flow/lib/features/replay、shared/rooms/archive和live_play。先运行对应包测试，再运行完整门禁。不得把在线请求放入测试。

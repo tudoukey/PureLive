@@ -18,7 +18,7 @@
 
 ## 现状（读代码得出）
 
-- `apps/swipe_world/lib/features/live_play/local_interaction/local_composer.dart`：`LocalDanmakuComposer`（`:49`）、窄于 180 收成按钮（`:26`）、`LocalComposerChatStar`（`:488`）；`TextField`（`:280-300`）。
+- `apps/swipe_flow/lib/features/live_play/local_interaction/local_composer.dart`：`LocalDanmakuComposer`（`:49`）、窄于 180 收成按钮（`:26`）、`LocalComposerChatStar`（`:488`）；`TextField`（`:280-300`）。
 - `logic/local_room_session.dart` 的 `sendChat`；`features/live_play/danmaku/message_panel.dart`（本地弹幕的面板）。
 - 设置页 `local_interaction/local_interaction_settings_page.dart`（五组，`:64-186`）。
 
@@ -47,7 +47,7 @@
 ## 测试
 
 - `packages/live_store/test/`：新设置默认空、20 条和 100 字上限、备份往返。
-- `apps/swipe_world/test/features/live_play/local_interaction_test.dart`：焦点时出现、没内容不出现；最近 5 条去重；点了发出、长按放进输入框；三处输入框；存为常用语；设置页加、删、撤销、排序。
+- `apps/swipe_flow/test/features/live_play/local_interaction_test.dart`：焦点时出现、没内容不出现；最近 5 条去重；点了发出、长按放进输入框；三处输入框；存为常用语；设置页加、删、撤销、排序。
 
 ## 真机验证（维护者在 K90 上做）
 
@@ -63,7 +63,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；`apps/swipe_world` 全部 `flutter test`；推送前 `bash tools/gate/gate.sh --all`。
+- `source ~/tools/swipeflow-env.sh`；`apps/swipe_flow` 全部 `flutter test`；推送前 `bash tools/gate/gate.sh --all`。
 - 分支 `ai/D08.2`；提交信息以 `[D08.2]` 开头（英文）；不推 master。
 
 ## 停下时（额度或时间不够）

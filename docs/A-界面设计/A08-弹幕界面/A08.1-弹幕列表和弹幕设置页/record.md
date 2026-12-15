@@ -3,7 +3,7 @@
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A08-弹幕界面/A08.1-弹幕列表和弹幕设置页/README.md](README.md)（第 1 版，用户 2026-10-01 确认全部设计；待选 E1～E4 按建议 A 做）
 - 范围：弹幕列表、醒目留言、弹幕设置标签、屏蔽管理，以及它们的各种状态；宽屏、手机横屏（不是全屏时）用同一套标签
-- 改动的目录：`apps/swipe_world/lib/features/live_play/`、`apps/swipe_world/lib/shared/danmaku/`（新增可复用组件）、`packages/live_core`（只加平台能力标记）、`packages/live_ui`（只做添加）、翻译文件、门禁基线、文档
+- 改动的目录：`apps/swipe_flow/lib/features/live_play/`、`apps/swipe_flow/lib/shared/danmaku/`（新增可复用组件）、`packages/live_core`（只加平台能力标记）、`packages/live_ui`（只做添加）、翻译文件、门禁基线、文档
 - 和同时进行的任务的分工：竖屏、横屏全屏、宽屏的排法（A07.2–A07.5）不在这里改；本地互动（A08.2）的输入框、“本地”标签和徽章留给 A08.2，列表行组件留了显示标签的位置（`ChatLineView.tag`）
 - 没有改原生部分，没有构建 APK，没有往手机安装
 
@@ -84,7 +84,7 @@
 | `live_play_room_test` 弹幕列表 | 弹幕服务器连上后马上能看到系统消息小标签 | 先显示“还没有弹幕”状态，第一条弹幕后才看到列表和小标签 | c2：第一条之前在中间显示状态 |
 | `live_play_room_test` 卡片样式、`live_play_more_page_test` 礼物开关 | 滚到“卡片”“在聊天列表显示礼物”后直接点 | 先 `ensureVisible` 再点 | c9：列表样式改成整行分段按钮、后面多了“小窗弹幕”，滚动停的位置变了 |
 
-- 全部测试：`apps/swipe_world` 310 个通过（含 A07.7 的新测试）；`flutter analyze` 无问题；`check_ui_structure.py` 通过。
+- 全部测试：`apps/swipe_flow` 310 个通过（含 A07.7 的新测试）；`flutter analyze` 无问题；`check_ui_structure.py` 通过。
 
 ## 没做的和原因
 

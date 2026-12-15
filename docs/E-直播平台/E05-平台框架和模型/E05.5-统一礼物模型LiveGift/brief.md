@@ -34,7 +34,7 @@
 ## 范围
 
 - 可以改：`packages/live_core/lib/src/`（新文件 `live_gift.dart`、`live_message.dart` 注释、`live_core.dart` 导出）；`packages/live_danmaku/lib/src/sites/` 里上面 9 个平台的礼物类和礼物文字；`fixtures/*/danmaku/*/expected.json`（只更新礼物的部分）；对应测试。
-- 不能改：聊天、醒目留言、通知的解析；界面（`apps/swipe_world/lib/`，除非编译需要）；过滤链；设置；版本号。
+- 不能改：聊天、醒目留言、通知的解析；界面（`apps/swipe_flow/lib/`，除非编译需要）；过滤链；设置；版本号。
 
 ## 方案和阶段
 
@@ -47,7 +47,7 @@
 
 - 新 `packages/live_core/test/live_gift_test.dart`：字段默认值；`giftTierOf` 每种单位的门槛边界（9.99 元、10 元、100 元）；免费一律 `normal`。
 - `packages/live_danmaku/test/sites/` 各平台：礼物消息的 `data is LiveGift`、`comboKey`、`unit`、`kind`；哔哩哔哩上舰是 `membership`；克拉克拉、niconico、Kick 的 `message` 不含送礼人。
-- `apps/swipe_world/test/features/live_play/` 里礼物行的现有测试照样通过（文字变了的跟着改）。
+- `apps/swipe_flow/test/features/live_play/` 里礼物行的现有测试照样通过（文字变了的跟着改）。
 - 不访问真实平台；用样本时间的测试固定“现在”（D-017）。
 
 ## 真机验证（维护者在 K90 上做）
@@ -65,7 +65,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；改过的包跑 `dart format --output=none --set-exit-if-changed .`、`dart analyze`、`dart test`；`python3 tools/docs/docs.py --check`；推送前 `bash tools/gate/gate.sh --all`。
+- `source ~/tools/swipeflow-env.sh`；改过的包跑 `dart format --output=none --set-exit-if-changed .`、`dart analyze`、`dart test`；`python3 tools/docs/docs.py --check`；推送前 `bash tools/gate/gate.sh --all`。
 - 分支 `ai/E05.5` 或本机工作区；提交信息以 `[E05.5]` 开头（英文）；不推 master。
 
 ## 停下时（额度或时间不够）

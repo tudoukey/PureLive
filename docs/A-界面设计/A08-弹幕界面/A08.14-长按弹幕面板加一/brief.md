@@ -17,7 +17,7 @@
 
 ## 现状（读代码得出）
 
-- `apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart`：`RoomMessagePanel`（`:50`），复制 `:181-183`，屏蔽此用户 `:193`（`!message.isLocal` 才有），屏蔽关键词 `:207`，第二页 `_KeywordPage`（`:219`）。
+- `apps/swipe_flow/lib/features/live_play/danmaku/message_panel.dart`：`RoomMessagePanel`（`:50`），复制 `:181-183`，屏蔽此用户 `:193`（`!message.isLocal` 才有），屏蔽关键词 `:207`，第二页 `_KeywordPage`（`:219`）。
 - `features/live_play/local_interaction/local_interaction_scope.dart`：`localInteractionAvailable`（`:33`）、`LocalRoomScope`。
 - `features/live_play/local_interaction/logic/local_room_session.dart`：`sendChat`（空文字或关着时返回 false）。
 - 面板打开的地方：列表 `chat_list.dart:611-619`；画面 `player/player_view.dart` 的 `_openMessage`（`:452`）。
@@ -43,7 +43,7 @@
 
 ## 测试
 
-- `apps/swipe_world/test/features/live_play/`（`live_play_popups_test.dart` 或 `local_interaction_test.dart`）：平台弹幕的面板有这一行、位置在复制下面；点了列表多一条本地弹幕、内容一样、`isLocal`；本地弹幕的面板叫“再发一次”；本地互动关着没有；礼物行的面板没有；画面点按打开的面板也有。
+- `apps/swipe_flow/test/features/live_play/`（`live_play_popups_test.dart` 或 `local_interaction_test.dart`）：平台弹幕的面板有这一行、位置在复制下面；点了列表多一条本地弹幕、内容一样、`isLocal`；本地弹幕的面板叫“再发一次”；本地互动关着没有；礼物行的面板没有；画面点按打开的面板也有。
 
 ## 真机验证（维护者在 K90 上做）
 
@@ -59,7 +59,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；`apps/swipe_world` 全部 `flutter test`；推送前 `bash tools/gate/gate.sh --all`。
+- `source ~/tools/swipeflow-env.sh`；`apps/swipe_flow` 全部 `flutter test`；推送前 `bash tools/gate/gate.sh --all`。
 - 分支 `ai/A08.14`；提交信息以 `[A08.14]` 开头（英文）；不推 master。
 
 ## 停下时（额度或时间不够）

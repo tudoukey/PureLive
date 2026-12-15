@@ -121,7 +121,7 @@
 |---|---|
 | Android 手机 | 界面刷新率、启动动画、更新、定时退出；横屏最宽 720 居中 |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 最宽 720 居中；Windows 多开机启动、开机窗口尺寸、关闭窗口时、新建独立播放窗口；Linux、macOS 照 v3 没有界面刷新率和这几项（是否加归 A16.1）；悬停高亮、Tab 和方向键移动、空格切换开关 |
-| 电视 | A17.9：SwipeWorld_TV 的 `general_settings_section.dart`、`refresh_settings_section.dart`、`proxy_settings_section.dart`、`platform_settings_section.dart`，同一个行组件和对话框的电视样式 |
+| 电视 | A17.9：SwipeFlow_TV 的 `general_settings_section.dart`、`refresh_settings_section.dart`、`proxy_settings_section.dart`、`platform_settings_section.dart`，同一个行组件和对话框的电视样式 |
 | 苹果平台 | iOS、iPadOS 同 Android 手机，照 v3 没有界面刷新率；macOS 同 Linux |
 
 ## 待选
@@ -150,7 +150,7 @@
 
 **实现**（详见 [record.md](record.md)；2026-10-02，和 A11.3、A11.5 同一批：提交 `6b87e96f9`，合并 `ccd54d3c7`“Merge U.6c-e: playback, general and data settings”；登记表记的是 `e9e41d557`（记录））
 
-| 编号 | 做到 | 现在的代码（`apps/swipe_world/lib/features/settings/` 省略前缀） |
+| 编号 | 做到 | 现在的代码（`apps/swipe_flow/lib/features/settings/` 省略前缀） |
 |---|---|---|
 | d1 | ✅ | 四页：通用 `settings_catalog.dart:1341`、平台 `:537`、刷新 `:600`、网络 `:1463`；键都没改；开机启动、开机窗口尺寸、关闭窗口时、新建独立播放窗口只在 Windows（`_windows`，Linux、macOS 照 v3 没有）；界面刷新率在 Android、Windows 和高刷 iPhone / iPad（`_refreshRate`，`SettingsEnv.fastDisplay`） |
 | d2 | ✅ | 通用页：显示 `:1342`（界面刷新率）→ 启动 `:1376`（开机启动、开机窗口尺寸、启动动画）→ 更新 `:1401`（自动检查更新、GitHub 更新源）→ 窗口 `:1417`（关闭窗口时、新建独立播放窗口）→ 定时退出 `:1436`（应用定时退出、退出前等待时间） |
@@ -174,6 +174,6 @@
 
 **验证**
 
-- 自动测试：`apps/swipe_world/test/features/settings/settings_general_test.dart`（当时 9 个，现在 10 个用例声明）：手机通用页各组和行序、刷新率档位在右边和 Hz 说明、对话框选档；定时退出（剩余时间、快捷时长、关掉停止）；Windows（五组、关闭窗口时三选一写两个键、窗口尺寸预设高亮、超出范围、应用和提示）；iOS 高刷才显示刷新率；平台页、图标、搜索和空结果、选平台、标签跳路由；刷新页（变灰写原因、12 档对话框、计数加减）；按住连续加；网络页（关着时变灰、输入保存、端口红字不保存、窄屏上下排、宽屏并排）。刷新率的帧率声明和限速提示另在 `match_frame_rate_test.dart`、`refresh_rate_limited_test.dart`（R02）。
+- 自动测试：`apps/swipe_flow/test/features/settings/settings_general_test.dart`（当时 9 个，现在 10 个用例声明）：手机通用页各组和行序、刷新率档位在右边和 Hz 说明、对话框选档；定时退出（剩余时间、快捷时长、关掉停止）；Windows（五组、关闭窗口时三选一写两个键、窗口尺寸预设高亮、超出范围、应用和提示）；iOS 高刷才显示刷新率；平台页、图标、搜索和空结果、选平台、标签跳路由；刷新页（变灰写原因、12 档对话框、计数加减）；按住连续加；网络页（关着时变灰、输入保存、端口红字不保存、窄屏上下排、宽屏并排）。刷新率的帧率声明和限速提示另在 `match_frame_rate_test.dart`、`refresh_rate_limited_test.dart`（R02）。
 - 真机：记录里没有 K90 结果；界面刷新率一行属于 R02.2（待真机）的范围。登记表是“完成”，问题见[子分类页](../README.md)“已知问题”；建议 [S03.1](../../../S-质量和验证/S03-统一验证/S03.1-统一验证/README.md) 补看：设置 → 通用（刷新率对话框、定时退出的剩余时间）、平台显示与授权（首选平台搜索）、刷新设置（关掉自动刷新后间隔变灰、并发数按住连续加）、网络与代理设置（端口输 70000 时红字）；Windows 的窗口项等 X01 开工时看。
 - 留下的问题和去向：macOS 的“登录时打开”、Mac 上隐藏“关闭窗口时”→ A18.2；Linux、macOS 是否加开机启动和关窗口选择 → X 组（A16.1 的后续）。

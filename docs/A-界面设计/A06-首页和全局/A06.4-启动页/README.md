@@ -124,13 +124,13 @@
 
 | 编号 | 做到 | 现在的代码和说明 |
 |---|---|---|
-| c1 | ✅ | `apps/swipe_world/lib/features/splash/splash_page.dart`：起点 `splashInitialLocation`（`:16-17`）；1 秒 `duration`（`:33`）；离开时等 `AppStartup.followCheck` 最多 `splashFollowWait`（`app/startup.dart:21`，350 毫秒；`splash_page.dart:72-82`）；去掉了 v4 原来多加的一行“刷界”（v3 没有）；图标 150（v4 原来 132） |
+| c1 | ✅ | `apps/swipe_flow/lib/features/splash/splash_page.dart`：起点 `splashInitialLocation`（`:16-17`）；1 秒 `duration`（`:33`）；离开时等 `AppStartup.followCheck` 最多 `splashFollowWait`（`app/startup.dart:21`，350 毫秒；`splash_page.dart:72-82`）；去掉了 v4 原来多加的一行“刷流”（v3 没有）；图标 150（v4 原来 132） |
 | c2 | ✅ | `SplashPage.animation` 400 毫秒（`:42`），`Curves.decelerate`，0.9→1（`:49-55`） |
 | c3 | ✅ | 渐变 表面色 → 表面色（45%）→ 主色容器（浅色 70%、深色 45%，叠在表面色上），方向照效果图的 160°（`:109-124`） |
 | c4 | ✅ | 宽 200、高 4、主色、底轨主色 15%（`:156-165`） |
 | c5 | ✅ | 间距 16（`:143`），文字 20 号 600 字重，进度条在文字下 32（`:155`） |
 | c6 | ✅ | 点一下（`:108`）；电脑上按任意键也直接进（`_onKey` `:84-88`） |
-| c7 | ✅ | `apps/swipe_world/lib/shared/app_prompts.dart` 的 `AppPrompts`（`:26`）：应用自己弹的提示（`AppPromptKind.share` 口令导入、`update` 新版本，`:9-15`）排一个队，同一时间只开一个，几个同时等时口令导入先；一个提示可以带“时机”（新版本的时机是首页在最上面，`features/version/update_prompt.dart` 的 `ready`）。页面或对话框每变一次（`liveRouteObserver`，`:29`）、一个提示关掉一帧以后，重新看等着的提示能不能弹——所以口令导入点“进入房间”后，新版本会等直播间盖上去再判断，回到首页才弹 |
+| c7 | ✅ | `apps/swipe_flow/lib/shared/app_prompts.dart` 的 `AppPrompts`（`:26`）：应用自己弹的提示（`AppPromptKind.share` 口令导入、`update` 新版本，`:9-15`）排一个队，同一时间只开一个，几个同时等时口令导入先；一个提示可以带“时机”（新版本的时机是首页在最上面，`features/version/update_prompt.dart` 的 `ready`）。页面或对话框每变一次（`liveRouteObserver`，`:29`）、一个提示关掉一帧以后，重新看等着的提示能不能弹——所以口令导入点“进入房间”后，新版本会等直播间盖上去再判断，回到首页才弹 |
 | c8 | — | 交给 A14.1（任务书要求不做） |
 | 各客户端 | ✅ | 状态栏透明、图标跟深浅色：`AnnotatedRegion`（`:95-98`）；它带进来的导航栏样式问题见 A06.5 |
 
@@ -139,6 +139,6 @@
 
 **验证**
 
-- 自动测试：`apps/swipe_world/test/features/splash/splash_page_test.dart` 3 → 7 个（现在）：起点按设置；1 秒后进首页；点按跳过；电脑按任意键跳过；0.4 秒内透明度只增、放大不超过 1、0.4 秒时完整；图标 150、文字在图标下 16、进度条 200 宽在文字下 32、主色和 15% 底轨、没有“刷界”；浅色和深色的背景都取主题颜色（没有 3.x 的青色）。`apps/swipe_world/test/shared/app_prompts_test.dart` 的排队部分 2 个（第二个提示等第一个关掉、口令导入插到新版本前面；没到时机的提示在页面变化后才弹）；`update_dialogs_test.dart` 里“另一个页面在上面时新版本不弹，回到首页才弹”1 个。
+- 自动测试：`apps/swipe_flow/test/features/splash/splash_page_test.dart` 3 → 7 个（现在）：起点按设置；1 秒后进首页；点按跳过；电脑按任意键跳过；0.4 秒内透明度只增、放大不超过 1、0.4 秒时完整；图标 150、文字在图标下 16、进度条 200 宽在文字下 32、主色和 15% 底轨、没有“刷流”；浅色和深色的背景都取主题颜色（没有 3.x 的青色）。`apps/swipe_flow/test/shared/app_prompts_test.dart` 的排队部分 2 个（第二个提示等第一个关掉、口令导入插到新版本前面；没到时机的提示在页面变化后才弹）；`update_dialogs_test.dart` 里“另一个页面在上面时新版本不弹，回到首页才弹”1 个。
 - 真机：[S02.2](../../../S-质量和验证/S02-真机验证/S02.2-K90冒烟/record.md) 记了冷启动 `am start -W` 198 毫秒、没有错误日志；启动页的样子（主题背景、动画、进度条）和两个提示的排队没有在真机上逐项看。
 - 留下的问题和去向：系统启动画面同底色 → A14.1；启动页带进来的黑色导航栏和浅色导航栏图标 → [A06.5](../A06.5-首页状态栏和导航栏颜色/README.md)；剪贴板口令和新版本先后的真机验证 → S02.6（[CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 4 节第 11 条）。

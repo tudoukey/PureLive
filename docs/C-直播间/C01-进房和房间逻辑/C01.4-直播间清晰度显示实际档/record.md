@@ -17,17 +17,17 @@
 
 ## 根因
 
-- `packages/live_core/lib/src/live_site.dart:223-239`（改之前）的 `resolveAppliedPlayQuality` 遇到“平台确认的编号不在列表里”时退回请求的那一项并标未确认；直播间 `apps/swipe_world/lib/features/live_play/logic/room_controller.dart:512`（改之前）、多画面 `multiview_controller.dart:595` 直接用它，所以显示“原画?”。录制在 H01.3 时另外加了一层 `servedQuality`（`packages/live_record/lib/src/resolver.dart:359-375`），按平台编号命名成“超清”，两边规则分叉。
+- `packages/live_core/lib/src/live_site.dart:223-239`（改之前）的 `resolveAppliedPlayQuality` 遇到“平台确认的编号不在列表里”时退回请求的那一项并标未确认；直播间 `apps/swipe_flow/lib/features/live_play/logic/room_controller.dart:512`（改之前）、多画面 `multiview_controller.dart:595` 直接用它，所以显示“原画?”。录制在 H01.3 时另外加了一层 `servedQuality`（`packages/live_record/lib/src/resolver.dart:359-375`），按平台编号命名成“超清”，两边规则分叉。
 - 提示：`room_controller.dart:515`（改之前）只在 `userChoice && playing != index` 时提示；进房不提示，列表外的档 `playing == index` 也不提示。
 
 ## 改了哪些文件
 
 - `packages/live_core/lib/src/live_site.dart`：加 `resolveServedPlayQuality`。
 - `packages/live_record/lib/src/resolver.dart`：`servedQuality` 转调新函数。
-- `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`：`_openQuality` 用新函数；进房提示一次。
-- `apps/swipe_world/lib/features/multiview/logic/multiview_controller.dart`：`_openQuality` 用新函数；提示条件改成按 `selectionId` 比。
+- `apps/swipe_flow/lib/features/live_play/logic/room_controller.dart`：`_openQuality` 用新函数；进房提示一次。
+- `apps/swipe_flow/lib/features/multiview/logic/multiview_controller.dart`：`_openQuality` 用新函数；提示条件改成按 `selectionId` 比。
 - 电视直播间用的也是 `LiveRoomController`，不用另改。
-- 测试：`packages/live_core/test/live_site_test.dart`、`apps/swipe_world/test/features/live_play/live_play_controller_test.dart`、`apps/swipe_world/test/features/multiview/multiview_controller_test.dart`。
+- 测试：`packages/live_core/test/live_site_test.dart`、`apps/swipe_flow/test/features/live_play/live_play_controller_test.dart`、`apps/swipe_flow/test/features/multiview/multiview_controller_test.dart`。
 
 ## 新设置、翻译键、门禁基线
 
@@ -39,7 +39,7 @@
   - `live_core`：`C01.4: the served quality` 4 个（在列表里、列表外且确认、没确认（含编号为空）、`appliedQuality`）。改之前编译失败（没有这个函数）。
   - 应用：“a Bilibili guest in a room listing 原画 only sees the 超清 it is served, told once”（哔哩哔哩游客样本 `S06-live`、`S07-guest-qn0` 改写成只列 10000、`S07-guest-qn10000`、`S09-guest` 等；进房显示“超清”、确认、提示一次；`load()` 再进一次不再提示）——改之前是“原画?”，失败。“a quality the platform did not confirm keeps the request, unconfirmed, without a toast”（改之前也通过，保护验收 2）。多画面“C01.4: a cell names a served quality outside the list…”——改之前是“原画?”，失败。
   - 改：“a quality the platform downgrades shows the quality really played”：进房现在提示一次，手动选档再提示一次。
-- `packages/live_core` 3649 个、`packages/live_record` 61 个、`apps/swipe_world` 915 个全部通过；format、`dart analyze --fatal-infos` 无问题。
+- `packages/live_core` 3649 个、`packages/live_record` 61 个、`apps/swipe_flow` 915 个全部通过；format、`dart analyze --fatal-infos` 无问题。
 
 ## 真机上要看的
 

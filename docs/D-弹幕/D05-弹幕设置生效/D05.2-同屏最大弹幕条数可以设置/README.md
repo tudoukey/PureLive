@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：功能
-- 来源：新功能提议 [V01.4](../../../V-需求和反馈/V01-新功能提议/V01.4-同屏最大弹幕条数可以设置/README.md)（D-036 同意做）；上游 SwipeWorld_TV `9a7bb104`
+- 来源：新功能提议 [V01.4](../../../V-需求和反馈/V01-新功能提议/V01.4-同屏最大弹幕条数可以设置/README.md)（D-036 同意做）；上游 SwipeFlow_TV `9a7bb104`
 - 相关：决定 D-036（默认 48）、D-003（设计由维护者选）、D-018（新设置只加不改）；弹幕设置界面 A08.5（设置里的弹幕页和直播间同一个组件）；飞行弹幕引擎 [D03](../../D03-飞行弹幕引擎/README.md)；任务书 [brief.md](brief.md)、记录 [record.md](record.md)
 
 ## 目标
@@ -11,7 +11,7 @@
 
 ## 3.x 和现状
 
-| 方面 | 3.x（`v3.2.11:lib/`） | 改之前（`apps/swipe_world/lib/`） | 要做到 |
+| 方面 | 3.x（`v3.2.11:lib/`） | 改之前（`apps/swipe_flow/lib/`） | 要做到 |
 |---|---|---|---|
 | 直播间画面 | `modules/live_play/widgets/video_player/video_controller_panel.dart:801`：`maxVisibleCount: 48` | `features/live_play/player/player_view.dart` 的 `_danmaku` 不传 `maxVisible`，用 `DanmakuOverlay` 默认 48 | 传 `Settings.danmakuMaxVisibleCount` |
 | 多画面 | `modules/multiview/multiview_page.dart:1309`：48 | `features/multiview/multiview_page.dart` 不传，48 | 跟设置（V01.4 c4 选 A） |

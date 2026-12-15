@@ -17,7 +17,7 @@
 
 | 方面 | 4.1.0（Y01.5） | 4.2.0（本任务） |
 |---|---|---|
-| 版本 | `4.1.0+5003` | `4.2.0+5004`：`apps/swipe_world/pubspec.yaml:5`、`features/version/app_version.dart:5`、`:8` |
+| 版本 | `4.1.0+5003` | `4.2.0+5004`：`apps/swipe_flow/pubspec.yaml:5`、`features/version/app_version.dart:5`、`:8` |
 | versionCode | arm64 7003、v7a 6003、x86_64 9003 | arm64 7004、v7a 6004、x86_64 9004 |
 | 签名 | 维护者调试密钥，证书 SHA-256 `1e832295…7ff7b9` | 同一把密钥（D-006） |
 | 数据库 | `schemaVersion` 1 → 2 | 不变 |

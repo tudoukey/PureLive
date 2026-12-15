@@ -46,8 +46,8 @@ v4 现在（2026-10-01 核对）：导航图标已和 v3 一样；其余差异�
 
 | v3 | v4 |
 |---|---|
-| `lib/modules/home/*` | `apps/swipe_world/lib/features/home/*` |
-| `lib/common/widgets/menu_button.dart`、`common_appbar_actions.dart` | `apps/swipe_world/lib/features/home/`、`lib/shared/` 里的对应部件 |
+| `lib/modules/home/*` | `apps/swipe_flow/lib/features/home/*` |
+| `lib/common/widgets/menu_button.dart`、`common_appbar_actions.dart` | `apps/swipe_flow/lib/features/home/`、`lib/shared/` 里的对应部件 |
 
 ## 2. 热门
 

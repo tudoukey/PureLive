@@ -267,17 +267,17 @@ void main() {
 
   test('files are written through .part and replace the old one', () async {
     final dir = await Directory.systemTemp.createTemp('live_store_backup_');
-    final file = File(p.join(dir.path, 'swipeworld_backup.txt'));
+    final file = File(p.join(dir.path, 'swipeflow_backup.txt'));
     await BackupService.writeFile(file, {'backupVersion': 4});
     await BackupService.writeFile(file, {'backupVersion': 4, 'app': <String, Object?>{}});
     expect(await BackupService.readFile(file), containsPair('app', <String, Object?>{}));
-    expect(dir.listSync().map((e) => p.basename(e.path)), ['swipeworld_backup.txt']);
+    expect(dir.listSync().map((e) => p.basename(e.path)), ['swipeflow_backup.txt']);
     await dir.delete(recursive: true);
   });
 
   test('a written file is gzipped and much smaller than its JSON', () async {
     final dir = await Directory.systemTemp.createTemp('live_store_gzip_');
-    final file = File(p.join(dir.path, 'swipeworld_backup.json.gz'));
+    final file = File(p.join(dir.path, 'swipeflow_backup.json.gz'));
     final data = {
       'backupVersion': 4,
       ...v3Backup(),
@@ -298,7 +298,7 @@ void main() {
 
   test('a 3.x plain .txt file still reads', () async {
     final dir = await Directory.systemTemp.createTemp('live_store_plain_');
-    final file = File(p.join(dir.path, 'swipeworld_2026-01-01T00_00_00.txt'));
+    final file = File(p.join(dir.path, 'swipeflow_2026-01-01T00_00_00.txt'));
     await file.writeAsString(const JsonEncoder.withIndent('  ').convert(v3Backup()));
     expect(await BackupService.readFile(file), containsPair('backupVersion', 3));
     await dir.delete(recursive: true);

@@ -19,7 +19,7 @@
 | 快手：有本场直播的 `liveStreamId` 时 App 地址 `kwai://liveaggregatesquare?liveStreamId=…&recoStreamId=…&recoLiveStreamId=…&liveSquareSource=28&path=…&mt_product=H5_OUTSIDE_CLIENT_SHARE`，没有时只开网页 | `modules/live_play/services/room_external_opener.dart:193-200` |
 | Android 上先试 App，打不开提示后开网页 | `room_external_opener.dart:228-240` |
 | 切换直播间对话框标题右边有刷新按钮，刷新中变灰；发 `refresh_favorite_rooms`，关注页静默做一次全部刷新；刷完列表更新 | `modules/live_play/dialogs/play_other.dart:37`、`:117-136`；`modules/favorite/favorite_controller.dart:172-181`、`:238-240` |
-| 直播间打开时让原生接管返回（`swipe_world/predictive_back` 的 `setEnabled`），关闭时放开；原生的返回到了：上面有对话框或弹层先关它，全屏等呈现先退出，否则退出直播间 | `modules/live_play/services/android_predictive_back_service.dart:7-49`、`widgets/layout/live_play_back_scope.dart:36-116` |
+| 直播间打开时让原生接管返回（`swipe_flow/predictive_back` 的 `setEnabled`），关闭时放开；原生的返回到了：上面有对话框或弹层先关它，全屏等呈现先退出，否则退出直播间 | `modules/live_play/services/android_predictive_back_service.dart:7-49`、`widgets/layout/live_play_back_scope.dart:36-116` |
 
 ## v4 现在
 
@@ -69,9 +69,9 @@
 
 - 提交：代码 `df6e2cf2a`（`feat(live_play): portrait hint, Kuaishou app link, switcher refresh, back, player standby (F.1b-F.1d)`），合并 `d53df6d71`（2026-10-02）；登记表写的 `7b37e6f5f` 是记录的提交。逐条见 [record.md](record.md)。
 - c1～c3 都做到，没有偏差。原生没有改（通道、`onBackPressed`、`PRIORITY_OVERLAY` 注册在 I01.1 时就在 `MainActivity.kt` 里）。
-- 现在的位置（`apps/swipe_world/lib/` 下）：c1 在 `features/live_play/buttons/room_menu_button.dart:55-83`（`externalRoomTarget` 的快手分支、`kuaishouStreamId`、`kuaishouAppLink`）；c2 当时在 `dialogs/room_switcher.dart`，A07.13 把切换直播间改成面板后，刷新在 `features/live_play/switch_room/room_switch_panel.dart` 的 `FollowsRefresher`（:22）、`RoomSwitchPanel.follows`（:110）、`_RefreshButton`（:409，另显示上次刷新时间和失败数，B05），`app/app.dart:86` 接到关注的 `refreshAll(visible: false)`；c3 在 `features/live_play/logic/predictive_back.dart` 和 `live_play_page.dart:262`（持有）、`:451`（放开）、`:646`（`_nativeBack`）。
+- 现在的位置（`apps/swipe_flow/lib/` 下）：c1 在 `features/live_play/buttons/room_menu_button.dart:55-83`（`externalRoomTarget` 的快手分支、`kuaishouStreamId`、`kuaishouAppLink`）；c2 当时在 `dialogs/room_switcher.dart`，A07.13 把切换直播间改成面板后，刷新在 `features/live_play/switch_room/room_switch_panel.dart` 的 `FollowsRefresher`（:22）、`RoomSwitchPanel.follows`（:110）、`_RefreshButton`（:409，另显示上次刷新时间和失败数，B05），`app/app.dart:86` 接到关注的 `refreshAll(visible: false)`；c3 在 `features/live_play/logic/predictive_back.dart` 和 `live_play_page.dart:262`（持有）、`:451`（放开）、`:646`（`_nativeBack`）。
 - 记录里“换房间时新页面先打开、旧页面后关闭”的情况：A07.13 之后换房间在同一个页面里进行，持有者不变；从别处（例如通知）打开另一个直播间时仍是新页面先持有、旧页面后放开，`release` 只放自己持有的，照样成立。
-- 测试：`apps/swipe_world/test/features/live_play/room_extras_test.dart` 的“F.1c”组 4 个（记录写 5 个，其中刷新按钮的部分后来随 A07.13 搬进 `room_switch_test.dart`）。
+- 测试：`apps/swipe_flow/test/features/live_play/room_extras_test.dart` 的“F.1c”组 4 个（记录写 5 个，其中刷新按钮的部分后来随 A07.13 搬进 `room_switch_test.dart`）。
 
 ## 验证
 
@@ -82,4 +82,4 @@
 
 - 上面没看的真机项：返回归 S02.6、O06.1；快手跳转和切换刷新没有专门的任务，回归发现问题时在 C03 开新任务。
 - `_nativeBack` 没有 3.x `_handlingBack` 那样的防重入（`live_play_page.dart:646-658`），很快连按两次返回可能连退两层；读代码得出，没复现。在 O06.1 的真机步骤里看。
-- 上游 swipe_world `a424399e6` 在 ColorOS 14 上关掉了预测返回（GetX 路由卡死）；4.x 是否受影响由 O06.1 验证。
+- 上游 swipe_flow `a424399e6` 在 ColorOS 14 上关掉了预测返回（GetX 路由卡死）；4.x 是否受影响由 O06.1 验证。

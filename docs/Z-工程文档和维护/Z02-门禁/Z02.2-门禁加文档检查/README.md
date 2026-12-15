@@ -35,7 +35,7 @@
 
 ## 留下的问题
 
-- **换行的路径漏检**：`PATH_RX`（`:502`）按字符匹配，注释里路径换行时只匹配到行尾，末尾的 `/` 被正则回退掉，剩下的 `docs/README.md`、`docs/TASKS.md` 恰好存在，于是 16 处坏路径没被拦住，例如 `apps/swipe_world/lib/platform/display_mode.dart:140-141` 的 `docs/README.md/` + 下一行 `research-smoothness-2026-10-02.md`（原文是 `docs/4.0.x/research-smoothness-2026-10-02.md`，`c613b73f9` 改路径时把 `docs/4.0.x/` 换成了 `docs/README.md/`；现在应该指向 V03.2 的文件夹）。清单和处理见 [Z06 子分类说明](../../Z06-文档和登记表/README.md)“已知问题”。
+- **换行的路径漏检**：`PATH_RX`（`:502`）按字符匹配，注释里路径换行时只匹配到行尾，末尾的 `/` 被正则回退掉，剩下的 `docs/README.md`、`docs/TASKS.md` 恰好存在，于是 16 处坏路径没被拦住，例如 `apps/swipe_flow/lib/platform/display_mode.dart:140-141` 的 `docs/README.md/` + 下一行 `research-smoothness-2026-10-02.md`（原文是 `docs/4.0.x/research-smoothness-2026-10-02.md`，`c613b73f9` 改路径时把 `docs/4.0.x/` 换成了 `docs/README.md/`；现在应该指向 V03.2 的文件夹）。清单和处理见 [Z06 子分类说明](../../Z06-文档和登记表/README.md)“已知问题”。
 - **不查的文件**：`fixtures/README.md` 不在 `CODE_DIRS`（`apps`、`packages`、`tools`）和根目录文件列表里，它写的 `docs/adr/0009-fixture-format.md`、`docs/modules/M4.*.md` 都不存在，门禁看不到（Z06 已知问题）。
-- **不查章节号**：代码里的“`docs/specs/ENGINEERING.md §9`”（`apps/swipe_world/android/app/build.gradle.kts:9`）指向不存在的第 9 节（ENGINEERING 只有 7 节），脚本只查文件存在（Z06 已知问题）。
+- **不查章节号**：代码里的“`docs/specs/ENGINEERING.md §9`”（`apps/swipe_flow/android/app/build.gradle.kts:9`）指向不存在的第 9 节（ENGINEERING 只有 7 节），脚本只查文件存在（Z06 已知问题）。
 - `docs.py` 没有测试 → 修上面的漏洞时一起加（Z06）。

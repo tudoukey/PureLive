@@ -19,16 +19,16 @@
 |---|---|---|---|
 | 宽度分档 | 一个分界 680、读整屏：`lib/common/base/base_page_view.dart:57`（`currentWidth > 680 && !PlatformUtils.isMobile` 才用电脑翻页）；网格固定断点 640 / 960 / 1280（`lib/modules/area_rooms/area_rooms_page.dart:52`、`modules/areas/areas_grid_view.dart:263`、`modules/favorite/room_grid_view.dart:38-40`） | `WindowWidthClass`（`packages/live_ui/lib/src/theme/grid_columns.dart:5`，<600 / 600–839 / 840–1199 / 1200–1599 / ≥1600）和 `GridColumns`（`:38`，列数按网格自己的宽度算）；用在 `shared/rooms/room_grid.dart`、`features/popular/popular_page.dart`、`favorite/favorite_page.dart`、`areas/area_card.dart` | 不变（已经照规范 5.1、5.3） |
 | 高度分档 | 没有统一的；直播间各自判断：`lib/modules/live_play/widgets/content_first_panel_layout.dart:25`（宽 <720 或高 <520 算紧凑）、`video_controller_panel.dart:2131`（横屏且高 <620）、`iptv_schedule_dialog.dart:49`（高 ≤600 或字大于 1.5 倍） | 没有定义，各处写 480：9 处读**整屏**高度 `MediaQuery.sizeOf(context).height < 480`（见下表）；`features/multiview/multiview_page.dart:439`、`settings/playback_tiles.dart:627`、`recorder/recorder_page.dart:315` 按约束判断；直播间自己定义了 `roomCompactMaxHeight = 480`（`features/live_play/logic/room_layout.dart:62`，按 `LayoutBuilder` 的约束，`live_play_page.dart:1087-1092`）；状态页 `statusSideBySideHeight = 480`（`packages/live_ui/lib/src/widgets/status_view.dart:39`，按窗口，`:236`，有意的，见 A02.1） | `live_ui` 里有 `WindowHeightClass`（<480 / 480–899 / ≥900）和“横屏手机”的判断；9 处改成按约束；分屏 400×420 不算横屏手机 |
-| 折叠屏 | 没有处理 | 没有处理：`apps/swipe_world/lib` 和 `packages/live_ui/lib` 里没有 `displayFeatures`；小菜单没照搬 Flutter 的 `DisplayFeatureSubScreen`（A02.3 偏差） | 读 `MediaQuery.displayFeatures`，铰链两边分开排，内容和弹窗不跨铰链 |
-| 文字缩放 | `lib/main.dart:184`：`TextScaler.linear(currentFactor)` **替换**系统字号，`currentFactor` 是 `textScaleFactor`，0.5～2（`lib/common/services/settings/font_settings_controller.dart:16-18`）；系统字号在应用里不起作用，所以总倍数最多 2 | `apps/swipe_world/lib/app/app.dart:242-247`：`AppTextScaler(MediaQuery.textScalerOf(context), textScale)`（`packages/live_ui/lib/src/theme/text_styles.dart:175`）= 系统的（可能非线性的）倍数 × 应用倍数，没有上限：系统 2 倍 × 应用 2 倍约 4 倍；画面控制层 `features/live_play/player/player_view.dart:746-747` 用 `MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3)` | 总倍数每个字号最多 2 倍（`min(系统.scale(s) × 应用倍数, 2s)`），保留系统的非线性曲线；控制层 1.3 不变 |
-| 触控区域 | 计数按钮 48×48（`lib/common/widgets/count_button.dart`）；回到顶部是 40 的小按钮（`base_page_view_extension.dart:64-99`，A02.1 P20） | A02.1 已把回到顶部、计数、头像等组件做到 48；没有任何 `meetsGuideline` 测试（`apps/swipe_world/test`、`packages/live_ui/test` 里 0 处）；可能不到 48 的：`VisualDensity.compact` 8 处（`shared/links/supported_platforms.dart:63`、`features/search/search_widgets.dart:194`、`:633`、`search/search_view.dart:613`、`:633`、`live_play/switch_room/room_switch_panel.dart:516`、`settings/font_manager_page.dart:392`、`backup/log_page.dart:216`）、`MaterialTapTargetSize.shrinkWrap` 1 处（`room_switch_panel.dart:515`）；直播间详情把手 20 高（`live_play/layout/room_details.dart:119`，归 A03.3） | 主要页面 `meetsGuideline(androidTapTargetGuideline)` 通过；不到 48 的扩到 48（视觉不变，只扩点击区） |
+| 折叠屏 | 没有处理 | 没有处理：`apps/swipe_flow/lib` 和 `packages/live_ui/lib` 里没有 `displayFeatures`；小菜单没照搬 Flutter 的 `DisplayFeatureSubScreen`（A02.3 偏差） | 读 `MediaQuery.displayFeatures`，铰链两边分开排，内容和弹窗不跨铰链 |
+| 文字缩放 | `lib/main.dart:184`：`TextScaler.linear(currentFactor)` **替换**系统字号，`currentFactor` 是 `textScaleFactor`，0.5～2（`lib/common/services/settings/font_settings_controller.dart:16-18`）；系统字号在应用里不起作用，所以总倍数最多 2 | `apps/swipe_flow/lib/app/app.dart:242-247`：`AppTextScaler(MediaQuery.textScalerOf(context), textScale)`（`packages/live_ui/lib/src/theme/text_styles.dart:175`）= 系统的（可能非线性的）倍数 × 应用倍数，没有上限：系统 2 倍 × 应用 2 倍约 4 倍；画面控制层 `features/live_play/player/player_view.dart:746-747` 用 `MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3)` | 总倍数每个字号最多 2 倍（`min(系统.scale(s) × 应用倍数, 2s)`），保留系统的非线性曲线；控制层 1.3 不变 |
+| 触控区域 | 计数按钮 48×48（`lib/common/widgets/count_button.dart`）；回到顶部是 40 的小按钮（`base_page_view_extension.dart:64-99`，A02.1 P20） | A02.1 已把回到顶部、计数、头像等组件做到 48；没有任何 `meetsGuideline` 测试（`apps/swipe_flow/test`、`packages/live_ui/test` 里 0 处）；可能不到 48 的：`VisualDensity.compact` 8 处（`shared/links/supported_platforms.dart:63`、`features/search/search_widgets.dart:194`、`:633`、`search/search_view.dart:613`、`:633`、`live_play/switch_room/room_switch_panel.dart:516`、`settings/font_manager_page.dart:392`、`backup/log_page.dart:216`）、`MaterialTapTargetSize.shrinkWrap` 1 处（`room_switch_panel.dart:515`）；直播间详情把手 20 高（`live_play/layout/room_details.dart:119`，归 A03.3） | 主要页面 `meetsGuideline(androidTapTargetGuideline)` 通过；不到 48 的扩到 48（视觉不变，只扩点击区） |
 
 整屏高度判断的 9 处（都是“矮窗口时标题栏 48 高，否则 56”）：
 
 | 文件:行 | 用来做什么 |
 |---|---|
 | `packages/live_ui/lib/src/widgets/settings_page_frame.dart:21` | `settingsPageAppBar` 的 `toolbarHeight`（`:40`） |
-| `apps/swipe_world/lib/features/settings/settings_tiles.dart:652` | `settingsAppBar` 的 `toolbarHeight`（`:660`） |
+| `apps/swipe_flow/lib/features/settings/settings_tiles.dart:652` | `settingsAppBar` 的 `toolbarHeight`（`:660`） |
 | `features/settings/settings_page.dart:172` | 宽屏两栏时左栏标题区高度（`:183`） |
 | `features/toolbox/toolbox_page.dart:153` | 工具箱标题栏 |
 | `features/shield/shield_page.dart:30` | 屏蔽页标题栏 |
@@ -51,7 +51,7 @@
 
 | 指标 | 改之前（读代码） | 目标 | 怎么测 |
 |---|---|---|---|
-| 读整屏高度做布局的地方 | 9 处 `MediaQuery.sizeOf(context).height < 480` | 0 处（`grep` 为 0，状态页的窗口判断有注释说明例外） | `grep -rn "sizeOf(context).height <" apps/swipe_world/lib packages/live_ui/lib` |
+| 读整屏高度做布局的地方 | 9 处 `MediaQuery.sizeOf(context).height < 480` | 0 处（`grep` 为 0，状态页的窗口判断有注释说明例外） | `grep -rn "sizeOf(context).height <" apps/swipe_flow/lib packages/live_ui/lib` |
 | 高度分档的定义 | 0 个（各处写 480） | 1 个，在 `live_ui` 导出 | 代码 |
 | 尺寸 × 字号组合不溢出 | 没有测试 | 360×400、400×420、400×869、821×400、673×841、841×673、1280×800、1500×1000 各配 1.3 / 1.5 / 2.0 倍字号，主要页面 0 个溢出 | widget 测试 `tester.view.physicalSize` + `MediaQuery(textScaler:)`，断言 `tester.takeException()` 为空 |
 | 最大文字倍数 | 系统 2 × 应用 2 ≈ 4 倍 | ≤2 倍（每个字号） | 单元测试 `AppTextScaler(TextScaler.linear(2), 2).scale(14) == 28` |
@@ -60,7 +60,7 @@
 
 ## 验证
 
-- 自动测试（要加的，见任务书）：`packages/live_ui/test/` 的高度分档和 `AppTextScaler` 上限单元测试；`apps/swipe_world/test/` 的尺寸 × 字号布局测试（8 个尺寸 × 3 个倍数，至少设置、热门、关注、直播间竖屏、多画面）和触控区域测试。现有可以参考的：`apps/swipe_world/test/desktop_window_test.dart:459`、`:619`（360×400 最小窗口）、`features/live_play/live_play_layouts_test.dart`（直播间各布局）。
+- 自动测试（要加的，见任务书）：`packages/live_ui/test/` 的高度分档和 `AppTextScaler` 上限单元测试；`apps/swipe_flow/test/` 的尺寸 × 字号布局测试（8 个尺寸 × 3 个倍数，至少设置、热门、关注、直播间竖屏、多画面）和触控区域测试。现有可以参考的：`apps/swipe_flow/test/desktop_window_test.dart:459`、`:619`（360×400 最小窗口）、`features/live_play/live_play_layouts_test.dart`（直播间各布局）。
 - 真机：没开始，完成后写 `verify.md`；步骤在 [brief.md](brief.md)“真机验证”（`wm size`、`wm density` 模拟其他机型，系统字体最大 + 应用 2 倍，分屏）。
 
 ## 留下的问题

@@ -3,7 +3,7 @@
 ## 背景
 
 - 来源：[PROCESS.md](../../../PROCESS.md) 第 12 节“每月：清理已合并的分支和工作区、确认暂停任务的旧工作区还要不要、本机中间文件”。docs v1（2026-10-03）登记。
-- 现象：本机仓库已经有 26 个本地分支、23 个代理工作区（约 14 GB），多数是做完的；三个暂停任务（A03.3、A04.1、E06.2）的半成品在工作区的未提交改动里，它们的分支看起来“已合并”；远程有云端会话留下的 `claude/nice-bell-erx7d9`；`~/.gradle-swipeworld-v4/` 16 GB。
+- 现象：本机仓库已经有 26 个本地分支、23 个代理工作区（约 14 GB），多数是做完的；三个暂停任务（A03.3、A04.1、E06.2）的半成品在工作区的未提交改动里，它们的分支看起来“已合并”；远程有云端会话留下的 `claude/nice-bell-erx7d9`；`~/.gradle-swipeflow-v4/` 16 GB。
 - 为什么现在做：第二档；工作区越积越多，分不清哪些有用，按“已合并就删”随手清理会把暂停任务的半成品删掉。
 - 已经做过的：无。
 
@@ -17,11 +17,11 @@
 
 ## 现状（2026-10-07 读出，开工时重新读）
 
-- `git worktree list`：主仓库 `~/projects/swipe_world`（master）、23 个 `.claude/worktrees/agent-*`（其中正在被会话使用的标着 `locked`）、`~/ref/swipe_world_archive`（`archive/v4`）、`~/ref/v3ref`（`v3.2.11`，分离头）。
+- `git worktree list`：主仓库 `~/projects/swipe_flow`（master）、23 个 `.claude/worktrees/agent-*`（其中正在被会话使用的标着 `locked`）、`~/ref/swipe_flow_archive`（`archive/v4`）、`~/ref/v3ref`（`v3.2.11`，分离头）。
 - `git branch --merged master`：`archive/v4`、`worktree-agent-a39fe9339ffb138a9`（A04.1，“做了大半，未提交”）、`worktree-agent-a770fdd52c3109749`（A03.3，“刚开始，未提交”）、`worktree-agent-af6f5e80c4e19804f`（E06.2，“半成品，未提交”）。
 - 没合并、有内容的例子：`worktree-agent-ab1a5d264e55120e5`（`0dc0df759`，2026-10-01，M12.6 Linux 桌面外壳，36 个文件，X02.1 要用）；`worktree-agent-a3224b95b79a5b0be`（`e6dd43c8f`，M14.3 的 WIP）、`worktree-agent-a38e678e236092db4`（`f712f2bd9`，M14.4 的 WIP）、`worktree-agent-af79805552a6c7d0e`（`69f12f418`，A17.2 的 `note` 里提到的电视半成品）。
 - `git branch -r`：`origin/master`、`origin/archive/v4`、`origin/claude/nice-bell-erx7d9`（`4855570b0`，2026-10-02）、`upstream/master`。
-- 本机：`~/ref/notes/`（97 个日志）、`~/.gradle-swipeworld-v4/`（16 GB）、`~/.cache/swipe_world/`（73 MB）、`~/ref/release/v4.0.0/`、`v4.0.0-5001/`。
+- 本机：`~/ref/notes/`（97 个日志）、`~/.gradle-swipeflow-v4/`（16 GB）、`~/.cache/swipe_flow/`（73 MB）、`~/ref/release/v4.0.0/`、`v4.0.0-5001/`。
 
 ## 3.x 基线
 
@@ -37,7 +37,7 @@
 
 - 可以：删除符合“能直接删”规则的本地分支（`git branch -d`）和工作区（`git worktree remove <路径>`，不加 `--force`）；`git worktree prune`；删 `~/ref/notes/` 里超过一个月的日志；本文件夹的文档。
 - 不能（必须先问维护者）：任何远程分支（`git push origin --delete` 要维护者确认，D-007）；登记表 `branch`、`note` 里提到的分支和工作区；有未提交改动或没合并的；`locked` 的工作区；`git branch -D`、`git worktree remove --force`。
-- 永远不删：`master`、`archive/v4`、`~/ref/v3ref`、`~/ref/swipe_world_archive`、`~/ref/release/`、`~/.cache/swipe_world/`、`~/.android-swipeworld/`（签名密钥，D-006）、`~/tools/`。
+- 永远不删：`master`、`archive/v4`、`~/ref/v3ref`、`~/ref/swipe_flow_archive`、`~/ref/release/`、`~/.cache/swipe_flow/`、`~/.android-swipeflow/`（签名密钥，D-006）、`~/tools/`。
 - 不改：任何代码、`docs/tasks.toml`（`branch` 字段要改时写进报告）。
 
 ## 方案和阶段
@@ -65,7 +65,7 @@
 
 ## 环境和提交
 
-- 在主仓库 `~/projects/swipe_world` 里操作（工作区的增删要在主仓库做）。
+- 在主仓库 `~/projects/swipe_flow` 里操作（工作区的增删要在主仓库做）。
 - 文档改动：分支 `ai/Z07.1` 或本机工作区；提交信息以 `[Z07.1]` 开头（英文）；不推 master。
 
 ## 停下时（额度或时间不够）

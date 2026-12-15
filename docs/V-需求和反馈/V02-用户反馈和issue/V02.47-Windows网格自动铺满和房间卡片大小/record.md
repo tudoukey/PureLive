@@ -22,15 +22,15 @@
 
 ## 改了哪些文件
 
-- `apps/swipe_world/lib/shared/rooms/paging.dart`
-- `apps/swipe_world/lib/shared/rooms/room_grid.dart`
-- `apps/swipe_world/lib/shared/rooms/room_cards.dart`
-- `apps/swipe_world/lib/features/favorite/favorite_page.dart`
-- `apps/swipe_world/lib/features/popular/popular_page.dart`、`popular_catalog.dart`
-- `apps/swipe_world/lib/features/history/history_page.dart`、`features/search/search_view.dart`
-- `apps/swipe_world/lib/features/settings/settings_catalog.dart`
+- `apps/swipe_flow/lib/shared/rooms/paging.dart`
+- `apps/swipe_flow/lib/shared/rooms/room_grid.dart`
+- `apps/swipe_flow/lib/shared/rooms/room_cards.dart`
+- `apps/swipe_flow/lib/features/favorite/favorite_page.dart`
+- `apps/swipe_flow/lib/features/popular/popular_page.dart`、`popular_catalog.dart`
+- `apps/swipe_flow/lib/features/history/history_page.dart`、`features/search/search_view.dart`
+- `apps/swipe_flow/lib/features/settings/settings_catalog.dart`
 - `packages/live_store/lib/src/settings/settings.dart`
-- `apps/swipe_world/assets/translations/*.json`（15 个）
+- `apps/swipe_flow/assets/translations/*.json`（15 个）
 - 测试：`test/shared/paging_test.dart`、`test/shared/card_size_test.dart`、`popular_test.dart`、`favorite_test.dart`、`settings_page_test.dart`、`settings_defaults_test.dart`
 
 ## 新设置、翻译键、门禁基线

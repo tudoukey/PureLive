@@ -29,7 +29,7 @@
 
 | 方面 | 3.x（`~/ref/v3ref/lib/core/danmaku/bilibili_danmaku.dart`） | 现在（`packages/live_danmaku/lib/src/sites/bilibili.dart`） | 要做到 |
 |---|---|---|---|
-| 入口 | `BiliBiliDanmaku`（:50），`BiliBiliSite.getDanmaku()`（`core/site/bilibili/bilibili_site.dart:26`） | `BilibiliDanmakuConnection`（:75）继承 `DanmakuSocketConnection`；应用在 `apps/swipe_world/lib/app/platforms.dart:202` 登记 | 一致（已做） |
+| 入口 | `BiliBiliDanmaku`（:50），`BiliBiliSite.getDanmaku()`（`core/site/bilibili/bilibili_site.dart:26`） | `BilibiliDanmakuConnection`（:75）继承 `DanmakuSocketConnection`；应用在 `apps/swipe_flow/lib/app/platforms.dart:202` 登记 | 一致（已做） |
 | 心跳和超时 | `heartbeatTime = 30 * 1000`（:63） | `defaultPolicy`（:91～93）：30 s、加入超时 8 s | 一致 |
 | 认证包 | `joinRoom`（:179），`protover: 3`（:188），用 `package:brotli` | 认证包写法在 `BilibiliDanmakuProtocol`（:302 起），`protocolVersion = 3`（:327）；Brotli 用 `live_net` 的解码器（:452） | 和网页一致；先做过 protover 2，B-3 改回 3 |
 | 解码 | `decodeMessage`（:260），`DANMU_MSG`（:374）、`WATCHED_CHANGE`（:398）、`SUPER_CHAT_MESSAGE`（:411） | `decode`（:403），按 `cmd` 分发（:484～495） | 3.x 的三种全部一致，另加撤回、通知、在线人数、礼物 |

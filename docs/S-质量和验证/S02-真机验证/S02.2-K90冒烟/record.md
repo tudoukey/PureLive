@@ -1,6 +1,6 @@
 # S02.2 界面重构后的 K90 冒烟（2026-10-02）
 
-- 设备：Redmi K90 Pro Max（Android 17，HyperOS），1200×2608，测试包 `com.tudoukey.swipeworld.v4dev`（arm64 profile，提交 `288fec0ec`），用户的 3.x 没动。
+- 设备：Redmi K90 Pro Max（Android 17，HyperOS），1200×2608，测试包 `com.tudoukey.swipeflow.v4dev`（arm64 profile，提交 `288fec0ec`），用户的 3.x 没动。
 - 冷启动：`am start -W` 等待 198 毫秒，没有本应用的错误日志。
 
 | 步骤 | 结果 |

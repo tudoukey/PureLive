@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# Guarded adb helpers for checking SwipeWorld test builds on a phone (Z04.1).
+# Guarded adb helpers for checking SwipeFlow test builds on a phone (Z04.1).
 #
 #   source tools/device/pl-adb.sh
 #   export PL_DEVICE=<serial or ip:port>      # or D=...; no default
@@ -10,23 +10,23 @@
 #   of the screen (screenshot, UI tree) first checks that the focused window
 #   belongs to $PL_APP; otherwise it prints "ABORT: foreground is <package>"
 #   and sends nothing.
-# - $PL_APP defaults to the test build com.tudoukey.swipeworld.dev. The user's
-#   own install com.tudoukey.swipeworld is refused by every function.
+# - $PL_APP defaults to the test build com.tudoukey.swipeflow.dev. The user's
+#   own install com.tudoukey.swipeflow is refused by every function.
 #
 # Settings are read on every call, so `PL_APP=... pl_front` and later exports
 # take effect without sourcing again:
 #   PL_DEVICE   adb serial (falls back to $D); required
-#   PL_APP      package under test (default com.tudoukey.swipeworld.dev)
+#   PL_APP      package under test (default com.tudoukey.swipeflow.dev)
 #   PL_SHOTS    screenshot directory (default ./verify)
 #   PL_BACK_XY  "x y" of the app bar back arrow used by pl_home (default "80 228",
 #               the K90 in portrait)
 #   PL_FRONT_WAIT  seconds pl_front waits after starting the app (default 2)
 
-PL_PROTECTED_APP=com.tudoukey.swipeworld
-PL_ACTIVITY=com.tudoukey.swipeworld.MainActivity
+PL_PROTECTED_APP=com.tudoukey.swipeflow
+PL_ACTIVITY=com.tudoukey.swipeflow.MainActivity
 PL_DEVICE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-_pl_app() { printf '%s' "${PL_APP:-com.tudoukey.swipeworld.dev}"; }
+_pl_app() { printf '%s' "${PL_APP:-com.tudoukey.swipeflow.dev}"; }
 _pl_dev() { printf '%s' "${PL_DEVICE:-${D:-}}"; }
 
 # Refuses to work on the user's own install or without a device.

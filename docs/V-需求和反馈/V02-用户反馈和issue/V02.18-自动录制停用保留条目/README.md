@@ -1,6 +1,6 @@
 # V02.18 关闭开播自动录不删除主播和任务，核验重启自动恢复设置
 
-来源：[issue #19](https://github.com/tudoukey/SwipeWorld/issues/19)。本轮用户要求全面分析评估并解决新增反馈。工作分支 `ai/V02.15`，基于 5.4.7 发布后的 `fb2bdb61e`。
+来源：[issue #19](https://github.com/tudoukey/SwipeFlow/issues/19)。本轮用户要求全面分析评估并解决新增反馈。工作分支 `ai/V02.15`，基于 5.4.7 发布后的 `fb2bdb61e`。
 
 ## 根因与评估
 
@@ -12,7 +12,7 @@ setAutoRecord(false) 对 waitingLive 直接调用 removeTask，导致卡片、�
 
 ## 3.x 与参考
 
-以现有 3.x 操作为基线，修复具体缺陷或补足已有功能的状态。参考本机 v3ref（当前上游 `6b9f6c318`）和 SwipeWorld_TV；不复制上游架构，不修改版本和更新通道。
+以现有 3.x 操作为基线，修复具体缺陷或补足已有功能的状态。参考本机 v3ref（当前上游 `6b9f6c318`）和 SwipeFlow_TV；不复制上游架构，不修改版本和更新通道。
 
 ## 验证与边界
 

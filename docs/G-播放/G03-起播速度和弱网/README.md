@@ -35,9 +35,9 @@
 
 | 文件 | 和起播、弱网有关的部分 |
 |---|---|
-| `apps/swipe_world/lib/features/live_play/live_play_page.dart`（1366 行） | `initState`（`:196-262`，建会话或接手 `PlayerStandby` 的会话、`controller.start()`）、`_switchRoom`（`:359-395`，换房先等旧房间释放）、`_engineConfig`（`:399`） |
-| `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`（1064） | `start`（`:304`，先读屏蔽表和 meta）、`load`（`:360`，取详情）、`_preferredQuality`（`:407`，查网络类型）、`_startStream`（`:413`，取画质）、`_openQuality`（`:462`，取地址、`session.open`）、`_plan`（`:515`）、`_refreshPlan`（`:546`） |
-| `apps/swipe_world/lib/features/live_play/logic/player_standby.dart`（63） | 关闭的直播间留下会话，下一个房间配置一样时不用重建引擎（C02.1） |
+| `apps/swipe_flow/lib/features/live_play/live_play_page.dart`（1366 行） | `initState`（`:196-262`，建会话或接手 `PlayerStandby` 的会话、`controller.start()`）、`_switchRoom`（`:359-395`，换房先等旧房间释放）、`_engineConfig`（`:399`） |
+| `apps/swipe_flow/lib/features/live_play/logic/room_controller.dart`（1064） | `start`（`:304`，先读屏蔽表和 meta）、`load`（`:360`，取详情）、`_preferredQuality`（`:407`，查网络类型）、`_startStream`（`:413`，取画质）、`_openQuality`（`:462`，取地址、`session.open`）、`_plan`（`:515`）、`_refreshPlan`（`:546`） |
+| `apps/swipe_flow/lib/features/live_play/logic/player_standby.dart`（63） | 关闭的直播间留下会话，下一个房间配置一样时不用重建引擎（C02.1） |
 | `packages/live_player/lib/src/session.dart`（1011） | `SessionTimings`（`:41-88`）、`open`（`:195`）、`_engineNow`（`:406`，第一次打开才建引擎）、`_openSource`（`:444`，18 秒期限 `:492-502`） |
 | `packages/live_player/lib/src/mpv_engine.dart`（283） | `create`（`:54-75`，逐个设属性、建 `VideoController`）、`open`（`:162-193`）、帧率探测在打开后 2 秒（`:192`） |
 | `packages/live_player/lib/src/mpv_options.dart`（159） | `liveProperties`（`:133-158`）：探测 2 MiB / 2 秒、缓存 6 秒、32 MiB / 4 MiB、预读 2 秒、`network-timeout` 15 |
@@ -76,7 +76,7 @@
 
 ## 测试和验证
 
-- 自动测试：G03.1 加的打点要有单元测试（假引擎、假平台，断言各段都有记录、顺序对、只在一次打开里记一次）；改并行编排时直播间测试（`apps/swipe_world/test/features/live_play/`）要证明“取详情不再等读库”“换房时新房间的取详情在旧房间释放前开始”。
+- 自动测试：G03.1 加的打点要有单元测试（假引擎、假平台，断言各段都有记录、顺序对、只在一次打开里记一次）；改并行编排时直播间测试（`apps/swipe_flow/test/features/live_play/`）要证明“取详情不再等读库”“换房时新房间的取详情在旧房间释放前开始”。
 - 真机：G03.1 的任务书写了完整的 K90 测量矩阵（5 个平台 × 5 次 × 冷 / 复用引擎，加弱网 3 个平台）；CHECKLIST 第 1 节第 1 条的“几秒内出画面”改成具体数字后补进清单。
 
 ## 路线

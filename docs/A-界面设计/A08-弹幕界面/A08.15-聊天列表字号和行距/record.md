@@ -22,14 +22,14 @@
 
 ## 改了哪些文件
 
-- `apps/swipe_world/lib/features/live_play/danmaku/chat_text.dart`：`ChatSizing`；`ChatText.content/name` 的 `sizing` 参数。
-- `apps/swipe_world/lib/shared/danmaku/chat_list_settings.dart`：`ChatSpacing`；“列表文字大小”滑条和“行间距”分段按钮；`chatListFontSizeText`、`chatListFontSizeOf`、`chatListFontSizeDefaultStop`。
-- `apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart`：`ChatList` 读两个设置、行缓存认 `sizing`；`ChatLineView.sizing`（紧凑、卡片、提示、醒目留言、系统的间距，标签、徽章、头像、圆点）；`ChatBadge` 的 `height` 参数；圆点加了键 `live-play-chat-dot`。
-- `apps/swipe_world/lib/features/live_play/danmaku/gift_line.dart`：`GiftLine.sizing`、`giftLineOf(sizing:)`；`GiftIcon` 的 `size` 参数。
-- `apps/swipe_world/lib/features/live_play/local_interaction/local_chat_line.dart`（只改大小）：`LocalChatLine.sizing`；`ChatChip.styleOf(theme, sizing)`，圆角跟高度；“之前发的”用 `chatInline`。
-- `apps/swipe_world/lib/features/settings/settings_catalog.dart`：搜索两条。
+- `apps/swipe_flow/lib/features/live_play/danmaku/chat_text.dart`：`ChatSizing`；`ChatText.content/name` 的 `sizing` 参数。
+- `apps/swipe_flow/lib/shared/danmaku/chat_list_settings.dart`：`ChatSpacing`；“列表文字大小”滑条和“行间距”分段按钮；`chatListFontSizeText`、`chatListFontSizeOf`、`chatListFontSizeDefaultStop`。
+- `apps/swipe_flow/lib/features/live_play/danmaku/chat_list.dart`：`ChatList` 读两个设置、行缓存认 `sizing`；`ChatLineView.sizing`（紧凑、卡片、提示、醒目留言、系统的间距，标签、徽章、头像、圆点）；`ChatBadge` 的 `height` 参数；圆点加了键 `live-play-chat-dot`。
+- `apps/swipe_flow/lib/features/live_play/danmaku/gift_line.dart`：`GiftLine.sizing`、`giftLineOf(sizing:)`；`GiftIcon` 的 `size` 参数。
+- `apps/swipe_flow/lib/features/live_play/local_interaction/local_chat_line.dart`（只改大小）：`LocalChatLine.sizing`；`ChatChip.styleOf(theme, sizing)`，圆角跟高度；“之前发的”用 `chatInline`。
+- `apps/swipe_flow/lib/features/settings/settings_catalog.dart`：搜索两条。
 - `packages/live_store/lib/src/settings/settings.dart`：两个设置。
-- 翻译：`apps/swipe_world/assets/translations/zh.json`、`en.json`。
+- 翻译：`apps/swipe_flow/assets/translations/zh.json`、`en.json`。
 - 文档工具：`tools/docs/settings_audit_notes.py`、`docs/inventory/OWNERS.toml`。
 - 测试：见下。
 - 文档：本文件夹 README、record、verify；A08 的 README（手写部分）；`docs/tasks.toml`；生成的 STATUS、TASKS、A 组和 A08 的 README、OWNERS.md、J01.2 的 settings.md。
@@ -44,18 +44,18 @@
 ## 测试
 
 - `packages/live_store/test/chat_list_sizing_test.dart`（新，4 个）：默认 0 和 `standard`、`danmaku` 一节、同步、新装不存；12～22 原样，0、11、23、-5、100、文字、空、NaN 读成 0，“16”读成 16、15.6 读成 16；三档原样、别的读成 `standard`；备份往返，3.x 的备份不带它们，备份里的 40 读成 0。`settings_defaults_test.dart` 的 `newInV4` 和 `ranges` 加了它们。
-- `apps/swipe_world/test/features/live_play/chat_list_sizing_test.dart`（新，15 个）：
+- `apps/swipe_flow/test/features/live_play/chat_list_sizing_test.dart`（新，15 个）：
   - 默认：`ChatSizing.standard` 就是两个设置的默认值，原样返回样式（同一个对象）；9 种行 × 两种样式 × 两种宽 × 三档系统字号 × 三套主题和基线一致（108 × 3）；14 号（等于主题字号）+ 标准和默认一样。
   - 每一档字号 12～22：名字和内容同字号、名字仍是 600；粉丝牌、“对方”的字按比例且不小于 12、粉丝牌高度；行越来越高；徽章、头像、圆点的大小和位置；礼物行（送礼人、礼物名、礼物图、小一号的价值）、本地弹幕（名字、内容、“本地”、徽章胶囊）、本地礼物、醒目留言行、提示行跟着变，系统标签不变。
   - 每一档行间距：0、12、22 号下紧凑行和卡片的高度等于“间距 × 0.5/1/1.5 + 字号 × 行高 1.4/1.5/1.7”（文字高度取整，差不超过 1），紧密 < 标准 < 宽松；换行的长弹幕每行的高度也跟着变。
   - 系统字号：280 宽，0、12、22 号 × 1.3、2 倍 × 紧密、宽松 × 三套主题 × 两种样式 × 9 种行，不溢出、宽 280；内容只放大一次（一行高 = 字号 × 行高 × 倍数）；“对方”只放大一次；长名字完整、换行。“之前发的”标签放大一次、和“本地”一样高。
   - 直播间：行缓存——改字号后显示着的行都带新字号重建，改行间距同样；之后来一条新弹幕只建它一行；改回默认后和以前一样。竖屏、手机横着拿（280 列表）、宽屏右栏：22 号 + 宽松 + 卡片 + 2 倍系统字号，再换紧凑样式，都不溢出、字号是 22。
   - 设置行：在“弹幕列表样式”下面、“显示用户名”上面；滑条 11～22 共 11 档、起点是“默认”；拖到 16 存 16、写“16 px”，拖回最左存 0、写“默认”；三档按钮存 `compact`、`loose`；值的文字和滑条档位的换算。
-- `apps/swipe_world/test/features/settings/settings_danmaku_test.dart`（加 3 个）：设置 → 弹幕的“弹幕列表”里有两行、在样式下面、默认“默认”，点“宽松”生效；2 倍字 360 宽不出界；搜索“字号”“文字大小”“行距”“间距”找到，在“弹幕 › 弹幕列表”下。
-- `apps/swipe_world/test/features/live_play/live_play_tabs_test.dart`（加 1 个）：直播间标签和画面面板都有“列表文字大小”“行间距”，顺序一样，标签里选的在面板里也是选中的。
+- `apps/swipe_flow/test/features/settings/settings_danmaku_test.dart`（加 3 个）：设置 → 弹幕的“弹幕列表”里有两行、在样式下面、默认“默认”，点“宽松”生效；2 倍字 360 宽不出界；搜索“字号”“文字大小”“行距”“间距”找到，在“弹幕 › 弹幕列表”下。
+- `apps/swipe_flow/test/features/live_play/live_play_tabs_test.dart`（加 1 个）：直播间标签和画面面板都有“列表文字大小”“行间距”，顺序一样，标签里选的在面板里也是选中的。
 - 合计新加 23 个。改之前的代码上，除了“默认和基线一样”的几个，都会失败（没有设置、没有参数）。
 - 聊天基准 `chat_benchmark_test.dart`（3 秒，200 条/秒，120 Hz）：600 条聊天 `ChatLineView` 建 602 次（= 加进来的行数，每行一次），整页 48.6 次构建/帧；加 50 个礼物/秒时 708 次（= 662 行 + 46 次合并），52.9 次/帧；`ChatList` 0 次、列表每帧最多一次。和 A08.12 的断言一样，没有多建。
-- 全部：`flutter test`（apps/swipe_world）、`dart test`（live_store）通过；门禁见下。
+- 全部：`flutter test`（apps/swipe_flow）、`dart test`（live_store）通过；门禁见下。
 
 ## 真机上要看的
 
@@ -68,7 +68,7 @@
 ## 门禁
 
 - 第一次 `bash tools/gate/gate.sh --all` 在 `i18n_test.dart` 失败：“行间距”三档的翻译键是拼出来的（`danmaku_list_spacing_${name}`），检查认不出；改成 `ChatSpacing.labelKey` 的三个写死的键（`68f803744`）。
-- 第二次（提交 `68f803744`）：`gate: passed (all, 14 members)`；`apps/swipe_world` 全部测试通过（1321 个）。`docs.py --check`、`owners.py --check` 通过，`settings_audit.py` 重新生成后没有变化。
+- 第二次（提交 `68f803744`）：`gate: passed (all, 14 members)`；`apps/swipe_flow` 全部测试通过（1321 个）。`docs.py --check`、`owners.py --check` 通过，`settings_audit.py` 重新生成后没有变化。
 
 ## 提交
 

@@ -1,4 +1,4 @@
-"""Lists the translated strings a v3 (or SwipeWorld_TV) file uses, in order,
+"""Lists the translated strings a v3 (or SwipeFlow_TV) file uses, in order,
 with their Chinese text, so a restored mockup copies v3's words exactly.
 
 usage: python3 tools/ui/strings.py <file under lib/> [--root ~/ref/v3ref]

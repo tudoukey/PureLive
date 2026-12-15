@@ -2,7 +2,7 @@
 
 - 日期：2026-10-01
 - 目标包：`packages/live_vod`（纯 Dart，依赖 `live_core`、`live_net`、`meta`；没有界面）
-- 来源：SwipeWorld_TV `b9d2f739`（本机副本 `~/ref/SwipeWorld_TV` 的 HEAD；本任务在隔离的 worktree 里，不能对参考仓库执行 `git pull`，副本当天 13:22 已拉取过）
+- 来源：SwipeFlow_TV `b9d2f739`（本机副本 `~/ref/SwipeFlow_TV` 的 HEAD；本任务在隔离的 worktree 里，不能对参考仓库执行 `git pull`，副本当天 13:22 已拉取过）
   - `lib/modules/vod/api/*`、`lib/modules/vod/models/*`、`lib/modules/vod/domain/*`
   - `lib/modules/music/api/*`、`lib/modules/music/services/*`（`playlist_matcher`、`daily_recommendation_service`、`music_lyric_service`、`music_audio_cache` 里与界面无关的部分）
   - `lib/modules/vod/controllers/music_player_controller.dart` 的队列和播放模式
@@ -147,7 +147,7 @@
 ## 依赖和门禁
 
 - 根 `pubspec.yaml` 的 `workspace:` 加 `packages/live_vod`；根 `pubspec.lock` 没有变化（没有新的第三方包）。
-- `tools/gate/check_deps.py`：`ALLOWED` 加 `'packages/live_vod': {'live_core', 'live_net'}`，`PURE_DART` 加它，`apps/swipe_world` 可以依赖 `live_vod`。`gate.sh` 从根 `pubspec.yaml` 读成员，不用改。
+- `tools/gate/check_deps.py`：`ALLOWED` 加 `'packages/live_vod': {'live_core', 'live_net'}`，`PURE_DART` 加它，`apps/swipe_flow` 可以依赖 `live_vod`。`gate.sh` 从根 `pubspec.yaml` 读成员，不用改。
 - 没有改其他包。
 
 ## 样本

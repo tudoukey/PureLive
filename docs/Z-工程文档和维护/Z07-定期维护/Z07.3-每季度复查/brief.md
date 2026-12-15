@@ -24,10 +24,10 @@
 - 已知的不一致：
   - `docs/specs/ENGINEERING.md:68`：上游对照的结论写进“Z 的上游对照”——实际在 `docs/W-上游借鉴/W01-定期对照/`。
   - `docs/specs/ENGINEERING.md:52`、`tools/gate/check_deps.py:34`、`fixtures/README.md:17`：`tools/live_cli` 不存在（E07.1）。
-  - `apps/swipe_world/android/app/build.gradle.kts:9`：引用 `docs/specs/ENGINEERING.md §9`，ENGINEERING 只有 7 节。
+  - `apps/swipe_flow/android/app/build.gradle.kts:9`：引用 `docs/specs/ENGINEERING.md §9`，ENGINEERING 只有 7 节。
   - 代码注释里 16 处 `docs/README.md/`、`docs/TASKS.md/` 开头的坏路径（[Z06 子分类说明](../../Z06-文档和登记表/README.md)“已知问题”有全表）。
   - `docs/README.md:3`、`docs/tasks.toml:1`：还写 docs v1；`docs/CHANGELOG.md` 没有 v2。
-  - `AGENTS.md`“目录”一节：`apps/swipe_world` 有 Linux——仓库里没有 `apps/swipe_world/linux/`（X02.1）。
+  - `AGENTS.md`“目录”一节：`apps/swipe_flow` 有 Linux——仓库里没有 `apps/swipe_flow/linux/`（X02.1）。
   - `~/tools/pl-adb.sh:7` 默认包名 `.next`（Z04.1）。
 - 登记表：没完成的 79 个（第一档 8、第二档 32、第三档 37、受阻 2）；没有任务的子分类 9 个：G05、H03、H04、J05、K03、L02、O01、Q02、X05。
 

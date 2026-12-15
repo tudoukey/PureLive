@@ -69,7 +69,7 @@
 
 ## 验证
 
-- 自动测试：见上；`cd packages/live_core && dart test`、`cd packages/live_player && flutter test`、`cd apps/swipe_world && flutter test test/features/live_play/room_extras_test.dart`。
+- 自动测试：见上；`cd packages/live_core && dart test`、`cd packages/live_player && flutter test`、`cd apps/swipe_flow && flutter test test/features/live_play/room_extras_test.dart`。
 - 真机：**没有 K90 结果**。本任务的提交在 S02.2、S02.3 用的构建 `288fec0ec` 之后合并，[CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 1 节第 8 条（进抖音竖屏主播，起播时直接是竖屏面板、第一帧出来时不跳；横屏主播、游戏直播起播仍是横屏）结果栏是空的。登记表写“完成”和 PROCESS 3.2 不符，建议并入 S02.6 补看，看不过时改回“待真机”。
 
 ## 留下的问题

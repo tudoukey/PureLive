@@ -36,7 +36,7 @@
   - `lib/src/probe/sites.dart`：33 个平台的工厂表 `siteFactories`（`BilibiliSite.new` 这样只传 `http`）。
   - **不能直接搬**：它用的是归档 v4 的接口 `LinkResolver.resolve`、`RoomSource.detail`、`StreamSource.streams(detail, quality:)`、`Quality`、`LiveState`、`StreamLine.hlsRelay`；现在的 `LiveSite` 没有这些。
 - 现在的平台接口（工具要调的）：`packages/live_core/lib/src/live_site.dart`：`getRecommendRooms`（`:42`）、`getCategories`（`:30`）、`getCategoryRooms`（`:39`）、`searchRooms`（`:33`）、`searchAnchors`（`:36`）、`getRoomDetail`（`:46`）、`getPlayQualities`（`:50`）；扩展 `LiveSiteCalls.resolvePlayUrls`（`:421`）、`discoverPlayQualities`（`:468`）；目录分页 `LiveSiteDirectoryPager`（`:375`，YouTube 等推荐走它）；结果 `LivePlayUrlResolution`（`:80`：`lines`、`inputRecipe`、`appliedQualityData`）；线路 `LivePlayLine`（`play_line.dart:41`：`url`、`headers`、`format`、`codec`、`lineId`、`lease`）、租期 `PlayLease`（`:18`：`refreshAt`、`expiresAt`、`cutsConnection`）；错误 `SiteError`（`site_error.dart:9`，9 个子类）；链接 `LiveSiteLinks.roomIdFromUrl`（`links.dart:56`）。
-- 应用建适配器的参数（工具照它，但不依赖应用）：`apps/swipe_world/lib/app/platforms.dart:135-188`：哔哩哔哩 `storedUid`、斗鱼 `login`/`forceRenewal`、虎牙/快手/Twitch/映客/TikTok/酷狗/百度/17LIVE `preferH264`、Twitch `gqlFallbacks`/`languages`、niconico 和 FC2 `proxy`、Kick `apiHttp`。工具里：Cookie 用空的 `MemoryCookieVault`（`packages/live_net/lib/src/cookies.dart:15`），`preferH264` 用默认 `true`，Twitch 不给后备（电脑上没有 Android TLS），Kick 的 `apiHttp` 就是 `IoLiveHttp`（会被 Cloudflare 拒，见风险）。
+- 应用建适配器的参数（工具照它，但不依赖应用）：`apps/swipe_flow/lib/app/platforms.dart:135-188`：哔哩哔哩 `storedUid`、斗鱼 `login`/`forceRenewal`、虎牙/快手/Twitch/映客/TikTok/酷狗/百度/17LIVE `preferH264`、Twitch `gqlFallbacks`/`languages`、niconico 和 FC2 `proxy`、Kick `apiHttp`。工具里：Cookie 用空的 `MemoryCookieVault`（`packages/live_net/lib/src/cookies.dart:15`），`preferH264` 用默认 `true`，Twitch 不给后备（电脑上没有 Android TLS），Kick 的 `apiHttp` 就是 `IoLiveHttp`（会被 Cloudflare 拒，见风险）。
 - 传输：`IoLiveHttp`（`packages/live_net/lib/src/io_http.dart:17`，`proxy`、`connectTimeout`）；`FixedProxyPolicy`（`proxy.dart:56`，`global` 和 `perSite`）、`HttpProxyRoute`（`:28`）、`DirectRoute`（`:13`）。
 - 弹幕（只在 `--danmaku` 时用）：连接类在 `packages/live_danmaku/lib/src/sites/<平台>.dart`，应用的表在 `platforms.dart:196-239`（`buildDanmakuRegistry`）；不提供弹幕的：网易 CC、映客、小红书、微博、LiveMe、TikTok、网络电视（`:190-195` 的注释）。
 - 上一轮的检查项和格式：[E01.1 记录](../../E01-国内平台/E01.1-哔哩哔哩/record.md)第 177 行起的“真实环境检查”表；其他平台 record.md 有同名的节。
@@ -52,7 +52,7 @@
 2. `docs/specs/ENGINEERING.md`（第 3 节工作区、目录图第 52 行、依赖方向）；`fixtures/README.md`（隐私规则：哪些字段算客户端地址）。
 3. 本文件夹的 `README.md`；`git show v4-archive:tools/live_cli/lib/src/probe/probe_command.dart`、`v4-archive:tools/live_cli/lib/src/probe/sites.dart`、`v4-archive:tools/live_cli/bin/live_cli.dart`、`v4-archive:tools/live_cli/pubspec.yaml`。
 4. 五大平台 record.md 的“真实环境检查”“修好的问题”两节（[E01.1](../../E01-国内平台/E01.1-哔哩哔哩/record.md)、E01.2、E01.3、[E01.4](../../E01-国内平台/E01.4-抖音/record.md)、E01.5）；海外平台挑 Twitch、niconico、FC2 的同名节看代理和会话型取流怎么测的。
-5. [docs/inventory/FEATURES.md](../../../inventory/FEATURES.md) 第 14 节（每个平台能做什么：搜索只搜直播中、只能按房间号查、没有分区……，决定哪些项是“不支持”）；`apps/swipe_world/lib/features/search/search_capability.dart:75-141`（每个平台的搜索能力）。
+5. [docs/inventory/FEATURES.md](../../../inventory/FEATURES.md) 第 14 节（每个平台能做什么：搜索只搜直播中、只能按房间号查、没有分区……，决定哪些项是“不支持”）；`apps/swipe_flow/lib/features/search/search_capability.dart:75-141`（每个平台的搜索能力）。
 
 ## 范围
 
@@ -158,7 +158,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录 `flutter pub get`（工作区一起解析）。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录 `flutter pub get`（工作区一起解析）。
 - 分支 `ai/E07.1` 或本机工作区；提交信息以 `[E07.1]` 开头（英文），一个阶段一个提交；不推 master。
 - 提交前：`tools/live_cli` 跑 `dart format --output=none --set-exit-if-changed .`、`dart analyze --fatal-infos`、`dart test`；`python3 tools/gate/check_deps.py`；`python3 tools/docs/docs.py --check`。
 

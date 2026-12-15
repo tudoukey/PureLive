@@ -3,7 +3,7 @@
 - 状态：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)；子分类登记为 2026-10-15 完成。
 - 范围：电视导航轨的“链接放映”页——遥控器输入链接、手机发送链接、解析中与失败提示、解析成功后进入电视直播间。当前范围只含链接放映；同目录旧设计图、生成源和 [brief.md](brief.md) 保留作历史材料，不再代表当前范围。
 - 对应：[TASKS.md](../../../TASKS.md)、[inventory/UI.md](../../../inventory/UI.md#a175)、[inventory/UI_FILES.md](../../../inventory/UI_FILES.md#a175)；计划书 [specs/UI.md](../../../specs/UI.md) 第 5.5 节。
-- 基线：SwipeWorld_TV 的 `modules/live/movie_playback/`（导航名“链接放映”）；手机上同一解析逻辑在工具箱，见 [A15.1](../../A15-小页面/A15.1-工具箱/README.md)。电视直播间见 [A17.4](../A17.4-电视直播间/README.md)。
+- 基线：SwipeFlow_TV 的 `modules/live/movie_playback/`（导航名“链接放映”）；手机上同一解析逻辑在工具箱，见 [A15.1](../../A15-小页面/A15.1-工具箱/README.md)。电视直播间见 [A17.4](../A17.4-电视直播间/README.md)。
 - 评审材料：[page.json](page.json)、[src/gen.py](src/gen.py) 和同目录图片为当时设计源与导出图；当前只引用下面与链接放映有关的图。
 - 旧编号：U.15e、T18d.1。设计确认：2026-10-01（用户同意全部电视设计：“后续全部通过”；确认记录 `62391fdd2`），链接放映输入方式按建议 A（D-003）：加遥控器输入框。
 
@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | A17.5-07 | 链接放映（`MoviePlaybackPage` 基线） | 首页导航“链接放映” | 电视 | 输入为空；解析中；解析失败；手机发送可用或不可用 |
 
-## SwipeWorld_TV 的样子
+## SwipeFlow_TV 的样子
 
 **链接放映**（`modules/live/movie_playback/movie_playback_page.dart`）：首页导航里的一页。顶部左写“在此粘贴或输入链接地址”，右边是局域网服务状态；中间有二维码和地址；下面列支持的平台。手机发来链接后解析并打开直播间，失败弹提示条“解析失败，请检查链接格式”；页面本身没有输入框。
 
@@ -69,16 +69,16 @@
 
 1. **焦点样式和配色**：以 A17.1 为准（同 A17.4）。
 2. **电视的输入法**：Android TV 的系统输入法样子各家不同，图里只画输入框获得焦点；长链接可改用手机发送。
-3. **链接放映的名字**：SwipeWorld_TV 导航叫“链接放映”，手机工具箱叫“链接解析”；新设计保留“链接放映”（电视独有入口）。
+3. **链接放映的名字**：SwipeFlow_TV 导航叫“链接放映”，手机工具箱叫“链接解析”；新设计保留“链接放映”（电视独有入口）。
 
 ## 文件对照
 
-| SwipeWorld_TV | v4 |
+| SwipeFlow_TV | v4 |
 |---|---|
-| `modules/live/movie_playback/movie_playback_page.dart` | `apps/swipe_world/lib/tv/pages/tv_link_pane.dart`；解析逻辑同手机工具箱 `features/toolbox/` |
+| `modules/live/movie_playback/movie_playback_page.dart` | `apps/swipe_flow/lib/tv/pages/tv_link_pane.dart`；解析逻辑同手机工具箱 `features/toolbox/` |
 
 ## 实现和验证
 
-- 实现：已完成。当前代码在 `apps/swipe_world/lib/tv/pages/tv_link_pane.dart`：遥控器输入框、输入框下状态行、播放按钮；有手机桥时可从手机填写链接；解析走手机工具箱同一套 `ToolboxController`，成功后打开电视直播间。页面另有回放档案、视频目录和房间自动化入口。
+- 实现：已完成。当前代码在 `apps/swipe_flow/lib/tv/pages/tv_link_pane.dart`：遥控器输入框、输入框下状态行、播放按钮；有手机桥时可从手机填写链接；解析走手机工具箱同一套 `ToolboxController`，成功后打开电视直播间。页面另有回放档案、视频目录和房间自动化入口。
 - 验证：本文件夹没有单独的 record/verify 文件；完成状态和日期以[子分类页](../README.md)登记为准。
 - 留下的问题和去向：见[子分类页](../README.md)“已知问题”。

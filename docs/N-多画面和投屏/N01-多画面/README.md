@@ -7,7 +7,7 @@
 ## 范围
 
 - 包括：
-  - `apps/swipe_world/lib/features/multiview/logic/multiview_controller.dart`：`MultiviewLayout`、`CellStage`、`MultiviewCell`、`MultiviewController`（全部行为）。
+  - `apps/swipe_flow/lib/features/multiview/logic/multiview_controller.dart`：`MultiviewLayout`、`CellStage`、`MultiviewCell`、`MultiviewController`（全部行为）。
   - `logic/multiview_geometry.dart` 的格数上限 `multiviewMaxCells` 和可见范围 `visibleRailRange`（格子位置的计算归 A13.2）；`logic/multiview_session.dart`（上次的画面存在 `meta` 的 `multiview.session`，也进完整备份）。
   - `multiview_page.dart` 里的逻辑：显示模式（正常、沉浸、全屏）和全屏时的系统栏和方向（`:402-403`）、安全退出（先撤视频、等两帧再出栈 `:424-428`）、格子里飞行弹幕的参数（`:868-884`：外观、暂停时的弹幕；帧率 N01.2）。
   - 多画面里要跟随的全局设置：弹幕的全部设置（同直播间）、首选清晰度、优先 H.264、房间音量 `roomVolumes`、“暂停时的弹幕”；以及没跟随的“弹幕帧率”（N01.2）、“屏幕常亮”。
@@ -47,19 +47,19 @@ MultiviewPage（multiview_page.dart）建 MultiviewController（logic/multiview_
 
 | 文件 | 职责 |
 |---|---|
-| `apps/swipe_world/lib/features/multiview/logic/multiview_controller.dart`（952 行） | `MultiviewLayout`（`:19`：容量、行列）、`CellStage`（`:48`：空、解析中、播放中、未开播、失败）、`UnsupportedPlatform`（`:66`）、`MultiviewCell`（`:78`：画质、切换中、音量、`assignable`、`offscreen`）、`MultiviewController`（`:146`）：`desktopMaxCells = 9`（`:169`）、`start`（`:270`）、`_load`（`:309`）、`_save`（`:344`）、`restoreLast`（`:373`）、`setLayout`（`:407`）、`addCell`（`:427`）、`promote`（`:436`）、`assign`（`:462`）、`_fail`（`:546`）、`_openQuality`（`:559`）、`setOffscreen`（`:623`）、`selectQuality`（`:640`）、`selectLine`（`:659`）、`togglePlay`（`:667`）、`retry`（`:676`）、`pauseAll`/`resumeCells`（`:695`、`:707`，进入直播间时）、`remove`（`:716`）、`_roomVolume`（`:766`）、`setAudioFocus`（`:793`）、`toggleMuteAll`（`:802`）、`setVolume`（`:812`）、`setSmallCellsLowQuality`（`:832`）、弹幕（`:850-905`） |
+| `apps/swipe_flow/lib/features/multiview/logic/multiview_controller.dart`（952 行） | `MultiviewLayout`（`:19`：容量、行列）、`CellStage`（`:48`：空、解析中、播放中、未开播、失败）、`UnsupportedPlatform`（`:66`）、`MultiviewCell`（`:78`：画质、切换中、音量、`assignable`、`offscreen`）、`MultiviewController`（`:146`）：`desktopMaxCells = 9`（`:169`）、`start`（`:270`）、`_load`（`:309`）、`_save`（`:344`）、`restoreLast`（`:373`）、`setLayout`（`:407`）、`addCell`（`:427`）、`promote`（`:436`）、`assign`（`:462`）、`_fail`（`:546`）、`_openQuality`（`:559`）、`setOffscreen`（`:623`）、`selectQuality`（`:640`）、`selectLine`（`:659`）、`togglePlay`（`:667`）、`retry`（`:676`）、`pauseAll`/`resumeCells`（`:695`、`:707`，进入直播间时）、`remove`（`:716`）、`_roomVolume`（`:766`）、`setAudioFocus`（`:793`）、`toggleMuteAll`（`:802`）、`setVolume`（`:812`）、`setSmallCellsLowQuality`（`:832`）、弹幕（`:850-905`） |
 | `.../logic/multiview_geometry.dart`（160 行） | `multiviewMaxCells`（`:10`）、`visibleRailRange`（`:21`）；格子位置 `WallGeometry`（A13.2） |
 | `.../logic/multiview_session.dart`（45 行） | `multiviewSessionKey = 'multiview.session'`（`:10`）、`readMultiviewSession`（`:13`）、`writeMultiviewSession`（`:25`）、`multiviewSessionOf`（`:31`） |
 | `.../multiview_page.dart`（962 行） | `_DisplayMode`（`:58`）；建控制器（`:130`）；全屏的系统栏和方向（`:402-403`）、离开全屏恢复（`:164`）；`_exitSafely`（`:424`）；格子里的弹幕层（`:868-884`：`danmakuLookOf`、`danmakuPausedBehavior`，没有 `fps`） |
 | `.../widgets/cell_view.dart`（514 行） | 格子：`LiveVideoView(session:, outputSize:)`（`:92`，**没传 `keepScreenOn`**，默认常亮）、弹幕层叠在上面、播放状态层 |
 | `.../widgets/`（`cell_controls.dart`、`focus_bar.dart`、`room_picker.dart`、`toolbar.dart`、`wall.dart`） | 界面（A13.2） |
-| `apps/swipe_world/lib/shared/backup/backup_data.dart` | 完整备份里的 `multiview` 分区（`:35`、`:75`，J03） |
+| `apps/swipe_flow/lib/shared/backup/backup_data.dart` | 完整备份里的 `multiview` 分区（`:35`、`:75`，J03） |
 
 测试：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/swipe_world/test/features/multiview/multiview_controller_test.dart`（6） | 选台后播放、成为声音来源、其他格静音（`:18`）；未开播、失败、重试、关格（`:57`）；布局缩小释放、一大多小小格不抢声音、加格（`:93`）；弹幕跟着选中的格、过滤（`:139`）；保存和恢复（`:173`）；看不见的格不解码视频（`:196`） |
+| `apps/swipe_flow/test/features/multiview/multiview_controller_test.dart`（6） | 选台后播放、成为声音来源、其他格静音（`:18`）；未开播、失败、重试、关格（`:57`）；布局缩小释放、一大多小小格不抢声音、加格（`:93`）；弹幕跟着选中的格、过滤（`:139`）；保存和恢复（`:173`）；看不见的格不解码视频（`:196`） |
 | `.../multiview_page_test.dart`（7） | 竖屏、横屏手机、宽屏的布局；暂停时的弹幕（`:296`）；点击区域 48；竖屏一大多小；未开播和失败的说明 |
 | `.../multiview_geometry_test.dart`（4） | 格数按设备、可见范围、格子位置 |
 | `.../multiview_support.dart` | 假平台、假会话、假弹幕 |
@@ -86,7 +86,7 @@ MultiviewPage（multiview_page.dart）建 MultiviewController（logic/multiview_
 
 ## 测试和验证
 
-- 自动测试：`cd apps/swipe_world && flutter test test/features/multiview/`。缺：多画面的弹幕层拿到设置的帧率（N01.2 加）。
+- 自动测试：`cd apps/swipe_flow && flutter test test/features/multiview/`。缺：多画面的弹幕层拿到设置的帧率（N01.2 加）。
 - 真机：CHECKLIST 第 1 节第 16 条（2×2 四路国内直播、点格子切声音、沉浸和全屏、返回）→ S02.6 第 2 阶段；性能用 profile 构建看 `dumpsys gfxinfo`。
 
 ## 路线

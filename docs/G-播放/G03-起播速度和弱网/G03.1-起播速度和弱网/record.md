@@ -20,7 +20,7 @@
 
 打点只读时钟（`package:clock` 的 `clock.now()`，测试里可以换），一次打开最多写一行；没有在打开的会话不做任何事。打点不改变任何播放行为（回调抛异常也被吞掉）。
 
-直播间（`apps/swipe_world/lib/features/live_play/logic/room_controller.dart`）：
+直播间（`apps/swipe_flow/lib/features/live_play/logic/room_controller.dart`）：
 
 | 点 | 在哪里记 |
 |---|---|
@@ -61,7 +61,7 @@ playback-timing site=bilibili room=1a2b3c route=direct engine=new result=playing
 
 ## 怎么收集（c2 用）
 
-1. 装 profile 包（`flutter build apk --profile`，测试包 `com.tudoukey.swipeworld.v4dev`），设置 → 数据 → 日志管理打开“启用本地日志”（应用日志页也能看、能导出）。
+1. 装 profile 包（`flutter build apk --profile`，测试包 `com.tudoukey.swipeflow.v4dev`），设置 → 数据 → 日志管理打开“启用本地日志”（应用日志页也能看、能导出）。
 2. 电脑上：`adb -s 192.168.1.2:5555 logcat -c`，然后 `adb -s 192.168.1.2:5555 logcat -s flutter | grep playback-timing > timing.txt`（即 `adb logcat -s flutter | grep playback-timing`）。
 3. 按 README“真机验证”的矩阵进房、换房；每次进房一行。
 4. 中位数和 P90：每格按 `total` 和各段分别排序，中位数取中间值（偶数个取中间两个的平均），P90 取第 ⌈0.9n⌉ 个（50 个样本取第 45 个）。`tools/perf/playback_timing.py` 还没写，测完需要时再加。
@@ -80,8 +80,8 @@ playback-timing site=bilibili room=1a2b3c route=direct engine=new result=playing
   - `timing: a superseded open writes nothing`：打开中再 `open`，第一次不写；打开中换线路、`stop` 也不写。
   - `timing: a reused engine says reused`：`stop` 后 10 秒内再 `open`，第二行 `engine=reused`。
   - `timing: an error reports its code`：空计划 `error:no_source`（`route=-`、`engine=-`）；打不开的来源 `error:source_open_timeout`。
-- `apps/swipe_world/test/features/live_play/live_play_controller_test.dart` 新增 1 个：`G03.1: entering the room leaves one timing line, its marks in order`：假平台的详情和取地址各等 1 秒，应用日志里正好一行，字段顺序固定，`detail`≥1000、`qualities`<1000、`urls`≥1000（T0～T3 顺序对、各点在各自那一步之后），各段相加等于 `total`；之后换清晰度、刷新直播间不再写。
-- 结果：`live_player` 全部测试通过；`apps/swipe_world` 全部 `flutter test` 通过；`dart analyze --fatal-infos`、`flutter analyze --fatal-infos`、格式检查通过。
+- `apps/swipe_flow/test/features/live_play/live_play_controller_test.dart` 新增 1 个：`G03.1: entering the room leaves one timing line, its marks in order`：假平台的详情和取地址各等 1 秒，应用日志里正好一行，字段顺序固定，`detail`≥1000、`qualities`<1000、`urls`≥1000（T0～T3 顺序对、各点在各自那一步之后），各段相加等于 `total`；之后换清晰度、刷新直播间不再写。
+- 结果：`live_player` 全部测试通过；`apps/swipe_flow` 全部 `flutter test` 通过；`dart analyze --fatal-infos`、`flutter analyze --fatal-infos`、格式检查通过。
 
 ## 跟进：结束点改成“在播并且有画面”（2026-10-08）
 

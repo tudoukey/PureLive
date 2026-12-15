@@ -141,7 +141,7 @@ void main() {
         ]),
         'localInteraction.coins': 900,
         'settingsUpgradeSchema': 4,
-        'downloadDirectoryPath': '/storage/emulated/0/Download/SwipeWorld',
+        'downloadDirectoryPath': '/storage/emulated/0/Download/SwipeFlow',
       });
     });
 
@@ -182,7 +182,7 @@ void main() {
       expect(s.get(Settings.realOnlinePlatforms), ['douyin', 'twitch']);
       expect(s.get(Settings.enableDanmakuTapInteraction), isTrue);
       expect(s.get(Settings.historyLimit), 0);
-      expect(s.get(Settings.downloadDirectoryPath), '/storage/emulated/0/Download/SwipeWorld');
+      expect(s.get(Settings.downloadDirectoryPath), '/storage/emulated/0/Download/SwipeFlow');
       expect(await store.meta.legacyKeys(), isNot(contains('downloadDirectoryPath')));
 
       final tasks = jsonDecode((await store.meta.legacyValue('recorder_tasks'))! as String) as List;
@@ -238,8 +238,8 @@ void main() {
     });
 
     test('Windows locations follow the relocation ledger', () async {
-      final exe = Directory(p.join(temp.path, 'Program', 'SwipeWorld'))..createSync(recursive: true);
-      final old = Directory(p.join(temp.path, 'Old', 'SwipeWorld'));
+      final exe = Directory(p.join(temp.path, 'Program', 'SwipeFlow'))..createSync(recursive: true);
+      final old = Directory(p.join(temp.path, 'Old', 'SwipeFlow'));
       Directory(p.join(old.path, 'AppData', 'HIVE_DB')).createSync(recursive: true);
       File(box).copySync(p.join(old.path, 'AppData', 'HIVE_DB', 'app_settings.hive'));
       Directory(p.join(exe.path, 'AppData')).createSync();

@@ -21,8 +21,8 @@
 
 ## 改了哪些文件
 
-- `apps/swipe_world/lib/features/live_play/live_play_page.dart`：在 `Scaffold` 外读键盘高度（主体里已经读不到），传给竖屏布局；`_withPanelBelow` 换成 `_panelUnderPicture`（上沿 = 画面下沿 − 键盘高度，最小 0），用于普通竖屏和网络电视竖屏；竖屏全屏底部面板保持原来 60% 的高度；新 `_coveredByPanel`：面板开着时，被盖住的聊天列表保持没有键盘时的高度（同一棵树，聊天状态不丢）。
-- `apps/swipe_world/lib/features/live_play/layout/portrait_panel.dart`：新参数 `keyboard`；打开的面板从聊天面板里移到同一层的 `AnimatedPositioned`，高度 = 档位高度 + 键盘高度（最多整个区域），没键盘时和以前一样。
+- `apps/swipe_flow/lib/features/live_play/live_play_page.dart`：在 `Scaffold` 外读键盘高度（主体里已经读不到），传给竖屏布局；`_withPanelBelow` 换成 `_panelUnderPicture`（上沿 = 画面下沿 − 键盘高度，最小 0），用于普通竖屏和网络电视竖屏；竖屏全屏底部面板保持原来 60% 的高度；新 `_coveredByPanel`：面板开着时，被盖住的聊天列表保持没有键盘时的高度（同一棵树，聊天状态不丢）。
+- `apps/swipe_flow/lib/features/live_play/layout/portrait_panel.dart`：新参数 `keyboard`；打开的面板从聊天面板里移到同一层的 `AnimatedPositioned`，高度 = 档位高度 + 键盘高度（最多整个区域），没键盘时和以前一样。
 - 面板外壳 `RoomSidePanel` 和切换面板本身没改（样子不变）。
 
 ## 新设置、翻译键、门禁基线
@@ -31,8 +31,8 @@
 
 ## 测试
 
-- 新增 4 个（`apps/swipe_world/test/features/live_play/room_switch_test.dart`）：普通竖屏键盘 360 时面板盖住画面、空状态和一行卡片在键盘上方、收起后回原位；竖屏流（三档面板）和竖屏流全屏同样能看到空状态、收起后回原位；横屏全屏右侧面板不变。前 2 个在改前失败（文字底边 575 > 键盘上沿 492；找不到新层）。
-- 全部通过：`apps/swipe_world` 全量 899 个。
+- 新增 4 个（`apps/swipe_flow/test/features/live_play/room_switch_test.dart`）：普通竖屏键盘 360 时面板盖住画面、空状态和一行卡片在键盘上方、收起后回原位；竖屏流（三档面板）和竖屏流全屏同样能看到空状态、收起后回原位；横屏全屏右侧面板不变。前 2 个在改前失败（文字底边 575 > 键盘上沿 492；找不到新层）。
+- 全部通过：`apps/swipe_flow` 全量 899 个。
 
 ## 真机上要看的
 

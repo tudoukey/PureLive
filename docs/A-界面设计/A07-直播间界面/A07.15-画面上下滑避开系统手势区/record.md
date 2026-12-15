@@ -17,13 +17,13 @@
 
 ## 根因
 
-- `apps/swipe_world/lib/features/live_play/player/player_gestures.dart` `_onDragStart`（改前 `:143-169`）只看竖屏全屏底部 96 和左右分区，不看系统手势区；之后每次移动都直接写系统音量或窗口亮度，系统接管手势时只来取消，已写的不退回。
+- `apps/swipe_flow/lib/features/live_play/player/player_gestures.dart` `_onDragStart`（改前 `:143-169`）只看竖屏全屏底部 96 和左右分区，不看系统手势区；之后每次移动都直接写系统音量或窗口亮度，系统接管手势时只来取消，已写的不退回。
 - 还有一点：竖向拖动的 `DragStartDetails` 默认是“越过拖动阈值时”的位置（`DragStartBehavior.start`），从底边 8 起手、越过阈值时已经在手势区外了，所以要用按下时的位置（`onVerticalDragDown`）判断，不能用 `onVerticalDragStart` 给的位置。没改成 `DragStartBehavior.down`，那样第一次移动会带上阈值那一段，灵敏度会变。
 
 ## 改了哪些文件
 
-- `apps/swipe_world/lib/features/live_play/logic/room_layout.dart:213-225`：纯函数 `inSystemGestureArea`（全局纵坐标、屏幕高度、上下手势区；0 时总为假）。
-- `apps/swipe_world/lib/features/live_play/player/player_gestures.dart`：`_downY`（`:92-95`，按下时的全局纵坐标，`onVerticalDragDown` 记下，`:224`）；`_onDragStart` 在回到面板之后、`pictureDragAt` 之前判断，在区里直接返回（`:156-166`）。
+- `apps/swipe_flow/lib/features/live_play/logic/room_layout.dart:213-225`：纯函数 `inSystemGestureArea`（全局纵坐标、屏幕高度、上下手势区；0 时总为假）。
+- `apps/swipe_flow/lib/features/live_play/player/player_gestures.dart`：`_downY`（`:92-95`，按下时的全局纵坐标，`onVerticalDragDown` 记下，`:224`）；`_onDragStart` 在回到面板之后、`pictureDragAt` 之前判断，在区里直接返回（`:156-166`）。
 - 没动：`portraitRestoreZone`、`pictureDragAt`、灵敏度、`player_view.dart`、原生代码。
 
 ## 新设置、翻译键、门禁基线
@@ -36,7 +36,7 @@
   - `room_swipe_test.dart`：纯函数——底边区内为真、区外为假、顶边同样、手势区 0 时总为假。
   - `room_popups_test.dart`（A07.15 组）：横屏全屏、手势区上 24 下 32、控件隐藏后，右半从底边 8 上拖不调音量、没有音量条；左半从顶边 6 下拉不调亮度、没有亮度条；右半中间上拖照旧调音量。**改之前失败**（`setVolume` 被调用 3 次）。
   - `live_play_layouts_test.dart`：竖屏全屏、底部手势区 32，从底边 10 上滑仍回到面板。
-- 全部通过：`apps/swipe_world` 全量 902 个。
+- 全部通过：`apps/swipe_flow` 全量 902 个。
 
 ## 真机上要看的
 

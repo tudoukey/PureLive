@@ -52,7 +52,7 @@ fn get_runtime() -> Result<&'static Runtime, String> {
         .get_or_try_init(|| {
             tokio::runtime::Builder::new_multi_thread()
                 .enable_all()
-                .thread_name("swipeworld-core")
+                .thread_name("swipeflow-core")
                 .build()
                 .map_err(|e| e.to_string())
         })

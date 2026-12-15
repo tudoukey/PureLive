@@ -17,10 +17,10 @@
 | 方面 | 3.x（`v3.2.11`） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
 | TwitCasting、克拉克拉、SHOWROOM 的弹幕 | 没有（3.x 这三个平台是 `EmptyDanmaku`） | 有（D01.12、D01.14、D01.16）；参数 `danmakuData` 只在进房详情里：SHOWROOM `_detail(entry: true)`（`packages/live_core/lib/src/sites/showroom/showroom_site.dart:290-311`，刷新 `:320` 用 `entry: false` 不带），克拉克拉 `getRoomDetail` → `_entered(withDanmaku: true)`（`kilakila/kilakila_site.dart:326`，刷新 `:331-332` 的 `profileDetail` 不带），TwitCasting 刷新只读 `streamserver.php`（`twitcasting/twitcasting_site.dart:259-262`） | 换场后用新参数重连 |
-| 刷新时怎么处理弹幕 | 没有定时刷新 | `refreshDetail`（`apps/swipe_world/lib/features/live_play/logic/room_controller.dart:758-787`）：只在连接**已经结束**（`danmaku.status == DanmakuStatus.closed`）时 `_syncDanmaku(force: true)`（`:785`）；不比较这一场是不是换了；合并用 `LiveRoom.mergeFrom`，`danmakuData: incoming.danmakuData ?? danmakuData`（`packages/live_core/lib/src/live_room.dart:619`），刷新不带参数时保留旧的 | 发现换场（开播时间变了，或下播后又开播）时按进房详情取新参数、强制重连；连接结束后重连前，刷新没带参数就按进房详情取 |
+| 刷新时怎么处理弹幕 | 没有定时刷新 | `refreshDetail`（`apps/swipe_flow/lib/features/live_play/logic/room_controller.dart:758-787`）：只在连接**已经结束**（`danmaku.status == DanmakuStatus.closed`）时 `_syncDanmaku(force: true)`（`:785`）；不比较这一场是不是换了；合并用 `LiveRoom.mergeFrom`，`danmakuData: incoming.danmakuData ?? danmakuData`（`packages/live_core/lib/src/live_room.dart:619`），刷新不带参数时保留旧的 | 发现换场（开播时间变了，或下播后又开播）时按进房详情取新参数、强制重连；连接结束后重连前，刷新没带参数就按进房详情取 |
 | 旧连接会不会自己结束 | — | 这三个平台换场后旧连接不一定结束（SHOWROOM 只剩 `ACK`），所以“结束了才重连”等不到 | 不靠旧连接结束 |
 | 百度签名过期 | 3.x 没有百度弹幕 | 列表签 182.5 天、分片签 7 天，过期时连接以 `credentialsUnavailable` 结束（D01.27）；刷新 `getRoomDetailForRefresh`（`baidulive/baidulive_site.dart:319-321`）不带参数（`baidulive_api.dart:934` `withData` 才带），`mergeFrom` 留着过期的 → 重连立刻再结束 | 重连前拿进房详情的新参数（本任务）；平台层让刷新本身带参数（E05.4，省一次请求） |
-| “YouTube 显示全部聊天” | 3.x 没有 YouTube 弹幕（B-13 是 4.x 加的） | 只在建连接时读一次：`apps/swipe_world/lib/app/platforms.dart:227` `YouTubeDanmakuConnection(http: http, allChat: settings.get(Settings.youtubeShowAllChat))`；直播间的连接在 `live_play_page.dart:278` 建一次；控制器只跟 `enableDanmakuDisplay`、`enablePipDanmaku` 两个设置重连（`room_controller.dart:313-315`） | 设置变了：YouTube 直播间重连，新连接按新值读 |
+| “YouTube 显示全部聊天” | 3.x 没有 YouTube 弹幕（B-13 是 4.x 加的） | 只在建连接时读一次：`apps/swipe_flow/lib/app/platforms.dart:227` `YouTubeDanmakuConnection(http: http, allChat: settings.get(Settings.youtubeShowAllChat))`；直播间的连接在 `live_play_page.dart:278` 建一次；控制器只跟 `enableDanmakuDisplay`、`enablePipDanmaku` 两个设置重连（`room_controller.dart:313-315`） | 设置变了：YouTube 直播间重连，新连接按新值读 |
 | 登录变化后的重连 | — | 已有同样的做法可以照抄：`_onLoginChanged`（`room_controller.dart:281-296`）重新 `getRoomDetail` 拿新 `danmakuData` 再 `_syncDanmaku(force: true)` | 抽成一个“取新参数并重连”的方法，三处共用 |
 
 ## 方案
@@ -33,7 +33,7 @@
 
 ## 验证
 
-- 自动测试：`apps/swipe_world/test/features/live_play/live_play_controller_test.dart` 加三个用例（换场后用新参数重连、连接结束且刷新不带参数时先取进房详情、YouTube 设置变了重连）；`packages/live_danmaku/test/sites/youtube_test.dart` 加一个（`allChatOf` 每次 `start` 都读）；`:178` 的 B-24 用例照样通过。
+- 自动测试：`apps/swipe_flow/test/features/live_play/live_play_controller_test.dart` 加三个用例（换场后用新参数重连、连接结束且刷新不带参数时先取进房详情、YouTube 设置变了重连）；`packages/live_danmaku/test/sites/youtube_test.dart` 加一个（`allChatOf` 每次 `start` 都读）；`:178` 的 B-24 用例照样通过。
 - 真机：任务书“真机验证”（SHOWROOM 或 TwitCasting 主播下播再开播、YouTube 改开关）；做之前“未开始”。
 
 ## 留下的问题

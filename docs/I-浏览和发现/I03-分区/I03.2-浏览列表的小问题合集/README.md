@@ -30,7 +30,7 @@
 
 | 问题 | 3.x（`v3.2.11`） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 1 断网和移动网络 | 每次请求前都查：`lib/common/base/base_controller.dart:29-45` `checkNetworkBeforeRequest`（断网提示、移动网络时显示横幅）；用在热门、分区房间、分区目录（`live_directory_controller.dart:167`、`server_fixed_page_controller.dart:111`、`server_remote_page_controller.dart:88`、`:184`、`server_all_page_controller.dart:90`）；横幅 `base_page_view.dart:260-300` | `MobileDataNotice.precheck`（`apps/swipe_world/lib/app/network.dart:82-86`）只有热门传给 `RoomFeed`（`features/popular/popular_catalog.dart:57`），而且 `RoomFeed` 只在 `refresh` 里调（`shared/rooms/room_feed.dart:427`），`open`（`:348`）、`ensure`（`:355`）不调；分区房间页 `features/area_rooms/area_rooms_page.dart:72-81` 没传；分区目录 `AreaCatalog`（`features/areas/area_catalog.dart`）也没有；电视分区房间 `tv/pages/tv_area_rooms_page.dart:54` 没传。横幅组件 `MobileDataBanner`（`shared/rooms/room_grid.dart:221-245`）在所有房间网格里都有，但 `onMobileData` 只被热门更新 | `precheck` 挪进 `RoomFeed._fill` 和 `refresh` 两处（第一次加载、加载更多、刷新都查）；分区房间页、电视分区房间页传 `precheck`；分区目录加载前也查（断网显示“网络已断开”） |
+| 1 断网和移动网络 | 每次请求前都查：`lib/common/base/base_controller.dart:29-45` `checkNetworkBeforeRequest`（断网提示、移动网络时显示横幅）；用在热门、分区房间、分区目录（`live_directory_controller.dart:167`、`server_fixed_page_controller.dart:111`、`server_remote_page_controller.dart:88`、`:184`、`server_all_page_controller.dart:90`）；横幅 `base_page_view.dart:260-300` | `MobileDataNotice.precheck`（`apps/swipe_flow/lib/app/network.dart:82-86`）只有热门传给 `RoomFeed`（`features/popular/popular_catalog.dart:57`），而且 `RoomFeed` 只在 `refresh` 里调（`shared/rooms/room_feed.dart:427`），`open`（`:348`）、`ensure`（`:355`）不调；分区房间页 `features/area_rooms/area_rooms_page.dart:72-81` 没传；分区目录 `AreaCatalog`（`features/areas/area_catalog.dart`）也没有；电视分区房间 `tv/pages/tv_area_rooms_page.dart:54` 没传。横幅组件 `MobileDataBanner`（`shared/rooms/room_grid.dart:221-245`）在所有房间网格里都有，但 `onMobileData` 只被热门更新 | `precheck` 挪进 `RoomFeed._fill` 和 `refresh` 两处（第一次加载、加载更多、刷新都查）；分区房间页、电视分区房间页传 `precheck`；分区目录加载前也查（断网显示“网络已断开”） |
 | 2 分区目录 | `fenix: true` 的懒注册，控制器随页面释放、再进来重建（行为接近现在） | `features/areas/areas_page.dart:52` `_catalogs` 在页面状态里，`:75-76` 建；首页只挂当前页（`features/home/home_page.dart:133-138` 的 `_page` 只给选中的标签建），切走就 `dispose`（`areas_page.dart:62-72`）；热门放在 `popularCatalogProvider`（`popular_catalog.dart:91`），切走不丢 | 目录放进应用级的 provider（照热门），页面只拿；平台列表变了时去掉不用的 |
 | 3 借图 | 3.x 没有借图（4.x 加的，A09.4） | `AreaPictures`（`features/areas/area_artwork.dart`）：`load()`（`:84`）读存着的图，`areaPicturesProvider`（`features/areas/areas_common.dart:16-21`）里不等待；`learn`（`:104-121`）在 `AreaCatalog` 加载后调（`area_catalog.dart:85`），**不等 `load` 读完**就把内存里的表整份写回 meta（`:117`），会覆盖存着的、别的平台学到的图 | `learn` 先 `await load()` |
 | 4 分区房间页的设置 | — | `area_rooms_page.dart:71` 在 `initState` 读一次 `showUnplayableInDiscover`；热门的 `visible` 每次都读（`popular_catalog.dart:44-49`），并跟着设置变（`_settingChanged`） | 跟着设置变：`watchSetting` 或订阅，变了就 `_feed.visibilityChanged()` |
@@ -53,7 +53,7 @@
 
 ## 验证
 
-- 自动测试：`apps/swipe_world/test/features/popular/popular_test.dart`（第一次打开和加载更多也查断网、重试按条数取）、`test/features/areas/areas_test.dart`（分区房间页断网说明和移动网络横幅、设置变化生效、目录切走再回来不重新请求、借图先读再写）、`test/features/favorite/`、`test/features/history/`（已下线平台不算失败）、`test/features/tags/`（长度上限）。
+- 自动测试：`apps/swipe_flow/test/features/popular/popular_test.dart`（第一次打开和加载更多也查断网、重试按条数取）、`test/features/areas/areas_test.dart`（分区房间页断网说明和移动网络横幅、设置变化生效、目录切走再回来不重新请求、借图先读再写）、`test/features/favorite/`、`test/features/history/`（已下线平台不算失败）、`test/features/tags/`（长度上限）。
 - 真机：断网打开分区、移动数据看分区房间、来回切首页标签（任务书“真机验证”）；做之前“未开始”。
 
 ## 留下的问题

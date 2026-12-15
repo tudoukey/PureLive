@@ -2,7 +2,7 @@
 
 ## 背景
 
-- 来源：新功能提议 V01.4（D-036 同意做，默认 48）；上游 SwipeWorld_TV `9a7bb104`（电视版的“同屏最大弹幕条数”）。
+- 来源：新功能提议 V01.4（D-036 同意做，默认 48）；上游 SwipeFlow_TV `9a7bb104`（电视版的“同屏最大弹幕条数”）。
 - 现象：直播间画面上同时最多 48 条平台弹幕，写死（3.x 也是 48）；热门直播间铺满时挡画面，弱机器上多了会卡。
 - 为什么现在做：第三档；D-036 的路线顺序第一个（同屏条数 → 按住停住 → …）。
 - 已经做过的：V01.4 的评估和设计（`docs/V-需求和反馈/V01-新功能提议/V01.4-同屏最大弹幕条数可以设置/README.md`“评估结论和设计”）。
@@ -17,7 +17,7 @@
 
 ## 现状（读代码得出）
 
-- `apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`：`maxVisible` 参数默认 48；`_place` 里平台弹幕数到上限就不放，在 `_pending` 里等（`maxPending` 120、`maxPendingAge` 5 秒）；本地弹幕不算。
+- `apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart`：`maxVisible` 参数默认 48；`_place` 里平台弹幕数到上限就不放，在 `_pending` 里等（`maxPending` 120、`maxPendingAge` 5 秒）；本地弹幕不算。
 - 用处：`features/live_play/player/player_view.dart` 的 `_danmaku`、`features/multiview/multiview_page.dart` 的弹幕 `Consumer`、`tv/room/tv_live_play_page.dart` 的 `_Picture`（都不传）；`features/live_play/mini/compact_danmaku.dart`、`features/settings/playback_tiles.dart`（传小窗的设置）。
 - 设置界面：`shared/danmaku/danmaku_settings_content.dart` 的“流畅度”组；搜索条目在 `features/settings/settings_catalog.dart` 的 `danmaku_group_smoothness`。
 
@@ -43,11 +43,11 @@
 
 ## 测试
 
-- `apps/swipe_world/test/shared/danmaku_overlay_test.dart`：上限 10 时只飞 10 条、其余等；调到 24 等着的进来；调到 12 屏上的不拿掉、新的等。
-- `apps/swipe_world/test/features/live_play/live_play_page_test.dart`：直播间默认 48；改成 10、120 立即传给弹幕层。
-- `apps/swipe_world/test/features/multiview/multiview_page_test.dart`、`apps/swipe_world/test/tv/tv_test.dart`：多画面、电视跟设置。
-- `apps/swipe_world/test/features/live_play/live_play_popups_test.dart`：面板里的行、位置、范围、默认“48 条”、改了是设置。
-- `apps/swipe_world/test/features/settings/settings_danmaku_test.dart`：设置 → 弹幕有这一行；搜索“同屏”在“弹幕 › 流畅度”下。
+- `apps/swipe_flow/test/shared/danmaku_overlay_test.dart`：上限 10 时只飞 10 条、其余等；调到 24 等着的进来；调到 12 屏上的不拿掉、新的等。
+- `apps/swipe_flow/test/features/live_play/live_play_page_test.dart`：直播间默认 48；改成 10、120 立即传给弹幕层。
+- `apps/swipe_flow/test/features/multiview/multiview_page_test.dart`、`apps/swipe_flow/test/tv/tv_test.dart`：多画面、电视跟设置。
+- `apps/swipe_flow/test/features/live_play/live_play_popups_test.dart`：面板里的行、位置、范围、默认“48 条”、改了是设置。
+- `apps/swipe_flow/test/features/settings/settings_danmaku_test.dart`：设置 → 弹幕有这一行；搜索“同屏”在“弹幕 › 流畅度”下。
 - `packages/live_store/test/danmaku_new_settings_test.dart`：默认、范围、超出读成 48、备份往返、3.x 备份不带它、电视版的 0。
 
 ## 真机验证（维护者在 K90 上做）

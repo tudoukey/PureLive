@@ -1,8 +1,8 @@
 # 界面文件对照（生成）
 
-由 `tools/ui/inventory.py --files` 生成，不要手改。`v3:` 是 `v3.2.11` 的 `lib/`，`tv:` 是 SwipeWorld_TV 的 `lib/`。
+由 `tools/ui/inventory.py --files` 生成，不要手改。`v3:` 是 `v3.2.11` 的 `lib/`，`tv:` 是 SwipeFlow_TV 的 `lib/`。
 
-扫描的提交：v3 `f0d64772`（`v3.2.11`），SwipeWorld_TV `b9d2f739`。
+扫描的提交：v3 `f0d64772`（`v3.2.11`），SwipeFlow_TV `b9d2f739`。
 
 ## A01.2
 
@@ -15,7 +15,7 @@
 - `v3:common/widgets/count_button.dart`
 - `v3:common/widgets/empty_view.dart`
 - `v3:common/widgets/keep_alive_wrapper.dart`
-- `v3:common/widgets/swipe_world_scroll_controller.dart`
+- `v3:common/widgets/swipe_flow_scroll_controller.dart`
 - `v3:common/widgets/qr_code_widget.dart`
 - `v3:common/widgets/scrollable_tab_bar.dart`
 - `v3:common/widgets/section_listtile.dart`

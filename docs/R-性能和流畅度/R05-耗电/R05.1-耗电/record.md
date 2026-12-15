@@ -4,7 +4,7 @@
 
 用户要求快速测试，所以只测两组、每组 10 分钟（任务书原定每组 30 分钟两次、五组以上加 3.x 对比包）。没有建 v3bench 对比包：只给 4.x 的相对值（任务书允许）。
 
-- 设备：K90（Android 17），亮度最低档，Wi-Fi；测试包 `com.tudoukey.swipeworld.v4dev`（profile，5.1.0）。
+- 设备：K90（Android 17），亮度最低档，Wi-Fi；测试包 `com.tudoukey.swipeflow.v4dev`（profile，5.1.0）。
 - 手机在充电：每组前 `dumpsys battery unplug`（系统按未充电记账）、`dumpsys batterystats --reset`，结束后用 `tools/perf/battery_summary.py`（本次新加）读应用的估算耗电；测完 `dumpsys battery reset`。电量百分比在充电时没有意义，不记。
 - 房间：哔哩哔哩赛事直播，高清，弹幕开，竖屏。**注意**：测完 A、B 才发现这台测试包的“界面刷新率”被以前的测试改成了“最高”，不是默认的省电档；于是改回省电档补测了 C。
 

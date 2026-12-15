@@ -17,7 +17,7 @@
 | 方面 | 3.x | 现在（V03.5 的行号） | 要做到 |
 |---|---|---|---|
 | 有醒目留言的平台 | 哔哩哔哩、斗鱼、虎牙 | `superChatPlatforms = {'bilibili', 'huya', 'douyu'}`（`packages/live_core/lib/src/live_site.dart:73`），`hasSuperChats`（`:63`）用它 | 加 `chzzk`、`youtube`、`kick`、`picarto`、`17live`、`missevan`、`kilakila` |
-| 价格 | `￥` | `superChatPrice`：有 `priceText` 用它，否则 `￥${price}`（`apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart:917-919`）；YouTube 的 `price` 是 0、只有 `priceText`（`youtube.dart:593`） | 按 `LiveGiftUnit` 写；YouTube 的排序用一个从 `priceText` 粗解出的数字（解不出为 0） |
+| 价格 | `￥` | `superChatPrice`：有 `priceText` 用它，否则 `￥${price}`（`apps/swipe_flow/lib/features/live_play/danmaku/chat_list.dart:917-919`）；YouTube 的 `price` 是 0、只有 `priceText`（`youtube.dart:593`） | 按 `LiveGiftUnit` 写；YouTube 的排序用一个从 `priceText` 粗解出的数字（解不出为 0） |
 | 上舰、会员 | 没有 | 哔哩哔哩 `GUARD_BUY` 是礼物（`bilibili.dart:784`）；YouTube 会员、Twitch 订阅、CHZZK 送订阅是通知（`youtube.dart:650`、`twitch.dart:170`、`chzzk.dart:464`）；CHZZK 订阅（11）当普通聊天（`chzzk.dart:375`）；控制器只把 `superChat` 送进醒目留言（`room_controller.dart:1134-1138`） | 开关开着时这几类也进醒目留言页一张卡，列表里照旧一行 |
 | 六间房飞屏 | 没有弹幕 | 当普通聊天（`sixroom.dart:369`） | 醒目留言，价格 1000 或 2000 六币 |
 
@@ -26,7 +26,7 @@
 - c1 `superChatPlatforms` 补 7 个平台（`live_site.dart:73`，注释改成按 V03.5 第 2 节）；`hasSuperChats` 的用处跟着对。
 - c2 价格文字：新函数（`live_core` 里，纯 Dart）`superChatPriceLabel(price, unit, priceText)`；`chat_list.dart` 的 `superChatPrice` 改用它，单位的文字走翻译（应用层做，`live_core` 只给单位枚举）。人民币类显示“N 元”；其他照平台单位。
 - c3 上舰和会员：控制器的礼物分支和通知分支看 `LiveGift.kind == membership/subscription`（E05.5 填的），新设置 `superChatIncludesMembership`（`section: 'danmaku'`，**默认开**——V03.5 第 6.6 节的建议，D-040 写明的例外：只是醒目留言页多卡片，列表里的行不变）开着时额外生成一张醒目留言卡（价格 = 单价 × 月数，哔哩哔哩舰长 198 元一月），到点移除的规则和醒目留言一样。CHZZK 订阅（11）先改成通知行（`chzzk.dart:375`），再按同一规则进卡片。Twitch `submysterygift` 和它后面 N 条 `subgift` 的合并在 D07.6 第 4 阶段，这里只把 `submysterygift` 那一条进卡片。
-- c4 设置行：A08 的“弹幕列表”一组（`apps/swipe_world/lib/shared/danmaku/chat_list_settings.dart`，在“在聊天列表显示礼物”下面）加开关“上舰和开会员进醒目留言”，说明“哔哩哔哩上舰、YouTube 会员、Twitch 和 CHZZK 订阅也在醒目留言里显示”；三处同一个组件；设置搜索能找到。
+- c4 设置行：A08 的“弹幕列表”一组（`apps/swipe_flow/lib/shared/danmaku/chat_list_settings.dart`，在“在聊天列表显示礼物”下面）加开关“上舰和开会员进醒目留言”，说明“哔哩哔哩上舰、YouTube 会员、Twitch 和 CHZZK 订阅也在醒目留言里显示”；三处同一个组件；设置搜索能找到。
 - c5 六间房：`sixroom.dart` 的 108 飞屏改成 `LiveMessageType.superChat`，价格按样本里的 1000 或 2000 六币（`LiveGiftUnit.other` 加单位文字“六币”）。
 - 需要选的（D-003）：开关默认开（A）还是关（B）→ A，理由见 c3；YouTube 价格解析 → 只解出数字排序，显示照旧用平台文字。
 - 不做：醒目留言卡片的样子（A08.1 定过）；斗鱼贵族开通、虎牙贵族（C-11 受阻）。

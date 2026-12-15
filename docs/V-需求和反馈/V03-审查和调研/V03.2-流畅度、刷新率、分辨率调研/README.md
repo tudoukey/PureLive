@@ -151,7 +151,7 @@ K90 的建议策略（改的是 R02.1 已经定下的策略，要在对比页确
 | 项 | Android 原生 | Flutter | 本仓库 |
 |---|---|---|---|
 | 列表到头 | 12 起是拉伸效果 | `MaterialScrollBehavior` + Material 3 → `StretchingOverscrollIndicator`。PR [#173849](https://github.com/flutter/flutter/pull/173849)（2025-12 合并，3.47.5 已包含）移植了 Android 12 的拉伸模拟，快甩到头时也有拉伸 | `AppScrollBehavior` 继承它；`search_widgets.dart:100` 单独关掉了 |
-| 滑动减速 | OverScroller 的 spline 曲线，摩擦 0.015 | `ClampingScrollSimulation` 照搬 Android 公式 | `SwipeWorldScrollPhysics` 在 Android 上用 Clamping |
+| 滑动减速 | OverScroller 的 spline 曲线，摩擦 0.015 | `ClampingScrollSimulation` 照搬 Android 公式 | `SwipeFlowScrollPhysics` 在 Android 上用 Clamping |
 | iOS | 回弹 | `BouncingScrollPhysics`：越界阻力 0.52(1−x)²；减速是 `FrictionSimulation(0.135)` | iOS、macOS 用 |
 | 起拖阈值 | ViewConfiguration 的触摸阈值（通常 8 dp） | 默认 `kTouchSlop` 18，但在 Android 上会用系统给的 `gestureSettings.touchSlop` | 继承 |
 | 快滑速度 | 最小 50、最大 8000 dp/s | `kMinFlingVelocity` 50、`kMaxFlingVelocity` 8000 | 继承 |
@@ -199,8 +199,8 @@ K90 的建议策略（改的是 R02.1 已经定下的策略，要在对比页确
 
 | 位置 | 内容 |
 |---|---|
-| `packages/live_ui/lib/src/widgets/scrolling.dart` | `SwipeWorldScrollPhysics`（按平台选 Clamping/Bouncing）、`SwipeWorldBoundedScrollPhysics`（Clamping，内容变短时夹住位置）、Windows 滚轮控制器、`SwipeWorldRouteScrollScope`、`swipeWorldTabTransitionDuration=220ms` |
-| `apps/swipe_world/lib/app/app.dart:284-305` | `AppScrollBehavior`：Material 行为（拉伸），鼠标不能拖动列表 |
+| `packages/live_ui/lib/src/widgets/scrolling.dart` | `SwipeFlowScrollPhysics`（按平台选 Clamping/Bouncing）、`SwipeFlowBoundedScrollPhysics`（Clamping，内容变短时夹住位置）、Windows 滚轮控制器、`SwipeFlowRouteScrollScope`、`swipeWorldTabTransitionDuration=220ms` |
+| `apps/swipe_flow/lib/app/app.dart:284-305` | `AppScrollBehavior`：Material 行为（拉伸），鼠标不能拖动列表 |
 | `live_ui/.../scrollable_tab_bar.dart:147,220` | 标签条自己的滚动行为（鼠标可以拖），加滚轮横滚 |
 | `features/search/search_widgets.dart:100` | `overscroll:false`（只有这一条横条没有拉伸） |
 | 直接写 physics 的地方 | `settings_dialogs.dart:52` 和 `tv/widgets/tv_grid.dart:236` 是 Clamping；`platform_areas_view.dart:242`、`room_details.dart:165` 是 AlwaysScrollable；嵌套网格里的 NeverScrollable 有 7 处 |
@@ -224,7 +224,7 @@ K90 的建议策略（改的是 R02.1 已经定下的策略，要在对比页确
 |---|---|---|
 | 最高 S1 | 先定主列表的手感：A 照 v3（Bouncing + 经典头）、B 保持 v4、C 混合（Android 减速 + 两端回弹）。建议 A（原则 1；国内系统应用也是回弹）。在 A02.1 开发中做成一个 live_ui 组件，替换上面 7 处 `RefreshIndicator`；不要整体换成 `BouncingScrollPhysics` 再到处套 | 单元测试固定 500/3000/6000 dp/s 的滑行距离和时长（和上表误差 <1%）；K90 上请用户对比主观手感；下拉的位移–手指距离曲线单调变沉，到头部高度触发，回弹 ≤400 ms |
 | 高 S2 | `room_swipe` 回位、三档面板、侧面板、详情面板全部改成带松手速度的弹簧：`AnimationController.unbounded` + `animateWith(SpringSimulation(...))`，夹住目标 | widget 测试：松手后第一帧位移和松手前最后一帧之比在 0.8–1.25 之间，停稳 ≤350 ms；K90 profile 模式下 DevTools 没有红帧 |
-| 中高 S3 | 新建 `SwipeWorldPageScrollPhysics` 给 6 个 TabBarView 用：覆盖 `spring`、`minFlingVelocity=400`、`minFlingDistance=25`。不要改 Bounded，标签条也在用它 | 测试：300 dp/s 不翻页、600 dp/s 翻页，停稳 ≤300 ms；K90 斜着上下滑 20 次，一次也不误翻 |
+| 中高 S3 | 新建 `SwipeFlowPageScrollPhysics` 给 6 个 TabBarView 用：覆盖 `spring`、`minFlingVelocity=400`、`minFlingDistance=25`。不要改 Bounded，标签条也在用它 | 测试：300 dp/s 不翻页、600 dp/s 翻页，停稳 ≤300 ms；K90 斜着上下滑 20 次，一次也不误翻 |
 | 中高 S4 | 三档面板：按 `covered` 缓存 player，或者把拖动状态放进只包住面板的子组件 | DevTools 的 Track widget builds：拖 2 秒，`RoomPlayer` 重建 0 次；120 Hz 下 UI 线程 P90 ≤4 ms |
 | 中 S5 | 聊天列表改成 `reverse:true`（索引反转），去掉 `jumpTo`；更新合并成每帧一次（或约 15 Hz）；表情只解析一次 | D03.1 的假弹幕源每秒 200 条、持续 60 秒：UI 线程 P90 ≤3 ms（计划书 9.4）；跟随最新时不跳，往上翻时列表不动 |
 | 中 S6 | `room_swipe.dart:70`、`side_panel.dart:63` 等硬停处改成橡皮筋；阈值做成常量（v3 来的保留，v4 自己定的统一，需要在对比页确认） | 测试：越界位移单调、不超过 R/3、400 ms 内回到 0 |
@@ -269,7 +269,7 @@ K90 的建议策略（改的是 R02.1 已经定下的策略，要在对比页确
 | 优先级 | 改动 | 怎么验证 |
 |---|---|---|
 | 中 D1 | 在 `grid_columns.dart` 加高度分档，按约束判断；替换那 8 个文件里的 `MediaQuery.sizeOf(...).height < 480`；分屏（紧凑/紧凑）单独处理；折叠屏读 `displayFeatures` | 布局测试覆盖 360×400、400×420、400×869、821×400、673×841、841×673、1280×800、1500×1000，每个尺寸配 1.3/1.5/2.0 倍字号，没有溢出；K90 上 `adb shell wm size 720x1600`、`wm density 320/540` 模拟其他机型，测完 `wm size reset`、`wm density reset` |
-| 中 D2 | 切房间预览按展示方式解码；按设备内存设 `imageCache.maximumSizeBytes` | debug 模式开 `debugInvertOversizedImages`，没有反色的图；热门页快速滚动 2 分钟，`adb shell dumpsys meminfo com.tudoukey.swipeworld.v4dev` 预热后 PSS 不再增长 |
+| 中 D2 | 切房间预览按展示方式解码；按设备内存设 `imageCache.maximumSizeBytes` | debug 模式开 `debugInvertOversizedImages`，没有反色的图；热门页快速滚动 2 分钟，`adb shell dumpsys meminfo com.tudoukey.swipeflow.v4dev` 预热后 PSS 不再增长 |
 | 中 D3 | 在应用根（`app.dart:247-252`）加总体缩放上限（比如 2.0），控制层的 1.3 保留 | `adb shell settings put system font_scale 2.0`，加上应用内 2 倍字号，所有页面不截断；测完设回 1.0 |
 | 中低 D4 | 详情把手扩到 48 dp；主要页面加触控区域检查 | widget 测试：`expect(tester, meetsGuideline(androidTapTargetGuideline))` |
 
@@ -304,11 +304,11 @@ K90 的建议策略（改的是 R02.1 已经定下的策略，要在对比页确
 
 ### 4.3 在手机上怎么测
 
-1. **DevTools**：`source ~/tools/swipeworld-env.sh && flutter run --profile --trace-systrace`（测试包 `com.tudoukey.swipeworld.v4dev`，不动 3.x）。
+1. **DevTools**：`source ~/tools/swipeflow-env.sh && flutter run --profile --trace-systrace`（测试包 `com.tudoukey.swipeflow.v4dev`，不动 3.x）。
    - Performance 页看帧图，打开 Track widget builds / layouts / paints。
    - 看 Rebuild stats 和性能叠加层。
    - `checkerboardOffscreenLayers` 能标出 saveLayer。
-2. **Perfetto**：配置里加 `data_sources { config { name: "android.surfaceflinger.frametimeline" } }` 和 ftrace 的 atrace 类别 `gfx view input`，`atrace_apps: "com.tudoukey.swipeworld.v4dev"`，用 `adb shell perfetto -c - --txt -o /data/misc/perfetto-traces/pl.pftrace` 录 20 秒，拉回来在 ui.perfetto.dev 打开，看 AppDeadlineMissed 和 BufferStuffing。
+2. **Perfetto**：配置里加 `data_sources { config { name: "android.surfaceflinger.frametimeline" } }` 和 ftrace 的 atrace 类别 `gfx view input`，`atrace_apps: "com.tudoukey.swipeflow.v4dev"`，用 `adb shell perfetto -c - --txt -o /data/misc/perfetto-traces/pl.pftrace` 录 20 秒，拉回来在 ui.perfetto.dev 打开，看 AppDeadlineMissed 和 BufferStuffing。
 3. **应用内**：用 `SchedulerBinding.addTimingsCallback` 记录 build、raster、总时长，出 P90/P99（计划书 9.4 的基准场景：热门快速滚动、每秒 50/200 条弹幕、4 路多画面、设置页滚动、进出直播间 20 次）。
 4. **刷新率**：开发者选项“显示刷新率”；`dumpsys SurfaceFlinger | grep -E "renderRate|activeMode="`；`dumpsys display` 里 DisplayModeDirector 的 mVotes。
    - `dumpsys gfxinfo` 统计的是普通 View 窗口，对 Flutter 画面不准。

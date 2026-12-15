@@ -133,7 +133,7 @@ v4 现在的偏差（J01.1 时自行设计）：十个分区加“关于”，�
 
 **实现**（详见 [record.md](record.md)；2026-10-01，提交 `6a61ef4f2`“feat(settings): U.6a overview, search and two panes; U.6b appearance”（和 A11.2 一起），合并 `5e77cca15`“Merge U.6a-b: settings overview and appearance”；登记表记的是 `3f53f8123`（记录））
 
-| 编号 | 做到 | 现在的代码（`apps/swipe_world/lib/features/settings/` 省略前缀） |
+| 编号 | 做到 | 现在的代码（`apps/swipe_flow/lib/features/settings/` 省略前缀） |
 |---|---|---|
 | c1 | ✅ | 入口照旧（首页 ≡ 菜单“设置”，`RoutePath.kSettings`）；每行图标 `AppIcons.settings*`（`settings_model.dart:35` 起的 `SettingsSection`），“弹幕”行用 3.x 的弹幕设置图片 `DanmakuIcon`（`settings_page.dart:332`） |
 | c2 | ✅ | `SettingsArea` 五组（`settings_model.dart:10`）、`SettingsSection`（`:35`；当时 16 行，A11.5 加“日志管理”后 17 行）；总览 `_Overview`（`settings_page.dart:303`）一组一张卡片 |
@@ -154,6 +154,6 @@ v4 现在的偏差（J01.1 时自行设计）：十个分区加“关于”，�
 
 **验证**
 
-- 自动测试：`apps/swipe_world/test/features/settings/settings_page_test.dart`（当时 25 个，现在 26 个用例声明；原 13 个按新结构重写）：总览五组和行序、图标、两行说明、顶栏没有配置预览；行打开页和返回、路由页；返回链（附录 A 第 7 条）；1280×1400 两栏和右栏子页、852×393 两栏和 48 高顶栏、760 宽一栏最宽 720；跨 840 缩放保留页；搜索（分组标题、标记、就地开关、每个词都要匹配、空结果、清空）、结果里的跳转行进页并高亮、Ctrl+F 和 Esc。`packages/live_ui/test/settings_row_test.dart`（当时 16 个，现在 18 个）：组和分隔线、两行说明和对比度（四个种子色、深浅两套）、开关整行点和颜色、不能用、处理中、窄屏和 1.5 倍字体换行、计数、滑块、选项、搜索标记、电视焦点放大和描边。当时 `apps/swipe_world` 290 个、`live_ui` 61 个、`live_store` 36 个全部通过。
+- 自动测试：`apps/swipe_flow/test/features/settings/settings_page_test.dart`（当时 25 个，现在 26 个用例声明；原 13 个按新结构重写）：总览五组和行序、图标、两行说明、顶栏没有配置预览；行打开页和返回、路由页；返回链（附录 A 第 7 条）；1280×1400 两栏和右栏子页、852×393 两栏和 48 高顶栏、760 宽一栏最宽 720；跨 840 缩放保留页；搜索（分组标题、标记、就地开关、每个词都要匹配、空结果、清空）、结果里的跳转行进页并高亮、Ctrl+F 和 Esc。`packages/live_ui/test/settings_row_test.dart`（当时 16 个，现在 18 个）：组和分隔线、两行说明和对比度（四个种子色、深浅两套）、开关整行点和颜色、不能用、处理中、窄屏和 1.5 倍字体换行、计数、滑块、选项、搜索标记、电视焦点放大和描边。当时 `apps/swipe_flow` 290 个、`live_ui` 61 个、`live_store` 36 个全部通过。
 - 真机：[S02.2 记录](../../../S-质量和验证/S02-真机验证/S02.2-K90冒烟/record.md)：设置总览通过。搜索、Ctrl+F、两栏在平板或 Windows 上没有看过（登记表是“完成”，问题见[子分类页](../README.md)“已知问题”）。
 - 留下的问题和去向：设置项逐条核对 → J01.2；宽屏两栏和键盘操作在 Windows 上看 → X01.1；设置各页 Esc 不返回 → A05.1；没有做 profile 帧时间（每页 ≤30 行，一次性构建）→ R01.2 有需要时。

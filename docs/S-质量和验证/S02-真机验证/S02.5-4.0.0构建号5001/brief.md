@@ -18,11 +18,11 @@
 ## 现状（读代码得出）
 
 - 这 18 个提交都在标签 `v4.0.0`（`4b039e0c7`，构建号 5001）里。之后到 2026-10-07 的 master（`c10e46829`）`apps/`、`packages/` 只有 4 个提交，改的是注释里的文档路径和一个测试的期望值，行为不变：用当前 master 构建测试包即可（`git log --oneline v4.0.0..master -- apps packages` 复核；如果那时已经有别的任务合并了代码，在 `verify.md` 写清用的提交）。
-- 布局规则：`apps/swipe_world/lib/features/live_play/logic/room_layout.dart:59-70`（`roomWideMinWidth = 840` `:59`、`roomCompactMaxHeight = 480` `:62`、`roomPageLayout` `:66`）——高度 <480 且宽 >高、宽 ≥600 是横屏手机；宽 ≥840 才是宽屏分栏。K90 是 400×869 dp（3 倍），横过来 869×400，所以 **K90 上默认看不到宽屏分栏**，要用 `wm size` 模拟。
-- 横屏方向：`apps/swipe_world/lib/platform/screen_orientation.dart`（`landscape()` 先 Flutter 的两个横向，再原生 `sensorLandscape`）；直播间 `live_play_page.dart:552-556`、离开全屏 `:598-604`（先竖屏，3 秒后放开）。
+- 布局规则：`apps/swipe_flow/lib/features/live_play/logic/room_layout.dart:59-70`（`roomWideMinWidth = 840` `:59`、`roomCompactMaxHeight = 480` `:62`、`roomPageLayout` `:66`）——高度 <480 且宽 >高、宽 ≥600 是横屏手机；宽 ≥840 才是宽屏分栏。K90 是 400×869 dp（3 倍），横过来 869×400，所以 **K90 上默认看不到宽屏分栏**，要用 `wm size` 模拟。
+- 横屏方向：`apps/swipe_flow/lib/platform/screen_orientation.dart`（`landscape()` 先 Flutter 的两个横向，再原生 `sensorLandscape`）；直播间 `live_play_page.dart:552-556`、离开全屏 `:598-604`（先竖屏，3 秒后放开）。
 - 暂停时的弹幕：设置键 `danmakuPausedBehavior`，三处都用 `danmakuRunning`（主画面 `features/live_play/player/player_view.dart:483` 起、小窗 `features/live_play/mini/compact_danmaku.dart`、多画面 `features/multiview/multiview_page.dart`）。
 - 飞行弹幕点按、长按：`features/live_play/player/player_view.dart:416-438`（`_danmakuAt`，锁定时不响应 `:417`，要开“点按 / 长按”开关）、`:444-449`（`_danmakuHeld`：面板打开时弹幕停住，关上后继续）。
-- 录制通知标题：`apps/swipe_world/lib/app/recording_notice.dart`，文字 `record_notify_one_preparing`“准备录制 · {name}”、`record_notify_one`“正在录制 · {name}”、`record_notify_one_reconnecting`“正在重连 · {name}”、`record_notify_one_processing`“正在整理录像 · {name}”、`record_notify_many`“正在录制 {count} 个直播间”；“录制已停止”提醒在任务**变成**失败、且被系统停掉（`lastErrorStage == 'background'`）或应用不在前台时发（`recording_notice.dart:147-160`，`:152-153` 是条件），图标 `ic_stat_record_stopped`（`RecorderForegroundService.kt:135`）。
+- 录制通知标题：`apps/swipe_flow/lib/app/recording_notice.dart`，文字 `record_notify_one_preparing`“准备录制 · {name}”、`record_notify_one`“正在录制 · {name}”、`record_notify_one_reconnecting`“正在重连 · {name}”、`record_notify_one_processing`“正在整理录像 · {name}”、`record_notify_many`“正在录制 {count} 个直播间”；“录制已停止”提醒在任务**变成**失败、且被系统停掉（`lastErrorStage == 'background'`）或应用不在前台时发（`recording_notice.dart:147-160`，`:152-153` 是条件），图标 `ic_stat_record_stopped`（`RecorderForegroundService.kt:135`）。
 - 造“录制失败”：**H01.5 合并之前不能靠“断网等重试用完”**——断网先触发的 EOF 不计重试次数（`packages/live_record/lib/src/policy.dart` 的 `shouldEnterPollingAfterRetryLimit`），任务一直快速重连，等不到失败。要先在录制设置里关掉“自动断线重连”，断网后第一次出错就停（[H05.1 的 verify.md](../../../H-录制/H05-录制通知/H05.1-录制通知按状态写标题/verify.md) 第 7 步和结论最后一条）。
 
 ## 3.x 基线
@@ -39,7 +39,7 @@
 ## 范围
 
 - 可以改：本文件夹的文件（含本任务的 `record.md`）；18 个任务文件夹里的 `verify.md`、`verify/`（R01.1、R02.2 新建 `verify.md`）；[CHECKLIST.md](../CHECKLIST.md) 的“结果”一列（同一功能点看过的顺带填）；`docs/tasks.toml` 里这 18 个任务和 S02.5 的状态、日期、阶段（维护者做）。
-- 不能改：任何代码（问题开返工任务）；任务的设计 README 正文；版本号、`assets/version.json`、`assets/releases.json`；手机上的 `com.tudoukey.swipeworld` 和它的数据。
+- 不能改：任何代码（问题开返工任务）；任务的设计 README 正文；版本号、`assets/version.json`、`assets/releases.json`；手机上的 `com.tudoukey.swipeflow` 和它的数据。
 
 ## 方案和阶段
 
@@ -53,18 +53,18 @@
 ### 上机前（每个阶段都做）
 
 ```bash
-source ~/tools/swipeworld-env.sh
-cd apps/swipe_world && flutter build apk --profile --target-platform android-arm64
+source ~/tools/swipeflow-env.sh
+cd apps/swipe_flow && flutter build apk --profile --target-platform android-arm64
 adb connect 192.168.1.2:5555            # 端口会变；连不上先问维护者
 adb -s 192.168.1.2:5555 logcat -d | grep "adbd service requested"   # 有别的自动化程序就先请用户停掉
 adb -s 192.168.1.2:5555 install -r build/app/outputs/flutter-apk/app-profile.apk
-export PL_APP=com.tudoukey.swipeworld.v4dev; source ~/tools/pl-adb.sh
-adb -s 192.168.1.2:5555 shell am start -n com.tudoukey.swipeworld.v4dev/com.tudoukey.swipeworld.MainActivity
+export PL_APP=com.tudoukey.swipeflow.v4dev; source ~/tools/pl-adb.sh
+adb -s 192.168.1.2:5555 shell am start -n com.tudoukey.swipeflow.v4dev/com.tudoukey.swipeflow.MainActivity
 ```
 
 - 只用 `tap`、`key`、`text`、`swipe`、`tapl` 输入（每次先检查前台是测试包）；截图 `shot <名字>`，看之前缩到宽 540。
-- **只断测试包的网（不断 adb）**：K90 是 root 的。`UID=$(adb -s 192.168.1.2:5555 shell dumpsys package com.tudoukey.swipeworld.v4dev | grep -m1 -o 'userId=[0-9]*' | cut -d= -f2)`；断：`adb -s 192.168.1.2:5555 shell su -c "iptables -I OUTPUT -m owner --uid-owner $UID -j REJECT; ip6tables -I OUTPUT -m owner --uid-owner $UID -j REJECT"`；恢复：同一条命令把 `-I` 换成 `-D`。不要用 `svc wifi disable`（adb 走的就是 Wi-Fi，断了就回不来）。维护者手里拿着手机时，也可以直接开关飞行模式。
-- 临时系统设置（用完必须恢复，见每条）：去掉动画 `adb shell settings put global animator_duration_scale 0`（恢复 `1`）；关画中画权限 `adb shell appops set com.tudoukey.swipeworld.v4dev PICTURE_IN_PICTURE ignore`（恢复 `allow`）；模拟宽屏 `adb shell wm size 1600x2560`（恢复 `adb shell wm size reset`）；放大显示 `adb shell wm density 600`（恢复 `adb shell wm density reset`）。
+- **只断测试包的网（不断 adb）**：K90 是 root 的。`UID=$(adb -s 192.168.1.2:5555 shell dumpsys package com.tudoukey.swipeflow.v4dev | grep -m1 -o 'userId=[0-9]*' | cut -d= -f2)`；断：`adb -s 192.168.1.2:5555 shell su -c "iptables -I OUTPUT -m owner --uid-owner $UID -j REJECT; ip6tables -I OUTPUT -m owner --uid-owner $UID -j REJECT"`；恢复：同一条命令把 `-I` 换成 `-D`。不要用 `svc wifi disable`（adb 走的就是 Wi-Fi，断了就回不来）。维护者手里拿着手机时，也可以直接开关飞行模式。
+- 临时系统设置（用完必须恢复，见每条）：去掉动画 `adb shell settings put global animator_duration_scale 0`（恢复 `1`）；关画中画权限 `adb shell appops set com.tudoukey.swipeflow.v4dev PICTURE_IN_PICTURE ignore`（恢复 `allow`）；模拟宽屏 `adb shell wm size 1600x2560`（恢复 `adb shell wm size reset`）；放大显示 `adb shell wm density 600`（恢复 `adb shell wm density reset`）。
 - 直播间的准备：一个人多的哔哩哔哩直播间（英雄联盟比赛这类）、一个斗鱼或虎牙直播间、一个 YY 直播间、一个抖音竖屏主播、一个有醒目留言的哔哩哔哩直播间；关注里至少 8 个在播的直播间和 1 个未开播的；观看记录里有几条。
 
 ### 阶段 1：直播间
@@ -160,7 +160,7 @@ adb -s 192.168.1.2:5555 shell am start -n com.tudoukey.swipeworld.v4dev/com.tudo
 
 ### 阶段 2：弹幕和录制
 
-准备：`cd apps/swipe_world && flutter run --profile -d 192.168.1.2:5555`，记下 DevTools 地址；设置 → 账号里退出哔哩哔哩登录。可选（验证 D02.1 第 4 条）：**装新包之前**，如果手机上的测试包还是 5001 之前的版本（`adb shell dumpsys package com.tudoukey.swipeworld.v4dev | grep versionName`、看安装时间），先在它里面以访客身份长按一条“观***”弹幕选“屏蔽此用户”，再装新包。
+准备：`cd apps/swipe_flow && flutter run --profile -d 192.168.1.2:5555`，记下 DevTools 地址；设置 → 账号里退出哔哩哔哩登录。可选（验证 D02.1 第 4 条）：**装新包之前**，如果手机上的测试包还是 5001 之前的版本（`adb shell dumpsys package com.tudoukey.swipeflow.v4dev | grep versionName`、看安装时间），先在它里面以访客身份长按一条“观***”弹幕选“屏蔽此用户”，再装新包。
 
 **2A 弹幕**
 
@@ -215,12 +215,12 @@ adb -s 192.168.1.2:5555 shell am start -n com.tudoukey.swipeworld.v4dev/com.tudo
 | 3A-09 | 打开“离开直播间时小窗播放”，返回首页，按住小窗拖来拖去 | 画面和松手时一样亮，不透出后面的页面；松手停在原地 | R01.1 手动-1 |
 | 3A-10 | “加载样式”选默认，进直播间、热门下拉 | 仍是带渐变尾巴的圆环，每秒一圈，颜色跟主题 | R01.1 手动-2 |
 | 3A-11 | 热门下拉刷新；快速滑到底 | 下拉头转圈、顶部细进度条在走，刷新完都消失，列表尾不跟着转；到底时列表尾转圈 + 顶部细进度条，新房间出来后都消失 | R01.1 手动-3 |
-| 3A-12 | （可选）热门快速来回滑 2 分钟，`adb shell dumpsys meminfo com.tudoukey.swipeworld.v4dev` 看几次 | PSS 预热后不再增长 | R01.1 手动-4 |
+| 3A-12 | （可选）热门快速来回滑 2 分钟，`adb shell dumpsys meminfo com.tudoukey.swipeflow.v4dev` 看几次 | PSS 预热后不再增长 | R01.1 手动-4 |
 
 **3B 基准**（约 5 分钟，跑的时候不碰手机；会把 profile 版装成 `.v4dev`，跑完重新装 debug 包）
 
 ```bash
-cd apps/swipe_world
+cd apps/swipe_flow
 flutter drive --profile -d 192.168.1.2:5555 \
   --driver=integration_test/perf_driver.dart \
   --target=integration_test/perf_test.dart \
@@ -229,7 +229,7 @@ flutter drive --profile -d 192.168.1.2:5555 \
 
 | 编号 | 步骤 | 期望 | 任务 |
 |---|---|---|---|
-| 3B-01 | 屏幕常亮、解锁、竖屏后跑上面的命令 | 每个场景一行（帧数、build/raster P90 和 P99、卡顿率、最长连续卡顿、PASS/FAIL）；JSON 在 `apps/swipe_world/build/perf/perf-<时间>.json`，`device` 里内存读到了、图片缓存 128 MiB | R01.1-1 |
+| 3B-01 | 屏幕常亮、解锁、竖屏后跑上面的命令 | 每个场景一行（帧数、build/raster P90 和 P99、卡顿率、最长连续卡顿、PASS/FAIL）；JSON 在 `apps/swipe_flow/build/perf/perf-<时间>.json`，`device` 里内存读到了、图片缓存 128 MiB | R01.1-1 |
 | 3B-02 | 对照判定（R01.1 记录第 1 节） | build、raster P90 ≤8.33 ms（直播间和多画面 raster ≤5.0 ms）；P99 ≤12.5 ms；卡顿帧 <1%；没有连续两帧卡顿；`danmaku_200` build P90 ≤3 ms；`room_enter_exit_20` 的常驻内存不一直涨 | R01.1-1 |
 | 3B-03 | 记下 `cover_corners_clipOverFade` 和 `cover_corners_decoration` 的 raster P90 | 写进 R01.1 记录；差 >0.5 ms 时由 R01.2 决定改封面圆角画法 | R01.1、R01.2 |
 
@@ -285,7 +285,7 @@ flutter drive --profile -d 192.168.1.2:5555 \
 | 4B-03 | 再触发一次（重复 4B-01），点通知上的“打开录制中心”按钮 | 效果一样 | A08.5-3 |
 | 4B-04 | 两个任务先后各出一条提醒（各录一个房间，按 Home 后断网），分别点 | 各自定位到自己的任务 | A08.5-4 |
 | 4B-05 | 停在录制中心时点提醒；按一次返回 | 不叠出第二个录制中心；返回到进录制中心之前的页面 | A08.5-5 |
-| 4B-06 | 杀掉应用（`adb shell am force-stop com.tudoukey.swipeworld.v4dev`）后点还留在通知栏的提醒 | 应用启动后录制中心定位到那条（任务恢复后才出现也能定位） | A08.5-6 |
+| 4B-06 | 杀掉应用（`adb shell am force-stop com.tudoukey.swipeflow.v4dev`）后点还留在通知栏的提醒 | 应用启动后录制中心定位到那条（任务恢复后才出现也能定位） | A08.5-6 |
 | 4B-07 | 留在直播间里（不按 Home）重复 4B-01 的断网 | **不**出现“录制已停止”提醒（应用在前台时普通失败不提醒）；录制按钮变成失败的样子 | H05.1 |
 | 4B-08 | 测完：恢复网络；录制设置的“自动断线重连”改回开；删掉测试产生的失败任务，清掉通知 | — | — |
 
@@ -312,7 +312,7 @@ flutter drive --profile -d 192.168.1.2:5555 \
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 本机工作区；只提交文档：提交信息以 `[S02.5]` 开头（英文），例如 `[S02.5] stage 1 device results: room, menus, switcher`；不推 master，合并时由维护者跑门禁。
 - 提交前：`python3 tools/docs/docs.py --check`。
 

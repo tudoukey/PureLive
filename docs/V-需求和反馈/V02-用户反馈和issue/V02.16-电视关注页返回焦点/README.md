@@ -1,6 +1,6 @@
 # V02.16 电视关注页从房间卡片向上时回到之前获得焦点的筛选项
 
-来源：[issue #17](https://github.com/tudoukey/SwipeWorld/issues/17)。本轮用户要求全面分析评估并解决新增反馈。工作分支 `ai/V02.15`，基于 5.4.7 发布后的 `fb2bdb61e`。
+来源：[issue #17](https://github.com/tudoukey/SwipeFlow/issues/17)。本轮用户要求全面分析评估并解决新增反馈。工作分支 `ai/V02.15`，基于 5.4.7 发布后的 `fb2bdb61e`。
 
 ## 根因与评估
 
@@ -12,7 +12,7 @@ TvFavoritesPane.leaveUp 在没有标签行时固定调用 groupTabs.focusSelecte
 
 ## 3.x 与参考
 
-以现有 3.x 操作为基线，修复具体缺陷或补足已有功能的状态。参考本机 v3ref（当前上游 `6b9f6c318`）和 SwipeWorld_TV；不复制上游架构，不修改版本和更新通道。
+以现有 3.x 操作为基线，修复具体缺陷或补足已有功能的状态。参考本机 v3ref（当前上游 `6b9f6c318`）和 SwipeFlow_TV；不复制上游架构，不修改版本和更新通道。
 
 ## 验证与边界
 

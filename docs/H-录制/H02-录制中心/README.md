@@ -4,7 +4,7 @@
 
 ## 范围
 
-- 包括：`apps/swipe_world/lib/app/recording.dart` 的 `AppRecording`、`buildAppRecording`、任务的保存键和 3.x 任务的读取；`lib/platform/recording_platform.dart` 的 `FfmpegKitRunner`、`RecordCaBundle`、`AndroidRecordKeepAlive`、`platformAppRecording`；`lib/app/services.dart` 的 `recordingProvider`、`recorderProvider`；`features/recorder/`（页面、卡片动作、文字、筛选和排序）；`shared/record/record_state.dart`、`record_actions.dart`（录制面板和录制中心共用的状态和动作）；`RecorderPlugin.kt` 的 `setActive` 通道。
+- 包括：`apps/swipe_flow/lib/app/recording.dart` 的 `AppRecording`、`buildAppRecording`、任务的保存键和 3.x 任务的读取；`lib/platform/recording_platform.dart` 的 `FfmpegKitRunner`、`RecordCaBundle`、`AndroidRecordKeepAlive`、`platformAppRecording`；`lib/app/services.dart` 的 `recordingProvider`、`recorderProvider`；`features/recorder/`（页面、卡片动作、文字、筛选和排序）；`shared/record/record_state.dart`、`record_actions.dart`（录制面板和录制中心共用的状态和动作）；`RecorderPlugin.kt` 的 `setActive` 通道。
 - 不包括（归哪里）：卡片、筛选条、状态卡的样子在 A10.1、A10.3；直播间的录制面板在 A07.6（用同一个 `AppRecording` 和 `shared/record/`）；录制设置页和目录在 H03；开播检测、排队在 H04；通知文字在 H05；`Recorder` 内部在 H01。
 
 ## 现状：做到哪、怎么工作的
@@ -15,7 +15,7 @@
 ```text
 AppBootstrap.wire → platformAppRecording（recording_platform.dart:348）
   ├ FfmpegKitRunner（:23，FFmpegKit 0.6.2 + 自建 FFmpeg 9.0.2 原生包）
-  ├ AndroidRecordKeepAlive（:166，通道 swipe_world/recorder：setActive / update / alert）
+  ├ AndroidRecordKeepAlive（:166，通道 swipe_flow/recorder：setActive / update / alert）
   ├ androidStorageAccess（:322，所有文件访问权限）、RecordCaBundle（:109，CA 证书包）
   └ buildAppRecording（recording.dart:512）→ AppRecording（:369）
        start()（:422）：读设置 → 3.x 录像搬家 → recorder.restore(保存的任务；没有就读 3.x 的 recorder_tasks)
@@ -30,22 +30,22 @@ AppBootstrap.wire → platformAppRecording（recording_platform.dart:348）
 
 | 文件 | 职责 |
 |---|---|
-| `apps/swipe_world/lib/app/recording.dart`（574 行） | `recorderTasksKey`（`recorder.tasks`，:17）和额外桌面窗口的键（:23）；`recipeOpeners`；`recordChatConnector`（:43）；`defaultRecordDirectory`、`legacyRecordDirectory`、`moveLegacyRecordings`（:91-205，见 H03）；`RecordSettingsStore`（:212，见 H03）；`RecordingKeepAlive`（:356）；`AppRecording`（:369：`available`、`start`、`taskFor`、`addTask`、`startTask`）；`buildAppRecording`（:512）；`savedRecorderTasks`（:565，没有 v4 任务时读 3.x 的 `recorder_tasks`） |
-| `apps/swipe_world/lib/platform/recording_platform.dart`（404） | `platformHasFfmpeg`（Android、Windows、Linux）；`FfmpegKitRunner`（日志、统计、退出码、取消转成 `FfmpegExecution`）；`RecordCaBundle`（Android、Linux 把 Mozilla CA 包写到数据目录）；`AndroidRecordKeepAlive`（第一个持有者启动服务、最后一个释放时停止，系统停掉时调 `keepAliveInterrupted`，之后拒绝自动重试直到用户手动开始）；`androidStorageAccess`；`platformAppRecording` |
-| `apps/swipe_world/lib/app/services.dart` | `AppServices.recording`；`recorderProvider`（:126）、`recordingProvider`（:130） |
+| `apps/swipe_flow/lib/app/recording.dart`（574 行） | `recorderTasksKey`（`recorder.tasks`，:17）和额外桌面窗口的键（:23）；`recipeOpeners`；`recordChatConnector`（:43）；`defaultRecordDirectory`、`legacyRecordDirectory`、`moveLegacyRecordings`（:91-205，见 H03）；`RecordSettingsStore`（:212，见 H03）；`RecordingKeepAlive`（:356）；`AppRecording`（:369：`available`、`start`、`taskFor`、`addTask`、`startTask`）；`buildAppRecording`（:512）；`savedRecorderTasks`（:565，没有 v4 任务时读 3.x 的 `recorder_tasks`） |
+| `apps/swipe_flow/lib/platform/recording_platform.dart`（404） | `platformHasFfmpeg`（Android、Windows、Linux）；`FfmpegKitRunner`（日志、统计、退出码、取消转成 `FfmpegExecution`）；`RecordCaBundle`（Android、Linux 把 Mozilla CA 包写到数据目录）；`AndroidRecordKeepAlive`（第一个持有者启动服务、最后一个释放时停止，系统停掉时调 `keepAliveInterrupted`，之后拒绝自动重试直到用户手动开始）；`androidStorageAccess`；`platformAppRecording` |
+| `apps/swipe_flow/lib/app/services.dart` | `AppServices.recording`；`recorderProvider`（:126）、`recordingProvider`（:130） |
 | `features/recorder/recorder_page.dart`（637） | `openRecordFolder`（:55，桌面打开文件管理器，Android 公共目录发意图、应用专属目录复制路径）；`RecorderPage`（:94）；`recorderTaskOf`（路由参数里的任务 id）；定位并高亮任务（`_seek`、`_reveal`）；筛选条、任务网格、开播检测关着的提示（`_PollingOffBanner`，:582） |
 | `features/recorder/recorder_task_card.dart`（426） | 一张任务卡：卡片头、状态卡、菜单动作（`RecorderCardActions`） |
 | `features/recorder/recorder_texts.dart`（143） | 筛选名、失败阶段、FFmpeg 失败类型、取流失败类型、受限原因的文字；`recordFailureText`（:72-90）；`recordNoticeText`；大小和时长格式 |
 | `features/recorder/logic/recorder_view.dart` | `RecorderFilter`（五个筛选）、`recorderStates`、`recorderVisible`（按状态顺序、再按开始时间倒序）、各筛选的数量 |
 | `shared/record/record_state.dart`（169） | `RecordCardState`（九种卡片状态）和 `recordCardState`（排队但有空位的显示成准备中）、`recordSlotsInUse`、“开播自动录”的判定、“这次录制”的清晰度选项、计时和大小文字 |
 | `shared/record/record_actions.dart`（90） | 面板和录制中心共用的动作：“改上限”（打开录制设置并定位到最大任务数）、打开开播检测、再录一次、播放、查看原因 |
-| `android/app/src/main/kotlin/com/mystyle/swipeworld/RecorderPlugin.kt` | 通道 `swipe_world/recorder`：`setActive`（等服务真正进前台再回答，15 秒超时）、`update`、`alert`、存储权限申请、服务被停时发 `interrupted` |
+| `android/app/src/main/kotlin/com/mystyle/swipeflow/RecorderPlugin.kt` | 通道 `swipe_flow/recorder`：`setActive`（等服务真正进前台再回答，15 秒超时）、`update`、`alert`、存储权限申请、服务被停时发 `interrupted` |
 
 测试：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/swipe_world/test/features/recorder/recorder_centre_test.dart`（23） | 标题栏、五个筛选和数量、卡片顺序、卡片头和状态卡、录制图形只在录制中是红的、已保存的播放和打开文件夹、筛选为空、开播检测关着的提示、菜单、删除确认、横屏和宽屏的列数、3.x 默认目录的录像搬家、从提醒打开时定位任务 |
+| `apps/swipe_flow/test/features/recorder/recorder_centre_test.dart`（23） | 标题栏、五个筛选和数量、卡片顺序、卡片头和状态卡、录制图形只在录制中是红的、已保存的播放和打开文件夹、筛选为空、开播检测关着的提示、菜单、删除确认、横屏和宽屏的列数、3.x 默认目录的录像搬家、从提醒打开时定位任务 |
 | `test/features/recorder/recorder_page_test.dart`（5） | 录制设置读 3.x 的键、没有 FFmpeg 时“录制不可用”、设置迁移、Android 文件夹地址 |
 | `test/features/recorder/recording_wiring_test.dart`（3） | 受限房间的提示（22-1）、FFmpeg 失败类型的说明、前台服务启动一次和被系统停掉后的处理 |
 
@@ -72,7 +72,7 @@ AppBootstrap.wire → platformAppRecording（recording_platform.dart:348）
 
 ## 测试和验证
 
-- 自动：`cd apps/swipe_world && flutter test test/features/recorder`（31 个）；用假的录制器和 `LiveStore.memory()`，不跑 FFmpeg。缺的：`AndroidRecordKeepAlive` 和真 FFmpegKit 只有通道层的测试。
+- 自动：`cd apps/swipe_flow && flutter test test/features/recorder`（31 个）；用假的录制器和 `LiveStore.memory()`，不跑 FFmpeg。缺的：`AndroidRecordKeepAlive` 和真 FFmpegKit 只有通道层的测试。
 - 真机：[S02 真机清单](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 3 节第 1、5、6 条；S02.2、S02.3 看过录制中心的“已保存”卡片和停止、合并。
 
 ## 路线

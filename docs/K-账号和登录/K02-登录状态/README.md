@@ -7,7 +7,7 @@
 ## 范围
 
 - 包括：
-  - **核验和失效**：启动 1 秒后核验哔哩哔哩（`apps/swipe_world/lib/app/startup.dart:85-90`、`verifyBilibiliLogin` `:116-131`）；账号列表打开时核验（`features/account/account_list_view.dart:62` 的 `_check`）；直播间里按打码昵称判断“登录可能失效”（`features/live_play/logic/room_controller.dart` 的 `nameHint` `:265-276`，阈值 `maskedChatsForExpiredLogin = 3` `:259`）。
+  - **核验和失效**：启动 1 秒后核验哔哩哔哩（`apps/swipe_flow/lib/app/startup.dart:85-90`、`verifyBilibiliLogin` `:116-131`）；账号列表打开时核验（`features/account/account_list_view.dart:62` 的 `_check`）；直播间里按打码昵称判断“登录可能失效”（`features/live_play/logic/room_controller.dart` 的 `nameHint` `:265-276`，阈值 `maskedChatsForExpiredLogin = 3` `:259`）。
   - **凭据交给使用方**：`StoreCookieVault`（`app/platforms.dart:52`，`cookieFor` + `cookieChanges`）→ 各平台适配器（`buildSiteRegistryapp/platforms.dart:137-160`：哔哩哔哩带 `storedUid`带 和强制续期、抖音、Twitch）；哔哩哔哩弹幕的 uid（`BilibiliApi.danmakuUid`，`bilibili_site.dart:511`、`:531`）；取流前按需续期。
   - **登录变化后的直播间**：`room_controller.dart:281` 的 `_onLoginChanged`：哔哩哔哩的登录变了（登录、退出、续期），重新取房间详情拿新的弹幕凭据、重连弹幕，名字按新的登录显示。
   - **加密存储的真机验证**（K02.1）：Keystore 加密、杀掉重开、重装后解不开的提示。
@@ -42,11 +42,11 @@ SecretStore（J02）── cookieFor / cookieChanges ──▶ StoreCookieVault�
 
 | 文件 | 职责 |
 |---|---|
-| `apps/swipe_world/lib/app/startup.dart` | `bilibiliCheckDelay = 1 秒`（`:25`）；`LegacyReloginNotice`（`:30`，迁移时 Keystore 失败的一次性提示）；`AppStartup.start` 里的计时（`:85-90`）；`verifyBilibiliLogin`（`:116`） |
-| `apps/swipe_world/lib/app/platforms.dart` | `StoreCookieVault`（`:52`）、`StoreDouyuLogin`（`:68`：`longTermKey`、`deviceId`、`savedAt`、`saveRenewed` `:88`）、`buildSiteRegistry`（`:137` 起，哪些平台拿到 Cookie） |
+| `apps/swipe_flow/lib/app/startup.dart` | `bilibiliCheckDelay = 1 秒`（`:25`）；`LegacyReloginNotice`（`:30`，迁移时 Keystore 失败的一次性提示）；`AppStartup.start` 里的计时（`:85-90`）；`verifyBilibiliLogin`（`:116`） |
+| `apps/swipe_flow/lib/app/platforms.dart` | `StoreCookieVault`（`:52`）、`StoreDouyuLogin`（`:68`：`longTermKey`、`deviceId`、`savedAt`、`saveRenewed` `:88`）、`buildSiteRegistry`（`:137` 起，哪些平台拿到 Cookie） |
 | `packages/live_net/lib/src/cookies.dart` | `CookieVault` 接口（`:6`：`cookieFor`、`changes`）、`MemoryCookieVault`（测试） |
-| `apps/swipe_world/lib/features/account/account_list_view.dart` | `_check`（`:62`，打开列表时核验；失效时退出并提示） |
-| `apps/swipe_world/lib/features/live_play/logic/room_controller.dart` | `ChatNameHint`（`:67`）、`maskedChatsForExpiredLogin`（`:259`）、`nameHint`（`:265`）、`_signedIn`（`:276`）、`_onLoginChanged`（`:281`）、订阅 `cookieChanges`（`:309`） |
+| `apps/swipe_flow/lib/features/account/account_list_view.dart` | `_check`（`:62`，打开列表时核验；失效时退出并提示） |
+| `apps/swipe_flow/lib/features/live_play/logic/room_controller.dart` | `ChatNameHint`（`:67`）、`maskedChatsForExpiredLogin`（`:259`）、`nameHint`（`:265`）、`_signedIn`（`:276`）、`_onLoginChanged`（`:281`）、订阅 `cookieChanges`（`:309`） |
 | `packages/live_core/lib/src/sites/bilibili/bilibili_site.dart` | `_login`（`:78`，读 Cookie 并清理）、弹幕 uid（`:511`、`:531`、`:540`） |
 | `packages/live_core/lib/src/sites/twitch/twitch_site.dart` | `cookieRefusals`（`:196`，E06.1）、`_chat`（`:209`，聊天身份） |
 
@@ -54,8 +54,8 @@ SecretStore（J02）── cookieFor / cookieChanges ──▶ StoreCookieVault�
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/swipe_world/test/features/account/account_page_test.dart` | 哔哩哔哩失效时退出并提示（`:310`）；解不开的 Cookie 的提示和删除（`:317`） |
-| `apps/swipe_world/test/features/live_play/live_play_controller_test.dart` | 游客的提示（`:253`）；已登录时 3 条打码、没有完整名字提示登录失效（`:270`）；其他平台、其他登录不提示不重连（`:296`） |
+| `apps/swipe_flow/test/features/account/account_page_test.dart` | 哔哩哔哩失效时退出并提示（`:310`）；解不开的 Cookie 的提示和删除（`:317`） |
+| `apps/swipe_flow/test/features/live_play/live_play_controller_test.dart` | 游客的提示（`:253`）；已登录时 3 条打码、没有完整名字提示登录失效（`:270`）；其他平台、其他登录不提示不重连（`:296`） |
 | `packages/live_store/test/stores_test.dart` | Cookie 加密、换设备读不出 |
 
 ## 3.x 基线
@@ -79,7 +79,7 @@ SecretStore（J02）── cookieFor / cookieChanges ──▶ StoreCookieVault�
 
 ## 测试和验证
 
-- 自动测试：`cd apps/swipe_world && flutter test test/features/account/ test/features/live_play/`；`cd packages/live_store && dart test test/stores_test.dart`。
+- 自动测试：`cd apps/swipe_flow && flutter test test/features/account/ test/features/live_play/`；`cd packages/live_store && dart test test/stores_test.dart`。
 - 真机：[CHECKLIST](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 4 节第 6 条（扫码登录，杀掉重开仍登录）→ K02.1；第 8 条（登录后原画）→ S02.6。
 
 ## 路线

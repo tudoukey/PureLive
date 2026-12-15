@@ -19,9 +19,9 @@
 ## 现状（读代码得出）
 
 - `packages/live_danmaku/lib/src/filters/block_list.dart:13-40`（`DanmakuBlockList.blocks`）；`message_filter.dart:104-110`（`accepts`：闸门 → 屏蔽表 → 重复 → 相似度）。
-- `apps/swipe_world/lib/shared/danmaku/block_manager.dart:14`（`blockKeywordMaxLength = 40`）、`:243`（输入框 `maxLength`）；长按面板的第二页 `features/live_play/danmaku/message_panel.dart` 的 `_KeywordPage`（`:219`）。
+- `apps/swipe_flow/lib/shared/danmaku/block_manager.dart:14`（`blockKeywordMaxLength = 40`）、`:243`（输入框 `maxLength`）；长按面板的第二页 `features/live_play/danmaku/message_panel.dart` 的 `_KeywordPage`（`:219`）。
 - 存储 `packages/live_store/lib/src/block_lists.dart`；设置 `packages/live_store/lib/src/settings/settings.dart` 的 `danmaku` 一节。
-- 基准 `apps/swipe_world/test/features/live_play/chat_benchmark_test.dart`。
+- 基准 `apps/swipe_flow/test/features/live_play/chat_benchmark_test.dart`。
 
 ## 3.x 基线
 
@@ -48,7 +48,7 @@
 ## 测试
 
 - `packages/live_danmaku/test/message_filter_test.dart`（或新 `block_list_test.dart`）：`/^\d+$/` 拦纯数字；`/abc/` 不分大小写；普通词照旧包含；坏正则 `/[/` 跳过不抛；超过 200 字的弹幕只匹配前 200 字；纯表情（只有表情代码）被拦、带一个字的不拦；超长开关和长度。
-- `apps/swipe_world/test/features/live_play/`：添加坏正则时有提示、没加进去；计数随屏蔽涨、换直播间清零。
+- `apps/swipe_flow/test/features/live_play/`：添加坏正则时有提示、没加进去；计数随屏蔽涨、换直播间清零。
 - `packages/live_store/test/`：新设置默认关、备份往返；屏蔽表备份里正则原样。
 - 基准：20 条正则 + 相似度。
 
@@ -67,7 +67,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；`packages/live_danmaku` `dart test`；`apps/swipe_world` 全部 `flutter test`；推送前 `bash tools/gate/gate.sh --all`。
+- `source ~/tools/swipeflow-env.sh`；`packages/live_danmaku` `dart test`；`apps/swipe_flow` 全部 `flutter test`；推送前 `bash tools/gate/gate.sh --all`。
 - 分支 `ai/D02.2`；提交信息以 `[D02.2]` 开头（英文）；不推 master。
 
 ## 停下时（额度或时间不够）

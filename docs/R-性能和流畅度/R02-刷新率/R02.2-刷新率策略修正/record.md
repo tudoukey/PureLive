@@ -30,10 +30,10 @@
 
 ## 改了哪些文件
 
-- `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/MainActivity.kt`：`applyPreferredDisplayMode` + `applyVideoFrameRate` → `applyRefreshRate` + `applySurfaceFrameRate`；通道 `setHighRefreshRate {enabled, frameRate?, refreshRate?}`，去掉 `setVideoFrameRate`
-- `apps/swipe_world/lib/platform/display_mode.dart`：新的 `playbackRefreshRate`；`_applyRate` 一次调用；`limited` 检测（全局指针事件、3 秒计时、再读一次确认）；换显示器时重新选
-- `apps/swipe_world/lib/features/settings/settings_editors.dart`：`RefreshRateTile` 下面的限制提示；选项说明用完整键名
-- `apps/swipe_world/assets/translations/zh.json`、`en.json`：4 个键
+- `apps/swipe_flow/android/app/src/main/kotlin/com/mystyle/swipeflow/MainActivity.kt`：`applyPreferredDisplayMode` + `applyVideoFrameRate` → `applyRefreshRate` + `applySurfaceFrameRate`；通道 `setHighRefreshRate {enabled, frameRate?, refreshRate?}`，去掉 `setVideoFrameRate`
+- `apps/swipe_flow/lib/platform/display_mode.dart`：新的 `playbackRefreshRate`；`_applyRate` 一次调用；`limited` 检测（全局指针事件、3 秒计时、再读一次确认）；换显示器时重新选
+- `apps/swipe_flow/lib/features/settings/settings_editors.dart`：`RefreshRateTile` 下面的限制提示；选项说明用完整键名
+- `apps/swipe_flow/assets/translations/zh.json`、`en.json`：4 个键
 - 测试：`test/features/live_play/room_refresh_rate_test.dart`（改）、`test/platform/display_mode_test.dart`（新）、`test/features/settings/refresh_rate_limited_test.dart`（新）
 - 文档：`docs/R-性能和流畅度/R02-刷新率/R02.1-刷新率和帧率匹配/README.md`（4.0.x 修订）、本记录
 - `features/live_play/logic/room_refresh_rate.dart` 不用改（它只把“播什么、什么档”交给 `DisplayMode.setPlayback`）
@@ -54,7 +54,7 @@
 
 跑过的检查（本地任务，没跑完整门禁）：
 
-- `apps/swipe_world`：`dart format --output=none --set-exit-if-changed .` 通过；`dart analyze` 无问题；`flutter test` 全部 755 个通过。
+- `apps/swipe_flow`：`dart format --output=none --set-exit-if-changed .` 通过；`dart analyze` 无问题；`flutter test` 全部 755 个通过。
 - 根目录 `python3 tools/gate/check_ui_structure.py` 通过（颜色用 `LiveSemanticColors.warning`，没有新增直接写的颜色和图标）。
 - Kotlin 没有单元测试，靠下面的真机步骤验证。
 
@@ -82,7 +82,7 @@
      adb shell dumpsys SurfaceFlinger | grep -E "renderRate|activeMode="
      adb shell dumpsys display | grep -iE "mVotes|PRIORITY_|appRequest" -A2
      ```
-     看 Flutter 画面（`SurfaceView[com.tudoukey.swipeworld/...]`）那一层的投票：不操作时 60 `ExplicitExactOrMultiple`，操作时 120；窗口的 `preferredRefreshRate` 是 0。截图或文字贴进本记录下面的“实测”。
+     看 Flutter 画面（`SurfaceView[com.tudoukey.swipeflow/...]`）那一层的投票：不操作时 60 `ExplicitExactOrMultiple`，操作时 120；窗口的 `preferredRefreshRate` 是 0。截图或文字贴进本记录下面的“实测”。
    - 想分清是我们的声明还是系统触摸加速：root 下 `setprop debug.sf.set_touch_timer_ms 0` 后重启 SurfaceFlinger（`stop; start`）再看一遍，测完恢复。没有 root 就看 `dumpsys SurfaceFlinger` 里那一层的投票值。
 2. **24/25/50 帧（c2）**：网络电视导入一个 25 帧或 50 帧的源（或按报告 1.7 用 ffmpeg 生成带帧号的 HLS），均衡档不操作时右上角是 120，不是 60。
 3. **不播放的页面（c1，Android 17 走 `AT_LEAST`）**：均衡档在首页列表上滑动，到 120；停 1.5 秒回落。最高档：在前台一直 120（静止时 HyperOS 可能自己降，属于系统行为）。`dumpsys SurfaceFlinger` 里 Flutter 那一层是 `ExplicitGte`（或 AT_LEAST 字样）120。

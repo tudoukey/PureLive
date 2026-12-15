@@ -4,7 +4,7 @@
 - 类型：验证
 - 来源：功能清点 F-AND-04（Android 17 本地网络权限）是“没验证”；登记时写的是“要另找 Android 17 设备”，V03.3（2026-10-03）核对时改正：K90 就是 Android 17（[S02.2 记录](../../../S-质量和验证/S02-真机验证/S02.2-K90冒烟/record.md)），题目改成现在的样子、档位从第三档升到第二档；投屏和局域网直播源的申请是 4.0.0 发布前 Y01.1 第 4 节加的，也一起验证
 - 旧编号：T13d.1
-- 相关：原生和 Dart 的实现见 [O04 子分类说明](../README.md)；I01.3（`swipe_world/system_access` 通道和 `LocalNetworkGuard`）、Y01.1 第 4 节（投屏、局域网直播源也申请，请求码改成 20261003）；N02（投屏）、J05（设备同步）、L01（网络电视）、Q02（代理）；CHECKLIST 第 5 节第 8 条；决定 D-019；任务书 [brief.md](brief.md)
+- 相关：原生和 Dart 的实现见 [O04 子分类说明](../README.md)；I01.3（`swipe_flow/system_access` 通道和 `LocalNetworkGuard`）、Y01.1 第 4 节（投屏、局域网直播源也申请，请求码改成 20261003）；N02（投屏）、J05（设备同步）、L01（网络电视）、Q02（代理）；CHECKLIST 第 5 节第 8 条；决定 D-019；任务书 [brief.md](brief.md)
 
 ## 目标
 
@@ -14,7 +14,7 @@
 
 ## 3.x 和现状
 
-| 使用方 | 3.x（`v3.2.11`） | 现在（`apps/swipe_world/lib/` 下） | 拒绝时的提示（`assets/translations/zh.json`） |
+| 使用方 | 3.x（`v3.2.11`） | 现在（`apps/swipe_flow/lib/` 下） | 拒绝时的提示（`assets/translations/zh.json`） |
 |---|---|---|---|
 | 局域网代理（应用代理 `enableAppProxy`/`appProxyHost`，播放代理 `enableProxy`/`proxyHost`） | `lib/common/services/local_network_access.dart:17` `ensureForProxies`，`proxy_settings_controller.dart:41-51` 改设置后防抖、启动 2 秒后申请；一次运行只问一次 | `platform/system_access.dart:67` `LocalNetworkGuard`，`app/startup.dart:76` 启动；代理设置稳定 1 秒后申请；`needed` 只看已开的代理是否指向局域网（`isLocalNetworkProxyHost`，`packages/live_net/lib/src/proxy.dart:121`）；一次运行只问一次 | `local_network_permission_denied`（:1003）“未获得「本地网络」权限，局域网代理（如电脑上的 Clash）无法连接。……” |
 | 设备同步 | `lib/modules/remote_receiver/remote_sync_service.dart:154` 开始前 `ensure()` | `features/remote_receiver/remote_sync_service.dart:180`：`start` 前 `requestLocalNetwork`，拒绝就不开服务 | 同上一行（讲代理的那句，3.x 一样） |
@@ -26,7 +26,7 @@
 
 ## 方案
 
-- c1 确认设备：`adb shell getprop ro.build.version.sdk` 是 37；`adb shell dumpsys package com.tudoukey.swipeworld.v4dev | grep -i LOCAL_NETWORK` 看声明和当前状态。
+- c1 确认设备：`adb shell getprop ro.build.version.sdk` 是 37；`adb shell dumpsys package com.tudoukey.swipeflow.v4dev | grep -i LOCAL_NETWORK` 看声明和当前状态。
 - c2 四个使用方各走一遍：撤销权限 → 触发 → 系统框 → 先拒绝（看提示、看功能是否失败得干净）→ 再触发（看会不会再弹、弹几次）→ 允许（看功能是否正常）。
 - c3 “不再询问”之后：系统不再弹框时，各处是否只给提示、不卡住。
 - c4 结果写 `verify.md`；通过就把登记表改“完成”，并把清点 F-AND-04、CHECKLIST 第 5 节第 8 条要改的结果写进报告（本任务不改清点和 S 组）。

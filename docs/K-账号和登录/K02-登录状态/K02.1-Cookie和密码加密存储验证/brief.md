@@ -9,7 +9,7 @@
 
 ## 目标和验收
 
-1. 库文件里是密文：`secrets` 表每行是二进制（12 字节 IV + 密文），`settings`、`webdav_profiles`、`meta` 表里没有 Cookie 和密码；对 `swipe_world.db`（以及存在时的 `-wal`、`-journal`）全文搜 Cookie 的值、WebDAV 密码，**0 处**。
+1. 库文件里是密文：`secrets` 表每行是二进制（12 字节 IV + 密文），`settings`、`webdav_profiles`、`meta` 表里没有 Cookie 和密码；对 `swipe_flow.db`（以及存在时的 `-wal`、`-journal`）全文搜 Cookie 的值、WebDAV 密码，**0 处**。
 2. 打开“本地日志”并操作一遍后，日志目录里搜同样的值 **0 处**。
 3. 杀掉应用（`am force-stop`）再打开：账号页哔哩哔哩是“已登录：名字”，YY、斗鱼仍是保存的状态；进一个哔哩哔哩直播间，聊天里是完整昵称（不是“观***”）。
 4. 模拟换安装（卸载重装后把旧库放回去）：账号页顶部出现“{names}的 Cookie 无法在本机读取（换了设备或重装后会这样），请重新填写。”，对应平台的行是“无法在本机读取已保存的 Cookie，请重新填写”；行尾“退出”能清掉这一条；重新扫码登录后恢复正常。WebDAV 页对这个服务器的表现（预期：密码为空，连接时报“账号或密码错误”）记下来。
@@ -18,9 +18,9 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 加密：`apps/swipe_world/lib/platform/secret_cipher.dart:20`（`AndroidKeystoreCipher`，通道 `swipe_world/secret_cipher`）→ 原生 `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/AppChannelsPlugin.kt:147-187`（`SecretCipherChannel`：别名 `swipe_world.secrets.v1`，AES/GCM/NoPadding，256 位，IV 12 字节放在前面，密钥名作附加数据）。
+- 加密：`apps/swipe_flow/lib/platform/secret_cipher.dart:20`（`AndroidKeystoreCipher`，通道 `swipe_flow/secret_cipher`）→ 原生 `apps/swipe_flow/android/app/src/main/kotlin/com/mystyle/swipeflow/AppChannelsPlugin.kt:147-187`（`SecretCipherChannel`：别名 `swipe_flow.secrets.v1`，AES/GCM/NoPadding，256 位，IV 12 字节放在前面，密钥名作附加数据）。
 - 存储：`packages/live_store/lib/src/secrets.dart`：`load`（`:55`，打开时逐个解密，失败的进 `unreadable` `:133`）、`writeAll`（`:152`，先全部加密再一个事务写）；名字 `cookie/<平台>`、`cookie/douyu.ltp0`、`cookie/douyu.did`、`webdav/<服务器名>`（`:21-35`）。表 `secrets (ref TEXT, sealed BLOB)`（`database.dart:52`）；`webdav_profiles` 没有密码列（`:53`）。
-- 库的位置：`getApplicationSupportDirectory()/swipe_world.db`，测试包是 `/data/user/0/com.tudoukey.swipeworld.v4dev/files/swipe_world.db`（`app/data_root.dart:21-27`）。日志：`files/logs/`（`main.dart:89`），写文件前按名字遮掉 Cookie、`Authorization` 等（`app/app_log.dart:103-120`）。
+- 库的位置：`getApplicationSupportDirectory()/swipe_flow.db`，测试包是 `/data/user/0/com.tudoukey.swipeflow.v4dev/files/swipe_flow.db`（`app/data_root.dart:21-27`）。日志：`files/logs/`（`main.dart:89`），写文件前按名字遮掉 Cookie、`Authorization` 等（`app/app_log.dart:103-120`）。
 - 账号页的提示：`features/account/account_state.dart:123`（行状态 `account_status_unreadable`）、列表顶部 `account_unreadable_notice`（`account_list_view.dart`）；`AccountActions.unreadable`（`account_services.dart:84`）；“退出”对解不开的也能用（`account_state.dart:187` 的 `accountStored`）。
 - 已知没提示的路径：保存时加密失败（`cookie_editor.dart:234-239` 只有 `finally`；扫码 `bilibili_qr_login.dart:136-159`）。本任务只观察 K90 上会不会出现。
 
@@ -38,7 +38,7 @@
 ## 范围
 
 - 可以改：本文件夹（`verify.md`、`verify/`、`record.md`）。不改代码；发现问题开任务（报告里写）。
-- 不能改：用户手机上的正式包 `com.tudoukey.swipeworld` 和它的数据（D-019：不读、不复制、不卸载）；任何代码、设置键；版本号、`assets/version.json`、`assets/releases.json`；签名配置。**不把任何 Cookie、账号、uid、WebDAV 地址写进仓库**，截图要遮住；读出来的库文件只放本机临时目录，用完删掉。
+- 不能改：用户手机上的正式包 `com.tudoukey.swipeflow` 和它的数据（D-019：不读、不复制、不卸载）；任何代码、设置键；版本号、`assets/version.json`、`assets/releases.json`；签名配置。**不把任何 Cookie、账号、uid、WebDAV 地址写进仓库**，截图要遮住；读出来的库文件只放本机临时目录，用完删掉。
 
 ## 方案和阶段
 
@@ -49,12 +49,12 @@
 
 ## 测试
 
-- 不新增测试（已有：`packages/live_store/test/stores_test.dart` 的 Cookie 加密和换设备读不出；`apps/swipe_world/test/features/account/account_page_test.dart:317` 的提示）。
+- 不新增测试（已有：`packages/live_store/test/stores_test.dart` 的 Cookie 加密和换设备读不出；`apps/swipe_flow/test/features/account/account_page_test.dart:317` 的提示）。
 - 发现问题时，开的任务里要求先写失败的测试（例如“`FakeCipher` 加密抛错时保存 Cookie 要提示”，`packages/live_store/test/support.dart` 的 `FakeCipher` 可以改成抛错）。
 
 ## 真机验证（维护者在 K90 上做）
 
-准备：`source ~/tools/swipeworld-env.sh`；`cd apps/swipe_world && flutter build apk --debug`（debug 构建才能 `run-as`）；所有命令带 `-s 192.168.1.2:5555`，包名只用 `com.tudoukey.swipeworld.v4dev`；每次点按前确认前台是测试包。下面 `P=com.tudoukey.swipeworld.v4dev`。
+准备：`source ~/tools/swipeflow-env.sh`；`cd apps/swipe_flow && flutter build apk --debug`（debug 构建才能 `run-as`）；所有命令带 `-s 192.168.1.2:5555`，包名只用 `com.tudoukey.swipeflow.v4dev`；每次点按前确认前台是测试包。下面 `P=com.tudoukey.swipeflow.v4dev`。
 
 | 步骤 | 期望 |
 |---|---|
@@ -63,12 +63,12 @@
 | 3. YY 粘贴 `foo=bar; test=1` 保存；斗鱼粘贴 `dy_did=fake-did; LTP0=fake-ltp0; acf_auth=fake` 保存 | YY“已保存”；斗鱼显示会话说明，续期组里 LTP0、dy_did 已填 |
 | 4. 备份与恢复 → WebDAV → 添加：名称“验证”、地址 `https://dav.example.com/dav/`、账号 `user`、密码 `k02-check-pass`，保存（连不上没关系） | 列表里有“验证” |
 | 5. 设置 → 数据 → 日志管理，打开本地日志；进一个哔哩哔哩直播间待 30 秒；退出 | 日志页有当次的记录 |
-| 6. `adb shell am force-stop $P`；`adb exec-out run-as $P cat files/swipe_world.db > k02.db`（有 `files/swipe_world.db-wal`、`-journal` 也一起取）；`python3 -c "import sqlite3;db=sqlite3.connect('k02.db');print(db.execute('select ref, length(sealed), typeof(sealed) from secrets').fetchall())"` | `cookie/bilibili`、`cookie/yy`、`cookie/douyu`、`cookie/douyu.ltp0`、`cookie/douyu.did`、`webdav/验证` 都在，类型 `blob`，长度大于明文 + 28 |
+| 6. `adb shell am force-stop $P`；`adb exec-out run-as $P cat files/swipe_flow.db > k02.db`（有 `files/swipe_flow.db-wal`、`-journal` 也一起取）；`python3 -c "import sqlite3;db=sqlite3.connect('k02.db');print(db.execute('select ref, length(sealed), typeof(sealed) from secrets').fetchall())"` | `cookie/bilibili`、`cookie/yy`、`cookie/douyu`、`cookie/douyu.ltp0`、`cookie/douyu.did`、`webdav/验证` 都在，类型 `blob`，长度大于明文 + 28 |
 | 7. `grep -c 'k02-check-pass\|fake-ltp0\|SESSDATA' k02.db k02.db-wal 2>/dev/null`；再取日志：`adb exec-out run-as $P sh -c 'cat files/logs/*' | grep -c 'SESSDATA=[^*]\|k02-check-pass\|fake-ltp0'` | 都是 0（`SESSDATA` 的名字可以出现在日志里，后面的值必须被遮掉） |
 | 8. `sqlite3 k02.db ".schema webdav_profiles"`；`select key from settings where key like '%ookie%'` | 没有密码列；`settings` 里没有 Cookie |
 | 9. 打开应用 → 平台账号 | 哔哩哔哩仍“已登录：名字”，YY、斗鱼状态同第 3 步 |
 | 10. 进一个弹幕多的哔哩哔哩直播间 | 聊天里是完整昵称，没有“登录后可看到完整昵称”的提示 |
-| 11. 模拟换安装：`adb shell am force-stop $P`；保存 `k02.db`（第 6 步已取）；`adb uninstall $P`；`adb install build/app/outputs/flutter-apk/app-debug.apk`；`adb shell run-as $P mkdir -p files`；`adb push k02.db /data/local/tmp/k02.db && adb shell chmod 644 /data/local/tmp/k02.db && adb shell run-as $P cp /data/local/tmp/k02.db files/swipe_world.db && adb shell rm /data/local/tmp/k02.db`；打开应用 | 启动正常；关注等非密钥数据都在（如果第 1～5 步加过） |
+| 11. 模拟换安装：`adb shell am force-stop $P`；保存 `k02.db`（第 6 步已取）；`adb uninstall $P`；`adb install build/app/outputs/flutter-apk/app-debug.apk`；`adb shell run-as $P mkdir -p files`；`adb push k02.db /data/local/tmp/k02.db && adb shell chmod 644 /data/local/tmp/k02.db && adb shell run-as $P cp /data/local/tmp/k02.db files/swipe_flow.db && adb shell rm /data/local/tmp/k02.db`；打开应用 | 启动正常；关注等非密钥数据都在（如果第 1～5 步加过） |
 | 12. 平台账号 | 顶部“哔哩哔哩、YY、斗鱼的 Cookie 无法在本机读取（换了设备或重装后会这样），请重新填写。”（名字按实际）；三行都是“无法在本机读取已保存的 Cookie，请重新填写”；1 秒后没有“登录已失效”的误报 |
 | 13. 点 YY 行尾“退出”并确认 | YY 变成“未设置”，顶部提示里不再有 YY |
 | 14. WebDAV 页选“验证”（或编辑它） | 记下实际表现（预期密码为空、连接报“账号或密码错误”） |
@@ -85,7 +85,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；根目录先 `bash tools/ffmpeg_kit/fetch.sh`、`flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`；根目录先 `bash tools/ffmpeg_kit/fetch.sh`、`flutter pub get`。
 - 分支 `ai/K02.1` 或本机工作区；提交信息以 `[K02.1]` 开头（英文）；只提交本文件夹的 `verify.md`、`verify/`、`record.md`；不推 master。
 - 提交前：`python3 tools/docs/docs.py --check`。
 

@@ -7,7 +7,7 @@ WebDAV 备份。
 ## 范围
 
 - 包括：
-  - 客户端 `apps/swipe_world/lib/features/web_dav/web_dav_client.dart`：`PROPFIND`（列目录、测试连接）、`GET`、`PUT`、`DELETE`，多状态回答的解析，错误分类（账号或密码、找不到、连不上、服务器状态码）。
+  - 客户端 `apps/swipe_flow/lib/features/web_dav/web_dav_client.dart`：`PROPFIND`（列目录、测试连接）、`GET`、`PUT`、`DELETE`，多状态回答的解析，错误分类（账号或密码、找不到、连不上、服务器状态码）。
   - 认证 `web_dav_auth.dart`：读 `WWW-Authenticate`、Digest（RFC 7616/2617 的 MD5、MD5-sess，`qop=auth` 或不带）、自写的 MD5。
   - 服务器配置的存储：`packages/live_store/lib/src/webdav.dart`（`WebDavConfig`、`WebDavStore`；密码在密钥库 `webdav/<名字>`，当前服务器按名字记在 `meta` 的 `webdav.current`），以及页面里用到的客户端选择（`web_dav_page.dart:97` 按选中的服务器建一个，`:181-186` 测试连接每次新建）。
   - 应用运行时的定时备份（J04.2、V01.9）：`web_dav_auto_backup.dart`（到期、上传、保留、meta）、`web_dav_auto_backup_scheduler.dart`（前台定时、生命周期、通知）；设置和默认值见 J04.2 README。
@@ -41,23 +41,23 @@ WebDavClient(LiveHttp, WebDavConfig)（web_dav_client.dart:76）
 
 | 文件 | 职责 |
 |---|---|
-| `apps/swipe_world/lib/features/web_dav/web_dav_client.dart`（310 行） | `WebDavEntry`（`:9`）、`WebDavFailure`（`:45`）、`WebDavClient`（`:76`：`urlOf`、`_target`（`:104`，Digest 签的请求目标）、签名、`_learn`（`:140`）、`_exchange`（`:157`）、`_send`（`:180`）、`list`（`:204`）、`check`（`:216`）、`write`（`:229`）、`remove`（`:233`））、`parseMultistatus`（`:240`） |
-| `apps/swipe_world/lib/features/web_dav/web_dav_auth.dart`（237 行） | `AuthChallenge`（`:5`）、`parseAuthChallenges`（`:18`，多行、一行多个、引号里的逗号和转义）、`DigestChallenge`（`:69`）、`digestAuthorization`（`:127`）、`randomCnonce`（`:161`）、`md5Hex`（`:179`，不为它加 `crypto` 依赖） |
+| `apps/swipe_flow/lib/features/web_dav/web_dav_client.dart`（310 行） | `WebDavEntry`（`:9`）、`WebDavFailure`（`:45`）、`WebDavClient`（`:76`：`urlOf`、`_target`（`:104`，Digest 签的请求目标）、签名、`_learn`（`:140`）、`_exchange`（`:157`）、`_send`（`:180`）、`list`（`:204`）、`check`（`:216`）、`write`（`:229`）、`remove`（`:233`））、`parseMultistatus`（`:240`） |
+| `apps/swipe_flow/lib/features/web_dav/web_dav_auth.dart`（237 行） | `AuthChallenge`（`:5`）、`parseAuthChallenges`（`:18`，多行、一行多个、引号里的逗号和转义）、`DigestChallenge`（`:69`）、`digestAuthorization`（`:127`）、`randomCnonce`（`:161`）、`md5Hex`（`:179`，不为它加 `crypto` 依赖） |
 | `packages/live_store/lib/src/webdav.dart`（180 行） | `WebDavConfig`（地址规则：http/https、有主机、没有用户信息、没有查询和片段）、`WebDavStore`（`all`、`current`、`add`、`update`、`remove`、`select`、`replaceAll(withPasswords:)` `:149`；`webdav.current` `:85`） |
-| `apps/swipe_world/lib/features/web_dav/web_dav_auto_backup.dart` | `parseWebDavFolder`、到期/退避、`WebDavAutoBackupService.runIfDue`、保留清理、meta 键 |
-| `apps/swipe_world/lib/features/web_dav/web_dav_auto_backup_scheduler.dart` | 前台定时、暂停/恢复、单飞、成功/首次失败通知 |
-| `apps/swipe_world/lib/features/web_dav/web_dav_auto_backup_dialog.dart` | A12.7 的设置对话框 |
-| `apps/swipe_world/lib/features/web_dav/web_dav_page.dart`（738 行）、`web_dav_config_dialog.dart`（209 行）、`web_dav_help.dart`（241 行） | 界面为主（A12.5）；逻辑相关的只有 `webDavHttpProvider`（`web_dav_page.dart:23`，测试替换）和建客户端的两处（`:97`、`:186`） |
+| `apps/swipe_flow/lib/features/web_dav/web_dav_auto_backup.dart` | `parseWebDavFolder`、到期/退避、`WebDavAutoBackupService.runIfDue`、保留清理、meta 键 |
+| `apps/swipe_flow/lib/features/web_dav/web_dav_auto_backup_scheduler.dart` | 前台定时、暂停/恢复、单飞、成功/首次失败通知 |
+| `apps/swipe_flow/lib/features/web_dav/web_dav_auto_backup_dialog.dart` | A12.7 的设置对话框 |
+| `apps/swipe_flow/lib/features/web_dav/web_dav_page.dart`（738 行）、`web_dav_config_dialog.dart`（209 行）、`web_dav_help.dart`（241 行） | 界面为主（A12.5）；逻辑相关的只有 `webDavHttpProvider`（`web_dav_page.dart:23`，测试替换）和建客户端的两处（`:97`、`:186`） |
 
 测试：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/swipe_world/test/features/web_dav/web_dav_auth_test.dart`（5） | MD5（RFC 1321）、Digest（RFC 7616 3.9.1）、`WWW-Authenticate` 各种写法；只认 Digest 的服务器全流程（nc 递增、uri 含 `/dav/`）；MD5-sess、`stale`、不带 qop、密码错只发两次；Basic、两种都给、不带 `WWW-Authenticate`、只给 Bearer；本机回环上的真实 HTTP 栈 |
-| `apps/swipe_world/test/features/web_dav/web_dav_page_test.dart`（10） | 多状态回答解析；页面：添加时测试连接、列文件、上传、恢复、子目录、删除、面包屑（假服务器只认 Basic、401 不带 `WWW-Authenticate`，走“Basic 再试一次”） |
+| `apps/swipe_flow/test/features/web_dav/web_dav_auth_test.dart`（5） | MD5（RFC 1321）、Digest（RFC 7616 3.9.1）、`WWW-Authenticate` 各种写法；只认 Digest 的服务器全流程（nc 递增、uri 含 `/dav/`）；MD5-sess、`stale`、不带 qop、密码错只发两次；Basic、两种都给、不带 `WWW-Authenticate`、只给 Bearer；本机回环上的真实 HTTP 栈 |
+| `apps/swipe_flow/test/features/web_dav/web_dav_page_test.dart`（10） | 多状态回答解析；页面：添加时测试连接、列文件、上传、恢复、子目录、删除、面包屑（假服务器只认 Basic、401 不带 `WWW-Authenticate`，走“Basic 再试一次”） |
 | `packages/live_store/test/stores_test.dart` | WebDAV 密码进密钥库、地址规则 |
-| `apps/swipe_world/test/features/web_dav/web_dav_auto_backup_test.dart` | 自动文件名和保留正则、目录校验、到期/退避、上传和 meta、失败、保留、账号、MKCOL |
-| `apps/swipe_world/test/features/web_dav/web_dav_auto_backup_scheduler_test.dart` | 前台定时、暂停/恢复、单飞、成功和首次失败通知 |
+| `apps/swipe_flow/test/features/web_dav/web_dav_auto_backup_test.dart` | 自动文件名和保留正则、目录校验、到期/退避、上传和 meta、失败、保留、账号、MKCOL |
+| `apps/swipe_flow/test/features/web_dav/web_dav_auto_backup_scheduler_test.dart` | 前台定时、暂停/恢复、单飞、成功和首次失败通知 |
 
 ## 3.x 基线
 
@@ -82,7 +82,7 @@ WebDavClient(LiveHttp, WebDavConfig)（web_dav_client.dart:76）
 
 ## 测试和验证
 
-- 自动测试：`cd apps/swipe_world && flutter test test/features/web_dav/`。
+- 自动测试：`cd apps/swipe_flow && flutter test test/features/web_dav/`。
 - 真机：坚果云（维护者自己的账号，不进仓库）→ S02.4 第 2 条：测试连接、上传完整备份、从服务器恢复；看坚果云每个客户端是否只多一次 401（`adb logcat` 里应用日志的失败摘要不含查询串和密码）。
 
 ## 路线

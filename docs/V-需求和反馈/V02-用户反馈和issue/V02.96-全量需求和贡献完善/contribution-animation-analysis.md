@@ -17,7 +17,7 @@ translates and `drawPicture`s it. Both the decoder and the renderer were built
 around one still picture:
 
 1. **The decoder kept the first frame only.**
-   In `apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`, `_EmoteImages`
+   In `apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart`, `_EmoteImages`
    used `ResizeImage(provider, height: 96).resolve(...)` with a single
    `ImageStreamListener`. The callback cloned `info.image` (the current frame,
    which is the first frame for an animated stream) and removed the listener,
@@ -78,11 +78,11 @@ avoids pre-rendering N pictures per message:
 
 ## Files
 
-- `apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`: adds
+- `apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart`: adds
   `_EmoteFrames` and `_AnimatedSlot`, frame extraction and the frame-bounded
   LRU in `_EmoteImages`, the static/animated split in `_record`, and animated
   slots in `_Rendered` and `_DanmakuPainter._draw`.
-- `apps/swipe_world/test/shared/danmaku_overlay_test.dart`: covers playback and
+- `apps/swipe_flow/test/shared/danmaku_overlay_test.dart`: covers playback and
   frames that outlive the emoticon cache.
 
 No `ChatEmoteSegment.isAnimated` field is added: the decoder decides from

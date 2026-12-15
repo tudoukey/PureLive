@@ -1,6 +1,6 @@
 // Writes expected.json for fixtures/missevan/danmaku (docs/modules/M5.12-missevan.md).
 //
-// 3.x had no Missevan danmaku (`EmptyDanmaku`), and SwipeWorld_TV has none
+// 3.x had no Missevan danmaku (`EmptyDanmaku`), and SwipeFlow_TV has none
 // either, so the reference is the archived v4 (archive/v4, 6ba709135):
 // `MissevanProtocol` of packages/live_danmaku/lib/src/sites/missevan.dart,
 // copied below as it was, and what `MissevanConnector` sent (its session

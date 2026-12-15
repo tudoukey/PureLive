@@ -38,11 +38,11 @@
 
 | 方面 | 3.x（`~/ref/v3ref/lib/...`） | 现在 | 要做到 |
 |---|---|---|---|
-| 弹幕 | 3.x 有猫耳这个平台但没有弹幕：`MissevanSite.getDanmaku() => EmptyDanmaku()`（`core/site/missevan/missevan_site.dart:38`）；直播间见到 `EmptyDanmaku` 时只提示一次 `remote_danmaku_not_integrated`“此平台的远端弹幕尚未接入……”（`modules/live_play/controllers/danmaku_controller.dart:146～150`） | `MissevanDanmakuConnection`（`missevan.dart:687`）继承 `DanmakuSocketConnection`；协议 `MissevanDanmakuProtocol`（:96）；应用登记在 `apps/swipe_world/lib/app/platforms.dart:219` | 有聊天、热度、在线人数（已做） |
+| 弹幕 | 3.x 有猫耳这个平台但没有弹幕：`MissevanSite.getDanmaku() => EmptyDanmaku()`（`core/site/missevan/missevan_site.dart:38`）；直播间见到 `EmptyDanmaku` 时只提示一次 `remote_danmaku_not_integrated`“此平台的远端弹幕尚未接入……”（`modules/live_play/controllers/danmaku_controller.dart:146～150`） | `MissevanDanmakuConnection`（`missevan.dart:687`）继承 `DanmakuSocketConnection`；协议 `MissevanDanmakuProtocol`（:96）；应用登记在 `apps/swipe_flow/lib/app/platforms.dart:219` | 有聊天、热度、在线人数（已做） |
 | 在线人数口径 | 人数设置页把猫耳列为只有热度（`modules/settings/pages/audience_metric_settings_page.dart:20`，说明“公开 score 是平台热度，未提供独立的并发在线人数”） | `packages/live_core/lib/src/audience.dart:271～275` 猫耳是 `roomRealtime`：列表卡片“优先真实在线”时显示待定，进房后由弹幕的 `online` 填上；不开这个设置时照旧显示热度 | 能看真实在线人数（REG-MISSEVAN-002，已做） |
-| 等级 | 3.x 长按弹幕的面板在 `userLevel` 不为空时显示 `Lv.N`（`modules/live_play/widgets/danmaku/danmaku_message_actions.dart:19`），但猫耳没有弹幕 | 聊天带 `userLevel`（`missevan.dart:624`），但 4.x 的长按面板 `RoomMessagePanel`（`apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart:112～150`）只显示“名字：内容”，不显示等级；粉丝牌在聊天列表里显示（`apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart:721～725`） | 等级见“留下的问题” |
-| 醒目留言、撤回、通知、礼物 | 无 | 直播间 `apps/swipe_world/lib/features/live_play/logic/room_controller.dart:893～910` 分别进醒目留言、`chat.retract`、通知行、礼物行（礼物受“显示礼物”开关控制，B-21） | 已做 |
-| 清屏“全部” | 无 | `LiveRetraction.all()` 交给 `ChatFeed.retract`（`apps/swipe_world/lib/features/live_play/danmaku/chat_feed.dart:154～159`），只去掉聊天行，状态行、通知、礼物保留，和网站只清聊天一致 | 已做 |
+| 等级 | 3.x 长按弹幕的面板在 `userLevel` 不为空时显示 `Lv.N`（`modules/live_play/widgets/danmaku/danmaku_message_actions.dart:19`），但猫耳没有弹幕 | 聊天带 `userLevel`（`missevan.dart:624`），但 4.x 的长按面板 `RoomMessagePanel`（`apps/swipe_flow/lib/features/live_play/danmaku/message_panel.dart:112～150`）只显示“名字：内容”，不显示等级；粉丝牌在聊天列表里显示（`apps/swipe_flow/lib/features/live_play/danmaku/chat_list.dart:721～725`） | 等级见“留下的问题” |
+| 醒目留言、撤回、通知、礼物 | 无 | 直播间 `apps/swipe_flow/lib/features/live_play/logic/room_controller.dart:893～910` 分别进醒目留言、`chat.retract`、通知行、礼物行（礼物受“显示礼物”开关控制，B-21） | 已做 |
+| 清屏“全部” | 无 | `LiveRetraction.all()` 交给 `ChatFeed.retract`（`apps/swipe_flow/lib/features/live_play/danmaku/chat_feed.dart:154～159`），只去掉聊天行，状态行、通知、礼物保留，和网站只清聊天一致 | 已做 |
 
 ## 结果
 

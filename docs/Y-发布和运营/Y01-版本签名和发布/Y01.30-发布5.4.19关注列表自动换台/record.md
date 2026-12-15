@@ -8,7 +8,7 @@
 
 ## 2026-10-28 最终源码与发布
 
-最终源码`8aa2e47164e4adbac90fff08c0a34cd149d2959d`，源码树`574881476d848ab93669f15c047a023f2fb8ba20`。前候选架构跨层引用、测试旧上限和版本fixture等失败已保留，修正后完整all/14门禁通过，未使用失败候选发布。十包及SHA256SUMS核对通过，已公开[5.4.19](https://github.com/tudoukey/SwipeWorld/releases/tag/v5.4.19)；PR#86合并`35131bff5c80ceeef012b29ccc076fa8ad68b777`，#80原提交包含其中。
+最终源码`8aa2e47164e4adbac90fff08c0a34cd149d2959d`，源码树`574881476d848ab93669f15c047a023f2fb8ba20`。前候选架构跨层引用、测试旧上限和版本fixture等失败已保留，修正后完整all/14门禁通过，未使用失败候选发布。十包及SHA256SUMS核对通过，已公开[5.4.19](https://github.com/tudoukey/SwipeFlow/releases/tag/v5.4.19)；PR#86合并`35131bff5c80ceeef012b29ccc076fa8ad68b777`，#80原提交包含其中。
 
 Windows/Android/Apple/Linux原生结果及局限见verify.md。国内五平台巡检的播放线路均通过；斗鱼房间搜索返回kw为空，一个抖音房间缺分区，快手三房间各5秒内收到人数却没有聊天。平台适配和网络代码与整合前主分支相同，保留这些未闭环发现，不称全部平台检查通过。
 

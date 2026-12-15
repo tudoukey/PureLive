@@ -24,7 +24,7 @@ void main() {
   });
 
   test('schema7 upgrade preserves existing data and creates only the film marks table', () async {
-    final dir = await Directory.systemTemp.createTemp('swipeworld-film-migration-');
+    final dir = await Directory.systemTemp.createTemp('swipeflow-film-migration-');
     addTearDown(() => dir.delete(recursive: true));
     var store = await LiveStore.open(dir, cipher: const FakeCipher());
     await store.database.run(

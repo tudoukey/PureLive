@@ -36,7 +36,7 @@ ALLOWED = {
     'packages/vod_bilibili': set(),
     # TVBox VOD client (stage 5): standalone, no live_* deps.
     'packages/vod_tvbox': set(),
-    'apps/swipe_world': {
+    'apps/swipe_flow': {
         'live_ui', 'live_media', 'live_player', 'live_record', 'live_danmaku', 'live_store', 'live_core',
         'live_net', 'live_cast', 'live_vod', 'live_download',
     },

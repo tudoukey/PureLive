@@ -25,7 +25,7 @@ class IntegrityManifestTest(unittest.TestCase):
         self.version = '9.0.0'
         self.build = 6000
         self.tag = 'v9.0.0'
-        self.base = f'https://github.com/example/SwipeWorld/releases/download/{self.tag}/'
+        self.base = f'https://github.com/example/SwipeFlow/releases/download/{self.tag}/'
         suffixes = [
             'debug-signed-android-arm64-v8a-release.apk',
             'debug-signed-android-armeabi-v7a-release.apk',
@@ -38,7 +38,7 @@ class IntegrityManifestTest(unittest.TestCase):
             'ios-trollstore.ipa',
             'ios-unsigned.ipa',
         ]
-        self.names = [f'SwipeWorld-{self.version}-{self.build}-{suffix}' for suffix in suffixes]
+        self.names = [f'SwipeFlow-{self.version}-{self.build}-{suffix}' for suffix in suffixes]
         for index, name in enumerate(self.names):
             (self.artifacts / name).write_bytes(f'final fixture {index}: {name}'.encode())
         self.sums = self.artifacts / 'SHA256SUMS.txt'
@@ -47,7 +47,7 @@ class IntegrityManifestTest(unittest.TestCase):
             'version': self.version,
             'title': 'Fixture release',
             'date': '2026-01-01',
-            'github': f'https://github.com/example/SwipeWorld/releases/tag/{self.tag}',
+            'github': f'https://github.com/example/SwipeFlow/releases/tag/{self.tag}',
             'author': {'name': 'fixture'},
             'changelog': 'Synthetic final bytes, not installable artifacts.',
             'files': [self.file_record(name) for name in ['SHA256SUMS.txt', *self.names]],
@@ -58,7 +58,7 @@ class IntegrityManifestTest(unittest.TestCase):
                        'url': 'https://example.invalid/legacy.apk'}],
         }]
         self.pointer = {'version': self.version, 'build_number': self.build, 'version_num': 900006000,
-                        'download_url': f'https://github.com/example/SwipeWorld/releases/tag/{self.tag}',
+                        'download_url': f'https://github.com/example/SwipeFlow/releases/tag/{self.tag}',
                         'android_abis': ['arm64-v8a', 'armeabi-v7a', 'x86_64'],
                         'platforms': {platform: {'version': self.version, 'build_number': self.build,
                                                 'retained_setting': True}

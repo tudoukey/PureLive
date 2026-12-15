@@ -6,9 +6,9 @@
 
 - 包括：
   - `packages/live_ui/lib/src/widgets/refresh_rate.dart`：`RefreshRateMode`、`AdaptiveRefreshRateController`（三档的规则：均衡档按下和滚动时最高，停下 1.5 秒回落，进后台释放）、`AdaptiveRefreshRateScope`（把指针、滚动、生命周期喂给控制器）。
-  - `apps/swipe_world/lib/platform/display_mode.dart`：`DisplayModeInfo`、`PlaybackRefresh`、`normalizeFrameRate`、`frameRateMultiples`、`playbackRefreshRate`（播放中的选法）、`DisplayMode`（通道 `swipe_world/display_mode`、`limited` 限制检测）。
-  - `apps/swipe_world/lib/features/live_play/logic/room_refresh_rate.dart`：`RoomRefreshRate`（直播间把“播什么、什么档”交给 `DisplayMode`）。
-  - Android `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/MainActivity.kt` 的 `applyRefreshRate`、`applySurfaceFrameRate`、`displayModeInfo`；清单不声明 `appCategory=game`。
+  - `apps/swipe_flow/lib/platform/display_mode.dart`：`DisplayModeInfo`、`PlaybackRefresh`、`normalizeFrameRate`、`frameRateMultiples`、`playbackRefreshRate`（播放中的选法）、`DisplayMode`（通道 `swipe_flow/display_mode`、`limited` 限制检测）。
+  - `apps/swipe_flow/lib/features/live_play/logic/room_refresh_rate.dart`：`RoomRefreshRate`（直播间把“播什么、什么档”交给 `DisplayMode`）。
+  - Android `apps/swipe_flow/android/app/src/main/kotlin/com/mystyle/swipeflow/MainActivity.kt` 的 `applyRefreshRate`、`applySurfaceFrameRate`、`displayModeInfo`；清单不声明 `appCategory=game`。
   - 设置 `refreshRateMode`（3.x 键，旧的 `enableHighRefreshRate` 迁移成它）、`matchVideoFrameRate`（4.x 新加）的行为；设置“界面刷新率”一行下面的限制提示的显示条件。
 - 不包括（归哪里）：
   - 设置页里两行和对话框的样子 → A11.1；直播间、小窗、画中画里刷新率怎么交接（画中画保持）的系统部分 → O05（O05.1 常亮、刷新率在同一子分类的另一面）。
@@ -38,12 +38,12 @@
 | 文件 | 职责 |
 |---|---|
 | `packages/live_ui/lib/src/widgets/refresh_rate.dart` | `RefreshRateMode`（`:7`）、`AdaptiveRefreshRateController`（`:29`，`settleDelay` 1.5 秒 `:35`、`beginPointer`、`keepInteractive`、`endPointer`、`endScroll`、`pause`、`resume`、请求合并 `_request`/`_drain`）、`AdaptiveRefreshRateScope`（`:137`） |
-| `apps/swipe_world/lib/platform/display_mode.dart`（376 行） | `DisplayModeInfo`（`:12`）、`PlaybackRefresh`（`:92`）、`normalizeFrameRate`（`:111`）、`frameRateMultiples`（`:118`）、`playbackRefreshRate`（`:142`）、`DisplayMode`（`:171`：`limitDelay` 3 秒 `:179`、`info`、`limited`、`publish` `:220`、`applyHighRefreshRate` `:250`、`setPlayback` `:260`、`_applyRate` `:279`、指针和限制检测 `:301-356`、`refresh` `:375`） |
-| `apps/swipe_world/lib/features/live_play/logic/room_refresh_rate.dart`（77） | `RoomRefreshRate`（`:13`）：`start`（`:32`）、`_update`（`:49`，播放或缓冲、前台或画中画、非纯音频、有帧率）、`dispose`（`:67`） |
-| `apps/swipe_world/lib/app/app.dart` | `AdaptiveRefreshRateController`（`:66`）、`AdaptiveRefreshRateScope`（`:236`） |
-| `apps/swipe_world/lib/features/settings/settings_editors.dart` | `RefreshRateTile`（`:901`，当前 / 最高、限制提示、档位说明用完整键名） |
-| `apps/swipe_world/lib/features/settings/settings_catalog.dart:1344-1372` | “界面刷新率”和“播放时匹配视频帧率”两行（只在 Android） |
-| `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/MainActivity.kt`（900） | 通道 `setHighRefreshRate`（`:217`）、`getDisplayModeInfo`（`:226`）；`applyRefreshRate`（`:784`）、`applySurfaceFrameRate`（`:842`）、`flutterSurfaceView`、`displayModeInfo`（`:875`）；显示变化和回到前台时重新声明并上报（`displayModeRefresh` `:134-141`），引擎配好时声明一次（`:337`） |
+| `apps/swipe_flow/lib/platform/display_mode.dart`（376 行） | `DisplayModeInfo`（`:12`）、`PlaybackRefresh`（`:92`）、`normalizeFrameRate`（`:111`）、`frameRateMultiples`（`:118`）、`playbackRefreshRate`（`:142`）、`DisplayMode`（`:171`：`limitDelay` 3 秒 `:179`、`info`、`limited`、`publish` `:220`、`applyHighRefreshRate` `:250`、`setPlayback` `:260`、`_applyRate` `:279`、指针和限制检测 `:301-356`、`refresh` `:375`） |
+| `apps/swipe_flow/lib/features/live_play/logic/room_refresh_rate.dart`（77） | `RoomRefreshRate`（`:13`）：`start`（`:32`）、`_update`（`:49`，播放或缓冲、前台或画中画、非纯音频、有帧率）、`dispose`（`:67`） |
+| `apps/swipe_flow/lib/app/app.dart` | `AdaptiveRefreshRateController`（`:66`）、`AdaptiveRefreshRateScope`（`:236`） |
+| `apps/swipe_flow/lib/features/settings/settings_editors.dart` | `RefreshRateTile`（`:901`，当前 / 最高、限制提示、档位说明用完整键名） |
+| `apps/swipe_flow/lib/features/settings/settings_catalog.dart:1344-1372` | “界面刷新率”和“播放时匹配视频帧率”两行（只在 Android） |
+| `apps/swipe_flow/android/app/src/main/kotlin/com/mystyle/swipeflow/MainActivity.kt`（900） | 通道 `setHighRefreshRate`（`:217`）、`getDisplayModeInfo`（`:226`）；`applyRefreshRate`（`:784`）、`applySurfaceFrameRate`（`:842`）、`flutterSurfaceView`、`displayModeInfo`（`:875`）；显示变化和回到前台时重新声明并上报（`displayModeRefresh` `:134-141`），引擎配好时声明一次（`:337`） |
 | `packages/live_store/lib/src/settings/settings.dart` | `refreshRateMode`（`:64`，默认 `powerSaving`）、`matchVideoFrameRate`（`:73`，默认开）；3.x 的 `enableHighRefreshRate` 迁移成 `refreshRateMode`（`legacy/legacy_snapshot.dart:409-410`） |
 | `packages/live_player/lib/src/frame_rate.dart` | 视频帧率（G01 的文件，交给 `PlaybackState.frameRate`） |
 
@@ -51,16 +51,16 @@
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/swipe_world/test/features/live_play/room_refresh_rate_test.dart`（10 个 `test`，部分按表循环） | 24/25/30/50/60 帧 × 60/90/120、60/120/144、60/90/120/144/165 Hz 的选法（均衡空闲、操作中、最高、省电）；没有整数倍取最高；通道参数（播放、操作、松手回落、停止、换显示器）；直播间什么时候发和撤 |
-| `apps/swipe_world/test/platform/display_mode_test.dart`（6） | 限制提示：操作中 60 Hz 满 3 秒才出、再读确认、恢复后消失、显示变化立即关；静止或只点一下不误报；清单没有 `appCategory`/`isGame`，Kotlin 没有帧率类别 |
-| `apps/swipe_world/test/features/settings/refresh_rate_limited_test.dart`（2）、`match_frame_rate_test.dart`（1） | 提示的显示条件（省电不显示）、档位说明不是键名；开关的位置、只在 Android、默认开、变灰 |
+| `apps/swipe_flow/test/features/live_play/room_refresh_rate_test.dart`（10 个 `test`，部分按表循环） | 24/25/30/50/60 帧 × 60/90/120、60/120/144、60/90/120/144/165 Hz 的选法（均衡空闲、操作中、最高、省电）；没有整数倍取最高；通道参数（播放、操作、松手回落、停止、换显示器）；直播间什么时候发和撤 |
+| `apps/swipe_flow/test/platform/display_mode_test.dart`（6） | 限制提示：操作中 60 Hz 满 3 秒才出、再读确认、恢复后消失、显示变化立即关；静止或只点一下不误报；清单没有 `appCategory`/`isGame`，Kotlin 没有帧率类别 |
+| `apps/swipe_flow/test/features/settings/refresh_rate_limited_test.dart`（2）、`match_frame_rate_test.dart`（1） | 提示的显示条件（省电不显示）、档位说明不是键名；开关的位置、只在 Android、默认开、变灰 |
 | `packages/live_ui/test/widgets_test.dart` | `AdaptiveRefreshRateController` 的三档规则（3.x 用例） |
 
 ## 3.x 基线
 
 - `git show v3.2.11:lib/common/widgets/adaptive_refresh_rate_scope.dart`：`AdaptiveRefreshRateController`（`:15`，静态状态，`settleDelay` 1.5 秒 `:21`），3.x 在滚动结束时也当手指抬起（4.x 修了：手指还按着时不开始回落）。
 - `lib/common/services/display_mode_service.dart`：`DisplayModeInfo`（`:5`）、`DisplayModeService`（`:80`，`setHighRefreshRate` `:101`）。
-- `android/app/src/main/kotlin/com/mystyle/swipe_world/MainActivity.kt`：`setHighRefreshRate`（`:128`）、`applyPreferredDisplayMode`（`:311-340`，只改 `preferredRefreshRate`，注释写着同时钉 `preferredDisplayModeId` 会触发厂商的重模式切换）。
+- `android/app/src/main/kotlin/com/mystyle/swipe_flow/MainActivity.kt`：`setHighRefreshRate`（`:128`）、`applyPreferredDisplayMode`（`:311-340`，只改 `preferredRefreshRate`，注释写着同时钉 `preferredDisplayModeId` 会触发厂商的重模式切换）。
 - 3.x 没有帧率匹配，播放中和平时一样按三档；没有限制提示。弹幕帧率按档位取上限（`lib/common/services/settings/danmaku_settings_controller.dart:135-158`）。
 - 3.x 的设置键 `enableHighRefreshRate`（开关）→ 4.x 迁移成 `refreshRateMode`（开 = 均衡，关 = 省电）。
 
@@ -87,7 +87,7 @@
 
 ## 测试和验证
 
-- 自动测试：`cd apps/swipe_world && flutter test test/features/live_play/room_refresh_rate_test.dart test/platform/display_mode_test.dart test/features/settings/refresh_rate_limited_test.dart test/features/settings/match_frame_rate_test.dart`；`cd packages/live_ui && flutter test test/widgets_test.dart`。Kotlin 没有单元测试，靠真机。
+- 自动测试：`cd apps/swipe_flow && flutter test test/features/live_play/room_refresh_rate_test.dart test/platform/display_mode_test.dart test/features/settings/refresh_rate_limited_test.dart test/features/settings/match_frame_rate_test.dart`；`cd packages/live_ui && flutter test test/widgets_test.dart`。Kotlin 没有单元测试，靠真机。
 - 真机：[R02.2 的 verify.md](R02.2-刷新率策略修正/verify.md)（开发者选项“显示刷新率”、`dumpsys SurfaceFlinger`、`dumpsys display`）；[CHECKLIST](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 1 节第 18 条。
 
 ## 路线

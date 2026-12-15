@@ -1,7 +1,7 @@
 # E05.5 统一礼物模型 LiveGift 和统一礼物文字：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.tudoukey.swipeworld.v4dev`，合并 E05.5 之后的 master 提交（profile 或 debug）
+- 构建：`com.tudoukey.swipeflow.v4dev`，合并 E05.5 之后的 master 提交（profile 或 debug）
 - 日期：（待填）；验证人：（待填）
 - 说明：本任务没有界面变化，只有礼物行的文字变了；可以并进 A08.11 的真机一起看（README“验证”一节）。
 

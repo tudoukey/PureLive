@@ -5,7 +5,7 @@
 ## 范围
 
 - 包括：
-  - 解码图片缓存的上限：`apps/swipe_world/lib/app/bootstrap.dart:31-77`（`configureDecodedImageCache`、`decodedImageBudget`、`readTotalMemoryBytes`），启动时设在 `PaintingBinding.instance.imageCache` 上。
+  - 解码图片缓存的上限：`apps/swipe_flow/lib/app/bootstrap.dart:31-77`（`configureDecodedImageCache`、`decodedImageBudget`、`readTotalMemoryBytes`），启动时设在 `PaintingBinding.instance.imageCache` 上。
   - 图片按显示尺寸解码（`memCacheWidth`、`ResizeImage`）：卡片封面 `packages/live_ui/lib/src/widgets/live_room_card.dart:246-249`（240～720）、头像 `avatar.dart:80`（48～256）、氛围背景 `ambient_backdrop.dart:39`、切换直播间 `features/live_play/switch_room/room_switch_tiles.dart:219`、上下滑换房的封面 `player/room_swipe.dart:255`、分区图 `features/areas/area_artwork.dart:200`、录制卡片 `features/recorder/recorder_task_card.dart:339`、发布历史 `features/version/release_history_view.dart:382`、电视封面 `tv/widgets/tv_area_card.dart:73`、弹幕表情 `shared/danmaku/danmaku_overlay.dart:893`（高 96）。
   - 内存里有上限的缓存：聊天记录 500 条（`ChatFeed`，D04.1）、飞行弹幕录好的 Picture 96 个、表情图 160 个（`danmaku_overlay.dart:839`、`:867`）、mpv 的前向缓冲 32 MiB + 后向 4 MiB（每个播放器，`packages/live_player/lib/src/mpv_options.dart:142-147`）。
   - 测量：进出直播间的常驻内存（R01 基准的 `room_enter_exit_20`）、`dumpsys meminfo` 的 PSS、长时间播放的趋势。
@@ -31,17 +31,17 @@
 
 | 文件 | 职责 |
 |---|---|
-| `apps/swipe_world/lib/app/bootstrap.dart` | `configureDecodedImageCache`（`:34`）、`largeImageBudgetAbove` 4 GiB（`:43`）、`decodedImageBudget`（`:54`）、`readTotalMemoryBytes`（`:65`）；启动时调用（`:100-103`） |
+| `apps/swipe_flow/lib/app/bootstrap.dart` | `configureDecodedImageCache`（`:34`）、`largeImageBudgetAbove` 4 GiB（`:43`）、`decodedImageBudget`（`:54`）、`readTotalMemoryBytes`（`:65`）；启动时调用（`:100-103`） |
 | `packages/live_ui/lib/src/widgets/live_room_card.dart` | 封面解码宽度（`:246`，240～720）、`LiveNetworkImage`（`:248-253`） |
 | `packages/live_ui/lib/src/widgets/network_image.dart` | `LiveNetworkImage`：`CachedNetworkImage`，`memCacheWidth`、无淡入、换地址时保留旧图 |
 | `packages/live_ui/lib/src/widgets/avatar.dart:80` | 头像解码宽度 48～256 |
-| `apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart` | 录好的弹幕 Picture 最近 96 个（`:839`）、表情图最多 160 个（`:867`，`capacity` `:864`）、表情按高 96 解码（`:893`） |
-| `apps/swipe_world/lib/features/live_play/danmaku/chat_feed.dart` | `ChatFeed` 最多 500 条（D04.1 的文件） |
+| `apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart` | 录好的弹幕 Picture 最近 96 个（`:839`）、表情图最多 160 个（`:867`，`capacity` `:864`）、表情按高 96 解码（`:893`） |
+| `apps/swipe_flow/lib/features/live_play/danmaku/chat_feed.dart` | `ChatFeed` 最多 500 条（D04.1 的文件） |
 | `packages/live_player/lib/src/mpv_options.dart:142-147` | mpv 内存缓存：`cache-secs` 6、`demuxer-max-bytes` 32 MiB、`demuxer-max-back-bytes` 4 MiB、不借用前向缓冲 |
-| `apps/swipe_world/lib/features/settings/data_tools.dart` | `ImageCacheTools`（`:29`）：清内存和磁盘、刷新封面、定时刷新不在屏幕上的封面（3.x `CacheController`） |
-| `apps/swipe_world/integration_test/perf/bench_app.dart:401` | `residentMiB`（`ProcessInfo.currentRss`），基准 `room_enter_exit_20` 每次退出后记一次 |
+| `apps/swipe_flow/lib/features/settings/data_tools.dart` | `ImageCacheTools`（`:29`）：清内存和磁盘、刷新封面、定时刷新不在屏幕上的封面（3.x `CacheController`） |
+| `apps/swipe_flow/integration_test/perf/bench_app.dart:401` | `residentMiB`（`ProcessInfo.currentRss`），基准 `room_enter_exit_20` 每次退出后记一次 |
 
-测试：`apps/swipe_world/test/image_cache_budget_test.dart`（3：分档、`MemTotal` 解析、设到缓存上）；`apps/swipe_world/test/shared/danmaku_overlay_test.dart`（弹幕层缓存，D03.1）；`apps/swipe_world/test/features/live_play/chat_feed_test.dart`（500 条上限，D04.1）；基准 `room_enter_exit_20`（R01.1）。没有长时间播放的内存测试。
+测试：`apps/swipe_flow/test/image_cache_budget_test.dart`（3：分档、`MemTotal` 解析、设到缓存上）；`apps/swipe_flow/test/shared/danmaku_overlay_test.dart`（弹幕层缓存，D03.1）；`apps/swipe_flow/test/features/live_play/chat_feed_test.dart`（500 条上限，D04.1）；基准 `room_enter_exit_20`（R01.1）。没有长时间播放的内存测试。
 
 ## 3.x 基线
 
@@ -67,7 +67,7 @@
 
 ## 测试和验证
 
-- 自动测试：`cd apps/swipe_world && flutter test test/image_cache_budget_test.dart`；弹幕和聊天的上限在 D 组的测试里。
+- 自动测试：`cd apps/swipe_flow && flutter test test/image_cache_budget_test.dart`；弹幕和聊天的上限在 D 组的测试里。
 - 真机：R01.1 verify 第 5、12 步（进出直播间的常驻内存、热门快速滚动 2 分钟的 PSS）；R03.1 的完整测量。
 
 ## 路线

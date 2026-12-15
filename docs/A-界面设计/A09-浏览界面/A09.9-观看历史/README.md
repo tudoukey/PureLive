@@ -114,7 +114,7 @@ I06.1 已经加了：按今天 / 昨天 / 近 7 天 / 更早分组、筛选、�
 |---|---|
 | Android 手机 | 竖屏如图；横屏 4 列 |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 列数随宽度；悬停显示名称；右键卡片等于长按；刷新用顶栏按钮 |
-| 电视 | 在 A17.3（SwipeWorld_TV 的观看记录有清空和保留数量）；内容和顺序对齐本页 |
+| 电视 | 在 A17.3（SwipeFlow_TV 的观看记录有清空和保留数量）；内容和顺序对齐本页 |
 | 苹果平台差异 | iOS 滑动返回；iPad、macOS 用 Cmd 快捷键 |
 
 ## 待选和决定
@@ -137,13 +137,13 @@ I06.1 已经加了：按今天 / 昨天 / 近 7 天 / 更早分组、筛选、�
 
 ## 实现和验证
 
-- 实现：c1～c8、Z1～Z3 都做了（逐条见 [record.md](record.md)）。现在的代码（`apps/swipe_world/lib/features/history/`）：
+- 实现：c1～c8、Z1～Z3 都做了（逐条见 [record.md](record.md)）。现在的代码（`apps/swipe_flow/lib/features/history/`）：
   - `history_page.dart`（434 行）：`HistoryPage`（`:44`）；Esc 和返回键先关筛选（`EscapeBack` `:229`）；标题 `PageTitle`“观看记录”加“18 / 50 条”（不限时“18 条 / 不限”），现在居中（`:234-238`，见“后来的变化”）；顶栏筛选、刷新、保留数量、清空（键 `history-filter` `:247`、`history-refresh` `:255`、`history-limit` `:264`、`history-clear` `:271`，清空只在有记录时）；空状态“无观看历史记录 / 看过的直播间会按观看时间出现在这里”（`history-empty` `:285`）；骨架（`:306`）；刷新进度线 2 像素（`:317`）；筛选框（`history-filter-field` `:341`，主色 2 像素边框、圆角 22、右边条数）；分组标题（`history-section-*` `:399`，主色 13 号半粗加条数）；卡片 `LiveRoomCard`（`:411`，`showDelete`，混有多个平台时标平台）；长按菜单里“从观看记录删除”（`history-menu-remove` `:208`，图标和卡片删除按钮同一个 `AppIcons.delete`）。
   - `history_limit_dialog.dart`（194 行）：`unlimitedHistoryLimit`（`:11`）、`historyLimitLabel`（`:14`）、`showHistoryLimitDialog`（`:20`）、`HistoryLimitDialog`（`:32`，恢复 3.x 的整宽“应用”按钮，和输入框同宽、高 48）。
   - 刷新和分组照旧（`history_refresh.dart`、`history_sections.dart`，I06.1）。
 - 没有新设置（保留数量照旧读写 3.x 的 `historyLimit`）。门禁：`history` 直接写的颜色和图标 11 → 0，`ui_baseline.json` 去掉这一项；没有跨功能引用。
 - 提交：`cbd96fcc6`（`feat(app): U.5c watch history as designed`，登记表写的是这个）；合并 `f294308a3`（2026-10-02）。
 - 后来的变化：D-011（`e320e0e72`，2026-10-02）：观看记录的标题按 3.x 实际运行的样子改成居中（记录写的是“靠左”，那是 D-011 之前的做法）；A03.1（`a048ea540`）下拉刷新用 `AppRefreshView`。
-- 自动测试：`apps/swipe_world/test/features/history/history_page_test.dart`（17 个，原 9 个）：标题和第二行条数、四个按钮的顺序、图标和提示、卡片带删除按钮并标平台；393×852、852×393、1280×800 的列数和边距（2 / 4 / 6）；Esc 和返回键先关筛选；附录 A 第 14 条（右键 = 长按，菜单里有“从观看记录删除”）；空页面的说明、没有清空、刷新不可点；保留数量对话框的“应用”按钮。照实改的旧断言：标题“历史记录 (4/50)”改为“观看记录”加“4 / 50 条”（不限时“22 条 / 不限”）；`RoomCard` 改为 `LiveRoomCard`。
+- 自动测试：`apps/swipe_flow/test/features/history/history_page_test.dart`（17 个，原 9 个）：标题和第二行条数、四个按钮的顺序、图标和提示、卡片带删除按钮并标平台；393×852、852×393、1280×800 的列数和边距（2 / 4 / 6）；Esc 和返回键先关筛选；附录 A 第 14 条（右键 = 长按，菜单里有“从观看记录删除”）；空页面的说明、没有清空、刷新不可点；保留数量对话框的“应用”按钮。照实改的旧断言：标题“历史记录 (4/50)”改为“观看记录”加“4 / 50 条”（不限时“22 条 / 不限”）；`RoomCard` 改为 `LiveRoomCard`。
 - 真机：**没有记录**。S02.3（2026-10-02，K90）写明“观看记录、账号页：没在真机上看（有组件测试）”。要看的：看过的直播间按今天 / 昨天 / 近 7 天 / 更早分组；筛选；刷新开播状态的进度和结果提示；删除一条、清空先确认；保留数量改小时提醒删几条（[CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 4 节第 5 条）。登记表问题见[子分类页](../README.md)“已知问题”。
 - 留下的问题：真机（上一条）；电视的观看记录（A17.3）；没在 profile 模式看帧时间。

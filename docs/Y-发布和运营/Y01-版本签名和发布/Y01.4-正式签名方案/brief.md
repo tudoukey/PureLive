@@ -3,7 +3,7 @@
 ## 背景
 
 - 来源：4.0.0 发布（2026-10-02）时查明 3.2.11 正式包用的是维护者的调试密钥，4.x 只能用同一把才能覆盖安装（D-006）；“正式签名方案”留到以后（登记时的旧编号 T16a.4）。
-- 现象：正式包的证书是 `CN=Android Debug`；本机没有 `android/key.properties`，release 构建靠“没有正式密钥就落到调试密钥”的兜底（`apps/swipe_world/android/app/build.gradle.kts:66-71`，只打一行警告）；密钥文件在维护者两台机器上，没有离线备份的记录；GitHub 仓库里还存着 4 个对应另一把旧密钥的签名机密。
+- 现象：正式包的证书是 `CN=Android Debug`；本机没有 `android/key.properties`，release 构建靠“没有正式密钥就落到调试密钥”的兜底（`apps/swipe_flow/android/app/build.gradle.kts:66-71`，只打一行警告）；密钥文件在维护者两台机器上，没有离线备份的记录；GitHub 仓库里还存着 4 个对应另一把旧密钥的签名机密。
 - 为什么现在做：第三档；现在能正常发布，但密钥丢了或被覆盖，就再也发不了能覆盖安装的更新（所有用户要卸载重装、丢数据）。在 4.1（Windows）之前定下来比较好。
 - 已经做过的：Y01.2、Y01.3 用调试密钥发布；Y01 子分类说明写了发布时确认证书的命令。
 
@@ -11,7 +11,7 @@
 
 1. `README.md` 的方案 A～D 有结论（维护者定；规模小，可按 D-003 用建议 A），写进 `record.md` 和 DECISIONS（维护者加一条新决定，补充 D-006）。
 2. 方案 A 时：
-   - 维护者本机有 `apps/swipe_world/android/key.properties`（不进 git），指向一个名字明确的密钥库，证书和现在一样（SHA-256 `1e832295a696cf8210bca063e458bad0be12dfa64939d3362ff11b8f237ff7b9`）；
+   - 维护者本机有 `apps/swipe_flow/android/key.properties`（不进 git），指向一个名字明确的密钥库，证书和现在一样（SHA-256 `1e832295a696cf8210bca063e458bad0be12dfa64939d3362ff11b8f237ff7b9`）；
    - 发布构建命令加 `-PswipeWorld.requireReleaseSigning=true`，缺了正式密钥就失败；
    - 有一个发布检查（脚本 `tools/release/check_apk.sh` 或 PROCESS 第 11 节第 4 条写明的命令），证书不对就失败；
    - `record.md` 写了备份：日期、位置的类别（例如“维护者的离线加密存储两份”）、恢复步骤；**不写口令、不写密钥内容、不写具体路径以外的秘密**。
@@ -21,11 +21,11 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- `apps/swipe_world/android/app/build.gradle.kts`：`:9-10` 注释；`:11-16` 读 `rootProject.file("key.properties")`；`:17-20` `hasReleaseSigning`（`keyAlias`、`keyPassword`、`storePassword` 都有、`storeFile` 是文件）；`:21-25` `swipeWorld.requireReleaseSigning`；`:53-62` 有正式密钥时建 `release` 签名配置；`:66-71` release 用它，没有就用 `debug` 并 `logger.warn`。
+- `apps/swipe_flow/android/app/build.gradle.kts`：`:9-10` 注释；`:11-16` 读 `rootProject.file("key.properties")`；`:17-20` `hasReleaseSigning`（`keyAlias`、`keyPassword`、`storePassword` 都有、`storeFile` 是文件）；`:21-25` `swipeWorld.requireReleaseSigning`；`:53-62` 有正式密钥时建 `release` 签名配置；`:66-71` release 用它，没有就用 `debug` 并 `logger.warn`。
 - `.gitignore`：`**/key.properties`、`**/*.jks`、`**/*.keystore`、`**/*.pfx`、`**/*.key`、`**/*.csr`。
-- 调试密钥：`~/tools/swipeworld-env.sh` 设 `ANDROID_USER_HOME="$HOME/.android-swipeworld"`（注释：和 Windows 主机共用的调试密钥，调试版和预览版能互相覆盖），密钥库 `~/.android-swipeworld/debug.keystore`。
+- 调试密钥：`~/tools/swipeflow-env.sh` 设 `ANDROID_USER_HOME="$HOME/.android-swipeflow"`（注释：和 Windows 主机共用的调试密钥，调试版和预览版能互相覆盖），密钥库 `~/.android-swipeflow/debug.keystore`。
 - 发布页的 5001 包（`~/ref/release/v4.0.0-5001/`）：`apksigner verify --print-certs` → `CN=Android Debug, O=Android, C=US`，SHA-256 如上；只有 v2 签名。
-- GitHub 机密（`gh secret list --repo tudoukey/SwipeWorld` 只看名字）：`SWIPEWORLD_KEYSTORE_BASE64`、`SWIPEWORLD_KEY_ALIAS`、`SWIPEWORLD_KEY_PASSWORD`、`SWIPEWORLD_STORE_PASSWORD`，2026-08-12 设置；对应的证书不是上面这张，只签过更早的 3.x 版本。
+- GitHub 机密（`gh secret list --repo tudoukey/SwipeFlow` 只看名字）：`SWIPEFLOW_KEYSTORE_BASE64`、`SWIPEFLOW_KEY_ALIAS`、`SWIPEFLOW_KEY_PASSWORD`、`SWIPEFLOW_STORE_PASSWORD`，2026-08-12 设置；对应的证书不是上面这张，只签过更早的 3.x 版本。
 
 ## 3.x 基线
 
@@ -36,14 +36,14 @@
 ## 先读
 
 1. `AGENTS.md`、`docs/PROCESS.md`（第 7 节“不给的东西：签名文件、密钥”、第 11 节发布、第 14 节规则）、`docs/DECISIONS.md` 的 D-006、D-008。
-2. 本文件夹的 `README.md`；`docs/Y-发布和运营/Y01-版本签名和发布/README.md`（发布步骤和检查命令）；`apps/swipe_world/android/app/build.gradle.kts`。
+2. 本文件夹的 `README.md`；`docs/Y-发布和运营/Y01-版本签名和发布/README.md`（发布步骤和检查命令）；`apps/swipe_flow/android/app/build.gradle.kts`。
 3. Android 文档：APK 签名方案 v3 和密钥轮换（`apksigner rotate`、`--lineage`）。
 
 ## 范围
 
-- 可以改：`apps/swipe_world/android/app/build.gradle.kts`（只改注释，或在方案需要时改签名配置）；新建 `tools/release/`（发布检查脚本和测试）；本文件夹的文档。
+- 可以改：`apps/swipe_flow/android/app/build.gradle.kts`（只改注释，或在方案需要时改签名配置）；新建 `tools/release/`（发布检查脚本和测试）；本文件夹的文档。
 - 不能改：版本号、`assets/version.json`、`assets/releases.json`；`.gitignore` 里关于签名文件的规则（只能加，不能删）；任何功能代码。
-- 绝对不能：把密钥库、`key.properties`、口令、密钥内容提交到 git、写进文档、写进日志、发给其他执行者（PROCESS 第 7 节）；删除或覆盖 `~/.android-swipeworld/debug.keystore`；删除 GitHub 机密（维护者决定）；用 GitHub 机密那把密钥签 4.x。
+- 绝对不能：把密钥库、`key.properties`、口令、密钥内容提交到 git、写进文档、写进日志、发给其他执行者（PROCESS 第 7 节）；删除或覆盖 `~/.android-swipeflow/debug.keystore`；删除 GitHub 机密（维护者决定）；用 GitHub 机密那把密钥签 4.x。
 - 其他 AI 执行时：只能做“方案文档 + 检查脚本 + 注释”，密钥相关的操作全部列成步骤交给维护者。
 
 ## 方案和阶段
@@ -75,11 +75,11 @@
 - 最大的风险是签错：任何一个用错密钥的正式包发出去，装了它的用户以后就只能卸载重装。发布检查必须在上传前跑。
 - 改口令不改密钥：复制密钥库并改库口令、条目口令不会改变证书；改之后立刻 `apksigner verify` 核对证书 SHA-256。
 - 方案 B 不可逆：一旦发布了带轮换记录的包，以后都要用新密钥和轮换记录。
-- K90 上的正式包 `com.tudoukey.swipeworld` 是用户每天用的 3.x，不能拿来做覆盖安装验证（D-019）。
+- K90 上的正式包 `com.tudoukey.swipeflow` 是用户每天用的 3.x，不能拿来做覆盖安装验证（D-019）。
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（`apksigner`、`aapt2`、`zipalign` 在 `~/Android/Sdk/build-tools/37.0.0/`）。
+- `source ~/tools/swipeflow-env.sh`（`apksigner`、`aapt2`、`zipalign` 在 `~/Android/Sdk/build-tools/37.0.0/`）。
 - 分支 `ai/Y01.4` 或本机工作区；提交信息以 `[Y01.4]` 开头（英文）；不推 master。
 - 提交前：`git status` 确认没有任何签名文件、`key.properties` 被加进来；`python3 -m unittest discover -s tools/gate/tests`；`bash tools/gate/gate.sh --all`；`python3 tools/docs/docs.py --check`。
 

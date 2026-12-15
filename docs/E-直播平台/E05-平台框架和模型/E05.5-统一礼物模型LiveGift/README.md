@@ -16,7 +16,7 @@
 | 礼物数据 | 只有枚举 `LiveMessageType.gift`（`v3.2.11:lib/common/models/live_message.dart:6`），不上报 | `LiveMessage(type: gift)`，`data` 是 9 个平台各自的类：`BilibiliGift`（`packages/live_danmaku/lib/src/sites/bilibili.dart:20`）、`DouyuGift`、`HuyaGift`（`huya.dart:13`）、`MissevanGift`（`missevan.dart:16`）、`KilakilaGift`（`kilakila.dart:13`）、`NiconicoGift`（`niconico.dart:80`）、`YouTubeGift`（`youtube.dart:38`）、`BaiduLiveGift`（`baidulive.dart:15`）；Kick 没有类（`kick.dart:164`） | 都是 `LiveGift`（或它的子类） |
 | 模型注释 | — | `packages/live_core/lib/src/live_message.dart:8` 还写着 “Gift (not shown yet)” | 改成说明礼物数据 |
 | 文字 | — | 多数“名称 ×数量”；克拉克拉“我送了豆咖 3 个念念相守”（`kilakila.dart:341`）、niconico 日文整句含送礼人（`niconico.dart:452`）、Kick“X 送出了 Kicks（100 Kicks）”写死中文（`kick.dart:178`） | 一律“名称 ×数量”；名字只在 `userName` |
-| 应用 | — | 礼物行只用 `message`（`apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart:657-689`） | 本任务不改界面；行照旧能显示 |
+| 应用 | — | 礼物行只用 `message`（`apps/swipe_flow/lib/features/live_play/danmaku/chat_list.dart:657-689`） | 本任务不改界面；行照旧能显示 |
 
 ## 方案
 

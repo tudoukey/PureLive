@@ -9,7 +9,7 @@ import 'package:live_vod/src/streams.dart';
 /// Platform id of every Bilibili request (proxy route, throttle, cookie).
 const String vodSite = 'bilibili';
 
-/// Pure parsing of the Bilibili video-site answers (SwipeWorld_TV `b9d2f739`
+/// Pure parsing of the Bilibili video-site answers (SwipeFlow_TV `b9d2f739`
 /// `lib/modules/vod/models/*` and the `from*Json` factories, rewritten
 /// without code generation). Each function takes the response text and
 /// status and returns models or throws a `SiteError`.

@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：验证（反馈的复现和归类）
-- 来源：GitHub issue [#36](https://github.com/tudoukey/SwipeWorld/issues/36)“功能缺失”（`957957qwer`，2026-10-02 03:14 UTC）：“手机端横屏全屏看直播时，没有自动旋转功能，就是那个横屏全屏时整个界面会随手机的方向而改变”
+- 来源：GitHub issue [#36](https://github.com/tudoukey/SwipeFlow/issues/36)“功能缺失”（`957957qwer`，2026-10-02 03:14 UTC）：“手机端横屏全屏看直播时，没有自动旋转功能，就是那个横屏全屏时整个界面会随手机的方向而改变”
 - 相关：决定 D-023（横屏全屏按传感器翻转，开着旋转锁也翻）；修复 [O05.2](../../../O-Android系统集成/O05-方向、刷新率、常亮/O05.2-横屏全屏随手机方向翻转/README.md)（`3c1aa45ee`）；回复 [V02.1](../V02.1-回复issue36和37/README.md)；真机 [O05.2 的 verify.md](../../../O-Android系统集成/O05-方向、刷新率、常亮/O05.2-横屏全屏随手机方向翻转/verify.md)、S02.5 的 1B-21、1B-22、1D-06
 
 ## 目标
@@ -13,9 +13,9 @@
 
 | 方面 | 3.x（`v3.2.11:lib/`） | 修之前的 4.x | 修之后（O05.2） |
 |---|---|---|---|
-| 横屏全屏请求的方向 | `landscapeLeft` + `landscapeRight`（Flutter 的两个横向） | 照 3.x | `apps/swipe_world/lib/platform/screen_orientation.dart:13` 的 `ScreenOrientation.landscape()`：先 Flutter 的两个横向，再用原生通道设 `SCREEN_ORIENTATION_SENSOR_LANDSCAPE` |
+| 横屏全屏请求的方向 | `landscapeLeft` + `landscapeRight`（Flutter 的两个横向） | 照 3.x | `apps/swipe_flow/lib/platform/screen_orientation.dart:13` 的 `ScreenOrientation.landscape()`：先 Flutter 的两个横向，再用原生通道设 `SCREEN_ORIENTATION_SENSOR_LANDSCAPE` |
 | 开着系统旋转锁时 | Android 把“两个横向”当成 `USER_LANDSCAPE`，旋转锁打开就固定在一边，转手机不翻 | 同 3.x（这就是 issue 说的） | 传感器横屏不受旋转锁限制，两边都翻（D-023：常见视频应用的做法） |
-| 退出全屏 | 回竖屏 | 回竖屏 | 先竖屏，3 秒后放开（`apps/swipe_world/lib/features/live_play/live_play_page.dart:598-604`） |
+| 退出全屏 | 回竖屏 | 回竖屏 | 先竖屏，3 秒后放开（`apps/swipe_flow/lib/features/live_play/live_play_page.dart:598-604`） |
 
 ## 结果
 

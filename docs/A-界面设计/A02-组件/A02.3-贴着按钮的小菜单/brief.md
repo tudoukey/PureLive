@@ -24,7 +24,7 @@
 
 - `packages/live_ui/lib/src/widgets/anchored_menu.dart`：`anchoredMenuGap`（`:15`）、`anchoredMenuMargin`（`:18`）、时长（`:22`、`:25`）、`showAnchoredMenu`（`:47`，`still` 读减少动态效果 `:62`）、路由 `closedLoop`（`:89`）、尺寸变化关掉（`:124-129`）、最大高度（`:178`）、方向（`:192-209`）、展开动画 `_MenuUnfold` 和裁剪 `_UnfoldClipper`（`:221` 起、`:264` 起）。
 - `stream_menu_button.dart`：`StreamMenuButton`（`:24`，外框键 `_outline` `:80`）、`showSmallMenu`（`:174`）；`app_menu.dart`：`AppMenuEntry`（`:11`）、`appMenuGap`（`:67`）、`showAppMenu`（`:88`）、`AppMenuButton`（`:177`）。
-- 调用处：`apps/swipe_world/lib/features/live_play/buttons/stream_menu.dart`、`player/bar_parts.dart`（`preferAbove`）、首页菜单、搜索排序、备份、WebDAV、录制中心、多画面、翻页栏每页条数（`shared/rooms/paging.dart:219`）。
+- 调用处：`apps/swipe_flow/lib/features/live_play/buttons/stream_menu.dart`、`player/bar_parts.dart`（`preferAbove`）、首页菜单、搜索排序、备份、WebDAV、录制中心、多画面、翻页栏每页条数（`shared/rooms/paging.dart:219`）。
 - 之后的改动：A07.12 加了 `AppMenuEntry.description`、`showAppMenu(title:)`、`AppMenuButton.onMenu`、`showSmallMenu(footer:)`（`menu_additions_test.dart`）；A02.1 加了 `AppMenuEntry.switchValue`、`AppMenuButton.enabled`/`buttonKey`/`show()`。
 
 ## 3.x 基线
@@ -53,7 +53,7 @@
 
 ## 测试
 
-- 已有：`packages/live_ui/test/small_menu_test.dart`（12 条：横屏 7 档向上和滚动、3 档向上和右对齐、展开方向和淡入、减少动态效果、长列表当前项可见、标题行和说明行按实测高度、转屏关闭、`showAppMenu` 横屏向上并滚动、竖屏向下和左对齐、方向键和回车、返回键和 Esc、平板上下两种）；`apps/swipe_world/test/features/live_play/live_play_popups_test.dart` 横屏一条“菜单底 = 外框顶 − 4、不出屏幕”。
+- 已有：`packages/live_ui/test/small_menu_test.dart`（12 条：横屏 7 档向上和滚动、3 档向上和右对齐、展开方向和淡入、减少动态效果、长列表当前项可见、标题行和说明行按实测高度、转屏关闭、`showAppMenu` 横屏向上并滚动、竖屏向下和左对齐、方向键和回车、返回键和 Esc、平板上下两种）；`apps/swipe_flow/test/features/live_play/live_play_popups_test.dart` 横屏一条“菜单底 = 外框顶 − 4、不出屏幕”。
 - 修补时：先写能复现的测试；横屏、竖屏、平板各一个；不访问真实平台。
 
 ## 真机验证（维护者在 K90 上做）
@@ -73,9 +73,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/A02.3` 或本机工作区；提交信息以 `[A02.3]` 开头（英文）；不推 master。
-- 提交前：`packages/live_ui`、`apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`packages/live_ui`、`apps/swipe_flow` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

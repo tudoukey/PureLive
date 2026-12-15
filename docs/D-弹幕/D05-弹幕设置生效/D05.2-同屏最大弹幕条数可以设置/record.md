@@ -22,10 +22,10 @@
 ## 改了哪些文件
 
 - `packages/live_store/lib/src/settings/settings.dart`
-- `apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`（只改注释）、`shared/danmaku/danmaku_settings_content.dart`
-- `apps/swipe_world/lib/features/live_play/player/player_view.dart`、`features/multiview/multiview_page.dart`、`tv/room/tv_live_play_page.dart`
-- `apps/swipe_world/lib/features/settings/settings_catalog.dart`
-- `apps/swipe_world/assets/translations/zh.json`、`en.json`
+- `apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart`（只改注释）、`shared/danmaku/danmaku_settings_content.dart`
+- `apps/swipe_flow/lib/features/live_play/player/player_view.dart`、`features/multiview/multiview_page.dart`、`tv/room/tv_live_play_page.dart`
+- `apps/swipe_flow/lib/features/settings/settings_catalog.dart`
+- `apps/swipe_flow/assets/translations/zh.json`、`en.json`
 - `tools/docs/settings_audit_notes.py`；重新生成了 J01.2 的 `settings.md`（220 个设置）
 - 测试：见下
 
@@ -38,20 +38,20 @@
 ## 测试
 
 - 新增 6 个用例，改了 4 个：
-  - `apps/swipe_world/test/shared/danmaku_overlay_test.dart` 新增“D05.2：上限 10 只飞 10 条、20 条等；调到 24 等着的进来（24 飞、6 等）；调到 12 屏上的 24 条不拿掉、新来的等”；测试工具 `_Layer.pump` 加了 `maxVisible` 参数（默认 48，和弹幕层一样）。
-  - `apps/swipe_world/test/features/live_play/live_play_page_test.dart` 新增“直播间改成 10、120 立即传给弹幕层”；F.2a 的用例加了“默认 48”。
-  - `apps/swipe_world/test/features/multiview/multiview_page_test.dart` 新增“多画面格子默认 48，改成 20 跟着变”。
-  - `apps/swipe_world/test/tv/tv_test.dart` 的电视直播间用例加了“默认 48，改成 30 跟着变”。
-  - `apps/swipe_world/test/features/live_play/live_play_popups_test.dart` 的弹幕设置面板用例：逐项标题表加了这一行；在“弹幕帧率”下面；滑条 10～120、55 段、值 48，显示“48 条”；改成 20 存进设置、显示“20 条”。
-  - `apps/swipe_world/test/features/settings/settings_danmaku_test.dart` 新增“设置 → 弹幕有这一行、改了是设置；搜索‘同屏’在‘弹幕 › 流畅度’下”。
+  - `apps/swipe_flow/test/shared/danmaku_overlay_test.dart` 新增“D05.2：上限 10 只飞 10 条、20 条等；调到 24 等着的进来（24 飞、6 等）；调到 12 屏上的 24 条不拿掉、新来的等”；测试工具 `_Layer.pump` 加了 `maxVisible` 参数（默认 48，和弹幕层一样）。
+  - `apps/swipe_flow/test/features/live_play/live_play_page_test.dart` 新增“直播间改成 10、120 立即传给弹幕层”；F.2a 的用例加了“默认 48”。
+  - `apps/swipe_flow/test/features/multiview/multiview_page_test.dart` 新增“多画面格子默认 48，改成 20 跟着变”。
+  - `apps/swipe_flow/test/tv/tv_test.dart` 的电视直播间用例加了“默认 48，改成 30 跟着变”。
+  - `apps/swipe_flow/test/features/live_play/live_play_popups_test.dart` 的弹幕设置面板用例：逐项标题表加了这一行；在“弹幕帧率”下面；滑条 10～120、55 段、值 48，显示“48 条”；改成 20 存进设置、显示“20 条”。
+  - `apps/swipe_flow/test/features/settings/settings_danmaku_test.dart` 新增“设置 → 弹幕有这一行、改了是设置；搜索‘同屏’在‘弹幕 › 流畅度’下”。
   - `packages/live_store/test/danmaku_new_settings_test.dart`（新文件，2 个；D03.4 时从 `danmaku_on_screen_test.dart` 改名）：默认 48、10 和 120 能存、0/9/121/-1 读成 48、`danmaku` 一节、跟备份；备份往返、3.x 的备份没有它时保持 48 且没存值、电视版备份的 0 读成 48。
   - `packages/live_store/test/settings_defaults_test.dart`：`newInV4`、`ranges` 各加一行。
 - 默认值下行为不变的证据：弹幕层的 48 条用例（D03.3 c4）没改照样通过；直播间、多画面、电视在没设过时都是 48。
-- 全部通过的范围：`packages/live_store` 全部；`apps/swipe_world` 改到的 7 个测试文件和 `settings_page_test.dart`（说明不超过 40 个字）；`bash tools/gate/gate.sh --all` 和 D03.4 一起跑，`gate: passed`（见 [D03.4 的记录](../../D03-飞行弹幕引擎/D03.4-按住飞行弹幕让它停住/record.md)“门禁”）。
+- 全部通过的范围：`packages/live_store` 全部；`apps/swipe_flow` 改到的 7 个测试文件和 `settings_page_test.dart`（说明不超过 40 个字）；`bash tools/gate/gate.sh --all` 和 D03.4 一起跑，`gate: passed`（见 [D03.4 的记录](../../D03-飞行弹幕引擎/D03.4-按住飞行弹幕让它停住/record.md)“门禁”）。
 
 ## 真机上要看的
 
-K90（`com.tudoukey.swipeworld.v4dev`，每次点按前确认前台是测试包）：
+K90（`com.tudoukey.swipeflow.v4dev`，每次点按前确认前台是测试包）：
 
 1. 覆盖安装后先不改设置，进哔哩哔哩或斗鱼一个弹幕多的热门直播间，横屏全屏看 30 秒：弹幕多少和装这个版本之前一样。
 2. 全屏里点画面调出控制层 → 点“弹幕设置”按钮 → 面板拉到最下面的“流畅度”：“弹幕帧率”下面有“同屏最大弹幕条数”，右边写“48 条”。

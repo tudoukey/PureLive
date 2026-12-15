@@ -5,7 +5,7 @@
 ## 范围
 
 - 管什么：
-  - 基准和测量（R01）：`apps/swipe_world/integration_test/`（profile 模式的帧基准，`perf_test.dart` 9 组场景、`perf/frame_report.dart` 的 P90/P99/卡顿判定）；在 K90 上怎么跑、怎么判定；基准驱动的渲染开销决定（封面圆角）。
+  - 基准和测量（R01）：`apps/swipe_flow/integration_test/`（profile 模式的帧基准，`perf_test.dart` 9 组场景、`perf/frame_report.dart` 的 P90/P99/卡顿判定）；在 K90 上怎么跑、怎么判定；基准驱动的渲染开销决定（封面圆角）。
   - 刷新率（R02）：`platform/display_mode.dart`（`DisplayMode`：请求刷新率、读回当前值、厂商限制检测）、`live_ui` 的 `AdaptiveRefreshRateController`（省电 / 均衡 / 最高三档）、`features/live_play/logic/room_refresh_rate.dart`（播放中按视频帧率声明）、Android `MainActivity.kt` 的 `applyRefreshRate`、`applySurfaceFrameRate`；设置“界面刷新率”“播放时匹配视频帧率”的行为。
   - 内存和图片（R03）：解码后图片的缓存上限（`app/bootstrap.dart` 的 `decodedImageBudget`）、图片按显示尺寸解码（`memCacheWidth`）、长时间播放和进出直播间的内存。
   - 启动速度（R04）：从点图标到首页可用的时间（`main.dart`、`app/bootstrap.dart`、`app/startup.dart`、启动页）。
@@ -41,13 +41,13 @@
 
 | 包或目录 | 职责 |
 |---|---|
-| `apps/swipe_world/integration_test/`（`perf_test.dart` 359 行、`perf_driver.dart`、`perf/bench_app.dart`、`perf/frame_report.dart`、`perf/frame_requests.dart`） | profile 帧基准：假平台、本机封面服务器、假播放器，结果写 `build/perf/perf-<时间>.json` |
-| `apps/swipe_world/lib/platform/display_mode.dart`（376） | `DisplayMode`：刷新率请求、`playbackRefreshRate` 的选法、厂商限制检测 |
+| `apps/swipe_flow/integration_test/`（`perf_test.dart` 359 行、`perf_driver.dart`、`perf/bench_app.dart`、`perf/frame_report.dart`、`perf/frame_requests.dart`） | profile 帧基准：假平台、本机封面服务器、假播放器，结果写 `build/perf/perf-<时间>.json` |
+| `apps/swipe_flow/lib/platform/display_mode.dart`（376） | `DisplayMode`：刷新率请求、`playbackRefreshRate` 的选法、厂商限制检测 |
 | `packages/live_ui/lib/src/widgets/refresh_rate.dart` | `RefreshRateMode`、`AdaptiveRefreshRateController`、`AdaptiveRefreshRateScope`（3.x 的三档） |
-| `apps/swipe_world/lib/features/live_play/logic/room_refresh_rate.dart`（77） | `RoomRefreshRate`：播放中把帧率和档位交给 `DisplayMode` |
-| `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/MainActivity.kt` | `applyRefreshRate`（`:784`）、`applySurfaceFrameRate`（`:842`）、`displayModeInfo`（`:875`） |
-| `apps/swipe_world/lib/app/bootstrap.dart:31-77` | 图片缓存上限 `configureDecodedImageCache`、`decodedImageBudget`、`readTotalMemoryBytes` |
-| `apps/swipe_world/lib/main.dart`、`app/bootstrap.dart`、`app/startup.dart`、`features/splash/splash_page.dart` | 启动路径（R04） |
+| `apps/swipe_flow/lib/features/live_play/logic/room_refresh_rate.dart`（77） | `RoomRefreshRate`：播放中把帧率和档位交给 `DisplayMode` |
+| `apps/swipe_flow/android/app/src/main/kotlin/com/mystyle/swipeflow/MainActivity.kt` | `applyRefreshRate`（`:784`）、`applySurfaceFrameRate`（`:842`）、`displayModeInfo`（`:875`） |
+| `apps/swipe_flow/lib/app/bootstrap.dart:31-77` | 图片缓存上限 `configureDecodedImageCache`、`decodedImageBudget`、`readTotalMemoryBytes` |
+| `apps/swipe_flow/lib/main.dart`、`app/bootstrap.dart`、`app/startup.dart`、`features/splash/splash_page.dart` | 启动路径（R04） |
 
 ## 当前重点和顺序
 

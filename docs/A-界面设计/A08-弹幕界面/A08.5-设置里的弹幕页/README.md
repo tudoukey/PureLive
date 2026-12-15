@@ -17,8 +17,8 @@
 
 | 方面 | 3.x（文件:行） | 开工前的 4.x | 现在（文件:行） | 要做到 |
 |---|---|---|---|---|
-| 弹幕设置在哪里改 | 只能在直播间：画面上的面板和“弹幕设置”标签（`git show v3.2.11:lib/modules/live_play/pages/danmaku_settings_page.dart`，648 行；`widgets/video_player/video_controller_panel.dart:2206`），设置里只有视频页的几行和“弹幕关键词过滤”入口（`lib/modules/settings/pages/video_settings_page.dart:266-293`） | 总览“弹幕”打开 `settings_catalog.dart` 弹幕一节的目录行（Remix 图标、自己的分组和范围：显示区域 10%～100%、速度 30～400、字号 10～40） | `apps/swipe_world/lib/features/settings/danmaku_page.dart` 的 `DanmakuSettingsPage`（`:32`）：正文是 `shared/danmaku/danmaku_settings_content.dart` 的 `DanmakuSettingsContent`，第一组标题右边“改动立即生效”，末尾“更多”（`_More` `:72`）；总览入口 `settings_section_view.dart:129`；路由 `/danmaku_settings`（`routes/route_path.dart:72`、`app_router.dart:62`） | 和直播间同一个组件（做到）；“弹幕列表”“小窗弹幕”两组还没有（A08.6） |
-| 录制停止的提醒 | 3.x 没有“录制已停止”提醒 | 提醒和按钮都是 `openRecordings(context, 1/2)`，意图里只有 `route`，所有提醒共用请求码 1、2 | Kotlin：提醒带任务 id，每个任务自己的请求码（`android/app/src/main/kotlin/com/mystyle/swipeworld/RecorderForegroundService.kt:171-179` 的 `openRecordings`、`:180` 起的请求码说明）；`ShareIntakePlugin.EXTRA_TASK = "task"`（`ShareIntakePlugin.kt:66`，只对录制中心转发、最长 200 字 `:268-270`）；Dart：`SharedPayload.task`（`lib/platform/share_channel.dart:58`）→ `share_intake.dart:123-124` → `RecorderPage`（`features/recorder/recorder_page.dart:94`，`recorderTaskOf` `:110`，高亮 `RecorderTaskHighlight` `:605`） | 点提醒定位到那条并高亮（做到）；录制中心开着时不叠第二个（`openOutsidePage`，`lib/app/intake/system_intake.dart:77`） |
+| 弹幕设置在哪里改 | 只能在直播间：画面上的面板和“弹幕设置”标签（`git show v3.2.11:lib/modules/live_play/pages/danmaku_settings_page.dart`，648 行；`widgets/video_player/video_controller_panel.dart:2206`），设置里只有视频页的几行和“弹幕关键词过滤”入口（`lib/modules/settings/pages/video_settings_page.dart:266-293`） | 总览“弹幕”打开 `settings_catalog.dart` 弹幕一节的目录行（Remix 图标、自己的分组和范围：显示区域 10%～100%、速度 30～400、字号 10～40） | `apps/swipe_flow/lib/features/settings/danmaku_page.dart` 的 `DanmakuSettingsPage`（`:32`）：正文是 `shared/danmaku/danmaku_settings_content.dart` 的 `DanmakuSettingsContent`，第一组标题右边“改动立即生效”，末尾“更多”（`_More` `:72`）；总览入口 `settings_section_view.dart:129`；路由 `/danmaku_settings`（`routes/route_path.dart:72`、`app_router.dart:62`） | 和直播间同一个组件（做到）；“弹幕列表”“小窗弹幕”两组还没有（A08.6） |
+| 录制停止的提醒 | 3.x 没有“录制已停止”提醒 | 提醒和按钮都是 `openRecordings(context, 1/2)`，意图里只有 `route`，所有提醒共用请求码 1、2 | Kotlin：提醒带任务 id，每个任务自己的请求码（`android/app/src/main/kotlin/com/mystyle/swipeflow/RecorderForegroundService.kt:171-179` 的 `openRecordings`、`:180` 起的请求码说明）；`ShareIntakePlugin.EXTRA_TASK = "task"`（`ShareIntakePlugin.kt:66`，只对录制中心转发、最长 200 字 `:268-270`）；Dart：`SharedPayload.task`（`lib/platform/share_channel.dart:58`）→ `share_intake.dart:123-124` → `RecorderPage`（`features/recorder/recorder_page.dart:94`，`recorderTaskOf` `:110`，高亮 `RecorderTaskHighlight` `:605`） | 点提醒定位到那条并高亮（做到）；录制中心开着时不叠第二个（`openOutsidePage`，`lib/app/intake/system_intake.dart:77`） |
 | 不再使用的翻译键 | — | 旧弹幕目录行、A15/A09.10/A08.3 换掉的页面留下的键 | 没清（D-024） | 不做 |
 
 ## 结果
@@ -44,10 +44,10 @@
 
 ## 验证
 
-- 自动测试（新增 14 个，改了 2 个；合并 master 后 `apps/swipe_world` 852 个通过）：
-  - `apps/swipe_world/test/features/settings/settings_danmaku_test.dart`（6）：总览“弹幕”打开的是 `DanmakuSettingsContent`（分组顺序、“改动立即生效”、暂停时的弹幕、不再画目录行、返回总览）；改描边就是直播间那个设置；“更多”的三个开关（含反向的“在画面上”）、字体名“系统默认”、屏蔽打开 `/shield`；1280×800 在右栏、不超过 720；搜索“弹幕 速度”“暂停”“相似”；路由表。
-  - `apps/swipe_world/test/features/recorder/recorder_centre_test.dart`（新增 6）：手机上 12 个任务定位到最后一个、描边 3 秒后消失；第一屏原地高亮；1280×800 三栏；任务后到；任务不存在；`recorderTaskOf`。
-  - `apps/swipe_world/test/intake_test.dart`（新增 2）：任务只随录制中心传给页面；录制中心在最上面时再打开是替换。
+- 自动测试（新增 14 个，改了 2 个；合并 master 后 `apps/swipe_flow` 852 个通过）：
+  - `apps/swipe_flow/test/features/settings/settings_danmaku_test.dart`（6）：总览“弹幕”打开的是 `DanmakuSettingsContent`（分组顺序、“改动立即生效”、暂停时的弹幕、不再画目录行、返回总览）；改描边就是直播间那个设置；“更多”的三个开关（含反向的“在画面上”）、字体名“系统默认”、屏蔽打开 `/shield`；1280×800 在右栏、不超过 720；搜索“弹幕 速度”“暂停”“相似”；路由表。
+  - `apps/swipe_flow/test/features/recorder/recorder_centre_test.dart`（新增 6）：手机上 12 个任务定位到最后一个、描边 3 秒后消失；第一屏原地高亮；1280×800 三栏；任务后到；任务不存在；`recorderTaskOf`。
+  - `apps/swipe_flow/test/intake_test.dart`（新增 2）：任务只随录制中心传给页面；录制中心在最上面时再打开是替换。
   - 原生：`flutter build apk --debug --target-platform android-arm64` 编译通过；Kotlin 的请求码和 extra 没有单元测试。
 - 真机：**待真机**，步骤在 [verify.md](verify.md)（来自记录“要在真机上看的”6 条）。
 

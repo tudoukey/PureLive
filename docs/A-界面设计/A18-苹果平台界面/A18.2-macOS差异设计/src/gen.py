@@ -56,7 +56,7 @@ B = load('U.3b')   # wide home
 D = load('U.2d')   # wide live room
 C = load('U.2c')   # fullscreen controls
 mr, mi, rx, ci = A.mr, A.mi, A.rx, A.ci
-ICON = '../../../apps/swipe_world/assets/icons/icon.png'
+ICON = '../../../apps/swipe_flow/assets/icons/icon.png'
 W, H = 1280, 800
 
 CSS = '''
@@ -77,8 +77,8 @@ html,body{background:#0E1014}
 .mb .mbr{margin-left:auto;display:flex;align-items:center;gap:12px;padding-right:4px}
 .mb .mbr span{padding:0}
 .mb .bt{position:relative;width:22px;height:11px;border-radius:3px;border:1px solid #1D1D1F;padding:1.5px}.mb .bt i{display:block;height:100%;width:80%;border-radius:1.5px;background:#1D1D1F}
-.ti{width:18px;height:18px;display:block;background:#1D1D1F;-webkit-mask:url(../../../apps/swipe_world/assets/icons/icon.png) center/contain no-repeat;mask:url(../../../apps/swipe_world/assets/icons/icon.png) center/contain no-repeat;position:relative}
-.tic{width:18px;height:18px;display:block;background:url(../../../apps/swipe_world/assets/icons/icon.png) center/contain no-repeat}
+.ti{width:18px;height:18px;display:block;background:#1D1D1F;-webkit-mask:url(../../../apps/swipe_flow/assets/icons/icon.png) center/contain no-repeat;mask:url(../../../apps/swipe_flow/assets/icons/icon.png) center/contain no-repeat;position:relative}
+.tic{width:18px;height:18px;display:block;background:url(../../../apps/swipe_flow/assets/icons/icon.png) center/contain no-repeat}
 .tdot{position:absolute;right:-3px;bottom:-1px;width:7px;height:7px;border-radius:4px;background:#FF3B30;box-shadow:0 0 0 1.5px rgba(246,246,248,.96)}
 .trayon{border-radius:5px;background:rgba(0,0,0,.12);padding:3px 6px !important}
 .mm{position:absolute;z-index:60;min-width:230px;padding:5px;border-radius:8px;background:rgba(246,246,248,.98);box-shadow:0 0 0 .5px rgba(0,0,0,.25),0 10px 30px rgba(0,0,0,.28);color:#1D1D1F;font:400 13px/22px 'Noto Sans SC'}
@@ -201,12 +201,12 @@ def menubar(titles, open_idx=None, tray='', right_extra=''):
             f'<span>10月1日 周三 21:36</span></div></div>')
 
 
-V3_TITLES = ['刷界', 'Edit', 'View', 'Window', 'Help']
-V4_TITLES = ['刷界', '文件', '编辑', '显示', '播放', '窗口', '帮助']
-V3_APP = [('About 刷界', ''), '-', ('Preferences…', '⌘,', 'dis'), '-', ('Services', '>'), '-',
-          ('Hide 刷界', '⌘H'), ('Hide Others', '⌥⌘H'), ('Show All', ''), '-', ('Quit 刷界', '⌘Q')]
-V4_APP = [('关于刷界', ''), ('检查更新…', ''), '-', ('设置…', '⌘,', 'hi'), '-', ('服务', '>'), '-',
-          ('隐藏刷界', '⌘H'), ('隐藏其他', '⌥⌘H'), ('全部显示', ''), '-', ('退出刷界', '⌘Q')]
+V3_TITLES = ['刷流', 'Edit', 'View', 'Window', 'Help']
+V4_TITLES = ['刷流', '文件', '编辑', '显示', '播放', '窗口', '帮助']
+V3_APP = [('About 刷流', ''), '-', ('Preferences…', '⌘,', 'dis'), '-', ('Services', '>'), '-',
+          ('Hide 刷流', '⌘H'), ('Hide Others', '⌥⌘H'), ('Show All', ''), '-', ('Quit 刷流', '⌘Q')]
+V4_APP = [('关于刷流', ''), ('检查更新…', ''), '-', ('设置…', '⌘,', 'hi'), '-', ('服务', '>'), '-',
+          ('隐藏刷流', '⌘H'), ('隐藏其他', '⌥⌘H'), ('全部显示', ''), '-', ('退出刷流', '⌘Q')]
 V4_MENUS = [
     ('文件', '', [('链接解析…', '⌘L'), ('多画面', ''), '-', ('关闭窗口', '⌘W')]),
     ('编辑', '系统会在末尾加自动填充、听写、表情与符号', [('撤销', '⌘Z'), ('重做', '⇧⌘Z'), '-', ('剪切', '⌘X'), ('拷贝', '⌘C'), ('粘贴', '⌘V'), ('全选', '⌘A'), '-', ('搜索直播…', '⌘F')]),
@@ -226,7 +226,7 @@ def screen_with_window(win_html, h, extra):
 def menubar_v3():
     win = home_v3().replace('v3：窗口按钮在标准位置', 'v3：窗口按钮在标准位置').replace('<div class="capx"', '<div class="capx" style="display:none"', 1)
     m = menubar(V3_TITLES, 0) + menu(V3_APP, 10, 25, 250)
-    cap = ('<div class="capx" style="left:300px;top:40px;max-width:520px">v3：Flutter 模板的英文菜单（MainMenu.xib），只有应用名换成了“刷界”；'
+    cap = ('<div class="capx" style="left:300px;top:40px;max-width:520px">v3：Flutter 模板的英文菜单（MainMenu.xib），只有应用名换成了“刷流”；'
            '“Preferences… ⌘,”没有接功能，是灰的；Edit、View、Window、Help 里也没有应用自己的命令</div>')
     return doc(W, 420, 1.5, screen_with_window(win, 420, m + cap), A.CSS, B.CSS)
 
@@ -255,7 +255,7 @@ def tray(ver):
                '（desktop_manager.dart:213-239，desktop_tray_service.dart:28-56）</div>')
     else:
         icon = '<span class="trayon"><i class="ti"><i class="tdot"></i></i></span>'
-        m = menu([('正在录制 2 个直播间', '', 'dis'), ('录制中心…', ''), '-', ('隐藏窗口', ''), '-', ('退出刷界', '⌘Q')], 1000, 25, 200)
+        m = menu([('正在录制 2 个直播间', '', 'dis'), ('录制中心…', ''), '-', ('隐藏窗口', ''), '-', ('退出刷流', '⌘Q')], 1000, 25, 200)
         cap = ('<div class="capx" style="left:600px;top:90px;max-width:380px">新：单色图标（跟着菜单栏深浅变），录制中右下角一个红点；'
                '左键或右键都出菜单；录制中才有前两行</div>')
     body = f'<div class="scr" style="height:300px">{menubar(V4_TITLES if ver == 4 else V3_TITLES, None, icon)}{m}{cap}</div>'
@@ -274,18 +274,18 @@ def close_v3():
 
 def quit_v4():
     body = inner_of(D.v4(W, H, 1.5, windows=True, recording=True, n=False))
-    dlg = ('<div class="scrim" style="z-index:61"></div><div class="mdlg" style="width:420px"><div class="h">要退出刷界吗？</div>'
+    dlg = ('<div class="scrim" style="z-index:61"></div><div class="mdlg" style="width:420px"><div class="h">要退出刷流吗？</div>'
            '<div class="b">正在录制 2 个直播间，退出会停止录制，已经录下的部分会保存。</div>'
            '<div class="a" style="justify-content:flex-end"><span>取消</span><span class="er">退出</span></div></div>')
     cap = ('<div class="capx" style="left:96px;top:62px;z-index:90;max-width:520px">新：红色按钮和 ⌘W 只关窗口，应用留在程序坞里继续录制；'
-           '⌘Q 或菜单“退出刷界”才退出，有录制或开播自动录时先问这一句，没有就直接退出</div>')
+           '⌘Q 或菜单“退出刷流”才退出，有录制或开播自动录时先问这一句，没有就直接退出</div>')
     return doc(W, H, 1.5, window(body, lights(20, 22) + dlg + cap), D.CSS)
 
 
 # ---------- full screen space ----------
 def full_v4():
     page = strip_n(C.v4(W, H, 1.5, android=False))
-    over = ('<div class="mb" style="z-index:70"><i class="sys"></i><span class="app">刷界</span><span>文件</span><span>编辑</span><span>显示</span>'
+    over = ('<div class="mb" style="z-index:70"><i class="sys"></i><span class="app">刷流</span><span>文件</span><span>编辑</span><span>显示</span>'
             '<span>播放</span><span>窗口</span><span>帮助</span></div><div class="fsbar" style="z-index:69"></div>'
             '<div class="tl" style="left:12px;top:32px;z-index:72"><i class="c"></i><i class="m"></i><i class="z"></i></div>'
             + CURSOR.format(x=640, y=4) +

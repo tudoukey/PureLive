@@ -21,7 +21,7 @@
 
 行的组件和顶栏、对话框见 [A11.3](../A11.3-播放/README.md#v3-的样子)。
 
-**缓存与数据管理**（`cache_data_settings_page.dart:146-241`）：一组“缓存与数据管理”：当前缓存大小 `database_2_line`（没有说明，右边“12.34 MB”12 号主色 + 16 号 60% 灰的 `refresh_line`，点一下重新计算，计算中换成转圈）、刷新直播缩略图 `image_2_line`（右边 24 号 `refresh_rounded`）、清空本地缓存 `delete_bin_6_line`（右边红色垃圾桶，清除中红色转圈）、下载目录 `folder_2_line`（说明“当前使用默认目录”或自定义路径，右边箭头）、（自定义时才有）恢复默认 `refresh_line`。清空先确认：“确认清空本地缓存？”、说明、取消 / 红色“清除”（`:51-105`）。结果用 `Get.snackbar`：标题“完成”或“错误”、底部、黑字、20% 灰半透明加 7 的模糊（`:25-28`；`get/get_navigation/src/extension_navigation.dart:413-433`）。下载目录用于安装包、下载的文件和字体（`:110-111`），Android 默认在 `getDownloadsDirectory()/swipe_world`（`cache_controller.dart:48-54`）。
+**缓存与数据管理**（`cache_data_settings_page.dart:146-241`）：一组“缓存与数据管理”：当前缓存大小 `database_2_line`（没有说明，右边“12.34 MB”12 号主色 + 16 号 60% 灰的 `refresh_line`，点一下重新计算，计算中换成转圈）、刷新直播缩略图 `image_2_line`（右边 24 号 `refresh_rounded`）、清空本地缓存 `delete_bin_6_line`（右边红色垃圾桶，清除中红色转圈）、下载目录 `folder_2_line`（说明“当前使用默认目录”或自定义路径，右边箭头）、（自定义时才有）恢复默认 `refresh_line`。清空先确认：“确认清空本地缓存？”、说明、取消 / 红色“清除”（`:51-105`）。结果用 `Get.snackbar`：标题“完成”或“错误”、底部、黑字、20% 灰半透明加 7 的模糊（`:25-28`；`get/get_navigation/src/extension_navigation.dart:413-433`）。下载目录用于安装包、下载的文件和字体（`:110-111`），Android 默认在 `getDownloadsDirectory()/swipe_flow`（`cache_controller.dart:48-54`）。
 
 **本地配置预览**（`local_config_preveiw.dart`）：加载中和出错时顶栏没有标题（`:55-69`）；出错用 `AppStatusView` 的出错样子，原始报错当标题，下面是默认的“请检查您的网络连接或稍后再试”、断网图标，没有重试按钮。正常时：页面底色 `surfaceContainerLowest`；概况卡片（齿轮头像、“本地备份配置”、“backup v3”小标签、分隔线、收藏直播间 / 历史记录 / 标签 / 配置模块四格，数字 12 号粗体、名称 11 号；宽 <520 一列、≥520 两列、≥900 四列，`:133-296`）→ 组标题“本地配置原始预览” → 圆角 24 的框，高度是页面的 70%（320–720），里面是 flutter_json 的树：默认展开两层、每行最少 32、粗体、键主色、数字 `#199B4D`、字符串 `#CD44D9`、布尔值橙色、对象和数组灰色（“Object”“Array<String>[8]”），框内单独滚动（`:86-124`）。内容是不含 Cookie 和 WebDAV 的备份数据（`backup_controller.dart:56-88`），17 个配置模块。
 
@@ -99,7 +99,7 @@
 |---|---|
 | Android 手机 | 同图；横屏最宽 720 居中 |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 最宽 720 居中；预览概况四列；目录用系统文件夹选择框 |
-| 电视 | A17.9：SwipeWorld_TV 的 `cache_settings_section.dart`、`local_config_preview_section.dart`，同一个行组件的电视样式 |
+| 电视 | A17.9：SwipeFlow_TV 的 `cache_settings_section.dart`、`local_config_preview_section.dart`，同一个行组件的电视样式 |
 | 苹果平台 | 同上；iOS 选下载目录的授权见“拿不准的地方” |
 
 ## 待选
@@ -110,7 +110,7 @@
 
 ## 拿不准的地方
 
-1. Android 默认下载目录的实际路径（图里按 `/storage/emulated/0/Android/data/com.tudoukey.swipeworld/files/Download/swipe_world` 画），v4 的包名和路径以实际为准。
+1. Android 默认下载目录的实际路径（图里按 `/storage/emulated/0/Android/data/com.tudoukey.swipeflow/files/Download/swipe_flow` 画），v4 的包名和路径以实际为准。
 2. iOS 上选下载目录和长期访问（沙盒、书签授权）没有设备验证。
 3. v3 的加载动画随“加载样式”设置（A11.2），图里画的是默认转圈。
 4. 配置预览里的数字和 JSON 内容是示意（键名和顺序照 `toJson()`）。
@@ -127,7 +127,7 @@
 
 **实现**（详见 [record.md](record.md)；2026-10-02，和 A11.3、A11.4 同一批：提交 `4957cce83`（`live_ui` 的 JSON 树）、`6b87e96f9`，合并 `ccd54d3c7`“Merge U.6c-e: playback, general and data settings”；登记表记的是 `e9e41d557`（记录））
 
-| 编号 | 做到 | 现在的代码（`apps/swipe_world/lib/features/settings/` 省略前缀） |
+| 编号 | 做到 | 现在的代码（`apps/swipe_flow/lib/features/settings/` 省略前缀） |
 |---|---|---|
 | e1 | ✅（偏差 1） | 缓存与数据管理 `settings_catalog.dart:1483`、本地配置预览 `ConfigPreviewPage`（`data_tools.dart:408`）；重新计算、刷新缩略图、清空、选下载目录、恢复默认目录都在；预览用 `BackupService(store).exportAll()`（`:427`），默认不含 Cookie 和 WebDAV；树默认显示两层 |
 | e2 | ✅ | 两组：缓存 `settings_catalog.dart:1484`、下载 `:1506`；立即执行的行是 `SettingActionTile`（`settings_tiles.dart:585`，没有箭头），清空红字；只有下载目录带箭头 |
@@ -149,6 +149,6 @@
 
 **验证**
 
-- 自动测试：`apps/swipe_world/test/features/settings/settings_data_test.dart`（7 个用例声明）：缓存页两组和行序、动作行没有箭头、清空红字、下载目录默认 / 自定义、恢复默认变灰和原因、选目录和恢复的提示；清空确认的文字和取消；大小的写法；配置预览（有标题、概况四格、说明、树和页面一起滚动、两层、点键收起、不含 Cookie）；顶栏去备份；树的类型写法和展开；总览“数据”组最后是日志、打开日志页。`packages/live_ui/test/settings_playback_widgets_test.dart` 的 JSON 树一项（显示两层、展开后展平）。
+- 自动测试：`apps/swipe_flow/test/features/settings/settings_data_test.dart`（7 个用例声明）：缓存页两组和行序、动作行没有箭头、清空红字、下载目录默认 / 自定义、恢复默认变灰和原因、选目录和恢复的提示；清空确认的文字和取消；大小的写法；配置预览（有标题、概况四格、说明、树和页面一起滚动、两层、点键收起、不含 Cookie）；顶栏去备份；树的类型写法和展开；总览“数据”组最后是日志、打开日志页。`packages/live_ui/test/settings_playback_widgets_test.dart` 的 JSON 树一项（显示两层、展开后展平）。
 - 真机：记录里没有 K90 结果。登记表是“完成”，问题见[子分类页](../README.md)“已知问题”；建议 [S03.1](../../../S-质量和验证/S03-统一验证/S03.1-统一验证/README.md) 补看：设置 → 缓存与数据管理，点当前大小重新计算、清空缓存（确认框写大小、完成提示写释放多少）、把下载目录换到 `Download/` 下（缺权限时的提示）、恢复默认目录；本地配置预览滚动、展开收起、顶栏进备份与恢复。
-- 留下的问题和去向：Android 选公共下载目录缺权限时只提示，平台层（`apps/swipe_world/lib/platform/system_access.dart`、`system_permissions.dart`）没有打开存储权限设置页的方法，这件事没有登记任务（建议在 [O04 权限](../../../O-Android系统集成/O04-权限/README.md) 下登记）；出错状态的组件测试不做（影响小）。
+- 留下的问题和去向：Android 选公共下载目录缺权限时只提示，平台层（`apps/swipe_flow/lib/platform/system_access.dart`、`system_permissions.dart`）没有打开存储权限设置页的方法，这件事没有登记任务（建议在 [O04 权限](../../../O-Android系统集成/O04-权限/README.md) 下登记）；出错状态的组件测试不做（影响小）。

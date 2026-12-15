@@ -39,7 +39,7 @@
 
 ## 验证
 
-- 自动测试：现在 `apps/swipe_world/test/features/toolbox/toolbox_page_test.dart` 10 个、`test/features/splash/splash_page_test.dart` 7 个、`test/features/version/version_page_test.dart` 18 个和 `update_dialogs_test.dart` 9 个、`test/features/remote_receiver/remote_sync_test.dart` 12 个。
+- 自动测试：现在 `apps/swipe_flow/test/features/toolbox/toolbox_page_test.dart` 10 个、`test/features/splash/splash_page_test.dart` 7 个、`test/features/version/version_page_test.dart` 18 个和 `update_dialogs_test.dart` 9 个、`test/features/remote_receiver/remote_sync_test.dart` 12 个。
 - 真机：record.md 写“本次只在 WSL 上跑了测试”。S02.2 冒烟走过启动页和工具箱“进入直播间”；应用内更新、设备同步、扫码列在 [S02.4](../../../S-质量和验证/S02-真机验证/S02.4-K90验证数据和其他/README.md)（未开始）；工具箱“获取直链”没有归属（见[子分类说明](../README.md)“已知问题”）。
 
 ## 留下的问题

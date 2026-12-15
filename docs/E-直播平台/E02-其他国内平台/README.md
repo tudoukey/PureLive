@@ -4,7 +4,7 @@
 
 ## 范围
 
-- 包括：`packages/live_core/lib/src/sites/{missevan}/` 的全部代码（推荐、分类和分区、搜索、详情、清晰度和线路、链接），它们在 `apps/swipe_world/lib/app/platforms.dart` 的构造（ `:151:160:161`、猫耳 `:164:165:166:167:169:180:181:182:183:184`），样本 `fixtures/<平台>/` 和测试。
+- 包括：`packages/live_core/lib/src/sites/{missevan}/` 的全部代码（推荐、分类和分区、搜索、详情、清晰度和线路、链接），它们在 `apps/swipe_flow/lib/app/platforms.dart` 的构造（ `:151:160:161`、猫耳 `:164:165:166:167:169:180:181:182:183:184`），样本 `fixtures/<平台>/` 和测试。
 - 不包括（归哪里）：
   - 弹幕协议 → [D01](../../D-弹幕/D01-平台弹幕协议/README.md)： 、猫耳 D01.13 。没有弹幕（ 匿名加入不回应、C-22 未排；匿名拿不到连接地址；评论要签名；匿名没有实时评论通道），应用不登记（`platforms.dart:190-195`），直播间照 3.x 提示一次“未接入”。
   - 模型和框架 → [E05](../E05-平台框架和模型/README.md)；链接公共部分 → [E04](../E04-链接解析和分享口令/README.md)；巡检 → [E07](../E07-平台巡检/README.md)。
@@ -26,7 +26,7 @@
 |---|---|---|---|---|
 | 猫耳 FM | `missevan/`（927） | 38 / 27 | 14 | [E02.4](E02.4-猫耳FM/README.md) |
 
-应用里和这些平台有关的：`apps/swipe_world/lib/features/search/search_capability.dart:75-141`（每个平台的搜索能力和说明键）、`apps/swipe_world/lib/shared/rooms/play_quality.dart:7`（按名字选默认画质）、`apps/swipe_world/lib/shared/rooms/room_feed.dart:475-487`（列表翻页和去重）。
+应用里和这些平台有关的：`apps/swipe_flow/lib/features/search/search_capability.dart:75-141`（每个平台的搜索能力和说明键）、`apps/swipe_flow/lib/shared/rooms/play_quality.dart:7`（按名字选默认画质）、`apps/swipe_flow/lib/shared/rooms/room_feed.dart:475-487`（列表翻页和去重）。
 
 ## 3.x 基线
 

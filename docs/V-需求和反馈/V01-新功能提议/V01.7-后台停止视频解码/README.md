@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：功能（新功能提议）
-- 来源：上游对照 [W01.3](../../../W-上游借鉴/W01-定期对照/W01.3-2026-10-08上游对照/README.md)：上游 swipe_world `15cec5bbf`（“纯音频模式之外，退到后台时关掉视频解码，回到前台再打开；助眠会话回来仍保持关”）
+- 来源：上游对照 [W01.3](../../../W-上游借鉴/W01-定期对照/W01.3-2026-10-08上游对照/README.md)：上游 swipe_flow `15cec5bbf`（“纯音频模式之外，退到后台时关掉视频解码，回到前台再打开；助眠会话回来仍保持关”）
 - 相关：决定 D-026；后台播放 C02；纯音频模式（`mpv_engine.dart:256`）；耗电 R 组
 
 ## 目标
@@ -15,7 +15,7 @@
 
 | 方面 | 3.x | 4.x 现在（文件:行） | 上游 | 提议 |
 |---|---|---|---|---|
-| 退到后台 | 照常解码视频 | 同：`apps/swipe_world/lib/features/live_play/logic/background_playback.dart:516-536`（`onHidden` 只告诉会话画面看不见、停帧看门狗，`packages/live_player/lib/src/session.dart:433`） | 关视频解码，回来再开 | 关视频输出 |
+| 退到后台 | 照常解码视频 | 同：`apps/swipe_flow/lib/features/live_play/logic/background_playback.dart:516-536`（`onHidden` 只告诉会话画面看不见、停帧看门狗，`packages/live_player/lib/src/session.dart:433`） | 关视频解码，回来再开 | 关视频输出 |
 | 关画面的办法 | 助眠会话有 | 纯音频模式已有：`packages/live_player/lib/src/mpv_engine.dart:256-265`（Android `setVideoOutputEnabled(false)`，桌面 `VideoTrack.no()`），切回时等第一帧（最多 2.8 秒）再揭开 | 同一条路 | 复用 |
 
 ## 方案（评估初稿）

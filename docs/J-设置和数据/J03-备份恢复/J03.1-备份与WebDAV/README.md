@@ -34,13 +34,13 @@
   - c3 搜索记录进完整备份（I05.1 留下的问题，理由：同属使用记录、体积小、不含账号）。
   - c4 WebDAV 页：服务器列表、目录浏览和面包屑、上传完整 / 仅关注、恢复、删除、帮助（3.x 的坚果云教程文字）、测试连接、显示密码；客户端 `WebDavClient`（PROPFIND、GET、PUT、DELETE，多状态回答的解析不依赖命名空间前缀）。
   - c5 修了 11 个 3.x 问题（record“v3 问题及处理”）。
-- 偏差：Digest 认证、系统文件选择器、扫码、WebDAV 帮助截图、日志管理当时没做——Digest 由 J04.1（`c168fdb99`）、选择器和扫码由 O03.1、日志页和帮助页的 7 张截图（`apps/swipe_world/assets/webdav/`，`web_dav_help.dart:165` 起）由 I01.3（`4f55a8da2`）做完。之后 A12.4、A12.5（`965d41956`）按确认的设计重做了两个页面，逻辑没变；E06.1（`f8acb92b6`）让完整备份带上网络电视列表和多画面上次的画面。
+- 偏差：Digest 认证、系统文件选择器、扫码、WebDAV 帮助截图、日志管理当时没做——Digest 由 J04.1（`c168fdb99`）、选择器和扫码由 O03.1、日志页和帮助页的 7 张截图（`apps/swipe_flow/assets/webdav/`，`web_dav_help.dart:165` 起）由 I01.3（`4f55a8da2`）做完。之后 A12.4、A12.5（`965d41956`）按确认的设计重做了两个页面，逻辑没变；E06.1（`f8acb92b6`）让完整备份带上网络电视列表和多画面上次的画面。
 - 测试：当时 10 个（`backup_page_test.dart` 7、`web_dav_page_test.dart` 3）；现在 `test/features/backup/backup_page_test.dart` 18 个、`test/features/web_dav/web_dav_page_test.dart` 10 个、`test/shared/backup_extras_test.dart` 4 个。
 
 ## 验证
 
-- 自动测试：`cd apps/swipe_world && flutter test test/features/backup/ test/features/web_dav/ test/shared/backup_extras_test.dart`。
-- 真机：**没有 K90 结果**。要看的：`Download/SwipeWorld` 免权限写入、恢复一个 3.x 导出的备份（CHECKLIST 第 5 节第 1 条）、坚果云测试连接 / 上传 / 恢复（第 2 条），都在 [S02.4](../../../S-质量和验证/S02-真机验证/S02.4-K90验证数据和其他/README.md)；登记表按当时“构建通过 + 单元测试”记成“完成”。
+- 自动测试：`cd apps/swipe_flow && flutter test test/features/backup/ test/features/web_dav/ test/shared/backup_extras_test.dart`。
+- 真机：**没有 K90 结果**。要看的：`Download/SwipeFlow` 免权限写入、恢复一个 3.x 导出的备份（CHECKLIST 第 5 节第 1 条）、坚果云测试连接 / 上传 / 恢复（第 2 条），都在 [S02.4](../../../S-质量和验证/S02-真机验证/S02.4-K90验证数据和其他/README.md)；登记表按当时“构建通过 + 单元测试”记成“完成”。
 
 ## 留下的问题
 

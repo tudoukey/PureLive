@@ -112,7 +112,7 @@
 |---|---|
 | Android 手机 | 竖屏如图；横屏同一列，键盘弹出时输入框滚到可见处（照 v3 的 `scrollPadding`） |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 同一页，一栏最宽 720 居中；扫码页二维码 220；电脑上没有网页登录（照 v3），“扫不了？”下只有“填写 Cookie”；Ctrl+V 直接粘贴，Ctrl+S 保存（新） |
-| 电视 | 不在本任务（A17.9）：SwipeWorld_TV 用手机扫码在手机网页上填 Cookie，哔哩哔哩扫码；状态卡文字和平台差别照本页 |
+| 电视 | 不在本任务（A17.9）：SwipeFlow_TV 用手机扫码在手机网页上填 Cookie，哔哩哔哩扫码；状态卡文字和平台差别照本页 |
 | 苹果平台差异 | iOS 同 Android（有网页登录）；macOS 同电脑，Cmd+V、Cmd+S |
 
 ## 待选
@@ -131,7 +131,7 @@
 
 **实现**（详见 [record.md](record.md)；2026-10-01，开发提交 `587ccc3c7`（登记表写的就是它，和 A12.1 同一个提交），合并提交 `59248e0b9`；收尾在 `a88f26dfc`“Merge U.2, U.8 and U.10 follow-ups”（2026-10-02）合并）
 
-| 编号 | 做到 | 现在的代码（`apps/swipe_world/lib/features/account/` 省略前缀） |
+| 编号 | 做到 | 现在的代码（`apps/swipe_flow/lib/features/account/` 省略前缀） |
 |---|---|---|
 | c1 | ✅ | 标题 `account_editor_title`“{name}账号”（`cookie_editor.dart:404`；3.x 都是“设置cookie”） |
 | c2 | ✅ | 状态卡 `AccountStatusCard`（`account_widgets.dart:20`，图标 32），文字和列表同一个 `accountStatus`（`platform_cookie_view.dart:137`）；没存时“未设置：粘贴登录后的 Cookie”；哔哩哔哩、抖音卡片右边“重新核验”（`platform_cookie_view.dart:149-152`，核验中不显示） |
@@ -152,6 +152,6 @@
 
 **验证**
 
-- 自动测试：`apps/swipe_world/test/features/account/account_page_test.dart` 中本任务 13 个，分组 `U.10b cookie pages`（`:334-648`）：Cookie 页从上到下的顺序和各状态、页内退出（3.x 文字）和清空保存等于退出、剪贴板粘贴和 Ctrl+S、哔哩哔哩和抖音先核验再存与重新核验、网易CC 页、斗鱼的状态卡续期组 passport Cookie 立即续期强制续期、扫码覆盖层位置不动和刷新后确认并存、平台拒绝不存（c13）、“扫不了？”、手机有内置浏览器时网页登录在前、宽屏二维码 220 和 Cookie 页 ≤720、没有内置浏览器的提醒、斗鱼会话说明的逻辑。`test/plugins_test.dart:197` 测内置浏览器落到哔哩哔哩主站时取 Cookie。
+- 自动测试：`apps/swipe_flow/test/features/account/account_page_test.dart` 中本任务 13 个，分组 `U.10b cookie pages`（`:334-648`）：Cookie 页从上到下的顺序和各状态、页内退出（3.x 文字）和清空保存等于退出、剪贴板粘贴和 Ctrl+S、哔哩哔哩和抖音先核验再存与重新核验、网易CC 页、斗鱼的状态卡续期组 passport Cookie 立即续期强制续期、扫码覆盖层位置不动和刷新后确认并存、平台拒绝不存（c13）、“扫不了？”、手机有内置浏览器时网页登录在前、宽屏二维码 220 和 Cookie 页 ≤720、没有内置浏览器的提醒、斗鱼会话说明的逻辑。`test/plugins_test.dart:197` 测内置浏览器落到哔哩哔哩主站时取 Cookie。
 - 真机：**记录里没有 K90 结果**，也没有 `verify.md`。登记表已是“完成”，不符合 PROCESS 3.2（问题记在[子分类页](../README.md)“已知问题”）。要看的：[CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 4 节第 6 条（扫码登录、杀掉重开仍登录，Keystore 解密，[K02.1](../../../K-账号和登录/K02-登录状态/K02.1-Cookie和密码加密存储验证/README.md)）、第 7 条（网页登录，F-ACC-03）、第 8 条（登录后原画，F-ACC-07），归 [S02.6](../../../S-质量和验证/S02-真机验证/S02.6-K90补验/README.md)；另看一次虎牙 Cookie 页的粘贴、清空、舍弃确认和斗鱼续期组的键盘遮挡（`scrollPadding` `cookie_editor.dart:93`）。
 - 留下的问题和去向：网易CC 的 Cookie 还不用于请求 → UPGRADES C-22（未排）；横屏手机顶栏 56 高（`cookie_editor.dart:404`、`bilibili_qr_login.dart:250`、`bilibili_web_login.dart:136` 用普通 `AppBar`）→ 建议并入 A04.1；Esc 返回 → A05.1；哔哩哔哩多账号 → [V01.2](../../../V-需求和反馈/V01-新功能提议/V01.2-哔哩哔哩多账号/README.md) 提议。

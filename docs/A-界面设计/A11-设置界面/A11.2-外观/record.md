@@ -3,7 +3,7 @@
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A11-设置界面/A11.2-外观/README.md](README.md)（第 1 版，用户已确认；T1～T4 按建议 A：C-3 品牌蓝 #2E6FE0 + fidelity、3.x 默认蓝迁移；C-4 纯黑背景默认关；C-7“文字大小”为主、五个字号留在子页；间距用计数行）
 - 一并处理的跨任务待同步：A11.2 → A01.2（品牌蓝和纯黑两套配色角色）
-- 改动的目录：`apps/swipe_world/lib/features/settings/`、`apps/swipe_world/lib/app/app.dart`（主题和文字大小在这里生成，见“设计范围外的改动”）、`packages/live_ui`、`packages/live_store`、翻译文件、门禁基线、文档
+- 改动的目录：`apps/swipe_flow/lib/features/settings/`、`apps/swipe_flow/lib/app/app.dart`（主题和文字大小在这里生成，见“设计范围外的改动”）、`packages/live_ui`、`packages/live_store`、翻译文件、门禁基线、文档
 - 设置行、总览、两栏见 [A11.1 的记录](../A11.1-设置总览/record.md)；没有改原生部分，没有构建 APK
 
 ## 逐条对照
@@ -46,7 +46,7 @@
 
 ## 设计范围外的改动（需要主控知道）
 
-- `apps/swipe_world/lib/app/app.dart`：主题和文字大小在这里生成，修 Q3、Q6 和做 C-4 只能改这里（fidelity、纯黑、`AppTextScaler`、读不出颜色时的兜底色）。
+- `apps/swipe_flow/lib/app/app.dart`：主题和文字大小在这里生成，修 Q3、Q6 和做 C-4 只能改这里（fidelity、纯黑、`AppTextScaler`、读不出颜色时的兜底色）。
 - 电视设置面板 `tv/pages/tv_settings_pane.dart` 的颜色列表里还是 3.x 的蓝，没有品牌蓝；电视去掉“主题模式”也没做（都属 A17.9）。
 
 ## v3 文件 → v4 文件

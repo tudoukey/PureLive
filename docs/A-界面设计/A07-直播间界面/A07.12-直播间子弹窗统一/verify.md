@@ -1,7 +1,7 @@
 # A07.12 直播间子弹窗统一：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.tudoukey.swipeworld.v4dev`，提交 ……（master 上包含合并提交 `edd0da117` 的任一提交；profile / debug）
+- 构建：`com.tudoukey.swipeflow.v4dev`，提交 ……（master 上包含合并提交 `edd0da117` 的任一提交；profile / debug）
 - 日期：YYYY-MM-DD；验证人：……
 - 准备：一个已关注、正在播的横屏直播间和一个竖屏主播；记下手机现在的媒体音量，验完调回；同一个 Wi-Fi 下有电视或盒子时顺带看投屏（没有就跳过第 5 步的投屏部分）。截图放 `verify/`。
 

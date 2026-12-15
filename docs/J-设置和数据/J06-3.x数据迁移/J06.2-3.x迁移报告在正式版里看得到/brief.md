@@ -19,12 +19,12 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 启动：`apps/swipe_world/lib/app/bootstrap.dart:98-137` `AppBootstrap.start`，只在主窗口（`launch.isPrimary`，`:114`）：`legacyHiveFiles()`、`LegacyMigration.importHiveFiles`（`:118`）→ `log('3.x import: $report')`（`:119`）→ `LegacyReloginNotice.record`（`:120`）；失败 `log`（`:122`）；`LegacyIptvMigration.importDatabases`（`:125-130`）→ `log`（`:131`）、失败（`:133`）。`log` 来自 `dart:developer`。之后 `wire`；身份迁移 `IdentityMigration.run`（`:244`，后台）。
-- 报告：`packages/live_store/lib/src/legacy/legacy_import.dart:92-121` `LegacyImportReport`（`toString` `:118-120` 只有数量）；网络电视 `apps/swipe_world/lib/app/iptv_legacy.dart:28-55` `LegacyIptvReport`（`toString` `:52`）。
-- 应用日志：`apps/swipe_world/lib/app/app_log.dart`：`AppLog.instance`（`:149`）、`info`/`warning`（`:256`、`:259`）、写入前 `redactSecrets`（`:127-134`）、`attach`（`:183`，`main.dart:89`，在迁移之后；打开文件时把内存条目补写进去 `:226-228`）、`export`（`:302`）。日志页 `apps/swipe_world/lib/features/backup/log_page.dart`（`_share` `:83-93` 调 `export`）。`main.dart:26` 很早就 `AppLog.instance.install()`，迁移时 `AppLog.instance` 已可用。
+- 启动：`apps/swipe_flow/lib/app/bootstrap.dart:98-137` `AppBootstrap.start`，只在主窗口（`launch.isPrimary`，`:114`）：`legacyHiveFiles()`、`LegacyMigration.importHiveFiles`（`:118`）→ `log('3.x import: $report')`（`:119`）→ `LegacyReloginNotice.record`（`:120`）；失败 `log`（`:122`）；`LegacyIptvMigration.importDatabases`（`:125-130`）→ `log`（`:131`）、失败（`:133`）。`log` 来自 `dart:developer`。之后 `wire`；身份迁移 `IdentityMigration.run`（`:244`，后台）。
+- 报告：`packages/live_store/lib/src/legacy/legacy_import.dart:92-121` `LegacyImportReport`（`toString` `:118-120` 只有数量）；网络电视 `apps/swipe_flow/lib/app/iptv_legacy.dart:28-55` `LegacyIptvReport`（`toString` `:52`）。
+- 应用日志：`apps/swipe_flow/lib/app/app_log.dart`：`AppLog.instance`（`:149`）、`info`/`warning`（`:256`、`:259`）、写入前 `redactSecrets`（`:127-134`）、`attach`（`:183`，`main.dart:89`，在迁移之后；打开文件时把内存条目补写进去 `:226-228`）、`export`（`:302`）。日志页 `apps/swipe_flow/lib/features/backup/log_page.dart`（`_share` `:83-93` 调 `export`）。`main.dart:26` 很早就 `AppLog.instance.install()`，迁移时 `AppLog.instance` 已可用。
 - 迁移的房间：`packages/live_store/lib/src/legacy/legacy_snapshot.dart:266` `_room(json) => LegacyRules.clearStaleNotice(LiveRoom.fromJson(json))`；`legacy_rules.dart:5-30`（`isStaleNotice`、`clearStaleNotice`、主题色）。存储：`store.follows.all()` / `replaceAll`、`store.history.all()` / `replaceAll`（`IdentityMigration.run` `legacy_import.dart:316-343` 的写法可以照抄）。
 - 占位名的表：E05.4 第 3 阶段在 `live_core` 加 `legacyPlaceholderNames`；没合并时本任务先放在 `LegacyRules`。
-- 测试：`packages/live_store/test/migration_test.dart`（用 hive_ce 造的 3.x 文件）；`apps/swipe_world/test/services_test.dart`（日志、脱敏）。
+- 测试：`packages/live_store/test/migration_test.dart`（用 hive_ce 造的 3.x 文件）；`apps/swipe_flow/test/services_test.dart`（日志、脱敏）。
 
 ## 3.x 基线
 
@@ -40,7 +40,7 @@
 
 ## 范围
 
-- 可以改：`apps/swipe_world/lib/app/bootstrap.dart`（迁移那一段）；`apps/swipe_world/lib/app/app_log.dart`（只让 `export` 带摘要）；`packages/live_store/lib/src/legacy/`（`legacy_rules.dart`、`legacy_snapshot.dart`、`legacy_import.dart`）；对应测试；本文件夹。
+- 可以改：`apps/swipe_flow/lib/app/bootstrap.dart`（迁移那一段）；`apps/swipe_flow/lib/app/app_log.dart`（只让 `export` 带摘要）；`packages/live_store/lib/src/legacy/`（`legacy_rules.dart`、`legacy_snapshot.dart`、`legacy_import.dart`）；对应测试；本文件夹。
 - 不能改：迁移的其他规则和账本格式；`LegacyReloginNotice`；`mergeFrom`；日志页的界面和文字；3.x 的设置键名和含义（D-018）；版本号、`assets/version.json`、`assets/releases.json`；签名配置。不把任何 Cookie、密码写进日志或测试样本。
 
 ## 方案和阶段
@@ -54,7 +54,7 @@
 
 ## 测试
 
-- 阶段 1（改之前会失败）：`apps/swipe_world/test/services_test.dart`（或新文件 `legacy_report_test.dart`）：用 `LiveStore.memory` 和造的 Hive 文件跑一遍迁移的那段（把 `bootstrap.dart` 里迁移那一段抽成可测的函数，例如 `importLegacyData(store, files, log:)`），`AppLog` 里有 `legacy` 的 info 条目，内容含来源数、关注数；有 `skippedSecrets` 时是 warning 且不含 Cookie 原文；meta 有 `legacy.lastImport`；`export` 的文件第一行含 `3.x import`。没有新来源时不写条目。
+- 阶段 1（改之前会失败）：`apps/swipe_flow/test/services_test.dart`（或新文件 `legacy_report_test.dart`）：用 `LiveStore.memory` 和造的 Hive 文件跑一遍迁移的那段（把 `bootstrap.dart` 里迁移那一段抽成可测的函数，例如 `importLegacyData(store, files, log:)`），`AppLog` 里有 `legacy` 的 info 条目，内容含来源数、关注数；有 `skippedSecrets` 时是 warning 且不含 Cookie 原文；meta 有 `legacy.lastImport`；`export` 的文件第一行含 `3.x import`。没有新来源时不写条目。
 - 阶段 2（改之前会失败）：`packages/live_store/test/migration_test.dart`：
   - “3.x stand-in names are cleared on import (JD Live, Kugou Live, Baidu Live)”：造三家的关注各一个（名字、标题是占位；京东 `userId == roomId`、`avatar == cover`），导入后这些字段为空；同名但别的平台（例如哔哩哔哩主播真叫 `JD Live`）不动。
   - “rooms imported before are cleared once”：先导入一份带占位的（模拟 4.0.0 的数据：直接 `follows.replaceAll`），`clearPlaceholdersOnce` 后清掉，meta 有标记；再改回占位、再跑一次，不再清。
@@ -79,9 +79,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/J06.2` 或本机工作区；提交信息以 `[J06.2]` 开头（英文）；不推 master。
-- 提交前：改过的包（`packages/live_store`、`apps/swipe_world`）跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`；样本隐私检查（门禁里的）通过。
+- 提交前：改过的包（`packages/live_store`、`apps/swipe_flow`）跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/swipe_flow` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`；样本隐私检查（门禁里的）通过。
 
 ## 停下时（额度或时间不够）
 

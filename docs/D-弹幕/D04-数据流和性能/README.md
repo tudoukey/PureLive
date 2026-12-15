@@ -9,7 +9,7 @@
   - 聊天记录 `features/live_play/danmaku/chat_feed.dart`（`ChatLine`、`ChatFeed`）。
   - 聊天列表 `features/live_play/danmaku/chat_list.dart` 的**数据和性能部分**：只听 `ChatFeed` 和 `_RoomFacts`、反转、跟随和定住、定住时的撤回和屏蔽、行部件缓存、换布局时保留定住的列表（`ChatListMemory`）、`chatNameColor` 的对比度算法；“弹幕列表”标签的新弹幕数（`chat_panel.dart`）。
   - 表情的切分和缓存：`shared/danmaku/emotes.dart`（`EmoteTable`、`EmoteLibrary`、`chatSegments`）。
-  - 测量：`apps/swipe_world/test/features/live_play/chat_benchmark_test.dart`（每秒 200 条的基准）。
+  - 测量：`apps/swipe_flow/test/features/live_play/chat_benchmark_test.dart`（每秒 200 条的基准）。
 - 不包括（归哪里）：
   - 聊天列表、醒目留言卡片、空状态、“N 条新弹幕”按钮长什么样 → [A08](../../A-界面设计/A08-弹幕界面/README.md)（A08.1）。这里只管它们拿到什么数据、什么时候重建。
   - 消息从哪来、带什么字段 → [D01](../D01-平台弹幕协议/README.md)；哪些聊天能通过 → [D02](../D02-过滤和屏蔽/README.md)；`flying` 流进了飞行弹幕层以后 → [D03](../D03-飞行弹幕引擎/README.md)。
@@ -45,24 +45,24 @@ ChatList（chat_list.dart）听 ChatFeed：
 
 | 文件 | 职责 |
 |---|---|
-| `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`（1064 行） | `chat`（`ChatFeed`，`:156`）、`_flying`（`:157`，同步广播流，`flying` `:217`）、`_retractions`（`:158`）、`superChats`（`:214`）、`showGiftsKey`（`:189`，存在 meta，进房读 `:318`，`setShowGifts` `:604-610` 关掉时去掉礼物行）、`_onMessage`（`:868`）、`addLocal`（`:918`，立即 `flush`）、`_system`（`:925`，`DanmakuNoticeThrottle`）、`_addSuperChats`（`:970`）、`_scheduleSuperChatExpiry`（`:978`）、`blockUser`（`:997`）、`blockKeyword`（`:1008`） |
-| `apps/swipe_world/lib/features/live_play/danmaku/chat_feed.dart`（206） | `ChatLineKind`（`:8`）、`ChatLine`（`:26`，`segments` 缓存 `:69`、`removed`）、`scheduleChatFlushForNextFrame`（`:85`）、`ChatFeed`（`:101`：500 条、`added`、`removals`、`removalsSince` `:135`、`add` `:145`、`retract` `:154`、`removeWhere` `:170`、`flush` `:187`） |
-| `apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart`（1001） | 数据部分：`chatNameContrast`（`:38`）、`contrastRatio`（`:41`）、`chatNameColor`（`:55`）；`_ChatListState`：`_bottomSlack` 24（`:118`）、`_views`（`:127`）、`_shown`、`_following`（`:133`）、换布局保留（`:148`、`:161`，`ChatListMemory`）、`_onLines`（`:231`）、`_hold`（`:318`）、`_follow`（`:326`）、`ListView`（`:434-448`）；`_RoomFacts`（`:499`） |
-| `apps/swipe_world/lib/features/live_play/danmaku/chat_panel.dart`（151） | “弹幕列表”标签的新弹幕数听 `ChatFeed.added`（`:55`、`:93`） |
-| `apps/swipe_world/lib/shared/danmaku/emotes.dart`（161） | `EmoteTable`（`:18`，正则预编一次 `:46`）、`EmoteLibrary`（`:56`，哔哩哔哩、抖音的自带表，按需读一次）、`emoteLibraryProvider`（`:108`）、`chatSegments`（`:122`，每条消息每张表只解析一次，`Expando:112`） |
-| `apps/swipe_world/lib/shared/record/saved_file.dart` | `SavedFileCheck`（`:12`）：录制面板和录制中心卡片后台查文件（D04.1 c3 起，A07.11 c6 挪到这里） |
-| `apps/swipe_world/test/features/live_play/chat_benchmark_test.dart` | 每秒 200 条的基准（默认 3 秒，`--dart-define=CHAT_BENCH_SECONDS=60` 跑完整 60 秒） |
+| `apps/swipe_flow/lib/features/live_play/logic/room_controller.dart`（1064 行） | `chat`（`ChatFeed`，`:156`）、`_flying`（`:157`，同步广播流，`flying` `:217`）、`_retractions`（`:158`）、`superChats`（`:214`）、`showGiftsKey`（`:189`，存在 meta，进房读 `:318`，`setShowGifts` `:604-610` 关掉时去掉礼物行）、`_onMessage`（`:868`）、`addLocal`（`:918`，立即 `flush`）、`_system`（`:925`，`DanmakuNoticeThrottle`）、`_addSuperChats`（`:970`）、`_scheduleSuperChatExpiry`（`:978`）、`blockUser`（`:997`）、`blockKeyword`（`:1008`） |
+| `apps/swipe_flow/lib/features/live_play/danmaku/chat_feed.dart`（206） | `ChatLineKind`（`:8`）、`ChatLine`（`:26`，`segments` 缓存 `:69`、`removed`）、`scheduleChatFlushForNextFrame`（`:85`）、`ChatFeed`（`:101`：500 条、`added`、`removals`、`removalsSince` `:135`、`add` `:145`、`retract` `:154`、`removeWhere` `:170`、`flush` `:187`） |
+| `apps/swipe_flow/lib/features/live_play/danmaku/chat_list.dart`（1001） | 数据部分：`chatNameContrast`（`:38`）、`contrastRatio`（`:41`）、`chatNameColor`（`:55`）；`_ChatListState`：`_bottomSlack` 24（`:118`）、`_views`（`:127`）、`_shown`、`_following`（`:133`）、换布局保留（`:148`、`:161`，`ChatListMemory`）、`_onLines`（`:231`）、`_hold`（`:318`）、`_follow`（`:326`）、`ListView`（`:434-448`）；`_RoomFacts`（`:499`） |
+| `apps/swipe_flow/lib/features/live_play/danmaku/chat_panel.dart`（151） | “弹幕列表”标签的新弹幕数听 `ChatFeed.added`（`:55`、`:93`） |
+| `apps/swipe_flow/lib/shared/danmaku/emotes.dart`（161） | `EmoteTable`（`:18`，正则预编一次 `:46`）、`EmoteLibrary`（`:56`，哔哩哔哩、抖音的自带表，按需读一次）、`emoteLibraryProvider`（`:108`）、`chatSegments`（`:122`，每条消息每张表只解析一次，`Expando:112`） |
+| `apps/swipe_flow/lib/shared/record/saved_file.dart` | `SavedFileCheck`（`:12`）：录制面板和录制中心卡片后台查文件（D04.1 c3 起，A07.11 c6 挪到这里） |
+| `apps/swipe_flow/test/features/live_play/chat_benchmark_test.dart` | 每秒 200 条的基准（默认 3 秒，`--dart-define=CHAT_BENCH_SECONDS=60` 跑完整 60 秒） |
 
 测试：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/swipe_world/test/features/live_play/chat_feed_test.dart`（8） | 每帧一次、本地立即、撤回标记和 `removalsSince`、释放、表情解析一次、颜色对比度（26 色 × 7 套主题 × 2 种底色） |
-| `apps/swipe_world/test/features/live_play/chat_list_follow_test.dart`（5） | 列表只建一次、控制器监听者不被通知、飞行层当场收到；跟随不跳；定住 600 条不动和撤回；拖回底部恢复；换布局保留（A07.11） |
-| `apps/swipe_world/test/features/live_play/chat_benchmark_test.dart`（1） | 构建次数和帧耗时上限 |
-| `apps/swipe_world/test/features/live_play/chat_names_test.dart`（3） | 访客提示条不让列表重建（D01.32） |
-| `apps/swipe_world/test/shared/emotes_test.dart`（5） | 表情表和切分 |
-| `apps/swipe_world/test/features/live_play/live_play_tabs_test.dart`、`live_play_more_page_test.dart` | 醒目留言顺序（A08.1）；礼物开关关掉时去掉礼物行（C01.2） |
+| `apps/swipe_flow/test/features/live_play/chat_feed_test.dart`（8） | 每帧一次、本地立即、撤回标记和 `removalsSince`、释放、表情解析一次、颜色对比度（26 色 × 7 套主题 × 2 种底色） |
+| `apps/swipe_flow/test/features/live_play/chat_list_follow_test.dart`（5） | 列表只建一次、控制器监听者不被通知、飞行层当场收到；跟随不跳；定住 600 条不动和撤回；拖回底部恢复；换布局保留（A07.11） |
+| `apps/swipe_flow/test/features/live_play/chat_benchmark_test.dart`（1） | 构建次数和帧耗时上限 |
+| `apps/swipe_flow/test/features/live_play/chat_names_test.dart`（3） | 访客提示条不让列表重建（D01.32） |
+| `apps/swipe_flow/test/shared/emotes_test.dart`（5） | 表情表和切分 |
+| `apps/swipe_flow/test/features/live_play/live_play_tabs_test.dart`、`live_play_more_page_test.dart` | 醒目留言顺序（A08.1）；礼物开关关掉时去掉礼物行（C01.2） |
 
 ## 3.x 基线
 
@@ -91,7 +91,7 @@ ChatList（chat_list.dart）听 ChatFeed：
 
 ## 测试和验证
 
-- 自动测试：`cd apps/swipe_world && flutter test test/features/live_play/chat_feed_test.dart test/features/live_play/chat_list_follow_test.dart test/features/live_play/chat_benchmark_test.dart`；完整基准见上。缺的：真机 profile。
+- 自动测试：`cd apps/swipe_flow && flutter test test/features/live_play/chat_feed_test.dart test/features/live_play/chat_list_follow_test.dart test/features/live_play/chat_benchmark_test.dart`；完整基准见上。缺的：真机 profile。
 - 真机：CHECKLIST 第 2 节第 5 条（上滑新消息提示、长按三项）、第 7 条（醒目留言到时移除、表情）；D04.1 的 [verify.md](D04.1-弹幕性能和可读性/verify.md)（profile 数字、跟随、定住、颜色）。
 
 ## 路线

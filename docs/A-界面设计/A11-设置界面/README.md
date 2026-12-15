@@ -30,7 +30,7 @@
   - 行组件：`live_ui` 的 `SettingsRow` 一族（`settings_row.dart:261` 起）只管样子；应用侧 `settings_tiles.dart` 把它们绑到 `live_store` 的设置上（`writeSetting` `:16`、开关 `:75`、滑块 `:132`〔拖动时只改显示，松手才写〕、选项 `:260`、数字 `:352`、计数 `:442`、跳转 `:517`、动作 `:585`），用 `watchSetting` 只重建用到的行。依赖项用 `SettingRequirement`（`needsOn` / `needsOff`，`:22-45`）变灰并写原因。
   - 两栏和搜索：`SettingsPage`（`settings_page.dart:31`）用 `LayoutBuilder` 按自己的宽度判断（分界 `settingsTwoPaneBreakpoint` 840 `:19`、左栏 `settingsOverviewWidth` 360 `:22`），右栏是嵌套导航器（`_contentNavigator` `:132`）；搜索 `searchSettings`（`settings_model.dart:291`）；跳转高亮 `SettingsReveal` / `openOrReveal`（`settings_tiles.dart:49`、`:64`）和 `_Flash`（`settings_section_view.dart:85`，1.5 秒）。
   - 返回后的位置（A11.6）：手机一栏打开的页在原地换掉总览（不是新页面），总览和搜索结果包着 `KeepScrollPosition`（`live_ui`），返回、跨 840 后回到原来的位置；分页里的子页是嵌套导航器 `push`，下面的页一直在。
-  - 主题：`apps/swipe_world/lib/app/app.dart:160-246` 读 `themeColorSwitch`、`pureBlackTheme`、`textScaleFactor` 生成主题（`DynamicSchemeVariant.fidelity`、`LivePureBlack`、`AppTextScaler`）。
+  - 主题：`apps/swipe_flow/lib/app/app.dart:160-246` 读 `themeColorSwitch`、`pureBlackTheme`、`textScaleFactor` 生成主题（`DynamicSchemeVariant.fidelity`、`LivePureBlack`、`AppTextScaler`）。
 - 完成度（和 3.x 对照）：
   - 一致的：3.x 的设置项一项不少、键名一个没改；每页的入口、行的图标、子页、平台差异、说明文字；返回链（先关子页再回总览）。
   - 确认过的改动：A11.1 c1～c10（S1～S4）、A11.2 c1～c15（T1～T4：C-3、C-4、C-7、间距计数行）、A11.3 c1～c15（X1～X4）、A11.4 d1～d14（Y1～Y4）、A11.5 e1～e12（Z1～Z3）；都按 D-003 由维护者选建议 A。
@@ -39,7 +39,7 @@
 
 ## 代码地图
 
-`apps/swipe_world/lib/features/settings/`：
+`apps/swipe_flow/lib/features/settings/`：
 
 | 文件 | 职责 | 设计 |
 |---|---|---|
@@ -67,14 +67,14 @@
 | `packages/live_ui/lib/src/widgets/color_picker.dart`（563）、`json_tree.dart`（210）、`pip_danmaku_preview.dart`（348） | 颜色选择器 `LiveColorPicker`（`:73`：推荐、常用、鲜艳、调色盘、色阶、透明度、代码）；JSON 树 `JsonTreeSliver`（`:79`）；小窗弹幕预览 `PipDanmakuPreview`（`:12`） | A11.2 c10、A11.5 e9、A11.3 c14 |
 | `packages/live_ui/lib/src/theme/live_theme.dart`、`live_colors.dart`、`text_styles.dart` | 品牌蓝 `LiveTheme.brandBlue`（`live_theme.dart:177`）、纯黑深色 `LivePureBlack`（`live_colors.dart:314`）、`AppTextScaler`（`text_styles.dart:175`） | A11.2 c5、c8、c9 |
 | `packages/live_store/lib/src/settings/settings.dart`、`legacy/legacy_rules.dart` | 3.x 默认蓝迁移：`themeColorMigration`（`settings.dart:169`，内部记录）、`LegacyRules.themeColor`（`legacy_rules.dart:19`） | A11.2 c8 |
-| `apps/swipe_world/lib/app/app.dart` | 主题和文字大小（`:160-246`） | A11.2 |
-| `apps/swipe_world/lib/routes/app_router.dart`、`route_path.dart` | `kSettings`（`route_path.dart:35`）、`kDanmakuSettings`（`:72`）、`kLocalInteraction`（`:141`）、`kLogs`（`:145`） | A11.1 |
+| `apps/swipe_flow/lib/app/app.dart` | 主题和文字大小（`:160-246`） | A11.2 |
+| `apps/swipe_flow/lib/routes/app_router.dart`、`route_path.dart` | `kSettings`（`route_path.dart:35`）、`kDanmakuSettings`（`:72`）、`kLocalInteraction`（`:141`）、`kLogs`（`:145`） | A11.1 |
 
 测试：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/swipe_world/test/features/settings/settings_page_test.dart`（26 个用例声明） | 总览五组和行序、行打开页和返回、返回链、两栏（1280、852×393）、一栏 720、跨 840 缩放；搜索（分组标题和标记、进页高亮、Ctrl+F 和 Esc、每个词都要匹配）；外观各行、主题模式和语言对话框、纯黑、颜色预览、间距、分页设置、字号、加载动画、房间卡片、导航栏；页码跳转开关生效；设置页两端用 Android 拉伸（D-009） |
+| `apps/swipe_flow/test/features/settings/settings_page_test.dart`（26 个用例声明） | 总览五组和行序、行打开页和返回、返回链、两栏（1280、852×393）、一栏 720、跨 840 缩放；搜索（分组标题和标记、进页高亮、Ctrl+F 和 Esc、每个词都要匹配）；外观各行、主题模式和语言对话框、纯黑、颜色预览、间距、分页设置、字号、加载动画、房间卡片、导航栏；页码跳转开关生效；设置页两端用 Android 拉伸（D-009） |
 | `.../settings/settings_playback_test.dart`（20） | 视频页六组、三种宽度 ≤720、依赖项变灰、时长和选项对话框、弹幕样式同一组件、权限被拒、竖屏页、观看数据页、内核页、驱动选项、小窗弹幕页一栏和两栏、计数、恢复默认 |
 | `.../settings/settings_general_test.dart`（10） | 通用页各组、刷新率对话框、定时退出、Windows 的窗口项、iOS 高刷、平台页、刷新页、计数按住、网络页窄屏和宽屏 |
 | `.../settings/settings_data_test.dart`（7） | 缓存页、清空确认、下载目录、配置预览、日志入口 |
@@ -102,11 +102,11 @@
 | 设置的弹幕页少“弹幕列表”“小窗弹幕”两组；小窗弹幕设置两份实现、顺序不同（设置页按 A11.3 c14 分组，直播间照 3.x 顺序） | `danmaku_page.dart`；`settings_catalog.dart:1085-1234`、`features/live_play/danmaku/danmaku_settings_panel.dart` | 同一个设置两处不一样 | [A08.6](../A08-弹幕界面/A08.6-设置的弹幕页补两组/README.md)（G3 定顺序） |
 | 小窗弹幕颜色两种选色方式：设置页 `PipColorTile` 用 `showColorDialog`（`LiveColorPicker`），直播间用 `showDanmakuColorDialog`（10 个色块 + 十六进制） | `playback_tiles.dart:510`、`settings_dialogs.dart:317` | 同一个设置两种选法 | [A08.7](../A08-弹幕界面/A08.7-小窗弹幕颜色改成面板/README.md) |
 | 打包的 libmpv 实际支持哪些解码器没核对，Android 驱动清单照设计图的 9 个 | `settings_editors.dart:91`（`mpvOptionsFor`） | 选到不支持的会回落默认 | 归 G01（引擎）；G01.2 在 K90 上看硬解时一起看 |
-| Android 选公共下载目录缺权限时只提示，不打开系统设置；平台层没有打开存储权限设置页的方法 | `data_tools.dart:351-353`；`apps/swipe_world/lib/platform/system_access.dart` | 用户要自己去系统里开权限 | 没有登记任务；建议在 [O04 权限](../../O-Android系统集成/O04-权限/README.md) 下登记 |
+| Android 选公共下载目录缺权限时只提示，不打开系统设置；平台层没有打开存储权限设置页的方法 | `data_tools.dart:351-353`；`apps/swipe_flow/lib/platform/system_access.dart` | 用户要自己去系统里开权限 | 没有登记任务；建议在 [O04 权限](../../O-Android系统集成/O04-权限/README.md) 下登记 |
 | 字体页没有组件测试；字名用本字体显示只对本次已加载的字体生效 | `font_manager_page.dart` | 布局回归只靠真机 | S02.4、S03.1 时看 |
 | 本地配置预览的出错状态没有组件测试（内存存储读不出错） | `data_tools.dart:458` | 出错分支只靠代码审查 | 影响小，不做 |
 | macOS 的“登录时打开”、Mac 上隐藏“关闭窗口时”没做；Linux、macOS 是否加开机启动和关窗口选择没定 | `settings_editors.dart:1017`、`:719` | 苹果平台还不构建 | [A18.2](../A18-苹果平台界面/A18.2-macOS差异设计/README.md)；Linux 归 X 组 |
-| 电视设置的颜色列表还是 3.x 的蓝、没有品牌蓝；电视去掉“主题模式”没做 | `apps/swipe_world/lib/tv/pages/tv_settings_pane.dart` | 电视和手机默认色不一致 | [A17.9](../A17-电视界面/A17.9-电视设置/README.md)（已确认） |
+| 电视设置的颜色列表还是 3.x 的蓝、没有品牌蓝；电视去掉“主题模式”没做 | `apps/swipe_flow/lib/tv/pages/tv_settings_pane.dart` | 电视和手机默认色不一致 | [A17.9](../A17-电视界面/A17.9-电视设置/README.md)（已确认） |
 | 设置各页在电脑上按 Esc 不返回（只有总览的 Esc 清空搜索） | `settings_page.dart:239`；各分页没有 `EscapeBack` | 规范 5.4 的 Esc 返回链不全 | A05.1 |
 | 只在测试尺寸下测过，profile 帧时间没量 | 设置各页 | 每页 ≤30 行、一次性构建，风险小 | R01.2 有需要时 |
 | 跨功能引用 `settings -> home/home_menu.dart`（导航栏列表）、`search -> settings/settings_model.dart`（搜索页打开网络设置） | `tools/gate/ui_baseline.json`；`appearance_pages.dart`、`features/search/search_view.dart:19` | 门禁基线里 2 条 | 首页菜单挪到 `shared/`（A06）时去掉前一条；后一条可改成按路由参数打开 |
@@ -124,7 +124,7 @@
 
 ## 测试和验证
 
-- 自动测试：`cd apps/swipe_world && flutter test test/features/settings`；`cd packages/live_ui && flutter test test/settings_row_test.dart test/settings_playback_widgets_test.dart`；`cd packages/live_store && dart test test/theme_color_test.dart`（上表）。覆盖了每个确认的改动。缺：字体页、配置预览出错状态的组件测试；没有截图对照（深色和纯黑只断言颜色值）；没有 profile 帧时间。
+- 自动测试：`cd apps/swipe_flow && flutter test test/features/settings`；`cd packages/live_ui && flutter test test/settings_row_test.dart test/settings_playback_widgets_test.dart`；`cd packages/live_store && dart test test/theme_color_test.dart`（上表）。覆盖了每个确认的改动。缺：字体页、配置预览出错状态的组件测试；没有截图对照（深色和纯黑只断言颜色值）；没有 profile 帧时间。
 - 真机：[S02 的 CHECKLIST](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 1 节第 18 条（界面刷新率，R02.2）、第 5 节第 5 条（下载字体设为应用字体，S02.4）、第 5 节第 6 条（播放代理，S02.4）。S02.2（2026-10-02）看过设置总览、“视频”页、后台播放开关的权限和电池说明流程（通过）。
 
 ## 路线

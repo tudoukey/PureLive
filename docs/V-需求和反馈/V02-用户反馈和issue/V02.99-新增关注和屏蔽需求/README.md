@@ -1,6 +1,6 @@
 # V02.99 新增关注和屏蔽需求
 
-来源：https://github.com/tudoukey/SwipeWorld/issues/320；https://github.com/tudoukey/SwipeWorld/issues/321。维护者已授权自主设计并在同一版本完成，当前仍在开发和正常客户端验收阶段。
+来源：https://github.com/tudoukey/SwipeFlow/issues/320；https://github.com/tudoukey/SwipeFlow/issues/321。维护者已授权自主设计并在同一版本完成，当前仍在开发和正常客户端验收阶段。
 
 ## 设计与边界
 

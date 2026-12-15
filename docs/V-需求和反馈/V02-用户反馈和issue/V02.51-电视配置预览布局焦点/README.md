@@ -1,6 +1,6 @@
 # V02.51 电视配置预览布局焦点
 
-来源：[#59](https://github.com/tudoukey/SwipeWorld/issues/59)。
+来源：[#59](https://github.com/tudoukey/SwipeFlow/issues/59)。
 
 ## 评估
 
@@ -8,9 +8,9 @@
 
 ## 代码入口
 
-- [tv_settings_catalog.dart](../../../../apps/swipe_world/lib/tv/settings/tv_settings_catalog.dart)
-- [settings_page.dart](../../../../apps/swipe_world/lib/features/settings/settings_page.dart)
-- [data_tools.dart](../../../../apps/swipe_world/lib/features/settings/data_tools.dart)
+- [tv_settings_catalog.dart](../../../../apps/swipe_flow/lib/tv/settings/tv_settings_catalog.dart)
+- [settings_page.dart](../../../../apps/swipe_flow/lib/features/settings/settings_page.dart)
+- [data_tools.dart](../../../../apps/swipe_flow/lib/features/settings/data_tools.dart)
 
 ## 当前进度
 

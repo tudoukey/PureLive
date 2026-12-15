@@ -1,7 +1,7 @@
 # A02.3 贴着按钮的小菜单：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.tudoukey.swipeworld.v4dev`，提交 ……（含合并提交 `66492c34c` 或更新；profile 或 debug）
+- 构建：`com.tudoukey.swipeflow.v4dev`，提交 ……（含合并提交 `66492c34c` 或更新；profile 或 debug）
 - 日期：……；验证人：……
 - 准备：一个能选多档清晰度的哔哩哔哩直播间（登录后档位更多）；一个竖屏主播（看竖屏全屏）。每次点按前确认前台是测试包；截图缩到宽 540 放在 `verify/`。
 - 步骤来自 [record.md](record.md)“要在 K90 上看的地方”。

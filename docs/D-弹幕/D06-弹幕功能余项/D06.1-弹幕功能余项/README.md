@@ -24,8 +24,8 @@
 
 | 功能点 | 由谁做完 | 现在的代码 |
 |---|---|---|
-| F-DM-04 | D05.1 c1 | `apps/swipe_world/lib/features/live_play/player/player_view.dart:475`（`resolvedDanmakuFps`）、`apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart:130`（`danmakuFrameDivisor`） |
-| F-DM-05 | D05.1 c2 | `apps/swipe_world/lib/shared/danmaku/danmaku_settings.dart:25` |
+| F-DM-04 | D05.1 c1 | `apps/swipe_flow/lib/features/live_play/player/player_view.dart:475`（`resolvedDanmakuFps`）、`apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart:130`（`danmakuFrameDivisor`） |
+| F-DM-05 | D05.1 c2 | `apps/swipe_flow/lib/shared/danmaku/danmaku_settings.dart:25` |
 | F-DM-06 | D05.1 c3 | `danmaku_settings.dart:26`（`textOnly`）、`danmaku_overlay.dart:373`（`_segments`） |
 | F-DM-13 | A08.4 | `danmaku_overlay.dart:292`（`messageAt`）、`player_view.dart:416-450`（`_danmakuAt`、`_openMessage`） |
 | F-DM-16 | D03.2（随 D03.1 c1、c8） | `danmaku_overlay.dart:585`（`_record` 画表情图）、`:861`（`_EmoteImages`） |

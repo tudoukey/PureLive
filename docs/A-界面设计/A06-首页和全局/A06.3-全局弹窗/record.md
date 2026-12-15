@@ -3,7 +3,7 @@
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A06-首页和全局/A06.3-全局弹窗/README.md](README.md)（第 1 版，用户已确认；Z1、Z2 按建议 A）
 - 范围：新版本、选择下载目录、下载安装包（全部状态）、口令导入，以及下载流程里的提示条。
-- 改动的目录：`apps/swipe_world/lib/features/version/`、`apps/swipe_world/lib/shared/rooms/room_prompt.dart`（新）、`packages/live_store`（只加两个设置）、`packages/live_ui`（只做添加）、翻译文件、门禁基线、文档。没有改原生部分（安装权限用已有的 `SystemAccess`），没有构建 APK。
+- 改动的目录：`apps/swipe_flow/lib/features/version/`、`apps/swipe_flow/lib/shared/rooms/room_prompt.dart`（新）、`packages/live_store`（只加两个设置）、`packages/live_ui`（只做添加）、翻译文件、门禁基线、文档。没有改原生部分（安装权限用已有的 `SystemAccess`），没有构建 APK。
 
 ## 逐条对照
 
@@ -80,4 +80,4 @@
 - `test/shared/app_prompts_test.dart`（新）口令导入 3 个：标题、来源、平台中文名和房间号、头像在左、按钮顺序和字号、圆角跟主题、进入 / Esc / 回车；字体放大时头像在上；横屏最宽 400。
 - `live_ui`：`test/dialog_support_test.dart` 1 个（按钮 14 号、回车、Esc、有焦点的按钮保留自己的回车）。
 - 原有的 `version_page_test.dart` 没有改，照旧通过。
-- `live_store` 32 个、`live_ui` 48 个、`apps/swipe_world` 306 个全部通过；三个包 `analyze` 无问题；`check_ui_structure.py` 通过。
+- `live_store` 32 个、`live_ui` 48 个、`apps/swipe_flow` 306 个全部通过；三个包 `analyze` 无问题；`check_ui_structure.py` 通过。

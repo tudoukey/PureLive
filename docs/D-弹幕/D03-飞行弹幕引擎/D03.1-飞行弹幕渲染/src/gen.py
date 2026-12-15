@@ -8,13 +8,13 @@ fontSize x 1.55 clamped 24-64, emoji fontSize x 1.3); flame_barrage lane
 height max(trackHeight, fontSize + 10) (scheduler/track_manager.dart:14), text
 box height 1.15 (layout/mixed_layout.dart:280), text centred in the lane
 (core/barrage_engine.dart:471-474); stroke drawn under the fill.
-v4 now: apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart (lane
+v4 now: apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart (lane
 1.4 x fontSize, line height 1.2, no emoticon pictures).
     python3 docs/ui/compare/U.2h/src/gen.py && python3 tools/ui/mock/render.py docs/ui/compare/U.2h/src/ --annotate"""
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-EMO = '../../../apps/swipe_world/assets/emo/images/bilibili/{}.png'
+EMO = '../../../apps/swipe_flow/assets/emo/images/bilibili/{}.png'
 CSS = '''
 .x-layer{position:absolute;inset:0;overflow:hidden;z-index:3}
 .x-dm{position:absolute;white-space:nowrap;font:500 16px/18.4px 'Noto Sans SC';display:flex;align-items:center}

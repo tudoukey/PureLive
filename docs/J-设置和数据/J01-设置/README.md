@@ -8,7 +8,7 @@
 
 - 包括：
   - 设置注册表 `packages/live_store/lib/src/settings/settings.dart`（`Settings`，218 个 `static const`，`Settings.all` 在 `:1413`）和设置类型 `setting.dart`、读写 `settings_store.dart`。
-  - 应用里读设置的方式：`watchSetting`（`apps/swipe_world/lib/app/services.dart:143`，界面只重建用到的行）、`store.settings.get/watch`（逻辑代码）、`writeSetting`（`features/settings/settings_tiles.dart:16`）。
+  - 应用里读设置的方式：`watchSetting`（`apps/swipe_flow/lib/app/services.dart:143`，界面只重建用到的行）、`store.settings.get/watch`（逻辑代码）、`writeSetting`（`features/settings/settings_tiles.dart:16`）。
   - 设置页的**目录和设置的对应**：`features/settings/settings_catalog.dart` 的每一行 `SettingsEntry.settings`（这一行改哪些设置；现在只是记录，界面还没有用它，“恢复默认”用各页自己的清单）、各页“恢复默认”的设置清单（`portraitSettings`、`kernelSettings` 等，文件末尾）、搜索（`settings_model.dart` 的 `searchSettings`）的匹配规则。
   - 设置项逐条核对（J01.2）：默认值、范围、生效位置对照 3.x。
   - 启动时就要跟着设置跑的后台计时：定时退出 `AutoExitTimer`（`settings_editors.dart:767`）、定时刷新封面 `CoverRefreshTimer`（`data_tools.dart:87`），由 `app/startup.dart:74-75` 接上。
@@ -43,14 +43,14 @@ Settings.xxx（settings.dart，类型化常量：键 = 3.x 的 Hive 键，sectio
 | `packages/live_store/lib/src/settings/setting.dart`（232 行） | `SettingScope`（`synced` / `internal`，`:6`）；`Setting<T>`（`:22`：`key`、`section`、`backupKey`、`legacyKeys`、`defaultValue`、`scope`；`read` `:59`）；`BoolSetting`（`:72`）、`IntSetting`（`:88`，`min`/`max` 夹紧、`resetOutOfRange`、`step` `:125`）、`DoubleSetting`（`:139`）、`StringSetting`（`:176`，可带可选值，不在里面的回默认）、`StringListSetting`（`:200`）、`JsonSetting`（`:213`） |
 | `packages/live_store/lib/src/settings/settings.dart`（1592 行） | 218 个设置；`brandThemeColor`；`recorder`（19 个录制设置）、`localInteraction`（29 个本地互动设置）两组展开进 `all`；`Settings.all`（`:1413`）；`byKey`（`:1591`，3.x 键 → 设置，迁移和 `adoptLegacyValues` 用） |
 | `packages/live_store/lib/src/settings/settings_store.dart`（155 行） | `SettingsStore`：`load`（`:15`）、`reload`（`:55`）、`get`（`:83`）、`isSet`（`:86`，迁移时“库里已有的优先”靠它）、`set`/`setAll`（`:90`、`:93`）、`reset`（`:113`）、`resetAll`（`:120`，应用里没有调用）、`watch`（`:140`） |
-| `apps/swipe_world/lib/app/services.dart` | `watchSetting`（`:143`）：界面读设置并在变化时只重建这一处 |
-| `apps/swipe_world/lib/features/settings/settings_model.dart`（314 行） | `SettingsArea`（五组，`:10`）、`SettingsSection`（17 个入口，`:35`）、`SettingsSubpage`（`:145`）、`SettingsEnv`（平台、宽窄，`:170`）、`SettingsEntry`（`:212`，含 `settings` 列表）、`searchWords`/`searchSettings`（`:285`、`:291`）、`groupsOf`（`:302`） |
-| `apps/swipe_world/lib/features/settings/settings_catalog.dart`（1785 行） | 目录 `settingsCatalog`（`:321`）、`_Catalog` 的 `add`/`toggle`/`slider`/`number`/`choice`/`link`（`:96` 起）；各页“恢复默认”的设置清单（文件末尾，例如 `portraitSettings`、`kernelSettings`） |
-| `apps/swipe_world/lib/features/settings/settings_tiles.dart`（713 行） | `writeSetting`（`:16`）、`SettingRequirement`（依赖项变灰，`:22`）；绑定设置的行：开关 `:75`、滑块 `:132`（`:250` 停 200 毫秒再写）、选项 `:260`、数字 `:352`、计数 `:442`、跳转 `:517`、动作 `:585` |
-| `apps/swipe_world/lib/features/settings/playback_tiles.dart` | `RestoreDefaultsTile`（`:437`：确认后逐个 `reset`）、`switchGateProvider`（`:72`，后台播放等开关先过权限，O04） |
-| `apps/swipe_world/lib/features/settings/settings_editors.dart`（1045 行） | 播放器专家选项按平台过滤（`mpvOptionsFor` `:91`）、首选平台、代理地址、首页菜单、窗口大小、`AutoExitTimer`（`:767`） |
-| `apps/swipe_world/lib/features/settings/data_tools.dart`（592 行） | `CoverRefreshTimer`（`:87`）、图片缓存、下载目录（`DownloadResetTile` `:378`）、配置预览 `ConfigPreviewPage`（`:408`） |
-| `apps/swipe_world/lib/app/startup.dart` | 启动后 `AutoExitTimer.instance.attach`（`:74`）、`CoverRefreshTimer(...).start()`（`:75`） |
+| `apps/swipe_flow/lib/app/services.dart` | `watchSetting`（`:143`）：界面读设置并在变化时只重建这一处 |
+| `apps/swipe_flow/lib/features/settings/settings_model.dart`（314 行） | `SettingsArea`（五组，`:10`）、`SettingsSection`（17 个入口，`:35`）、`SettingsSubpage`（`:145`）、`SettingsEnv`（平台、宽窄，`:170`）、`SettingsEntry`（`:212`，含 `settings` 列表）、`searchWords`/`searchSettings`（`:285`、`:291`）、`groupsOf`（`:302`） |
+| `apps/swipe_flow/lib/features/settings/settings_catalog.dart`（1785 行） | 目录 `settingsCatalog`（`:321`）、`_Catalog` 的 `add`/`toggle`/`slider`/`number`/`choice`/`link`（`:96` 起）；各页“恢复默认”的设置清单（文件末尾，例如 `portraitSettings`、`kernelSettings`） |
+| `apps/swipe_flow/lib/features/settings/settings_tiles.dart`（713 行） | `writeSetting`（`:16`）、`SettingRequirement`（依赖项变灰，`:22`）；绑定设置的行：开关 `:75`、滑块 `:132`（`:250` 停 200 毫秒再写）、选项 `:260`、数字 `:352`、计数 `:442`、跳转 `:517`、动作 `:585` |
+| `apps/swipe_flow/lib/features/settings/playback_tiles.dart` | `RestoreDefaultsTile`（`:437`：确认后逐个 `reset`）、`switchGateProvider`（`:72`，后台播放等开关先过权限，O04） |
+| `apps/swipe_flow/lib/features/settings/settings_editors.dart`（1045 行） | 播放器专家选项按平台过滤（`mpvOptionsFor` `:91`）、首选平台、代理地址、首页菜单、窗口大小、`AutoExitTimer`（`:767`） |
+| `apps/swipe_flow/lib/features/settings/data_tools.dart`（592 行） | `CoverRefreshTimer`（`:87`）、图片缓存、下载目录（`DownloadResetTile` `:378`）、配置预览 `ConfigPreviewPage`（`:408`） |
+| `apps/swipe_flow/lib/app/startup.dart` | 启动后 `AutoExitTimer.instance.attach`（`:74`）、`CoverRefreshTimer(...).start()`（`:75`） |
 | 其余 `features/settings/` 文件 | 界面为主（`settings_page.dart`、`settings_section_view.dart`、`settings_dialogs.dart`、`appearance_pages.dart`、`audience_pages.dart`、`danmaku_page.dart`、`font_manager_page.dart`、`loading_style_names.dart`），代码地图在 [A11](../../A-界面设计/A11-设置界面/README.md) |
 
 测试：
@@ -60,7 +60,7 @@ Settings.xxx（settings.dart，类型化常量：键 = 3.x 的 Hive 键，sectio
 | `packages/live_store/test/stores_test.dart`（18 个，设置部分） | 默认值、夹紧、可选值、`watch` 的顺序 |
 | `packages/live_store/test/theme_color_test.dart`（4） | 3.x 默认蓝迁移成品牌蓝一次；用户选过的颜色不动 |
 | `packages/live_store/test/shared_store_test.dart`（6） | 两个连接共用一个库时设置和密钥的 `reload`（桌面多窗口） |
-| `apps/swipe_world/test/features/settings/settings_page_test.dart`（26） | 总览、分区、搜索、恢复本页默认、两栏、按平台出现的行、条目 id 唯一 |
+| `apps/swipe_flow/test/features/settings/settings_page_test.dart`（26） | 总览、分区、搜索、恢复本页默认、两栏、按平台出现的行、条目 id 唯一 |
 | `.../settings_playback_test.dart`（20）、`settings_general_test.dart`（10）、`settings_data_test.dart`（7）、`settings_danmaku_test.dart`（6）、`refresh_rate_limited_test.dart`（2）、`match_frame_rate_test.dart`（1） | 各页的行写对了设置、依赖变灰、权限守门、刷新率提示、帧率匹配开关 |
 
 ## 3.x 基线
@@ -89,7 +89,7 @@ Settings.xxx（settings.dart，类型化常量：键 = 3.x 的 Hive 键，sectio
 
 ## 测试和验证
 
-- 自动测试：`cd packages/live_store && dart test`（设置、迁移、备份）；`cd apps/swipe_world && flutter test test/features/settings/`。每个设置的默认值和范围对照 3.x 的表驱动测试：`packages/live_store/test/settings_defaults_test.dart`（J01.2），新加设置要在里面登记。
+- 自动测试：`cd packages/live_store && dart test`（设置、迁移、备份）；`cd apps/swipe_flow && flutter test test/features/settings/`。每个设置的默认值和范围对照 3.x 的表驱动测试：`packages/live_store/test/settings_defaults_test.dart`（J01.2），新加设置要在里面登记。
 - 真机：设置本身不靠原生；各设置的生效在对应组的真机清单里看（[S02 的 CHECKLIST](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 1、2、5 节）。覆盖安装后 3.x 改过的设置还在，归 J06.1。
 
 ## 路线

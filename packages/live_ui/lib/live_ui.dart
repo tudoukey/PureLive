@@ -1,4 +1,4 @@
-/// SwipeWorld's theme, shared widgets and icons (3.x `common/style`,
+/// SwipeFlow's theme, shared widgets and icons (3.x `common/style`,
 /// `common/styles`, `common/widgets`).
 library;
 

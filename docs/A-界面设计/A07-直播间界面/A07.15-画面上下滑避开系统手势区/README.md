@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：功能（画面手势的判定；不改样子，没有设计稿）
-- 来源：上游对照 [W01.1](../../../W-上游借鉴/W01-定期对照/W01.1-2026-10-03上游对照/README.md)“4.x 也有的问题”第 3 行：上游 swipe_world `1cdcb7b2a` 修了“从屏幕底边上滑回桌面时，先触发了画面的亮度或音量调节”（上游写死 48 高），4.x 的 `_onDragStart` 同样没有避开系统手势区；登记表说明“用系统给的手势区高度”
+- 来源：上游对照 [W01.1](../../../W-上游借鉴/W01-定期对照/W01.1-2026-10-03上游对照/README.md)“4.x 也有的问题”第 3 行：上游 swipe_flow `1cdcb7b2a` 修了“从屏幕底边上滑回桌面时，先触发了画面的亮度或音量调节”（上游写死 48 高），4.x 的 `_onDragStart` 同样没有避开系统手势区；登记表说明“用系统给的手势区高度”
 - 旧编号：T05f.4
 - 相关：画面手势 [specs/UI.md](../../../specs/UI.md) 附录 A 第 4 条（左半亮度、右半音量）、第 5 条（竖屏全屏底部上滑回到面板）；竖屏全屏上下滑换台 [A07.3](../A07.3-竖屏全屏上下滑换台/README.md)（画面分三栏）；相邻任务 [A07.14](../A07.14-双击飞行弹幕面板一闪/README.md)（同在 `player/` 下的手势，依次做）；D-003
 
@@ -16,7 +16,7 @@
 
 | 方面 | 3.x（文件:行） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 拖动从哪里开始算亮度或音量 | `git show v3.2.11:lib/modules/live_play/widgets/video_player/video_controller_panel.dart:851-902`（`_onVerticalDragUpdate`：只看锁定、左右半屏，Windows 左半不调亮度），`:904-910`（`_onVerticalDragStart` 只判断竖屏全屏底部回到面板的区域）——同样没有避开系统手势区 | `apps/swipe_world/lib/features/live_play/player/player_gestures.dart:143-169` 的 `_onDragStart`：先看竖屏全屏底部 `portraitRestoreZone`（96，`logic/room_layout.dart:174`），再按横坐标分 `pictureDragAt`（`logic/room_layout.dart:197`），然后读当前音量或亮度开始调；不看系统手势区 | 从系统手势区（屏幕底边，见 X1 是否加上顶边）开始的竖向拖动不调亮度、音量，也不换台 |
+| 拖动从哪里开始算亮度或音量 | `git show v3.2.11:lib/modules/live_play/widgets/video_player/video_controller_panel.dart:851-902`（`_onVerticalDragUpdate`：只看锁定、左右半屏，Windows 左半不调亮度），`:904-910`（`_onVerticalDragStart` 只判断竖屏全屏底部回到面板的区域）——同样没有避开系统手势区 | `apps/swipe_flow/lib/features/live_play/player/player_gestures.dart:143-169` 的 `_onDragStart`：先看竖屏全屏底部 `portraitRestoreZone`（96，`logic/room_layout.dart:174`），再按横坐标分 `pictureDragAt`（`logic/room_layout.dart:197`），然后读当前音量或亮度开始调；不看系统手势区 | 从系统手势区（屏幕底边，见 X1 是否加上顶边）开始的竖向拖动不调亮度、音量，也不换台 |
 | 调节什么时候生效 | 每次移动都写（`:894-900`） | `_onDragUpdate`（`:185-200`）每次移动都调 `_apply`（`:121-135`）写系统音量或窗口亮度；系统接管手势时只来 `onVerticalDragCancel`（`:212-217`），已经写进去的不会退回 | 不变；只是不再开始 |
 | 竖屏全屏底部上滑回到面板 | `:904-910`、`:920-930`：松手时才判断 | `:148-151`（底部 96 记为 `_restoring`），`:177-182` 松手时 `swipeRestoresPanel`（`logic/room_layout.dart:178`）；被系统取消的拖动不回到面板 | 不变（只在松手时生效，系统接管时没有松手） |
 | 谁有这些手势 | 手机 | `build`（`:204-220`）：只在 `DeviceControls.available`（Android，`logic/background_playback.dart:184`）或有回到面板、换台时挂竖向拖动；锁定时 `enabled` 为假（`player/player_view.dart:641-645`） | 不变 |
@@ -37,8 +37,8 @@
 ## 验证
 
 - 已做（X1、X2 都按 A），待真机，见 [record.md](record.md)。自动测试：
-  - 纯函数：给定屏幕大小、手势区和全局坐标，底边区内为真、区外为假、手势区为 0 时总是假（`apps/swipe_world/test/features/live_play/room_swipe_test.dart`，`pictureDragAt` 的用例在 `:237-241`）。
-  - 组件：横屏全屏、`DeviceControls.debugAvailable = true`、假的 `swipe_world/device_controls` 通道（同 `room_popups_test.dart:250` 那条的做法），`MediaQueryData.systemGestureInsets` 底部 32：从底边 10 以内往上拖，没有 `gesture-level-volume`、通道没收到 `setVolume`；从画面中间往上拖，照旧调音量。竖屏全屏从底边上拖仍按 `swipeRestoresPanel` 回到面板。X1 选 A 时加顶边一条。
+  - 纯函数：给定屏幕大小、手势区和全局坐标，底边区内为真、区外为假、手势区为 0 时总是假（`apps/swipe_flow/test/features/live_play/room_swipe_test.dart`，`pictureDragAt` 的用例在 `:237-241`）。
+  - 组件：横屏全屏、`DeviceControls.debugAvailable = true`、假的 `swipe_flow/device_controls` 通道（同 `room_popups_test.dart:250` 那条的做法），`MediaQueryData.systemGestureInsets` 底部 32：从底边 10 以内往上拖，没有 `gesture-level-volume`、通道没收到 `setVolume`；从画面中间往上拖，照旧调音量。竖屏全屏从底边上拖仍按 `swipeRestoresPanel` 回到面板。X1 选 A 时加顶边一条。
 - 真机：待真机（K90，全面屏手势）：横屏全屏从底边上滑回桌面后回来，音量和亮度没变；竖屏全屏同样；画面中间上下滑照常；三键导航下各看一次。记下 K90 报告的手势区高度。
 
 ## 留下的问题

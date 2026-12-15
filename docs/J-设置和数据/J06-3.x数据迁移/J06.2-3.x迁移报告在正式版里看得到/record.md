@@ -48,9 +48,9 @@
 - `packages/live_store/lib/src/legacy/legacy_rules.dart`：`placeholderNames`、`clearPlaceholders`
 - `packages/live_store/lib/src/legacy/legacy_snapshot.dart`：`_room` 套上 `clearPlaceholders`
 - `packages/live_store/lib/src/legacy/legacy_import.dart`：`LegacyImportReport.read`、`hasProblems`、`summary()`；`LegacyMigration.placeholdersClearedKey`、`clearPlaceholdersOnce`
-- `apps/swipe_world/lib/app/bootstrap.dart`：`importLegacyData`、`legacyLastImportKey`、`legacyLogTag`、`legacyImportHeader`；`start` 设 `AppLog.instance.header`
-- `apps/swipe_world/lib/app/app_log.dart`：`header` 回调，`export` 先写它（再过一遍 `redactSecrets`）
-- 测试：`packages/live_store/test/migration_test.dart`（3 个）、`apps/swipe_world/test/legacy_report_test.dart`（新，4 个）
+- `apps/swipe_flow/lib/app/bootstrap.dart`：`importLegacyData`、`legacyLastImportKey`、`legacyLogTag`、`legacyImportHeader`；`start` 设 `AppLog.instance.header`
+- `apps/swipe_flow/lib/app/app_log.dart`：`header` 回调，`export` 先写它（再过一遍 `redactSecrets`）
+- 测试：`packages/live_store/test/migration_test.dart`（3 个）、`apps/swipe_flow/test/legacy_report_test.dart`（新，4 个）
 
 ## 新设置、翻译键、门禁基线
 
@@ -58,9 +58,9 @@
 
 ## 测试
 
-- 新增 7 个：`live_store` 3 个（导入时清占位、已迁移的清一次且只一次、报告摘要不带值），`apps/swipe_world` 4 个（读了来源时的 warning 条目和摘要、导出第一行；干净的导入是 info、平常启动不写；导入失败是 warning、占位照样清一次；没有摘要时导出没有头一行）。
+- 新增 7 个：`live_store` 3 个（导入时清占位、已迁移的清一次且只一次、报告摘要不带值），`apps/swipe_flow` 4 个（读了来源时的 warning 条目和摘要、导出第一行；干净的导入是 info、平常启动不写；导入失败是 warning、占位照样清一次；没有摘要时导出没有头一行）。
 - 改之前：live_store 的“导入时清占位”先只加了接口不接 `_room`，确认失败（`JD Live` 原样留着）；其余几个改之前编译不过（新接口）。
-- `packages/live_store` 全部 49 个、`apps/swipe_world` 全部通过；`dart analyze --fatal-infos` 无问题。
+- `packages/live_store` 全部 49 个、`apps/swipe_flow` 全部通过；`dart analyze --fatal-infos` 无问题。
 
 ## 真机上要看的
 

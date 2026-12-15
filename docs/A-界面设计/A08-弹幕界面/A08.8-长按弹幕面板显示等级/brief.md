@@ -16,7 +16,7 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- `apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart:50` `RoomMessagePanel`；`:112-150` `_actions` 的卡片（`Text.rich`：名字用 `chatNameColor`、内容 `onSurface`，最多 6 行）。
+- `apps/swipe_flow/lib/features/live_play/danmaku/message_panel.dart:50` `RoomMessagePanel`；`:112-150` `_actions` 的卡片（`Text.rich`：名字用 `chatNameColor`、内容 `onSurface`，最多 6 行）。
 - `packages/live_core/lib/src/live_message.dart:289`（构造参数 `userLevel = ''`）、`:323`（字段）。
 - 有等级的平台：`packages/live_danmaku/lib/src/sites/` 的 `bigo.dart`、`showroom.dart`、`kick.dart`、`kilakila.dart`、`kugoulive.dart`、`missevan.dart`、`looklive.dart`、`seventeenlive.dart`。
 
@@ -32,7 +32,7 @@
 
 ## 范围
 
-- 可以改：`message_panel.dart`；`apps/swipe_world/assets/translations/zh.json`、`en.json`（加一个键）；`room_popups_test.dart`；本文件夹的文档。
+- 可以改：`message_panel.dart`；`apps/swipe_flow/assets/translations/zh.json`、`en.json`（加一个键）；`room_popups_test.dart`；本文件夹的文档。
 - 不能改：`LiveMessage` 和各平台的解析（D 组）；弹幕列表和飞行弹幕；面板的其他行和第二页。
 
 ## 方案和阶段
@@ -43,7 +43,7 @@
 
 ## 测试
 
-- `apps/swipe_world/test/features/live_play/room_popups_test.dart`：`message panel shows the sender level`（`userLevel: '12'` → 找到“Lv.12”）、`message panel without a level has no level line`（找不到“Lv.”）；竖屏（下方面板）和横屏（右侧面板）各跑一次。
+- `apps/swipe_flow/test/features/live_play/room_popups_test.dart`：`message panel shows the sender level`（`userLevel: '12'` → 找到“Lv.12”）、`message panel without a level has no level line`（找不到“Lv.”）；竖屏（下方面板）和横屏（右侧面板）各跑一次。
 - 测试里的定时器至少 1 秒；不访问真实平台。
 
 ## 真机验证（维护者在 K90 上做）
@@ -61,9 +61,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/A08.8` 或本机工作区；提交信息以 `[A08.8]` 开头（英文）；不推 master。
-- 提交前：`apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`apps/swipe_flow` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

@@ -28,7 +28,7 @@ A = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(A)
 mr, mi, rx = A.mr, A.mi, A.rx
 
-ICON = '../../../apps/swipe_world/assets/icons/icon.png'   # same file as v3 assets/icons/icon.png
+ICON = '../../../apps/swipe_flow/assets/icons/icon.png'   # same file as v3 assets/icons/icon.png
 
 CSS = '''
 .sp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}

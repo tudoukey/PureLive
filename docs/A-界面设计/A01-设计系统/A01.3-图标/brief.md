@@ -13,20 +13,20 @@
 ## 目标和验收
 
 1. `packages/live_ui/lib/src/widgets/` 里不再直接写 `Icons.*`、`Remix.*`：都改成 `AppIcons` 的用途名（字形不变）。
-2. `apps/swipe_world/lib/shared/` 里不再直接写 `Icons.*`、`Remix.*`（翻页栏 3 处），字形照 3.x 不变。
+2. `apps/swipe_flow/lib/shared/` 里不再直接写 `Icons.*`、`Remix.*`（翻页栏 3 处），字形照 3.x 不变。
 3. `AppIcons.newWindow` 的字形改成 `Icons.add_to_photos_outlined`（A16.1 c12），对照表测试跟着改。
-4. 没人用的 15 个名字：接上（例如 `toBottom` 给回到底部按钮、`previousPage`/`nextPage` 给翻页栏、`increase`/`decrease` 给计数）或删掉，最后 `apps/swipe_world/lib` 和 `packages/live_ui/lib` 里每个名字至少有一处使用。
+4. 没人用的 15 个名字：接上（例如 `toBottom` 给回到底部按钮、`previousPage`/`nextPage` 给翻页栏、`increase`/`decrease` 给计数）或删掉，最后 `apps/swipe_flow/lib` 和 `packages/live_ui/lib` 里每个名字至少有一处使用。
 5. 列出“同一字形多个用途、意思不同”的组（至少下面“现状”里的 4 组），每组给出保留或替换的建议和理由，写进 `README.md` 的“待选和决定”，交维护者定；维护者定了的才改字形。
 6. 门禁扫描范围扩到 `shared/`（或在测试里扫），锁住第 1、2 条。
-7. 门禁通过；`live_ui`、`apps/swipe_world` 全部测试通过。
+7. 门禁通过；`live_ui`、`apps/swipe_flow` 全部测试通过。
 
 ## 现状（读代码得出，写文件:行）
 
 - `packages/live_ui/lib/src/icons/app_icons.dart`：483 个 `static const IconData`，346 个字形；按区域分节（首页外壳 `:13`、直播间 `:84` 起、录制中心 `:312`、切换直播间 `:1523`）。对照表测试 `packages/live_ui/test/design_system_test.dart:18` 起（`newWindow` 在 `:50` 写的是 `Icons.open_in_new_rounded`）。
 - `live_ui` 组件里直接写的图标（22 处）：`count_button.dart:191`（`remove_rounded`）、`:198`（`add_rounded`）；`jump_buttons.dart:118`（`arrow_upward/downward_rounded`）；`app_chip.dart:28`（`check_rounded`）；`status_banner.dart:82`（`info_outline_rounded`）、`:88`（`warning_amber_rounded`）、`:94`（`error_outline_rounded`）、`:171`（`close_rounded`）、`:177`（`chevron_right_rounded`）；`status_view.dart:139-142`（`live_tv`、`error_outline`、`lock_outline`、`wifi_off`）、`:324`（`login_rounded`、`refresh_rounded`）；`qr_code_widget.dart:155`（`refresh_rounded`）、`:162`（`check_circle_outline_rounded`）、`:166`（`error_outline_rounded`）；`settings_row.dart:598`（`expand_more`/`chevron_right`）、`:1144`（`search_rounded`）、`:1150`（`close_rounded`）；`avatar.dart:59`（`person_rounded`）；`color_picker.dart:395`（`check_rounded`）。已有同用途名字的：`AppIcons.decrease`/`increase`（`:1348`、`:1351`）、`toTop`/`toBottom`（`:567`、`:570`）、`selected`（`:175`）、`close`（`:262`）、`info`（`:525`）、`warning`（`:336`）。
-- `shared/` 里：`apps/swipe_world/lib/shared/rooms/paging.dart:188`（`Icons.arrow_back_ios_new_rounded`，12）、`:204`（`Icons.arrow_forward_ios_rounded`，12）、`:237`（`Icons.arrow_drop_down_rounded`，18）；`AppIcons.previousPage`/`nextPage`（`app_icons.dart:584`、`:587`）是 `chevron_left/right_rounded`，没人用。
+- `shared/` 里：`apps/swipe_flow/lib/shared/rooms/paging.dart:188`（`Icons.arrow_back_ios_new_rounded`，12）、`:204`（`Icons.arrow_forward_ios_rounded`，12）、`:237`（`Icons.arrow_drop_down_rounded`，18）；`AppIcons.previousPage`/`nextPage`（`app_icons.dart:584`、`:587`）是 `chevron_left/right_rounded`，没人用。
 - 门禁：`tools/gate/check_ui_structure.py` 的 `scan` 只看 `lib/features/**` 和 `lib/tv/**`。
-- `newWindow`：`app_icons.dart:289`；用在 `apps/swipe_world/lib/features/live_play/buttons/room_menu_button.dart:300`（文字还是 `open_room_in_new_window`“在新窗口播放此直播间”，A16.1 记录说新文字 `open_in_new_window`“在新窗口打开”已加好、由直播间改）；`newPlayerWindow`（`:68`，`Icons.add_to_photos_outlined`）首页菜单在用。
+- `newWindow`：`app_icons.dart:289`；用在 `apps/swipe_flow/lib/features/live_play/buttons/room_menu_button.dart:300`（文字还是 `open_room_in_new_window`“在新窗口播放此直播间”，A16.1 记录说新文字 `open_in_new_window`“在新窗口打开”已加好、由直播间改）；`newPlayerWindow`（`:68`，`Icons.add_to_photos_outlined`）首页菜单在用。
 - 没人用的名字（只在 `app_icons.dart` 里出现，括号是只在测试里出现）：`chatListStyle`（`:219`）、`pausedOverlay`（`:257`）、`recordQueued`（`:301`）、`recordReconnecting`（`:304`）、`recordFailed`（`:310`）、`miniPlay`（`:486`，测试）、`miniPause`（`:489`，测试）、`loginRequired`（`:537`）、`hiddenNote`（`:564`）、`toBottom`（`:570`）、`previousPage`（`:584`）、`nextPage`（`:587`）、`allPlatforms`（`:950`）、`decrease`（`:1348`，测试）、`increase`（`:1351`，测试）。
 - 意思不同却同一字形的组：`Icons.open_in_new_rounded` = `openExternal`（`:184`）、`newWindow`（`:289`）、`enterRoom`（`:327`）；`Remix.tv_2_line` = `cast`（`:116`）、`changeRoom`（`:634`）、`guide`（`:679`）、`uiMode`（`:846`）；`Remix.cloud_line` = `backup`（`:65`）、`webDav`（`:755`）、`settingsBackup`（`:811`）；`Remix.heart_3_line` = `homeFavorites`（`:16`）、`followHeart`（`:96`）、`unfollow`（`:283`）、`settingsPreferPlatform`（`:1211`）。
 
@@ -45,8 +45,8 @@
 
 ## 范围
 
-- 可以改：`packages/live_ui/lib/src/icons/`、`packages/live_ui/lib/src/widgets/`（只换图标的写法）、`packages/live_ui/test/`；`apps/swipe_world/lib/shared/rooms/paging.dart`；`tools/gate/check_ui_structure.py` 和 `tools/gate/ui_baseline.json`（扩到 `shared/`）；本文件夹的 `README.md`（“待选和决定”）和 `record.md`。
-- 不能改：`apps/swipe_world/lib/features/`（直播间菜单的文字和顺序归直播间任务；页面已经 0 处）；`apps/swipe_world/lib/tv/` 和 `TvIcons`（A17）；任何字形（第 3 条和维护者定了的除外）；版本号、`assets/version.json`、`assets/releases.json`。
+- 可以改：`packages/live_ui/lib/src/icons/`、`packages/live_ui/lib/src/widgets/`（只换图标的写法）、`packages/live_ui/test/`；`apps/swipe_flow/lib/shared/rooms/paging.dart`；`tools/gate/check_ui_structure.py` 和 `tools/gate/ui_baseline.json`（扩到 `shared/`）；本文件夹的 `README.md`（“待选和决定”）和 `record.md`。
+- 不能改：`apps/swipe_flow/lib/features/`（直播间菜单的文字和顺序归直播间任务；页面已经 0 处）；`apps/swipe_flow/lib/tv/` 和 `TvIcons`（A17）；任何字形（第 3 条和维护者定了的除外）；版本号、`assets/version.json`、`assets/releases.json`。
 
 ## 方案和阶段
 
@@ -81,9 +81,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/A01.3` 或本机工作区；提交信息以 `[A01.3]` 开头（英文）；不推 master。
-- 提交前：`packages/live_ui`、`apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；根目录 `python3 tools/gate/check_ui_structure.py`、`python3 tools/docs/docs.py --check`。
+- 提交前：`packages/live_ui`、`apps/swipe_flow` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；根目录 `python3 tools/gate/check_ui_structure.py`、`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

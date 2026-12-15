@@ -3,7 +3,7 @@
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A15-小页面/A15.1-工具箱/README.md](README.md)（第 1 版，用户已确认；Y1、Y2 按建议 A）；计划书 [specs/UI.md](../../../specs/UI.md) 第 3、5、7–10 节
 - 一并处理的跨任务待同步：A17.5 → A15.1（链接放映和工具箱用同一份“支持解析列表”）
-- 改动的目录：`apps/swipe_world/lib/features/toolbox/`、`apps/swipe_world/lib/shared/links/`（新）、`packages/live_ui`（只加图标）、门禁基线、文档。没有改原生部分，没有构建 APK
+- 改动的目录：`apps/swipe_flow/lib/features/toolbox/`、`apps/swipe_flow/lib/shared/links/`（新）、`packages/live_ui`（只加图标）、门禁基线、文档。没有改原生部分，没有构建 APK
 
 ## 逐条对照
 
@@ -25,7 +25,7 @@
 |---|---|---|
 | 手机竖屏、横屏 | ✅ | 同一列；横屏最宽 720 |
 | 宽屏（平板、Windows、Linux） | ✅ | 最宽 720 居中；粘贴、清除按钮悬停有说明 |
-| 电视 | — | 不适用（SwipeWorld_TV 没有这一页）；电视的链接放映（A17.5）开发时用 `SupportedPlatformsCard`/`linkPlatforms` |
+| 电视 | — | 不适用（SwipeFlow_TV 没有这一页）；电视的链接放映（A17.5）开发时用 `SupportedPlatformsCard`/`linkPlatforms` |
 | 苹果平台 | — | iOS 读剪贴板时系统提示，照常 |
 
 ## 偏差

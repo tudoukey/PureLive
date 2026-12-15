@@ -11,7 +11,7 @@
   - 聊天帧 `danmaku/S06-live`（D01 用）。
 - 参考：
   - 归档 v4 的 YouTube 适配器和规格（`spec/sites/youtube.md`）。规格没有 REG-YOUTUBE 条目，只有 §10“踩过的坑”三条（见“回归条目的覆盖”）；
-  - SwipeWorld_TV `lib/platforms/youtube/`：与 v3 逐行相同，只改了导入路径和两处可空标注（`onlineViewers: current ?? ''`），没有行为修复（对照笔记 `small_diffs.txt`、`sub_B.md` 的 youtube 一节）。
+  - SwipeFlow_TV `lib/platforms/youtube/`：与 v3 逐行相同，只改了导入路径和两处可空标注（`onlineViewers: current ?? ''`），没有行为修复（对照笔记 `small_diffs.txt`、`sub_B.md` 的 youtube 一节）。
 
 照 E01.1 哔哩哔哩：解析写成纯函数，请求编排单独一层，用样本对照 v3 的输出，差异逐条说明。用户能看到的状态、分组、画质名称和顺序、列表内容都按 v3；修好但会改变这些内容的地方，列入“后续升级候选”；关注刷新和列表的请求不比 v3 多。
 

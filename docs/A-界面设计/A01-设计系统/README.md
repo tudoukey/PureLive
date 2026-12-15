@@ -8,7 +8,7 @@
   - `packages/live_ui/lib/src/theme/` 的 `live_theme.dart`（主题、组件主题、字体、字号）、`text_styles.dart`（3.x 的命名文字样式、文字缩放）、`live_colors.dart`（画面上的颜色、语义色、纯黑、色板）、`dynamic_color.dart`（系统色板）；`tv_colors.dart` 的文件在这里，内容由 A17.1 定。
   - `packages/live_ui/lib/src/icons/` 全部（`AppIcons`、`CustomIcons`、`DanmakuIcon`、`PlatformLogos`、`TvIcons`）和资源 `packages/live_ui/assets/fonts/CustomIcons.ttf`、`assets/images/video/danmu_open.svg`、`danmu_close.svg`、`danmu_setting.svg`、`assets/platforms/*.png`（36 张）。
   - `packages/live_ui/lib/src/scope.dart`：组件要的文字（`LiveUiStrings`）和设置（`LiveUiConfig`）。
-  - 应用里把设置变成主题的一段：`apps/swipe_world/lib/app/app.dart:153-250`、`apps/swipe_world/lib/i18n/i18n.dart:107`、`apps/swipe_world/lib/app/fonts.dart`（下载字体的注册）。
+  - 应用里把设置变成主题的一段：`apps/swipe_flow/lib/app/app.dart:153-250`、`apps/swipe_flow/lib/i18n/i18n.dart:107`、`apps/swipe_flow/lib/app/fonts.dart`（下载字体的注册）。
   - 门禁“界面结构”的第 2 条（`features/`、`tv/` 不直接写 `Color(0x…)`、`Colors.*`、`Icons.*`、`Remix.*`）：`tools/gate/check_ui_structure.py`、`tools/gate/ui_baseline.json`。
 - 不包括（归哪里）：
   - `theme/motion.dart`（弹簧、快滑阈值）→ [A03](../A03-动效和手感/README.md)；`theme/grid_columns.dart`（宽度分档、网格列数）→ [A04](../A04-尺寸和适配/README.md)。
@@ -29,7 +29,7 @@
 ```text
 设置（packages/live_store/lib/src/settings/settings.dart：themeMode、themeColorSwitch :155、enableDynamicTheme :150、
       pureBlackTheme :165、fontSize* :204 起、fontFamilyName :249、textScaleFactor :200、loadingStyle :192 …）
-  → apps/swipe_world/lib/app/app.dart:153-185  watchSetting → ThemeMode、种子色 parseThemeColor（:269）、LiveFontSizes、
+  → apps/swipe_flow/lib/app/app.dart:153-185  watchSetting → ThemeMode、种子色 parseThemeColor（:269）、LiveFontSizes、
                                               resolveAppFontFamily、LiveUiConfig（文字 _strings.ui = i18n.dart:107）
   → :187-208  LiveDynamicColorBuilder（系统色板已转成 Flutter 的 ColorScheme）→ LiveTheme(...).light / .dark
   → :209-222  MaterialApp.router(theme, darkTheme, themeMode；电视固定深色)
@@ -61,10 +61,10 @@
 | `packages/live_ui/lib/src/icons/platform_logo.dart` | `PlatformLogos`（`:6`，7 个平台 id 的标志路径，不认识的给 `app.png`）、`PlatformLogo`（`:34`） |
 | `packages/live_ui/lib/src/icons/tv_icons.dart` | `TvIcons`（`:9`）：电视外壳的 49 个用途名（A17.1） |
 | `packages/live_ui/lib/src/scope.dart` | `LiveUiStrings`（`:9`，组件用到的 35 条文字，`zh`、`en` 是 3.x 原文）；`ImageHeadersResolver`（`:213`）；`LiveUiConfig`（`:218`，文字、加载样式和颜色、图片缓存、请求头、缓存代数）；`LiveUiScope`（`:289`） |
-| `apps/swipe_world/lib/app/app.dart` | `:153-185` 读外观设置；`:187-222` 建主题和 `MaterialApp`；`:223-250` 根部的桥接、刷新率、桌面框、`LiveUiScope`、文字缩放；`parseThemeColor`（`:269`）；`AppScrollBehavior`（`:283`，归 A03） |
-| `apps/swipe_world/lib/i18n/i18n.dart` | `:107` 把当前语言的翻译交给 `LiveUiStrings` |
-| `apps/swipe_world/lib/app/fonts.dart` | 下载字体的注册（`resolveAppFontFamily` 用的 `registered`） |
-| `apps/swipe_world/lib/app/launch_failure.dart` | `:74-75` 启动失败页用默认 `LiveTheme()` |
+| `apps/swipe_flow/lib/app/app.dart` | `:153-185` 读外观设置；`:187-222` 建主题和 `MaterialApp`；`:223-250` 根部的桥接、刷新率、桌面框、`LiveUiScope`、文字缩放；`parseThemeColor`（`:269`）；`AppScrollBehavior`（`:283`，归 A03） |
+| `apps/swipe_flow/lib/i18n/i18n.dart` | `:107` 把当前语言的翻译交给 `LiveUiStrings` |
+| `apps/swipe_flow/lib/app/fonts.dart` | 下载字体的注册（`resolveAppFontFamily` 用的 `registered`） |
+| `apps/swipe_flow/lib/app/launch_failure.dart` | `:74-75` 启动失败页用默认 `LiveTheme()` |
 | `packages/live_ui/lib/src/theme/metrics.dart` | `AppRadii`（卡片 16、按钮 12、文字按钮 8、列表行 12、输入框 12、对话框 24、小菜单 8、芯片 8、面板顶角和侧边 16）、`AppDurations`（100、150、200、300 毫秒），A01.2 |
 | `tools/gate/check_ui_structure.py`、`tools/gate/ui_baseline.json` | 第 2 条：`features/**`、`tv/**` 不直接写颜色和图标（`scan` `:36`）；基线 `raw_styles` 现在是空的（0 处） |
 

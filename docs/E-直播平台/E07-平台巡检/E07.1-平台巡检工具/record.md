@@ -14,12 +14,12 @@
 | 验收 3 `patrol` 命令 | 做了 | 平台名、`--domestic`、`--overseas`、`--all`、`--proxy`、`--danmaku`、`--out`、`--json`；退出码 0/1/64 |
 | 验收 4 报告格式和隐私 | 做了 | 见下“报告” |
 | 验收 5 单元测试 | 做了 | 58 个，全部用假的 `LiveSite`、`LiveHttp`，`head()` 只连本机回环 |
-| 验收 6 跑一遍 | 做了 | 34 个平台都有结果（国内直连，海外经本机代理 127.0.0.1:7897，即 `swipeworld-env.sh` 里的代理）；失败项都有去向，见“第一轮” |
+| 验收 6 跑一遍 | 做了 | 34 个平台都有结果（国内直连，海外经本机代理 127.0.0.1:7897，即 `swipeflow-env.sh` 里的代理）；失败项都有去向，见“第一轮” |
 
 ## 做了什么
 
 - `bin/live_cli.dart`：`CommandRunner` 注册 `probe`、`patrol`，保留归档的 `exit(exitCode)`。
-- `lib/src/sites.dart`：34 个平台的工厂表（参数照 `apps/swipe_world/lib/app/platforms.dart` 的默认值：空的 `MemoryCookieVault`、`preferH264` 默认开、Twitch 不给后备、Kick 的接口用 dart:io）、弹幕连接表（同 `buildDanmakuRegistry`，设置取默认）、`patrolProxyPolicy`（国内一律直连，海外走 `--proxy`，`FixedProxyPolicy(perSite: …)`）。
+- `lib/src/sites.dart`：34 个平台的工厂表（参数照 `apps/swipe_flow/lib/app/platforms.dart` 的默认值：空的 `MemoryCookieVault`、`preferH264` 默认开、Twitch 不给后备、Kick 的接口用 dart:io）、弹幕连接表（同 `buildDanmakuRegistry`，设置取默认）、`patrolProxyPolicy`（国内一律直连，海外走 `--proxy`，`FixedProxyPolicy(perSite: …)`）。
 - `lib/src/probe/probe_command.dart`：按现在的接口重写归档的探针：链接经 `LinkParser` → `getRoomDetail` → `discoverPlayQualities` → `resolvePlayUrls` → 每条线路开头 64 KB。
 - `lib/src/patrol/`：`targets.dart`（对象表）、`checks.dart`（`PlatformPatrol`，P1～P13 每项一个方法；错误转成说明；每项超时；遇到 `RiskControl` 停这个平台）、`media.dart`（`head()` 经 `LiveHttp.open` 读够 64 KB 就断开，`container()` 识别 FLV、`#EXTM3U`、TS、fMP4、DASH、HTML）、`danmaku.dart`（P13 只听不发）、`report.dart`（Markdown、JSON、`redact`、`scrub`）、`patrol_command.dart`（参数和 `runPatrol`，网络、媒体、链接、弹幕都能注入）。
 - 和归档的不同：归档的 `fixture`、`danmaku`、`lease`、`record`、`remux` 命令没有取回（任务书范围外）；`head()` 不再自己开 `HttpClient`，走 `IoLiveHttp`，所以代理规则和请求头与应用一致。

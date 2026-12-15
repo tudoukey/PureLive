@@ -10,7 +10,7 @@
 | 编号 | 做了没有 | 偏差和原因 |
 |---|---|---|
 | c1 清单 | 做了 | `packages/*/lib`（不含注释）带中文的字面量 501 个（任务书写 423 个，之后各平台任务又加了）：A 44、B 153、C 23、D 244、留下没做 37，逐条见下文“清单”。对照了 3.x 平台层的 96 个键：用得上的沿用 3.x 键名（如 `chzzk_time_machine_notice`、`fc2live_category_*`、`tiktok_quality_*`），3.x 没有的新起（如 `pandalive_fans_notice`、`kick_category_*`、`quality_name_*`） |
-| c2 做法 | 做了，按 A | 平台层不改：`live_core`、`live_danmaku` 仍写中文（关注、备份、录制存的都是中文，不迁移数据）。应用新增 `apps/swipe_world/lib/shared/rooms/platform_texts.dart`：三张“中文常量 → 键”的表，表里直接引用适配器的常量（`ChzzkApi.adultNotice`、`PandaLiveApi.areaNames['talk']` 等，不按文字猜），加三个显示函数。只在 `live_danmaku` 的 Kick 加了一个常量 `KickDanmakuProtocol.streamEndedNotice`（原来写在代码里的“直播已结束”），文字不变 |
+| c2 做法 | 做了，按 A | 平台层不改：`live_core`、`live_danmaku` 仍写中文（关注、备份、录制存的都是中文，不迁移数据）。应用新增 `apps/swipe_flow/lib/shared/rooms/platform_texts.dart`：三张“中文常量 → 键”的表，表里直接引用适配器的常量（`ChzzkApi.adultNotice`、`PandaLiveApi.areaNames['talk']` 等，不按文字猜），加三个显示函数。只在 `live_danmaku` 的 Kick 加了一个常量 `KickDanmakuProtocol.streamEndedNotice`（原来写在代码里的“直播已结束”），文字不变 |
 | c3 公告和说明（A） | 做了 | `platformNotice(text)` 按行换：适配器写的行换成当前语言，平台自己的行（主播公告）原样；带数值的一条（小红书“显示 N 人看过”）按模板换。接在直播间详情的公告（`room_details.dart`）、没有弹幕时聊天区的公告（`chat_list.dart`） |
 | c4 分区名、画质名、弹幕系统提示（B、C） | 做了大部分 | 分区名 `platformAreaName(platform, name)` 按平台查（同一个“游戏”，PandaTV 的换、国内平台的不换）：接在分区卡片和分区页标题（`areaDisplayName`）、分类标签（`platform_areas_view.dart`）、分区页副标题、直播间顶栏和详情的分区、换台列表。画质名 `platformQualityName(name)`：共用的画质名（`LiveQualityLabel` 的“原画、蓝光、超清……”）和适配器自己起的（“自适应 HLS”“HLS（推荐）”等），`原画 · FLV` 这种逐段换；接在画质按钮和菜单、画质与线路面板（含投屏说明）、多屏的画质菜单和“已降到某画质”提示。弹幕系统提示在 `ChatLine.notice` 换（猫耳 PK 提示、B 站警告和切断、17LIVE 暂停和恢复、Kick 直播结束、Twitch Cookie 失效、niconico 评论解锁）。带参数的弹幕行和画质名没做，见“留给以后” |
 
@@ -20,8 +20,8 @@
 
 ## 改了哪些文件
 
-- 新：`apps/swipe_world/lib/shared/rooms/platform_texts.dart`（表和 `platformNotice`、`platformAreaName`、`platformQualityName`）。
-- 显示处（每处只改取文字的那一行）：`features/live_play/layout/room_details.dart`、`features/live_play/danmaku/chat_list.dart`、`features/live_play/danmaku/chat_feed.dart`、`features/live_play/layout/room_header.dart`、`features/live_play/switch_room/room_switch_tiles.dart`、`features/live_play/buttons/stream_menu.dart`、`features/live_play/dialogs/stream_dialogs.dart`、`features/areas/areas_common.dart`、`features/areas/platform_areas_view.dart`、`features/area_rooms/area_rooms_page.dart`、`features/multiview/widgets/cell_controls.dart`、`features/multiview/widgets/focus_bar.dart`、`features/multiview/logic/multiview_controller.dart`（都在 `apps/swipe_world/lib/` 下）。
+- 新：`apps/swipe_flow/lib/shared/rooms/platform_texts.dart`（表和 `platformNotice`、`platformAreaName`、`platformQualityName`）。
+- 显示处（每处只改取文字的那一行）：`features/live_play/layout/room_details.dart`、`features/live_play/danmaku/chat_list.dart`、`features/live_play/danmaku/chat_feed.dart`、`features/live_play/layout/room_header.dart`、`features/live_play/switch_room/room_switch_tiles.dart`、`features/live_play/buttons/stream_menu.dart`、`features/live_play/dialogs/stream_dialogs.dart`、`features/areas/areas_common.dart`、`features/areas/platform_areas_view.dart`、`features/area_rooms/area_rooms_page.dart`、`features/multiview/widgets/cell_controls.dart`、`features/multiview/widgets/focus_bar.dart`、`features/multiview/logic/multiview_controller.dart`（都在 `apps/swipe_flow/lib/` 下）。
 - `packages/live_danmaku/lib/src/sites/kick.dart`：`streamEndedNotice` 常量。
 - 翻译：两份文件各加 138 个键（zh 2693 个、en 2693 个），按键名排序、4 空格缩进。
 
@@ -33,8 +33,8 @@
 
 ## 测试
 
-- 新增 `apps/swipe_world/test/shared/platform_texts_test.dart`（3 个）：表里每个键两份文件都有、zh 等于适配器的常量、en 没有中文、键和文字一一对应；表覆盖适配器自己的词表（`Fc2LiveApi.noticeText`、`NiconicoApi.noticeText`、`PandaLiveApi.areaNames`、`KickApi.categoryNames`、`ChzzkApi.categoryTypeNames`、`SeventeenLiveApi.regions`、`TikTokApi.qualityNames`、`LiveMeApi.qualityNames`、`Fc2LiveApi.tierQualities`、猫耳的 PK 表等，以后加词忘了加键会失败）；英文界面换、平台自己的行不换、国内平台同名分区不换、中文界面全部原样。
-- 新增 `apps/swipe_world/test/features/live_play/platform_texts_room_test.dart`（1 个界面测试）：英文界面进 PandaTV 直播间，画质按钮是 “Source”，聊天区的“直播已结束”是英文，详情里的成人公告是英文、主播自己的公告原样、分区是 “Talk”。
+- 新增 `apps/swipe_flow/test/shared/platform_texts_test.dart`（3 个）：表里每个键两份文件都有、zh 等于适配器的常量、en 没有中文、键和文字一一对应；表覆盖适配器自己的词表（`Fc2LiveApi.noticeText`、`NiconicoApi.noticeText`、`PandaLiveApi.areaNames`、`KickApi.categoryNames`、`ChzzkApi.categoryTypeNames`、`SeventeenLiveApi.regions`、`TikTokApi.qualityNames`、`LiveMeApi.qualityNames`、`Fc2LiveApi.tierQualities`、猫耳的 PK 表等，以后加词忘了加键会失败）；英文界面换、平台自己的行不换、国内平台同名分区不换、中文界面全部原样。
+- 新增 `apps/swipe_flow/test/features/live_play/platform_texts_room_test.dart`（1 个界面测试）：英文界面进 PandaTV 直播间，画质按钮是 “Source”，聊天区的“直播已结束”是英文，详情里的成人公告是英文、主播自己的公告原样、分区是 “Talk”。
 - “改之前会失败”的验证：把显示处的改动撤掉（表和翻译保留）跑界面测试，在画质按钮一步就失败（找不到 “Source”）；恢复后通过。
 - Z05.1 的检查同时通过：新键都在 `platform_texts.dart` 里用引号写出，算“有人用”。
 - `packages/live_danmaku`：format、`dart analyze --fatal-infos`、`dart test` 全过（1595 个）；应用：format、`dart analyze --fatal-infos`、全部 `flutter test` 1012 个全过（原 1008 + 新 4）。

@@ -36,10 +36,10 @@
 
 ## 验证
 
-- 自动测试：现在 `apps/swipe_world/test/features/popular/popular_test.dart` 19 个（之后 A09.2、P02、P05、M13.16 加的）；`test/shared/room_lists_test.dart` 2 个。
+- 自动测试：现在 `apps/swipe_flow/test/features/popular/popular_test.dart` 19 个（之后 A09.2、P02、P05、M13.16 加的）；`test/shared/room_lists_test.dart` 2 个。
 - 真机：当时没装机。S02.2 冒烟（[记录](../../../S-质量和验证/S02-真机验证/S02.2-K90冒烟/record.md)）看过“热门：哔哩哔哩列表、卡片、热度、到底部按钮”，通过；切平台、下拉刷新在 S02.3 走过。移动网络提示、刷新失败横幅、电脑页码栏没有真机记录（见[子分类说明](../README.md)“已知问题”）。
 
 ## 留下的问题
 
 - record.md“留给后续”现在的去向：系统分享面板 → O03.1（完成）；移动网络提示和断网检查 → O03.1 加了 `connectivity_plus`、`MobileDataNotice`（完成，但只在刷新时查，见子分类“已知问题”第 1 条）；开播时间 → `roomClockProvider`（完成）；卡片、菜单、取数挪到共享位置 → I01.2（完成）；分区页的说明原文 → 还是 `*_directory_scope` 原文（`area_rooms_page.dart:96`），热门用改写的 `popular_scope_*`；标签的编辑和删除 → 标签管理页（I07.1、A09.10）。
-- `SwipeWorldScrollPhysics` 当 `parent` 时没有边界 → I01.2 已修（`live_ui/test/scrolling_test.dart`）。
+- `SwipeFlowScrollPhysics` 当 `parent` 时没有边界 → I01.2 已修（`live_ui/test/scrolling_test.dart`）。

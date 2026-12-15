@@ -26,9 +26,9 @@
 - `packages/live_ui/lib/src/widgets/scrollable_tab_bar.dart`（`endFade`、`ScrollableTabBarState.fadesEnd`）
 - `packages/live_ui/lib/src/widgets/jump_buttons.dart`
 - `packages/live_ui/lib/src/widgets/adaptive_panel.dart`（`openHeight`）
-- `apps/swipe_world/lib/features/popular/popular_page.dart`（渐隐、面板高度、`PlatformPicker.heightOf`、`platformPickerOpenHeight`）
-- `apps/swipe_world/lib/features/areas/areas_page.dart`（渐隐）
-- `apps/swipe_world/lib/features/search/search_widgets.dart`（“全部”芯片）
+- `apps/swipe_flow/lib/features/popular/popular_page.dart`（渐隐、面板高度、`PlatformPicker.heightOf`、`platformPickerOpenHeight`）
+- `apps/swipe_flow/lib/features/areas/areas_page.dart`（渐隐）
+- `apps/swipe_flow/lib/features/search/search_widgets.dart`（“全部”芯片）
 - 翻译：`popular_all_platforms_hint` 的 zh、en 改短（不再用 `{count}`）
 
 ## 新设置、翻译键、门禁基线
@@ -38,7 +38,7 @@
 ## 测试
 
 - 新增 3 个、改了 3 个：`live_ui` `components_test.dart`（没滚动时两个都不显示、滚动后显示；回到已滚动的列表立即显示）；`popular_test.dart`（393 宽 24 个平台：标签条渐隐、滚到头不渐隐、没滚动没有悬浮按钮、滚动后有；全部平台面板顶边在 29%、说明一行、往上拉到顶、点平台关闭；2 个平台时按内容高）；`search_test.dart`（“全部”是四宫格、不加勾）。
-- 通过：`live_ui` 全部 185 个；`apps/swipe_world` 的 popular、search、areas、favorite、history、i18n 测试。
+- 通过：`live_ui` 全部 185 个；`apps/swipe_flow` 的 popular、search、areas、favorite、history、i18n 测试。
 
 ## 真机上要看的
 

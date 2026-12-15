@@ -8,7 +8,7 @@
 - 样本：`fixtures/douyin`，21 个真实接口录制（2026-09-27，匿名），来自归档，每个附有 v3 解析器的冻结输出 `expected.json`。弹幕样本 `fixtures/douyin/danmaku/S13-live` 一起复制，D01 使用。
 - 参考：
   - 归档 v4 的抖音适配器和规格（`spec/sites/douyin.md`，回归条目 REG-DOUYIN-001～020）；
-  - SwipeWorld_TV `9fb40418`，对照笔记 `notes/tvcore/douyin_diff.txt`：约 1.2 万行里约 9400 行是弹幕的 protobuf 代码，其余与 v3 的差别是去掉桥接、注释改英文、文字多语言化，行为上的修复只有两处，都已采用（见“与 v3 的有意差异”第 5、6 条）。
+  - SwipeFlow_TV `9fb40418`，对照笔记 `notes/tvcore/douyin_diff.txt`：约 1.2 万行里约 9400 行是弹幕的 protobuf 代码，其余与 v3 的差别是去掉桥接、注释改英文、文字多语言化，行为上的修复只有两处，都已采用（见“与 v3 的有意差异”第 5、6 条）。
 
 ## 做法
 

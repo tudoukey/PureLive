@@ -18,7 +18,7 @@ pl_shot 01               # verify/01.jpg，宽 540
 | 变量 | 默认 | 说明 |
 |---|---|---|
 | `PL_DEVICE` | 没有（退回 `D`） | `adb -s` 用的设备；两个都没设时所有函数拒绝 |
-| `PL_APP` | `com.tudoukey.swipeworld.dev` | 被测的包；设成 `com.tudoukey.swipeworld`（用户自己的 3.x 和正式包）时所有函数拒绝 |
+| `PL_APP` | `com.tudoukey.swipeflow.dev` | 被测的包；设成 `com.tudoukey.swipeflow`（用户自己的 3.x 和正式包）时所有函数拒绝 |
 | `PL_SHOTS` | `./verify` | 截图目录；做任务验证时放任务文件夹的 `verify/` |
 | `PL_BACK_XY` | `80 228` | `pl_home` 点的标题栏返回箭头位置（K90 竖屏） |
 | `PL_FRONT_WAIT` | `2` | `pl_front` 启动后等几秒再检查 |
@@ -53,7 +53,7 @@ pl_shot 01               # verify/01.jpg，宽 540
 ## 规矩和教训
 
 - **每次输入前检查前台。** 2026-09-25 点按落到了用户的哔哩哔哩个人页和输入法的短信验证码页；之后所有输入都先 `pl_need`。截图和读控件树也查：不截、不读别的应用的屏幕。取不到前台（通知栏拉下、权限弹窗、锁屏）一律当成“不是测试包”。不要绕开这些函数直接用 `adb shell input`。
-- **不碰用户的 3.x 和正式包**（D-019）：`com.tudoukey.swipeworld` 不输入、不安装、不卸载、不清数据。`pl_install` 只装 `.dev` 结尾的包。
+- **不碰用户的 3.x 和正式包**（D-019）：`com.tudoukey.swipeflow` 不输入、不安装、不卸载、不清数据。`pl_install` 只装 `.dev` 结尾的包。
 - **横屏时读控件树会锁住旋转。** 屏幕横着的时候 `uiautomator dump`（`pl_ui`、`pl_tapl`、`pl_ctl`、`pl_home`）会把 `user_rotation` 变成 3，之后手机一直横着。横屏检查做完要 `pl_rotation_reset`（`pl_ui` 发现不是 0 时会提示）；**测旋转时只用坐标点按**（`pl_tap`），不要读控件树，否则测到的是被锁住的方向。
 - **断网只拦新连接。** `pl_net off`（`cmd connectivity set-chain3-enabled true` 加 `set-package-networking-enabled false <包名>`）只拦新建的连接，已经打开的视频流会继续播。要测“断网后重连”，先断网再让应用重新建连接（切换直播间、重新进入），或者等平台自己断开。用完 `pl_net on`；`chain3` 留着开着没有影响，确认没有别人在用时可以 `adb -s <设备> shell cmd connectivity set-chain3-enabled false` 关掉。
 - **别的会话可能同时在用这台手机。** 开始前 `pl_check_others`；每条命令都带 `-s` 设备；控件树文件名带进程号，不和别人的冲突；全局设置（旋转、`wm size`、`wm density`）改了要改回来，不要改别人正在依赖的设置。
@@ -61,4 +61,4 @@ pl_shot 01               # verify/01.jpg，宽 540
 
 ## 测试
 
-`tools/gate/tests/test_device.py`：PATH 前面放假的 `adb`、`aapt2`，不连真实设备。覆盖：前台不是测试包时不发输入；`PL_APP` 是 `com.tudoukey.swipeworld` 时全部拒绝；`pl_install` 拒绝包名不对的 APK；按文字点的坐标；截图宽 540；`shellcheck`（装了才跑）。
+`tools/gate/tests/test_device.py`：PATH 前面放假的 `adb`、`aapt2`，不连真实设备。覆盖：前台不是测试包时不发输入；`PL_APP` 是 `com.tudoukey.swipeflow` 时全部拒绝；`pl_install` 拒绝包名不对的 APK；按文字点的坐标；截图宽 540；`shellcheck`（装了才跑）。

@@ -18,7 +18,7 @@
 
 ## 现状（读代码得出）
 
-- `apps/swipe_world/lib/features/live_play/local_interaction/logic/local_room_session.dart`：`LocalGiftShow`（`:13`）、`sendGift`（`_effectTimer?.cancel()` 后 `giftEffect.value = LocalGiftShow(message, ++_serial)`，3 秒后清空）、`effectDuration`。
+- `apps/swipe_flow/lib/features/live_play/local_interaction/logic/local_room_session.dart`：`LocalGiftShow`（`:13`）、`sendGift`（`_effectTimer?.cancel()` 后 `giftEffect.value = LocalGiftShow(message, ++_serial)`，3 秒后清空）、`effectDuration`。
 - `logic/local_interaction.dart` 的 `sendGift`（`count: 1`、文字“×1”、`data` 带 `giftId`、`price`、`count`、`big`、`effect`）。
 - `local_interaction/local_gift_effect.dart`：`LocalGiftLayer`（`:13`）、`LocalGiftBanner`（`:54`，进场 420 毫秒）。
 - 礼物格 `local_interaction_panel.dart`（`:225`、`:263`）。
@@ -49,7 +49,7 @@
 
 ## 测试
 
-- `apps/swipe_world/test/features/live_play/local_interaction_test.dart`（假时钟，间隔用秒）：3 秒内两次同一礼物 → 一个横幅 ×2、列表一行、币扣两次；第 4 秒再送 → 新横幅；减少动态时没有缩放动画；长按菜单的四档和变灰；送 10 个扣 10 倍；三种礼物排队依次播；第 6 个不出横幅。
+- `apps/swipe_flow/test/features/live_play/local_interaction_test.dart`（假时钟，间隔用秒）：3 秒内两次同一礼物 → 一个横幅 ×2、列表一行、币扣两次；第 4 秒再送 → 新横幅；减少动态时没有缩放动画；长按菜单的四档和变灰；送 10 个扣 10 倍；三种礼物排队依次播；第 6 个不出横幅。
 
 ## 真机验证（维护者在 K90 上做）
 
@@ -66,7 +66,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；`apps/swipe_world` 全部 `flutter test`；推送前 `bash tools/gate/gate.sh --all`。
+- `source ~/tools/swipeflow-env.sh`；`apps/swipe_flow` 全部 `flutter test`；推送前 `bash tools/gate/gate.sh --all`。
 - 分支 `ai/D08.4`；每个阶段一次提交，信息以 `[D08.4]` 开头（英文）；不推 master。
 
 ## 停下时（额度或时间不够）

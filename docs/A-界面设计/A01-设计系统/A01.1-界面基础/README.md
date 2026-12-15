@@ -20,7 +20,7 @@
 | — | 头像、网络图片（`CommonAvatar`、`LiveNetworkImage`） | 卡片、直播间顶栏、口令导入、多画面选房 | — | 图片、加载中、首字 |
 | — | 设置页积木（当时的 `buildGroupTitle`、`buildModernCard`、`buildSwitchTile`、`buildTile`、`buildSliderTile`、`CardTile`、`SectionTitle`、`MenuListTile`） | 所有设置页 | 竖屏、宽屏（最宽 960） | 开关、跳转、滑块、窄屏换行 |
 | — | 计数按钮、标签栏、二维码、`KeepAliveWrapper`、`EmoteText` | 弹幕设置、各标签页、设备同步、聊天 | — | 长按连加；滚轮横滚 |
-| — | 滚动（`SwipeWorldScrollPhysics`、`SwipeWorldBoundedScrollPhysics`、Windows 滚轮控制器） | 全部列表和标签条 | — | — |
+| — | 滚动（`SwipeFlowScrollPhysics`、`SwipeFlowBoundedScrollPhysics`、Windows 滚轮控制器） | 全部列表和标签条 | — | — |
 | — | 刷新率（`AdaptiveRefreshRateController`、`AdaptiveRefreshRateScope`） | Android 全应用 | — | 省电、均衡、性能三档 |
 | — | 图标（`CustomIcons` 字体、34 个平台标志 + 应用标志、再导出 `remixicon`） | 全应用 | — | 未知平台用应用标志 |
 
@@ -41,14 +41,14 @@
 | `widgets/widget_extensions.dart`、`section_listtile.dart`、`menu_button.dart` 的 `MenuListTile` | 455 + 61 + 18 | `widgets/settings_tiles.dart` | 见问题 3、4、5 |
 | `widgets/count_button.dart` | 205 | `widgets/count_button.dart` | 见问题 7 |
 | `widgets/scrollable_tab_bar.dart`、`qr_code_widget.dart`、`keep_alive_wrapper.dart` | 270 | 同名文件、`widgets/scrolling.dart` | 行为不变 |
-| `widgets/swipe_world_scroll_physics.dart`、`swipe_world_scroll_controller.dart` | 93 | `widgets/scrolling.dart` | 行为不变 |
+| `widgets/swipe_flow_scroll_physics.dart`、`swipe_flow_scroll_controller.dart` | 93 | `widgets/scrolling.dart` | 行为不变 |
 | `widgets/adaptive_refresh_rate_scope.dart` + `utils/latest_async_value_queue.dart` | 156 + 80 | `widgets/refresh_rate.dart` | 静态状态 → 应用持有的对象；平台调用注入；见问题 8 |
 | `widgets/custom_icons.dart` | 61 | `icons/custom_icons.dart` | 字体随包打包（`fontPackage: 'live_ui'`） |
 | `core/sites.dart` 的 `logoForId` 和 34 张标志 | — | `icons/platform_logo.dart`、`assets/platforms/<平台 id>.png` | 见问题 9 |
 | `widgets/menu_button.dart`（`MenuButton`）、`common_appbar_actions.dart`、`search_button.dart` | 182 | 不搬（I01.1 和页面任务） | 内容是路由跳转和设置项，属于首页外壳 |
 | `widgets/download_apk_dialog.dart`、`download_directory_dialog.dart`、`share_command_import_dialog.dart` | 953 | 不搬（页面任务） | 更新下载、分享口令导入的页面流程，依赖下载服务和房间模型 |
 
-- 被谁调用（3.x `lib/` 里本块以外的引用）：`AppTextStyles` 55 个文件 262 处；`buildTile` 95 处、`buildGroupTitle` 86 处、`buildModernCard` 74 处、`buildSwitchTile` 48 处、`buildSliderTile` 14 处；`SwipeWorldScrollPhysics` 61 处、`SwipeWorldBoundedScrollPhysics` 27 处；`AppStatusView` 37 处、`EmptyView` 11 处；`MenuButton` 16 处；`SectionTitle` 21 处；`RoomCard` 8 处；`createSwipeWorldScrollController`、`swipeWorldTabTransitionDuration` 各 8 处；`ScrollableTabBar` 6 处；`MyTheme` 8 处（`main.dart`、主题和字体设置）。`SearchButton`、`LinkButton`、`CupertinoSwitchListTile`、`buildMenuTile` 没有调用者（死代码，不搬）。
+- 被谁调用（3.x `lib/` 里本块以外的引用）：`AppTextStyles` 55 个文件 262 处；`buildTile` 95 处、`buildGroupTitle` 86 处、`buildModernCard` 74 处、`buildSwitchTile` 48 处、`buildSliderTile` 14 处；`SwipeFlowScrollPhysics` 61 处、`SwipeFlowBoundedScrollPhysics` 27 处；`AppStatusView` 37 处、`EmptyView` 11 处；`MenuButton` 16 处；`SectionTitle` 21 处；`RoomCard` 8 处；`createSwipeFlowScrollController`、`swipeWorldTabTransitionDuration` 各 8 处；`ScrollableTabBar` 6 处；`MyTheme` 8 处（`main.dart`、主题和字体设置）。`SearchButton`、`LinkButton`、`CupertinoSwitchListTile`、`buildMenuTile` 没有调用者（死代码，不搬）。
 - 问题（审查发现，每条都修了）：
 
 | # | 问题 | 位置（3.x） | 根因 | 处理 |
@@ -121,9 +121,9 @@
 | 客户端 | 怎么做 |
 |---|---|
 | Android 手机 | 同 3.x；刷新率三档只在 Android（`AdaptiveRefreshRateScope`，应用的 `apply` 调原生的刷新率接口） |
-| 宽屏（平板、Windows、Linux、iPad、macOS） | 同 3.x；Windows 字体默认微软雅黑（`resolveAppFontFamily`），滚轮用 Chromium 的平滑曲线（`createSwipeWorldScrollController`） |
+| 宽屏（平板、Windows、Linux、iPad、macOS） | 同 3.x；Windows 字体默认微软雅黑（`resolveAppFontFamily`），滚轮用 Chromium 的平滑曲线（`createSwipeFlowScrollController`） |
 | 电视 | 当时不涉及；电视的设计系统在 A17.1 |
-| 苹果平台差异 | 列表照 3.x 用 Bouncing（`SwipeWorldScrollPhysics`） |
+| 苹果平台差异 | 列表照 3.x 用 Bouncing（`SwipeFlowScrollPhysics`） |
 
 ## 待选和决定
 
@@ -143,7 +143,7 @@
 | 图片 | `CommonAvatar`、`LiveNetworkImage` |
 | 设置页积木 | `context.buildGroupTitle / buildModernCard / buildSwitchTile / buildTile / buildSliderTile`、`CardTile`、`settingsSliderTheme`、`SectionTitle`、`MenuListTile`、`settingsContentMaxWidth` |
 | 其他组件 | `CountButton`、`ScrollableTabBar`、`QrCodeWidget`、`KeepAliveWrapper`、`EmoteText`（`ChatSegment`） |
-| 滚动 | `SwipeWorldScrollPhysics`、`SwipeWorldBoundedScrollPhysics`、`createSwipeWorldScrollController`、`SwipeWorldRouteScrollScope`、`swipeWorldTabTransitionDuration` |
+| 滚动 | `SwipeFlowScrollPhysics`、`SwipeFlowBoundedScrollPhysics`、`createSwipeFlowScrollController`、`SwipeFlowRouteScrollScope`、`swipeWorldTabTransitionDuration` |
 | 刷新率 | `AdaptiveRefreshRateController`、`AdaptiveRefreshRateScope`、`RefreshRateMode` |
 | 图标 | `CustomIcons`（3.x 的图标字体，随包打包）、`PlatformLogos` / `PlatformLogo`（34 个平台标志 + 应用标志）、再导出 `remixicon`（3.x 页面用了 454 处） |
 
@@ -158,7 +158,7 @@
 
 - 交给其他任务的部分：
   - **J02.1（设置存储）**：主题模式、主题色、动态取色开关、字体大小和字体、加载样式和颜色、卡片外观（每种屏幕一份和预设记忆）的读写和迁移；`RoomCardAppearance.fromJson/toJson` 可直接用。
-  - **I01.1（应用骨架）**：`MaterialApp` 用 `LiveDynamicColorBuilder` + `LiveTheme(...).light/.dark` + `themeMode`；`builder` 里放 `LiveUiScope`、`MaterialUiThemeBridge`、Android 的 `AdaptiveRefreshRateScope`（控制器的 `apply` 调原生的刷新率接口）、文字缩放；`MenuButton`、`CommonAppBarActions`（路由菜单）；`MyCustomScrollBehavior`（在 3.x `desktop_manager.dart`）用 `SwipeWorldScrollPhysics`；应用的 `pubspec.yaml` 要有 `uses-material-design: true`。
+  - **I01.1（应用骨架）**：`MaterialApp` 用 `LiveDynamicColorBuilder` + `LiveTheme(...).light/.dark` + `themeMode`；`builder` 里放 `LiveUiScope`、`MaterialUiThemeBridge`、Android 的 `AdaptiveRefreshRateScope`（控制器的 `apply` 调原生的刷新率接口）、文字缩放；`MenuButton`、`CommonAppBarActions`（路由菜单）；`MyCustomScrollBehavior`（在 3.x `desktop_manager.dart`）用 `SwipeFlowScrollPhysics`；应用的 `pubspec.yaml` 要有 `uses-material-design: true`。
   - **页面任务**（当时的页面模块，后来在 C01.1、I02～I05、A09.1 等）：卡片的长按菜单（关注、标签、分享）、`FollowButton`、关注确认框；把 `LiveRoom` 换成 `RoomCardData`（观众数格式化、受限文字）；更新下载框、下载目录框、分享口令导入框；B-11、B-12～B-14 的接入。
   - **图片地址规范化和请求头**：3.x 的 `normalizeNetworkImageUrl`、`networkImageHeaders` 由应用实现后放进 `LiveUiConfig.imageHeaders`，地址在建 `RoomCardData` 时规范化。
 - 依赖变化：新增（当时都是最新稳定版）`cached_network_image 4.0.4`、`flutter_cache_manager 3.4.5`、`dynamic_color 2.1.0`、`material_ui 1.5.0`、`flutter_spinkit 5.2.2`、`loading_animation_widget 1.3.0`、`loading_indicator 4.0.2`、`qr 4.0.0`、`remixicon 4.9.3`、`scroll_animator 0.3.0`；开发依赖 `flutter_test`、`very_good_analysis 11.0.0`。去掉 `syncfusion_flutter_sliders`（专有许可证，P5）。根 `pubspec.yaml` 加了 `dependency_overrides: test_api: 0.7.14`：这是第一个 Flutter 成员，Flutter 3.47.5 的 `flutter_test` 固定 `test_api 0.7.12`，而纯 Dart 包用的 `test 1.32.0` 要 0.7.14；`flutter_test` 在 0.7.14 上运行正常（本包测试全部通过）。归档 v4 用的是同一个覆盖。

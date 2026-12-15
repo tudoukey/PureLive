@@ -3,7 +3,7 @@
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A08-弹幕界面/A08.2-本地互动/README.md](README.md)（第 1 版，用户已确认；待选 K1～K4 都按 A）；计划书 [specs/UI.md](../../../specs/UI.md) 第 3、5、7、8、9 节
 - 范围：v4 原来没有这个功能，这次照 v3（`widgets/local_interaction/*`、`settings/pages/local_interaction_settings_page.dart`、页面里的礼物特效）把逻辑和界面一起做：弹幕列表下的输入框、全屏输入框组件（交给 A07.4 放进下栏）、本地互动面板、本地弹幕样式、礼物特效、列表里的本地弹幕行、设置里的“本地用户与互动”页
-- 改动的目录：`apps/swipe_world/lib/features/live_play/`（新目录 `local_interaction/`，逻辑在其中的 `logic/`）、`apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`（飞过的本地弹幕用本地样式）、`apps/swipe_world/lib/routes/`（加一条路由）、`packages/live_store`（只加设置）、`packages/live_ui`（只加图标和画面颜色）、应用资源（emoji 子集字体和 OFL 许可）、翻译文件、文档
+- 改动的目录：`apps/swipe_flow/lib/features/live_play/`（新目录 `local_interaction/`，逻辑在其中的 `logic/`）、`apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart`（飞过的本地弹幕用本地样式）、`apps/swipe_flow/lib/routes/`（加一条路由）、`packages/live_store`（只加设置）、`packages/live_ui`（只加图标和画面颜色）、应用资源（emoji 子集字体和 OFL 许可）、翻译文件、文档
 - 没有改原生部分，没有构建 APK；没有往手机安装
 
 ## 逐条对照
@@ -73,7 +73,7 @@
 
 ## emoji 字体（K4 A）
 
-- `apps/swipe_world/assets/fonts/emoji/NotoColorEmoji-Subset.ttf`（56 KB，设计用的 `emoji.woff2` 转成 TrueType，Noto Color Emoji 2.057 的 40 个 emoji，COLRv1）、`OFL.txt`（google/fonts 里 Noto Color Emoji 的 OFL 1.1 原文，没有保留字体名）、`NOTICE.txt`（来源说明）；`pubspec.yaml` 字体族 `SwipeWorldEmoji`，许可在第一次用到本地互动时登记到“许可”页。
+- `apps/swipe_flow/assets/fonts/emoji/NotoColorEmoji-Subset.ttf`（56 KB，设计用的 `emoji.woff2` 转成 TrueType，Noto Color Emoji 2.057 的 40 个 emoji，COLRv1）、`OFL.txt`（google/fonts 里 Noto Color Emoji 的 OFL 1.1 原文，没有保留字体名）、`NOTICE.txt`（来源说明）；`pubspec.yaml` 字体族 `SwipeFlowEmoji`，许可在第一次用到本地互动时登记到“许可”页。
 - 用法：`localEmojiStyle` 把它放在回退字体的第一位，所以只有 emoji 用它，中文和数字照旧；`localEmojiText` 去掉子集里没有的 U+FE0F。
 - **平台差异**：iOS、macOS 不用它（CoreText 不画 COLRv1），用系统 emoji。Android、Linux（FreeType）能画；**Windows 走 DirectWrite，COLRv1 要 Windows 11**，Windows 10 上可能是空白——请在 Windows 上看一眼面板里的礼物；如果有问题，把 `local_interaction_scope.dart` 的 `_bundledEmoji` 里加上 Windows 即可退回系统 emoji。测试环境（Linux）截图里彩色 emoji 正常。
 
@@ -88,7 +88,7 @@
 
 ## 测试
 
-- `apps/swipe_world/test/features/live_play/local_interaction_test.dart` 15 个：
+- `apps/swipe_flow/test/features/live_play/local_interaction_test.dart` 15 个：
   - 逻辑：资料库（6 个模板的值、12/7 种颜色、4 字体、3 位置、4 头衔、34 个资源包、8 个平台各 3 个礼物且各一个大特效、通用 4 个、等级、昵称规则）；3.x 键和默认值、发弹幕的名字和徽章、礼物扣币加经验和名字不重复、余额不够、加币、记录最多 30 条、改样式变自定义、恢复默认、写回 3.x 键。
   - 竖屏：输入框在最下面、星形 / 输入 / 发送的顺序和图标、提示文字、48 高；空的不发；发出即显示（“本地”标签、徽章胶囊、飞过）、没有提示；画面弹幕关着时只提示一次；总开关关着时没有输入框和菜单项；长按本地弹幕（复制“名字: 内容”、屏蔽关键词、没有屏蔽用户，附录 A 第 6 条）；菜单第三组和图标、面板在画面下方、标题栏、内容顺序、身份卡文字、余额不够变淡、币图标、“画面上”和记录、返回键先关面板（附录 A 第 7 条）；送礼（余额不足提示、横幅在画面中间、两行字、3 秒后消失）；关掉礼物特效没有横幅。
   - 样式：面板里的下一页有返回、预览不随滚动、各组顺序、默认状态的变灰和条件、打开阴影后可调、恢复默认、返回回到面板；星形直接打开没有返回。
@@ -96,7 +96,7 @@
   - 设置页：五组顺序、入口说明在总开关下、体验币与等级、四个开关和样式的顺序、资源包切换预览、记录条数和清空、加币、进同一个样式面板、关掉总开关只剩第一组。
   - 飞过的本地弹幕：顶部固定的停留到时间再消失。
 - 改了的原有测试：`live_play_popups_test` 右上角菜单的顺序加上第三组（原注释写“v4 还没有本地互动”）；`home_test` 路由表加 `/local_interaction`；`live_store` 的 `migration_test` 见上，`backup_test` 新增 1 个（接管 3.x 值、范围修正、备份带上）；`live_ui` 的图标对照表加 18 个。
-- 结果：`apps/swipe_world` 全部 293 个通过（这次之前 278 个）；`live_store` 33 个、`live_ui` 45 个通过；三处 analyze 无问题；`check_ui_structure.py` 通过。
+- 结果：`apps/swipe_flow` 全部 293 个通过（这次之前 278 个）；`live_store` 33 个、`live_ui` 45 个通过；三处 analyze 无问题；`check_ui_structure.py` 通过。
 
 ## 没做的、留给别人的
 

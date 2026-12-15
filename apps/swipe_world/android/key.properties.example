@@ -1,8 +1,0 @@
-# Release signing template. Copy to key.properties (same directory) and fill in.
-# key.properties and *.jks/*.keystore are gitignored; never commit real values.
-# Without key.properties a release build falls back to the debug key with a
-# warning; pass -PswipeWorld.requireReleaseSigning=true to fail instead.
-storeFile=/absolute/path/to/swipeworld-release.jks
-storePassword=<keystore password>
-keyAlias=swipeworld
-keyPassword=<key password>

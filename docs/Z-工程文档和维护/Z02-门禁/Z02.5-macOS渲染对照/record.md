@@ -11,7 +11,7 @@
 
 ## 首次诊断脚本格式修正
 
-运行 [40087495596](https://github.com/tudoukey/SwipeWorld/actions/runs/40087495596) 已校验原构建和 ZIP SHA，但在权限导出后的 plist 校验退出，未启动任何 A/B 样本。macOS 的 codesign 默认输出抽象文本；按 [Apple TN3125](https://developer.apple.com/documentation/Technotes/tn3125-inside-code-signing-provisioning-profiles) 显式加 `--xml` 导出，再做 plist 校验。原失败日志、权限诊断与身份回执单独保留，不能计作渲染实验结果。应用、依赖和正式包均未修改；修正后仍须完整门禁再推送。
+运行 [40087495596](https://github.com/tudoukey/SwipeFlow/actions/runs/40087495596) 已校验原构建和 ZIP SHA，但在权限导出后的 plist 校验退出，未启动任何 A/B 样本。macOS 的 codesign 默认输出抽象文本；按 [Apple TN3125](https://developer.apple.com/documentation/Technotes/tn3125-inside-code-signing-provisioning-profiles) 显式加 `--xml` 导出，再做 plist 校验。原失败日志、权限诊断与身份回执单独保留，不能计作渲染实验结果。应用、依赖和正式包均未修改；修正后仍须完整门禁再推送。
 
 
 ## 增加未改动原包控制
@@ -21,7 +21,7 @@
 
 ## 首轮实验结果与独立首次启动对照
 
-运行 [40088775464](https://github.com/tudoukey/SwipeWorld/actions/runs/40088775464) 完成原包→重签默认→Skia→原包→重签默认→Skia。手动查看 14 帧：首个原包首页的菜单、搜索图标和部分文字在 5/30/60/90 秒持续缺损；其余五次的 5 秒及 90 秒首页正常。stderr 确认原包与重签默认使用 Impeller MetalSDF、Skia 组使用 Skia Metal；原包前后主程序哈希和签名不变，两个重签副本去签名后的代码一致。该顺序不能排除系统状态预热或签名影响，因此不认定后端根因，也不接受仅第二次正常的原包。
+运行 [40088775464](https://github.com/tudoukey/SwipeFlow/actions/runs/40088775464) 完成原包→重签默认→Skia→原包→重签默认→Skia。手动查看 14 帧：首个原包首页的菜单、搜索图标和部分文字在 5/30/60/90 秒持续缺损；其余五次的 5 秒及 90 秒首页正常。stderr 确认原包与重签默认使用 Impeller MetalSDF、Skia 组使用 Skia Metal；原包前后主程序哈希和签名不变，两个重签副本去签名后的代码一致。该顺序不能排除系统状态预热或签名影响，因此不认定后端根因，也不接受仅第二次正常的原包。
 
 下一轮固定 original/default/skia 三条件 × 两份独立作业，每个作业只启动自己的条件两次，避免先由另一条件预热。每次保存 5/30/60/90 秒截图、实际经过秒数、后端日志与进程采样，辅助功能调用设 15 秒超时。按 [GitHub runner 说明](https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/choose-the-runner-for-a-job)，托管作业使用独立 runner 镜像实例；本次每组分配到独立 Mac 作业，不在同一机上先运行别的条件。六个作业并行度最多三，均只读同一原 ZIP，不构建、不发布、不改应用或缓存。
 
@@ -30,11 +30,11 @@
 
 ## 独立作业结果与产品缓解
 
-运行 [40090769222](https://github.com/tudoukey/SwipeWorld/actions/runs/40090769222) 固定六个独立作业，每个条件两次启动。原包两作业在所查看的首启 5/90 秒和第二启 90 秒正常；重签默认组第一份作业第二次启动在 5 和 90 秒均黑屏，原生统一日志记录 `Caused GPU Hang Error (00000003:kIOGPUCommandBufferCallbackErrorHang)`，随后忽略 GPU 提交。进程仍存活，不能用 pgrep 成功判断首页已呈现。
+运行 [40090769222](https://github.com/tudoukey/SwipeFlow/actions/runs/40090769222) 固定六个独立作业，每个条件两次启动。原包两作业在所查看的首启 5/90 秒和第二启 90 秒正常；重签默认组第一份作业第二次启动在 5 和 90 秒均黑屏，原生统一日志记录 `Caused GPU Hang Error (00000003:kIOGPUCommandBufferCallbackErrorHang)`，随后忽略 GPU 提交。进程仍存活，不能用 pgrep 成功判断首页已呈现。
 
 Skia 两作业、共四次启动的 16 张 5/30/60/90 秒画面全部手工查看，首页、文字和图标正常，相应日志未见该 GPU Hang。各作业的 default/skia 去签名代码摘要一致；原包前后摘要未变。该证据支持降低当前观察到的 Mac 渲染风险，但尚不能区分驱动、云运行环境与引擎的底层责任，也不是所有 Mac 的覆盖证明。
 
-因此采用 [Flutter 官方说明](https://github.com/flutter/flutter/blob/master/engine/src/flutter/impeller/README.md#macos) 的顶层 `FLTEnableImpeller=false`，范围只含 `apps/swipe_world/macos/Runner/Info.plist`。iOS、Android、Windows、Linux 配置不改；不使用重签旧二进制替代新源构建。后续升级引擎时须重新做对照再决定是否撤回。
+因此采用 [Flutter 官方说明](https://github.com/flutter/flutter/blob/master/engine/src/flutter/impeller/README.md#macos) 的顶层 `FLTEnableImpeller=false`，范围只含 `apps/swipe_flow/macos/Runner/Info.plist`。iOS、Android、Windows、Linux 配置不改；不使用重签旧二进制替代新源构建。后续升级引擎时须重新做对照再决定是否撤回。
 
 将临时诊断工作流留在隔离分支，只带回这些文档；重新冻结产品源、跑完整 all/14、构建全部十包，最终 Mac 包首启、菜单、关窗重开和独立环境复测均须实际查看。若新包仍黑屏或乱码，保留失败并停止公开，不靠重复重建挑绿。
 
@@ -50,13 +50,13 @@ K90 的 B1 升级弹窗方向导航、设置框边界已验证；正常 5.4.13/5
 
 ## 5.4.13 发布交付
 
-[5.4.13](https://github.com/tudoukey/SwipeWorld/releases/tag/v5.4.13) 已公开，PR #40 合并 `83ab860fd914cc16ea38552c6fc0b6a76669a532`；构建与标签固定 `ae2be3c47a4e10cc52ec734683e1818d13c7a8b8`。完整门禁 all/14 通过，十个正式包和 SHA256SUMS 共十一项远端哈希及公开下载通过。
+[5.4.13](https://github.com/tudoukey/SwipeFlow/releases/tag/v5.4.13) 已公开，PR #40 合并 `83ab860fd914cc16ea38552c6fc0b6a76669a532`；构建与标签固定 `ae2be3c47a4e10cc52ec734683e1818d13c7a8b8`。完整门禁 all/14 通过，十个正式包和 SHA256SUMS 共十一项远端哈希及公开下载通过。
 
 有效 RED 与修正后九项重点回归分别保留：升级说明可遥控滚动并离开、操作键与跳过状态、三个尺寸设置边框实际像素、壁纸重试从旧错误切换为加载且不排队。原 #30 防裁切及全部既有升级/下载测试由完整门禁覆盖。
 
 K90 正常 5.4.13/5117 profile 与同源较旧显示版本号的非公开升级弹窗 profile 分别核验，后者只用于触发已公开更新通道；结束恢复正常 profile、原界面模式和精确旋转，数据保留。Windows 便携版、Linux、macOS 与 iPhone 模拟器首页逐张查看，安装包与运行文件哈希匹配。原 Sony 电视与遥控器、Apple 真机、Windows 安装覆盖和长期播放仍未完整验收，界面任务保留待真机；#37/#39 按修复发布回复关闭。
 
-#38 只修正确定复现的重试加载反馈，网络与原设备失焦不作已修复声明，继续开放；#33 华为缓冲继续开放。#15 较高签名轮数的本地限制已修正，独立 Python 向量及五分钟缓存重取、斗鱼解析/适配器 113 项回归通过，实际账号仍待复测并保持开放。本地完整回执保存在 outputs/swipeworld-5.4.13。
+#38 只修正确定复现的重试加载反馈，网络与原设备失焦不作已修复声明，继续开放；#33 华为缓冲继续开放。#15 较高签名轮数的本地限制已修正，独立 Python 向量及五分钟缓存重取、斗鱼解析/适配器 113 项回归通过，实际账号仍待复测并保持开放。本地完整回执保存在 outputs/swipeflow-5.4.13。
 
 
 ## 2026-10-31 历史诊断分支归并

@@ -38,7 +38,7 @@
 
 | 文件 | 要改的地方 |
 |---|---|
-| `apps/swipe_world/lib/app/platforms.dart`（278） | `TwitchSite` 传 `codecs`（`:152-158`）、`Fc2LiveSite` 传 `probeControl`（`:178`）、`YySite` 传 `flvFirst: true`（`:160`） |
+| `apps/swipe_flow/lib/app/platforms.dart`（278） | `TwitchSite` 传 `codecs`（`:152-158`）、`Fc2LiveSite` 传 `probeControl`（`:178`）、`YySite` 传 `flvFirst: true`（`:160`） |
 | `features/live_play/logic/room_controller.dart` | 轮播走取流（`:387-392`）、`_plan` 传 `start`（`:515-519`）、`_refreshPlan` 调 `resolveAppliedPlayQuality`（`:546-549`）、订阅 `cookieRefusals` |
 | `features/live_play/logic/room_status.dart` | 轮播画面状态加“播放轮播”（`:282-288`） |
 | `features/live_play/danmaku/chat_list.dart`、`mini/compact_danmaku.dart` | 名字颜色、徽章、“对方”（`chat_list.dart:713-760`）；小窗重建消息带上新字段（`compact_danmaku.dart:109`） |
@@ -46,7 +46,7 @@
 | `packages/live_media/lib/src/inputs/recipes.dart` | `Fc2RecipeOpener` 按频道接手（`:93-130`；半成品在 E06.2 的旧工作区） |
 | `packages/live_record/lib/src/resolver.dart` | 旧画质 id 换算（`:234-236`） |
 
-测试：E06.1 加的用例分布在 `packages/live_core/test/sites/`（Twitch、哔哩哔哩）、`packages/live_core/test/hls_master_test.dart`、`packages/live_danmaku/test/sites/`、`apps/swipe_world/test/shared/room_lists_test.dart`、`test/shared/backup_extras_test.dart`、`test/i18n_test.dart`、`packages/live_cast/test/controller_test.dart`。
+测试：E06.1 加的用例分布在 `packages/live_core/test/sites/`（Twitch、哔哩哔哩）、`packages/live_core/test/hls_master_test.dart`、`packages/live_danmaku/test/sites/`、`apps/swipe_flow/test/shared/room_lists_test.dart`、`test/shared/backup_extras_test.dart`、`test/i18n_test.dart`、`packages/live_cast/test/controller_test.dart`。
 
 ## 3.x 基线
 
@@ -69,7 +69,7 @@
 
 ## 测试和验证
 
-- 自动测试：平台层 `cd packages/live_core && dart test`、`cd packages/live_danmaku && dart test`；应用 `cd apps/swipe_world && flutter test test/shared/ test/i18n_test.dart`。E06.2、 的用例写在各自的任务书里。
+- 自动测试：平台层 `cd packages/live_core && dart test`、`cd packages/live_danmaku && dart test`；应用 `cd apps/swipe_flow && flutter test test/shared/ test/i18n_test.dart`。E06.2、 的用例写在各自的任务书里。
 - 真机：E06.1 的 9 条（拆开 11 项）见“已知问题”；E06.2、 的步骤在各自的任务书“真机验证”。[S02 的 CHECKLIST.md](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 5 节第 1 条（备份恢复）、第 7 条（Twitch）也覆盖一部分。
 
 ## 路线

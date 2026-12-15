@@ -19,20 +19,20 @@
 
 ## 根因
 
-- 名字和内容分不开：紧凑行的名字和内容同一个字号、同一个字重（`apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart` 改之前的 `_compact`：名字 `body?.copyWith(color: nameColor)`，`body` 是 `bodyLarge.regular`），只差 `onSurfaceVariant` 和 `onSurface` 的一点颜色，不符合 specs/UI.md 第 8.2 节“至少差一档字号或字重”。
+- 名字和内容分不开：紧凑行的名字和内容同一个字号、同一个字重（`apps/swipe_flow/lib/features/live_play/danmaku/chat_list.dart` 改之前的 `_compact`：名字 `body?.copyWith(color: nameColor)`，`body` 是 `bodyLarge.regular`），只差 `onSurfaceVariant` 和 `onSurface` 的一点颜色，不符合 specs/UI.md 第 8.2 节“至少差一档字号或字重”。
 - 各处不一样：卡片（`_card`）名字 600、`onSurface`、半角“: ”，有头像时才按弹幕颜色上色；本地弹幕（`local_chat_line.dart`）名字 400；长按卡片（`message_panel.dart` `_actions`）只看弹幕颜色、不看平台名字颜色——四处各写了一套样式，没有共用的角色。
 - 粉丝牌是一段带 `backgroundColor` 的文字（`_fans`），和 E06.2 的 `ChatChip` 小块不是一个东西。
 
 ## 改了哪些文件
 
-- 新：`apps/swipe_world/lib/features/live_play/danmaku/chat_text.dart`（`ChatText`）。
-- `apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart`：`chatNameInk`；`ChatList` 读 `showChatNames`、行缓存加这一项；`ChatLineView` 加 `showName`，`_lead`（顺序）、`_fans`（`ChatChip`）、`_name`、`_words`，紧凑行和卡片共用；礼物、醒目留言一行用名字角色。
-- `apps/swipe_world/lib/features/live_play/local_interaction/local_chat_line.dart`：`showName`；名字和内容用 `ChatText`。
-- `apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart`：长按卡片用 `ChatText` 和 `chatNameInk`。
-- `apps/swipe_world/lib/shared/danmaku/chat_list_settings.dart`：“显示用户名”开关行。
-- `apps/swipe_world/lib/features/settings/settings_catalog.dart`：搜索条目 `danmaku_show_names`。
+- 新：`apps/swipe_flow/lib/features/live_play/danmaku/chat_text.dart`（`ChatText`）。
+- `apps/swipe_flow/lib/features/live_play/danmaku/chat_list.dart`：`chatNameInk`；`ChatList` 读 `showChatNames`、行缓存加这一项；`ChatLineView` 加 `showName`，`_lead`（顺序）、`_fans`（`ChatChip`）、`_name`、`_words`，紧凑行和卡片共用；礼物、醒目留言一行用名字角色。
+- `apps/swipe_flow/lib/features/live_play/local_interaction/local_chat_line.dart`：`showName`；名字和内容用 `ChatText`。
+- `apps/swipe_flow/lib/features/live_play/danmaku/message_panel.dart`：长按卡片用 `ChatText` 和 `chatNameInk`。
+- `apps/swipe_flow/lib/shared/danmaku/chat_list_settings.dart`：“显示用户名”开关行。
+- `apps/swipe_flow/lib/features/settings/settings_catalog.dart`：搜索条目 `danmaku_show_names`。
 - `packages/live_store/lib/src/settings/settings.dart`：`Settings.showChatNames`，加进 `Settings.all`。
-- 翻译：`apps/swipe_world/assets/translations/zh.json`、`en.json`。
+- 翻译：`apps/swipe_flow/assets/translations/zh.json`、`en.json`。
 - 登记：`packages/live_store/test/settings_defaults_test.dart`（`newInV4`）、`tools/docs/settings_audit_notes.py`、`docs/inventory/OWNERS.toml`（`showChatNames` 归 A08）；生成的 `docs/inventory/OWNERS.md`、J01.2 `settings.md`、STATUS、TASKS、A 组和 A08 的 README。
 - 文档：本文件夹的 README、brief、record、verify；A08 子分类 README 的“现状”和代码地图；`docs/tasks.toml` 登记 A08.10。
 
@@ -44,7 +44,7 @@
 
 ## 测试
 
-- 新增 `apps/swipe_world/test/features/live_play/chat_line_roles_test.dart`（11 个）：
+- 新增 `apps/swipe_flow/test/features/live_play/chat_line_roles_test.dart`（11 个）：
   - 两种样式 × 浅色 / 深色 / 纯黑：名字 600、次要色且 ≥4.5:1，内容 400、`onSurface`，同一个字号（改之前紧凑行名字是 400、卡片名字是 `onSurface`，这个用例会失败）；
   - 红、黄弹幕和平台名字颜色在三套主题、两种样式下都 ≥4.5:1，内容不跟着变色；
   - 顺序“对方 → 徽章 → 粉丝牌 → 名字 → 内容”两种样式一样，粉丝牌是 12 号 600 的小块（改之前粉丝牌不是小块，失败）；
@@ -55,8 +55,8 @@
   - 手机横着拿 869×400、宽屏 1280×800（卡片样式）：同一个列表跟着开关；
   - “弹幕列表”一组里开关在样式和礼物之间、默认开、点了改设置。
 - 改了：`chat_line_marks_test.dart`（卡片的名字以“：”结尾）、`chat_names_test.dart`（粉丝牌是 `live-play-chat-fans` 小块）、`settings_danmaku_test.dart`（设置页的开关、搜索“用户名”在“弹幕 › 弹幕列表”）、`packages/live_store/test/danmaku_new_settings_test.dart`（默认开、`danmaku` 一节、备份带上）。
-- `apps/swipe_world` 的 `test/features/live_play`、`test/features/settings`、`test/shared` 542 个通过；`chat_benchmark_test.dart`（每秒 200 条 60 秒）单独跑：`ChatLineView` 602 次构建、每帧 45.2 个组件构建，和改之前一样（粉丝牌小块只在有粉丝牌的行上多一个组件）。
-- 门禁：`bash tools/gate/gate.sh --all` 在提交 `9ed1fe332` 上通过（`gate: passed (all, 14 members)`）；第一次在 `a56ec99bd` 上跑时 `apps/swipe_world analyze` 报了一个 `prefer_const_constructors`（新测试里礼物消息没写 `const`），改了再跑通过。
+- `apps/swipe_flow` 的 `test/features/live_play`、`test/features/settings`、`test/shared` 542 个通过；`chat_benchmark_test.dart`（每秒 200 条 60 秒）单独跑：`ChatLineView` 602 次构建、每帧 45.2 个组件构建，和改之前一样（粉丝牌小块只在有粉丝牌的行上多一个组件）。
+- 门禁：`bash tools/gate/gate.sh --all` 在提交 `9ed1fe332` 上通过（`gate: passed (all, 14 members)`）；第一次在 `a56ec99bd` 上跑时 `apps/swipe_flow analyze` 报了一个 `prefer_const_constructors`（新测试里礼物消息没写 `const`），改了再跑通过。
 
 ## 真机上要看的
 

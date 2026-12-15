@@ -17,9 +17,9 @@
 
 ## 现状（读代码得出）
 
-- `apps/swipe_world/lib/features/live_play/buttons/room_menu_button.dart`：`RoomMenuButton`（画面上 `onVideo: true`，`player/player_controls.dart:401`；顶栏 `layout/room_header.dart:106`）都开 `live_ui` 的 `AppMenuButton` 小菜单。
+- `apps/swipe_flow/lib/features/live_play/buttons/room_menu_button.dart`：`RoomMenuButton`（画面上 `onVideo: true`，`player/player_controls.dart:401`；顶栏 `layout/room_header.dart:106`）都开 `live_ui` 的 `AppMenuButton` 小菜单。
 - `packages/live_ui/lib/src/widgets/app_menu.dart:88`（`showAppMenu`，`PopupMenuItem` 行）、`anchored_menu.dart:50`（贴着按钮放、`surfaceContainerHighest`、圆角 8）。
-- 横屏的面板：`apps/swipe_world/lib/features/live_play/live_play_page.dart` 的 `_panelOf`、`_withSidePanel`（右侧 360 全高），外框 `apps/swipe_world/lib/shared/panels/side_panel.dart` 的 `RoomSidePanel`。
+- 横屏的面板：`apps/swipe_flow/lib/features/live_play/live_play_page.dart` 的 `_panelOf`、`_withSidePanel`（右侧 360 全高），外框 `apps/swipe_flow/lib/shared/panels/side_panel.dart` 的 `RoomSidePanel`。
 
 ## 3.x 基线
 
@@ -33,7 +33,7 @@
 
 ## 范围
 
-- 可以改：`apps/swipe_world/lib/features/live_play/`（`buttons/`、`layout/room_panel.dart`、`live_play_page.dart`）；清点出来的小问题所在的文件；对应测试；翻译文件（需要时）。
+- 可以改：`apps/swipe_flow/lib/features/live_play/`（`buttons/`、`layout/room_panel.dart`、`live_play_page.dart`）；清点出来的小问题所在的文件；对应测试；翻译文件（需要时）。
 - 不能改：设置页的导航和滚动（A11.6 在改）；A07.6 确认过的清晰度、线路小菜单的样子；3.x 的设置键；版本号。
 
 ## 方案和阶段
@@ -58,7 +58,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；新工作区先 `bash tools/ffmpeg_kit/fetch.sh android`、`linux`。
+- `source ~/tools/swipeflow-env.sh`；新工作区先 `bash tools/ffmpeg_kit/fetch.sh android`、`linux`。
 - 提交信息以 `[A07.23]` 开头（英文）；不推 master。
 
 ## 报告（简洁）

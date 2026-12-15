@@ -5,8 +5,8 @@
 ## 范围
 
 - 包括：
-  - 启动页 `apps/swipe_world/lib/features/splash/`（A06.4）。
-  - 首页外壳 `apps/swipe_world/lib/features/home/`：手机底部导航（A06.1）、宽屏侧边栏（A06.2）、左上“菜单”和右上“搜索 + 更多”两个按钮及它们弹出的小菜单（关注、热门、分区、录制中心四个标签的顶栏都用它们）。
+  - 启动页 `apps/swipe_flow/lib/features/splash/`（A06.4）。
+  - 首页外壳 `apps/swipe_flow/lib/features/home/`：手机底部导航（A06.1）、宽屏侧边栏（A06.2）、左上“菜单”和右上“搜索 + 更多”两个按钮及它们弹出的小菜单（关注、热门、分区、录制中心四个标签的顶栏都用它们）。
   - 全局弹窗：新版本 `features/version/update_prompt.dart`、选择下载目录 `features/version/download_directory_dialog.dart`、下载安装包 `features/version/update_download.dart`、口令导入 `shared/rooms/room_prompt.dart`，以及启动后提示的排队 `shared/app_prompts.dart`（A06.3、A06.4）。
   - 系统栏（状态栏、导航栏）的底色和图标深浅（A06.5）。
 - 不包括（归哪里）：
@@ -32,7 +32,7 @@
 **内部怎么工作**
 
 ```text
-main → app/bootstrap.dart → SwipeWorldApp（app/app.dart）
+main → app/bootstrap.dart → SwipeFlowApp（app/app.dart）
   └ _buildRouter：splashInitialLocation(settings) → /splash 或 /home（routes/app_router.dart:76、:91-102）
 SplashPage（features/splash/splash_page.dart）
   └ 1 秒计时 / 点按 / 按键 → _leave：等 AppStartup.followCheck 最多 splashFollowWait → AppNavigator.offAllNamed(/home)
@@ -61,32 +61,32 @@ app/intake/system_intake.dart → ClipboardRoomWatcher / ShareIntake → showRoo
 
 | 文件 | 职责 |
 |---|---|
-| `apps/swipe_world/lib/features/splash/splash_page.dart` | 启动页 `SplashPage`（`:31`）：`splashInitialLocation`（`:16-17`，按 `showSplashPage` 选起点）、0.4 秒动画（`:42`、`:49-55`）、离开时等关注核验（`:72-82`）、点按和按键跳过（`:84-88`、`:108`）、系统栏 `AnnotatedRegion`（`:95-98`）、主题渐变背景（`:109-124`） |
-| `apps/swipe_world/lib/features/home/home_page.dart` | 首页 `HomePage`（`:36`）：第一帧后设系统栏和 `edgeToEdge`（`:58-67`）、启动参数里的直播间和更新检查（`:69-71`）、回前台刷新（`:94-112`）、再点关注刷新（`:114-120`）、返回键退到后台（`:122-131`）、按宽度选排法（`:141-160`）、四个标签页（`buildHomeTab` `:165-170`） |
-| `apps/swipe_world/lib/features/home/home_menu.dart` | `HomeMenu` 四项（`:6-38`）、分界 `homeTabletBreakpoint = 600`（`:42`）和 `isHomeRailWidth`（`:45`）、`visibleHomeMenus`（`:51-54`）、`HomeLayoutScope`（`:58-71`）、`showsHomeBarButtons`（`:76-79`，各标签页决定顶栏要不要菜单和搜索）、`HomeSignals`（`:83-95`） |
-| `apps/swipe_world/lib/features/home/home_views.dart` | 手机排法 `HomeMobileView`（`:14`，只剩一项不显示导航栏 `:34`）、侧边栏尺寸 `HomeRailMetrics`（`:55-69`：宽 80、菜单行 68、工具行 66、分隔 21、导航项 68）、宽屏排法 `HomeTabletView`（`:80`，上面滚动、导航项固定的算法 `:129-147`）、侧边栏的项 `_RailItem`、`_RailTool`、`_RailDestination` |
-| `apps/swipe_world/lib/features/home/menu_button.dart` | 左上菜单 `AppMenuItem`（`:15`）和 `MenuButton`（`:50`）；右上 `HomeAction`（`:92`：搜索、观看记录、链接解析、多画面）和 `CommonAppBarActions`（`:131`：搜索按钮 + “更多”菜单） |
-| `apps/swipe_world/lib/features/version/update_prompt.dart` | 启动检查 `checkForUpdateOnStartup`（`:34`，2 秒 `startupUpdateCheckDelay` `:19`，排队和 `ready`）、`NewVersionDialog`（`:108`，`newVersionWideFrom = 480` `:97` 起“不再提醒”和按钮同一行） |
-| `apps/swipe_world/lib/features/version/update_download.dart` | `showUpdateDownload`（`:74`，同一时间一个下载 `_active` `:90`）、`ensureDownloadDirectory`（`:125`）、下载状态 `UpdateDownloadPhase`（`:170`）、上下排的字体倍数 1.5（`:183`）、`UpdateDownloadDialog`（`:191`） |
-| `apps/swipe_world/lib/features/version/download_directory_dialog.dart` | 选择下载目录 `showDownloadDirectoryDialog`（`:20`）、`DownloadDirectoryDialog`（`:30`） |
-| `apps/swipe_world/lib/shared/rooms/room_prompt.dart` | 口令导入 `showRoomPrompt`（`:25`）、`RoomPromptDialog`（`:44`）；`RoomPromptChoice` 只有进入和取消（`:9-15`） |
-| `apps/swipe_world/lib/shared/app_prompts.dart` | 提示队列 `AppPromptKind`（`:9`）、`AppPrompts`（`:26`） |
-| `apps/swipe_world/lib/app/app.dart` | 选起点（`:118-121`）；`MaterialApp.builder` 里把应用内小窗 `FloatingRoomLayer` 盖在所有页面上（`:231`，A07.8） |
-| `apps/swipe_world/lib/app/intake/system_intake.dart` | 剪贴板和系统分享识别后调 `showRoomPrompt`（`:36-41`，O03.2） |
-| `apps/swipe_world/lib/routes/app_router.dart` | `/splash`（`:76`）、`/home`（`:100-102`） |
+| `apps/swipe_flow/lib/features/splash/splash_page.dart` | 启动页 `SplashPage`（`:31`）：`splashInitialLocation`（`:16-17`，按 `showSplashPage` 选起点）、0.4 秒动画（`:42`、`:49-55`）、离开时等关注核验（`:72-82`）、点按和按键跳过（`:84-88`、`:108`）、系统栏 `AnnotatedRegion`（`:95-98`）、主题渐变背景（`:109-124`） |
+| `apps/swipe_flow/lib/features/home/home_page.dart` | 首页 `HomePage`（`:36`）：第一帧后设系统栏和 `edgeToEdge`（`:58-67`）、启动参数里的直播间和更新检查（`:69-71`）、回前台刷新（`:94-112`）、再点关注刷新（`:114-120`）、返回键退到后台（`:122-131`）、按宽度选排法（`:141-160`）、四个标签页（`buildHomeTab` `:165-170`） |
+| `apps/swipe_flow/lib/features/home/home_menu.dart` | `HomeMenu` 四项（`:6-38`）、分界 `homeTabletBreakpoint = 600`（`:42`）和 `isHomeRailWidth`（`:45`）、`visibleHomeMenus`（`:51-54`）、`HomeLayoutScope`（`:58-71`）、`showsHomeBarButtons`（`:76-79`，各标签页决定顶栏要不要菜单和搜索）、`HomeSignals`（`:83-95`） |
+| `apps/swipe_flow/lib/features/home/home_views.dart` | 手机排法 `HomeMobileView`（`:14`，只剩一项不显示导航栏 `:34`）、侧边栏尺寸 `HomeRailMetrics`（`:55-69`：宽 80、菜单行 68、工具行 66、分隔 21、导航项 68）、宽屏排法 `HomeTabletView`（`:80`，上面滚动、导航项固定的算法 `:129-147`）、侧边栏的项 `_RailItem`、`_RailTool`、`_RailDestination` |
+| `apps/swipe_flow/lib/features/home/menu_button.dart` | 左上菜单 `AppMenuItem`（`:15`）和 `MenuButton`（`:50`）；右上 `HomeAction`（`:92`：搜索、观看记录、链接解析、多画面）和 `CommonAppBarActions`（`:131`：搜索按钮 + “更多”菜单） |
+| `apps/swipe_flow/lib/features/version/update_prompt.dart` | 启动检查 `checkForUpdateOnStartup`（`:34`，2 秒 `startupUpdateCheckDelay` `:19`，排队和 `ready`）、`NewVersionDialog`（`:108`，`newVersionWideFrom = 480` `:97` 起“不再提醒”和按钮同一行） |
+| `apps/swipe_flow/lib/features/version/update_download.dart` | `showUpdateDownload`（`:74`，同一时间一个下载 `_active` `:90`）、`ensureDownloadDirectory`（`:125`）、下载状态 `UpdateDownloadPhase`（`:170`）、上下排的字体倍数 1.5（`:183`）、`UpdateDownloadDialog`（`:191`） |
+| `apps/swipe_flow/lib/features/version/download_directory_dialog.dart` | 选择下载目录 `showDownloadDirectoryDialog`（`:20`）、`DownloadDirectoryDialog`（`:30`） |
+| `apps/swipe_flow/lib/shared/rooms/room_prompt.dart` | 口令导入 `showRoomPrompt`（`:25`）、`RoomPromptDialog`（`:44`）；`RoomPromptChoice` 只有进入和取消（`:9-15`） |
+| `apps/swipe_flow/lib/shared/app_prompts.dart` | 提示队列 `AppPromptKind`（`:9`）、`AppPrompts`（`:26`） |
+| `apps/swipe_flow/lib/app/app.dart` | 选起点（`:118-121`）；`MaterialApp.builder` 里把应用内小窗 `FloatingRoomLayer` 盖在所有页面上（`:231`，A07.8） |
+| `apps/swipe_flow/lib/app/intake/system_intake.dart` | 剪贴板和系统分享识别后调 `showRoomPrompt`（`:36-41`，O03.2） |
+| `apps/swipe_flow/lib/routes/app_router.dart` | `/splash`（`:76`）、`/home`（`:100-102`） |
 | `packages/live_ui/lib/src/widgets/app_menu.dart` | 首页两个菜单用的小菜单 `showAppMenu`、`AppMenuButton`（A06.1 c2 新加，A02 维护） |
 | `packages/live_ui/lib/src/widgets/dialog_keys.dart`、`dialog_buttons_theme.dart` | 对话框的回车、Esc 和 14 号按钮字（A06.3 新加） |
-| `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/MainActivity.kt` | `swipe_world/app` 通道的 `moveToBack`（`:251`，首页返回键） |
-| `apps/swipe_world/android/app/src/main/res/values/styles.xml`、`values-night/styles.xml` | 原生主题的导航栏透明（`:17`，A06.5 核对） |
+| `apps/swipe_flow/android/app/src/main/kotlin/com/mystyle/swipeflow/MainActivity.kt` | `swipe_flow/app` 通道的 `moveToBack`（`:251`，首页返回键） |
+| `apps/swipe_flow/android/app/src/main/res/values/styles.xml`、`values-night/styles.xml` | 原生主题的导航栏透明（`:17`，A06.5 核对） |
 
 测试：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/swipe_world/test/features/home/home_test.dart`（15 个） | 菜单的存取和去重；手机底部导航四项的顺序和图标、再点关注刷新；顶栏菜单、搜索、更多的顺序、图标、位置和点击区域；Windows 的“新建独立播放窗口”条件；录制中心标签顶栏；600 起侧边栏（599 是底部导航）、侧边栏从上到下的顺序；横屏手机导航项不被挤出屏幕；字体 1.3 倍不溢出；跨 600 不重建页面；启动参数进直播间；启动页开关和启动接线 |
-| `apps/swipe_world/test/features/splash/splash_page_test.dart`（7 个） | 起点按设置；1 秒后进首页；点按、按键跳过；0.4 秒内只增不回弹；尺寸和间距；深浅色背景跟主题 |
-| `apps/swipe_world/test/features/version/update_dialogs_test.dart`（10 个） | 新版本的标题、按钮、宽窄排法、横屏日志滚动、“不再提醒”、等首页在最上面才弹；下载的各状态、标题、按钮、取消保留部分文件；下载目录的提问和取消 |
-| `apps/swipe_world/test/shared/app_prompts_test.dart`（5 个） | 一次一个、口令导入在前、没到时机等路由变化；口令导入的内容、窄屏和大字体头像在上、横屏最宽 400 |
+| `apps/swipe_flow/test/features/home/home_test.dart`（15 个） | 菜单的存取和去重；手机底部导航四项的顺序和图标、再点关注刷新；顶栏菜单、搜索、更多的顺序、图标、位置和点击区域；Windows 的“新建独立播放窗口”条件；录制中心标签顶栏；600 起侧边栏（599 是底部导航）、侧边栏从上到下的顺序；横屏手机导航项不被挤出屏幕；字体 1.3 倍不溢出；跨 600 不重建页面；启动参数进直播间；启动页开关和启动接线 |
+| `apps/swipe_flow/test/features/splash/splash_page_test.dart`（7 个） | 起点按设置；1 秒后进首页；点按、按键跳过；0.4 秒内只增不回弹；尺寸和间距；深浅色背景跟主题 |
+| `apps/swipe_flow/test/features/version/update_dialogs_test.dart`（10 个） | 新版本的标题、按钮、宽窄排法、横屏日志滚动、“不再提醒”、等首页在最上面才弹；下载的各状态、标题、按钮、取消保留部分文件；下载目录的提问和取消 |
+| `apps/swipe_flow/test/shared/app_prompts_test.dart`（5 个） | 一次一个、口令导入在前、没到时机等路由变化；口令导入的内容、窄屏和大字体头像在上、横屏最宽 400 |
 | `packages/live_ui/test/app_menu_test.dart`、`dialog_support_test.dart` | 小菜单的尺寸、颜色、位置、上方弹出、Esc；对话框按钮 14 号、回车、Esc |
 
 ## 3.x 基线
@@ -120,7 +120,7 @@ app/intake/system_intake.dart → ClipboardRoomWatcher / ShareIntake → showRoo
 
 ## 测试和验证
 
-- 自动测试：`cd apps/swipe_world && flutter test test/features/home test/features/splash test/features/version test/shared/app_prompts_test.dart`；`live_ui` 的小菜单和对话框测试在 `packages/live_ui/test/`。覆盖了排法分界、按钮顺序和图标、菜单内容、字体放大、提示排队、新版本和下载的全部状态。
+- 自动测试：`cd apps/swipe_flow && flutter test test/features/home test/features/splash test/features/version test/shared/app_prompts_test.dart`；`live_ui` 的小菜单和对话框测试在 `packages/live_ui/test/`。覆盖了排法分界、按钮顺序和图标、菜单内容、字体放大、提示排队、新版本和下载的全部状态。
 - 缺的：系统栏样式没有测试（A06.5 阶段 2 加）；首页回前台 15 秒刷新和返回键退到后台只在 Android 生效，Linux 上的测试跑不到（A06.1 记录）。
 - 真机：[S02 的 CHECKLIST](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 1 节第 19 条（F-APP-23 状态栏和导航栏，A06.5）、第 4 节第 1 条（冷启动、再点关注刷新、后台 20 秒回来刷新）、第 4 节第 11 条（剪贴板口令弹“进入直播间”）、第 5 节第 4 条（应用内更新的下载和安装）。已经看过的：[S02.2](../../S-质量和验证/S02-真机验证/S02.2-K90冒烟/record.md)（首页底部四个导航、冷启动 198 毫秒）。
 

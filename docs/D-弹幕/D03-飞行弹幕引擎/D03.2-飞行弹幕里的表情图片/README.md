@@ -9,14 +9,14 @@
 
 ## 目标
 
-3.x 用 flame_barrage 的表情图集，飞行弹幕里的表情代码（`[笑哭]`、虎牙的 `/{dx`）画成图片；4.x 换成自己的弹幕层后，表情只在聊天列表里是图片（S02.1），画面上飘过的是代码原文。做完以后：飞行弹幕里平台给的表情（CHZZK、YouTube、哔哩哔哩、快手在消息里带图片地址）和应用自带的五个平台表情表（哔哩哔哩、抖音、斗鱼、虎牙、快手，`apps/swipe_world/assets/emo/`）都画成图片，高 1.3 × 字号；纯文字模式时去掉。
+3.x 用 flame_barrage 的表情图集，飞行弹幕里的表情代码（`[笑哭]`、虎牙的 `/{dx`）画成图片；4.x 换成自己的弹幕层后，表情只在聊天列表里是图片（S02.1），画面上飘过的是代码原文。做完以后：飞行弹幕里平台给的表情（CHZZK、YouTube、哔哩哔哩、快手在消息里带图片地址）和应用自带的五个平台表情表（哔哩哔哩、抖音、斗鱼、虎牙、快手，`apps/swipe_flow/assets/emo/`）都画成图片，高 1.3 × 字号；纯文字模式时去掉。
 
 ## 3.x 和现状
 
 | 方面 | 3.x（`git show v3.2.11:lib/...`，文件:行） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 表情从哪来 | 进房时 `EmojiManager` 后台预载整套表情图集（`lib/plugins/emoji_manager.dart`；模型 `lib/core/emoji/models/unified_emoji_model.dart:4`） | 应用自带的表 `EmoteLibrary`（`apps/swipe_world/lib/shared/danmaku/emotes.dart:56`，五个平台 `:65-71`，第一次显示这个平台的聊天时读）+ 消息自己带的 `LiveMessage.emotes`（平台给的地址）；`chatSegments`（`:122`）把文字切成文字段和表情段，每条消息只解析一次（`:112` 的 `Expando`，A07.11 c7） | 两种来源都认（做到） |
-| 画法 | `plugins/flame_barrage/lib/src/layout/rich_parser.dart`、`mixed_layout.dart:175-221`：表情图片夹在文字里 | `DanmakuOverlayState._record`（`apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart:585`）：表情段按 `emoteSize`（`:73`，1.3 × 字号，16～48）画进同一张 Picture，透明度跟弹幕（`emoteAlpha`）；图片由 `_EmoteImages`（`:861`）解码一次（96 像素高，最多留 160 张），包里的图失败再用网络地址 | 和文字一起录成 Picture（做到） |
+| 表情从哪来 | 进房时 `EmojiManager` 后台预载整套表情图集（`lib/plugins/emoji_manager.dart`；模型 `lib/core/emoji/models/unified_emoji_model.dart:4`） | 应用自带的表 `EmoteLibrary`（`apps/swipe_flow/lib/shared/danmaku/emotes.dart:56`，五个平台 `:65-71`，第一次显示这个平台的聊天时读）+ 消息自己带的 `LiveMessage.emotes`（平台给的地址）；`chatSegments`（`:122`）把文字切成文字段和表情段，每条消息只解析一次（`:112` 的 `Expando`，A07.11 c7） | 两种来源都认（做到） |
+| 画法 | `plugins/flame_barrage/lib/src/layout/rich_parser.dart`、`mixed_layout.dart:175-221`：表情图片夹在文字里 | `DanmakuOverlayState._record`（`apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart:585`）：表情段按 `emoteSize`（`:73`，1.3 × 字号，16～48）画进同一张 Picture，透明度跟弹幕（`emoteAlpha`）；图片由 `_EmoteImages`（`:861`）解码一次（96 像素高，最多留 160 张），包里的图失败再用网络地址 | 和文字一起录成 Picture（做到） |
 | 还没加载完 | 预载，基本没有这种情况 | 这条弹幕在队里等图片解码完再进场（`_enter` `:451`，`_images.ready`）；解码失败显示代码原文，和聊天列表一样（`:617-621`） | 见“结果”偏差 |
 | 纯文字模式 | `noEmojiMode` 时表情不画，也不显示代码（`mixed_layout.dart:175`、`:201`） | `DanmakuLook.textOnly`（`danmaku_overlay.dart:66`，读 `noEmojiMode`，`shared/danmaku/danmaku_settings.dart:26`）：`_segments`（`:373`）去掉表情段，只剩表情的弹幕不飞 | 照 3.x（做到，D05.1 c3） |
 
@@ -29,7 +29,7 @@
 
 ## 验证
 
-- 自动测试：`apps/swipe_world/test/shared/danmaku_overlay_test.dart` 的“c8, F.2a: the font and text-only mode; the emoticons fly as pictures”（`:266`）：带表情代码的弹幕画出图片、纯文字时不画、只剩表情的不飞；表情解析 `apps/swipe_world/test/shared/emotes_test.dart`（5 个）、`packages/live_danmaku/test/emotes_test.dart`（5 个，平台给的图片）。
+- 自动测试：`apps/swipe_flow/test/shared/danmaku_overlay_test.dart` 的“c8, F.2a: the font and text-only mode; the emoticons fly as pictures”（`:266`）：带表情代码的弹幕画出图片、纯文字时不画、只剩表情的不飞；表情解析 `apps/swipe_flow/test/shared/emotes_test.dart`（5 个）、`packages/live_danmaku/test/emotes_test.dart`（5 个，平台给的图片）。
 - 真机：[S02.2 冒烟](../../../S-质量和验证/S02-真机验证/S02.2-K90冒烟/record.md)（2026-10-02，构建 `288fec0ec`）“进直播间：画面、飞行弹幕带表情图……”通过。CHECKLIST 第 2 节第 7 条（快手、哔哩哔哩带表情的弹幕）还没填；profile 下的帧时间没看。
 
 ## 留下的问题

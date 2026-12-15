@@ -7,7 +7,7 @@
 
 ## 做了什么
 
-- `apps/swipe_world/lib/features/live_play/logic/predictive_back.dart`：`_handle` 先看 `_keyboardUp()`（任一窗口底部有键盘，且主焦点在 `EditableText` 里），是就 `unfocus()` 后返回，不调直播间的返回。
+- `apps/swipe_flow/lib/features/live_play/logic/predictive_back.dart`：`_handle` 先看 `_keyboardUp()`（任一窗口底部有键盘，且主焦点在 `EditableText` 里），是就 `unfocus()` 后返回，不调直播间的返回。
 
 ## 根因
 

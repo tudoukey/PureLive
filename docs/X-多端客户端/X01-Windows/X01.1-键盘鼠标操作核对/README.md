@@ -41,7 +41,7 @@
 
 ## 验证
 
-- 自动测试：`apps/swipe_world/test/features/live_play/`（直播间的键盘、滚轮、悬停、右键）、`test/features/multiview/`、`test/features/favorite/`，新用例写在已有的文件里。
+- 自动测试：`apps/swipe_flow/test/features/live_play/`（直播间的键盘、滚轮、悬停、右键）、`test/features/multiview/`、`test/features/favorite/`，新用例写在已有的文件里。
 - 真机：Windows 主机上按 brief.md 的“真机验证”逐条按；结果写进 verify.md。
 
 ## 留下的问题

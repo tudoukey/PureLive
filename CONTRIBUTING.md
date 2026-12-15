@@ -2,23 +2,23 @@
 
 > **重要公告**：当前主要维护**稳定性与 Bug 修复**。**仅受理基于 6.0 最新版本的 Bug 反馈，且必须写明版本号并提供运行日志（缺少版本号或无日志不予处理，直接关闭）**。功能需求与 UI 改动一般一个月以上才会考虑评估，**不再接受仅有想法、设计稿或半成品的功能开发请求**；详见 [维护方针](MAINTENANCE.md)。
 
-刷界精力有限。为了让每一条有效问题都能快速复现和修复，请严格按以下规范提交。
+刷流精力有限。为了让每一条有效问题都能快速复现和修复，请严格按以下规范提交。
 
 ## 1. 选对入口
 
 | 你遇到的 | 用哪个 | 必须提供 |
 |---|---|---|
-| 6.0 最新版闪退、播放异常、界面错位 | [问题反馈（仅限 6.0+）](https://github.com/tudoukey/SwipeWorld/issues/new?template=1-bug.yml) | **6.0+ 完整版本号、运行日志（必填）**、端、安装包、设备和系统、现象、复现步骤 |
-| 6.0 最新版某个直播平台打不开/没弹幕/登录失败 | [直播平台失效](https://github.com/tudoukey/SwipeWorld/issues/new?template=2-platform.yml) | **6.0+ 完整版本号、运行日志（必填）**、平台、直播间链接、提示原文、网络状态 |
+| 6.0 最新版闪退、播放异常、界面错位 | [问题反馈（仅限 6.0+）](https://github.com/tudoukey/SwipeFlow/issues/new?template=1-bug.yml) | **6.0+ 完整版本号、运行日志（必填）**、端、安装包、设备和系统、现象、复现步骤 |
+| 6.0 最新版某个直播平台打不开/没弹幕/登录失败 | [直播平台失效](https://github.com/tudoukey/SwipeFlow/issues/new?template=2-platform.yml) | **6.0+ 完整版本号、运行日志（必填）**、平台、直播间链接、提示原文、网络状态 |
 | 需要新功能或 UI 改动 | **勿开 Issue**，自行使用 AI 完成后提交 PR | 详见下方第 4 节与 [MAINTENANCE.md](MAINTENANCE.md) |
-| 6.0 最新版错别字、翻译不准 | [翻译和文字](https://github.com/tudoukey/SwipeWorld/issues/new?template=4-translation.yml) | 6.0+ 版本号、语言、页面、现文字、建议文字 |
+| 6.0 最新版错别字、翻译不准 | [翻译和文字](https://github.com/tudoukey/SwipeFlow/issues/new?template=4-translation.yml) | 6.0+ 版本号、语言、页面、现文字、建议文字 |
 | 安全漏洞（Cookie 泄露、更新被劫持等） | **不要公开提交**，见 [SECURITY.md](SECURITY.md) | — |
 
 仓库不接受空白 Issue，亦不接受纯想法功能需求 Issue。
 
 ## 2. 提交 Bug 前（必做）
 
-1. **升级到 6.0 最新版本**（见 [Releases](https://github.com/tudoukey/SwipeWorld/releases)），确认问题仍然存在。旧版本（5.x / 4.x / 3.x）问题不再受理。
+1. **升级到 6.0 最新版本**（见 [Releases](https://github.com/tudoukey/SwipeFlow/releases)），确认问题仍然存在。旧版本（5.x / 4.x / 3.x）问题不再受理。
 2. **必须填写完整版本号**（路径：`设置 → 关于与更新`），**必须附上运行日志**（路径：`设置 → 通用与网络 → 高级诊断 → 日志管理` → 开启调试级别复现后导出）。**缺少版本号或日志将不予处理，直接关闭。**
 3. **搜索已有 Issue**（含已关闭），一个 Issue 只写一个问题。
 4. **脱敏检查**：严禁贴出 Cookie、令牌、账号密码、手机号、真实 IP。

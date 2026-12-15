@@ -24,7 +24,7 @@
 | A13.2-j | 沉浸、全屏的退出按钮 | 进入沉浸 / 全屏后 | — | — |
 | A13.2-k | 提示（v4 已有） | “上次看了 N 个直播间，要恢复吗？”、“这个直播间已在第 N 格播放”等 | — | — |
 
-电视：SwipeWorld_TV 没有多画面，不适用。
+电视：SwipeFlow_TV 没有多画面，不适用。
 
 ## v3 的样子
 
@@ -172,7 +172,7 @@ v4 现在已有、v3 没有的：恢复上次的提示、进入直播间、播�
 |---|---|
 | Android 手机 | 竖屏格子在上、控制和选台在下；横屏工具条并进顶栏、右栏放控制（选台时换成选台）；最多 4 格 |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 右栏 360（控制 + 选台），能收起；电脑 1+3 最多 9 格；悬停显示名称、右键 = 长按、Esc 退出 |
-| 电视 | 不适用（SwipeWorld_TV 没有多画面） |
+| 电视 | 不适用（SwipeFlow_TV 没有多画面） |
 | 苹果平台差异 | iPhone 横屏退出按钮避开灵动岛；macOS 全屏用系统全屏空间、Cmd 快捷键 |
 
 ## 待选
@@ -194,7 +194,7 @@ v4 现在已有、v3 没有的：恢复上次的提示、进入直播间、播�
 
 **实现**（详见 [record.md](record.md)；2026-10-01，开发提交 `2428a2e47`“refactor(ui): share the stream menu, side panel and danmaku settings (U.8)”（只做移动）、`a4dc4e453`“feat(multiview): U.8 multi-view laid out as the live room”，合并 `2770573cc`“Merge U.8: multiview”，登记表写的是记录提交 `b601b444e`；点击区域补到 48 的 `ef295adfc` 在 `a88f26dfc` 合并（2026-10-02））
 
-| 编号 | 做到 | 现在的代码（`apps/swipe_world/lib/features/multiview/` 省略前缀） |
+| 编号 | 做到 | 现在的代码（`apps/swipe_flow/lib/features/multiview/` 省略前缀） |
 |---|---|---|
 | c1 | ✅ | 入口（首页“多画面”按钮，`enableMultiView` 打开时，`features/home/menu_button.dart:103`、`:118`）没动；四种布局、默认 2×2（`logic/multiview_controller.dart:19`）；点格子换声音（`_onCellTap` `multiview_page.dart:270`）、1+3 晋升（`promote` `logic/multiview_controller.dart:436`）；返回和 Esc 先退模式（`_onBack` `multiview_page.dart:417`、Esc `:380`）；弹幕只在声音来源格（`:873-878`）；格数上限按设备（`multiviewMaxCells` `logic/multiview_geometry.dart:10`）；房间音量记住（`_roomVolume` `logic/multiview_controller.dart:766`） |
 | c2 | ✅ | 竖屏 `_portraitBody`（`multiview_page.dart:547`）：格子 16:9 在上，最多占页面一半（`WallGeometry` `logic/multiview_geometry.dart:43`），下面控制在上、选台在下 |
@@ -214,13 +214,13 @@ v4 现在已有、v3 没有的：恢复上次的提示、进入直播间、播�
 
 - 协调员补充（多格的播放器，记录同名一节）：格数按设备（手机 4；电脑 8 个处理器以上 9、6～7 个 6、更少 4）；看不见的格（1+3 小格滚出视野、应用被隐藏）`setOffscreen`（`logic/multiview_controller.dart:623`，页面 `_setOffscreen` `multiview_page.dart:343`、`_setAppHidden` `:352`）关视频解码只留声音；“小格自动降画质”按 3.x 的“小格省流”做。
 - 偏差（记录“和 v3 / v4 的差别”）：①长按菜单变成选中格的控制：普通模式长按 / 右键 = 选中这一格（不换声音），沉浸和全屏下长按打开格子面板；②去掉 v4 格子右上角的“更多”和未开播格子里的“重新检查”（点未开播格照 v3 重新选台，重新检查用“刷新”）；③去掉 3.x 1+3 大格左下角的清晰度入口；④按钮 40、开关 38 照设计图，比规范 5.4 的 48 小——A07.9 收尾（`ef295adfc`）在圆外补成 48 的点击区域（`cell_controls.dart:16-24`、`toolbar.dart:136-141`，圆的大小不变）；⑤横屏手机选台连续进行；⑥格子都满时选台目标是选中的格子，标题“第 N 格换台”；⑦普通下播写“该直播间未开播”，封禁、轮播、状态不明保留 v4 的说明；⑧1+3 按大格面积选“小格在下”或“小格在右”（1280×800 是小格在下）；“正在直播”的绿点用语义色成功绿（v3 的 `#31C24C` 白底上只有约 2.4:1）。
-- 移动的组件（记录同名一节）：`StreamMenuButton` 到 `packages/live_ui/lib/src/widgets/stream_menu_button.dart`；`RoomSidePanel`、`PanelLink` 等到 `apps/swipe_world/lib/shared/panels/side_panel.dart`（`:24`、`:180`）；弹幕设置内容到 `shared/danmaku/danmaku_settings_content.dart`；`danmaku_templates.dart` 和 `resolvedDanmakuFps` 到 `shared/danmaku/`；旧 `DanmakuSettingsPanel` 删除。直播间的样子不变。
+- 移动的组件（记录同名一节）：`StreamMenuButton` 到 `packages/live_ui/lib/src/widgets/stream_menu_button.dart`；`RoomSidePanel`、`PanelLink` 等到 `apps/swipe_flow/lib/shared/panels/side_panel.dart`（`:24`、`:180`）；弹幕设置内容到 `shared/danmaku/danmaku_settings_content.dart`；`danmaku_templates.dart` 和 `resolvedDanmakuFps` 到 `shared/danmaku/`；旧 `DanmakuSettingsPanel` 删除。直播间的样子不变。
 - 后来的变化：A07.10（B02 c3）给多画面加了“暂停时的弹幕”行为（暂停的格子弹幕停住或照飞，`test/features/multiview/multiview_page_test.dart:296`）；A02.2（`fc5bcdd46`）提示条和面板统一；`e320e0e72`（D-011）多画面标题不再居中。
 - 新文字：中英各 11 条（`multiview_close_this_cell`、`multiview_danmaku_panel_hint`、`multiview_fold_column`、`multiview_unfold_column`、`multiview_opening`、`multiview_pick_hint`、`multiview_pick_target`、`multiview_pick_title`、`multiview_replace_hint`、`multiview_replace_title`、`multiview_saver_mark`）。没有新设置，`roomVolumes`、`multiview.session` 不变。
 - 门禁：`multiview` 直接写的颜色和图标 71 → 0；`live_ui` 只做添加（多画面 26 个图标用途、`OnVideoColors.error`、`OnVideoColors.accent`）。
 
 **验证**
 
-- 自动测试：`apps/swipe_world/test/features/multiview/multiview_page_test.dart`（现在 7 个；记录时 5 个，A07.9 收尾加“tap targets”，A07.10 加“暂停时的弹幕”）：竖屏（工具条、16:9 格子和编号、选台和声音、控制的按钮顺序和图标、“第 N 格”、清晰度小菜单、已暂停、关闭这一格、弹幕设置面板和返回、沉浸退出）；竖屏 1+3（大格在上、三小格一排、省流标、晋升、应用隐藏时停解码）；横屏手机（顶栏工具条、右栏宽度、连续选台、收起展开、全屏退出按钮不盖格子、长按面板在右侧 360、Esc 链）；宽屏（布局带图标、右栏 360、1+3 加到 9 格、滚出视野停解码、全屏大格控制条、Esc 链）；格子状态（深色主题下未开播和失败、点未开播重新选台、长按后刷新）；点击区 48（393、360、740×360、1280×800）。`multiview_geometry_test.dart`（4）：格数、可见范围、16:9 位置。`multiview_controller_test.dart`（6，本任务加 1：看不见的格只有声音、回来恢复）。
+- 自动测试：`apps/swipe_flow/test/features/multiview/multiview_page_test.dart`（现在 7 个；记录时 5 个，A07.9 收尾加“tap targets”，A07.10 加“暂停时的弹幕”）：竖屏（工具条、16:9 格子和编号、选台和声音、控制的按钮顺序和图标、“第 N 格”、清晰度小菜单、已暂停、关闭这一格、弹幕设置面板和返回、沉浸退出）；竖屏 1+3（大格在上、三小格一排、省流标、晋升、应用隐藏时停解码）；横屏手机（顶栏工具条、右栏宽度、连续选台、收起展开、全屏退出按钮不盖格子、长按面板在右侧 360、Esc 链）；宽屏（布局带图标、右栏 360、1+3 加到 9 格、滚出视野停解码、全屏大格控制条、Esc 链）；格子状态（深色主题下未开播和失败、点未开播重新选台、长按后刷新）；点击区 48（393、360、740×360、1280×800）。`multiview_geometry_test.dart`（4）：格数、可见范围、16:9 位置。`multiview_controller_test.dart`（6，本任务加 1：看不见的格只有声音、回来恢复）。
 - 真机：**记录里没有 K90 结果**，也没有 `verify.md`（[S02.3 记录](../../../S-质量和验证/S02-真机验证/S02.3-K90验证主流程/record.md)“没测的”里有多画面）。登记表已是“完成”，不符合 PROCESS 3.2（问题记在[子分类页](../README.md)“已知问题”）。要看的：[CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 1 节第 16 条（首页 → 多画面 → 2×2 放 4 个国内直播、点格子切声音、沉浸和全屏进退、返回安全退出，F-MV-06），归 [S02.6](../../../S-质量和验证/S02-真机验证/S02.6-K90补验/README.md) 阶段 c2，顺带记 `adb shell dumpsys gfxinfo` 的掉帧数；另看横屏手机右栏的收起把手、全屏退出按钮在 K90（20:9）黑边里的位置。
 - 留下的问题和去向：多画面飞行弹幕不跟弹幕帧率设置（`multiview_page.dart:873-878` 的 `DanmakuOverlay` 没传 `fps`）→ [N01.2](../../../N-多画面和投屏/N01-多画面/N01.2-多画面弹幕跟随帧率设置/README.md)；“按格子尺寸自动降清晰度”没做，要先定阈值和默认开关 → 有需要走 V01 提议；电脑 1+3 超过 4 格在 1920 宽以上的排法 → X01（Windows）验证时看。

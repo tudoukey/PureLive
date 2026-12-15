@@ -45,7 +45,7 @@ INVENTORY 把 `standardTile`（`widget_extensions.dart:309`）记成对话框，
 - 下拉刷新（`EasyRefresh` 的 `ClassicHeader`，`plugins/global.dart:17-38`）：向下箭头（outline 色）+ 拖动文字 `refresh_pull_up_to_refresh`“上拉刷新”、松手前“松开加载”、刷新中小转圈 + “正在刷新...”、完成“加载成功”、下面一行“上次加载时间 %T”；上拉加载（:40-62）拖动文字“下拉加载”、到底“没有更多数据了”。
 - 回到顶部 / 底部（`base_page_view_extension.dart:64-99`）：小号 `FloatingActionButton`（40）、`cardColor` 底（浅色白、深色 #424242）、阴影 3；滚过 400 出现；右 16、底 20（电脑 70）；设置可关。
 - 电脑（宽 >680 且不是手机系统）：翻页栏“刷新、上一页、页码、下一页、每页、跳转至 _ 页”和 ← → 键（`desktop_components.dart:94-188`），样子已在 A09.2、A09.5 还原。
-- 滚动手感：`SwipeWorldScrollPhysics`（苹果回弹，其他不回弹，`swipe_world_scroll_physics.dart`）；Windows 滚轮用 Chromium 的平滑曲线（`swipe_world_scroll_controller.dart`）；`KeepAliveWrapper` 保留标签页状态。
+- 滚动手感：`SwipeFlowScrollPhysics`（苹果回弹，其他不回弹，`swipe_flow_scroll_physics.dart`）；Windows 滚轮用 Chromium 的平滑曲线（`swipe_flow_scroll_controller.dart`）；`KeepAliveWrapper` 保留标签页状态。
 
 **头像**（`common_avatar.dart`）：半径默认 20、`dense` 17（:17）；有地址时 `ClipOval` 里缓存图，按显示尺寸解码、关掉淡入（:42-62）；加载中是 `disabledColor` 20% 底（:58）；没地址或失败是 `disabledColor` 约 31% 的圆底加名字首字（字号半径 × 0.8、粗体，:22-35），没名字时只有灰圈。
 
@@ -110,10 +110,10 @@ INVENTORY 把 `standardTile`（`widget_extensions.dart:309`）记成对话框，
 | `common/widgets/count_button.dart` | `packages/live_ui/lib/src/widgets/count_button.dart` |
 | `common/widgets/common_avatar.dart` | `packages/live_ui/lib/src/widgets/avatar.dart` |
 | `common/widgets/qr_code_widget.dart`、`modules/account/bilibili/bilibili_login_qr_code.dart` | `packages/live_ui/lib/src/widgets/qr_code_widget.dart` |
-| `common/widgets/scrollable_tab_bar.dart`、`swipe_world_scroll_*.dart`、`keep_alive_wrapper.dart` | `packages/live_ui/lib/src/widgets/scrollable_tab_bar.dart`、`scrolling.dart` |
+| `common/widgets/scrollable_tab_bar.dart`、`swipe_flow_scroll_*.dart`、`keep_alive_wrapper.dart` | `packages/live_ui/lib/src/widgets/scrollable_tab_bar.dart`、`scrolling.dart` |
 | `common/base/base_page_view*.dart`、`desktop_components.dart`、`plugins/global.dart` | 没有公共外壳：各页自己写，下拉刷新用 Material `RefreshIndicator`（`favorite_page.dart:448` 等），翻页栏在 `features/popular/pagination_bar.dart` |
 
-开发后（2026-10-03 读代码）：列表外壳仍在各页，但都用 `live_ui` 的组件拼（`apps/swipe_world/lib/shared/rooms/room_grid.dart` 的 `loadErrorStatus` `:290`、`StatusBanner` `:230`、`ScrollJumpButtons` `:197-209`）；下拉刷新已由 A03.1 换成 `AppRefreshView`，应用里没有 `RefreshIndicator`；翻页栏在 `apps/swipe_world/lib/shared/rooms/paging.dart`。
+开发后（2026-10-03 读代码）：列表外壳仍在各页，但都用 `live_ui` 的组件拼（`apps/swipe_flow/lib/shared/rooms/room_grid.dart` 的 `loadErrorStatus` `:290`、`StatusBanner` `:230`、`ScrollJumpButtons` `:197-209`）；下拉刷新已由 A03.1 换成 `AppRefreshView`，应用里没有 `RefreshIndicator`；翻页栏在 `apps/swipe_flow/lib/shared/rooms/paging.dart`。
 
 ## 各版的经过
 
@@ -256,7 +256,7 @@ INVENTORY 把 `standardTile`（`widget_extensions.dart:309`）记成对话框，
 - 标题对齐：照 3.x 实际运行的样子（D-011）：主题不设居中；录制中心、关注、分区、热门、观看记录、工具箱用 `centredPageTitle`（`live_theme.dart:24`），其余靠左，`settingsPageAppBar` 默认靠左。
 - 新翻译键：`details`、`refresh_load_failed`、`status_offline_title`、`status_offline_subtitle`；没有新设置。
 - 提交：合并提交 `349a4fce5`（2026-10-02，“Merge U01: common components …”）；其中的开发提交有 `9f68079cc`（设置对话框写明动作、去掉最后几个弹出菜单）、`e320e0e72`（标题照 3.x 的位置）；记录 `88ee5de1f`、`097a60963`（登记表写的是 `097a60963`）。
-- 自动测试：新 `packages/live_ui/test/components_test.dart` 26 条（状态页、横幅、头像、计数、二维码、标签、芯片、设置行、开关、列表行、回到顶部、焦点框）；另改了 `status_view_test`、`theme_test`、`widgets_test`、`room_card_test`、`settings_row_test`。合并时 `live_ui` 全部 183 条、`apps/swipe_world` 全部 829 条通过；`python3 tools/gate/check_ui_structure.py` 通过。
+- 自动测试：新 `packages/live_ui/test/components_test.dart` 26 条（状态页、横幅、头像、计数、二维码、标签、芯片、设置行、开关、列表行、回到顶部、焦点框）；另改了 `status_view_test`、`theme_test`、`widgets_test`、`room_card_test`、`settings_row_test`。合并时 `live_ui` 全部 183 条、`apps/swipe_flow` 全部 829 条通过；`python3 tools/gate/check_ui_structure.py` 通过。
 - 真机：待真机，步骤在 [verify.md](verify.md)（来自 [record-2.md](record-2.md) 的“要在 K90 上看的地方”）。S02.2、S02.3 的 K90 验证用的 `288fec0ec` 早于本任务的合并，不算。
 - 留下的问题和去向：
   - 给直播间的四条：`chat_panel.dart` 的标签换 `TabLabel`（已做，`features/live_play/danmaku/chat_panel.dart:108-109,148`）；录制清晰度芯片换 `AppChip`（已做，`record/record_panel.dart:468`）；顶栏可点头像用 `CommonAvatar(onTap:, tooltip:)`（A07.11 已做，`layout/room_header.dart:163-170`）；直播间里的状态用 `AppStatusView`（录制面板用了 `isMini`，`record_panel.dart:314-319`；其余在 A07.7 的 `VideoStateView`）。

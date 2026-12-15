@@ -141,7 +141,7 @@ I05.1、S02.1 已经加了：粘贴 / 清除按钮、识别直播链接直接进
 |---|---|
 | Android 手机 | 竖屏如图；横屏搜索框和平台条一行，筛选一行 |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 同横屏排法；搜索框最宽 480；列数随宽度；搜索范围面板在右侧；悬停显示名称 |
-| 电视 | 在 A17.3（SwipeWorld_TV 搜索页也有直播间 / 主播和搜索历史）；内容和顺序对齐本页 |
+| 电视 | 在 A17.3（SwipeFlow_TV 搜索页也有直播间 / 主播和搜索历史）；内容和顺序对齐本页 |
 | 苹果平台差异 | iPhone 同手机（滑动返回）；iPad、macOS 同宽屏，Cmd 快捷键；macOS 没有 WebView2 问题 |
 
 ## 待选和决定
@@ -172,7 +172,7 @@ I05.1、S02.1 已经加了：粘贴 / 清除按钮、识别直播链接直接进
 
 ## 实现和验证
 
-- 实现：c1～c16、X1～X4 都做了（逐条见 [record.md](record.md)）。现在的代码（`apps/swipe_world/lib/features/search/`）：
+- 实现：c1～c16、X1～X4 都做了（逐条见 [record.md](record.md)）。现在的代码（`apps/swipe_flow/lib/features/search/`）：
   - `search_view.dart`：`webView2DownloadPage`（`:29`，下载页地址同 v3）、`SearchView`（`:41`）；搜索范围面板 `showSearchScopePanel`（`:233` 调用，关闭时生效、重搜“全部”）；点网页搜索时才问 WebView2（`_askWithoutWebView2` `:300`、`:312`）；Esc 返回（`EscapeBack` `:371`）；页宽 ≥600 一行（`:376`），框宽 = 页宽 × 0.38、夹在 280～480（`:408`）；往下滑收起用 `SliverFloatingHeader`（`:423`）；骨架 `RoomGridSkeleton`（`:545`）；结果卡片 `RoomGridCard`（`:569`，“全部”传 `mixedPlatforms: true`）。
   - `search_widgets.dart`：`searchPlatformStripHeight` 56（`:15`）、`searchOneRowWidth` 600（`:20`）、`searchFieldMaxWidth` 480（`:23`）、`SearchPlatformStrip`（`:28`，选中项滚到中间、有字时换平台自动重搜、竖向滚轮横滚）、`SearchOptionsBar`（`:141`，`Wrap` 换行）、`_SortButton`（`:235`，“≡ 综合 ⌄”，菜单用 `showAppMenu(selected:)`）、`SearchCoverageLine`（`:276`）、`_LeadThenRest`（`:354`，筛选和说明一行、放不下换行）、`SearchLinkBanner`（`:453`，次色容器底）、`SearchPendingRow`（`:505`，“还有 N 个平台在搜索…”）、`SearchHistoryPanel`（`:535`，最近 20 条）、`AnchorResultTile`（`:597`，“平台 · 房间号 N”）。
   - `search_scope.dart`：`overseasPlatforms`（`:14`）、`showSearchScopePanel`（`:71`，竖屏底部、宽 600 起右侧 360）、`SearchScopePanel`（`:92`，“只搜国内平台”“全选”、国内 / 海外分组“已选 N / M”、每行勾选框 + 标志 + 名称 +“主播”“网页”标签 + 一句能搜到什么；最后一个选中的不能取消）。
@@ -182,6 +182,6 @@ I05.1、S02.1 已经加了：粘贴 / 清除按钮、识别直播链接直接进
 - 没有新设置（`search.allExcluded`、`search.history` 照旧存在 meta）。门禁：`search` 直接写的颜色和图标 33 → 0；跨功能引用 `search -> settings/settings_model.dart`（代理设置跳到“网络”分组）照旧在基线里。
 - 提交：`480a8d8ac`（`feat(app): U.5a search page as designed`，登记表写的是这个）；合并 `f294308a3`（2026-10-02，和 A09.8、A09.9 一起）。
 - 后来的变化：`a048ea540`（搜索的平台条拉伸、下拉刷新组件，A03.1）；A02.1（`914784264`）`EscapeBack`、状态页；A02.2（`fc5bcdd46`）对话框和面板换成共用组件。
-- 自动测试：`apps/swipe_world/test/features/search/search_test.dart`（记录写的是合并时 29 个；现在按 `testWidgets(`、`test(` 数是 27 个用例声明，有的用例按尺寸循环，差别没有逐个核对）：每个平台的范围说明；搜索框（焦点时圆角 24、回车键“搜索”、按钮顺序和图标）；竖屏排法、852 和 1280 一行、框宽、排序悬停提示；393 / 852 / 1280 的列数和“全部”标平台；往下滑收起；排序菜单；搜索范围面板；骨架和“还有 1 个平台在搜索…”；空状态；网页搜索传参；WebView2 只在点网页搜索时问；滚轮横滚；右键 = 长按（附录 A 第 14 条）；Esc 返回。`live_ui` 的 `app_menu_test.dart` +2。合并时 `apps/swipe_world` 417 个、`live_ui` 69 个通过。
+- 自动测试：`apps/swipe_flow/test/features/search/search_test.dart`（记录写的是合并时 29 个；现在按 `testWidgets(`、`test(` 数是 27 个用例声明，有的用例按尺寸循环，差别没有逐个核对）：每个平台的范围说明；搜索框（焦点时圆角 24、回车键“搜索”、按钮顺序和图标）；竖屏排法、852 和 1280 一行、框宽、排序悬停提示；393 / 852 / 1280 的列数和“全部”标平台；往下滑收起；排序菜单；搜索范围面板；骨架和“还有 1 个平台在搜索…”；空状态；网页搜索传参；WebView2 只在点网页搜索时问；滚轮横滚；右键 = 长按（附录 A 第 14 条）；Esc 返回。`live_ui` 的 `app_menu_test.dart` +2。合并时 `apps/swipe_flow` 417 个、`live_ui` 69 个通过。
 - 真机：没有单独的 `verify.md`。S02.3（2026-10-02，K90，`288fec0ec`）“搜索：全部平台同时搜、卡片标平台、‘还有 N 个平台在搜索…’”通过（[S02.3 记录](../../../S-质量和验证/S02-真机验证/S02.3-K90验证主流程/record.md)）；功能清点 F-SRC-01 记“K90 第一轮看过国内平台”。横屏一行排法、搜索范围面板、WebView2（要 Windows）没有记录，对应 [CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 4 节第 2 条。
 - 留下的问题：Windows 上的 WebView2 提问和滚轮横滚要在 Windows 上看（X01、S03.1）；没在 profile 模式看帧时间；Picarto、CHZZK 频道搜索的卡片两行都是频道名（A09.11）；电视搜索（A17.3）。

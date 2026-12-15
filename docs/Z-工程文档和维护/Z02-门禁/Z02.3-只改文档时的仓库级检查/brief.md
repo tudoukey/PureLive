@@ -58,7 +58,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；分支 `ai/Z02.3` 或本机工作区；提交信息以 `[Z02.3]` 开头（英文）；不推 master。
+- `source ~/tools/swipeflow-env.sh`；分支 `ai/Z02.3` 或本机工作区；提交信息以 `[Z02.3]` 开头（英文）；不推 master。
 - 提交前：`tools/gate/gate.sh --all`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）

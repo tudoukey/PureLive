@@ -2,7 +2,7 @@
 
 Reads the registry (packages/live_store/lib/src/settings/settings.dart), the
 3.x sources at the tag v3.2.11 (`git archive`), the settings catalogue
-(apps/swipe_world/lib/features/settings/settings_catalog.dart) and the code
+(apps/swipe_flow/lib/features/settings/settings_catalog.dart) and the code
 that reads each setting, and writes the per-setting table of the task J01.2
 (`settings.md` in its folder). What a script cannot know (3.x defaults
 computed at run time, 3.x ranges spread over pages, the verdicts) is in
@@ -30,7 +30,7 @@ from settings_audit_notes import NOTES, V3_ONLY_NOTE  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / 'packages/live_store/lib/src/settings/settings.dart'
 SITES = ROOT / 'packages/live_core/lib/src/sites.dart'
-CATALOG = ROOT / 'apps/swipe_world/lib/features/settings/settings_catalog.dart'
+CATALOG = ROOT / 'apps/swipe_flow/lib/features/settings/settings_catalog.dart'
 TASK = next((ROOT / 'docs').glob('*/*/J01.2-*'))
 OUT = TASK / 'settings.md'
 TAG = 'v3.2.11'
@@ -380,7 +380,7 @@ def readers() -> dict[str, list[tuple[str, int, str]]]:
     out: dict[str, list[tuple[str, int, str]]] = {}
     _, registry_files = read_dart_library(REGISTRY)
     skip = set(registry_files)
-    roots = [ROOT / 'apps/swipe_world/lib', *sorted((ROOT / 'packages').glob('*/lib'))]
+    roots = [ROOT / 'apps/swipe_flow/lib', *sorted((ROOT / 'packages').glob('*/lib'))]
     for root in roots:
         for path in sorted(root.rglob('*.dart')):
             if path in skip:
@@ -393,12 +393,12 @@ def readers() -> dict[str, list[tuple[str, int, str]]]:
 
 
 SETTINGS_UI = (
-    'apps/swipe_world/lib/features/settings/',
-    'apps/swipe_world/lib/shared/danmaku/danmaku_settings_content.dart',
-    'apps/swipe_world/lib/shared/danmaku/chat_list_settings.dart',
-    'apps/swipe_world/lib/shared/danmaku/block_manager.dart',
-    'apps/swipe_world/lib/features/record_settings/',
-    'apps/swipe_world/lib/features/live_play/local_interaction/local_style_panel.dart',
+    'apps/swipe_flow/lib/features/settings/',
+    'apps/swipe_flow/lib/shared/danmaku/danmaku_settings_content.dart',
+    'apps/swipe_flow/lib/shared/danmaku/chat_list_settings.dart',
+    'apps/swipe_flow/lib/shared/danmaku/block_manager.dart',
+    'apps/swipe_flow/lib/features/record_settings/',
+    'apps/swipe_flow/lib/features/live_play/local_interaction/local_style_panel.dart',
 )
 
 # A reader line that reacts to changes: a watched value, or a listener that
@@ -444,9 +444,9 @@ def catalog() -> tuple[dict[str, str], dict[str, str]]:
 
 
 def short(path: str) -> str:
-    """[path] without `apps/swipe_world/lib/`; a package's as `<package>/<path>`."""
-    if path.startswith('apps/swipe_world/lib/'):
-        return path.removeprefix('apps/swipe_world/lib/')
+    """[path] without `apps/swipe_flow/lib/`; a package's as `<package>/<path>`."""
+    if path.startswith('apps/swipe_flow/lib/'):
+        return path.removeprefix('apps/swipe_flow/lib/')
     package, rest = path.removeprefix('packages/').split('/lib/', 1)
     return f'{package}/{rest}'
 
@@ -566,7 +566,7 @@ def render(rows: list[dict]) -> str:
     w('“不一样，已改”是本任务改了注册表（`settings.dart`），“不一样，待处理”开了后续任务。\n\n')
     w('列的意思：**3.x 默认**是 Android 手机新装时的值，后面是 3.x 的文件:行（`lib/` 下）；**v4 范围**是注册表的 `min`/`max` 或可选值，')
     w('存的值越界时夹紧、不在可选值里时用默认值；**设置页**是设置页这一行的滑块、加减或数字框的范围（空的是开关、选项或专门的页面）；')
-    w('**读取**是设置页以外读它的代码（`apps/swipe_world/lib` 或 `packages/*/lib` 下）；**生效**：“立即”是界面监听着它，“读取时”是用到时读一次（例如进房、启动）；')
+    w('**读取**是设置页以外读它的代码（`apps/swipe_flow/lib` 或 `packages/*/lib` 下）；**生效**：“立即”是界面监听着它，“读取时”是用到时读一次（例如进房、启动）；')
     w('**目录**是设置页目录 `settings_catalog.dart` 里登记它的那一行的 id（`SettingsEntry.settings`；现在设置页还没有用它显示“已修改”，'
       '“恢复本页默认”用各页自己的列表），空的是没登记：本机记录、没有界面的、在自己的页面上设置的（录制、本地互动、日志、电视界面、直播间里的状态）。\n')
     sections: dict[str, list[dict]] = {}

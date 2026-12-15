@@ -1,4 +1,4 @@
-SwipeWorld vod_douyin
+SwipeFlow vod_douyin
 
 The rust-core/ directory is derived from catmint163/MyDouyin-Android-Tablet
 (https://github.com/catmint163/MyDouyin-Android-Tablet), itself based on
@@ -7,7 +7,7 @@ License, Version 2.0. Copyright 2026 margbug01 and contributors.
 A copy of the license is in LICENSE-APACHE-2.0. Thanks to the upstream
  authors and contributors for this work.
 
-Changes made for SwipeWorld: the core is started through its C ABI
+Changes made for SwipeFlow: the core is started through its C ABI
 (swipeworld_core_start) from Dart FFI instead of the original JNI bridge;
 no protocol logic was changed in stage 1.
 

@@ -2,12 +2,12 @@
 
 ## 背景
 
-- 来源：界面重做的电视部分（旧编号 U.15g、T18d.3）。设计第 1 版 2026-10-01 评审确认（“后续全部通过”，确认记录 `1e4b0b24e`），待选按建议 A（D-003）：播放模式在控制栏、正在播放页、队列面板各一个带文字的“列表循环 ⌄”（Y1）；两个“UP主”分开叫——“我的”下的叫“B站关注”，关注里的叫“关注的UP主”（Y2）；歌单网格照 SwipeWorld_TV，自建 6 列、收藏夹 4 列（Y3）；视频、音乐从模式按钮进（A17.6 的 X1）。设计正文在本文件夹 [README.md](README.md)（界面清点表 35 项、g1～g11、M1～M10、按键表、焦点路线），评审页导出在 `page/`。
+- 来源：界面重做的电视部分（旧编号 U.15g、T18d.3）。设计第 1 版 2026-10-01 评审确认（“后续全部通过”，确认记录 `1e4b0b24e`），待选按建议 A（D-003）：播放模式在控制栏、正在播放页、队列面板各一个带文字的“列表循环 ⌄”（Y1）；两个“UP主”分开叫——“我的”下的叫“B站关注”，关注里的叫“关注的UP主”（Y2）；歌单网格照 SwipeFlow_TV，自建 6 列、收藏夹 4 列（Y3）；视频、音乐从模式按钮进（A17.6 的 X1）。设计正文在本文件夹 [README.md](README.md)（界面清点表 35 项、g1～g11、M1～M10、按键表、焦点路线），评审页导出在 `page/`。
 - 这是一个新功能的界面：手机版没有音乐模式；逻辑在 `packages/live_vod` 的 `music/`（L03.1 完成：`BilibiliMusicApi`、`PlayQueue`、`PlayMode`、`LyricLookup`、`DailyRecommender`、`PlaylistImporter`、`AudioCache`），应用还没依赖 `live_vod`。
 - 为什么现在做：第三档（D-004）。**必须在 A17.6 之后**：g5、g10、g11 用 A17.6 的控制栏、视频卡片、历史行、视频详情、状态组件和登录门；外挂音轨（DASH 音频）也在 A17.6 的第 0 阶段。
-- 半成品：旧分支 M14.4，工作区 `/home/tudoukey/projects/swipe_world/.claude/worktrees/agent-a38e678e236092db4`，两个提交（基于 `09c352cb7`，提交之后工作区里没有再改动的文件）：
+- 半成品：旧分支 M14.4，工作区 `/home/tudoukey/projects/swipe_flow/.claude/worktrees/agent-a38e678e236092db4`，两个提交（基于 `09c352cb7`，提交之后工作区里没有再改动的文件）：
   - `e5a6ede7f`“feat(live_store): music mode settings and meta prefix reads (M14.4)”：`packages/live_store` 加了音乐设置 `musicPlayMode`、`musicAudioOnly`（默认开）、`musicResumeOnOpen`（默认关）、`musicProgressLine`（默认开）、`musicLossless`、`musicCacheLimitMb`、`musicThirdPartyEndpoints`（`settings.dart:1027-1066`），`live_store.dart` 加按前缀读 meta，测试 +17 行——这部分是纯逻辑，可以照搬（注意 master 的 `settings.dart` 之后加了很多设置，要重新放位置）；
-  - `f712f2bd9`“WIP M14.4 (stopped 2026-10-01 at the UI redesign; not merged)”：`apps/swipe_world/lib/app/music_catalog.dart`（208）、`music_library.dart`（530，歌单、喜欢、最近、同步的收藏夹）、`music_player.dart`（719，播放器和队列接线）、`lib/pages/live_play/background_playback.dart`（93，旧目录）、`tv/music/` 四个文件（`tv_music_pane.dart` 156、`tv_music_discover.dart` 319、`tv_music_library_pages.dart` 1110、`tv_music_widgets.dart` 793）。界面是重做前的样子、建在旧目录：逻辑（歌单存储、播放器接线、后台播放）参考，界面照新设计重写。
+  - `f712f2bd9`“WIP M14.4 (stopped 2026-10-01 at the UI redesign; not merged)”：`apps/swipe_flow/lib/app/music_catalog.dart`（208）、`music_library.dart`（530，歌单、喜欢、最近、同步的收藏夹）、`music_player.dart`（719，播放器和队列接线）、`lib/pages/live_play/background_playback.dart`（93，旧目录）、`tv/music/` 四个文件（`tv_music_pane.dart` 156、`tv_music_discover.dart` 319、`tv_music_library_pages.dart` 1110、`tv_music_widgets.dart` 793）。界面是重做前的样子、建在旧目录：逻辑（歌单存储、播放器接线、后台播放）参考，界面照新设计重写。
 
 ## 目标和验收
 
@@ -27,17 +27,17 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 入口：`apps/swipe_world/lib/tv/home/tv_home_page.dart` 的 `TvPane.music`（`:51`，`available: false`），内容“建设中”（`:314-316`）。
+- 入口：`apps/swipe_flow/lib/tv/home/tv_home_page.dart` 的 `TvPane.music`（`:51`，`available: false`），内容“建设中”（`:314-316`）。
 - 逻辑包 `packages/live_vod/lib/src/music/`：`music_api.dart`（146 行，`MusicTrack`、`BilibiliMusicApi`：曲目、补 cid、最好的音频档、UP 主合集和系列、BGM 歌词）、`queue.dart`（252，`PlayQueue<T>`、`PlayMode`，随机是洗牌顺序）、`lyrics.dart`（309，`Lrc`、`LyricLookup`：手选 > 已存 > 各来源）、`daily.dart`（171，`DailyRecommender`，历史上限 2000）、`matcher.dart`（238，`TrackMatcher`、`PlaylistImporter`，逐首匹配、间隔 1.2 秒、可取消）、`third_party.dart`（418，`PlaylistImportSource` 网易云 / 酷狗 / QQ、`ThirdPartyLyrics`）、`audio_cache.dart`（173，LRU，默认 1 GB）。存储接口 `src/store.dart`（`VodKeyValueStore`）要应用用 `live_store` 实现。
 - `live_store` 现在**没有**任何音乐设置，也没有歌单、喜欢、最近的存储表（旧分支 `music_library.dart` 用 meta 存的）。
-- 后台播放：`apps/swipe_world/lib/features/live_play/logic/background_playback.dart`（直播的后台播放和媒体会话）；音乐要离开播放器继续播、通知栏有控制，需要一份不依赖直播间的会话。
+- 后台播放：`apps/swipe_flow/lib/features/live_play/logic/background_playback.dart`（直播的后台播放和媒体会话）；音乐要离开播放器继续播、通知栏有控制，需要一份不依赖直播间的会话。
 - 可以用的组件：A17.6 做的视频卡片、控制栏、评论、登录门（先做 A17.6）；`tv/widgets/tv_dialogs.dart` 的选择框、确认框、输入框；`tv_tabs.dart`、`tv_grid.dart`、`tv_status.dart`。
 
 ## 3.x 基线
 
-- 3.x 和手机版都没有音乐。基线是 SwipeWorld_TV（设计用 `b9d2f739`，本机 `37660afc`，开工前看 `git log b9d2f739..HEAD -- lib/modules/music`，新功能先进 V01）：
+- 3.x 和手机版都没有音乐。基线是 SwipeFlow_TV（设计用 `b9d2f739`，本机 `37660afc`，开工前看 `git log b9d2f739..HEAD -- lib/modules/music`，新功能先进 V01）：
   - 外壳 `lib/features/home/home_page.dart:160-184`、`lib/modules/music/music_section.dart:12-34`；迷你播放条 `widgets/music_mini_bar.dart`；正在播放 `pages/playback/music_now_playing_queue_widgets.dart`、`widgets/now_playing_source_card.dart`、`widgets/music_song_row.dart`；播放器 `pages/playback/music_player_page.dart`、`widgets/player_now_playing_view.dart:205-273`、`widgets/player_control_bar_parts.dart:417-490`；队列 `widgets/player_queue_panel.dart`；歌单 `pages/playlist/music_fav_folders_page.dart`、`music_user_playlist_detail_page.dart:300-360`、`music_playlist_dialogs.dart`；每日 `pages/discover/music_daily_page.dart`；我的 `pages/mine/music_recents_page.dart`、`music_follow_section.dart`、`music_cloud_history_page.dart`；歌曲菜单 `widgets/music_song_menu.dart`。
-  - README 的“SwipeWorld_TV 的问题”M1～M10 写了文件:行；L03.1 记录写了 SwipeWorld_TV 音乐逻辑的 9 个问题和修法（歌词、随机、缓存淘汰……），界面不要把那些问题带回来。
+  - README 的“SwipeFlow_TV 的问题”M1～M10 写了文件:行；L03.1 记录写了 SwipeFlow_TV 音乐逻辑的 9 个问题和修法（歌词、随机、缓存淘汰……），界面不要把那些问题带回来。
 
 ## 先读
 
@@ -49,7 +49,7 @@
 
 ## 范围
 
-- 可以改：新目录 `apps/swipe_world/lib/tv/music/`、`apps/swipe_world/lib/app/`（音乐的 provider、歌单存储接线、播放器和媒体会话，新文件）、`tv/home/tv_home_page.dart`（只为接入音乐模式）、`tv/widgets/`（队列行、歌曲菜单）；`packages/live_store`（只加音乐设置和歌单存储，D-018）；`packages/live_vod`（只修 bug 或补接口，带样本测试）；翻译文件（只加键）；测试；本文件夹。
+- 可以改：新目录 `apps/swipe_flow/lib/tv/music/`、`apps/swipe_flow/lib/app/`（音乐的 provider、歌单存储接线、播放器和媒体会话，新文件）、`tv/home/tv_home_page.dart`（只为接入音乐模式）、`tv/widgets/`（队列行、歌曲菜单）；`packages/live_store`（只加音乐设置和歌单存储，D-018）；`packages/live_vod`（只修 bug 或补接口，带样本测试）；翻译文件（只加键）；测试；本文件夹。
 - 不能改：手机界面；直播的后台播放规则（`background_playback.dart` 只读；要共用时把共同部分提出来，直播行为不变，并让维护者审）；设置键名和含义；版本号、`assets/version.json`、`assets/releases.json`；签名配置；原生代码（媒体会话用现有插件）。
 
 ## 方案和阶段
@@ -92,9 +92,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/A17.7` 或本机工作区；提交信息以 `[A17.7]` 开头（英文）；不推 master。
-- 提交前：改过的包跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：改过的包跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`apps/swipe_flow` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

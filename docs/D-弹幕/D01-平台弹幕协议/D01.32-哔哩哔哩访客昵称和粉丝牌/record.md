@@ -54,10 +54,10 @@
 
 - `packages/live_danmaku/lib/src/sites/bilibili.dart`：`_chat` 读粉丝牌（`_medal`）和头像（`_avatar`），`_userName` 改为接收解好的 rich 对象（顺序不变）。
 - `packages/live_danmaku/lib/src/sender.dart`（新）、`lib/live_danmaku.dart`（导出）：`DanmakuSender`。
-- `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`：`ChatNameHint`、`nameHint`、Cookie 变化后重取凭据并重连；去掉打码系统消息。
-- `apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart`：`ChatNameHintBar`，列表上方的提示；卡片头像。
-- `apps/swipe_world/assets/translations/zh.json`、`en.json`：3 个键。
-- 测试：`packages/live_danmaku/test/sites/bilibili_test.dart`、`apps/swipe_world/test/features/live_play/chat_names_test.dart`（新）、`test/features/live_play/live_play_controller_test.dart`。
+- `apps/swipe_flow/lib/features/live_play/logic/room_controller.dart`：`ChatNameHint`、`nameHint`、Cookie 变化后重取凭据并重连；去掉打码系统消息。
+- `apps/swipe_flow/lib/features/live_play/danmaku/chat_list.dart`：`ChatNameHintBar`，列表上方的提示；卡片头像。
+- `apps/swipe_flow/assets/translations/zh.json`、`en.json`：3 个键。
+- 测试：`packages/live_danmaku/test/sites/bilibili_test.dart`、`apps/swipe_flow/test/features/live_play/chat_names_test.dart`（新）、`test/features/live_play/live_play_controller_test.dart`。
 
 ## 新设置和翻译
 
@@ -71,7 +71,7 @@
 - `live_danmaku`（+4）：两份访客录制里每条弹幕的昵称在每个字段都打码、uid 0、`dm_v2` 空、没有顶层 `uinfo`，粉丝牌和头像照样解析出来（有牌子的 61 / 41 条，和 `info[3]` 一致）；登录态合成样本取全名和 uid；粉丝牌的来源和边界（`info[3]` 兜底、等级 0、名字不是文字、旧结构）；头像的来源和地址处理（https、尺寸、已有尺寸不再加、非 http 不要）。
 - 改的冻结对照（4 个）：S13-live、S13-vectors、S13-protover3、S13-brotli-vectors 和 3.x 对比时去掉 D01.32 新加的粉丝牌和头像（3.x 不读这些）；S13-protover3 第一条弹幕的逐字段断言改为带上真实的粉丝牌“小路泥 22”和头像。`live_danmaku` 全部 1594 个通过。
 - 应用（+6）：控制器——访客时有提示、不再插系统消息、弹幕关掉后没有提示；登录后 2 条打码不提示、3 条提示失效、来一条全名就消失，退出登录后用访客凭据重连；其他平台没有提示、别的平台 Cookie 变化不重连。页面——访客提示在聊天行上面，点“去登录”打开扫码登录页，登录（写入 Cookie）后重取详情并用新凭据重连，返回后提示消失；失效提示和“重新登录”；粉丝牌小标签，卡片样式头像 24dp 代替圆点、没头像的照旧。
-- `dart format` 两个包都无改动；`flutter analyze`、`dart analyze` 无问题；`python3 tools/gate/check_ui_structure.py` 通过；`apps/swipe_world` 全部 754 个通过（D02.1 之后是 748 个）。没有跑完整门禁（本地任务约定）。
+- `dart format` 两个包都无改动；`flutter analyze`、`dart analyze` 无问题；`python3 tools/gate/check_ui_structure.py` 通过；`apps/swipe_flow` 全部 754 个通过（D02.1 之后是 748 个）。没有跑完整门禁（本地任务约定）。
 
 ## 要在 K90 上看的
 

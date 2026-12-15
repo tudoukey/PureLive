@@ -1,6 +1,6 @@
 # A13.3 多画面静音入口
 
-来源：issue [21](https://github.com/tudoukey/SwipeWorld/issues/21)。选择依据：维护者本次“全面分析评估解决”与 D-003；沿用现有组件、图标和状态，小范围补齐，不扩大重构。
+来源：issue [21](https://github.com/tudoukey/SwipeFlow/issues/21)。选择依据：维护者本次“全面分析评估解决”与 D-003；沿用现有组件、图标和状态，小范围补齐，不扩大重构。
 
 ## 现状与根因
 
@@ -12,7 +12,7 @@
 
 ## 范围
 
-- apps/swipe_world/lib/features/multiview/
-- apps/swipe_world/test/features/multiview/
+- apps/swipe_flow/lib/features/multiview/
+- apps/swipe_flow/test/features/multiview/
 
 不改版本号、发布资产、两个更新 JSON、签名与正式安装数据。功能验证与物理设备验收分开记录。

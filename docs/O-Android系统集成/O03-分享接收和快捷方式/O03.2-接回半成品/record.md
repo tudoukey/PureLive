@@ -37,7 +37,7 @@
 ## 新设置和 3.x 数据
 
 - 新设置：`detectClipboardRooms`（`app` 节，默认开）。3.x 的键都没动：`enableProxy`、`proxyHost`、`proxyPort` 现在照 3.x 管播放；`enableAppProxy` 等照旧管应用请求和录制。
-- 新 meta 键：`permission.recordingNotifications`（录制的通知说明问过了）。原生 `SharedPreferences` `swipe_world_permissions`（通知权限问过一次，用来判断永久拒绝）。
+- 新 meta 键：`permission.recordingNotifications`（录制的通知说明问过了）。原生 `SharedPreferences` `swipe_flow_permissions`（通知权限问过一次，用来判断永久拒绝）。
 
 ## 测试
 
@@ -49,12 +49,12 @@
 - `test/features/settings/settings_general_test.dart` +1：“分享与剪贴板”开关；`settings_playback_test.dart` +1：取消说明后开关不打开、不变红。
 - `test/features/toolbox/toolbox_page_test.dart` +1：工具箱粘贴口令进房。
 - `packages/live_store/test/stores_test.dart`：新设置的默认值（加一行断言）。
-- 全部 `flutter test`（`apps/swipe_world` 634 个）、`live_store`、`live_ui` 的测试通过；`flutter analyze` 没有问题；`check_ui_structure.py` 通过。
+- 全部 `flutter test`（`apps/swipe_flow` 634 个）、`live_store`、`live_ui` 的测试通过；`flutter analyze` 没有问题；`check_ui_structure.py` 通过。
 
 ## 要在 K90 上看的（TASKS 第 5 节 5.1 第 10 条、5.4 第 11 条、5.5 第 6 条）
 
 1. 打开“后台播放”：先弹“需要通知权限”（通用对话框），去开启 → 系统框；拒绝两次后再打开：弹“通知权限已关闭 / 去设置”，在系统设置打开通知后回来，开关自动打开；接着电池优化的说明和系统框。
-2. 从哔哩哔哩 App 分享直播间：提示“正在打开分享的直播间…”后进房；分享一个 3.x 口令：弹“打开分享的直播间”（副标题“收到别的应用分享的口令”）；分享 m3u 文件、用刷界“打开方式”打开 m3u：导入网络电视；分享一段普通文字：提示“分享的内容里没有能打开的直播间链接”。
+2. 从哔哩哔哩 App 分享直播间：提示“正在打开分享的直播间…”后进房；分享一个 3.x 口令：弹“打开分享的直播间”（副标题“收到别的应用分享的口令”）；分享 m3u 文件、用刷流“打开方式”打开 m3u：导入网络电视；分享一段普通文字：提示“分享的内容里没有能打开的直播间链接”。
 3. 复制一个 3.x 口令后切回应用：约 1 秒后弹提示，同一口令只弹一次；HyperOS 上不应每次回前台都出现“已读取剪贴板”的系统提示；设置里关掉开关后不再弹。
 4. 播放代理指向局域网代理，进海外直播间：媒体请求走代理；关掉后直连；应用代理开、播放代理关时播放直连。
 5. 第一次开始录制而通知关着：弹一次说明；录制目录选到公共目录且没有所有文件权限：先说明再跳系统页面。

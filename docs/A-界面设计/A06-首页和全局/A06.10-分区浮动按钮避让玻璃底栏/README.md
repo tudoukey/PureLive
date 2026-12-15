@@ -1,6 +1,6 @@
 # A06.10 分区浮动按钮避让玻璃底栏
 
-来源：https://github.com/tudoukey/SwipeWorld/issues/130；用户要求新issue一起解决后再发布。
+来源：https://github.com/tudoukey/SwipeFlow/issues/130；用户要求新issue一起解决后再发布。
 
 复现手机玻璃底栏遮挡关注分区按钮；按钮与末行网格均可见可点，覆盖玻璃开关、窄屏、横屏与底部安全区。网格现有withGlassBar保持并验证。
 

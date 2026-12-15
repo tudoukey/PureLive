@@ -189,13 +189,13 @@ v4 现在的偏差（J01.1 时自行设计）：外观摊在设置的“外观�
 
 **实现**（详见 [record.md](record.md)；2026-10-01，提交 `6a61ef4f2`（和 A11.1 一起），合并 `5e77cca15`“Merge U.6a-b: settings overview and appearance”；登记表记的是 `3f53f8123`（记录））
 
-| 编号 | 做到 | 现在的代码（`apps/swipe_world/lib/features/settings/` 省略前缀） |
+| 编号 | 做到 | 现在的代码（`apps/swipe_flow/lib/features/settings/` 省略前缀） |
 |---|---|---|
 | c1 | ✅ | 外观的行在 `settings_catalog.dart:326-516`、导航栏 `:518-535`；3.x 存储键一个没改；85 种加载动画（`loading_style_names.dart`，设计和记录写的“86 种”是笔误，3.x `AppConsts.allStyles` 也是 85 种）、57 种字体、字号范围照旧 |
 | c2 | ✅ | 四组：主题 `:327`、房间卡片和列表 `:370`、语言和界面 `:418`、字体和字号 `:441`；页名“外观” |
 | c3 | ✅ | 行上的值：主题模式 `ThemeModeTile`（`appearance_pages.dart:45`）、主题颜色色块 `ThemeColorTile`（`:108`，动态取色开着时变灰写原因 `:119-126`，iOS 不算）、语言 `LanguageTile`（`:145`）、字体 `FontFamilyTile`（`:391`，“系统默认”，Windows 写 Microsoft YaHei）；iOS 不显示动态取色（`settings_catalog.dart:359` `_notIos`） |
 | c4 | ✅ | `SpacingTile`（`appearance_pages.dart:193`，`SettingsCounterRow` ±1 px、0～64、到头变灰）；点数字开对话框（`:244` 起：0/4/6/8/12/16 px 预设带边框、输入框后缀 px、范围校验） |
-| c5 | ✅ | `TextScaleTile`（`:348`，50%～200%，示例随拖动变，停 200 毫秒写入）；`AppTextScaler`（`packages/live_ui/lib/src/theme/text_styles.dart:175`）在 `apps/swipe_world/lib/app/app.dart:246` 把系统缩放和应用倍数相乘 |
+| c5 | ✅ | `TextScaleTile`（`:348`，50%～200%，示例随拖动变，停 200 毫秒写入）；`AppTextScaler`（`packages/live_ui/lib/src/theme/text_styles.dart:175`）在 `apps/swipe_flow/lib/app/app.dart:246` 把系统缩放和应用倍数相乘 |
 | c6 | ✅ | 一键置顶按钮在外观、所有设备（`settings_catalog.dart:402-408`）；分页设置只在电脑上（`:410-417`，`when: _desktop`），子页 `SettingsSubpage.paging`（`:476` 起） |
 | c7 | ✅ | 页码跳转开关（`:490`）由分页条读：`shared/rooms/room_grid.dart:512`、`features/areas/platform_areas_view.dart:236`、`features/favorite/favorite_page.dart:401` → `PaginationBar`（`shared/rooms/paging.dart:37`）；v4 原来就接上了，补了测试 |
 | c8 | ✅ | `LiveTheme.brandBlue`（`packages/live_ui/lib/src/theme/live_theme.dart:177`）；`app.dart:190-204` 用 `DynamicSchemeVariant.fidelity`；`themeColorSwitch` 默认值 `FF2196F3` → `FF2E6FE0`；迁移 `LegacyRules.themeColor`（`packages/live_store/lib/src/legacy/legacy_rules.dart:19`，导入 3.x 数据和 3.x 备份时）和一次性记录 `themeColorMigration`（`packages/live_store/lib/src/settings/settings.dart:169`，已导入过的安装只迁移一次） |
@@ -208,12 +208,12 @@ v4 现在的偏差（J01.1 时自行设计）：外观摊在设置的“外观�
 | c15 | ✅ | `FontSizesPage`（`:444`）：顶上说明、五个滑块各带示例（`:462`）、重置先确认（红色“重置”） |
 
 - 根因（记录，设计里查出的 v3 问题）：页码跳转开关存了不读（Q5）；全局字体缩放替换了系统字号（Q3）；默认色块和界面颜色不一致（Q6，3.x 的配色算法会把种子色调暗）；分页设置按整屏宽度判断（Q4）；多画面开关只有 Windows（Q11）。
-- 偏差（记录）：①字体卡片的名字用本字体显示只对本次已加载的字体生效（为显示名字去加载每款几十 MB 的字体太占内存）；②范围外的改动：主题和文字大小只能在 `apps/swipe_world/lib/app/app.dart` 生成，`live_store` 改了 `themeColorSwitch` 的默认值并加迁移（D-018 的唯一例外，C-3 本身的要求）。
+- 偏差（记录）：①字体卡片的名字用本字体显示只对本次已加载的字体生效（为显示名字去加载每款几十 MB 的字体太占内存）；②范围外的改动：主题和文字大小只能在 `apps/swipe_flow/lib/app/app.dart` 生成，`live_store` 改了 `themeColorSwitch` 的默认值并加迁移（D-018 的唯一例外，C-3 本身的要求）。
 - 新设置 `pureBlackTheme`（`theme` 段，默认关，进备份；3.x 读备份时忽略）和内部记录 `themeColorMigration`（不进备份）。翻译中英各 77 条（和 A11.1 合计）；`AppIcons` 加 54 个，颜色进 `LivePureBlack`、`LivePalettes`、`LiveTvColors`。门禁：`settings` 直接写的颜色和图标 209 → 126（和 A11.1 合计）。
 - 后来的变化：M14.1 在“语言和界面”加了“界面模式”（自动 / 手机 / 电视，`settings_catalog.dart:427-440`）；A11.3 c7 把主题模式、语言对话框改成“主色 + 勾”的选项行；A02.3（`9f68079cc`）把字体卡片的 ⋮ 换成 `AppMenuButton`；颜色对话框的主按钮写“保存”（A02.2）。
 
 **验证**
 
-- 自动测试：`apps/swipe_world/test/features/settings/settings_page_test.dart` 的 `appearance (U.6b)`、`navigation (U.6b)` 两组 11 个和页码跳转 1 个（外观四组和行序、行上的值、分页设置只在电脑上；主题模式和语言对话框；纯黑默认关、浅色时变灰；颜色预览、取消恢复、代码校验、动态取色时变灰；间距加减和对话框；分页设置子页；精细化字号示例和重置确认；加载动画 3 列和恢复确认；房间卡片端名、自定义说明、重置确认；导航栏多画面开关、隐藏排最后、至少留一个；页码跳转开关控制分页条）；`packages/live_ui/test/settings_row_test.dart` 里颜色选择器 3 个、主题 3 个（fidelity 主色和白字对比、纯黑只改深色、文字大小相乘）；`packages/live_store/test/theme_color_test.dart` 4 个（默认值、迁移规则、3.x 数据和备份迁移而 v4 备份不迁移、已导入的安装只迁移一次且之后保留用户的选择）。字体页没有组件测试（下载、加载、删除逻辑在 `services_test.dart`）。
+- 自动测试：`apps/swipe_flow/test/features/settings/settings_page_test.dart` 的 `appearance (U.6b)`、`navigation (U.6b)` 两组 11 个和页码跳转 1 个（外观四组和行序、行上的值、分页设置只在电脑上；主题模式和语言对话框；纯黑默认关、浅色时变灰；颜色预览、取消恢复、代码校验、动态取色时变灰；间距加减和对话框；分页设置子页；精细化字号示例和重置确认；加载动画 3 列和恢复确认；房间卡片端名、自定义说明、重置确认；导航栏多画面开关、隐藏排最后、至少留一个；页码跳转开关控制分页条）；`packages/live_ui/test/settings_row_test.dart` 里颜色选择器 3 个、主题 3 个（fidelity 主色和白字对比、纯黑只改深色、文字大小相乘）；`packages/live_store/test/theme_color_test.dart` 4 个（默认值、迁移规则、3.x 数据和备份迁移而 v4 备份不迁移、已导入的安装只迁移一次且之后保留用户的选择）。字体页没有组件测试（下载、加载、删除逻辑在 `services_test.dart`）。
 - 真机：记录里没有 K90 结果（S02 的 CHECKLIST 第 5 节第 5 条“下载一个字体设为应用字体，重启”归 [S02.4](../../../S-质量和验证/S02-真机验证/S02.4-K90验证数据和其他/README.md)，未开始）。登记表是“完成”，问题见[子分类页](../README.md)“已知问题”；建议 S02.4 和 [S03.1](../../../S-质量和验证/S03-统一验证/S03.1-统一验证/README.md) 补看：设置 → 外观，换主题颜色（背后即时变、取消恢复）、深色下打开纯黑背景、文字大小拖到 150% 看示例和首页、下载一个字体并设为应用字体后重启、加载动画选一个后进直播间看转圈。
 - 留下的问题和去向：电视设置的颜色列表还是 3.x 的蓝、电视去掉“主题模式”→ A17.9；A01.2（设计系统）把品牌蓝和纯黑写进颜色角色的文档 → A01.2（开发中）。

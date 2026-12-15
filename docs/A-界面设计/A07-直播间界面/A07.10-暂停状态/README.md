@@ -20,10 +20,10 @@
 
 | 方面 | 3.x（`git show v3.2.11:lib/...`） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 暂停时点画面 | 暂停或缓冲时点画面会**继续播放**（`modules/live_play/widgets/video_player/video_controller_panel.dart:225-231`） | 只显示或收起控制层（`apps/swipe_world/lib/features/live_play/player/player_view.dart:333-386` 的 `_onTap`、`_tapControls`） | 不继续播放（D-012） |
+| 暂停时点画面 | 暂停或缓冲时点画面会**继续播放**（`modules/live_play/widgets/video_player/video_controller_panel.dart:225-231`） | 只显示或收起控制层（`apps/swipe_flow/lib/features/live_play/player/player_view.dart:333-386` 的 `_onTap`、`_tapControls`） | 不继续播放（D-012） |
 | 暂停时控制层 | 4 秒后照样隐藏（`video_controller.dart:320` 的 `_controllerHideDelay`、`:864-891`） | 暂停时不计时隐藏，通知栏、耳机暂停也显示（`player_view.dart:292-305` 的 `_onPlayback`、`:312-319` 的 `_scheduleHide`） | 常显，点画面可收起 |
 | 中间的 ▶ | 没有中间按钮（下栏的播放键 `video_controller_panel.dart:1752-1777`） | `packages/live_ui/lib/src/widgets/video_centre_button.dart:20` 的 `VideoCentreButton`（64，`:8`）；直播间 `player/player_status.dart:254`（`picture-paused-play`）、缓冲 `:264`（`picture-buffering`）；应用内小窗 `mini/mini_player.dart:317-321`（58，`miniCentreSize` `:28`） | 圆底 ▶，缓冲时同一个圆底转圈 |
-| 暂停时的弹幕 | 不在播时不再发新的平台弹幕，本地弹幕照发（`video_controller.dart:179-183`）；没有设置 | 设置 `danmakuPausedBehavior`（`packages/live_store/lib/src/settings/settings.dart:469`）；`danmakuRunning`（`apps/swipe_world/lib/shared/danmaku/danmaku_settings.dart:44`）；主画面 `player_view.dart:484`、小窗和画中画 `mini/compact_danmaku.dart:51`、`:82`、多画面 `features/multiview/multiview_page.dart:882` | 三处同一规则 |
+| 暂停时的弹幕 | 不在播时不再发新的平台弹幕，本地弹幕照发（`video_controller.dart:179-183`）；没有设置 | 设置 `danmakuPausedBehavior`（`packages/live_store/lib/src/settings/settings.dart:469`）；`danmakuRunning`（`apps/swipe_flow/lib/shared/danmaku/danmaku_settings.dart:44`）；主画面 `player_view.dart:484`、小窗和画中画 `mini/compact_danmaku.dart:51`、`:82`、多画面 `features/multiview/multiview_page.dart:882` | 三处同一规则 |
 | 重连提示 | 断流时没有任何提示（A07.7 S11） | 会话报告恢复次数 `packages/live_player/lib/src/state.dart:119` 的 `recovery`、`session.dart:160` 的 `_recoveries`；`features/live_play/logic/reconnect_watch.dart:16` 只照抄 | 只在真的恢复时显示，次数准确 |
 | 锁定 | 锁按钮只在控制层显示时出现（`video_controller_panel.dart:1018`） | 只要锁着就有解锁按钮（`player_view.dart:775`：`lockable && (controls \|\| _locked)`） | 任何状态都能解锁 |
 | 纯音频暂停 | 纯音频画面不分播放和暂停 | `logic/room_status.dart:247-248` 先判断暂停再判断纯音频；`player_status.dart:333` 的 `AudioOnlyCover(paused:)` | ▶ + “纯音频已暂停” |
@@ -40,14 +40,14 @@
 - 提交：2026-10-02，合并提交 `5dc1d84b8`“Merge B02: paused state, the paused danmaku setting, recovery-only reconnect message, unlock always shown”；登记表记的是记录提交 `7cd3a0463`。授权改了 `packages/live_player`（只加字段和设置它的地方）。
 - 新设置：`danmakuPausedBehavior`（`danmaku` 节，字符串，默认 `pause`，其他值回到默认，随备份；3.x 没有这个键）。
 - 新翻译键：`danmaku_paused_behavior`、`danmaku_paused_behavior_desc`、`danmaku_paused_pause`、`danmaku_paused_fly`、`live_play_audio_only_paused`、`live_play_buffering`。
-- 测试：新增 10 个、改写或扩充 6 个（每条 c 至少一个；三处弹幕 × 两种设置都有），见“验证”；当时 `apps/swipe_world` 747 个、`live_player` 36 个、`live_ui` 100 个、`live_store` 45 个全部通过。
+- 测试：新增 10 个、改写或扩充 6 个（每条 c 至少一个；三处弹幕 × 两种设置都有），见“验证”；当时 `apps/swipe_flow` 747 个、`live_player` 36 个、`live_ui` 100 个、`live_store` 45 个全部通过。
 
 ## 验证
 
 - 自动测试：
-  - c1：`apps/swipe_world/test/features/live_play/live_play_layouts_test.dart`“paused: …”（10 秒后控制层还在、点画面收起 / 显示、不继续、▶ 继续后照常隐藏）、“A07.10 c1: a pause from elsewhere …”（通知栏、耳机暂停也显示并保持）。
+  - c1：`apps/swipe_flow/test/features/live_play/live_play_layouts_test.dart`“paused: …”（10 秒后控制层还在、点画面收起 / 显示、不继续、▶ 继续后照常隐藏）、“A07.10 c1: a pause from elsewhere …”（通知栏、耳机暂停也显示并保持）。
   - c2：`packages/live_ui/test/widgets_test.dart` 的 `VideoCentreButton`（64、45% 黑底、白 ▶、忙时转圈不接点击）；`live_play_mini_window_test.dart` c2、c8（小窗同一个组件，缓冲时转圈且一直显示）；`live_play_states_test.dart`“A07.10: paused shows the play mark, over audio only too (B-9) …”。
-  - c3：`apps/swipe_world/test/shared/danmaku_overlay_test.dart` 的 `danmakuRunning`；主画面 `live_play_page_test.dart`“F.2a, U.2h c10 …”（改成继续飘过后暂停照飞、改回停住）；小窗 `live_play_mini_window_test.dart`“A07.10 c3”；多画面 `test/features/multiview/multiview_page_test.dart`“A07.10 c3”；设置行 `live_play_popups_test.dart`；`packages/live_store/test/stores_test.dart` 的默认值和取值范围。
+  - c3：`apps/swipe_flow/test/shared/danmaku_overlay_test.dart` 的 `danmakuRunning`；主画面 `live_play_page_test.dart`“F.2a, U.2h c10 …”（改成继续飘过后暂停照飞、改回停住）；小窗 `live_play_mini_window_test.dart`“A07.10 c3”；多画面 `test/features/multiview/multiview_page_test.dart`“A07.10 c3”；设置行 `live_play_popups_test.dart`；`packages/live_store/test/stores_test.dart` 的默认值和取值范围。
   - c4：`packages/live_player/test/session_test.dart` 两个（只在恢复时带次数；缓冲、继续、用户换线不是恢复；重试轮次也算一次；报错结束恢复）；`live_play_room_test.dart` 的 `ReconnectWatch` 和 E3（用真的掉线驱动“正在重连（第 1 次）”）。
   - c5：`live_play_states_test.dart`“B-4: locked in fullscreen, the unlock button stays …”（改之前失败）。
 - 真机：待真机，步骤见 [verify.md](verify.md)（从记录的“要在 K90 上看的”九条整理）。

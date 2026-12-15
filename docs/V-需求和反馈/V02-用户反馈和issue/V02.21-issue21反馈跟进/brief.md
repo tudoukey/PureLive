@@ -4,7 +4,7 @@
 
 ## 背景与验收
 
-来源：issue [21](https://github.com/tudoukey/SwipeWorld/issues/21)。
+来源：issue [21](https://github.com/tudoukey/SwipeFlow/issues/21)。
 
 现有 MultiviewController.toggleMuteAll 已保留声音焦点与各格音量；multiview_page.dart:382 只处理 Esc，:788 的无工具栏布局只保留退出键。
 
@@ -12,8 +12,8 @@
 
 ## 可改范围
 
-- apps/swipe_world/lib/features/multiview/
-- apps/swipe_world/test/features/multiview/
+- apps/swipe_flow/lib/features/multiview/
+- apps/swipe_flow/test/features/multiview/
 
 ## 阶段与测试
 

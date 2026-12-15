@@ -21,13 +21,13 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 存储：`packages/live_store/lib/src/secrets.dart:152-196`：`writeAll` → `_writeAll` 先逐个 `_cipher.seal`（`:166-169`），任何一个抛错整批不写；`setCookie`（`:199`）。Android：`apps/swipe_world/lib/platform/secret_cipher.dart:28-32`（`AndroidKeystoreCipher.seal`，返回空 → `StateError`；原生失败 → `PlatformException`）。
-- 账号动作：`apps/swipe_world/lib/features/account/account_services.dart`：`save`（`:101-105`）、`signOut`（`:116-124`，`writeAll` 置空、清 `bilibiliUid`、斗鱼保存时间）、斗鱼 `saveDouyu`（`:136-147`）。
+- 存储：`packages/live_store/lib/src/secrets.dart:152-196`：`writeAll` → `_writeAll` 先逐个 `_cipher.seal`（`:166-169`），任何一个抛错整批不写；`setCookie`（`:199`）。Android：`apps/swipe_flow/lib/platform/secret_cipher.dart:28-32`（`AndroidKeystoreCipher.seal`，返回空 → `StateError`；原生失败 → `PlatformException`）。
+- 账号动作：`apps/swipe_flow/lib/features/account/account_services.dart`：`save`（`:101-105`）、`signOut`（`:116-124`，`writeAll` 置空、清 `bilibiliUid`、斗鱼保存时间）、斗鱼 `saveDouyu`（`:136-147`）。
 - 编辑框：`features/account/cookie_editor.dart:219-240` `_save`（`:234-239` 只有 `try/finally`）、`_signOut`（`:242` 起）。用它的：`platform_cookie_view.dart:163`（`_save` `:95-125`：联网时先 `setState(() => _check = const AccountChecking())`（`:105`），核验后 `await _actions.save(...)`（`:113`））、`douyu_cookie_view.dart:194`。
 - 扫码：`features/account/bilibili_qr_login.dart`：`BilibiliQrPhase`（`:17-40`）、`load`（`:90-110`）、`_poll`（`:118-161`：`confirmed` 分支 `:136-145`，`on Object` `:151-161`）、`_fail`（`:163-169`）；页面的 `_complete`（`:214-238`，`_actions.save` 在 `:225`）。
 - 网页登录：`features/account/bilibili_web_login.dart`：`_cleared = _clearCookies()`（`:55`）、`_domains`（`:61-65`）、`_clearCookies`（`:67-77`）、`_page`（`:79-100`）、`_complete`（`:105-127`，`actions.save` `:117`）。
-- 文字：`apps/swipe_world/assets/translations/zh.json` 的 `account_saved_signed_in`（`:30`）、`account_saved_unverified`（`:31`）、`qr_*`（`:1326-1340`）；没有“保存失败”的键。
-- 测试：`apps/swipe_world/test/features/account/account_page_test.dart`；假的加密 `FakeCipher`（`apps/swipe_world/test/support.dart` 或 `packages/live_store/test/support.dart`）。
+- 文字：`apps/swipe_flow/assets/translations/zh.json` 的 `account_saved_signed_in`（`:30`）、`account_saved_unverified`（`:31`）、`qr_*`（`:1326-1340`）；没有“保存失败”的键。
+- 测试：`apps/swipe_flow/test/features/account/account_page_test.dart`；假的加密 `FakeCipher`（`apps/swipe_flow/test/support.dart` 或 `packages/live_store/test/support.dart`）。
 
 ## 3.x 基线
 
@@ -43,7 +43,7 @@
 
 ## 范围
 
-- 可以改：`apps/swipe_world/lib/features/account/`（`cookie_editor.dart`、`platform_cookie_view.dart`、`douyu_cookie_view.dart`、`bilibili_qr_login.dart`、`bilibili_web_login.dart`、`account_services.dart`，新文件放共用的清 Cookie 函数）；两个翻译文件（只加 `account_save_failed`）；`apps/swipe_world/test/features/account/`；本文件夹。
+- 可以改：`apps/swipe_flow/lib/features/account/`（`cookie_editor.dart`、`platform_cookie_view.dart`、`douyu_cookie_view.dart`、`bilibili_qr_login.dart`、`bilibili_web_login.dart`、`account_services.dart`，新文件放共用的清 Cookie 函数）；两个翻译文件（只加 `account_save_failed`）；`apps/swipe_flow/test/features/account/`；本文件夹。
 - 不能改：`SecretStore`、`SecretCipher` 的行为和存储格式（J02.1）；核验规则；账号页的布局和其他文字（A12）；设置键名（D-018）；版本号、`assets/version.json`、`assets/releases.json`；签名配置。日志和测试里不写真实 Cookie。
 
 ## 方案和阶段
@@ -80,9 +80,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/K02.2` 或本机工作区；提交信息以 `[K02.2]` 开头（英文）；不推 master。
-- 提交前：`apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`（含 `i18n_test.dart`）；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`apps/swipe_flow` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`（含 `i18n_test.dart`）；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

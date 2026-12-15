@@ -5,8 +5,8 @@
 ## 范围
 
 - 管什么：
-  - **版本、签名和发布**（Y01）：`apps/swipe_world/pubspec.yaml:5` 的 `version`、`apps/swipe_world/lib/features/version/app_version.dart` 的 `pubspecVersion`、`pubspecBuild`；release 签名的读取逻辑（`apps/swipe_world/android/app/build.gradle.kts:9-25`、`:53-71`）和用哪把密钥（D-006）；发布前修复、构建、检查（包名、versionCode、签名证书、保留的资源、16 KB 对齐）、GitHub 发布页、`SHA256SUMS.txt`（PROCESS 第 11 节）。
-  - **更新通道**（Y02）：仓库 master 上的 `assets/version.json`、`assets/releases.json`（已安装的 3.x 和 4.x 都从这里检查更新，D-015），应用内的检查和下载 `apps/swipe_world/lib/features/version/`。
+  - **版本、签名和发布**（Y01）：`apps/swipe_flow/pubspec.yaml:5` 的 `version`、`apps/swipe_flow/lib/features/version/app_version.dart` 的 `pubspecVersion`、`pubspecBuild`；release 签名的读取逻辑（`apps/swipe_flow/android/app/build.gradle.kts:9-25`、`:53-71`）和用哪把密钥（D-006）；发布前修复、构建、检查（包名、versionCode、签名证书、保留的资源、16 KB 对齐）、GitHub 发布页、`SHA256SUMS.txt`（PROCESS 第 11 节）。
+  - **更新通道**（Y02）：仓库 master 上的 `assets/version.json`、`assets/releases.json`（已安装的 3.x 和 4.x 都从这里检查更新，D-015），应用内的检查和下载 `apps/swipe_flow/lib/features/version/`。
   - **发布说明和 README**（Y03）：`docs/Y-发布和运营/Y03-发布说明和README/releases/`（每个版本一份）、根目录 `README.md` 和它的配图 `readme/`。
   - **隐私和合规**（Y04）：不收集数据的承诺、样本脱敏（门禁 `tools/gate/check_fixtures.py`）、`LICENSE`（AGPL-3.0）、免责声明。
 - 不管什么（归哪里）：
@@ -29,13 +29,13 @@
 ## 现状（2026-10-07）
 
 - 做到哪：
-  - **4.0.0（Android）已发布**：2026-10-02 上午发布构建号 5000（Y01.2，`e3a0799cf`），当天修了 9 个发布前审查的问题（Y01.1，到 `c5bc87666`）；晚上把同一个版本号换成构建号 5001 的新包覆盖发布（Y01.3，`4b039e0c7`、`e3f644d67`，D-008），`v4.0.0` 标签移到新提交。发布页 [v4.0.0](https://github.com/tudoukey/SwipeWorld/releases/tag/v4.0.0) 现在有 5001 的三个 APK（arm64-v8a、armeabi-v7a、x86_64）和 `SHA256SUMS.txt`；截至 2026-10-07 下载 319、15、12 次。
+  - **4.0.0（Android）已发布**：2026-10-02 上午发布构建号 5000（Y01.2，`e3a0799cf`），当天修了 9 个发布前审查的问题（Y01.1，到 `c5bc87666`）；晚上把同一个版本号换成构建号 5001 的新包覆盖发布（Y01.3，`4b039e0c7`、`e3f644d67`，D-008），`v4.0.0` 标签移到新提交。发布页 [v4.0.0](https://github.com/tudoukey/SwipeFlow/releases/tag/v4.0.0) 现在有 5001 的三个 APK（arm64-v8a、armeabi-v7a、x86_64）和 `SHA256SUMS.txt`；截至 2026-10-07 下载 319、15、12 次。
   - 签名：正式包没有 `key.properties`，用维护者的调试密钥签名（证书 `CN=Android Debug`，SHA-256 `1e832295…8f237ff7b9`），和 3.2.11 正式包同一张证书，所以能直接覆盖安装 3.x（D-006）；只有 APK v2 签名。
   - 更新通道：`assets/version.json` 顶层和 `platforms.android` 是 4.0.0 / 5001，`windows` 块还是 3.2.11 / 4134，`linux` 块 3.2.10；`releases.json` 有 4.0.0 一条。**装了 5000 的用户收不到 5001**：3.x 和 4.x 都只比较版本号（Y02.1）。
   - README 和发布说明：Y03.1 完成（`dd16f0b26`）；根目录 README 411 行（亮点、截图、功能、平台、安装和升级、构建、路线图、许可、免责声明），发布说明 `releases/v4.0.0.md` 136 行。
   - 隐私：README 已有“隐私”一节（`README.md:218-223`）；样本隐私由门禁检查；Y04.1（把隐私说明写完整、核对说法和代码一致）未开始。
 - 和 3.x 比：3.x 用 GitHub Actions 构建和签名（`.github/workflows/publish-signed-android.yml` 等），发布 Android、Windows（EXE、MSIX、便携 ZIP）、Linux，iOS 有未签名的 IPA；4.x 只在本机构建，目前只发 Android。3.x 的应用内更新、`version.json` 的格式 4.x 原样保留。
-- 主要的代码：`apps/swipe_world/lib/features/version/`（8 个文件：`app_version.dart`、`update_feed.dart`、`update_prompt.dart`、`update_download.dart`、`version_page.dart`、`release_history_view.dart`、`markdown_text.dart`、`download_directory_dialog.dart`）、`assets/version.json`、`assets/releases.json`、`apps/swipe_world/android/app/build.gradle.kts` 的签名部分、`tools/gate/check_fixtures.py`、`LICENSE`、根目录 `README.md`。
+- 主要的代码：`apps/swipe_flow/lib/features/version/`（8 个文件：`app_version.dart`、`update_feed.dart`、`update_prompt.dart`、`update_download.dart`、`version_page.dart`、`release_history_view.dart`、`markdown_text.dart`、`download_directory_dialog.dart`）、`assets/version.json`、`assets/releases.json`、`apps/swipe_flow/android/app/build.gradle.kts` 的签名部分、`tools/gate/check_fixtures.py`、`LICENSE`、根目录 `README.md`。
 
 ## 当前重点和顺序
 
@@ -48,7 +48,7 @@
 
 - **签名不能变**：同一个包名换了签名证书，Android 拒绝覆盖安装，用户只能卸载重装、丢掉全部数据（D-006）。正式包只用维护者的调试密钥签名；GitHub 上保留的 4 个签名机密对应另一张证书，只签过更早的版本，不能用于 4.x。签名文件、密钥、密码一律不进 git、不写进文档（只写放在哪、怎么用）。
 - **版本号**：换安装包就必须改版本号（3.x 和 4.x 的应用内更新只比较版本号，PROCESS 第 11 节第 1 条）；D-008 是唯一的例外，以后不再这样。版本号只在发布时改（D-007）。
-- **更新文件必须留在 master**：已安装的 3.x 从 `raw.githubusercontent.com/tudoukey/SwipeWorld/master/assets/version.json`（和镜像）读更新，删了或改了格式，3.x 用户就再也收不到更新（D-015；2026-09-28 清空 master 时出过一次，`ac40984d8` 恢复）。
+- **更新文件必须留在 master**：已安装的 3.x 从 `raw.githubusercontent.com/tudoukey/SwipeFlow/master/assets/version.json`（和镜像）读更新，删了或改了格式，3.x 用户就再也收不到更新（D-015；2026-09-28 清空 master 时出过一次，`ac40984d8` 恢复）。
 - **顺序**：先建发布页、上传安装包，**最后**改 `version.json`、`releases.json`（PROCESS 第 11 节第 7 条），否则用户会被提示去下载还不存在的文件。
 - 门禁运行时不要在同一份代码里构建正式包（PROCESS 第 8 节第 5 条）；正式包要用和测试包同一个提交在 K90 上冒烟。
 

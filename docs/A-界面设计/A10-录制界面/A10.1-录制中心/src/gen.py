@@ -9,7 +9,7 @@ v3 (tag v3.2.11):
   entries         modules/home/mobile_view.dart:56-63 (tab), tablet_view.dart:138-146 (rail action),
                   common/widgets/menu_button.dart (leading menu on the phone tab)
 New design: the status card of the room's record panel (U.2f, confirmed;
-apps/swipe_world/lib/features/live_play/record/record_panel.dart) in a compact size.
+apps/swipe_flow/lib/features/live_play/record/record_panel.dart) in a compact size.
 
     python3 docs/ui/compare/U.7a/src/gen.py && python3 tools/ui/mock/render.py docs/ui/compare/U.7a/src/ --annotate
 """

@@ -1,13 +1,13 @@
 """Shared pieces for the TV mockups (U.15a, U.15b, U.15c import this file).
 
 Canvas: 960x540 logical (an Android TV at 1080p reports 960x540 at 2x).
-SwipeWorld_TV (~/ref/SwipeWorld_TV/lib, the TV baseline) drafts every size
+SwipeFlow_TV (~/ref/SwipeFlow_TV/lib, the TV baseline) drafts every size
 against a 1920x1080 panel and scales it with flutter_screenutil
 (`.sp`, `.w`, `.h`, `.ts` = x 0.5 on such a TV, core/theme/tv_text_scale.dart:23,
 app/app.dart:45), so a drafted 18 becomes 9 logical px here. The *3 helpers
 draw that baseline at those halved sizes; the *4 helpers draw the new design.
 
-SwipeWorld_TV sources:
+SwipeFlow_TV sources:
   core/theme/themes/dark_theme.dart        default palette #121212 / #1F1F1F / #00A1FF / white
   core/theme/tv_theme_data.dart:120-125    focused card colour (normalized) -> #1E3948
   core/widgets/tv_focus_style.dart         ring 2.sp accent, glow 18 blur, scale 1.05
@@ -81,7 +81,7 @@ CSS = '''
 .fmk.fb::after{top:auto;bottom:-17px}
 .fmk.fl::after{left:-4px;transform:translateX(-100%);top:50%;margin-top:-7px}
 .fmk.fr::after{left:auto;right:-4px;transform:translateX(100%);top:50%;margin-top:-7px}
-/* ================= SwipeWorld_TV (drafted size / 2) ================= */
+/* ================= SwipeFlow_TV (drafted size / 2) ================= */
 .t3{background:#121212;color:#fff;position:absolute;inset:0;overflow:hidden}
 .t3 .rail{position:absolute;left:0;top:0;bottom:0;width:80px;background:rgba(18,18,18,.62);display:flex;flex-direction:column;align-items:center;padding:12px 0}
 .t3 .rail.x{width:114px;align-items:stretch}
@@ -275,7 +275,7 @@ def qr(size=120):
     return f'<div class="qr" style="width:{size}px">{"".join(cells)}</div>'
 
 
-# ================= SwipeWorld_TV pieces =================
+# ================= SwipeFlow_TV pieces =================
 RAIL3 = [('favorite', '关注', mr('favorite_border', 14)), ('hot', '热门', mo('local_fire_department', 14)),
          ('areas', '分类', r('function_line', 14)), ('favareas', '分区', mo('collections_bookmark', 14)),
          ('movie', '放映', mo('movie_creation', 14)), ('search', '搜索', mr('search', 14)), ('history', '记录', mr('history', 14))]
@@ -483,7 +483,7 @@ def tagrow3(sel=0):
 
 
 def fav3(focus=None, tags=True, status_focus=None):
-    """SwipeWorld_TV favorites pane (favorite_page.dart:264-391)."""
+    """SwipeFlow_TV favorites pane (favorite_page.dart:264-391)."""
     cards = ''.join(card3(k, focused=(k == focus)) for k in 'aibcjdkemnop')
     return (tabs3(FAV_STATUS3, 0, status_focus) + '<div style="height:6px"></div>' + tabs3(FAV_PLATS3, 0)
             + '<div style="height:6px"></div>' + (tagrow3() if tags else '') + '<div style="height:8px"></div>'

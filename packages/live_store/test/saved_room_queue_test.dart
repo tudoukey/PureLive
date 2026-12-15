@@ -11,7 +11,7 @@ void main() {
   test(
     'the saved queue persists order and identity across database reopen without storing playback credentials',
     () async {
-      final dir = Directory.systemTemp.createTempSync('swipeworld_saved_queue');
+      final dir = Directory.systemTemp.createTempSync('swipeflow_saved_queue');
       addTearDown(() => dir.deleteSync(recursive: true));
       final first = await LiveStore.open(dir, cipher: const FakeCipher());
       final one = LiveRoom(

@@ -19,7 +19,7 @@
 ## 现状：做到哪、怎么工作的
 
 - **用户看得到的**（Android）：
-  - 后台播放（或助眠）时状态栏是单色电视小图标（`drawable/ic_stat_playback.xml`）；通知类别“刷界播放”（`audio_channel_name`），媒体卡片的按钮读作“播放 / 暂停 / 停止”。通知只在“后台播放”打开或助眠进行中才有（`enableBackgroundPlay`，`background_playback.dart:415`），在直播间里开始播放就出现、暂停时留着（C01.2 确认的改动）。
+  - 后台播放（或助眠）时状态栏是单色电视小图标（`drawable/ic_stat_playback.xml`）；通知类别“刷流播放”（`audio_channel_name`），媒体卡片的按钮读作“播放 / 暂停 / 停止”。通知只在“后台播放”打开或助眠进行中才有（`enableBackgroundPlay`，`background_playback.dart:415`），在直播间里开始播放就出现、暂停时留着（C01.2 确认的改动）。
   - 录一个直播间：通知标题按状态写“准备录制 / 正在录制 / 正在重连 / 正在整理录像 · 主播名”（H05.1），正文“标题 · 清晰度”，顶上系统计时；录几个：“正在录制 N 个直播间”，正文是主播名，按钮“全部停止”。点通知或“录制中心”打开录制中心（停在顶部，单个直播间时也不定位，H05.2）。小图标是 A10.3 的实心圆挖方块（`ic_stat_recording.xml`）。
   - 任务失败时：Android 停掉服务（6 小时时限、被杀）一定发、其他失败只在应用不在前台时发“录制已停止 · 主播名”（类别“录制提醒”，单独的小图标 `ic_stat_record_stopped.xml`，开口圆环加“!”），点通知或“打开录制中心”定位到那条任务并描边约 2 秒（A08.5 c3）。
   - 画中画点一下有“暂停 / 播放”按钮，图标跟着房间的播放状态变；离开直播间时去掉。
@@ -28,17 +28,17 @@
   - 分享链接进来先提示“正在打开分享的直播间…”（3 秒提示条，没有转圈）；分享的内容里没有直播间链接时说“分享的内容里没有能打开的直播间链接”，只有文件格式不对才说“仅限 M3U 或 TXT”；平台已下线、解析失败照 3.x。
   - 打开“后台播放”“新直播间自动助眠”：先说明再弹系统通知权限框，再说明电池限制并跳系统电量页；永久拒绝时说明框换成“通知权限已关闭”和“去设置”，回到应用再查一次。第一次开始录制而通知关着时说明一次（可以不开）。
 - **内部怎么工作**：
-  - 播放通知：`RoomBackgroundPolicy`（`apps/swipe_world/lib/features/live_play/logic/background_playback.dart:393`，`live_play_page.dart:292` 建）在 `_syncNotification`（`:431`）里调 `RoomMediaNotification.show / update / hide`（`:299`、`:326`、`:355`、`:373`）；audio_service 的配置在 `:311-316`（类别 id `com.tudoukey.swipeworld.audio`、名称 `audio_channel_name`、小图标 `drawable/ic_stat_playback`），按钮 `mediaControls`（`:276`）。小图标只在 Dart 里按名字用，靠 `res/raw/keep.xml` 让发布版的资源压缩留住（连同 audio_service 的三个按钮图标，见“已知问题”第 1 条）。
-  - 画中画按钮：同一个 `_syncNotification` 调 `PictureInPicture.bindPlayback`（`:434` → `:72`），变化才经通道 `swipe_world/pip` 的 `setPlaying` 发给原生（`_setPlaying` `:96`）；原生 `MainActivity.kt` 的 `setPictureInPicturePlaying`（`:545`）和 `pictureInPictureActions`（`:532`，一个 `RemoteAction`）更新画中画参数，按钮的广播回到 Dart 调房间的暂停 / 继续；`dispose` 时 `unbindPlayback`（`:515`）。进画中画本身由 `mini/room_mini_window.dart` 的 `RoomMiniWindow`（`:31`，`PictureInPicture.enter` `:148`、自动画中画 `_AutoPip` `:256`）发起。
-  - 录制通知：Dart 在任务变化时算文字（`recordNotificationContent`，`apps/swipe_world/lib/app/recording_notice.dart:22`，单个直播间按状态取标题 `_oneTitleKey` `:59`），`AndroidRecordKeepAlive`（`apps/swipe_world/lib/platform/recording_platform.dart:166`，`refresh` `:216`）有变化才经通道 `swipe_world/recorder` 的 `update` 发给原生；`RecorderForegroundService.kt` 的 `buildNotification`（`:323`）建通知，两个按钮（`:335-336`），计时 `setUsesChronometer`（`:341`），不每秒刷新。`RecordingNotices`（`recording_notice.dart:94`）听任务变化，`changed`（`:147`）决定何时发“录制已停止”，经 `AndroidRecordKeepAlive.alert`（`recording_platform.dart:231`）到原生 `alert`（`RecorderForegroundService.kt:130`，每个任务一个请求码 `taskRequest` `:187`）。两个类别在 `channels`（`:152`）：`swipe_world_recording`（`:97`，3.x 同一个 id，名字从 “Recording” 改成“录制”）、`swipe_world_recording_alerts`（`:98`）。
-  - 分享和快捷方式：原生 `ShareIntakePlugin.kt`（通道 `swipe_world/share_intake` `:84`）收 `SEND`、`SEND_MULTIPLE`、`VIEW`（`AndroidManifest.xml:81-123`）、设动态快捷方式（`setShortcuts` `:139`，最多两个直播间 `:156`）；Dart 侧 `ShareChannel`（`apps/swipe_world/lib/platform/share_channel.dart:75`，`setRecentRooms` `:123`）、`SystemIntake.start`（`apps/swipe_world/lib/app/intake/system_intake.dart:32`：剪贴板、分享、`:57` 跟着观看记录更新快捷方式、`:58` 跟着主题模式设启动画面）、`ShareIntake`（`app/intake/share_intake.dart:52`，提示文字 `:155`、`:159`、`:183`、`:191`、`:202`）。
-  - 启动画面：资源 `values-v31/styles.xml`（`LaunchTheme`、`SplashTheme.Light`、`SplashTheme.Dark`）、`values-night-v31/styles.xml`、`values/colors.xml`（`splash_light` / `splash_dark`）、`drawable/splash_icon.xml`（`splash_logo.png` 内缩 24%）；13 起 Dart 的 `setSplashTheme`（`system_intake.dart:96`）经 `swipe_world/app` 通道调 `MainActivity.kt` 的 `setSplashTheme`（`:570`，`splashScreen.setSplashScreenTheme` `:579`）。
-  - 权限：`showPermissionDialog`（`apps/swipe_world/lib/shared/permission_prompts.dart:30`）是通用对话框；`BackgroundPermissions`（`:72`）问通知和电池、`RecordingPermissionPrompts`（`:146`，`notificationsOnce` `:168`、`explainStorage` `:207`）；回到应用后再查一次靠 `nextResume`（`:49`）；原生调用在 `SystemPermissions`（`apps/swipe_world/lib/platform/system_permissions.dart:26`）→ `PermissionsPlugin.kt`（`notificationState` 等五个方法 `:68-72`）。
+  - 播放通知：`RoomBackgroundPolicy`（`apps/swipe_flow/lib/features/live_play/logic/background_playback.dart:393`，`live_play_page.dart:292` 建）在 `_syncNotification`（`:431`）里调 `RoomMediaNotification.show / update / hide`（`:299`、`:326`、`:355`、`:373`）；audio_service 的配置在 `:311-316`（类别 id `com.tudoukey.swipeflow.audio`、名称 `audio_channel_name`、小图标 `drawable/ic_stat_playback`），按钮 `mediaControls`（`:276`）。小图标只在 Dart 里按名字用，靠 `res/raw/keep.xml` 让发布版的资源压缩留住（连同 audio_service 的三个按钮图标，见“已知问题”第 1 条）。
+  - 画中画按钮：同一个 `_syncNotification` 调 `PictureInPicture.bindPlayback`（`:434` → `:72`），变化才经通道 `swipe_flow/pip` 的 `setPlaying` 发给原生（`_setPlaying` `:96`）；原生 `MainActivity.kt` 的 `setPictureInPicturePlaying`（`:545`）和 `pictureInPictureActions`（`:532`，一个 `RemoteAction`）更新画中画参数，按钮的广播回到 Dart 调房间的暂停 / 继续；`dispose` 时 `unbindPlayback`（`:515`）。进画中画本身由 `mini/room_mini_window.dart` 的 `RoomMiniWindow`（`:31`，`PictureInPicture.enter` `:148`、自动画中画 `_AutoPip` `:256`）发起。
+  - 录制通知：Dart 在任务变化时算文字（`recordNotificationContent`，`apps/swipe_flow/lib/app/recording_notice.dart:22`，单个直播间按状态取标题 `_oneTitleKey` `:59`），`AndroidRecordKeepAlive`（`apps/swipe_flow/lib/platform/recording_platform.dart:166`，`refresh` `:216`）有变化才经通道 `swipe_flow/recorder` 的 `update` 发给原生；`RecorderForegroundService.kt` 的 `buildNotification`（`:323`）建通知，两个按钮（`:335-336`），计时 `setUsesChronometer`（`:341`），不每秒刷新。`RecordingNotices`（`recording_notice.dart:94`）听任务变化，`changed`（`:147`）决定何时发“录制已停止”，经 `AndroidRecordKeepAlive.alert`（`recording_platform.dart:231`）到原生 `alert`（`RecorderForegroundService.kt:130`，每个任务一个请求码 `taskRequest` `:187`）。两个类别在 `channels`（`:152`）：`swipe_flow_recording`（`:97`，3.x 同一个 id，名字从 “Recording” 改成“录制”）、`swipe_flow_recording_alerts`（`:98`）。
+  - 分享和快捷方式：原生 `ShareIntakePlugin.kt`（通道 `swipe_flow/share_intake` `:84`）收 `SEND`、`SEND_MULTIPLE`、`VIEW`（`AndroidManifest.xml:81-123`）、设动态快捷方式（`setShortcuts` `:139`，最多两个直播间 `:156`）；Dart 侧 `ShareChannel`（`apps/swipe_flow/lib/platform/share_channel.dart:75`，`setRecentRooms` `:123`）、`SystemIntake.start`（`apps/swipe_flow/lib/app/intake/system_intake.dart:32`：剪贴板、分享、`:57` 跟着观看记录更新快捷方式、`:58` 跟着主题模式设启动画面）、`ShareIntake`（`app/intake/share_intake.dart:52`，提示文字 `:155`、`:159`、`:183`、`:191`、`:202`）。
+  - 启动画面：资源 `values-v31/styles.xml`（`LaunchTheme`、`SplashTheme.Light`、`SplashTheme.Dark`）、`values-night-v31/styles.xml`、`values/colors.xml`（`splash_light` / `splash_dark`）、`drawable/splash_icon.xml`（`splash_logo.png` 内缩 24%）；13 起 Dart 的 `setSplashTheme`（`system_intake.dart:96`）经 `swipe_flow/app` 通道调 `MainActivity.kt` 的 `setSplashTheme`（`:570`，`splashScreen.setSplashScreenTheme` `:579`）。
+  - 权限：`showPermissionDialog`（`apps/swipe_flow/lib/shared/permission_prompts.dart:30`）是通用对话框；`BackgroundPermissions`（`:72`）问通知和电池、`RecordingPermissionPrompts`（`:146`，`notificationsOnce` `:168`、`explainStorage` `:207`）；回到应用后再查一次靠 `nextResume`（`:49`）；原生调用在 `SystemPermissions`（`apps/swipe_flow/lib/platform/system_permissions.dart:26`）→ `PermissionsPlugin.kt`（`notificationState` 等五个方法 `:68-72`）。
 - **完成度**：A14.1 登记为完成（2026-10-02，和 O03.2 一起合并）。K90 上有结果的：后台播放通知的文字和中文按钮（c6）、录制通知的标题、正文和两个按钮（c3、c4）（S02.2）；打开后台播放的说明 → 系统通知权限 → 电池说明（c12 的一部分，S02.2）；画中画进入、分享链接直接进房（S02.3，没看画中画的暂停按钮）。**没有真机结果的**：c2 小图标形状、c5“录制已停止”、c7 画中画暂停按钮、c8 桌面图标和单色层、c9 系统启动画面、c10 / c11 分享提示文字、c13 永久拒绝、c14 第一次录制的说明、c15 长按快捷方式（见“已知问题”）。
 
 ## 代码地图
 
-Dart（`apps/swipe_world/lib/`）：
+Dart（`apps/swipe_flow/lib/`）：
 
 | 文件 | 职责 | 设计 |
 |---|---|---|
@@ -50,17 +50,17 @@ Dart（`apps/swipe_world/lib/`）：
 | `app/intake/share_intake.dart`（280） | `ShareIntake`（`:52`，`ingest` `:105`、链接 `_openLink` `:180`、文件导入 `_importAll` `:199`；提示文字 c10、c11） | c10、c11 |
 | `app/intake/clipboard_rooms.dart`（117） | `readClipboardText`（`:13`）、`ClipboardRoomWatcher`（`:34`，剪贴板口令，O03.2；对话框在 A06.3） | c1（保留） |
 | `shared/permission_prompts.dart`（217） | `PermissionAnswer`（`:16`）、`showPermissionDialog`（`:30`）、`nextResume`（`:49`）、`BackgroundPermissions`（`:72`）、`backgroundPermissionsProvider`（`:137`）、`RecordingPermissionPrompts`（`:146`） | c12～c14 |
-| `platform/system_permissions.dart`（74） | `NotificationPermission`（`:8`，已允许 / 可以问 / 永久拒绝）、`SystemPermissions`（`:26`，通道 `swipe_world/permissions`） | c13 |
+| `platform/system_permissions.dart`（74） | `NotificationPermission`（`:8`，已允许 / 可以问 / 永久拒绝）、`SystemPermissions`（`:26`，通道 `swipe_flow/permissions`） | c13 |
 | `features/live_play/mini/room_mini_window.dart`（328） | `RoomMiniWindow`（`:31`，进系统画中画 `enter` 用 `PictureInPicture` `:133-166`、桌面小窗）、`_AutoPip`（`:256`，离开应用自动画中画）、`RoomMiniScope`（`:303`）、`showPipDisabledToast`（`:316`） | A07.8；A14 只用它进画中画 |
 | `features/live_play/mini/mini_player.dart`（616）、`floating_window.dart`（206）、`compact_danmaku.dart`（220） | 小窗和画中画里应用自己画的画面、按钮、浮动窗口、小窗弹幕 | A07.8、A08（不属 A14） |
 
-Android（`apps/swipe_world/android/app/src/main/`）：
+Android（`apps/swipe_flow/android/app/src/main/`）：
 
 | 文件 | 职责 | 设计 |
 |---|---|---|
-| `kotlin/com/mystyle/swipeworld/MainActivity.kt`（900） | 通道和插件注册（`configureFlutterEngine` `:190`）；画中画：`swipe_world/pip`（`:267-296`，`setPlaying` `:277`）、`enterPictureInPicture`（`:447`）、`setAutoEnterPictureInPicture`（`:490`）、`pictureInPictureActions`（`:532`）、`setPictureInPicturePlaying`（`:545`）；`setSplashTheme`（`:570`） | c7、c9 |
+| `kotlin/com/mystyle/swipeflow/MainActivity.kt`（900） | 通道和插件注册（`configureFlutterEngine` `:190`）；画中画：`swipe_flow/pip`（`:267-296`，`setPlaying` `:277`）、`enterPictureInPicture`（`:447`）、`setAutoEnterPictureInPicture`（`:490`）、`pictureInPictureActions`（`:532`）、`setPictureInPicturePlaying`（`:545`）；`setSplashTheme`（`:570`） | c7、c9 |
 | `kotlin/.../RecorderForegroundService.kt`（344） | `RecordWords`（`:27`，Dart 发来的文字）、`RecorderForegroundService`（`:86`）：类别 `:97-98`、`update`（`:113`）、`alert`（`:130`）、`channels`（`:152`）、`openRecordings`（`:171`，带任务 id 时定位）、`buildNotification`（`:323`） | c3～c5 |
-| `kotlin/.../RecorderPlugin.kt`（242） | 通道 `swipe_world/recorder`：`setActive`、`update`、`alert`（`:81-87`）、存储权限（`:101-102`）；`onStopRequested`（`:159`）把通知的“停止录制”转给 Dart | c4、c5、c14 |
+| `kotlin/.../RecorderPlugin.kt`（242） | 通道 `swipe_flow/recorder`：`setActive`、`update`、`alert`（`:81-87`）、存储权限（`:101-102`）；`onStopRequested`（`:159`）把通知的“停止录制”转给 Dart | c4、c5、c14 |
 | `kotlin/.../ShareIntakePlugin.kt`（385） | 分享和打开文件的接收（`receive` `:221`，最多 20 个文件、每个 256 MB `:87-88`）、`openRoute`（`:78`，快捷方式和通知打开的路由）、`setShortcuts`（`:139`）、`clipboardStamp`（`:185`） | c10、c11、c15 |
 | `kotlin/.../PermissionsPlugin.kt`（205） | 通知权限状态、请求、电池无限制、打开本应用通知设置（`:68-72`） | c12、c13 |
 | `kotlin/.../SystemAccessPlugin.kt`（143） | 安装未知应用、Android 17 本地网络权限、传感器横屏（`:79-83`；O04.1） | 不属 A14 |
@@ -81,18 +81,18 @@ Android（`apps/swipe_world/android/app/src/main/`）：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/swipe_world/test/platform/system_surfaces_test.dart`（12） | 录制通知文字（一个、几个、计时起点）、单个直播间按状态写标题（H05.1）；保活把文字发给 Android、没变不发、“停止录制”停全部；“录制已停止”的原因和已保存时长、何时发；媒体按钮中文（c6）；画中画按钮（c7：变化才发、点了暂停 / 继续、离开房间去掉）；资源：单色小图标、电视放大和单色层、发布版留住的资源（`c5bc87666` 后加）、插件请求码不重复（`132a5672b` 后加）、启动画面颜色和图标、快捷方式两种语言 |
-| `apps/swipe_world/test/intake_test.dart`（15） | 分享提示（c10、c11）、文件导入、剪贴板口令、快捷方式数据（c15）（O03.2） |
-| `apps/swipe_world/test/shared/permission_prompts_test.dart`（7） | 权限说明对话框、永久拒绝和“去设置”、回来再查、第一次录制的说明、所有文件访问的说明（c12～c14） |
+| `apps/swipe_flow/test/platform/system_surfaces_test.dart`（12） | 录制通知文字（一个、几个、计时起点）、单个直播间按状态写标题（H05.1）；保活把文字发给 Android、没变不发、“停止录制”停全部；“录制已停止”的原因和已保存时长、何时发；媒体按钮中文（c6）；画中画按钮（c7：变化才发、点了暂停 / 继续、离开房间去掉）；资源：单色小图标、电视放大和单色层、发布版留住的资源（`c5bc87666` 后加）、插件请求码不重复（`132a5672b` 后加）、启动画面颜色和图标、快捷方式两种语言 |
+| `apps/swipe_flow/test/intake_test.dart`（15） | 分享提示（c10、c11）、文件导入、剪贴板口令、快捷方式数据（c15）（O03.2） |
+| `apps/swipe_flow/test/shared/permission_prompts_test.dart`（7） | 权限说明对话框、永久拒绝和“去设置”、回来再查、第一次录制的说明、所有文件访问的说明（c12～c14） |
 
 ## 3.x 基线
 
 - 播放通知：`git show v3.2.11:lib/player/core/live_audio_service.dart`（只在移动端和 macOS 建 `:119`；`AudioServiceConfig` `:53-62`，类别 id 同 v4，`notificationColor: Colors.blue` `:61`；`buildMediaItem` `:157-170`：专辑是应用名、标题、主播、封面）、`lib/player/core/live_audio_handler.dart:193`（暂停 / 播放、停止两个按钮，名称是 audio_service 默认英文）；小图标是默认的 `mipmap/ic_launcher`（Android 8 起是自适应图标，状态栏上推测是白色圆块，设计“拿不准”第 1 条）。
-- 录制通知：`android/app/src/main/kotlin/com/mystyle/swipe_world/RecorderForegroundService.kt`（类别 `swipe_world_recording` 名称 “Recording” `:33-34`，小图标 `ic_launcher_foreground` `:240`，没有按钮）、`lib/recorder/services/recorder_background_service.dart:117-121`（文字取 `recorder_background_notification_title/text`，“直播录制进行中”）；被系统停掉时不发通知，只在应用里把任务标为失败（`lib/recorder/pages/recorder/recorder_controller.dart:1037-1054` 的 `_onBackgroundInterrupted`）。
+- 录制通知：`android/app/src/main/kotlin/com/mystyle/swipe_flow/RecorderForegroundService.kt`（类别 `swipe_flow_recording` 名称 “Recording” `:33-34`，小图标 `ic_launcher_foreground` `:240`，没有按钮）、`lib/recorder/services/recorder_background_service.dart:117-121`（文字取 `recorder_background_notification_title/text`，“直播录制进行中”）；被系统停掉时不发通知，只在应用里把任务标为失败（`lib/recorder/pages/recorder/recorder_controller.dart:1037-1054` 的 `_onBackgroundInterrupted`）。
 - 画中画：`plugins/built_in_kotlin/floating/android/src/main/kotlin/eu/wroblewscy/marcin/floating/floating/FloatingPlugin.kt:88-110`（`buildPictureInPictureParams` 只给比例和源区域，没有动作按钮）。
 - 启动图标和启动画面：`android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`（前景内缩 16%，没有单色层）；`res/drawable/launch_background.xml`（白底）、`values-night/styles.xml`（黑底）；没有 `values-v31`，Android 12 起是系统默认的白底加圆形图标。
 - 分享和权限：3.x 有 `res/xml/share_targets.xml` 和分享接收（`lib/plugins/share_command_handler.dart:28`）、口令导入、权限说明文字（`permission_notification_title` 等键），A14.1 c1 保留；没有长按快捷方式。
-- 必须保留：点播放通知回到直播间；定时关闭到点停止通知；录制用前台服务；3.x 的通知类别 id 不变（`com.tudoukey.swipeworld.audio`、`swipe_world_recording`，升级后名字跟着变）；[specs/UI.md](../../specs/UI.md) 附录 A 里和系统界面有关的没有单列的条目。
+- 必须保留：点播放通知回到直播间；定时关闭到点停止通知；录制用前台服务；3.x 的通知类别 id 不变（`com.tudoukey.swipeflow.audio`、`swipe_flow_recording`，升级后名字跟着变）；[specs/UI.md](../../specs/UI.md) 附录 A 里和系统界面有关的没有单列的条目。
 
 ## 已知问题和限制
 
@@ -112,13 +112,13 @@ Android（`apps/swipe_world/android/app/src/main/`）：
 ## 相关决定和规范
 
 - D-003（A14.1 的 X1～X4 由维护者按建议 A 定：录制通知两个按钮、“录制提醒”类别、三个快捷方式、单色层）。
-- D-019（K90 随时可用，真机只点测试包 `com.tudoukey.swipeworld.v4dev`，不碰 3.x）。
+- D-019（K90 随时可用，真机只点测试包 `com.tudoukey.swipeflow.v4dev`，不碰 3.x）。
 - 通知、快捷方式的系统文字放 `res/values/strings.xml` 和 `values-en/`，Dart 里的放翻译文件（所有给用户看的文字中文）。
 - [specs/UI.md](../../specs/UI.md) 第 4 节（平台差异集中在 A16.1、A14.1、A18 这几处，其他任务不写平台分支）。
 
 ## 测试和验证
 
-- 自动测试：`cd apps/swipe_world && flutter test test/platform/system_surfaces_test.dart test/intake_test.dart test/shared/permission_prompts_test.dart`（共 34 个用例声明）。原生部分（通知真实的样子、`RemoteAction`、启动画面、快捷方式、主题图标）测试只能查资源文件和发给原生的数据；缺：没有在模拟器或真机上截图对照。
+- 自动测试：`cd apps/swipe_flow && flutter test test/platform/system_surfaces_test.dart test/intake_test.dart test/shared/permission_prompts_test.dart`（共 34 个用例声明）。原生部分（通知真实的样子、`RemoteAction`、启动画面、快捷方式、主题图标）测试只能查资源文件和发给原生的数据；缺：没有在模拟器或真机上截图对照。
 - 真机：[S02 的 CHECKLIST](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 1 节第 10、11 条（后台播放通知、画中画）、第 3 节第 1 条（录制通知）、第 4 节第 11 条（分享、口令）。已有结果见“现状”的完成度；H05.1 的通知标题和 c5 提醒在 [S02.5](../../S-质量和验证/S02-真机验证/S02.5-4.0.0构建号5001/README.md) 的阶段 2、4 里（2B-02～07、4B-01～06）。
 
 ## 路线
@@ -134,7 +134,7 @@ Android（`apps/swipe_world/android/app/src/main/`）：
 
 属于 [A 界面设计](../README.md)。
 
-- 代码：`apps/swipe_world/android/` 的资源、`features/live_play/mini/`
+- 代码：`apps/swipe_flow/android/` 的资源、`features/live_play/mini/`
 - 进度：`████████████████████` 100%
 
 

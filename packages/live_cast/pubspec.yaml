@@ -1,5 +1,5 @@
 name: live_cast
-description: DLNA casting of SwipeWorld — SSDP search for media renderers, device descriptions, AVTransport control over SOAP and the cast dialog's logic. Pure Dart, no Flutter.
+description: DLNA casting of SwipeFlow — SSDP search for media renderers, device descriptions, AVTransport control over SOAP and the cast dialog's logic. Pure Dart, no Flutter.
 publish_to: none
 version: 0.1.0
 

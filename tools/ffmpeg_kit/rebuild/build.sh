@@ -2,7 +2,7 @@
 # Rebuilds the recorder's FFmpeg bundles (tools/ffmpeg_kit/bundles.txt) for
 # Android and Windows from source on this machine. Docker and the Android
 # SDK
-# (~/tools/swipeworld-env.sh) are needed.
+# (~/tools/swipeflow-env.sh) are needed.
 #
 #   tools/ffmpeg_kit/rebuild/build.sh <work dir> [android] [windows]
 #
@@ -18,7 +18,7 @@ set -euo pipefail
 
 builders_commit=fac2076d06a473b8e1c1ed5a1fabe52ee974a5c0 # tag v0.11.2-android
 ndk=30.0.16248370
-image=swipeworld/ffmpeg-kit-builders:${builders_commit:0:7}
+image=swipeflow/ffmpeg-kit-builders:${builders_commit:0:7}
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 [[ $# -ge 1 ]] || { echo "usage: $0 <work dir> [android] [windows]" >&2; exit 2; }
@@ -43,9 +43,9 @@ docker image inspect "$image" >/dev/null 2>&1 || docker build -f "$builders/dock
 # NDK, so it runs once on a copy of the NDK and is kept as an image.
 tools="$image-tools"
 if ! docker image inspect "$tools" >/dev/null 2>&1; then
-  sdk="${ANDROID_HOME:?ANDROID_HOME (source ~/tools/swipeworld-env.sh)}"
+  sdk="${ANDROID_HOME:?ANDROID_HOME (source ~/tools/swipeflow-env.sh)}"
   [[ -d "$sdk/ndk/$ndk" ]] || yes | "$sdk/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" >/dev/null
-  setup="swipeworld-ffk-setup-$$"
+  setup="swipeflow-ffk-setup-$$"
   docker run --name "$setup" --network host --user root -e ANDROID_NDK_VERSION="$ndk" \
     -v "$sdk/ndk/$ndk:/ndk:ro" -v "$builders:/workspace:ro" --entrypoint bash "$image" -c "
       set -euo pipefail
@@ -74,7 +74,7 @@ fi
 
 ndk_mount=()
 if [[ " ${targets[*]} " == *" android "* ]]; then
-  sdk="${ANDROID_HOME:?ANDROID_HOME (source the SwipeWorld environment)}"
+  sdk="${ANDROID_HOME:?ANDROID_HOME (source the SwipeFlow environment)}"
   [[ -d "$sdk/ndk/$ndk" ]] || { echo "Pinned NDK $ndk is missing" >&2; exit 1; }
   # A cached tools image may contain an earlier NDK. Always use this pinned
   # host copy, as in the verified 9.1 build, without rewriting either SDK.
@@ -83,7 +83,7 @@ fi
 
 docker run --rm --network host --user root -e NDK_VERSION="$ndk" "${ndk_mount[@]}" \
   -v "$builders:/workspace" -v "$here/in_container.sh:/usr/local/bin/in_container.sh:ro" \
-+  -v "$here:/usr/local/share/swipeworld-ffmpeg:ro" -v "$baseline:/usr/local/share/ffmpeg-kit-api-baseline.aar:ro" \
++  -v "$here:/usr/local/share/swipeflow-ffmpeg:ro" -v "$baseline:/usr/local/share/ffmpeg-kit-api-baseline.aar:ro" \
   --entrypoint bash "$tools" -c "in_container.sh ${targets[*]}; status=\$?; chown -R $(id -u):$(id -g) /workspace; exit \$status"
 
 out="$work/out"

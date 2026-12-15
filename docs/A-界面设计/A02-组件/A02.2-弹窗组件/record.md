@@ -43,7 +43,7 @@
 ## 测试
 
 - `packages/live_ui`：新 `test/popups_test.dart` 22 条——对话框：确认在竖屏 393×852、横屏 852×393、平板 1280×800 的宽度（361 / 400 / 400）和居中、20/14/14 字号、按钮顺序；回车、Esc、点外面；危险确认红色且焦点在“取消”、回车不删除；横屏选项对话框滚动时标题和“取消”不动、当前项主色加勾、点一项就关；输入单行、自动聚焦、字数、原因写在框下、保存中转圈且返回键 / Esc / 点外面关不掉；消息只有“知道了”；字体放大 2 倍时按钮竖排、主要按钮在上；深浅主题的颜色和圆角。面板：竖屏底部带把手、标题栏 52 高 17/600、滚动后出线且标题栏不动、✕ 关闭；横屏和平板右侧 360 全高、Esc 关闭。提示条：竖屏在导航栏上方 16、宽 361、14 号最多两行、圆角 8、3 秒消失；横屏和平板底部居中 560；带操作 4 秒、点操作关闭；要用户选的 10 秒后还在、✕ 关闭；深浅主题反色；`AppToaster` 同一句不重复、新的替换旧的。live_ui 全部 148 条通过；`dart format`、`flutter analyze` 无问题。
-- `apps/swipe_world`：改了 15 个测试文件里对旧控件的查找（`AlertDialog` → `AppDialog`/`Dialog`，`SettingsChoiceRow` → `DialogOptionRow`，`SnackBarAction` → 提示条的文字按钮，`FilledButton` 的文字查找 → `DialogActionButton`）和三处随设计变化的断言（观看记录保留数量的主要按钮写“保存”；标签详情“关闭”在左、“编辑标签”在右；工具箱选项行最少 48 高，和 A02.2 的选项行一致）。`flutter analyze` 无问题；全部 `flutter test` 781 条通过（合并 master 之后跑的；最后改的 3 个测试文件单独重跑通过）。
+- `apps/swipe_flow`：改了 15 个测试文件里对旧控件的查找（`AlertDialog` → `AppDialog`/`Dialog`，`SettingsChoiceRow` → `DialogOptionRow`，`SnackBarAction` → 提示条的文字按钮，`FilledButton` 的文字查找 → `DialogActionButton`）和三处随设计变化的断言（观看记录保留数量的主要按钮写“保存”；标签详情“关闭”在左、“编辑标签”在右；工具箱选项行最少 48 高，和 A02.2 的选项行一致）。`flutter analyze` 无问题；全部 `flutter test` 781 条通过（合并 master 之后跑的；最后改的 3 个测试文件单独重跑通过）。
 - 根目录 `python3 tools/gate/check_ui_structure.py` 通过。
 
 ## 自己看的结果（渲染图）
@@ -59,8 +59,8 @@
 ## 改了哪些文件
 
 - `packages/live_ui`：新增 `src/widgets/app_dialog.dart`、`src/widgets/app_toast.dart`、`test/popups_test.dart`；改 `src/widgets/adaptive_panel.dart`（`PanelHeader`、`PanelFrame`、`showAdaptivePanel`）、`card_dialog.dart`、`dialog_keys.dart`（`autofocus`）、`src/theme/live_theme.dart`（对话框正文 14、提示条主题、底部面板表面色和圆角 16）、`src/scope.dart`（`cancel`、`close`、`gotIt`）、`live_ui.dart`。
-- `apps/swipe_world/lib`：`app/app.dart`（提示条接 `AppToaster`）、`routes/app_navigator.dart`（`showToast`）、`i18n/i18n.dart`（传新词）、`shared/` 9 个文件、`features/` 下 account、areas、backup、history、hot_areas、iptv、popular、record_settings、recorder、remote_receiver、search、settings、tags、toolbox、version、web_dav 的对话框文件。
-- `apps/swipe_world/assets/translations/zh.json`、`en.json`：`got_it`。
+- `apps/swipe_flow/lib`：`app/app.dart`（提示条接 `AppToaster`）、`routes/app_navigator.dart`（`showToast`）、`i18n/i18n.dart`（传新词）、`shared/` 9 个文件、`features/` 下 account、areas、backup、history、hot_areas、iptv、popular、record_settings、recorder、remote_receiver、search、settings、tags、toolbox、version、web_dav 的对话框文件。
+- `apps/swipe_flow/assets/translations/zh.json`、`en.json`：`got_it`。
 - 测试见上。
 
 ## 和设计不同的地方（偏差）
@@ -99,8 +99,8 @@
 ## 可能和别的任务冲突的文件
 
 - `packages/live_ui/lib/src/scope.dart`、`live_ui.dart`、`live_theme.dart`：别的任务也在加词、加导出（这次合并 A03.1 时就冲突过一次，已合）。
-- `apps/swipe_world/lib/shared/panels/side_panel.dart`（`RoomSidePanel`）：A07.13、A07.12 会用它，改动只在标题栏（同一个 `PanelHeader`，标题 16 → 17、左边距 16 → 20，多一条 1 像素的滚动线）。
-- `apps/swipe_world/lib/app/app.dart`、`routes/app_navigator.dart`：提示条接法。
+- `apps/swipe_flow/lib/shared/panels/side_panel.dart`（`RoomSidePanel`）：A07.13、A07.12 会用它，改动只在标题栏（同一个 `PanelHeader`，标题 16 → 17、左边距 16 → 20，多一条 1 像素的滚动线）。
+- `apps/swipe_flow/lib/app/app.dart`、`routes/app_navigator.dart`：提示条接法。
 - 底部面板主题改成表面色、圆角 16：直播间还用 `showModalBottomSheet` 的几处（见下）颜色和圆角会跟着变。
 
 ## 直播间里还没换的弹窗（给 A07.13、A07.12）

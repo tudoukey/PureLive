@@ -10,7 +10,7 @@
 - 参考：
   - v3：`legacy/lib/core/danmaku/bilibili_danmaku.dart`、`legacy/test/bilibili_danmaku_protocol_test.dart`；
   - 归档 v4：`packages/live_danmaku/lib/src/sites/bilibili.dart`、`spec/sites/bilibili.md` 第 7 节和回归条目 REG-BILIBILI-008～015、022，ADR 0019（protover 2）；
-  - SwipeWorld_TV `e1cca224`：`lib/platforms/bilibili/bilibili_danmaku.dart` 比 v3 旧（没有 `support_ack`、`queue_uuid`、ACK），只是文字换成了多语言键，没有可采纳的修复。
+  - SwipeFlow_TV `e1cca224`：`lib/platforms/bilibili/bilibili_danmaku.dart` 比 v3 旧（没有 `support_ack`、`queue_uuid`、ACK），只是文字换成了多语言键，没有可采纳的修复。
 
 ## 做法
 

@@ -12,7 +12,7 @@ import (
 	"douyin/server"
 )
 
-// C ABI for the SwipeWorld Dart FFI launcher, mirroring the stage-1
+// C ABI for the SwipeFlow Dart FFI launcher, mirroring the stage-1
 // rust-core contract: start returns a malloc'd JSON string
 // {"port":N,"token":"..."} (plus "error" on failure) that the caller
 // releases with hongguo_core_free_string. Adapted from the upstream JNI

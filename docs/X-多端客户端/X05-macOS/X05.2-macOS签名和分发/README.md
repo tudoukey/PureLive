@@ -13,9 +13,9 @@ Mac 用户能下载、打开（不被系统拦“无法验证开发者”）、�
 
 | 方面 | 3.x（文件:行） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 出包 | 发布工作流构建 macOS 通用包（`git show v3.2.11:.github/workflows/build_swipe_world_release.yml:512-565`） | 没有工程（X05.1） | 本机（Mac）构建通用包 |
+| 出包 | 发布工作流构建 macOS 通用包（`git show v3.2.11:.github/workflows/build_swipe_flow_release.yml:512-565`） | 没有工程（X05.1） | 本机（Mac）构建通用包 |
 | 签名和公证 | 3.x 的 macOS 包没有公证（工作流里没有 notarytool 步骤，开工时再核对） | — | Developer ID 签名 + 公证 + staple；没有开发者账号时写清“右键打开”的说明 |
-| 包的格式 | — | 更新通道认 `macos-universal.dmg`、`macos-universal.zip`（`apps/swipe_world/lib/features/version/update_feed.dart:224`、`:227`），平台名 `macos`（`:308`） | 发布页上传这两个文件名 |
+| 包的格式 | — | 更新通道认 `macos-universal.dmg`、`macos-universal.zip`（`apps/swipe_flow/lib/features/version/update_feed.dart:224`、`:227`），平台名 `macos`（`:308`） | 发布页上传这两个文件名 |
 | 更新信息 | — | `assets/version.json` 的 `platforms.macos` 还是 3.2.10 的内容 | 发布 macOS 版时改这一块（最后改，D-015） |
 | 下载完 | — | 更新下载对话框没有“在访达中显示”（A18.2 c10） | 照 A18.2 c10 |
 

@@ -481,7 +481,7 @@ def v4_loading():
 def preview_card():
     return ('<div class="rc"><div class="cv" style="background-image:url(.cache/img/111.jpg)"><span class="syn2">示意图片</span>'
             f'<span class="cc">{mr("people_alt", 14)}1.3万</span></div>'
-            '<div class="inf"><span class="av2">预</span><div style="min-width:0"><div class="tt2">SwipeWorld · 直播间预览</div><div class="nk">预览主播</div></div></div></div>')
+            '<div class="inf"><span class="av2">预</span><div style="min-width:0"><div class="tt2">SwipeFlow · 直播间预览</div><div class="nk">预览主播</div></div></div></div>')
 
 
 def v3_chip(label, on, icon=None):

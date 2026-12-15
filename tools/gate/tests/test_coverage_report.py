@@ -11,7 +11,7 @@ import report  # noqa: E402
 
 PUBSPEC = '''name: workspace
 workspace:
-  - apps/swipe_world
+  - apps/swipe_flow
   - packages/live_x
 
 # comment
@@ -115,7 +115,7 @@ class ParseTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / 'pubspec.yaml').write_text(PUBSPEC, encoding='utf-8')
-            self.assertEqual(report.members(root), ['apps/swipe_world', 'packages/live_x'])
+            self.assertEqual(report.members(root), ['apps/swipe_flow', 'packages/live_x'])
 
     def test_lcov_with_and_without_totals(self):
         files = report.parse_lcov(APP_LCOV + PKG_LCOV.format(root='/r'))
@@ -134,10 +134,10 @@ class ParseTest(unittest.TestCase):
         self.assertIsNone(report.run_count('nothing'))
 
     def test_groups(self):
-        self.assertEqual(report.group_of('apps/swipe_world', 'lib/features/live_play/logic/a.dart'),
+        self.assertEqual(report.group_of('apps/swipe_flow', 'lib/features/live_play/logic/a.dart'),
                          'lib/features/live_play')
-        self.assertEqual(report.group_of('apps/swipe_world', 'lib/shared/rooms/a.dart'), 'lib/shared')
-        self.assertEqual(report.group_of('apps/swipe_world', 'lib/main.dart'), 'lib/main.dart')
+        self.assertEqual(report.group_of('apps/swipe_flow', 'lib/shared/rooms/a.dart'), 'lib/shared')
+        self.assertEqual(report.group_of('apps/swipe_flow', 'lib/main.dart'), 'lib/main.dart')
         self.assertEqual(report.group_of('packages/live_core', 'lib/src/sites/bilibili/api.dart'),
                          'lib/src/sites')
         self.assertEqual(report.group_of('packages/live_core', 'lib/src/aes.dart'), 'lib/src')
@@ -150,17 +150,17 @@ class WorkspaceTest(unittest.TestCase):
         root = self.root = Path(self.tmp.name) / 'repo'
         out = self.out = Path(self.tmp.name) / 'out'
         out.mkdir()
-        for directory in ('apps/swipe_world/lib/features/search', 'apps/swipe_world/lib/features/about',
-                          'apps/swipe_world/lib/shared', 'apps/swipe_world/test', 'packages/live_x/lib/src'):
+        for directory in ('apps/swipe_flow/lib/features/search', 'apps/swipe_flow/lib/features/about',
+                          'apps/swipe_flow/lib/shared', 'apps/swipe_flow/test', 'packages/live_x/lib/src'):
             (root / directory).mkdir(parents=True)
         (root / 'pubspec.yaml').write_text(PUBSPEC, encoding='utf-8')
         for path in ('features/search/search_page.dart', 'features/about/about_page.dart', 'shared/util.dart'):
-            (root / 'apps/swipe_world/lib' / path).write_text('void f() {}\n', encoding='utf-8')
+            (root / 'apps/swipe_flow/lib' / path).write_text('void f() {}\n', encoding='utf-8')
         (root / 'packages/live_x/lib/src/a.dart').write_text('void f() {}\n', encoding='utf-8')
         (root / 'packages/live_x/lib/live_x.dart').write_text(BARREL, encoding='utf-8')
-        (root / 'apps/swipe_world/test/wait_test.dart').write_text(WAIT_TEST, encoding='utf-8')
-        (out / 'swipe_world.lcov').write_text(APP_LCOV, encoding='utf-8')
-        (out / 'swipe_world.log').write_text('00:10 +7: All tests passed!\n', encoding='utf-8')
+        (root / 'apps/swipe_flow/test/wait_test.dart').write_text(WAIT_TEST, encoding='utf-8')
+        (out / 'swipe_flow.lcov').write_text(APP_LCOV, encoding='utf-8')
+        (out / 'swipe_flow.log').write_text('00:10 +7: All tests passed!\n', encoding='utf-8')
         (out / 'live_x.lcov').write_text(PKG_LCOV.format(root=root), encoding='utf-8')
 
     def test_collect_and_tables(self):
@@ -174,19 +174,19 @@ class WorkspaceTest(unittest.TestCase):
         self.assertEqual(report.totals(pkg['files']),
                          {'files': 1, 'loaded': 1, 'found': 4, 'hit': 3, 'pct': 75.0})
         text = report.markdown(data)
-        self.assertIn('| `apps/swipe_world` | 1 | 7 | 20.0% | 1/5 | 3 | 1 |', text)
+        self.assertIn('| `apps/swipe_flow` | 1 | 7 | 20.0% | 1/5 | 3 | 1 |', text)
         low = text.split('低于')[1].split('0% 的文件')[0]
-        self.assertIn('| `apps/swipe_world` | `lib/features/about` | 0.0% | 0/0 | 0/1 |', low)
+        self.assertIn('| `apps/swipe_flow` | `lib/features/about` | 0.0% | 0/0 | 0/1 |', low)
         self.assertNotIn('lib/features/search', low)
-        self.assertIn('| `apps/swipe_world` | `lib/features/about/about_page.dart` | 没加载 |', text)
-        self.assertIn('| `apps/swipe_world` | `lib/shared/util.dart` | 0/3 行 |', text)
+        self.assertIn('| `apps/swipe_flow` | `lib/features/about/about_page.dart` | 没加载 |', text)
+        self.assertIn('| `apps/swipe_flow` | `lib/shared/util.dart` | 0/3 行 |', text)
 
     def test_waits(self):
-        waits, conditional = report.scan_waits(self.root / 'apps/swipe_world/test', self.root)
+        waits, conditional = report.scan_waits(self.root / 'apps/swipe_flow/test', self.root)
         self.assertEqual([(w['line'], w['wait'], w['direct']) for w in waits],
                          [(4, '50 milliseconds', True), (9, 'settle()', False), (14, '1 seconds', False),
                           (30, 'wait()', True)])
-        self.assertEqual(conditional, ['apps/swipe_world/test/wait_test.dart'])
+        self.assertEqual(conditional, ['apps/swipe_flow/test/wait_test.dart'])
 
 
 if __name__ == '__main__':

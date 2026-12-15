@@ -1,7 +1,7 @@
 # D07.1 礼物过滤、连击合并、限速和行数上限：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.tudoukey.swipeworld.v4dev`，合并 D07.1 之后的 master 提交；第 6 步用 profile 构建
+- 构建：`com.tudoukey.swipeflow.v4dev`，合并 D07.1 之后的 master 提交；第 6 步用 profile 构建
 - 日期：（待填）；验证人：（待填）
 - 说明：礼物行的样子没变（A08.11 的事），只看数字、行数和过滤；“在聊天列表显示礼物”要开着。
 

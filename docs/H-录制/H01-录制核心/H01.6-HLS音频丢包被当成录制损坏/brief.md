@@ -19,7 +19,7 @@
 - `packages/live_record/lib/src/capture.dart:225-245`（`_log`：录制中置 `_packetError`，停止后置 `_tailDiscarded`）、`:308-346`（结果里的 `inputIntegrityError`）。
 - `packages/live_record/lib/src/merge.dart:85-91`（`damaged` 直接返回 `MergeFailure.inputIntegrity`）。
 - `packages/live_record/lib/src/recorder.dart:850-893`（合并和 `_markMergeFailure`）。
-- 界面文字：`apps/swipe_world/lib/features/recorder/recorder_texts.dart`。
+- 界面文字：`apps/swipe_flow/lib/features/recorder/recorder_texts.dart`。
 
 ## 3.x 基线
 
@@ -60,7 +60,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；分支 `ai/H01.6`；提交以 `[H01.6]` 开头；不推 master。
+- `source ~/tools/swipeflow-env.sh`；分支 `ai/H01.6`；提交以 `[H01.6]` 开头；不推 master。
 
 ## 停下时
 

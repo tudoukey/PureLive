@@ -30,14 +30,14 @@
 ## 结果
 
 - 提交：`0249e830e`（2026-10-01，`feat(app): live room main flow — entry, playback, danmaku, follow, audience (M13.3)`）。
-- 做了：当时 `apps/swipe_world/lib/features/live_play/` 8 个文件约 3000 行。进房（详情 → 合并卡片信息 → 更新关注快照 → 发现清晰度 → 默认档 → 取地址 → `PlaybackPlan` → `session.open`）、画质和线路、出错和重试（详情失败保留卡片、按错误类型说原因）、定时刷新、弹幕事件逐条处理（状态行、过滤、人数、醒目留言、撤回、通知）、飞行弹幕、手机和宽屏布局、全屏（手机沉浸 + 转横屏，返回先退出全屏）、关注、房间信息。审查出 3.x 的 12 个问题，处理见 [record.md](record.md) 的“审查发现的 v3 问题”。
+- 做了：当时 `apps/swipe_flow/lib/features/live_play/` 8 个文件约 3000 行。进房（详情 → 合并卡片信息 → 更新关注快照 → 发现清晰度 → 默认档 → 取地址 → `PlaybackPlan` → `session.open`）、画质和线路、出错和重试（详情失败保留卡片、按错误类型说原因）、定时刷新、弹幕事件逐条处理（状态行、过滤、人数、醒目留言、撤回、通知）、飞行弹幕、手机和宽屏布局、全屏（手机沉浸 + 转横屏，返回先退出全屏）、关注、房间信息。审查出 3.x 的 12 个问题，处理见 [record.md](record.md) 的“审查发现的 v3 问题”。
 - 偏差：屏幕常亮当时交给 media_kit 的默认值（设置关了也常亮），后来 O05.1 修好；`danmakuTopArea`、`danmakuBottomArea` 因为 J02.1 当时把像素当成比例，本任务没用，J02.1 改范围后由 C01.2 接上。
 - 测试：新增 14 个（`live_play_controller_test.dart` 9 个、`live_play_page_test.dart` 5 个），另改了 `home_test.dart` 1 处断言。
 - 之后的变化：A07 的界面任务把文件拆进了 `buttons/`、`danmaku/`、`dialogs/`、`layout/`、`logic/`、`player/`；当时的 `room_controller.dart` 现在是 `logic/room_controller.dart`，测试搬到 `test/features/live_play/`（现在两个文件分别 13、12 个用例，含后来加的）。
 
 ## 验证
 
-- 自动测试：`apps/swipe_world/test/features/live_play/live_play_controller_test.dart`、`live_play_page_test.dart`。
+- 自动测试：`apps/swipe_flow/test/features/live_play/live_play_controller_test.dart`、`live_play_page_test.dart`。
 - 真机：[S02.2](../../../S-质量和验证/S02-真机验证/S02.2-K90冒烟/record.md)（2026-10-02，K90）进直播间、画质降级提示、横屏全屏和返回通过；[S02.3](../../../S-质量和验证/S02-真机验证/S02.3-K90验证主流程/record.md) 七个国内平台能播（清点 F-ROOM-01）。
 
 ## 留下的问题

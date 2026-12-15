@@ -17,7 +17,7 @@
 
 | 方面 | 3.x（`v3.2.11`） | 现在（文件:行） | 要做到 |
 |---|---|---|---|
-| 比较 | `lib/common/utils/version_util.dart:250` `isNewerVersion`：去掉 `v`、`-`、`+` 后逐段比数字，构建号不参与；`latestBuildNumber`、`latestVersionNum` 读了但不用（`:178-185`） | `apps/swipe_world/lib/features/version/update_feed.dart:88` `isNewer => isNewerVersion(version, appVersion)`，`app_version.dart:34` 同 3.x；`UpdateInfo.buildNumber` 读了不用 | （B）版本号相同、构建号更大也算新 |
+| 比较 | `lib/common/utils/version_util.dart:250` `isNewerVersion`：去掉 `v`、`-`、`+` 后逐段比数字，构建号不参与；`latestBuildNumber`、`latestVersionNum` 读了但不用（`:178-185`） | `apps/swipe_flow/lib/features/version/update_feed.dart:88` `isNewer => isNewerVersion(version, appVersion)`，`app_version.dart:34` 同 3.x；`UpdateInfo.buildNumber` 读了不用 | （B）版本号相同、构建号更大也算新 |
 | 已安装的构建号 | `packageInfo.buildNumber` | `app_version.dart` 的 `appBuild`（Flutter 编译进去的 `appBuildNumber`，没有时 `pubspecBuild`），现在 5001 | 用它比 |
 | “跳过这个版本” | 按版本号字符串 | `update_prompt.dart:91-93`、`:129`、`:136`：`skippedUpdateVersion` 存版本号，`compareVersions(...) != 0` 才提示 | （B）跳过要带构建号，否则跳过 4.0.0 构建号 5001 也会跳过 5002 |
 | 关于页角标、版本页状态 | 版本号 | `foundUpdate`（`update_feed.dart:20`、`:23`）、`about_page.dart:146` 显示“新版本 v4.0.0”；`version_page.dart:306` `info.isNewer` | （B）同版本时显示“v4.0.0（构建号 5002）” |
@@ -26,7 +26,7 @@
 
 ## 方案
 
-- c1（A，规则）：PROCESS 第 11 节第 1 条已经写“换安装包就必须改版本号”；加一道机械检查：发布检查（Y01.4 建议的 `tools/release/check_apk.sh`，或单独的 `tools/release/check_version.py`）读 `apps/swipe_world/pubspec.yaml` 的版本号和 master 上 `assets/version.json` 的 `platforms.android.version`，相同就失败并提示“版本号没变（D-008 以后换包一律改版本号）”；维护者确实要例外时用 `--allow-same-version`。
+- c1（A，规则）：PROCESS 第 11 节第 1 条已经写“换安装包就必须改版本号”；加一道机械检查：发布检查（Y01.4 建议的 `tools/release/check_apk.sh`，或单独的 `tools/release/check_version.py`）读 `apps/swipe_flow/pubspec.yaml` 的版本号和 master 上 `assets/version.json` 的 `platforms.android.version`，相同就失败并提示“版本号没变（D-008 以后换包一律改版本号）”；维护者确实要例外时用 `--allow-same-version`。
 - c2（B，代码，可选）：
   - `UpdateInfo.isNewer`：`isNewerVersion(version, appVersion) || (compareVersions(version, appVersion) == 0 && buildNumber > appBuild)`。
   - 跳过：`skippedUpdateVersion` 的值改成 `版本+构建号`（例如 `4.0.0+5002`）；读旧值（只有版本号）时按“版本号相同且构建号任意”理解，保持兼容（这是 4.x 自己的内部设置，不是 3.x 的键，D-018 不受影响）。
@@ -35,7 +35,7 @@
 
 ## 验证
 
-- 自动测试（B）：`apps/swipe_world/test/features/version/version_page_test.dart` 加“版本号相同、构建号更大算新；构建号相同或更小不算新”；`update_dialogs_test.dart` 加“跳过 `4.0.0+5002` 后，`4.0.0+5003` 仍提示”“旧的跳过值 `4.0.0` 仍然生效”。
+- 自动测试（B）：`apps/swipe_flow/test/features/version/version_page_test.dart` 加“版本号相同、构建号更大算新；构建号相同或更小不算新”；`update_dialogs_test.dart` 加“跳过 `4.0.0+5002` 后，`4.0.0+5003` 仍提示”“旧的跳过值 `4.0.0` 仍然生效”。
 - 自动测试（A）：检查脚本的测试（版本号相同失败、不同通过、`--allow-same-version` 通过）。
 - 真机：装一个构建号更小、版本号相同的测试包，启动后弹“发现新版本 v4.0.0（构建号 …）”（brief 的真机步骤）。
 

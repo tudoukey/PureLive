@@ -4,7 +4,7 @@
 
 ## 背景
 
-- 来源：上游 flame_barrage `3eddae8`（引擎的 `pauseItemAt`、`resumeAllPaused`）和 swipe_world `2d2ad2039`（2026-10-02 “tap-to-hold 按住定住弹幕”），W01.1 列为可借鉴的新功能，按 D-027 进 V01；旧任务清单 T06c.5。
+- 来源：上游 flame_barrage `3eddae8`（引擎的 `pauseItemAt`、`resumeAllPaused`）和 swipe_flow `2d2ad2039`（2026-10-02 “tap-to-hold 按住定住弹幕”），W01.1 列为可借鉴的新功能，按 D-027 进 V01；旧任务清单 T06c.5。
 - 现象：飞得快的弹幕看不清；现在长按会打开面板并让全部弹幕停住，按下到面板出来之间那一条还在飞。
 - 为什么是第三档：新功能（D-026），规模小，不影响现有功能。
 - 已经做过的：A08.4（画面弹幕点按和长按：复制、屏蔽此用户、屏蔽关键词，面板开着全部停住）；本文件夹 `README.md` 的评估初稿（做法 A、B、C，建议 A）。
@@ -20,8 +20,8 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 手势：`apps/swipe_world/lib/features/live_play/player/player_view.dart:416-438` 的 `_danmakuAt`（锁定时 `:417` 不响应；看 `Settings.enableDanmakuTapInteraction` 或 `enableDanmakuLongPressInteraction`；`danmakuTapAllowed`（`:830`）排除控制栏区域）；`:443-449` 的 `_openMessage`：`_danmakuHeld = true`，面板关掉才 `false`；`_danmakuHeld` 传给弹幕层的 `held`（`:485`）。
-- 弹幕层：`apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`：`held`（`:200`，“everything stops until they close”）；`messageAt`（`:292`，从上往下找包含这个点的那一条，矩形放大 4 像素）；每条 `_Flying` 有自己的时钟（`_clockOf` `:299`：本地弹幕用 `_free`，平台弹幕用 `_media`）；暂停时（`running == false` 或 `held`）不进新弹幕（`:360`、`:383`）。
+- 手势：`apps/swipe_flow/lib/features/live_play/player/player_view.dart:416-438` 的 `_danmakuAt`（锁定时 `:417` 不响应；看 `Settings.enableDanmakuTapInteraction` 或 `enableDanmakuLongPressInteraction`；`danmakuTapAllowed`（`:830`）排除控制栏区域）；`:443-449` 的 `_openMessage`：`_danmakuHeld = true`，面板关掉才 `false`；`_danmakuHeld` 传给弹幕层的 `held`（`:485`）。
+- 弹幕层：`apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart`：`held`（`:200`，“everything stops until they close”）；`messageAt`（`:292`，从上往下找包含这个点的那一条，矩形放大 4 像素）；每条 `_Flying` 有自己的时钟（`_clockOf` `:299`：本地弹幕用 `_free`，平台弹幕用 `_media`）；暂停时（`running == false` 或 `held`）不进新弹幕（`:360`、`:383`）。
 - 双击：A07.14（未开始）要修“在飞行弹幕上快速双击时面板一闪再关上”，改的也是 `player_view.dart` 的这段手势。
 
 ## 3.x 基线
@@ -51,7 +51,7 @@
 
 ## 测试
 
-- 本任务不写测试；README“验证”一节已写实现任务要加的测试（`apps/swipe_world/test/shared/danmaku_overlay_test.dart` 的单条停住、`player_view` 的手势用例）。
+- 本任务不写测试；README“验证”一节已写实现任务要加的测试（`apps/swipe_flow/test/shared/danmaku_overlay_test.dart` 的单条停住、`player_view` 的手势用例）。
 
 ## 真机验证（维护者在 K90 上做）
 

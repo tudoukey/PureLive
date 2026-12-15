@@ -53,7 +53,7 @@
 
 ### 设计时 v4 的偏差（参考）
 
-`apps/swipe_world/lib/features/areas/`：分类行右边多了筛选和刷新按钮；抖音改成分了分类；“关注分区”按钮带数量；长按卡片直接关注或取消（没有菜单）；已关注显示心形；电脑上没有翻页条。
+`apps/swipe_flow/lib/features/areas/`：分类行右边多了筛选和刷新按钮；抖音改成分了分类；“关注分区”按钮带数量；长按卡片直接关注或取消（没有菜单）；已关注显示心形；电脑上没有翻页条。
 
 ## 各版的经过
 
@@ -136,7 +136,7 @@
 |---|---|
 | Android 手机 | 竖屏底部导航、3 列；横屏（852×393）用侧边栏、5 列 |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 侧边栏加网格（1280 宽 7 列）；Windows、Linux、macOS 有翻页条和 ← → 键（照 v3），平板下拉刷新；电脑悬停卡片变深一点，右键等于长按 |
-| 电视 | 这个任务不出图。电视的分区页在 A17.3（SwipeWorld_TV `modules/live/areas/*`），用同一个分区卡片的电视样式（焦点放大加描边），确认键打开，长按确认键等于长按菜单 |
+| 电视 | 这个任务不出图。电视的分区页在 A17.3（SwipeFlow_TV `modules/live/areas/*`），用同一个分区卡片的电视样式（焦点放大加描边），确认键打开，长按确认键等于长按菜单 |
 | 苹果平台 | iPhone 同 Android 手机（避开灵动岛和主屏指示条）；iPad 同平板；macOS 同 Windows（翻页条、右键菜单）；没有别的差异 |
 
 ## 待选和决定
@@ -167,7 +167,7 @@
 
 ## 实现和验证
 
-- 实现：c1～c8 都做了（逐条见 [record.md](record.md)）。现在的代码（`apps/swipe_world/lib/features/areas/`）：
+- 实现：c1～c8 都做了（逐条见 [record.md](record.md)）。现在的代码（`apps/swipe_flow/lib/features/areas/`）：
   - `areas_page.dart`：`AreasPage`（`:24`）、`AreasView`（`:40`，平台标签在标题位置，左右按钮看 `showsHomeBarButtons` `:149-156`）、`_FollowedAreasButton`（`:204`，“关注分区”，去掉了 v4 加的数量；宽屏判断 `width > homeTabletBreakpoint` `:214`）。
   - `platform_areas_view.dart`：`areasButtonClearance` 80（`:15`）、`PlatformAreasView`（`:24`，次级分类标签、只有一个分类不显示标签也不显示分类名）、`_AreasSkeleton`（`:287`）。
   - `area_card.dart`：`AreaCaption`（`:13`）、`AreaCard`（`:29`，一行时卡片高 = 宽 + 40、两行 + 72，随字体放大；CC 官方入口第二行“使用系统浏览器打开”和外链图标）、`AreaGridSkeleton`（`:155`）、`AreaGrid`（`:227`，`GridColumns.areas`）。
@@ -178,6 +178,6 @@
 - 没有新设置。门禁：`areas` 直接写的颜色和图标 21 → 0（`area_artwork.dart` 的图标也换成 `AppIcons`）。跨功能引用：`areas -> home/home_menu.dart`、`areas -> home/menu_button.dart` 仍在基线里（`tools/gate/ui_baseline.json`）。
 - 提交：代码 `8b66eed6b`（`feat(ui): U.4d areas, U.4e area rooms, U.4f followed areas and platform display`）、`427334723`；合并 `0e46099b2`（2026-10-01）；登记表写的是记录提交 `7daeb3805`。
 - 后来的变化：A03.2（`14e8eb6f6`）分类标签页翻页手感；D-011（`e320e0e72`）分区标题居中。
-- 自动测试：`apps/swipe_world/test/features/areas/areas_test.dart`（现在 14 个用例声明，A09.4～A09.6 共用）：次级分类标签、卡片只写名字、长按出对话框（分区名、“虎牙 · 分类”、关注分区）、已关注时“取消关注”先确认且按钮写“取消关注”、关注分区按钮不带数量；只有一个分类不显示标签；列数表在 `packages/live_ui/test/live_room_card_test.dart`。
+- 自动测试：`apps/swipe_flow/test/features/areas/areas_test.dart`（现在 14 个用例声明，A09.4～A09.6 共用）：次级分类标签、卡片只写名字、长按出对话框（分区名、“虎牙 · 分类”、关注分区）、已关注时“取消关注”先确认且按钮写“取消关注”、关注分区按钮不带数量；只有一个分类不显示标签；列数表在 `packages/live_ui/test/live_room_card_test.dart`。
 - 真机：没有单独的 `verify.md`。S02.3（2026-10-02，K90，`288fec0ec`）“分区、分区房间（平台 · 大类、关注按钮）”通过（[S02.3 记录](../../../S-质量和验证/S02-真机验证/S02.3-K90验证主流程/record.md)）；长按分区卡片的对话框、心形、电脑翻页栏没有记录，对应 [CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 4 节第 4 条。
 - 留下的问题：`filterAreas` 删或恢复入口（[子分类页](../README.md)“已知问题”）；跨功能引用 `areas -> home/*`；电视（A17.3）；分区页在电脑上 Esc 不返回（首页页面，返回链从外壳走，A05.1 核对）。

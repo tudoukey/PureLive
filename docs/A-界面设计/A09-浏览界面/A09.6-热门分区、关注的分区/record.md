@@ -3,7 +3,7 @@
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A09-浏览界面/A09.6-热门分区、关注的分区/README.md](README.md)（用户已确认；Z1～Z3 按 A）
 - 跨任务待同步（A09.6 → A02.1 开关滑块颜色）：按协调员要求用 live_ui 的开关（主题默认的 `Switch`，和设置行 `buildSwitchTile` 同一个），没有自己改颜色
-- 改动的目录：`apps/swipe_world/lib/features/areas/favorite_areas_view.dart`、`apps/swipe_world/lib/features/hot_areas/`、翻译文件
+- 改动的目录：`apps/swipe_flow/lib/features/areas/favorite_areas_view.dart`、`apps/swipe_flow/lib/features/hot_areas/`、翻译文件
 
 ## 逐条对照
 

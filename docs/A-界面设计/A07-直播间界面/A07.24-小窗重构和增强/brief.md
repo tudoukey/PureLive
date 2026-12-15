@@ -51,7 +51,7 @@
 
 ## 环境和提交
 
-`source ~/tools/swipeworld-env.sh`；新工作区先 `bash tools/ffmpeg_kit/fetch.sh android` 和 `linux`；分阶段提交，合并前全量门禁。
+`source ~/tools/swipeflow-env.sh`；新工作区先 `bash tools/ffmpeg_kit/fetch.sh android` 和 `linux`；分阶段提交，合并前全量门禁。
 
 ## 报告（简洁）
 

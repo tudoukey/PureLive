@@ -1,7 +1,7 @@
 # A10.3 录制按钮和录制状态图标：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz，`192.168.1.2:5555`）
-- 构建：`com.tudoukey.swipeworld.v4dev`，合并后的 master，提交 `7e0d94602` 或更新（含 A10.3 合并 `40086fafa` 和通知补做 `79ecb5d2b`）；profile 构建（看动画节奏用 profile，不用 debug）
+- 构建：`com.tudoukey.swipeflow.v4dev`，合并后的 master，提交 `7e0d94602` 或更新（含 A10.3 合并 `40086fafa` 和通知补做 `79ecb5d2b`）；profile 构建（看动画节奏用 profile，不用 debug）
 - 日期：（验证时填）；验证人：（验证时填）
 - 准备：关注里有一个正在直播的国内直播间（哔哩哔哩或斗鱼）和一个没开播的直播间；录制设置里“启用开播检测”打开；每次点按前确认前台是测试包，不碰 3.x 和正式包。深浅色各看一遍的步骤写在第 10 条。
 

@@ -16,9 +16,9 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 进：`apps/swipe_world/lib/features/live_play/live_play_page.dart:525-557`（`_enterFullscreen`，`_restorePortrait = landscape` 只在菜单“横屏全屏”时为真）；`apps/swipe_world/lib/platform/screen_orientation.dart:13-27`；`SystemAccessPlugin.kt:112-116`。
+- 进：`apps/swipe_flow/lib/features/live_play/live_play_page.dart:525-557`（`_enterFullscreen`，`_restorePortrait = landscape` 只在菜单“横屏全屏”时为真）；`apps/swipe_flow/lib/platform/screen_orientation.dart:13-27`；`SystemAccessPlugin.kt:112-116`。
 - 出：`live_play_page.dart:575-591`（`_exitFullscreen`）、`:595-606`（`_restoreSystemUi`：`upright` 为假时直接 `setPreferredOrientations(const [])`）；页面关闭时 `:464`。
-- 多画面：`apps/swipe_world/lib/features/multiview/multiview_page.dart:164`、`:403-416`。
+- 多画面：`apps/swipe_flow/lib/features/multiview/multiview_page.dart:164`、`:403-416`。
 
 ## 3.x 基线
 
@@ -44,7 +44,7 @@
 
 ## 测试
 
-- `apps/swipe_world/test/features/live_play/` 新增或扩展全屏测试：进（全屏按钮）→ 出，断言 `SystemChrome.setPreferredOrientations` 的调用顺序是 `[landscapeLeft, landscapeRight]` → `[portraitUp]` → `[]`。
+- `apps/swipe_flow/test/features/live_play/` 新增或扩展全屏测试：进（全屏按钮）→ 出，断言 `SystemChrome.setPreferredOrientations` 的调用顺序是 `[landscapeLeft, landscapeRight]` → `[portraitUp]` → `[]`。
 - 多画面同样一条。定时器至少 1 秒。
 
 ## 真机验证（K90；先确认另一个会话没在用手机）
@@ -67,8 +67,8 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；分支 `ai/O05.3` 或本机工作区；提交信息以 `[O05.3]` 开头（英文）；不推 master。
-- 提交前：`apps/swipe_world` 跑 format、analyze、全部 `flutter test`；`tools/gate/gate.sh --all`。
+- `source ~/tools/swipeflow-env.sh`；分支 `ai/O05.3` 或本机工作区；提交信息以 `[O05.3]` 开头（英文）；不推 master。
+- 提交前：`apps/swipe_flow` 跑 format、analyze、全部 `flutter test`；`tools/gate/gate.sh --all`。
 
 ## 停下时
 

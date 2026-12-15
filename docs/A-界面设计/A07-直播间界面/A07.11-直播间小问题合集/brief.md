@@ -26,7 +26,7 @@
 
 ## 现状（读代码得出，写文件:行）
 
-`apps/swipe_world/lib/` 省略前缀：
+`apps/swipe_flow/lib/` 省略前缀：
 
 - c1：`features/live_play/player/player_view.dart:333-366`（`_onTap`）、`:197-208`（双击窗口、`_controlsSettling`）。
 - c2：`player_view.dart:717-724`。
@@ -53,7 +53,7 @@
 
 ## 范围
 
-- 可以改（阶段 1 当时的范围）：`apps/swipe_world/lib/features/live_play/`、`features/favorite/`（只在关注按钮需要时）；补充条目要求的 `features/recorder/recorder_task_card.dart`、`shared/record/`、`shared/danmaku/emotes.dart`；对应测试；翻译文件。
+- 可以改（阶段 1 当时的范围）：`apps/swipe_flow/lib/features/live_play/`、`features/favorite/`（只在关注按钮需要时）；补充条目要求的 `features/recorder/recorder_task_card.dart`、`shared/record/`、`shared/danmaku/emotes.dart`；对应测试；翻译文件。
 - 阶段 2 只改本文件夹（`verify.md`、`verify/`）和登记表。
 - 不能改：其他组的界面和逻辑；`packages/live_ui`（这次不需要）；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义。
 
@@ -87,11 +87,11 @@
 
 - c1 的“撤销第一下”依赖时间窗口：真机上手指抖动或点得慢时可能被当成两次单击，属于正常；如果误判多，记下现象再决定是否调整 `kDoubleTapSlop`。
 - 同一批文件 A07.14、A07.15 会接着改（`player/player_view.dart`、`player/player_gestures.dart`）；真机发现问题要改代码时和它们协调，不要同时开。
-- 只点测试包 `com.tudoukey.swipeworld.v4dev`；TalkBack 用完关掉。
+- 只点测试包 `com.tudoukey.swipeflow.v4dev`；TalkBack 用完关掉。
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 真机用的构建：master 上包含 `df67f1147` 的提交；在 `verify.md` 写清提交号。
 - 要改代码时：分支 `ai/A07.11` 或本机工作区；提交信息以 `[A07.11]` 开头（英文）；不推 master；提交前 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`、`python3 tools/gate/check_ui_structure.py`、`python3 tools/docs/docs.py --check`。
 

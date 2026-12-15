@@ -16,7 +16,7 @@
 - [Impeller启动耗时191860](https://github.com/flutter/flutter/issues/191860)：耗时报告不等同白屏或尺寸错误；核对应用实际渲染器后再判断相关性。
 - [Apple沙箱文件访问](https://developer.apple.com/documentation/security/protecting-user-data-with-app-sandbox)：应从系统获取当前应用容器目录；不根据一条路径错误推断内核缺失或为全部平台重置目录。
 
-原始GitHub issue/comments保存本地outputs/swipeworld-5.4.18，真实截图不提交到仓库。
+原始GitHub issue/comments保存本地outputs/swipeflow-5.4.18，真实截图不提交到仓库。
 
 
 ## 新一轮精确窗口线索

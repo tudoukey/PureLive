@@ -2,7 +2,7 @@
 
 ## 背景
 
-- 来源：新功能提议 [V01.6](../../../V-需求和反馈/V01-新功能提议/V01.6-设备同步选择同步内容/README.md)，D-036 同意做（第三档）；上游 swipe_world `9483ccf03`（发送、接收前勾选同步内容；上游同时去掉了配对码，我们保留）。
+- 来源：新功能提议 [V01.6](../../../V-需求和反馈/V01-新功能提议/V01.6-设备同步选择同步内容/README.md)，D-036 同意做（第三档）；上游 swipe_flow `9483ccf03`（发送、接收前勾选同步内容；上游同时去掉了配对码，我们保留）。
 - 现象：设备同步只能整份同步；只想把关注同步到平板、只想同步屏蔽词时做不到。
 - 为什么现在做：D-036 按 V01 路线逐个做；设计选择按 D-003 由维护者定（V01.6 README 文末 S1～S13）。
 - 已经做过的：J05（协议和 3.x 一样，保留配对码）、A12.6（设备同步页、接收前预览）。
@@ -18,7 +18,7 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 发送：`apps/swipe_world/lib/features/remote_receiver/remote_sync_service.dart` 的 `send` 整份导出 `BackupService.exportAll(includeSensitiveData: includeAccounts)`；页面 `remote_receiver_page.dart` 的 `_send` 先问“确定要将当前设备的全部配置发送到…吗”。
+- 发送：`apps/swipe_flow/lib/features/remote_receiver/remote_sync_service.dart` 的 `send` 整份导出 `BackupService.exportAll(includeSensitiveData: includeAccounts)`；页面 `remote_receiver_page.dart` 的 `_send` 先问“确定要将当前设备的全部配置发送到…吗”。
 - 接收：`fetch` → `previewRestore` → `apply` 整份恢复；对方发来时服务端 `_settings` 用 `confirm('import', …)` 只问“允许 / 拒绝”。
 - 协议：`remote_sync_protocol.dart` 的 `settingsPacket` 只有 `type`、`version`、`settings`。
 - 4.x 恢复按“有才替换”（`packages/live_store/lib/src/legacy/legacy_snapshot.dart` 的 `fromBackup`）。
@@ -36,7 +36,7 @@
 
 ## 范围
 
-- 可以改：`apps/swipe_world/lib/features/remote_receiver/`、`apps/swipe_world/lib/shared/backup/`（新文件）、翻译文件、对应测试；J05、V01.6、本文件夹的文档；`docs/tasks.toml`。
+- 可以改：`apps/swipe_flow/lib/features/remote_receiver/`、`apps/swipe_flow/lib/shared/backup/`（新文件）、翻译文件、对应测试；J05、V01.6、本文件夹的文档；`docs/tasks.toml`。
 - 不能改：`packages/live_store` 的备份格式和 `BackupService`；备份页和 WebDAV 页；配对码规则；3.x 的设置键名；版本号。
 
 ## 方案和阶段
@@ -47,8 +47,8 @@
 
 ## 测试
 
-- `apps/swipe_world/test/shared/sync_parts_test.dart`：拆包、按键拆 `favorite`、全勾原样、平铺的旧文件原样、按 `sections` 过滤。
-- `apps/swipe_world/test/features/remote_receiver/remote_sync_test.dart`：真 HTTP 下只勾关注时对方只多了关注、设置不变；错码仍被拒；3.x 的包当全量、上游带 `sections` 的包只读列出的；3.x 设备拿到整份包；对方发来时只应用勾选的、不勾就拒绝；页面的勾选框、“全选”、锁住的样子、横屏 1.3 倍字号。
+- `apps/swipe_flow/test/shared/sync_parts_test.dart`：拆包、按键拆 `favorite`、全勾原样、平铺的旧文件原样、按 `sections` 过滤。
+- `apps/swipe_flow/test/features/remote_receiver/remote_sync_test.dart`：真 HTTP 下只勾关注时对方只多了关注、设置不变；错码仍被拒；3.x 的包当全量、上游带 `sections` 的包只读列出的；3.x 设备拿到整份包；对方发来时只应用勾选的、不勾就拒绝；页面的勾选框、“全选”、锁住的样子、横屏 1.3 倍字号。
 
 ## 真机验证（维护者在 K90 上做）
 
@@ -61,7 +61,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；新工作区先 `bash tools/ffmpeg_kit/fetch.sh`、`flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`；新工作区先 `bash tools/ffmpeg_kit/fetch.sh`、`flutter pub get`。
 - 提交信息以 `[J05.1]` 开头；`bash tools/gate/gate.sh --all` 通过。
 
 ## 停下时（额度或时间不够）

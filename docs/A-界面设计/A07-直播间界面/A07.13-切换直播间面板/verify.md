@@ -1,7 +1,7 @@
 # A07.13 切换直播间面板：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.tudoukey.swipeworld.v4dev`，提交 ……（master 上包含合并提交 `531fcd0ba` 的任一提交；profile / debug）
+- 构建：`com.tudoukey.swipeflow.v4dev`，提交 ……（master 上包含合并提交 `531fcd0ba` 的任一提交；profile / debug）
 - 日期：YYYY-MM-DD；验证人：……
 - 准备：关注里有 10 个以上直播间（有在播的、有没开播的、有回放）；观看记录里有几条；一个竖屏主播；设置 → 视频 → 竖屏直播适配 →“竖屏全屏上下滑换台”打开（第 8 步用）。截图放 `verify/`。
 

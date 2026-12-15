@@ -2,7 +2,7 @@
 
 ## 范围和验收
 
-修复packages/live_ui/lib/src/widgets/live_room_card.dart名称宽度分配，新增overflow_marquee_text.dart及导出，扩展room_card_appearance.dart及apps/swipe_world/lib/features/settings/appearance_pages.dart和中英文翻译；live_store仅卡片配置导入校验。保留3.x旧设置键和操作，不修改播放内核、电视路径、签名或更新JSON。
+修复packages/live_ui/lib/src/widgets/live_room_card.dart名称宽度分配，新增overflow_marquee_text.dart及导出，扩展room_card_appearance.dart及apps/swipe_flow/lib/features/settings/appearance_pages.dart和中英文翻译；live_store仅卡片配置导入校验。保留3.x旧设置键和操作，不修改播放内核、电视路径、签名或更新JSON。
 
 三个阶段：修改前名称宽度红回归；布局、偏好与生命周期实现；全量门禁、实际Flutter图、对应正式成品复验。所有数据使用本地固定样本，测试定时器至少1秒。
 

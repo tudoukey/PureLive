@@ -21,7 +21,7 @@
 
 - `packages/live_store/lib/src/database.dart`：表名 `StoreTables`、建表语句（`:45-55`）、`schemaVersion => 1`（`:85`）。
 - `packages/live_store/lib/src/settings/settings.dart`：`localInteraction.history`（`:1294`，`StringListSetting`）。
-- `apps/swipe_world/lib/features/live_play/local_interaction/logic/local_interaction.dart`：`recharge`（`:219`）、`clearHistory`（`:228`）、`_withHistory`、`createChat`、`sendGift`；`logic/local_catalog.dart` 的 `historyLimit`（30）。
+- `apps/swipe_flow/lib/features/live_play/local_interaction/logic/local_interaction.dart`：`recharge`（`:219`）、`clearHistory`（`:228`）、`_withHistory`、`createChat`、`sendGift`；`logic/local_catalog.dart` 的 `historyLimit`（30）。
 - `logic/local_room_session.dart`：`sendChat`、`sendGift`、`_deliver`（`:97`）。
 - 界面：`local_interaction/local_interaction_panel.dart` 的 `LocalHistory`（`:447-527`）、设置页 `local_interaction_settings_page.dart:159`。
 - 进房：`features/live_play/live_play_page.dart` 建 `LocalRoomSession`（V03.6 写 `:326`）；`room_controller.dart:1159` `addLocal`。
@@ -53,7 +53,7 @@
 ## 测试
 
 - `packages/live_store/test/`：建表、从 1 升到 2 的迁移（老数据库文件）、2000 条上限、备份往返、旧句子迁移只做一次、原键不变。
-- `apps/swipe_world/test/features/live_play/local_interaction_test.dart`：发弹幕、送礼、加币都写一条；分段过滤；再发一次（礼物扣币、余额不够提示）；导出的文字；进房放回 20 条、24 小时外的不放、标“之前发的”、不进飞行弹幕；关掉设置不放回。
+- `apps/swipe_flow/test/features/live_play/local_interaction_test.dart`：发弹幕、送礼、加币都写一条；分段过滤；再发一次（礼物扣币、余额不够提示）；导出的文字；进房放回 20 条、24 小时外的不放、标“之前发的”、不进飞行弹幕；关掉设置不放回。
 - 定时器至少 1 秒；“现在”用假时钟。
 
 ## 真机验证（维护者在 K90 上做）
@@ -73,7 +73,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；`packages/live_store` `dart test`；`apps/swipe_world` 全部 `flutter test`；推送前 `bash tools/gate/gate.sh --all`。
+- `source ~/tools/swipeflow-env.sh`；`packages/live_store` `dart test`；`apps/swipe_flow` 全部 `flutter test`；推送前 `bash tools/gate/gate.sh --all`。
 - 分支 `ai/D08.1`；每个阶段一次提交，信息以 `[D08.1]` 开头（英文）；不推 master。
 
 ## 停下时（额度或时间不够）

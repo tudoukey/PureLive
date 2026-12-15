@@ -31,9 +31,9 @@ if [[ $mode == hook ]]; then
   fi
 fi
 
-if ! command -v dart >/dev/null 2>&1 && [[ -f "$HOME/tools/swipeworld-env.sh" ]]; then
+if ! command -v dart >/dev/null 2>&1 && [[ -f "$HOME/tools/swipeflow-env.sh" ]]; then
   # shellcheck disable=SC1091
-  source "$HOME/tools/swipeworld-env.sh" >/dev/null 2>&1
+  source "$HOME/tools/swipeflow-env.sh" >/dev/null 2>&1
 fi
 if ! command -v dart >/dev/null 2>&1; then
   [[ $mode == hook ]] && exit 0
@@ -72,7 +72,7 @@ else
 fi
 
 if command -v flock >/dev/null 2>&1; then
-  exec 9>"${TMPDIR:-/tmp}/swipe_world-gate.lock"
+  exec 9>"${TMPDIR:-/tmp}/swipe_flow-gate.lock"
   flock -w 3600 9 || { echo "gate: timed out waiting for another gate" >&2; exit 1; }
 fi
 
@@ -116,7 +116,7 @@ fi
 # The recorder's FFmpeg bundles: the app's build hook (flutter test builds
 # the Android one) reads them from .ffmpeg_kit/ (M8.1); cached outside the
 # repository, downloaded only when missing.
-if [[ " ${selected[*]} " == *" apps/swipe_world "* ]]; then
+if [[ " ${selected[*]} " == *" apps/swipe_flow "* ]]; then
   step "ffmpeg bundles" tools/ffmpeg_kit/fetch.sh android
 fi
 

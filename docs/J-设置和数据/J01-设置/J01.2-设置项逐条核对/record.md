@@ -26,8 +26,8 @@
 ## 改了哪些文件
 
 - `packages/live_store/lib/src/settings/settings.dart`：14 个设置加 `min`/`max`（键名、默认值、`section`、`backupKey` 不变）。
-- `apps/swipe_world/lib/features/settings/settings_catalog.dart`：`video_block_list` 行加 `settings:`。
-- `packages/live_store/test/settings_defaults_test.dart`（新）、`packages/live_store/test/stores_test.dart`、`apps/swipe_world/test/features/settings/settings_page_test.dart`。
+- `apps/swipe_flow/lib/features/settings/settings_catalog.dart`：`video_block_list` 行加 `settings:`。
+- `packages/live_store/test/settings_defaults_test.dart`（新）、`packages/live_store/test/stores_test.dart`、`apps/swipe_flow/test/features/settings/settings_page_test.dart`。
 - `tools/docs/settings_audit.py`、`tools/docs/settings_audit_notes.py`（新）。
 - 文档：本文件夹的 `settings.md`（生成）、`README.md`、`record.md`；`docs/J-设置和数据/J01-设置/README.md`（已知问题、测试、路线）；J01.3 的 `README.md`、`brief.md`；`docs/tasks.toml`。
 
@@ -38,7 +38,7 @@
 ## 测试
 
 - 新增 6 个用例：`settings_defaults_test.dart` 4 个，`stores_test.dart` 1 个，`settings_page_test.dart` 1 个；先写、改之前失败（范围表、越界夹紧、目录登记三处），改了以后通过。
-- `packages/live_store` 全部 54 个通过；`apps/swipe_world` 全部 959 个通过。
+- `packages/live_store` 全部 54 个通过；`apps/swipe_flow` 全部 959 个通过。
 
 ## 真机上要看的
 

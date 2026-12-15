@@ -1,7 +1,7 @@
 # A07.n 名称：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.tudoukey.swipeworld.v4dev`，提交 ……（profile / debug）
+- 构建：`com.tudoukey.swipeflow.v4dev`，提交 ……（profile / debug）
 - 日期：YYYY-MM-DD；验证人：……
 
 | 步骤 | 期望 | 结果 | 截图 |

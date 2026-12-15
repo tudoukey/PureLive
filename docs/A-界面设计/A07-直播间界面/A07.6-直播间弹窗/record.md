@@ -3,7 +3,7 @@
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A07-直播间界面/A07.6-直播间弹窗/README.md](README.md)（第五版，用户已确认；待选 F1～F3 按建议做）；计划书 [specs/UI.md](../../../specs/UI.md) 第 4 节（尤其第 7 条各客户端一致）
 - 范围：清晰度和线路、录制、弹幕设置、右上角菜单、长按弹幕。菜单打开的子对话框（切换直播间、定时关闭、房间音量、投屏、获取直链）这次不改外观，下一批出图。
-- 改动的目录：`apps/swipe_world/lib/features/live_play/`、`packages/live_record`（只做添加）、`packages/live_ui`（只加图标）、翻译文件、门禁基线、文档。录制中心和设置页面没有改，跳转用路由。
+- 改动的目录：`apps/swipe_flow/lib/features/live_play/`、`packages/live_record`（只做添加）、`packages/live_ui`（只加图标）、翻译文件、门禁基线、文档。录制中心和设置页面没有改，跳转用路由。
 - 没有改原生部分（“播放”用应用已有的 `AppNavigator.openFile`：Android 走 open_filex 自带的 FileProvider，Windows、Linux 交给系统默认程序），所以没有构建 APK；没有往手机安装。
 
 ## 逐条对照
@@ -154,7 +154,7 @@
 
 - `live_record`：34 个（新增 3：单次选择的存取和 3.x JSON 兼容；调度时用这次的清晰度、只对这个任务；开播自动录关时下播结束、开时继续等、停止的任务重新等待；弹幕按任务开关和跨尝试计数）。
 - `live_ui`：45 个，`AppIcons` 对照表加了这次的 8 个图标。
-- `apps/swipe_world`：新增 `test/features/live_play/live_play_popups_test.dart` 20 个：
+- `apps/swipe_flow`：新增 `test/features/live_play/live_play_popups_test.dart` 20 个：
   - 清晰度和线路：竖屏两个菜单（位置、14 号、48 行高、最小宽、当前项主色加粗和勾、箭头朝上、选择后关闭并切换）；切换中按钮转圈、两个按钮都点不开；全屏两个按钮各弹菜单在按钮上方、没有“原画 · 线路1”、Esc 关闭、方向键和回车选择。
   - 录制面板：没在录、录制中（计时、大小、码率、第几段、只读）、等待开播（选择写进任务）、准备中、排队中、重连中、整理文件、已保存、失败的主按钮和文字；开播自动录自动打开开播检测并提示、之后关掉检测的黄色提示和“打开”、关闭时删掉等待中的任务。
   - 面板位置：竖屏在画面下方、占满以下高度、返回键先关、点画面不关、下拉关闭；全屏在右侧 360、整高、不盖左半、角标能打开、返回键先关面板再退全屏；宽屏盖在聊天栏上。
@@ -162,7 +162,7 @@
   - 菜单：两组和顺序、分隔线、图标、“在哔哩哔哩打开”、Windows 和网络电视的条目。
   - 长按弹幕：卡片、三项和说明、复制内容、关键词预填。
   - 逻辑：九种状态的映射、开播自动录的判断、清晰度选项、格式和实际帧率。
-- 全部测试：`apps/swipe_world` 278 个通过（A07.1 后 258 个）；`flutter analyze` 无问题；`check_ui_structure.py` 通过。
+- 全部测试：`apps/swipe_flow` 278 个通过（A07.1 后 258 个）；`flutter analyze` 无问题；`check_ui_structure.py` 通过。
 
 ### 和新设计冲突、照实改了的原有断言
 

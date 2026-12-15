@@ -180,7 +180,7 @@ const Map<String, Object> v3Defaults = {
   'recorder_folder_naming_strategy': false,
   'recorder_record_danmaku': false,
   'localInteraction.enabled': true,
-  'localInteraction.userName': 'SwipeWorld',
+  'localInteraction.userName': 'SwipeFlow',
   'localInteraction.title': 'listener',
   'localInteraction.showAsDanmaku': true,
   'localInteraction.showPlatformBadge': true,
@@ -348,13 +348,13 @@ const Map<String, Object> newInV4 = {
   'tvWallpaperKind': 'none', // A17.8 h1: no background
   'tvWallpaperValue': '', // A17.8
   'tvWallpaperSource': '', // A17.8
-  'tvWallpaperFit': 'cover', // A17.8 h1 (SwipeWorld_TV)
-  'tvWallpaperMask': 0.35, // A17.8 h1 (SwipeWorld_TV)
+  'tvWallpaperFit': 'cover', // A17.8 h1 (SwipeFlow_TV)
+  'tvWallpaperMask': 0.35, // A17.8 h1 (SwipeFlow_TV)
   'tvWallpaperBlur': 0.0, // A17.8 h1: no blur
-  'musicPlayMode': 'sequence', // A17.7 (SwipeWorld_TV)
-  'musicAudioOnly': true, // A17.7 (SwipeWorld_TV)
-  'musicResumeOnOpen': false, // A17.7 (SwipeWorld_TV)
-  'musicProgressLine': true, // A17.7 (SwipeWorld_TV)
+  'musicPlayMode': 'sequence', // A17.7 (SwipeFlow_TV)
+  'musicAudioOnly': true, // A17.7 (SwipeFlow_TV)
+  'musicResumeOnOpen': false, // A17.7 (SwipeFlow_TV)
+  'musicProgressLine': true, // A17.7 (SwipeFlow_TV)
   'musicLossless': false, // A17.7
   'musicCacheLimitMb': 1024, // A17.7: 1 GB
   'musicThirdPartyEndpoints': <String, Object?>{}, // A17.7: the defaults
@@ -367,7 +367,7 @@ const Map<String, Object> newInV4 = {
   'webdavAutoBackupEnabled': false, // J04.2 (V01.9): manual uploads as before
   'webdavAutoBackupHours': 24, // J04.2
   'webdavAutoBackupScope': 'all', // J04.2
-  'webdavAutoBackupFolder': 'swipeworld', // J04.2
+  'webdavAutoBackupFolder': 'swipeflow', // J04.2
   'webdavAutoBackupKeep': 7, // J04.2
   'webdavAutoBackupIncludeAccounts': false, // J04.2: as manual uploads
 };

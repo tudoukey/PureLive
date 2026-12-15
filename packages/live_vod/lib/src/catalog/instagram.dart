@@ -62,7 +62,7 @@ final class InstagramVideoCatalog
         page: page,
         capture: '',
         script: _operation.replaceFirst(
-          '__SWIPEWORLD_INSTAGRAM_OPTIONS__',
+          '__SWIPEFLOW_INSTAGRAM_OPTIONS__',
           jsonEncode({'mode': mode, 'page': page.toString(), ...options}),
         ),
         cancel: cancel,
@@ -330,7 +330,7 @@ final class InstagramVideoCatalog
 }
 
 const _operation = r'''
-const options=__SWIPEWORLD_INSTAGRAM_OPTIONS__;
+const options=__SWIPEFLOW_INSTAGRAM_OPTIONS__;
 const origin='https://www.instagram.com',expected=new URL(options.page),deadline=Date.now()+48000;
 const pause=()=>new Promise(resolve=>setTimeout(resolve,250));
 const pk=value=>typeof value==='string'&&/^[1-9][0-9]{1,31}$/.test(value);

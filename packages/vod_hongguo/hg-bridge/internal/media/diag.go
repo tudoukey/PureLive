@@ -9,10 +9,10 @@ import (
 	"sync/atomic"
 )
 
-// SWIPEWORLD_VIDEO_DIAG=1 logs how videos load and play, for finding where a
+// SWIPEFLOW_VIDEO_DIAG=1 logs how videos load and play, for finding where a
 // picture stalls on a user's machine (#40): the loopback proxy's VOD reads,
 // the Windows player's Open, Play, Pause and Seek, and the app's stalls.
-// The lines go to swipeworld-video-diag.log in the temporary folder, as the
+// The lines go to swipeflow-video-diag.log in the temporary folder, as the
 // Windows build has no console.
 var videoDiag struct {
 	on  atomic.Bool
@@ -20,12 +20,12 @@ var videoDiag struct {
 	log *log.Logger // nil until the first line
 }
 
-func init() { videoDiag.on.Store(os.Getenv("SWIPEWORLD_VIDEO_DIAG") == "1") }
+func init() { videoDiag.on.Store(os.Getenv("SWIPEFLOW_VIDEO_DIAG") == "1") }
 
-// VideoDiag reports whether SWIPEWORLD_VIDEO_DIAG=1 asked for VideoDiagf's lines.
+// VideoDiag reports whether SWIPEFLOW_VIDEO_DIAG=1 asked for VideoDiagf's lines.
 func VideoDiag() bool { return videoDiag.on.Load() }
 
-// VideoDiagf logs a line of SWIPEWORLD_VIDEO_DIAG's, when it is on.
+// VideoDiagf logs a line of SWIPEFLOW_VIDEO_DIAG's, when it is on.
 func VideoDiagf(format string, args ...any) {
 	if !videoDiag.on.Load() {
 		return
@@ -34,7 +34,7 @@ func VideoDiagf(format string, args ...any) {
 	defer videoDiag.mu.Unlock()
 	if videoDiag.log == nil {
 		var w io.Writer = os.Stderr
-		if f, err := os.OpenFile(filepath.Join(os.TempDir(), "swipeworld-video-diag.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644); err == nil {
+		if f, err := os.OpenFile(filepath.Join(os.TempDir(), "swipeflow-video-diag.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644); err == nil {
 			w = f
 		}
 		videoDiag.log = log.New(w, "", log.LstdFlags|log.Lmicroseconds)

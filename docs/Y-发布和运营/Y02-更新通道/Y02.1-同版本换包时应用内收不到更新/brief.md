@@ -9,7 +9,7 @@
 
 ## 目标和验收
 
-1. （A，必须）发布检查：`apps/swipe_world/pubspec.yaml` 的版本号和 `assets/version.json` 的 `platforms.android.version` 相同时，检查失败并提示原因；`--allow-same-version` 时通过（维护者做例外时用）。有测试。
+1. （A，必须）发布检查：`apps/swipe_flow/pubspec.yaml` 的版本号和 `assets/version.json` 的 `platforms.android.version` 相同时，检查失败并提示原因；`--allow-same-version` 时通过（维护者做例外时用）。有测试。
 2. （B，维护者确认后做）4.x 在版本号相同、构建号更大时也提示更新：启动检查、新版本对话框、关于页角标、版本页状态卡都按新规则；同版本时显示构建号。
 3. （B）“不再提醒这个版本”带上构建号；旧的只存版本号的值照旧生效（兼容）。
 4. 新文字（如“v4.0.0（构建号 5002）”）zh、en 都加，按键名排序。
@@ -17,11 +17,11 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 比较：`apps/swipe_world/lib/features/version/update_feed.dart:88` `bool get isNewer => isNewerVersion(version, appVersion);`；`app_version.dart:34` `isNewerVersion` 逐段比数字；`app_version.dart:48` `compareVersions` 把 `+` 也当分隔符（`4.0.0+5002` 拆成 4、0、0、5002）。
+- 比较：`apps/swipe_flow/lib/features/version/update_feed.dart:88` `bool get isNewer => isNewerVersion(version, appVersion);`；`app_version.dart:34` `isNewerVersion` 逐段比数字；`app_version.dart:48` `compareVersions` 把 `+` 也当分隔符（`4.0.0+5002` 拆成 4、0、0、5002）。
 - 已安装的版本：`app_version.dart:12` `appVersion`（`flutter.appBuildName ?? pubspecVersion`）、`:15` `appBuild`（`flutter.appBuildNumber`，现在 5001；注意不是 Android 的 versionCode 7001）。
 - 用到 `isNewer` 的地方：`update_feed.dart:23` `noteCheckedUpdate`（关于页角标的数据）；`update_prompt.dart:46`（启动检查）；`version_page.dart:306`（状态卡 `version-newer` / `version-latest`）；`features/about/about_page.dart:146`（“新版本 v…”角标 `_NewVersionBadge(update.version)`）。
 - 跳过：`update_prompt.dart:91-93` `_wanted`：`compareVersions(skippedUpdateVersion, info.version) != 0`；`:129` 对话框的勾选初值 `== widget.info.version`；`:136` 存 `info.version`。设置 `Settings.skippedUpdateVersion`（`packages/live_store/lib/src/settings/settings.dart:49`，`SettingScope.internal`，4.x 新加的，不是 3.x 的键）。
-- 测试：`apps/swipe_world/test/features/version/version_page_test.dart:140-145`（读真实 `version.json`，`android.isNewer` 为假，因为 5001 == 5001）、`:168-171`（`isNewerVersion`）；`update_dialogs_test.dart:287`（“不再提醒这个版本”只跳过这个版本）。
+- 测试：`apps/swipe_flow/test/features/version/version_page_test.dart:140-145`（读真实 `version.json`，`android.isNewer` 为假，因为 5001 == 5001）、`:168-171`（`isNewerVersion`）；`update_dialogs_test.dart:287`（“不再提醒这个版本”只跳过这个版本）。
 - 发布检查：仓库里没有（Y01.4 建议新建 `tools/release/`）。
 
 ## 3.x 基线
@@ -33,11 +33,11 @@
 
 1. `AGENTS.md`、`docs/PROCESS.md`（第 8 节、第 11 节、第 14 节）、`docs/DECISIONS.md` 的 D-007、D-008、D-015。
 2. 本文件夹的 `README.md`；`docs/Y-发布和运营/Y02-更新通道/README.md`；`docs/A-界面设计/A15-小页面/A15.2-关于和版本/README.md`（关于页和版本页的设计）、`docs/A-界面设计/A06-首页和全局/A06.3-全局弹窗/README.md`（新版本对话框）。
-3. `apps/swipe_world/lib/features/version/` 全部文件；`apps/swipe_world/test/features/version/` 两个测试文件。
+3. `apps/swipe_flow/lib/features/version/` 全部文件；`apps/swipe_flow/test/features/version/` 两个测试文件。
 
 ## 范围
 
-- 可以改：新建 `tools/release/check_version.py`（或并入 Y01.4 的检查脚本）和 `tools/gate/tests/test_check_version.py`；（B）`apps/swipe_world/lib/features/version/update_feed.dart`、`app_version.dart`、`update_prompt.dart`、`version_page.dart`、`features/about/about_page.dart`（只改角标文字）、翻译文件、对应测试；本文件夹的文档。
+- 可以改：新建 `tools/release/check_version.py`（或并入 Y01.4 的检查脚本）和 `tools/gate/tests/test_check_version.py`；（B）`apps/swipe_flow/lib/features/version/update_feed.dart`、`app_version.dart`、`update_prompt.dart`、`version_page.dart`、`features/about/about_page.dart`（只改角标文字）、翻译文件、对应测试；本文件夹的文档。
 - 不能改：`assets/version.json`、`assets/releases.json`、版本号（D-007、D-015）；`version.json` 的格式；3.x 的设置键名和含义；签名配置；界面布局（只改文字内容）。
 
 ## 方案和阶段
@@ -73,9 +73,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/Y02.1` 或本机工作区；提交信息以 `[Y02.1]` 开头（英文）；不推 master。
-- 提交前：`apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 -m unittest discover -s tools/gate/tests`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`apps/swipe_flow` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 -m unittest discover -s tools/gate/tests`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

@@ -167,7 +167,7 @@
       ["Android 手机", "同上图。后台与助眠、屏幕常亮、兼容模式只有 Android；离开应用时自动画中画 Android 和 iOS 有。横屏时最宽 720 居中；小窗弹幕页高度不够时左右两栏。"],
       ["宽屏：平板、折叠屏", "同手机，最宽 720 居中；小窗弹幕页 ≥840 左右两栏。"],
       ["宽屏：Windows、Linux、macOS", "电脑端默认音量；小窗组是离开直播间时小窗播放、小窗始终置顶、记住小窗位置和大小、重置小窗位置和大小、小窗弹幕（Linux、macOS 随 A07.8 c5）；没有后台与助眠、屏幕常亮。内核只有 MPV，“内核切换”不能点；Windows 有 RTX VSR。鼠标悬停行高亮，键盘 Tab 和方向键在行间移动，空格切换开关，回车打开。"],
-      ["电视", "电视的播放设置在 A17.9（SwipeWorld_TV 的 <code>video_settings_section.dart</code>、<code>player_kernel_settings_section.dart</code>、<code>audience_metric_section.dart</code>，左侧分组菜单）；用同一个行组件和对话框的电视样式。SwipeWorld_TV 有意去掉了移动网络清晰度、后台播放、助眠、小窗、自动全屏、屏幕常亮（<code>video_settings_section.dart:13-16</code>）。"],
+      ["电视", "电视的播放设置在 A17.9（SwipeFlow_TV 的 <code>video_settings_section.dart</code>、<code>player_kernel_settings_section.dart</code>、<code>audience_metric_section.dart</code>，左侧分组菜单）；用同一个行组件和对话框的电视样式。SwipeFlow_TV 有意去掉了移动网络清晰度、后台播放、助眠、小窗、自动全屏、屏幕常亮（<code>video_settings_section.dart:13-16</code>）。"],
       ["苹果平台", "iOS、iPadOS 同 Android 手机的排法，但照 v3 没有后台播放、助眠、屏幕常亮、兼容模式（这些只在 Android）；四个内核都能选，默认 IJK；离开应用时自动画中画还受系统“自动开启画中画”影响。macOS 同 Windows，没有 RTX VSR，硬件解码照 v3 固定关闭。"]
     ]}},
     {"h": "需要你选的", "choices": [

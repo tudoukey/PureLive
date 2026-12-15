@@ -37,7 +37,7 @@
 
 ## 验证
 
-- 自动测试：现在 `apps/swipe_world/test/features/search/search_test.dart` 27 个、`web_search_test.dart` 4 个（之后 A09.7、A09.8、M13.16、A07.2 加的）。
+- 自动测试：现在 `apps/swipe_flow/test/features/search/search_test.dart` 27 个、`web_search_test.dart` 4 个（之后 A09.7、A09.8、M13.16、A07.2 加的）。
 - 真机：record.md 写“本次没装机”。S02.3（[记录](../../../S-质量和验证/S02-真机验证/S02.3-K90验证主流程/record.md)）走过关键词搜索；网页搜索（功能清点 F-SRC-04）没有真机结果，归 [S02.6](../../../S-质量和验证/S02-真机验证/S02.6-K90补验/README.md) 第 3 阶段。
 
 ## 留下的问题

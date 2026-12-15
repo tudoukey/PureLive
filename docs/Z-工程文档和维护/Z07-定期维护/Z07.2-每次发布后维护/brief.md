@@ -19,11 +19,11 @@
 
 ## 现状（读出来的，开工时重新读）
 
-- 版本：`apps/swipe_world/pubspec.yaml:5` `version: 4.0.0+5001`；`apps/swipe_world/lib/features/version/app_version.dart:5`、`:8`（`pubspecVersion`、`pubspecBuild`）；标签 `v4.0.0` 指向 `4b039e0c7`（覆盖发布后移过去的，原来在构建号 5000 的提交上）；`assets/version.json` 的 `build_number` 5001（`e3f644d67`）。
+- 版本：`apps/swipe_flow/pubspec.yaml:5` `version: 4.0.0+5001`；`apps/swipe_flow/lib/features/version/app_version.dart:5`、`:8`（`pubspecVersion`、`pubspecBuild`）；标签 `v4.0.0` 指向 `4b039e0c7`（覆盖发布后移过去的，原来在构建号 5000 的提交上）；`assets/version.json` 的 `build_number` 5001（`e3f644d67`）。
 - 待真机 18 个（`docs/STATUS.md` 的“待真机”一节）：A02.1、A02.2、A02.3、A03.1、A03.2、A07.10、A07.11、A07.12、A07.13、A08.5、A10.3、D01.32、D02.1、D04.1、H05.1、O05.2、R01.1、R02.2。
 - S02.5（第一档、未开始）：`docs/S-质量和验证/S02-真机验证/S02.5-4.0.0构建号5001/`。
 - 版本路线：`docs/PLAN.md:43-55`。
-- 发布说明：`docs/Y-发布和运营/Y03-发布说明和README/releases/v4.0.0.md`（136 行：开头、“更新（2026-10-02，构建号 5001）”、主要变化、从 3.x 升级、已知问题、以后要做的）；发布页正文多两节“下载哪个”“SHA-256”（`gh --repo tudoukey/SwipeWorld release view v4.0.0`）。
+- 发布说明：`docs/Y-发布和运营/Y03-发布说明和README/releases/v4.0.0.md`（136 行：开头、“更新（2026-10-02，构建号 5001）”、主要变化、从 3.x 升级、已知问题、以后要做的）；发布页正文多两节“下载哪个”“SHA-256”（`gh --repo tudoukey/SwipeFlow release view v4.0.0`）。
 - README：根目录 `README.md`“路线图”（`:383`）、“下载和安装”（`:303`）、“隐私”（`:218`）。
 
 ## 3.x 基线
@@ -39,7 +39,7 @@
 
 - 可以改：本文件夹的文档；`docs/Y-发布和运营/Y03-发布说明和README/releases/v4.0.0.md` 的“以后要做的”（只按现在的事实更新，不改已发布的内容描述）；根目录 `README.md` 的“路线图”（同上）。
 - 不能改：`docs/PLAN.md`、`docs/tasks.toml`（写建议，维护者改）；S 组的文档（清单不一致写进报告）；版本号、`assets/version.json`、`assets/releases.json`；GitHub 发布页（改发布页要维护者确认）；签名配置。
-- 回复 issue 要维护者确认后再发（用 `gh --repo tudoukey/SwipeWorld issue comment`）。
+- 回复 issue 要维护者确认后再发（用 `gh --repo tudoukey/SwipeFlow issue comment`）。
 
 ## 方案和阶段
 
@@ -64,7 +64,7 @@
 
 ## 环境和提交
 
-- 不需要 Flutter；需要 `gh`（一律 `--repo tudoukey/SwipeWorld`）。
+- 不需要 Flutter；需要 `gh`（一律 `--repo tudoukey/SwipeFlow`）。
 - 分支 `ai/Z07.2` 或本机工作区；提交信息以 `[Z07.2]` 开头（英文）；不推 master。
 - 提交前：`python3 tools/docs/docs.py --check`。
 

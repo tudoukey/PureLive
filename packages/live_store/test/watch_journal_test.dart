@@ -173,7 +173,7 @@ void main() {
   });
 
   test('schema3 upgrade preserves existing data and creates only the new journal', () async {
-    final dir = await Directory.systemTemp.createTemp('swipeworld-journal-migration-');
+    final dir = await Directory.systemTemp.createTemp('swipeflow-journal-migration-');
     addTearDown(() => dir.delete(recursive: true));
     var store = await LiveStore.open(dir, cipher: const FakeCipher());
     await store.follows.add(_room('943152'));

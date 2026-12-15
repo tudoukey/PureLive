@@ -89,7 +89,7 @@ final class RecordChatWriter {
     }
   }
 
-  static const _header = '<?xml version="1.0" encoding="UTF-8"?>\n<i>\n<chatserver>swipe_world</chatserver>\n';
+  static const _header = '<?xml version="1.0" encoding="UTF-8"?>\n<i>\n<chatserver>swipe_flow</chatserver>\n';
   static const _closing = '</i>\n';
 
   /// How long after a combo's last gift the next one still counts on it

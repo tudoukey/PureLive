@@ -51,11 +51,11 @@
 
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
-| **代码注释里 16 处文档路径是坏的**：`c613b73f9` 把旧路径（`docs/4.0.x/`、`docs/ui/`、`docs/ui/compare/`、`docs/ui/tasks/`、`docs/features/records/`、`docs/modules/`）换成新路径时，路径在注释里换了行的地方被换成了 `docs/README.md/`、`docs/TASKS.md/` + 下一行的旧文件名，例如 `apps/swipe_world/lib/platform/display_mode.dart:140-141` 写成 `docs/README.md/` + `research-smoothness-2026-10-02.md 1.4`（原文 `docs/4.0.x/research-smoothness-2026-10-02.md`，现在应指向 `docs/V-需求和反馈/V03-审查和调研/V03.2-流畅度、刷新率、分辨率调研`）。全部 16 处见下表 | 代码注释 | 按注释找不到文档 | Z06.4 |
+| **代码注释里 16 处文档路径是坏的**：`c613b73f9` 把旧路径（`docs/4.0.x/`、`docs/ui/`、`docs/ui/compare/`、`docs/ui/tasks/`、`docs/features/records/`、`docs/modules/`）换成新路径时，路径在注释里换了行的地方被换成了 `docs/README.md/`、`docs/TASKS.md/` + 下一行的旧文件名，例如 `apps/swipe_flow/lib/platform/display_mode.dart:140-141` 写成 `docs/README.md/` + `research-smoothness-2026-10-02.md 1.4`（原文 `docs/4.0.x/research-smoothness-2026-10-02.md`，现在应指向 `docs/V-需求和反馈/V03-审查和调研/V03.2-流畅度、刷新率、分辨率调研`）。全部 16 处见下表 | 代码注释 | 按注释找不到文档 | Z06.4 |
 | **为什么检查没拦住**：`check_code_paths` 用 `PATH_RX = (?<![\w/.\-])docs/[\w.\-/、]*[\w\-]`（`docs.py:502`）逐段匹配，`[\w.\-/、]*` 不跨换行；`docs/README.md/` 后面就是行尾，最后一个字符必须是字母数字或 `-`，正则回退掉末尾的 `/`，得到 `docs/README.md`——这个文件存在，于是通过。凡是“路径在 `/` 处换行、前半截恰好是存在的文件或目录”的都会漏 | `tools/docs/docs.py:502`、`:523-542` | 检查形同虚设 | 修法建议：匹配到的路径如果后面紧跟 `/` 加换行，就报“路径在注释里换行”（要求路径写在一行里）；或者匹配前把注释续行拼起来。加 `tools/gate/tests/test_docs.py` |
 | `fixtures/README.md` 不在检查范围（`CODE_DIRS` 只有 `apps`、`packages`、`tools`，根目录只查 5 个文件），里面的 `docs/adr/0009-fixture-format.md`、`docs/modules/M4.*.md`、`spec/sites/<平台>.md`、`test/fixtures_expected/`、`tools/live_cli/...` 都不存在 | `tools/docs/docs.py:503-504`；`fixtures/README.md:3`、`:17`、`:24`、`:32`、`:43` | 样本说明里的链接全部失效 | `docs.py` 把 `fixtures/` 加进检查；`fixtures/README.md` 的内容由 E07.1（取回 `tools/live_cli`）一起改 |
 | `tools/live_cli` 不存在，但 `docs/specs/ENGINEERING.md:52`、`tools/gate/check_deps.py:34`、`:41`、`fixtures/README.md:17`、`:24` 当它存在 | 同左 | 文档和代码不符 | E07.1 已写取回和重写方案；不取回时删掉这些引用 |
-| 代码里引用章节号不检查：`apps/swipe_world/android/app/build.gradle.kts:9` 写“docs/specs/ENGINEERING.md §9”，ENGINEERING 只有 7 节 | 同左 | 找不到说明 | 和 Z06.4 一起改成指向 Y01；章节号是否要检查由维护者定 |
+| 代码里引用章节号不检查：`apps/swipe_flow/android/app/build.gradle.kts:9` 写“docs/specs/ENGINEERING.md §9”，ENGINEERING 只有 7 节 | 同左 | 找不到说明 | 和 Z06.4 一起改成指向 Y01；章节号是否要检查由维护者定 |
 | `docs/specs/ENGINEERING.md:68` 说上游对照的结论写进“Z 的上游对照”，实际在 W01（例如 `docs/W-上游借鉴/W01-定期对照/W01.1-2026-10-03上游对照/`） | 同左 | 指错地方 | 维护者改 ENGINEERING（根目录 specs 不归各组改） |
 | 链接检查也匹配反引号里的代码：在代码格式里写一个右方括号紧跟左圆括号，也会被当成链接去找 | `docs.py:501`、`:508` | 文档里不能用代码形式写这种字符 | 影响小，没有任务 |
 | `docs.py` 没有测试 | `tools/gate/tests/` | 改脚本没有保护 | 和上面的检查漏洞一起加 |
@@ -66,17 +66,17 @@
 
 | 位置 | 现在写的 | 应该指向 |
 |---|---|---|
-| `apps/swipe_world/lib/platform/display_mode.dart:140` | `docs/README.md/` + `research-smoothness-2026-10-02.md` | V03.2 流畅度、刷新率、分辨率调研 |
-| `apps/swipe_world/lib/features/account/account_widgets.dart:17` | `docs/README.md/` + `compare/U.10b c2` | A12.2 |
-| `apps/swipe_world/lib/features/account/bilibili_qr_login.dart:180` | `docs/TASKS.md/` + `U.10b c11-c13` | A12.2 |
-| `apps/swipe_world/lib/features/account/account_state.dart:178` | `docs/TASKS.md/` + `U.10b c2` | A12.2 |
-| `apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart:136` | `docs/TASKS.md/` + `U.2h` | D03.1 |
-| `apps/swipe_world/lib/app/desktop/shared_data.dart:8` | `docs/TASKS.md/` + `U.13 c14` | A16.1 |
-| `apps/swipe_world/lib/tv/widgets/tv_room_push_dialog.dart:19` | `docs/TASKS.md/` + `U.15a c15` | A17.1 |
-| `apps/swipe_world/lib/tv/widgets/tv_nav_item.dart:5` | `docs/TASKS.md/` + `U.15a, parts 3` | A17.1 |
-| `apps/swipe_world/lib/features/search/search_widgets.dart:18` | `docs/TASKS.md/` + `U.5a c12` | A09.7 |
-| `apps/swipe_world/lib/features/live_play/dialogs/player_dialogs.dart:44` | `docs/README.md/` + `compare/U.2n c5` | A07.12 |
-| `apps/swipe_world/test/features/live_play/chat_benchmark_test.dart:7` | `docs/TASKS.md/` + `B08.md` | D04.1 |
+| `apps/swipe_flow/lib/platform/display_mode.dart:140` | `docs/README.md/` + `research-smoothness-2026-10-02.md` | V03.2 流畅度、刷新率、分辨率调研 |
+| `apps/swipe_flow/lib/features/account/account_widgets.dart:17` | `docs/README.md/` + `compare/U.10b c2` | A12.2 |
+| `apps/swipe_flow/lib/features/account/bilibili_qr_login.dart:180` | `docs/TASKS.md/` + `U.10b c11-c13` | A12.2 |
+| `apps/swipe_flow/lib/features/account/account_state.dart:178` | `docs/TASKS.md/` + `U.10b c2` | A12.2 |
+| `apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart:136` | `docs/TASKS.md/` + `U.2h` | D03.1 |
+| `apps/swipe_flow/lib/app/desktop/shared_data.dart:8` | `docs/TASKS.md/` + `U.13 c14` | A16.1 |
+| `apps/swipe_flow/lib/tv/widgets/tv_room_push_dialog.dart:19` | `docs/TASKS.md/` + `U.15a c15` | A17.1 |
+| `apps/swipe_flow/lib/tv/widgets/tv_nav_item.dart:5` | `docs/TASKS.md/` + `U.15a, parts 3` | A17.1 |
+| `apps/swipe_flow/lib/features/search/search_widgets.dart:18` | `docs/TASKS.md/` + `U.5a c12` | A09.7 |
+| `apps/swipe_flow/lib/features/live_play/dialogs/player_dialogs.dart:44` | `docs/README.md/` + `compare/U.2n c5` | A07.12 |
+| `apps/swipe_flow/test/features/live_play/chat_benchmark_test.dart:7` | `docs/TASKS.md/` + `B08.md` | D04.1 |
 | `packages/live_ui/lib/src/widgets/status_banner.dart:22` | `docs/TASKS.md/` + `U.1c c8` | A02.1 |
 | `packages/live_ui/lib/src/widgets/dialog_buttons_theme.dart:3` | `docs/README.md/` + `UI_PLAN.md §7` | `docs/specs/UI.md` 第 7 节 |
 | `packages/live_ui/test/popups_test.dart:9` | `docs/README.md/` + `tasks/U02.md` | A02.2（同一行前面已经写了 A02.2 的路径，删掉后半截即可） |

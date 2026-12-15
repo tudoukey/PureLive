@@ -5,9 +5,9 @@
 ## 范围
 
 - 包括：
-  - 入口和启动：`apps/swipe_world/lib/main.dart`、`lib/app/bootstrap.dart`（`AppBootstrap.start`、`wire`）、`lib/app/services.dart`（`AppServices` 和各个 provider）、`lib/app/launch_failure.dart`（启动失败页）、`lib/app/data_root.dart`（数据目录、3.x 数据的位置）、`lib/app/launch_args.dart`（命令行：`--instance`、`--open-room`）。
+  - 入口和启动：`apps/swipe_flow/lib/main.dart`、`lib/app/bootstrap.dart`（`AppBootstrap.start`、`wire`）、`lib/app/services.dart`（`AppServices` 和各个 provider）、`lib/app/launch_failure.dart`（启动失败页）、`lib/app/data_root.dart`（数据目录、3.x 数据的位置）、`lib/app/launch_args.dart`（命令行：`--instance`、`--open-room`）。
   - 启动后的工作：`lib/app/startup.dart`（`AppStartup`、`LegacyReloginNotice`、`verifyBilibiliLogin`、`splashFollowWait`）。
-  - 应用外壳：`lib/app/app.dart`（`SwipeWorldApp`：主题、语言、文字缩放、图片请求头和缓存代数、手机和电视界面切换、提示条）、`lib/app/ui_mode.dart`（界面模式和电视检测）。
+  - 应用外壳：`lib/app/app.dart`（`SwipeFlowApp`：主题、语言、文字缩放、图片请求头和缓存代数、手机和电视界面切换、提示条）、`lib/app/ui_mode.dart`（界面模式和电视检测）。
   - 路由：`lib/routes/`（`RoutePath`、`buildAppRouter`、`pageRoutes`、`AppNavigator`、`RouteArgs`/`LiveRoomArgs`、`LiveRouteObserver`、电视路由 `tv_router.dart`）。
   - 首页外壳的行为：`lib/features/home/`（`HomeMenu`、`visibleHomeMenus`、`HomeSignals`、`HomePage` 的再点刷新、回到前台刷新、返回键退到后台、命令行房间、启动后检查更新的时机）。
   - 多语言：`lib/i18n/i18n.dart`（`AppLanguage`、`AppStrings`、`i18n()`）。
@@ -38,8 +38,8 @@ main（main.dart:22）
            buildSiteRegistry（5 个平台）、buildDanmakuRegistry、媒体中继、
            录制（platformAppRecording）、followsReady（身份迁移，关注刷新要先等它）
   → _finish：插件钩子、字体恢复（首帧前注册已选字体）、语言 → AppServices
-  runApp(ProviderScope(appServicesProvider 覆盖…, SwipeWorldApp))；SystemIntake.start
-SwipeWorldApp.initState（app.dart:74）
+  runApp(ProviderScope(appServicesProvider 覆盖…, SwipeFlowApp))；SystemIntake.start
+SwipeFlowApp.initState（app.dart:74）
   AppNavigator.router / toast；RoomSwitchPanel.follows（:86-93）；首帧后 AppStartup.start（:95-97）
 页面：ConsumerWidget，ref.watch(storeProvider / sitesProvider / …)，watchSetting(ref, Settings.x)
 ```
@@ -54,11 +54,11 @@ SwipeWorldApp.initState（app.dart:74）
 
 | 文件 | 职责 |
 |---|---|
-| `apps/swipe_world/lib/main.dart`（114 行） | `main`（`:22`，框架错误完整打印、装日志）、`_launch`（`:33`，`launchOrExplain` 包住启动）、`_exportLog`（`:58`）、`_prepare`/`_finish`（`:69`、`:83`：插件钩子、字体、语言） |
+| `apps/swipe_flow/lib/main.dart`（114 行） | `main`（`:22`，框架错误完整打印、装日志）、`_launch`（`:33`，`launchOrExplain` 包住启动）、`_exportLog`（`:58`）、`_prepare`/`_finish`（`:69`、`:83`：插件钩子、字体、语言） |
 | `lib/app/bootstrap.dart`（273） | `configureDecodedImageCache`（`:34`，桌面 240 张 / 72 MB、手机 160 张 / 48 MB，按内存调，R03）、`readTotalMemoryBytes`（`:65`）、`AppBootstrap.start`（`:98`：参数、数据目录、存储、3.x 导入）、`wire`（`:142`：HTTP、平台、弹幕、录制、`followsReady`） |
 | `lib/app/services.dart`（146） | `AppServices`（`:21`：`store`、`sites`、`danmaku`、`http`、`proxy`、`cookies`、`launch`、`dataRoot`、`recording`……，`newPlaybackSession` `:78`，`close` `:95`）；`appServicesProvider`（`:104`）、`storeProvider`、`sitesProvider`、`danmakuProvider`、`playbackSessionFactoryProvider`、`recorderProvider`、`recordingProvider`、`settingProvider`/`watchSetting` |
 | `lib/app/startup.dart`（131） | `splashFollowWait` 350 毫秒（`:21`）、`bilibiliCheckDelay` 1 秒（`:25`）、`LegacyReloginNotice`（`:30`）、`AppStartup.start`（`:70`：定时关闭、定时刷新封面、本地网络守卫、显示模式、打码昵称清理、首轮关注核验 `:84`、1 秒后登录核验 `:85-91`）、`appStartupProvider`（`:106`）、`verifyBilibiliLogin`（`:116`） |
-| `lib/app/app.dart`（302） | `SwipeWorldApp`（`:41`）：`initState`（`:74`，导航、提示、“看其他”的关注刷新 `:86-93`、首帧后启动工作 `:95-97`）、内存紧张时释放图片（`:116`）、手机 / 电视路由切换（`:118-133`）、语言跟随（`:135`）、`build`（`:144`：主题、文字缩放、刷新率策略、`LiveUiConfig` 的图片请求头和缓存代数 `:179-185`） |
+| `lib/app/app.dart`（302） | `SwipeFlowApp`（`:41`）：`initState`（`:74`，导航、提示、“看其他”的关注刷新 `:86-93`、首帧后启动工作 `:95-97`）、内存紧张时释放图片（`:116`）、手机 / 电视路由切换（`:118-133`）、语言跟随（`:135`）、`build`（`:144`：主题、文字缩放、刷新率策略、`LiveUiConfig` 的图片请求头和缓存代数 `:179-185`） |
 | `lib/app/launch_failure.dart`（141） | `launchOrExplain`（`:16`）、`launchFailureReason`（`:42`，只留第一行、截短）、`LaunchFailureApp`（`:58`） |
 | `lib/app/data_root.dart`（110） | `resolveDataRoot`（`:21`：Windows exe 旁 `UserData`，不可写时用支持目录；Android 支持目录；所有窗口共用）、`instanceFolder`（`:31`，额外窗口只放日志）、`legacyHiveFiles`（`:51`）、`windowsInstallLocations`（`:73`，注册表里的 3.x 安装目录） |
 | `lib/app/launch_args.dart`（115） | `LaunchArgs`（`:15`）：`--instance=`、`--open-room=`（只带卡片字段）、`sanitizeInstanceId`（`:39`，含 Windows 设备名）、`build`（`:99`）；`startWindowProcess`、`launchNewWindow`（`:108`、`:115`） |
@@ -78,7 +78,7 @@ SwipeWorldApp.initState（app.dart:74）
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/swipe_world/test/features/home/home_test.dart`（15） | 3.x 的路由都在；菜单顺序和去重；手机底栏、再点关注刷新；顶栏按钮顺序；侧栏从 600 开始；横屏手机；大字体不溢出；跨过侧栏宽度不重建页面；打开直播间带房间、已下线平台被拒；启动页 → 首页、首帧后的启动工作和图片设置 |
+| `apps/swipe_flow/test/features/home/home_test.dart`（15） | 3.x 的路由都在；菜单顺序和去重；手机底栏、再点关注刷新；顶栏按钮顺序；侧栏从 600 开始；横屏手机；大字体不溢出；跨过侧栏宽度不重建页面；打开直播间带房间、已下线平台被拒；启动页 → 首页、首帧后的启动工作和图片设置 |
 | `test/launch_args_test.dart`（4）、`test/launch_failure_test.dart`（1） | 命令行房间往返、实例 id 过滤；启动失败页 |
 | `test/i18n_test.dart`（6） | 翻译文件中英文键一致（只差固定的 4 个）、取词和参数、缺键回退、语言来源 |
 | `test/platforms_test.dart`（11） | 5 个平台都登记；弹幕登记的平台；代理随设置；Cookie 来自密钥库；身份迁移；原生 HTTP 白名单 |
@@ -99,7 +99,7 @@ SwipeWorldApp.initState（app.dart:74）
 
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
-| I01.1 记录里写的 `MainActivity` 改成 `FlutterActivity`，后来 C01.2 改回 `AudioServiceActivity`（后台播放、划掉应用后继续录要它缓存引擎） | `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/MainActivity.kt:88` | 只是记录过时 | I01.1 README 已注明；记录不改 |
+| I01.1 记录里写的 `MainActivity` 改成 `FlutterActivity`，后来 C01.2 改回 `AudioServiceActivity`（后台播放、划掉应用后继续录要它缓存引擎） | `apps/swipe_flow/android/app/src/main/kotlin/com/mystyle/swipeflow/MainActivity.kt:88` | 只是记录过时 | I01.1 README 已注明；记录不改 |
 | I01.1 记录的新窗口交接（`NewWindowHandoff`、`--config-file`、`instances\<id>` 单独的数据）已被 A16.1 c14 换成共用数据目录，`instances\<id>` 只放日志 | `data_root.dart:9-31`、`launch_args.dart:9-14` | 同上 | 同上 |
 | 代码注释还写“`lib/pages/`”“M13 替换目录 / 占位页”（页面已经在 `lib/features/`，不是占位） | `routes/app_router.dart:39-41`、`routes/route_args.dart:7-8`、`features/home/home_page.dart:21-23` | 按注释找不到目录 | Z 组一次性改注释（和 A08 记的“注释里的旧编号”一起） |
 | `lib/app/` 里的文件分属六七个组，目录本身没有归属说明 | `lib/app/` | 改一个文件不知道该在哪开任务 | 本页“范围”逐个写了；需要时在 `lib/app/` 加一个说明文件（Z03） |
@@ -110,12 +110,12 @@ SwipeWorldApp.initState（app.dart:74）
 ## 相关决定和规范
 
 - D-001（在 3.x 代码上逐块重构）、D-002（只借鉴归档 v4 的工程工具，`data_root.dart` 借了它的数据目录做法）、D-004（只做 Android）、D-005（文字中文、翻译文件中英文一起加）、D-018（设置键不变，`savedMenuIds`、`language` 照 3.x）、D-025（编号）。
-- [specs/ENGINEERING.md](../../specs/ENGINEERING.md)：第 4 节分层（`apps/swipe_world` 只经 provider 取服务）、第 7 节（功能目录之间不互相引用，共用的放 `shared/`）。
+- [specs/ENGINEERING.md](../../specs/ENGINEERING.md)：第 4 节分层（`apps/swipe_flow` 只经 provider 取服务）、第 7 节（功能目录之间不互相引用，共用的放 `shared/`）。
 - [specs/UI.md](../../specs/UI.md)：附录 A 第 15、17、18 条；提示条同一时刻一条（第 7 节）。
 
 ## 测试和验证
 
-- 自动：`cd apps/swipe_world && flutter test test/features/home test/launch_args_test.dart test/launch_failure_test.dart test/i18n_test.dart test/platforms_test.dart test/services_test.dart test/shared/shared_test.dart test/image_cache_budget_test.dart`（上表约 61 个）。缺的：没有真的走一遍 `AppBootstrap.start`（用的是 `wire` 和内存数据库），3.x 导入在 `packages/live_store` 的测试里；Windows 的单实例只有 C++，没有测试。
+- 自动：`cd apps/swipe_flow && flutter test test/features/home test/launch_args_test.dart test/launch_failure_test.dart test/i18n_test.dart test/platforms_test.dart test/services_test.dart test/shared/shared_test.dart test/image_cache_budget_test.dart`（上表约 61 个）。缺的：没有真的走一遍 `AppBootstrap.start`（用的是 `wire` 和内存数据库），3.x 导入在 `packages/live_store` 的测试里；Windows 的单实例只有 C++，没有测试。
 - 真机：[S02 真机清单](../../S-质量和验证/S02-真机验证/CHECKLIST.md)第 1 节（启动、首页、语言、返回键）；S02.2 冒烟看过冷启动、首页、四个目的地。
 
 ## 路线

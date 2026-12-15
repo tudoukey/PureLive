@@ -7,7 +7,7 @@ v3 (tag v3.2.11): lib/modules/live_play/widgets/button/record_action_button.dart
   a 48 square with radius 12), a task "已监控" checkbox_circle_fill (primary), running, reconnecting and
   preparing record_circle_fill (redAccent on red 12 %).
 Now (4.0.0): packages/live_ui/lib/src/widgets/record_glyph.dart (idle: grey ring around a RED dot;
-  recording: red disc, blinking white dot, halo), apps/swipe_world/lib/features/live_play/buttons/
+  recording: red disc, blinking white dot, halo), apps/swipe_flow/lib/features/live_play/buttons/
   record_button.dart and player/recording_badge.dart switch on RecordStatus.isActive, so preparing and
   joining (processing) look like recording ("● 录制中").
 New design: one glyph in seven states (idle, waiting, preparing, recording, reconnecting, processing,
@@ -658,9 +658,9 @@ def v4_notify():
             f'<div class="sbar"><span>21:36</span>{notif_icon("new", 16)}<span class="ntag new">新</span>'
             f'<span class="r"><span class="mi">wifi</span><span class="mi">battery_full</span></span></div>'
             '<div class="shade">'
-            f'<div class="ntf"><div class="h">{notif_icon("new", 16, "#e8eaf0")}刷界 · 12:34</div><div class="t">正在录制 · 晚风</div>'
+            f'<div class="ntf"><div class="h">{notif_icon("new", 16, "#e8eaf0")}刷流 · 12:34</div><div class="t">正在录制 · 晚风</div>'
             '<div class="s">深夜电台 · 点歌接龙到天亮 · 原画</div><div class="a"><span>全部停止</span><span>录制中心</span></div></div>'
-            f'<div class="ntf"><div class="h">{notif_icon("new", 16, "#e8eaf0")}刷界<span class="ntag prop">建议换成右下图形</span></div><div class="t">录制已停止 · 晚风</div>'
+            f'<div class="ntf"><div class="h">{notif_icon("new", 16, "#e8eaf0")}刷流<span class="ntag prop">建议换成右下图形</span></div><div class="t">录制已停止 · 晚风</div>'
             '<div class="s">后台被系统结束。已保存 12:34 的录像。</div><div class="a"><span>打开录制中心</span></div></div>'
             f'<div class="bigicons">{big}</div>'
             '</div></div>')

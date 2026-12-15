@@ -1,6 +1,6 @@
 # 5.4.24验证
 
-构建源码`f053ffc90e9d0a8ad4e69d72fe153c28d6f809cc`，构建号5128；[PR #117](https://github.com/tudoukey/SwipeWorld/pull/117)已合并。十个安装包及SHA256SUMS.txt逐项与本地、GitHub摘要和匿名下载比对，完整性清单通过。
+构建源码`f053ffc90e9d0a8ad4e69d72fe153c28d6f809cc`，构建号5128；[PR #117](https://github.com/tudoukey/SwipeFlow/pull/117)已合并。十个安装包及SHA256SUMS.txt逐项与本地、GitHub摘要和匿名下载比对，完整性清单通过。
 
 九项需求在同一版本实现并交付。源码完整all/14门禁、117项播放器测试及投屏真实路由/页面回归通过；最终源码包含Android17局域网运行时权限入口保护，全部15种语言均有明确拒绝提示，完整语言一致性和真实设置页面测试通过。原生工作包及历次候选保留实际源码，最终包另行复验，未混用身份。
 
@@ -27,15 +27,15 @@
 
 | 需求 | 已观察到的原生行为 | 实际测试源码 |
 |---|---|---|
-| [#101](https://github.com/tudoukey/SwipeWorld/issues/101) | 匿名公开动态和真实循环预告显示 | `4d53681d9cdb` |
-| [#102](https://github.com/tudoukey/SwipeWorld/issues/102) | 同一投屏窗口反复换房、快速连点、全屏保持和退出清理 | `f053ffc90e9d` |
-| [#105](https://github.com/tudoukey/SwipeWorld/issues/105) | 原生Windows到Android配对、暂停/继续、全屏、推送公开房间 | `4d53681d9cdb` |
-| [#106](https://github.com/tudoukey/SwipeWorld/issues/106) | 选中格子独立音量手势、亮度覆盖及退出恢复 | `bce367e4f5f4` |
-| [#108](https://github.com/tudoukey/SwipeWorld/issues/108) | 正负分贝持久化、多画面继承、清除覆盖 | `bce367e4f5f4` |
-| [#109](https://github.com/tudoukey/SwipeWorld/issues/109) | 公开视频与弹幕、暂停拖动8:29、480P切换保留暂停和进度 | `4d53681d9cdb` |
-| [#110](https://github.com/tudoukey/SwipeWorld/issues/110) | 默认永久失焦暂停、可选共播、独立会话瞬态暂停与恢复 | `4d53681d9cdb` |
-| [#112](https://github.com/tudoukey/SwipeWorld/issues/112) | 电视长标题焦点滚动、离焦停止、控制栏加粗 | `bce367e4f5f4` |
-| [#115](https://github.com/tudoukey/SwipeWorld/issues/115) | 实际生产计时：原恢复加两次完整刷新，失败后再跳转 | `4d53681d9cdb` |
+| [#101](https://github.com/tudoukey/SwipeFlow/issues/101) | 匿名公开动态和真实循环预告显示 | `4d53681d9cdb` |
+| [#102](https://github.com/tudoukey/SwipeFlow/issues/102) | 同一投屏窗口反复换房、快速连点、全屏保持和退出清理 | `f053ffc90e9d` |
+| [#105](https://github.com/tudoukey/SwipeFlow/issues/105) | 原生Windows到Android配对、暂停/继续、全屏、推送公开房间 | `4d53681d9cdb` |
+| [#106](https://github.com/tudoukey/SwipeFlow/issues/106) | 选中格子独立音量手势、亮度覆盖及退出恢复 | `bce367e4f5f4` |
+| [#108](https://github.com/tudoukey/SwipeFlow/issues/108) | 正负分贝持久化、多画面继承、清除覆盖 | `bce367e4f5f4` |
+| [#109](https://github.com/tudoukey/SwipeFlow/issues/109) | 公开视频与弹幕、暂停拖动8:29、480P切换保留暂停和进度 | `4d53681d9cdb` |
+| [#110](https://github.com/tudoukey/SwipeFlow/issues/110) | 默认永久失焦暂停、可选共播、独立会话瞬态暂停与恢复 | `4d53681d9cdb` |
+| [#112](https://github.com/tudoukey/SwipeFlow/issues/112) | 电视长标题焦点滚动、离焦停止、控制栏加粗 | `bce367e4f5f4` |
+| [#115](https://github.com/tudoukey/SwipeFlow/issues/115) | 实际生产计时：原恢复加两次完整刷新，失败后再跳转 | `4d53681d9cdb` |
 
 旧归档库新鲜基线与最终两份JSON下是相同六项历史版本页失败，无新增；旧客户端解析、版本比较、平台选包及全部215条历史保留通过。D-078只覆盖本版两个JSON，依据用户既有自主维护委托，未声称新的人工单次批准；现代源码及收尾完整门禁不豁免。
 

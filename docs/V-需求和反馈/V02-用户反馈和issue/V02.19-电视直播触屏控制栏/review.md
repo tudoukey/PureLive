@@ -19,4 +19,4 @@
 
 ## 5.4.8 发布（2026-10-23）
 
-PR #20 已合并 `479f2c62d70acefc590b538ab601152e7ff4b5ce`，实际构建提交 `f16c1bda686b6935885e8f6801dacb6c69b19edc`，随 [5.4.8](https://github.com/tudoukey/SwipeWorld/releases/tag/v5.4.8) 发布。完整门禁、十包哈希和各平台启动结果见 Y01.19；未覆盖的逐端交互仍待真机，因此不标完整验收完成。原 #14 侧栏与 #15 不据此关闭。
+PR #20 已合并 `479f2c62d70acefc590b538ab601152e7ff4b5ce`，实际构建提交 `f16c1bda686b6935885e8f6801dacb6c69b19edc`，随 [5.4.8](https://github.com/tudoukey/SwipeFlow/releases/tag/v5.4.8) 发布。完整门禁、十包哈希和各平台启动结果见 Y01.19；未覆盖的逐端交互仍待真机，因此不标完整验收完成。原 #14 侧栏与 #15 不据此关闭。

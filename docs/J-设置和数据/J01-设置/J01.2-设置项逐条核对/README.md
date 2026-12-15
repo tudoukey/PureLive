@@ -27,7 +27,7 @@
 
 ## 方案
 
-- c1 **出表**：写一个只读脚本（建议 `tools/docs/settings_audit.py`，不进门禁），从 `settings.dart` 取每个设置的键、类型、默认值、`min`/`max`/可选值、`section`、`scope`；从 `git archive v3.2.11 lib` 取 `hive*('键', 默认值)`（括号按层次配对，跨行也算）和录制、常量键的默认值；在 `apps/swipe_world/lib`、`packages/*/lib`（不含测试）里找 `Settings.<名字>` 的读取位置。输出本文件夹的 `settings.md`（每个设置一行：键、类型、v4 默认、3.x 默认、v4 范围、3.x 范围、读取位置、结论）。
+- c1 **出表**：写一个只读脚本（建议 `tools/docs/settings_audit.py`，不进门禁），从 `settings.dart` 取每个设置的键、类型、默认值、`min`/`max`/可选值、`section`、`scope`；从 `git archive v3.2.11 lib` 取 `hive*('键', 默认值)`（括号按层次配对，跨行也算）和录制、常量键的默认值；在 `apps/swipe_flow/lib`、`packages/*/lib`（不含测试）里找 `Settings.<名字>` 的读取位置。输出本文件夹的 `settings.md`（每个设置一行：键、类型、v4 默认、3.x 默认、v4 范围、3.x 范围、读取位置、结论）。
 - c2 **展开 64 个常量**：逐个读 3.x 的常量定义（例如 `danmaku_settings_controller.dart:7-31`、`theme_settings_controller.dart:8-13`、`font_settings_controller.dart`、`player_consts.dart`），把值写进表；表达式类的（`_initialRefreshRateMode()`、`_getInitPageSize()`、`HomeMenu.values...`、`AppConsts.supportSites`）写清它在 3.x 新装时的结果。
 - c3 **核对 46 个**：20 个新加的写清默认值的依据（哪个任务、哪个已批准升级）；19 个录制设置对 3.x `recorder/consts/recorder_config.dart`；7 个常量键（`historyLimit`、`room_card_mobile_config`、`room_card_desktop_config`、`autoSyncHoursInterval`、`downloadDirectoryPath`、`downloadDirectoryDecisionMade`、`remote_sync_device_id`）对 3.x 读写它们的地方。
 - c4 **范围**：每个数值设置对照 3.x 的校验，以及设置页对应行（`settings_catalog.dart` 的 `slider`/`number` 参数）的范围，三者一致。
@@ -61,7 +61,7 @@
 
 ## 验证
 
-- 自动测试：新的 `settings_defaults_test.dart`；`packages/live_store` 和 `apps/swipe_world` 的全部测试照常通过。
+- 自动测试：新的 `settings_defaults_test.dart`；`packages/live_store` 和 `apps/swipe_flow` 的全部测试照常通过。
 - 真机：不需要单独上机；改了默认值的设置，在对应组的真机清单里补一条（例如弹幕默认值改了就在 CHECKLIST 第 2 节看一次）。
 
 ## 留下的问题

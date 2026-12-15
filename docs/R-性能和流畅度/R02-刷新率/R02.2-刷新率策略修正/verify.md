@@ -1,7 +1,7 @@
 # R02.2 刷新率策略修正：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，HyperOS，显示模式只有 60 / 90 / 120 Hz，`192.168.1.2:5555`）
-- 构建：`com.tudoukey.swipeworld.v4dev`，合并后的 master（包含提交 `584da6662` 的任一提交；debug 或 profile）
+- 构建：`com.tudoukey.swipeflow.v4dev`，合并后的 master（包含提交 `584da6662` 的任一提交；debug 或 profile）
 - 日期：YYYY-MM-DD；验证人：……
 - 准备：
   - 开发者选项打开“显示刷新率”（右上角数字）；系统设置 → 显示 → 屏幕刷新率是“高”（120）。
@@ -9,7 +9,7 @@
   - 电脑上 `adb -s 192.168.1.2:5555 shell` 可用；下面两条命令的输出贴进本文件夹的 `verify/`（文字即可）：
     - `adb shell dumpsys SurfaceFlinger | grep -iE "renderRate|activeMode=|frameRate"`
     - `adb shell dumpsys display | grep -iE "mVotes|PRIORITY_|appRequest" -A2`
-  - 视频帧率怎么看：4.x 没有“统计信息”面板。把“界面刷新率”临时改成“省电”时，应用在 Flutter 画面上声明的就是视频本身的帧率，`dumpsys SurfaceFlinger` 里 `SurfaceView[com.tudoukey.swipeworld.v4dev/...]` 那一层的帧率投票就是它；看完改回“均衡”。
+  - 视频帧率怎么看：4.x 没有“统计信息”面板。把“界面刷新率”临时改成“省电”时，应用在 Flutter 画面上声明的就是视频本身的帧率，`dumpsys SurfaceFlinger` 里 `SurfaceView[com.tudoukey.swipeflow.v4dev/...]` 那一层的帧率投票就是它；看完改回“均衡”。
   - 只点测试包，不碰正式包和 3.x。
 
 | 步骤 | 期望 | 结果 | 截图 |

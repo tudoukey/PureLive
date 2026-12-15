@@ -20,10 +20,10 @@
 
 | 余项 | 位置 | 和 3.x 比 | 记在哪 |
 |---|---|---|---|
-| 应用内小窗和画中画的弹幕不用弹幕字体、不画应用自带的表情图，“纯文字”只去掉消息自带的表情代码 | `apps/swipe_world/lib/features/live_play/mini/compact_danmaku.dart:105`、`:190`、`:204-213` | 3.x 小窗用弹幕字体和同一个表情图集（`git show v3.2.11:lib/modules/live_play/widgets/danmaku/compact_danmaku_overlay.dart:35`、`:62`、`:86`），**比 3.x 少** | [D03.3](../D03-飞行弹幕引擎/D03.3-小窗和画中画的弹幕/README.md)（2026-10-07 登记） |
-| 主播换场后弹幕参数变了，直播间刷新不重连，弹幕停在旧的一场；“YouTube 显示全部聊天”改了要重新进房 | `apps/swipe_world/lib/features/live_play/logic/room_controller.dart:785`；`apps/swipe_world/lib/app/platforms.dart:227` | 3.x 这几个平台没有弹幕 | [C01.6](../../C-直播间/C01-进房和房间逻辑/C01.6-主播换场后弹幕参数变了要重连/README.md)（2026-10-07 登记） |
-| 长按弹幕面板不显示等级（3.x 显示 `Lv.N`） | `apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart:112-150` | **比 3.x 少**（`danmaku_message_actions.dart:19`） | D01（需要维护者决定，界面归 A08） |
-| 多画面弹幕不跟帧率设置 | `apps/swipe_world/lib/features/multiview/multiview_page.dart:878` | 比 3.x 少 | 已有任务 N01.2 |
+| 应用内小窗和画中画的弹幕不用弹幕字体、不画应用自带的表情图，“纯文字”只去掉消息自带的表情代码 | `apps/swipe_flow/lib/features/live_play/mini/compact_danmaku.dart:105`、`:190`、`:204-213` | 3.x 小窗用弹幕字体和同一个表情图集（`git show v3.2.11:lib/modules/live_play/widgets/danmaku/compact_danmaku_overlay.dart:35`、`:62`、`:86`），**比 3.x 少** | [D03.3](../D03-飞行弹幕引擎/D03.3-小窗和画中画的弹幕/README.md)（2026-10-07 登记） |
+| 主播换场后弹幕参数变了，直播间刷新不重连，弹幕停在旧的一场；“YouTube 显示全部聊天”改了要重新进房 | `apps/swipe_flow/lib/features/live_play/logic/room_controller.dart:785`；`apps/swipe_flow/lib/app/platforms.dart:227` | 3.x 这几个平台没有弹幕 | [C01.6](../../C-直播间/C01-进房和房间逻辑/C01.6-主播换场后弹幕参数变了要重连/README.md)（2026-10-07 登记） |
+| 长按弹幕面板不显示等级（3.x 显示 `Lv.N`） | `apps/swipe_flow/lib/features/live_play/danmaku/message_panel.dart:112-150` | **比 3.x 少**（`danmaku_message_actions.dart:19`） | D01（需要维护者决定，界面归 A08） |
+| 多画面弹幕不跟帧率设置 | `apps/swipe_flow/lib/features/multiview/multiview_page.dart:878` | 比 3.x 少 | 已有任务 N01.2 |
 
 ## 代码地图
 

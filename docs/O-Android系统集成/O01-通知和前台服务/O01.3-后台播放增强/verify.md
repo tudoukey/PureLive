@@ -1,9 +1,9 @@
 # O01.3 后台播放增强：真机验证
 
 - 设备：Redmi K90 Pro Max（HyperOS，Android 17，120 Hz）
-- 构建：`com.tudoukey.swipeworld.v4dev`，提交 ……（profile / debug；本任务没有构建，Kotlin 只单独编译过）
+- 构建：`com.tudoukey.swipeflow.v4dev`，提交 ……（profile / debug；本任务没有构建，Kotlin 只单独编译过）
 - 日期：……；验证人：……
-- 准备：每次点按前确认前台是测试包（D-019）；测完把系统设置改回原样（电池优化、自启动、省电策略）。看前台服务：`adb shell dumpsys activity services com.tudoukey.swipeworld.v4dev | grep -iE "AudioService|isForeground"`；看锁：`adb shell dumpsys power | grep -i swipeworld`、`adb shell dumpsys wifi | grep -i swipeworld`；断网用 `adb shell svc wifi disable`、`svc data disable`（网络 ADB 会断，用 USB 或先连好再定时恢复）。
+- 准备：每次点按前确认前台是测试包（D-019）；测完把系统设置改回原样（电池优化、自启动、省电策略）。看前台服务：`adb shell dumpsys activity services com.tudoukey.swipeflow.v4dev | grep -iE "AudioService|isForeground"`；看锁：`adb shell dumpsys power | grep -i swipeflow`、`adb shell dumpsys wifi | grep -i swipeflow`；断网用 `adb shell svc wifi disable`、`svc data disable`（网络 ADB 会断，用 USB 或先连好再定时恢复）。
 
 | 步骤 | 期望 | 结果 | 截图 |
 |---|---|---|---|

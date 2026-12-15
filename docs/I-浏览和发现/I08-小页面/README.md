@@ -5,7 +5,7 @@
 ## 范围
 
 - 包括：
-  - 工具箱：`apps/swipe_world/lib/features/toolbox/toolbox_actions.dart`（`ToolboxController`：一次一件事、每个平台请求 12 秒、取消；`jump`、`directLink`；`toolboxLinksProvider`、`toolboxSiteProvider`）、`toolbox_page.dart` 里打开时读剪贴板填空框（`toolboxClipboardProvider`、`_fillFromClipboard`）和路由参数；`apps/swipe_world/lib/shared/links/supported_platforms.dart` 的 `linkPlatforms`（有链接规则的平台，工具箱和“链接访问”共用）。
+  - 工具箱：`apps/swipe_flow/lib/features/toolbox/toolbox_actions.dart`（`ToolboxController`：一次一件事、每个平台请求 12 秒、取消；`jump`、`directLink`；`toolboxLinksProvider`、`toolboxSiteProvider`）、`toolbox_page.dart` 里打开时读剪贴板填空框（`toolboxClipboardProvider`、`_fillFromClipboard`）和路由参数；`apps/swipe_flow/lib/shared/links/supported_platforms.dart` 的 `linkPlatforms`（有链接规则的平台，工具箱和“链接访问”共用）。
   - 启动页：`features/splash/splash_page.dart` 的 `splashInitialLocation`（设置 `showSplashPage`）、1 秒后或点按 / 任意键离开、离开前最多等 350 毫秒首轮关注核验（`AppStartup.followCheck`）。
   - 关于：`features/about/about_page.dart`（按路径 `kAbout` / `kVersionHistory` 分两页、版本号来自编译常量）。
   - 历史记录：I08.1 做的版本页和更新检查（`features/version/`）、设备同步（`features/remote_receiver/`）的第一版——现在的归属见下一条。
@@ -46,9 +46,9 @@ SplashPage（splash_page.dart:31）：Timer(1 s) 或点按 / 按键 → _leave�
 
 | 文件 | 职责 |
 |---|---|
-| `apps/swipe_world/lib/features/toolbox/toolbox_actions.dart`（226 行） | `ToolboxAction`（`:14`）、`toolboxLinksProvider`（`:23`）、`toolboxSiteProvider`（`:28`）、`ToolboxChooser`、`ToolboxCancelled`；`ToolboxController`（`:45`：`timeout` 12 秒 `:53`、`cancel` `:85`、`jump` `:99`、`directLink` `:108`、`_run` `:155`、`_resolve` `:194`、`_check` `:223`） |
+| `apps/swipe_flow/lib/features/toolbox/toolbox_actions.dart`（226 行） | `ToolboxAction`（`:14`）、`toolboxLinksProvider`（`:23`）、`toolboxSiteProvider`（`:28`）、`ToolboxChooser`、`ToolboxCancelled`；`ToolboxController`（`:45`：`timeout` 12 秒 `:53`、`cancel` `:85`、`jump` `:99`、`directLink` `:108`、`_run` `:155`、`_resolve` `:194`、`_check` `:223`） |
 | `features/toolbox/toolbox_page.dart`（375） | `toolboxClipboardProvider`（`:14`）、路由参数（`:59`）、`_fillFromClipboard`（`:88`）；其余是界面（A15.1） |
-| `apps/swipe_world/lib/shared/links/supported_platforms.dart`（71） | `linkPlatforms`（`:12`，有链接规则的平台）、`SupportedPlatformsCard`（`:21`，界面） |
+| `apps/swipe_flow/lib/shared/links/supported_platforms.dart`（71） | `linkPlatforms`（`:12`，有链接规则的平台）、`SupportedPlatformsCard`（`:21`，界面） |
 | `features/splash/splash_page.dart`（177） | `splashInitialLocation`（`:16`）、`SplashPage`（`:31`，1 秒 `:33`）、`_leave`（`:72`，等关注核验）、`_onKey`（`:84`） |
 | `features/about/about_page.dart`（228） | `AboutPage`：`kAbout` 和 `kVersionHistory` 两页的入口和版本号；界面归 A15.2 |
 | `features/version/`（8 个文件 2952 行）、`features/remote_receiver/`（4 个文件 1595 行） | 现在归 Y02、Y01、J05（见“范围”）；I08.1 写的第一版见 [I08.1 README](I08.1-小页面/README.md) |
@@ -57,7 +57,7 @@ SplashPage（splash_page.dart:31）：Timer(1 s) 或点按 / 按键 → _leave�
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/swipe_world/test/features/toolbox/toolbox_page_test.dart`（10） | 分享文字里的链接进直播间；选清晰度、线路后复制；取消选择安静结束；空链接、无法解析、已下线、未开播的提示；剪贴板自动填入和支持平台列表；平台列表只含有链接规则的平台；A15.1 的布局 |
+| `apps/swipe_flow/test/features/toolbox/toolbox_page_test.dart`（10） | 分享文字里的链接进直播间；选清晰度、线路后复制；取消选择安静结束；空链接、无法解析、已下线、未开播的提示；剪贴板自动填入和支持平台列表；平台列表只含有链接规则的平台；A15.1 的布局 |
 | `test/features/splash/splash_page_test.dart`（7） | 起始路由跟随设置；1 秒后进首页；点一下跳过；A06.4 的画面 |
 | `test/features/version/version_page_test.dart`（18）、`update_dialogs_test.dart`（9） | 版本页、关于页、历史版本、新版本对话框、下载（Y02、A15.2、A06.3） |
 | `test/features/remote_receiver/remote_sync_test.dart`（12） | 设备同步（J05、A12.6） |
@@ -87,7 +87,7 @@ SplashPage（splash_page.dart:31）：Timer(1 s) 或点按 / 按键 → _leave�
 
 ## 测试和验证
 
-- 自动：`cd apps/swipe_world && flutter test test/features/toolbox test/features/splash`（17 个）；版本和设备同步的测试见上表（归 Y02、J05）。缺的：工具箱和全局剪贴板口令同时出现的情况。
+- 自动：`cd apps/swipe_flow && flutter test test/features/toolbox test/features/splash`（17 个）；版本和设备同步的测试见上表（归 Y02、J05）。缺的：工具箱和全局剪贴板口令同时出现的情况。
 - 真机：S02.2 冒烟走过启动页和工具箱“进入直播间”；“获取直链”、启动页关闭后的冷启动没有记录。
 
 ## 路线

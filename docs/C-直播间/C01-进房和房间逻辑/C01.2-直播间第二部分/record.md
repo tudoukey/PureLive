@@ -1,7 +1,7 @@
 # C01.2 页面：直播间（第二部分）
 
 - 日期：2026-10-01
-- 目录：`apps/swipe_world/lib/features/live_play/`（15 个文件，约 5100 行；本次新增 9 个、改 5 个），另改 `lib/shared/danmaku/danmaku_settings.dart`、`packages/live_player`（只添加）、`apps/swipe_world/pubspec.yaml`、`android/`
+- 目录：`apps/swipe_flow/lib/features/live_play/`（15 个文件，约 5100 行；本次新增 9 个、改 5 个），另改 `lib/shared/danmaku/danmaku_settings.dart`、`packages/live_player`（只添加）、`apps/swipe_flow/pubspec.yaml`、`android/`
 - v3 来源：标签 `v3.2.11` 的 `lib/modules/live_play/`（C01.1 没做的部分：`live_play_menu_button.dart`、`record_action_button.dart`、`dialogs/*`、`services/room_external_opener.dart`、`controllers/timer_controller.dart`、`widgets/video_player/{video_controller,video_controller_panel,volume_control,iptv_schedule_dialog,iptv_programme_policy}.dart`、`widgets/danmaku/danmaku_viewing_preset.dart`），`lib/player/core/{playback_lifecycle_coordinator,background_playback_service,background_playback_policy,live_audio_service,live_audio_handler,playback_header_resolver}.dart`，`lib/common/utils/live_url_tool.dart`（`castPlayUrlByRoomId`、`getPlayUrlByRoomId`），`android/` 的 `MainActivity`（`AudioServiceActivity`）和清单
 - 用到的模块：N02.1（`DlnaCastController`）、H02.1（`recordingProvider`、`recordNoticeText`）、I01.2（`shareRoom`、`DanmakuSettingsPanel`、`room_texts`）、L01.1（`classifyIptvProgramme`、`evaluateIptvCatchupAvailability`、`buildIptvCatchupUrl`、`resolveGuideReference`、`IptvLibrary.programmes`）、G02.1（`shouldContinueInBackground`、`roomVolumeKey`、`setAudioOnly`）、A01.1（`EmoteText`、设置卡片、`AppStatusView`）
 
@@ -16,7 +16,7 @@
 | `room_dialogs.dart` | 定时关闭对话框（3.x 的预设 8 档 + 分钟输入 + 校验）、房间音量对话框（滑块即时生效，确定才保存，取消还原） |
 | `room_switcher.dart` | 切换直播间（3.x `PlayOther`）：已开播的关注、关注的回放、观看历史三页，不含当前房间；选中后替换当前页面（`offAndToRoomDetail`） |
 | `iptv_guide.dart` | 节目单（3.x `IptvScheduleDialog`）：按房间的节目单键（`epgId`，经 `resolveGuideReference`）读选中节目单的节目，范围是回看天数（默认 2 天）到后天；正在播的高亮并自动滚到，已结束且可回看的标“可回看”，点一下回看；回看中顶部有“返回直播” |
-| `background_playback.dart` | `RoomBackgroundPolicy`（3.x `PlaybackLifecycleCoordinator`）：离开应用 1.5 秒后暂停（后台播放打开或助眠中不暂停），回来恢复它暂停的；不可见时 `setPresentationVisible(false)`；后台继续时持有唤醒锁和 Wi-Fi 锁（I01.1 的 `swipe_world/background_playback`）；`RoomMediaNotification`（audio_service：标题、主播、封面、播放/暂停、停止）；`PictureInPicture`（`swipe_world/pip`）；`DeviceControls`（`swipe_world/device_controls`：媒体音量、窗口亮度） |
+| `background_playback.dart` | `RoomBackgroundPolicy`（3.x `PlaybackLifecycleCoordinator`）：离开应用 1.5 秒后暂停（后台播放打开或助眠中不暂停），回来恢复它暂停的；不可见时 `setPresentationVisible(false)`；后台继续时持有唤醒锁和 Wi-Fi 锁（I01.1 的 `swipe_flow/background_playback`）；`RoomMediaNotification`（audio_service：标题、主播、封面、播放/暂停、停止）；`PictureInPicture`（`swipe_flow/pip`）；`DeviceControls`（`swipe_flow/device_controls`：媒体音量、窗口亮度） |
 | `player_gestures.dart` | 手机：画面左半上下滑调亮度、右半调音量（系统媒体音量），中间显示图标、进度条和百分比；鼠标滚轮调房间音量（停 0.6 秒后保存） |
 | `danmaku_templates.dart` | 弹幕观看模板（3.x `DanmakuViewingPreset`/`Template`）：三个预设和“恢复默认”、保存当前样式、使用保存的模板；保存格式就是 3.x 的 `savedDanmakuTemplate`（版本 2），坏的模板整个不用 |
 | `player_view.dart`（改） | 控制栏加纯音频、锁定（手机全屏）、投屏、画中画（Android）按钮，窄屏时中间一组可横向滚动；全屏顶栏加“正在播放：节目”、节目单、切换直播间；纯音频时画面显示变暗的封面和耳机图标；画中画时只有画面和小窗弹幕（`pipDanmakuFontSize`、`pipDanmakuArea`，`enablePipDanmaku`）；竖屏流按 `portraitDanmakuMode` 隐藏或缩小飞行弹幕 |
@@ -29,7 +29,7 @@
 
 | 位置 | 改动 |
 |---|---|
-| `MainActivity.kt` | 父类 `FlutterActivity` → audio_service 的 `AudioServiceActivity`（同 3.x；引擎缓存，媒体通知和录制在 Activity 销毁后继续）；加通道 `swipe_world/pip`（`isSupported`、`enter`，`onPictureInPictureModeChanged` 发 `changed`；比例限制在 1:2.39～2.39:1）和 `swipe_world/device_controls`（`getVolume`/`setVolume` 用 `STREAM_MUSIC` 不弹系统音量条，`getBrightness`/`setBrightness`/`resetBrightness` 改窗口亮度）。3.x 用 floating（要本地 AGP 9 补丁）、volume_controller、screen_brightness 三个插件，现在不需要 |
+| `MainActivity.kt` | 父类 `FlutterActivity` → audio_service 的 `AudioServiceActivity`（同 3.x；引擎缓存，媒体通知和录制在 Activity 销毁后继续）；加通道 `swipe_flow/pip`（`isSupported`、`enter`，`onPictureInPictureModeChanged` 发 `changed`；比例限制在 1:2.39～2.39:1）和 `swipe_flow/device_controls`（`getVolume`/`setVolume` 用 `STREAM_MUSIC` 不弹系统音量条，`getBrightness`/`setBrightness`/`resetBrightness` 改窗口亮度）。3.x 用 floating（要本地 AGP 9 补丁）、volume_controller、screen_brightness 三个插件，现在不需要 |
 | `AndroidManifest.xml` | 加 audio_service 的 `AudioService`（`mediaPlayback` 前台服务）和 `MediaButtonReceiver`（照 3.x）；Activity 已有 `supportsPictureInPicture`，权限 I01.1 已照 3.x 声明 |
 | `pubspec.yaml` | 加 `audio_service: ^0.18.19`（3.x 同款，pub.dev 最新）、`live_cast`；根 `pubspec.lock` 多 `audio_service`、`audio_service_platform_interface`、`audio_service_web`、`audio_session` 四个（`flutter_cache_manager`、`rxdart` 已在锁文件里） |
 
@@ -138,7 +138,7 @@
 ## 合并时注意（冲突点）
 
 - `assets/translations/zh.json`、`en.json`：只加了 18 个 `live_play_*` 键（`live_play_back_to_live`、`live_play_danmaku_bottom_margin`、`live_play_guide_*`（4 个）、`live_play_lock`、`live_play_mute`、`live_play_record_failed`、`live_play_show_gifts`、`live_play_show_gifts_desc`、`live_play_switch_empty`、`live_play_switch_replays`、`live_play_template_load`、`live_play_template_save`、`live_play_timer_left`、`live_play_unlock`、`live_play_unmute`），按键名排序。
-- `apps/swipe_world/pubspec.yaml`、根 `pubspec.lock`（audio_service 四个包）：O03.1 也会加插件。
+- `apps/swipe_flow/pubspec.yaml`、根 `pubspec.lock`（audio_service 四个包）：O03.1 也会加插件。
 - `android/.../MainActivity.kt`（父类改为 `AudioServiceActivity`、两个通道）、`AndroidManifest.xml`（两个 audio_service 组件）：O03.1 的插件也可能改这两处。
 - `lib/shared/danmaku/danmaku_settings.dart`：`DanmakuSettingsPanel` 多了 `leading` 参数，`danmakuLookOf` 带上留白（多画面也随之生效）。
 - `packages/live_player/lib/src/session.dart`：只加了 `setPresentationVisible`，多画面可以直接用。

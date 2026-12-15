@@ -10,9 +10,9 @@
 
 ## 范围
 
-- [tv_router.dart](../../../../apps/swipe_world/lib/routes/tv_router.dart)
-- [tv_settings_section_page.dart](../../../../apps/swipe_world/lib/tv/settings/tv_settings_section_page.dart)
-- [tv_settings_style.dart](../../../../apps/swipe_world/lib/tv/settings/tv_settings_style.dart)
+- [tv_router.dart](../../../../apps/swipe_flow/lib/routes/tv_router.dart)
+- [tv_settings_section_page.dart](../../../../apps/swipe_flow/lib/tv/settings/tv_settings_section_page.dart)
+- [tv_settings_style.dart](../../../../apps/swipe_flow/lib/tv/settings/tv_settings_style.dart)
 
 ## 验收
 

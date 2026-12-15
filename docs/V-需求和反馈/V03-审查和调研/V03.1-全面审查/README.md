@@ -5,7 +5,7 @@
 - 来源：用户 2026-10-02 的问题 09“其他界面问题和 bug，要全面分析”（[V02.2](../../V02-用户反馈和issue/V02.2-用户10月2日的问题/README.md)），同时给问题 01～08 找根因；旧文档 `docs/4.0.x/audit-2026-10-02.md`（标签 `docs-archive-2026-10-02`）
 - 相关：决定 D-012（暂停后单击）、D-013（打码昵称）、D-020～D-023；去向见文末“结果”；真机 [S02.5](../../../S-质量和验证/S02-真机验证/S02.5-4.0.0构建号5001/README.md)
 
-云端审查代理在 4.0.0（`e3a0799cf`）上读代码、读测试、解码仓库里录好的哔哩哔哩弹幕帧得出的结论，没有上真机。`LP` = `apps/swipe_world/lib/features/live_play`，`UI` = `packages/live_ui/lib/src`，v3 = 标签 `v3.2.11` 的 `lib/`。任务单里引用的编号（A-01、B-1……）都指这一页。
+云端审查代理在 4.0.0（`e3a0799cf`）上读代码、读测试、解码仓库里录好的哔哩哔哩弹幕帧得出的结论，没有上真机。`LP` = `apps/swipe_flow/lib/features/live_play`，`UI` = `packages/live_ui/lib/src`，v3 = 标签 `v3.2.11` 的 `lib/`。任务单里引用的编号（A-01、B-1……）都指这一页。
 
 > 已处理：A-01（暂停后中间图标）和 A-07（暂停后点画面就继续播放）已在 `f24ca8540` 修复：中间改成 ▶ 并可点击继续；点画面其他地方只显示控制层；附录 A 第 1 条已改。下面 A-01、A-07 的“修复”里没做的部分（暂停时控制层常显、▶ 加 45% 黑底、和小窗共用组件、缓冲时转圈）归任务 A07.10。
 
@@ -43,7 +43,7 @@
 - 修复：访客时聊天列表顶部常驻提示“访客模式下哔哩哔哩隐藏昵称 · 去登录”（`AppNavigator.toBiliBiliLogin()`，登录回来自动 `reconnectDanmaku()`；Cookie 失效提示“登录已失效”）；解析粉丝牌填 `LiveMessage.fansName`、`fansLevel`（`LP/danmaku/chat_list.dart` 的 `_fans` 已经会画），卡片样式加头像；打码名不提供“屏蔽此用户”（见 B-1）。
 
 ### A-02 录制按钮没在录也像在录（一般）
-- 原因 1 图形：`UI/widgets/record_glyph.dart` 未录是灰圈加**红色实心点**，录制中是红底白点闪烁加光晕；“红点”本身就是“正在录”的信号。来自 A07.1 改动 13；v3 未录是中性色空心圈 `Remix.record_circle_line`，录制中才变红。用到：`LP/buttons/record_button.dart`、`apps/swipe_world/lib/shared/record/record_status_card.dart`。
+- 原因 1 图形：`UI/widgets/record_glyph.dart` 未录是灰圈加**红色实心点**，录制中是红底白点闪烁加光晕；“红点”本身就是“正在录”的信号。来自 A07.1 改动 13；v3 未录是中性色空心圈 `Remix.record_circle_line`，录制中才变红。用到：`LP/buttons/record_button.dart`、`apps/swipe_flow/lib/shared/record/record_status_card.dart`。
 - 原因 2 状态：`record_button.dart` 和角标 `LP/player/recording_badge.dart` 用 `RecordStatus.isActive`（`packages/live_record/lib/src/task.dart`，把 running、reconnecting、processing、preparing 都算进去），合成 MP4、准备中时也显示红底闪烁和“● 录制中”。
 - 新设计：未录——单色，不用红，2dp 圆环加中心小实心圆，和其他图标同色；录制中——红色实心圆底，中间白色圆角方块，外圈红色光晕慢慢呼吸（减少动态效果时常亮），全屏顶栏有空间时右边加 `mm:ss`；红色只给真正在写文件的 running。等待开播：圆环右下角小钟；准备中、合成中：中性色环形进度；重连中：琥珀色虚线圆环。角标文字按状态写“录制中 / 重连中 / 合成中”。`RecordGlyphState` 扩成这些状态，按 `task.status` 映射，不再用 `isActive`；状态卡、录制中心、小窗角标、通知用同一组。
 
@@ -116,7 +116,7 @@
 | C-7 | 真机验证空缺 | S02.4、S02.5、S02.6、S03.1 | 未开始 |
 | C-8 | 主题 `centerTitle`、设置行说明对比度、开关滑块颜色 | A02.1（标题位置 D-011） | 待真机 |
 | C-8 | “录制已停止”通知定位任务；设置里的弹幕页 | [A08.5](../../../A-界面设计/A08-弹幕界面/A08.5-设置里的弹幕页/README.md) | 待真机 |
-| C-8 | 设置里卡片预览用旧 `RoomCard` | 已换成 `LiveRoomCard`（`apps/swipe_world/lib/features/settings/appearance_pages.dart:886`，A11.2） | 完成 |
+| C-8 | 设置里卡片预览用旧 `RoomCard` | 已换成 `LiveRoomCard`（`apps/swipe_flow/lib/features/settings/appearance_pages.dart:886`，A11.2） | 完成 |
 | C-8 | 不再使用的翻译键清理 | Z05.1；清理时误删了刷新率说明（D-016），之后不再清理（D-024） | — |
 
 ## 验证

@@ -4,7 +4,7 @@
 
 诊断信息（run 42184739481）给出：`recording service: there`、`status views: none`、`1 spinner(s)`、`settings-row-busy` 且该行文字是「已占用」——即 `record_settings_page.dart:367-371` 的 `record-used-space` 行，`busy: _measuring` 一直没落地，也就是 `_refreshStorage()` 里的 `recordDirectory()` 与 `sizeMB()` 没有走完。同一轮还在 `runAsync` 窗口里对这两个 await 各加 3 秒上限做探测，走不完就报 `not resolved`。
 
-此后 `Targeted tests` 连绿三轮，`Full gate` 的 `apps/swipe_world` 全量也绿。没有排除的一种可能是：探测本身把那两次 IO 推进了事件循环。等待逻辑没有放宽（仍是 10 次 × 1 秒，判据不变），若日后重现，`storage:` 字段会直接给出目录路径和条目数。
+此后 `Targeted tests` 连绿三轮，`Full gate` 的 `apps/swipe_flow` 全量也绿。没有排除的一种可能是：探测本身把那两次 IO 推进了事件循环。等待逻辑没有放宽（仍是 10 次 × 1 秒，判据不变），若日后重现，`storage:` 字段会直接给出目录路径和条目数。
 
 ## 顺带补上的 CI 环境缺口
 

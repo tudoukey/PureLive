@@ -4,7 +4,7 @@
   "version": "5.4.22",
   "build": 5126,
   "apple_run_id": 40989046819,
-  "release_url": "https://github.com/tudoukey/SwipeWorld/releases/tag/v5.4.22",
+  "release_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v5.4.22",
   "package_manifest": {
     "source_commit": "4e3eff5c3f0404011fbedc73b277724f8b21f001",
     "source_tree": "351f8750ce0142d855ea8b8e7c37b54b5dbc6be0",
@@ -13,52 +13,52 @@
     "apple_run_id": 40989046819,
     "packages": [
       {
-        "name": "SwipeWorld-5.4.22-5126-debug-signed-android-arm64-v8a-release.apk",
+        "name": "SwipeFlow-5.4.22-5126-debug-signed-android-arm64-v8a-release.apk",
         "bytes": 114131300,
         "sha256": "06bfaefdc784a67403f44cfbb5e6dabc876555bc865764a75984d7f575219e04"
       },
       {
-        "name": "SwipeWorld-5.4.22-5126-debug-signed-android-armeabi-v7a-release.apk",
+        "name": "SwipeFlow-5.4.22-5126-debug-signed-android-armeabi-v7a-release.apk",
         "bytes": 101678054,
         "sha256": "c98223e85f76326a5524fc93898c2506c1599c6c15e5a24c33f94b2afbd0644a"
       },
       {
-        "name": "SwipeWorld-5.4.22-5126-debug-signed-android-x86_64-release.apk",
+        "name": "SwipeFlow-5.4.22-5126-debug-signed-android-x86_64-release.apk",
         "bytes": 125780295,
         "sha256": "a4f14aaf1ce71d338aeb9d324e55de0ac2b0ddac94ac69eb892ccde7af28fafa"
       },
       {
-        "name": "SwipeWorld-5.4.22-5126-linux-x64.tar.gz",
+        "name": "SwipeFlow-5.4.22-5126-linux-x64.tar.gz",
         "bytes": 57761778,
         "sha256": "dde8a9690eab1af1897ca5bd0898d37c0b93f828d6f5f396bad0f06bea206f0d"
       },
       {
-        "name": "SwipeWorld-5.4.22-5126-windows-x64-portable.zip",
+        "name": "SwipeFlow-5.4.22-5126-windows-x64-portable.zip",
         "bytes": 69000235,
         "sha256": "4b13d4a271f7abaf6d2643ea1513036633246afd3cb2516a247fcfbabbe271e4"
       },
       {
-        "name": "SwipeWorld-5.4.22-5126-windows-x64-setup.exe",
+        "name": "SwipeFlow-5.4.22-5126-windows-x64-setup.exe",
         "bytes": 53078141,
         "sha256": "b57feb41990ebfa6f678da8117dc06ae38815d047eeec36cc0931b7c48dac446"
       },
       {
-        "name": "SwipeWorld-5.4.22-5126-ios-trollstore.ipa",
+        "name": "SwipeFlow-5.4.22-5126-ios-trollstore.ipa",
         "bytes": 47723318,
         "sha256": "364d97c74aed880a4b7050356862501ffabffa06ef0574ecfe675ab215357c3f"
       },
       {
-        "name": "SwipeWorld-5.4.22-5126-ios-unsigned.ipa",
+        "name": "SwipeFlow-5.4.22-5126-ios-unsigned.ipa",
         "bytes": 47557065,
         "sha256": "554b62c27ec7c0c46065652ecafb304f901cf23ef0c3ddf66314adce39f58e88"
       },
       {
-        "name": "SwipeWorld-5.4.22-5126-macos-universal.dmg",
+        "name": "SwipeFlow-5.4.22-5126-macos-universal.dmg",
         "bytes": 100530181,
         "sha256": "52952119c7e76892f97a9f954d92f4d94d49677161f72c5bf2ca675ce124fdf4"
       },
       {
-        "name": "SwipeWorld-5.4.22-5126-macos-universal.zip",
+        "name": "SwipeFlow-5.4.22-5126-macos-universal.zip",
         "bytes": 89481990,
         "sha256": "95a99711bc3129e35cb5c25de0297f0091f76fee5b4a4094ca73102668df04de"
       }

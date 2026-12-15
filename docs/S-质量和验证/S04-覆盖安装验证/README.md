@@ -5,9 +5,9 @@
 ## 范围
 
 - 包括：
-  - 安装这一层：同包名 `com.tudoukey.swipeworld`、同签名证书（D-006）、versionCode 比 3.2.11 大（D-008 的构建号 5001）、`adb install -r` 或系统安装器能覆盖、3.x 已授予的权限和通知类别保留。
+  - 安装这一层：同包名 `com.tudoukey.swipeflow`、同签名证书（D-006）、versionCode 比 3.2.11 大（D-008 的构建号 5001）、`adb install -r` 或系统安装器能覆盖、3.x 已授予的权限和通知类别保留。
   - 首次启动这一层：`AppBootstrap` 里的 3.x 导入（设置盒子）跑一次、记进账本、第二次启动跳过；没有崩溃、没有卡在启动页；需要重新登录时的提示只出一次。
-  - 3.x 的原文件（`app_flutter/SWIPE_WORLD/HIVE_DB/app_settings.hive`）只读不改。
+  - 3.x 的原文件（`app_flutter/SWIPE_FLOW/HIVE_DB/app_settings.hive`）只读不改。
   - 覆盖以后能不能回退（装回 3.2.11）以及回退的后果。
   - 验证用的设备：Android 模拟器或另一台不是用户日常用的 Android 设备（K90 上的 3.x 不能动，D-019）。
 - 不包括（归哪里）：
@@ -21,9 +21,9 @@
 - **没开始**：S04.1 未开始（第一档）。3.x 数据导入至今只用造的 Hive 文件测过（`packages/live_store/test/migration_test.dart`、`packages/live_store/test/support.dart` 的 `v3Room()`），没有在一台装着 3.x 的设备上真的覆盖过。4.0.0 已经按“覆盖安装 3.x”发给用户（发布说明第一段），这是第一档的原因。
 - **为什么 K90 不行**：K90 上的 3.x 是用户每天用的（D-019 不碰）；Android 上同一个包名的代码是所有系统用户共用的，在 K90 上开第二个用户装 3.x 再覆盖，也会把用户主空间里的 3.x 一起升级。所以只能用模拟器或另一台设备。
 - **覆盖安装时发生什么**（读代码得出）：
-  1. 系统比包名（`com.tudoukey.swipeworld`，`apps/swipe_world/android/app/build.gradle.kts:44`）、签名证书（维护者调试密钥，和 3.2.11 同一个，D-006）、versionCode（Flutter 按 ABI 拆包：`ABI 序号 × 1000 + 构建号`，4.0.0+5001 的 arm64 是 7001、x86_64 是 9001；3.2.11+4134 的 arm64 是 6134、x86_64 是 8134）。证书不同报 `INSTALL_FAILED_UPDATE_INCOMPATIBLE`，版本号小报 `INSTALL_FAILED_VERSION_DOWNGRADE`。
-  2. 数据目录 `/data/data/com.tudoukey.swipeworld/` 保留。3.x 的设置盒子在 `app_flutter/SWIPE_WORLD/HIVE_DB/app_settings.hive`（`packages/live_store/lib/src/legacy/legacy_import.dart:29-31` 的 `LegacyLocations.android`），4.x 的数据库在 `files/swipe_world.db`（`apps/swipe_world/lib/app/data_root.dart` 的 `resolveDataRoot` 取应用支持目录，`packages/live_store/lib/src/live_store.dart:165` 的 `fileName`）。
-  3. 第一次启动（`apps/swipe_world/lib/app/bootstrap.dart:114-137`，只在主窗口）：`legacyHiveFiles()`（`app/data_root.dart:51`）找到 3.x 的盒子 → `LegacyMigration.importHiveFiles`（`legacy_import.dart` 的 `LegacyMigration`）：按 `路径|大小|修改时间` 记账（`legacy.importedSources`，也认 3.x 自己的 `settingsUpgradeImportedSources`），只读字节（`HiveBoxReader`），已有的数据优先，读不了的下次再试；Keystore 加密失败的 Cookie 和 WebDAV 密码跳过并由 `LegacyReloginNotice`（`app/startup.dart:30`）在启动 1 秒后提示一次“部分平台需要重新登录……”。两次导入的结果都写日志（`log('3.x import: $report', name: 'AppBootstrap')`）。
+  1. 系统比包名（`com.tudoukey.swipeflow`，`apps/swipe_flow/android/app/build.gradle.kts:44`）、签名证书（维护者调试密钥，和 3.2.11 同一个，D-006）、versionCode（Flutter 按 ABI 拆包：`ABI 序号 × 1000 + 构建号`，4.0.0+5001 的 arm64 是 7001、x86_64 是 9001；3.2.11+4134 的 arm64 是 6134、x86_64 是 8134）。证书不同报 `INSTALL_FAILED_UPDATE_INCOMPATIBLE`，版本号小报 `INSTALL_FAILED_VERSION_DOWNGRADE`。
+  2. 数据目录 `/data/data/com.tudoukey.swipeflow/` 保留。3.x 的设置盒子在 `app_flutter/SWIPE_FLOW/HIVE_DB/app_settings.hive`（`packages/live_store/lib/src/legacy/legacy_import.dart:29-31` 的 `LegacyLocations.android`），4.x 的数据库在 `files/swipe_flow.db`（`apps/swipe_flow/lib/app/data_root.dart` 的 `resolveDataRoot` 取应用支持目录，`packages/live_store/lib/src/live_store.dart:165` 的 `fileName`）。
+  3. 第一次启动（`apps/swipe_flow/lib/app/bootstrap.dart:114-137`，只在主窗口）：`legacyHiveFiles()`（`app/data_root.dart:51`）找到 3.x 的盒子 → `LegacyMigration.importHiveFiles`（`legacy_import.dart` 的 `LegacyMigration`）：按 `路径|大小|修改时间` 记账（`legacy.importedSources`，也认 3.x 自己的 `settingsUpgradeImportedSources`），只读字节（`HiveBoxReader`），已有的数据优先，读不了的下次再试；Keystore 加密失败的 Cookie 和 WebDAV 密码跳过并由 `LegacyReloginNotice`（`app/startup.dart:30`）在启动 1 秒后提示一次“部分平台需要重新登录……”。两次导入的结果都写日志（`log('3.x import: $report', name: 'AppBootstrap')`）。
   4. 录制设置里 3.x 的值（导入时 4.x 还没有对应设置的）由 `LegacyMigration.adoptLegacyValues` 在录制服务启动时接管（`app/recording.dart:254`）。
 - **和 3.x 比**：3.x 自己从更老的版本升级时也有一套导入（`v3.2.11:lib/common/global/initialized.dart:69` 调 `SettingsUpgradeMigration.migrate`，`lib/common/services/utils/settings_upgrade_migration.dart:29`），账本格式就是 4.x 认的那个；3.x 没有“覆盖安装验证”的流程。
 
@@ -31,14 +31,14 @@
 
 | 文件 | 职责 |
 |---|---|
-| `apps/swipe_world/android/app/build.gradle.kts:42-50` | 正式包包名、`minSdk 26`、`targetSdk 37`、版本号取 `pubspec.yaml`（`4.0.0+5001`） |
-| `apps/swipe_world/android/app/build.gradle.kts:9-24`、`:63-75` | 签名：有 `android/key.properties` 用它，没有就用调试密钥（`~/.android-swipeworld/debug.keystore`，`ANDROID_USER_HOME` 指过去）并打警告 |
-| `apps/swipe_world/lib/app/bootstrap.dart:114-137` | 启动时的 3.x 导入（设置盒子），只在主窗口 |
-| `apps/swipe_world/lib/app/data_root.dart:21-27`、`:51-58` | 4.x 的数据目录；Android 上 3.x 盒子的位置 |
+| `apps/swipe_flow/android/app/build.gradle.kts:42-50` | 正式包包名、`minSdk 26`、`targetSdk 37`、版本号取 `pubspec.yaml`（`4.0.0+5001`） |
+| `apps/swipe_flow/android/app/build.gradle.kts:9-24`、`:63-75` | 签名：有 `android/key.properties` 用它，没有就用调试密钥（`~/.android-swipeflow/debug.keystore`，`ANDROID_USER_HOME` 指过去）并打警告 |
+| `apps/swipe_flow/lib/app/bootstrap.dart:114-137` | 启动时的 3.x 导入（设置盒子），只在主窗口 |
+| `apps/swipe_flow/lib/app/data_root.dart:21-27`、`:51-58` | 4.x 的数据目录；Android 上 3.x 盒子的位置 |
 | `packages/live_store/lib/src/legacy/legacy_import.dart` | `LegacyLocations`（各平台 3.x 盒子的位置）、`LegacyImportReport`、`LegacyMigration`（导入、账本、合并、`adoptLegacyValues`） |
 | `packages/live_store/lib/src/legacy/hive_reader.dart` | 只读解析 Hive 文件的字节 |
 | `packages/live_store/lib/src/legacy/legacy_snapshot.dart`、`legacy_rules.dart` | 3.x 的键到 4.x 设置、关注、历史、分组、屏蔽、Cookie 的转换规则（`audioOnly`、`taobaoCookie` 丢掉 `:419`） |
-| `apps/swipe_world/lib/app/startup.dart:30-47` | `LegacyReloginNotice`：加密失败时提示重新登录，只提示一次 |
+| `apps/swipe_flow/lib/app/startup.dart:30-47` | `LegacyReloginNotice`：加密失败时提示重新登录，只提示一次 |
 
 测试：
 
@@ -48,7 +48,7 @@
 
 ## 3.x 基线
 
-- 3.x 的包：GitHub 发布页 `tudoukey/SwipeWorld` 的 `v3.2.11`（2026-09-27），四个 Android 包 `SwipeWorld-3.2.11-4134-debug-signed-android-{arm64-v8a,armeabi-v7a,x86_64}-release.apk`，带 `SHA256SUMS.txt`；包名 `com.tudoukey.swipeworld`（`v3.2.11:android/app/build.gradle.kts:49`）、`minSdk 26`（`:53`），同样“没有正式密钥就用调试密钥”（`:74-78`）。
+- 3.x 的包：GitHub 发布页 `tudoukey/SwipeFlow` 的 `v3.2.11`（2026-09-27），四个 Android 包 `SwipeFlow-3.2.11-4134-debug-signed-android-{arm64-v8a,armeabi-v7a,x86_64}-release.apk`，带 `SHA256SUMS.txt`；包名 `com.tudoukey.swipeflow`（`v3.2.11:android/app/build.gradle.kts:49`）、`minSdk 26`（`:53`），同样“没有正式密钥就用调试密钥”（`:74-78`）。
 - 3.x 的数据位置：`v3.2.11:lib/common/global/initialized.dart:65` 的 `AppPathManager().getDir(AppPathManager.dirHiveDB)`；它自己的升级导入见上。
 - 用户的习惯：从 3.x 的“检查更新”或发布页下载新版直接装，不卸载；所以覆盖安装是 4.x 唯一的升级路径。
 
@@ -79,7 +79,7 @@
 
 1. **S04.1**（第一档）：模拟器装 3.2.11、造一份覆盖各类数据的 3.x 使用痕迹、覆盖安装 4.0.0 构建号 5001 的正式包，看安装和首次启动；和 J06.1 同一次做。
 2. 以后每次发正式包前（PROCESS 第 11 节），用同一个模拟器快照（3.2.11 + 数据）覆盖一次新包，作为发布检查的一步（发布前冒烟）；需要时登记 S04.n。
-3. Windows 覆盖 3.x 的安装目录（`D:\Soft\SwipeWorld` 这类）等 Windows 客户端开工（X01）时再加任务。
+3. Windows 覆盖 3.x 的安装目录（`D:\Soft\SwipeFlow` 这类）等 Windows 客户端开工（X01）时再加任务。
 
 <!-- docs:生成开始（下面由 tools/docs/docs.py 根据 docs/tasks.toml 生成，不要手改） -->
 

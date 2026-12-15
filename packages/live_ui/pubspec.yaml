@@ -1,5 +1,5 @@
 name: live_ui
-description: SwipeWorld's theme, shared widgets and icons (3.x common/style, common/styles and common/widgets). Flutter only and free of the other live_* packages; the app maps its models to the small input types here.
+description: SwipeFlow's theme, shared widgets and icons (3.x common/style, common/styles and common/widgets). Flutter only and free of the other live_* packages; the app maps its models to the small input types here.
 publish_to: none
 version: 0.1.0
 

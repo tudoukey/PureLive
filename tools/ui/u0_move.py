@@ -1,4 +1,4 @@
-"""U.0: move apps/swipe_world/lib/pages and lib/home into lib/features/<v3 module>,
+"""U.0: move apps/swipe_flow/lib/pages and lib/home into lib/features/<v3 module>,
 split the live room by v3's sub-folders, move feature tests under
 test/features/<feature>, and rewrite imports. Behaviour is unchanged.
 
@@ -8,7 +8,7 @@ import os, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-APP = ROOT / 'apps/swipe_world'
+APP = ROOT / 'apps/swipe_flow'
 LIB = APP / 'lib'
 TEST = APP / 'test'
 
@@ -79,7 +79,7 @@ IMPORT = re.compile(r"""^(\s*(?:import|export|part)\s+')([^']+)(')""", re.M)
 
 def main():
     lm, tm = lib_map(), test_map()
-    pkg = {f'package:swipe_world/{o}': f'package:swipe_world/{n}' for o, n in lm.items()}
+    pkg = {f'package:swipe_flow/{o}': f'package:swipe_flow/{n}' for o, n in lm.items()}
     # 1. move lib files
     for old, new in lm.items():
         git_mv(LIB / old, LIB / new)
@@ -112,9 +112,9 @@ def main():
         if new_text != text:
             f.write_text(new_text, encoding='utf-8')
     # 4. rewrite paths mentioned in docs (exact files first, then the folder prefix)
-    doc_pairs = [(f'apps/swipe_world/lib/{o}', f'apps/swipe_world/lib/{n}') for o, n in lm.items()]
+    doc_pairs = [(f'apps/swipe_flow/lib/{o}', f'apps/swipe_flow/lib/{n}') for o, n in lm.items()]
     doc_pairs += [(f'pages/live_play/{o}', f'features/live_play/{n}') for o, n in LIVE.items()]
-    doc_pairs += [('apps/swipe_world/lib/pages/', 'apps/swipe_world/lib/features/'), ('apps/swipe_world/lib/home/', 'apps/swipe_world/lib/features/home/')]
+    doc_pairs += [('apps/swipe_flow/lib/pages/', 'apps/swipe_flow/lib/features/'), ('apps/swipe_flow/lib/home/', 'apps/swipe_flow/lib/features/home/')]
     for f in list((ROOT / 'docs').rglob('*.md')) + [ROOT / 'AGENTS.md']:
         text = f.read_text(encoding='utf-8')
         new_text = text

@@ -149,7 +149,7 @@
 
 | 编号 | 做到 | 现在的代码和说明 |
 |---|---|---|
-| c1、c2 | ✅ | `apps/swipe_world/lib/features/live_play/buttons/stream_menu.dart:14` 的 `StreamPickers`（所有客户端同一个，竖屏在信息行、全屏在下栏，`preferAbove`）；小菜单是 `packages/live_ui/lib/src/widgets/stream_menu_button.dart` 的 `StreamMenuButton`、`showSmallMenu`（`:174`）：字 14、行高 48、最小宽 128（`streamMenuMinWidth` `:12`）、`surfaceContainerHighest` 底、圆角 8；切换时两个按钮都不能点（`LiveRoomController.switchingLine`）；只有一条线路时也显示线路按钮（v3 如此） |
+| c1、c2 | ✅ | `apps/swipe_flow/lib/features/live_play/buttons/stream_menu.dart:14` 的 `StreamPickers`（所有客户端同一个，竖屏在信息行、全屏在下栏，`preferAbove`）；小菜单是 `packages/live_ui/lib/src/widgets/stream_menu_button.dart` 的 `StreamMenuButton`、`showSmallMenu`（`:174`）：字 14、行高 48、最小宽 128（`streamMenuMinWidth` `:12`）、`surfaceContainerHighest` 底、圆角 8；切换时两个按钮都不能点（`LiveRoomController.switchingLine`）；只有一条线路时也显示线路按钮（v3 如此） |
 | c3 | ✅（有偏差） | `record/record_panel.dart:46` 的 `RoomRecordPanel`、`:145` 的 `RecordPanelBody`；状态映射 `shared/record/record_state.dart`；九种状态卡（表见 [record.md](record.md)）；偏差：排队中只在名额真的满了才显示、第几段按时长估、保存位置只显示最后两级、顶栏“自动录”跟着“开播自动录”、失败用主题 error 色 |
 | c4、c5 | ✅（有偏差） | `danmaku/danmaku_settings_panel.dart:37` 的 `RoomDanmakuSettingsPanel`、`:76` 的 `RoomDanmakuSettings`（标签页只有内容，面板多标题栏）；偏差：最后多一组“弹幕列表”（礼物开关、列表样式）；去掉了 v4 原来多放的四项；模板照 v3 生效；一行开关整行可点 |
 | c6 | ✅（有偏差） | `buttons/room_menu_button.dart:158` 的 `roomMenuGroups`：第一组切换直播间、定时关闭、房间音量、画面比例；第二组投屏、获取直链、分享、在<平台>打开、在新窗口打开（Windows）；第三组本地互动（当时 v4 还没有本地互动，A08.2 合并后有了）；房间音量所有平台都显示；去掉 v4 原来多出的刷新、直播间信息、节目单 |
@@ -163,6 +163,6 @@
 
 **验证**
 
-- 自动测试：`apps/swipe_world/test/features/live_play/live_play_popups_test.dart`（新，当时 20 个，现在 22 个）：清晰度和线路（竖屏位置、字号、行高、最小宽、当前项、箭头、选择后关闭；切换中转圈、两个都点不开；全屏在按钮上方、没有“原画 · 线路1”、Esc、方向键和回车）；录制面板九种状态的文字和按钮、开播自动录和开播检测；面板位置（竖屏、全屏 360、宽屏盖聊天栏、返回键先关面板）；弹幕设置六组和全部 v3 设置项；菜单两组和顺序；长按弹幕；逻辑。`packages/live_record` 34 个（+3）。改了 3 处原有断言。当时 `apps/swipe_world` 278 个全部通过。
+- 自动测试：`apps/swipe_flow/test/features/live_play/live_play_popups_test.dart`（新，当时 20 个，现在 22 个）：清晰度和线路（竖屏位置、字号、行高、最小宽、当前项、箭头、选择后关闭；切换中转圈、两个都点不开；全屏在按钮上方、没有“原画 · 线路1”、Esc、方向键和回车）；录制面板九种状态的文字和按钮、开播自动录和开播检测；面板位置（竖屏、全屏 360、宽屏盖聊天栏、返回键先关面板）；弹幕设置六组和全部 v3 设置项；菜单两组和顺序；长按弹幕；逻辑。`packages/live_record` 34 个（+3）。改了 3 处原有断言。当时 `apps/swipe_flow` 278 个全部通过。
 - 真机：[S02.2](../../../S-质量和验证/S02-真机验证/S02.2-K90冒烟/record.md)（2026-10-02）：清晰度小菜单（当前项主色加勾；游客选“原画”只拿到“超清”，提示“平台实际返回 超清，已按真实画质播放”）、录制面板（开始录制、计时、已录大小、分段、画面上的录制标记）、停止后录制中心“已保存”，通过；[S02.3](../../../S-质量和验证/S02-真机验证/S02.3-K90验证主流程/record.md)：直播间菜单的分组、返回逐级退出，通过；录一场过 5 分钟、两段合成一个 MP4，面板“已保存 · 时长 5:39 · 48 MB · 超清”，通过。弹幕设置面板没在真机上看（S02.2“没测的”）。
 - 留下的问题和去向：录制的清晰度标签写请求的“原画”（S02.2 发现）→ H01.3；子弹窗 → A07.12、A07.13；弹幕设置面板“小窗弹幕”的颜色选择仍是居中对话框（`danmaku/danmaku_settings_panel.dart:197`）→ 无任务，见子分类 README 的已知问题。

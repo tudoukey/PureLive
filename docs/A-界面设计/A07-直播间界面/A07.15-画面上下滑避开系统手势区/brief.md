@@ -2,7 +2,7 @@
 
 ## 背景
 
-- 来源：上游对照 `docs/W-上游借鉴/W01-定期对照/W01.1-2026-10-03上游对照/README.md`“4.x 也有的问题”：上游 swipe_world `1cdcb7b2a` 修了“从屏幕底边上滑回桌面时，先触发了画面的亮度或音量调节”（上游写死底部 48）；4.x 有同样的问题。登记表说明：用系统给的手势区高度。
+- 来源：上游对照 `docs/W-上游借鉴/W01-定期对照/W01.1-2026-10-03上游对照/README.md`“4.x 也有的问题”：上游 swipe_flow `1cdcb7b2a` 修了“从屏幕底边上滑回桌面时，先触发了画面的亮度或音量调节”（上游写死底部 48）；4.x 有同样的问题。登记表说明：用系统给的手势区高度。
 - 现象：Android 全面屏手势，横屏全屏看直播，从屏幕底边上滑回桌面：回来后音量（右半）或亮度（左半）变了。复现：横屏全屏 → 在画面右半从屏幕最底边快速上滑回桌面 → 回到应用看音量。
 - 为什么做：第二档；回桌面是高频动作，误调要用户手动调回。
 - 已经做过的：画面手势（`player/player_gestures.dart`，3.x `BrightnessVolumnDargArea` 的移植）；竖屏全屏底部上滑回到面板和三栏换台（A07.2、A07.3）。
@@ -19,7 +19,7 @@ X1、X2 见 README“待选和决定”；按 D-003，没有回复时按建议 A
 
 ## 现状（读代码得出，写文件:行）
 
-`apps/swipe_world/lib/features/live_play/` 省略前缀：
+`apps/swipe_flow/lib/features/live_play/` 省略前缀：
 
 - `player/player_gestures.dart:143-169` 的 `_onDragStart`：
   - `:148-151`：有 `onSwipeUp`（竖屏全屏）且起点在底部 `portraitRestoreZone`（96，`logic/room_layout.dart:174`）里 → 记为回到面板，返回；
@@ -43,7 +43,7 @@ X1、X2 见 README“待选和决定”；按 D-003，没有回复时按建议 A
 
 ## 范围
 
-- 可以改：`apps/swipe_world/lib/features/live_play/player/player_gestures.dart`（`_onDragStart`）；`apps/swipe_world/lib/features/live_play/logic/room_layout.dart`（加一个纯函数，放在 `pictureDragAt` 旁边）；`apps/swipe_world/test/features/live_play/room_swipe_test.dart`、`room_popups_test.dart`（或新建 `player_gestures_test.dart`）；本文件夹。
+- 可以改：`apps/swipe_flow/lib/features/live_play/player/player_gestures.dart`（`_onDragStart`）；`apps/swipe_flow/lib/features/live_play/logic/room_layout.dart`（加一个纯函数，放在 `pictureDragAt` 旁边）；`apps/swipe_flow/test/features/live_play/room_swipe_test.dart`、`room_popups_test.dart`（或新建 `player_gestures_test.dart`）；本文件夹。
 - 不能改：`portraitRestoreZone` 的值和回到面板的规则；左右分区和三栏的规则（`pictureDragAt`）；调节的灵敏度；A07.14 要改的 `player/player_view.dart` 的单击和双击；原生代码（`MainActivity.kt`）；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义。
 
 ## 方案和阶段
@@ -57,12 +57,12 @@ X1、X2 见 README“待选和决定”；按 D-003，没有回复时按建议 A
 ## 测试
 
 - 纯函数（`room_swipe_test.dart`，`pictureDragAt` 的用例在 `:237-241`）：底边区内为真、区外为假、手势区 0 时总为假；X1 选 A 时顶边同样。
-- 组件（先写，改之前跑一次确认失败）：横屏全屏、`DeviceControls.debugAvailable = true`（`tearDown` 里还原为 `null`）、假的 `swipe_world/device_controls` 通道记录 `setVolume`（同 `room_popups_test.dart:250` 那条的做法）；用 `MediaQuery`（`MediaQueryData.systemGestureInsets` 底部 32）包住，或设 `tester.view` 的手势区：
+- 组件（先写，改之前跑一次确认失败）：横屏全屏、`DeviceControls.debugAvailable = true`（`tearDown` 里还原为 `null`）、假的 `swipe_flow/device_controls` 通道记录 `setVolume`（同 `room_popups_test.dart:250` 那条的做法）；用 `MediaQuery`（`MediaQueryData.systemGestureInsets` 底部 32）包住，或设 `tester.view` 的手势区：
   - 右半从底边 10 以内往上拖 → 没有 `gesture-level-volume`，通道没收到 `setVolume`；
   - 右半从画面中间往上拖 → 照旧调音量；
   - 竖屏全屏从底边往上拖 → 仍回到面板（`swipeRestoresPanel`）。
 - 测试里不访问真实平台；等待用 `tester.pump`。
-- 跑 `apps/swipe_world` 的 `flutter analyze`、全部 `flutter test`、`dart format --output=none --set-exit-if-changed .`；`python3 tools/gate/check_ui_structure.py`。
+- 跑 `apps/swipe_flow` 的 `flutter analyze`、全部 `flutter test`、`dart format --output=none --set-exit-if-changed .`；`python3 tools/gate/check_ui_structure.py`。
 
 ## 真机验证（维护者在 K90 上做）
 
@@ -85,9 +85,9 @@ X1、X2 见 README“待选和决定”；按 D-003，没有回复时按建议 A
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/A07.15` 或本机工作区；提交信息以 `[A07.15]` 开头（英文）；不推 master。
-- 提交前：`dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`（`apps/swipe_world`）；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`（`apps/swipe_flow`）；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

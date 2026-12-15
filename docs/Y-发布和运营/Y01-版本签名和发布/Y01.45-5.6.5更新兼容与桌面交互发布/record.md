@@ -2,7 +2,7 @@
 
 冻结同一源码，完整门禁、十包、公开下载、双更新源和 issue 结案分层核对。原设备与平台未验证项保持开放。
 
-5.6.5+5144 正式交付：源码 `0aa4571a9b6690ce19ba2ee1a989f6860d7f0648`，源 PR [#218](https://github.com/tudoukey/SwipeWorld/pull/218)。全量 all/14 通过；10 个同源安装包及 SHA256SUMS 的本地、草稿摘要和匿名公开下载字节核对一致。旧更新源 PR [#43](https://github.com/tudoukey/SwipeWorld/pull/43)。双源回读以后续发布核对为准。
+5.6.5+5144 正式交付：源码 `0aa4571a9b6690ce19ba2ee1a989f6860d7f0648`，源 PR [#218](https://github.com/tudoukey/SwipeFlow/pull/218)。全量 all/14 通过；10 个同源安装包及 SHA256SUMS 的本地、草稿摘要和匿名公开下载字节核对一致。旧更新源 PR [#43](https://github.com/tudoukey/SwipeFlow/pull/43)。双源回读以后续发布核对为准。
 
 - #204：公开接口匿名实测一次请求返回 3 个 UID。只用确认身份的结果，缺项/身份不一致时回落详情；回归验证部分结果不掩盖逐条失败、不将失败写成离线、进度仍逐条推进。
 - #205：隔离 Windows 安装器验证无快捷方式时创建，同目标 .lnk 字节保留，不同目标按已选任务替换。没有写真实桌面或现有正式安装。

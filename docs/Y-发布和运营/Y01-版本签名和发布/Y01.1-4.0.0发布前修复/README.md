@@ -20,17 +20,17 @@
 | 4 | Android 17 本地网络权限：投屏搜索和局域网直播源没申请 `ACCESS_LOCAL_NETWORK` | 只有代理和设备同步申请 | 同 3.x，用户只看到“搜索失败” | 投屏、局域网 IPTV、多画面打开前先申请，被拒时说明原因 |
 | 5 | 两个插件用同一个权限请求码 `20261001`，结果被错发 | — | 通知和本地网络互相答错 | 本地网络改 `20261003`，测试扫描所有请求码不重复 |
 | 6 | 导出的 `MainActivity` 收到任意 `route` 就打开，别的应用能直接打开设置、备份、WebDAV | — | 任意页面 | 只允许 `/search`、`/record_mannager`，Dart 和 Kotlin 两边都挡 |
-| 7 | 启动链没有兜底：`LiveStore.open` 抛异常时停在系统启动画面 | — | 卡在启动画面 | 错误页“刷界没能启动”，原因、重试、导出日志 |
-| 8 | 3.x 默认目录（应用私有存储）里的录像升级后用户进不去 | 录到 `<app_flutter>/SWIPE_WORLD/RECORDS` | 默认录到外部私有目录，旧录像留在原处 | 第一次启动把成品录像移到新的默认目录（只做一次，分段和未完成的不移） |
+| 7 | 启动链没有兜底：`LiveStore.open` 抛异常时停在系统启动画面 | — | 卡在启动画面 | 错误页“刷流没能启动”，原因、重试、导出日志 |
+| 8 | 3.x 默认目录（应用私有存储）里的录像升级后用户进不去 | 录到 `<app_flutter>/SWIPE_FLOW/RECORDS` | 默认录到外部私有目录，旧录像留在原处 | 第一次启动把成品录像移到新的默认目录（只做一次，分段和未完成的不移） |
 | 9 | 两次 `stop` 重叠留下的空闲定时器 45 秒后把正在播放的引擎释放掉 | — | 换线、切房间时偶发黑屏 | 定时器只由最新的一次 `stop` 设，触发前再确认 |
 
 ## 结果
 
 - 提交：每条一个，最后一个是 `c5bc87666`（2026-10-02 08:16，“fix(android): keep audio_service's media button icons in release builds”，第 1 条）；第 1、5、6 条的原生改动之后在 `e975d3915` 上做了 release 构建。改动的文件和逐条的根因、测试见 [record.md](record.md)。
 - 新翻译键：`legacy_import_relogin`（第 2 条）、`local_network_denied_cast`、`local_network_denied_stream`（第 4 条）、`launch_failed_*` 6 个（第 7 条），中英文都有。
-- 新文件：`apps/swipe_world/lib/app/launch_failure.dart`（第 7 条）。
+- 新文件：`apps/swipe_flow/lib/app/launch_failure.dart`（第 7 条）。
 - 偏差：第 8 条导入的 3.x 录制任务里的“上次文件”路径（`lastOutputPath`）没改，录制中心点这个任务的“打开文件夹”仍指向旧的私有目录（记录“已知不足”）。
-- 测试数量：`apps/swipe_world` 729 个全部通过（开始前 721 个）；`packages/live_player` 34 个、`packages/live_store` 44 个通过。改之前会失败的：第 1、2、3、4、5、6、9 条的测试；第 7、8 条是新函数，没法先跑出失败。
+- 测试数量：`apps/swipe_flow` 729 个全部通过（开始前 721 个）；`packages/live_player` 34 个、`packages/live_store` 44 个通过。改之前会失败的：第 1、2、3、4、5、6、9 条的测试；第 7、8 条是新函数，没法先跑出失败。
 
 ## 验证
 

@@ -6,7 +6,7 @@
 
 ## 范围
 
-可改 `apps/swipe_world/lib/features/version/` 的检查/下载入口逻辑、对应测试、15 个翻译 JSON、本任务文档与登记表。不得改版本号、两个发布 JSON、共享下载器、字体、签名或 TV 外壳。
+可改 `apps/swipe_flow/lib/features/version/` 的检查/下载入口逻辑、对应测试、15 个翻译 JSON、本任务文档与登记表。不得改版本号、两个发布 JSON、共享下载器、字体、签名或 TV 外壳。
 
 ## 验收
 

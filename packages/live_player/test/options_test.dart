@@ -306,7 +306,7 @@ void main() {
     expect(const MpvEngineConfig(liveRewindDiskMiB: 99999999).liveRewindLimitBytes, 8 * 1024 * 1024 * 1024);
   });
 
-  test('tudoukey/SwipeWorld#38: "音量增强" is mpv volume-gain in dB, absent when off, at most 12', () {
+  test('tudoukey/SwipeFlow#38: "音量增强" is mpv volume-gain in dB, absent when off, at most 12', () {
     expect(const MpvEngineConfig().liveProperties.containsKey('volume-gain'), isFalse);
     expect(const MpvEngineConfig(volumeGainDb: 6).liveProperties['volume-gain'], '6');
     expect(const MpvEngineConfig(volumeGainDb: 30).liveProperties['volume-gain'], '12');

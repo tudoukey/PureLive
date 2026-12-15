@@ -20,7 +20,7 @@
 
 - 访客看不到礼物：访客收到的礼物全是 `SEND_GIFT_V2`（JSON 里 `data.pb` 是 Base64 的 protobuf），分发表没有这个命令（`packages/live_danmaku/lib/src/sites/bilibili.dart` 的 `_notice`，改前 `:490-492` 只认 `SEND_GIFT`、`COMBO_SEND`、`GUARD_BUY`），整条丢掉。录制 240 秒：50 条 `SEND_GIFT_V2`、1 条 `COMBO_SEND`，没有 `SEND_GIFT`。
 - 礼物没有图、价：`_gift`（改前 `:757`）只读编号、名称、数量、金瓜子总价，没读 `price`、`gift_info`、粉丝牌；银瓜子礼物的价值丢了（E05.5 时只标免费）。
-- 连击结束多一行（D07.1 的窗口）：`GiftCombiner.add` 只在上一下 5 秒内、最后 20 行里才合并（`apps/swipe_world/lib/features/live_play/logic/gift_combiner.dart` 的 `comboWindow`）；`COMBO_SEND` 是连击结束后才发的总结（V2 的 13 号字段 `combo_stay_time` 是 10），样本里 5.15 秒后到，于是开了新行。D07.1 只有照协议写的帧，没有真实时间。
+- 连击结束多一行（D07.1 的窗口）：`GiftCombiner.add` 只在上一下 5 秒内、最后 20 行里才合并（`apps/swipe_flow/lib/features/live_play/logic/gift_combiner.dart` 的 `comboWindow`）；`COMBO_SEND` 是连击结束后才发的总结（V2 的 13 号字段 `combo_stay_time` 是 10），样本里 5.15 秒后到，于是开了新行。D07.1 只有照协议写的帧，没有真实时间。
 
 ## `SEND_GIFT_V2` 字段表（`data.pb`，录制 `S13-guest-gifts` 50 条 + 另外 2 个房间 3 条核对）
 
@@ -96,8 +96,8 @@
 - `packages/live_core/lib/src/sites/bilibili/bilibili_api.dart`：`BilibiliGiftInfo`、`BilibiliGiftCatalog`，`BilibiliApi.giftConfigUrl`、`giftCatalog`、`giftIcon`、`guardName`；`BilibiliDanmakuArgs.giftCatalog`。
 - `packages/live_core/lib/src/sites/bilibili/bilibili_site.dart`：`giftCatalog()`（缓存、isolate 解析），两处 `BilibiliDanmakuArgs` 带上它。
 - `packages/live_danmaku/lib/src/sites/bilibili.dart`：`BilibiliGift`（`silverCoins`、`guardLevel`、图标、收礼人，银瓜子单位）；连接取礼物表；`decode(gifts:)`；`_gift`、新 `_giftV2`、`_giftOf`、`_giftMedal`、`_guard`。
-- `apps/swipe_world/lib/features/live_play/logic/gift_combiner.dart`：`summaryWindow`、`isSummary`（设计选择 7）。
-- 测试：`packages/live_danmaku/test/sites/bilibili_test.dart`、`packages/live_core/test/sites/bilibili_api_test.dart`、`bilibili_site_test.dart`、`apps/swipe_world/test/features/live_play/gift_line_test.dart`、`gift_combiner_test.dart`。
+- `apps/swipe_flow/lib/features/live_play/logic/gift_combiner.dart`：`summaryWindow`、`isSummary`（设计选择 7）。
+- 测试：`packages/live_danmaku/test/sites/bilibili_test.dart`、`packages/live_core/test/sites/bilibili_api_test.dart`、`bilibili_site_test.dart`、`apps/swipe_flow/test/features/live_play/gift_line_test.dart`、`gift_combiner_test.dart`。
 - 样本：上面两份。文档：本记录、`docs/tasks.toml` 和生成的文档。
 
 ## 新设置、翻译键、门禁基线
@@ -127,7 +127,7 @@
 - `23920a6dd` [D07.4] Fetch Bilibili's public gift table once and keep it for every room（礼物表）
 - `ad7027eb1` [D07.4] Parse guests' SEND_GIFT_V2; fill Bilibili gift prices, pictures, medals and guard levels（解析、访客样本、合并窗口）
 - `1e99a0a15` [D07.4] Record the SEND_GIFT_V2 field table, design choices, samples and real-device steps; mark it 待真机
-- `ed20c0209` [D07.4] Use a cascade in the combo summary test（第一次门禁只有 `apps/swipe_world analyze` 的一条 `cascade_invocations` 提示没过，测试全过）
+- `ed20c0209` [D07.4] Use a cascade in the combo summary test（第一次门禁只有 `apps/swipe_flow analyze` 的一条 `cascade_invocations` 提示没过，测试全过）
 - `bash tools/gate/gate.sh --all` 在 `ed20c0209` 上通过：`gate: passed (all, 14 members)`。
 - 和别的任务可能冲突的文件：`gift_combiner.dart`（D07.1 的文件，本任务只加 `summaryWindow`、`isSummary` 和 `add` 里的一行判断；A08.12 如果改合并会碰到）、`gift_line_test.dart`、`gift_combiner_test.dart`（只在中间加用例和一个 `_pb` 小函数）、`bilibili.dart`（D01 的哔哩哔哩任务）、`docs/tasks.toml` 和生成的文档（合并后重新运行 docs.py）。
 

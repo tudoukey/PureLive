@@ -4,7 +4,7 @@
 - 类型：文档（调研）
 - 来源：用户 2026-10-09：“分析所有平台的礼物系统，还原、增强、优化这些功能；所有平台的礼物都要有自己的显示设计，并且可以打开和关闭”
 - 相关：B-21（礼物进聊天列表，C01.2）、A08.6 c3（“在聊天列表显示礼物”改成设置 `showChatGifts`）、A08.1（聊天列表和醒目留言）、A08.10（名字和内容的样子，和本报告同时在改）、E06.2（17LIVE 名字颜色和徽章、酷狗 PK“对方”）、D01 各平台任务；决定 D-001、D-003、D-005、D-017、D-018、D-036
-- 日期：2026-10-09。代码：master `87dd63729`，下文路径都相对仓库根目录。只读：读代码、读样本（`fixtures/<平台>/danmaku/`，脚本只在本机临时目录解码）、读 3.x（`git show v3.2.11:…`）和上游（远程分支 `upstream/master`、`~/ref/SwipeWorld_TV`、`~/ref/media_core`、`~/ref/flame_barrage`）。没有访问任何平台，没有用 `tools/live_cli`。
+- 日期：2026-10-09。代码：master `87dd63729`，下文路径都相对仓库根目录。只读：读代码、读样本（`fixtures/<平台>/danmaku/`，脚本只在本机临时目录解码）、读 3.x（`git show v3.2.11:…`）和上游（远程分支 `upstream/master`、`~/ref/SwipeFlow_TV`、`~/ref/media_core`、`~/ref/flame_barrage`）。没有访问任何平台，没有用 `tools/live_cli`。
 - 写法约定：“样本里有”指录制的真实帧里看到了（写了条数）；“协议资料（未录样本）”指平台网页和公开资料里有、但仓库样本没录到，开发前要先录样本（PROCESS 第 2 节“平台”类）；“推断”是根据字段名或同类平台推出来的。
 
 ---
@@ -13,10 +13,10 @@
 
 | # | 发现 | 位置 | 影响 |
 |---|---|---|---|
-| 1 | **没有统一的礼物数据。** 礼物是 `LiveMessage(type: gift)`，`message` 是一句已经拼好的文字，单价、数量、连击、图标放在各平台自己的类里（9 个类，字段各不相同），应用只用 `message`。各平台的文字格式也不一样：多数是 `名称 ×数量`，克拉克拉是“我送了豆咖 3 个念念相守”，niconico 是日文整句，Kick 是“X 送出了 Kicks（100 Kicks）”。niconico 和 Kick 的句子里已经带了送礼人，礼物行前面又印一次名字，**名字出现两遍** | `packages/live_core/lib/src/live_message.dart:8`（注释还写着 “not shown yet”）；`kilakila.dart:341`、`niconico.dart:452`、`kick.dart:178`；`apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart:657-689` | 高：做不出统一的礼物行，也做不了连击合并和价值 |
+| 1 | **没有统一的礼物数据。** 礼物是 `LiveMessage(type: gift)`，`message` 是一句已经拼好的文字，单价、数量、连击、图标放在各平台自己的类里（9 个类，字段各不相同），应用只用 `message`。各平台的文字格式也不一样：多数是 `名称 ×数量`，克拉克拉是“我送了豆咖 3 个念念相守”，niconico 是日文整句，Kick 是“X 送出了 Kicks（100 Kicks）”。niconico 和 Kick 的句子里已经带了送礼人，礼物行前面又印一次名字，**名字出现两遍** | `packages/live_core/lib/src/live_message.dart:8`（注释还写着 “not shown yet”）；`kilakila.dart:341`、`niconico.dart:452`、`kick.dart:178`；`apps/swipe_flow/lib/features/live_play/danmaku/chat_list.dart:657-689` | 高：做不出统一的礼物行，也做不了连击合并和价值 |
 | 2 | **礼物只在聊天列表里有一行，别的地方都没有。** 飞行弹幕只加聊天（`room_controller.dart:1131`）；多画面直接丢掉（`multiview_controller.dart:1002`）；录制的弹幕 XML 只写聊天（`app/recording.dart:63`、`packages/live_record/lib/src/chat.dart:321`）；电视直播间没有聊天列表 | 见左 | 用户要的“礼物的显示设计、可以开关”只做到了一半 |
 | 3 | **礼物不过任何过滤。** `DanmakuMessageFilter.accepts` 遇到非聊天直接放行（`packages/live_danmaku/lib/src/filters/message_filter.dart:105`），控制器的礼物分支也不调过滤（`room_controller.dart:1148-1151`）：屏蔽的用户、屏蔽词照样出现在礼物行；断线重连补发的礼物不去重，也没有年龄限制。上游的 3.x 后续版本对礼物查了屏蔽（`upstream/master:lib/domains/live/presentation/playback/controllers/danmaku_controller.dart:230`） | 见左 | 中：屏蔽不完整，重连后可能重复 |
-| 4 | **礼物和聊天共用聊天记录的 500 行**（`chat_feed.dart:107`），每条礼物一行、不合并。热门直播间（斗鱼样本 60 秒 125 条 `dgb`，几乎都是“粉丝荧光棒”连击）礼物会把聊天挤出去 | `apps/swipe_world/lib/features/live_play/danmaku/chat_feed.dart:107`、`room_controller.dart:1151` | 中高 |
+| 4 | **礼物和聊天共用聊天记录的 500 行**（`chat_feed.dart:107`），每条礼物一行、不合并。热门直播间（斗鱼样本 60 秒 125 条 `dgb`，几乎都是“粉丝荧光棒”连击）礼物会把聊天挤出去 | `apps/swipe_flow/lib/features/live_play/danmaku/chat_feed.dart:107`、`room_controller.dart:1151` | 中高 |
 | 5 | **很多平台的礼物协议里有、4.x 没解或丢了字段。** 哔哩哔哩访客收到的礼物是 `SEND_GIFT_V2`（protobuf），不解，访客只看得到上舰；SOOP 的星气球（별풍선）、Twitch 的 Bits、AcFun、BIGO、17LIVE、六间房、LOOK、酷狗、PandaTV、FC2、SHOWROOM、TwitCasting 的礼物都丢了（酷狗只回 ack，`kugoulive.dart:436`）；已经解的平台也只留了一部分：连击号（虎牙 `lComboSeqId`、猫耳 `combo.id`、斗鱼 `hits`）都没用上，每一下一行；哔哩哔哩不留单价和图标、粉丝牌、舰长等级。AcFun 的礼物表（名称、单价、图标）样本里就有，斗鱼进房时取的 `betard` 里也有一份（不全）。抖音协议里有礼物，但匿名网页端收不到（E01.4 实测） | 第 2、3 节 | 中高 |
 | 6 | **醒目留言的平台表和价格单位不准。** `superChatPlatforms` 只有哔哩哔哩、虎牙、斗鱼（`packages/live_core/lib/src/live_site.dart:73`），CHZZK、YouTube、Kick、Picarto、17LIVE、猫耳、克拉克拉也发醒目留言，这 7 个平台醒目留言页空的时候却说“这个平台没有醒目留言”；价格没有平台文字时一律显示 `￥数字`（`chat_list.dart:918-919`），虎牙等平台的单位不是元 | 见左 | 中 |
 | 7 | **3.x 从来没有显示过平台礼物。** 3.x 只有 `LiveMessageType.gift` 这个枚举（`v3.2.11:lib/common/models/live_message.dart:6`），8 个有弹幕的平台都不上报礼物；礼物只出现在本地互动（`v3.2.11:lib/modules/live_play/controllers/live_play_controller.dart:594`，横幅 3 秒）。所以礼物显示是 4.x 的新功能（B-21），**开关的默认值不受“3.x 用户感觉不到变化”之外的约束**，但飞行弹幕里的礼物是新行为，默认应关（D-036） | — | 定默认值的依据 |
@@ -27,7 +27,7 @@
 
 ## 1. 范围和方法
 
-- 平台：`apps/swipe_world/lib/app/platforms.dart:231-283` 的 `buildDanmakuRegistry` 登记的 28 个平台，加上没有弹幕的 6 个（网易 CC、映客、小红书、微博、LiveMe、TikTok），共 34 个。网络电视（IPTV）没有弹幕，不在表里。
+- 平台：`apps/swipe_flow/lib/app/platforms.dart:231-283` 的 `buildDanmakuRegistry` 登记的 28 个平台，加上没有弹幕的 6 个（网易 CC、映客、小红书、微博、LiveMe、TikTok），共 34 个。网络电视（IPTV）没有弹幕，不在表里。
 - 每个平台看：协议里有哪些和礼物、醒目留言（付费消息）、上舰或会员、点赞、进场、关注有关的消息；礼物有哪些字段（名称、数量、连击、单价和单位、总价值、图标、送礼人等级、粉丝牌或舰长、动画编号）；有没有礼物表接口；4.x 解了什么、丢了什么；3.x 和上游有什么。
 - 样本：28 个平台的 `fixtures/<平台>/danmaku/S*/frames.jsonl` 全部解成文字（文本帧原样，二进制帧 base64 解开后找 zlib、gzip 流再解；哔哩哔哩 protover 3 是 Brotli，看配对的 protover 2 样本；AcFun 的负载用会话密钥加密，用样本里录下的密钥解开）。样本是录的时候脱敏、按需裁剪过的，**很多平台录样本时只留了聊天，礼物帧被丢掉或只留了类型号**，这些在 `meta.json` 的 `scrubbed`、`dropped`、`note` 里写着，表里照写。
 
@@ -86,7 +86,7 @@
 - **斗鱼**（D01.3）：`dgb` 在 `douyu.dart:182` 分发，`gift` `:301`。`S13-live` 的 125 条 `dgb` 里 119 条是 `gfid` 824 粉丝荧光棒（免费背包礼物），字段一律有 `gfid`、`gfn`、`gfcnt`、`hits`、`bcnt`、`level`、`bnn`、`bl`、`brid`、`ic`、`receive_nn`、`receive_uid`。`S15-gifts` 是 57 条 `dgb`。礼物表在 `betard` 回答的 `room_gift.gift`（`fixtures/douyu/S05-offline/body.json`），例如 196 火箭 `price` 50000 `unit` 2、`pc_icon` 相对路径、`gift_effect` 143；4.x 的 `douyu_api.dart:346` 已经请求 `betard`，但不读这一块。这张表只有房间的付费礼物（样本 13 个），`S13-live`、`S15-gifts` 里实际收到的 824 荧光棒、陪伴印章、精英宝典都不在里面，完整的礼物接口（`gift.douyucdn.cn` 一类）没有核实。
 - **虎牙**（D01.4）：`HuyaGift` `huya.dart:13`，解析 `:256`。样本把 6501 的大部分字段删了（`S18-gift/meta.json`：保留 0、2、3、5、6、8、9、20、24、25、39、41，删了支付编号、图标、用户和贵族结构、特效），说明协议里有图标和贵族信息。
 - **抖音**（D01.5）：`douyin.dart:147-148`。3.x 的 protobuf 定义里 `GiftMessage`（`giftId`、`gift`、`repeatCount`、`comboCount`、`groupCount`…）和 `GiftStruct`（`image`、`diamondCount`、`name`…）都在；4.x 自己写 protobuf 读取（`codec/protobuf.dart`），加礼物只要按字段号读。但匿名网页端收不到 `WebcastGiftMessage`（E01.4 记录第 284 行、D01.5 README 第 26、54 行），样本 `S13-live` 里也没有，所以先要确认登录后能不能收到。
-- **AcFun**（D01.10）：负载用会话密钥加密；解密后（用样本里的会话密钥）的统计是 `CommonStateSignalDisplayInfo` 151、`AcfunStateSignalDisplayInfo`（香蕉总数）259、`CommonActionSignalLike` 15、`CommonActionSignalUserEnterRoom` 3、评论 1，没有礼物信号。礼物表在 `S07-live/frames.jsonl` 第 3 行（`gift/list` 的回答，`giftId` 49 处）。归档 v4 请求过这张表并上报礼物（`~/ref/swipe_world_archive/packages/live_danmaku/lib/src/sites/acfun.dart`），4.x 移植时没带上（`acfun.dart:510-513` 注释）。
+- **AcFun**（D01.10）：负载用会话密钥加密；解密后（用样本里的会话密钥）的统计是 `CommonStateSignalDisplayInfo` 151、`AcfunStateSignalDisplayInfo`（香蕉总数）259、`CommonActionSignalLike` 15、`CommonActionSignalUserEnterRoom` 3、评论 1，没有礼物信号。礼物表在 `S07-live/frames.jsonl` 第 3 行（`gift/list` 的回答，`giftId` 49 处）。归档 v4 请求过这张表并上报礼物（`~/ref/swipe_flow_archive/packages/live_danmaku/lib/src/sites/acfun.dart`），4.x 移植时没带上（`acfun.dart:510-513` 注释）。
 - **猫耳**：`MissevanGift` `missevan.dart:16`（钻石单价，10 钻 = 1 元）；样本 `S09-events` 有 1 条 `gift`/`send`。
 - **克拉克拉**：`KilakilaGift` `kilakila.dart:13`（红豆总价、`free`）；220 的连击中间帧（`isDoubleHit`）丢掉（`:314`）。
 - **niconico**：`NiconicoGift` `niconico.dart:80`（点数）；文字 `:452` 是“〇〇さんがギフト「…（100pt）」を贈りました”。
@@ -107,8 +107,8 @@
 
 | 编号 | 现状 | 位置 |
 |---|---|---|
-| F-1 | 礼物行：礼物图标（`AppIcons.chatGift`，第三色）+ 名字（次要色）+ 文字（第三色），一条礼物一行，不合并、不画礼物图、不显示价值；长按、双击没有动作 | `apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart:657-689` |
-| F-2 | 开关“在聊天列表显示礼物”（`showChatGifts`，默认开，A08.6 c3），在直播间“弹幕设置”和设置 → 弹幕的“弹幕列表”组；关掉时去掉已有的礼物行 | `packages/live_store/lib/src/settings/settings.dart:494-498`；`apps/swipe_world/lib/shared/danmaku/chat_list_settings.dart:68-74`；`room_controller.dart:266-268`、`:807-817`；文字 `zh.json:904-905` |
+| F-1 | 礼物行：礼物图标（`AppIcons.chatGift`，第三色）+ 名字（次要色）+ 文字（第三色），一条礼物一行，不合并、不画礼物图、不显示价值；长按、双击没有动作 | `apps/swipe_flow/lib/features/live_play/danmaku/chat_list.dart:657-689` |
+| F-2 | 开关“在聊天列表显示礼物”（`showChatGifts`，默认开，A08.6 c3），在直播间“弹幕设置”和设置 → 弹幕的“弹幕列表”组；关掉时去掉已有的礼物行 | `packages/live_store/lib/src/settings/settings.dart:494-498`；`apps/swipe_flow/lib/shared/danmaku/chat_list_settings.dart:68-74`；`room_controller.dart:266-268`、`:807-817`；文字 `zh.json:904-905` |
 | F-3 | 礼物不进飞行弹幕、不进多画面、不进录制、电视没有聊天列表 | `room_controller.dart:1131`、`:1148-1151`；`features/multiview/logic/multiview_controller.dart:1002`；`app/recording.dart:63`；`packages/live_record/lib/src/chat.dart:321` |
 | F-4 | 礼物不过过滤（屏蔽用户、屏蔽词、去重、年龄） | `packages/live_danmaku/lib/src/filters/message_filter.dart:105`；`room_controller.dart:1150` |
 | F-5 | 礼物和聊天共用 500 行 | `chat_feed.dart:107` |
@@ -121,8 +121,8 @@
 ## 5. 3.x 和上游
 
 - **3.x**：不上报、不显示平台礼物（见第 0 节第 7 条）。醒目留言：哔哩哔哩、斗鱼、虎牙（`v3.2.11:lib/core/danmaku/bilibili_danmaku.dart:415`、`douyu_danmaku.dart:146-148`、`huya_danmaku.dart:252`），醒目留言页，价格 `￥`。
-- **上游 swipe_world**（liuchuancong，`upstream/master`）：`11a47144e`（2026-10-03）照 4.x 加了哔哩哔哩的三种礼物，礼物当普通聊天进列表，先查屏蔽（`danmaku_controller.dart:230`），不触发特效；百度礼物同 4.x（`lib/shared/platforms/baidulive/baidu_live_danmaku.dart:244`）；酷狗 601 只回 ack（`kugou_live_link_danmaku.dart:330`）。**没有礼物的样式、合并和开关。**
-- **SwipeWorld_TV**：弹幕层只要聊天，礼物和进场只给列表（`lib/modules/live/playback/controllers/danmaku_session_controller.dart:111`）。
+- **上游 swipe_flow**（liuchuancong，`upstream/master`）：`11a47144e`（2026-10-03）照 4.x 加了哔哩哔哩的三种礼物，礼物当普通聊天进列表，先查屏蔽（`danmaku_controller.dart:230`），不触发特效；百度礼物同 4.x（`lib/shared/platforms/baidulive/baidu_live_danmaku.dart:244`）；酷狗 601 只回 ack（`kugou_live_link_danmaku.dart:330`）。**没有礼物的样式、合并和开关。**
+- **SwipeFlow_TV**：弹幕层只要聊天，礼物和进场只给列表（`lib/modules/live/playback/controllers/danmaku_session_controller.dart:111`）。
 - **media_core**：礼物不路由（`packages/media_core_danmaku/lib/src/danmaku_controller.dart:463-467`）。
 - **flame_barrage**：有一个连击计数的动画 `ComboAnimation`（`lib/src/animation/combo_animation.dart`：“ ×N”放大到 1.8 倍再回到 1，0.8 秒后淡出，同一连击来新数字时重新开始），可以借鉴连击数字的做法（不引入 Flame）。
 

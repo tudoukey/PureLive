@@ -2,7 +2,7 @@
 
 ## 背景
 
-- 来源：2026-10-07 docs v2 核对。D 组：应用内小窗和画中画的弹幕不用弹幕字体、不画应用自带的表情图（`compact_danmaku.dart:190`、`:204-213`），3.x 都有（[D03 说明](../README.md)“已知问题”）。V 组评估 [V01.5](../../../V-需求和反馈/V01-新功能提议/V01.5-小窗拖角改尺寸/README.md) 时发现：画中画两指拉大后弹幕不变大（`mini_window.dart:201` 缩放上限 1.0），上游 swipe_world `b2cca41c7`（2026-10-02“画中画弹幕随窗口放大成比例缩放”）把上限放到 2.0；这是现有行为的修正，拆到本任务。另：直播间同屏 48 条的上限没有测试（S、V、W 组）。
+- 来源：2026-10-07 docs v2 核对。D 组：应用内小窗和画中画的弹幕不用弹幕字体、不画应用自带的表情图（`compact_danmaku.dart:190`、`:204-213`），3.x 都有（[D03 说明](../README.md)“已知问题”）。V 组评估 [V01.5](../../../V-需求和反馈/V01-新功能提议/V01.5-小窗拖角改尺寸/README.md) 时发现：画中画两指拉大后弹幕不变大（`mini_window.dart:201` 缩放上限 1.0），上游 swipe_flow `b2cca41c7`（2026-10-02“画中画弹幕随窗口放大成比例缩放”）把上限放到 2.0；这是现有行为的修正，拆到本任务。另：直播间同屏 48 条的上限没有测试（S、V、W 组）。
 - 现象：
   1. 设置 → 弹幕 → 更换弹幕字体换成霞鹜文楷，直播间弹幕变了，离开直播间进小窗后弹幕又是系统字体。
   2. 哔哩哔哩直播间里飘过 `[笑哭]` 的表情图，到了小窗里变成文字 `[笑哭]`；开着“小窗弹幕纯文字”时这些代码也还在。
@@ -21,12 +21,12 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 小窗弹幕层：`apps/swipe_world/lib/features/live_play/mini/compact_danmaku.dart`（220 行）：`CompactDanmakuLayer`（`:24`），`_take`（`:101-128`：纯文字时 `withoutEmoteCodes(text, message.emotes 的代码)`（`:105`），改写成新的 `LiveMessage` 时丢了 `emotes`、`style` 等字段（`:107-116`））；`build`（`:151-219`）：读 13 个设置（`:152-171`），`CompactDanmakuMetrics.resolve`（`:182`）；`DanmakuOverlay(…)`（`:190`）**没有 `emotes:`**；`DanmakuLook(…)`（`:204-213`）**没有 `fontFamily`、`textOnly`**。用在 `mini/mini_player.dart:224`（应用内小窗、画中画、桌面小窗共用）。
-- 尺寸换算：`apps/swipe_world/lib/features/live_play/logic/mini_window.dart:191-226` `CompactDanmakuMetrics`：`resolve`（`:199`）`scale = autoScale ? (宽 / referenceWidth).clamp(0.65, 1.0) : 1.0`（`:201`），最小 10 号（`:203`、`minimumFontSize` `:216`），轨道高 `max(size × 1.8, size + 10).clamp(18.0, 44.0)`（`:208`），`referenceWidth = 350`（`:213`）。应用内小窗宽 `inAppMiniBase` 220～360（`:98`）。
+- 小窗弹幕层：`apps/swipe_flow/lib/features/live_play/mini/compact_danmaku.dart`（220 行）：`CompactDanmakuLayer`（`:24`），`_take`（`:101-128`：纯文字时 `withoutEmoteCodes(text, message.emotes 的代码)`（`:105`），改写成新的 `LiveMessage` 时丢了 `emotes`、`style` 等字段（`:107-116`））；`build`（`:151-219`）：读 13 个设置（`:152-171`），`CompactDanmakuMetrics.resolve`（`:182`）；`DanmakuOverlay(…)`（`:190`）**没有 `emotes:`**；`DanmakuLook(…)`（`:204-213`）**没有 `fontFamily`、`textOnly`**。用在 `mini/mini_player.dart:224`（应用内小窗、画中画、桌面小窗共用）。
+- 尺寸换算：`apps/swipe_flow/lib/features/live_play/logic/mini_window.dart:191-226` `CompactDanmakuMetrics`：`resolve`（`:199`）`scale = autoScale ? (宽 / referenceWidth).clamp(0.65, 1.0) : 1.0`（`:201`），最小 10 号（`:203`、`minimumFontSize` `:216`），轨道高 `max(size × 1.8, size + 10).clamp(18.0, 44.0)`（`:208`），`referenceWidth = 350`（`:213`）。应用内小窗宽 `inAppMiniBase` 220～360（`:98`）。
 - 直播间的做法（照抄）：`features/live_play/player/player_view.dart:212` `_emotes`，`initState` 里 `ref.read(emoteLibraryProvider)`、`tableOf(platform)`、空就 `load(platform).then(setState)`（`:229-237`），传 `emotes: _emotes`（`:486`）；字体和纯文字来自 `shared/danmaku/danmaku_settings.dart:11-28` 的 `danmakuLookOf`（`:12` 读 `danmakuFontFamilyName`，`:25` 默认值 → null，`:26` `textOnly`）。
-- 弹幕层：`apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`：`DanmakuLook.fontFamily`（`:63`）、`textOnly`（`:66`）、`emoteSize`（`:73`，1.3 × 字号、16～48）；`DanmakuOverlay.maxVisible` 默认 48（`:158`），只数远端（`:465-466`）；`emotes` 默认 `EmoteTable.empty`（`:164`）；切分 `chatSegments(message, widget.emotes)`（`:374`）。
+- 弹幕层：`apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart`：`DanmakuLook.fontFamily`（`:63`）、`textOnly`（`:66`）、`emoteSize`（`:73`，1.3 × 字号、16～48）；`DanmakuOverlay.maxVisible` 默认 48（`:158`），只数远端（`:465-466`）；`emotes` 默认 `EmoteTable.empty`（`:164`）；切分 `chatSegments(message, widget.emotes)`（`:374`）。
 - 设置：`Settings.pipDanmakuNoEmojiMode`、`pipDanmakuAutoScale`、`pipDanmakuFontSize` 等（`packages/live_store/lib/src/settings/settings.dart`，A08.1 README 有逐项）；`Settings.danmakuFontFamilyName`（`:515`）。
-- 测试：`apps/swipe_world/test/features/live_play/live_play_mini_window_test.dart:283-292`（c7：220 宽 10 号、三条轨道；360 宽 12 号；自己设小的照旧；关自动缩放不变；速度 × 0.65）；`apps/swipe_world/test/shared/danmaku_overlay_test.dart:231`（c7 排队，每帧最多 4 条）、`:266`（字体、纯文字、表情图）。
+- 测试：`apps/swipe_flow/test/features/live_play/live_play_mini_window_test.dart:283-292`（c7：220 宽 10 号、三条轨道；360 宽 12 号；自己设小的照旧；关自动缩放不变；速度 × 0.65）；`apps/swipe_flow/test/shared/danmaku_overlay_test.dart:231`（c7 排队，每帧最多 4 条）、`:266`（字体、纯文字、表情图）。
 
 ## 3.x 基线
 
@@ -43,7 +43,7 @@
 
 ## 范围
 
-- 可以改：`apps/swipe_world/lib/features/live_play/mini/compact_danmaku.dart`；`features/live_play/logic/mini_window.dart`（只改 `CompactDanmakuMetrics`）；`shared/danmaku/danmaku_settings.dart`（抽字体换算）；测试 `live_play_mini_window_test.dart`、`test/shared/danmaku_overlay_test.dart`；本文件夹。
+- 可以改：`apps/swipe_flow/lib/features/live_play/mini/compact_danmaku.dart`；`features/live_play/logic/mini_window.dart`（只改 `CompactDanmakuMetrics`）；`shared/danmaku/danmaku_settings.dart`（抽字体换算）；测试 `live_play_mini_window_test.dart`、`test/shared/danmaku_overlay_test.dart`；本文件夹。
 - 不能改：弹幕层 `danmaku_overlay.dart` 的行为（只加测试）；小窗弹幕设置的键名、默认值、范围；设置页（A08、A11.3）；小窗本身的尺寸和拖动（A07.8、V01.5）；多画面、电视；版本号、`assets/version.json`、`assets/releases.json`；签名配置。
 
 ## 方案和阶段
@@ -82,9 +82,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/D03.3` 或本机工作区；提交信息以 `[D03.3]` 开头（英文）；不推 master。
-- 提交前：`apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`apps/swipe_flow` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

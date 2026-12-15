@@ -23,11 +23,11 @@
 
 - `packages/live_ui/lib/src/theme/grid_columns.dart`：高度分档 `WindowHeightClass`（紧凑 <480、中等 480～899、展开 ≥900）和 `WindowClass`。“横屏手机” `isPhoneLandscape` = 高度紧凑并且宽 ≥600（和直播间原来的判断一样）；竖屏分屏 400×420、横着拿的手机再左右分屏（约 410×392）都不算。
 - `packages/live_ui/lib/src/widgets/window_layout.dart`（新）：`WindowClassScope`（应用在最外层放一个，按 `LayoutBuilder` 拿到的区域算分档，分档变了才通知下面重建）、`toolbarHeightOf`（矮时 48，否则 56）；`DisplayHinge`（铰链或半开的折痕，平放的折痕和摄像头挖孔不算）。
-- 9 处整屏读高度的标题栏改用 `WindowClassScope.toolbarHeightOf`：`settings_page_frame.dart`、`settings_tiles.dart`、`settings_page.dart`（两栏左边，用自己的 `LayoutBuilder` 约束）、`toolbox_page.dart`、`shield_page.dart`、`version_page.dart`、`release_history_view.dart`、`about_page.dart`、`tags_page.dart`。`grep -rn "sizeOf(context).height <" apps/swipe_world/lib packages/live_ui/lib` 为 0。
+- 9 处整屏读高度的标题栏改用 `WindowClassScope.toolbarHeightOf`：`settings_page_frame.dart`、`settings_tiles.dart`、`settings_page.dart`（两栏左边，用自己的 `LayoutBuilder` 约束）、`toolbox_page.dart`、`shield_page.dart`、`version_page.dart`、`release_history_view.dart`、`about_page.dart`、`tags_page.dart`。`grep -rn "sizeOf(context).height <" apps/swipe_flow/lib packages/live_ui/lib` 为 0。
 - 各写 480 的改成引用常量，数值不变：`roomCompactMaxHeight`（直播间，只改这一行和一个 `show` 引用）、`statusSideBySideHeight`、`playback_tiles.dart`、`recorder_page.dart`、`remote_receiver_page.dart`。
 - 判断方式变了的两处：多画面 `_arrangementOf` 和状态页横排改用 `isPhoneLandscape`。以前“矮并且宽大于高”就算横屏，宽 480～599 的矮窗口（横着拿的手机分屏）会进横屏排法；现在保持竖屏排法。状态页仍按窗口判断（A02.1 有意保留，`SliverFillRemaining` 里不能用 `LayoutBuilder`），读的是最外层的分档。
 - 折叠屏：小菜单排在按钮所在的那一半；`showAdaptivePanel` 的底部面板在开头那一半（横着的折痕在下半），侧边面板在末尾那一半；`showAppDialog` 用的是 Flutter 的 `showDialog`，本来就不跨铰链（加了测试）；设置和版本历史在书本姿势下按折痕分两栏，中间留铰链宽的空。首页网格没做铰链避让（见“留下的问题”）。
-- 测试：`packages/live_ui/test/window_layout_test.dart`（10 个）；`apps/swipe_world/test/window_sizes_test.dart` 第 1 组（分屏仍是底栏、各页标题栏 48，竖着 56，横屏手机是侧栏；折叠屏书本姿势设置分两半，平放时一页）；`multiview_page_test.dart` 加一个（400×420、410×392 不进横屏排法）。
+- 测试：`packages/live_ui/test/window_layout_test.dart`（10 个）；`apps/swipe_flow/test/window_sizes_test.dart` 第 1 组（分屏仍是底栏、各页标题栏 48，竖着 56，横屏手机是侧栏；折叠屏书本姿势设置分两半，平放时一页）；`multiview_page_test.dart` 加一个（400×420、410×392 不进横屏排法）。
 - 默认尺寸和字号下各页面的样子不变（全部测试照旧通过）。
 
 ## 第 2 阶段：字号上限
@@ -53,8 +53,8 @@
 
 ## 测试
 
-- 新增：`packages/live_ui/test/window_layout_test.dart` 10 个、`text_scale_test.dart` 3 个；`apps/swipe_world/test/window_sizes_test.dart` 15 个（高度分档 2、尺寸 × 字号 8 + 1、触控区域 4）；`multiview_page_test.dart` 加 1 个、改 1 个。
-- 全部测试：`live_ui` 209 个、`apps/swipe_world` 全部通过；`dart analyze --fatal-infos`、格式检查、`check_ui_structure.py`、`docs.py --check`、`owners.py --check` 通过。没跑 `gate.sh --all`，没打包。
+- 新增：`packages/live_ui/test/window_layout_test.dart` 10 个、`text_scale_test.dart` 3 个；`apps/swipe_flow/test/window_sizes_test.dart` 15 个（高度分档 2、尺寸 × 字号 8 + 1、触控区域 4）；`multiview_page_test.dart` 加 1 个、改 1 个。
+- 全部测试：`live_ui` 209 个、`apps/swipe_flow` 全部通过；`dart analyze --fatal-infos`、格式检查、`check_ui_structure.py`、`docs.py --check`、`owners.py --check` 通过。没跑 `gate.sh --all`，没打包。
 - 应用的全部测试从约 2.5 分钟变成约 12 分钟（1046 个），多出来的主要是尺寸 × 字号的 8 个用例（每个约 20 秒）和触控区域的 4 个。
 
 ## 真机要看的（K90）

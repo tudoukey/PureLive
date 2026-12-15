@@ -35,7 +35,7 @@ E07.1 建的和它依赖的：
 | `packages/live_core/lib/src/live_site.dart` | 工具调用的平台接口（`:30`～`:59`）和扩展 `resolvePlayUrls`（`:421`）、`discoverPlayQualities`（`:468`）、目录分页 `LiveSiteDirectoryPager`（`:375`） |
 | `packages/live_core/lib/src/play_line.dart`、`site_error.dart`、`links.dart` | 线路和租期、9 种错误、链接解析 |
 | `packages/live_net/lib/src/io_http.dart`、`proxy.dart`、`cookies.dart` | `IoLiveHttp`（`:17`）、`FixedProxyPolicy`（`proxy.dart:56`，按平台的代理）、`MemoryCookieVault`（`cookies.dart:15`） |
-| `apps/swipe_world/lib/app/platforms.dart` | 应用的工厂（`:135-188`）和弹幕表（`:196-239`）：工具照它的参数，不引用它 |
+| `apps/swipe_flow/lib/app/platforms.dart` | 应用的工厂（`:135-188`）和弹幕表（`:196-239`）：工具照它的参数，不引用它 |
 | `tools/gate/check_deps.py` | 已有 `tools/live_cli` 的依赖规则（`:34`）和纯 Dart 规则（`:41`） |
 
 测试：E07.1 的 `tools/live_cli/test/`（判定、容器识别、报告和脱敏、参数），全部不联网。
@@ -50,7 +50,7 @@ E07.1 建的和它依赖的：
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
 | 录样本的 `fixture capture` 不在 master | 归档 `v4-archive` 的 `tools/live_cli/lib/src/fixture/`；`fixtures/README.md` “录制” | 样本只能手工补录 | 以后另开任务取回（E07.1 只取回了探针和巡检） |
-| Twitch 在应用里走 Android 系统 TLS，电脑上的工具没有这个通道 | `apps/swipe_world/lib/app/platforms.dart:119-126` | 这两个平台的巡检结果可能是“被拒”而应用正常 | 报告单独标出；真机验证归 S02.4 |
+| Twitch 在应用里走 Android 系统 TLS，电脑上的工具没有这个通道 | `apps/swipe_flow/lib/app/platforms.dart:119-126` | 这两个平台的巡检结果可能是“被拒”而应用正常 | 报告单独标出；真机验证归 S02.4 |
 | 没有定期巡检的约定 | `docs/PROCESS.md` 第 12 节的维护表没有巡检这一行 | 巡检会被忘掉 | 写进本组报告：建议每两周一次、发布前一次，由维护者加进 PROCESS 第 12 节 |
 | 上一轮的临时程序和结果分散在各平台 record.md | 各平台 record.md“真实环境检查” | 下一轮没有基准可比 | E07.1 第 3 阶段的报告成为基准 |
 

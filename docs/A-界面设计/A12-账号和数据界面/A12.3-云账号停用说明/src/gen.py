@@ -3,7 +3,7 @@ page that replaces them.
 v3: lib/modules/auth/sign_in_page.dart + components/firebase_email_auth.dart
 (sign in), mine_page.dart ("我的"), user_manage_page.dart ("管理用户"), and the
 entry row in modules/backup/backup_page.dart:86-147. v4 now:
-apps/swipe_world/lib/features/auth/auth_page.dart. E-mail addresses are fake
+apps/swipe_flow/lib/features/auth/auth_page.dart. E-mail addresses are fake
 placeholders (example.com).
     python3 docs/ui/compare/U.10c/src/gen.py && python3 tools/ui/mock/render.py docs/ui/compare/U.10c/src/ --annotate"""
 import os

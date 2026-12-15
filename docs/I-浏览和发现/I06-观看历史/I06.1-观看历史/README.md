@@ -35,7 +35,7 @@
 
 ## 验证
 
-- 自动测试：现在 `apps/swipe_world/test/features/history/history_page_test.dart` 17 个（之后 A09.9、P02、F.5a 加的）；“没点‘应用’直接确认也采用”的用例是 `the limit dialog warns about removed entries and trims the history`（`:302`）。
+- 自动测试：现在 `apps/swipe_flow/test/features/history/history_page_test.dart` 17 个（之后 A09.9、P02、F.5a 加的）；“没点‘应用’直接确认也采用”的用例是 `the limit dialog warns about removed entries and trims the history`（`:302`）。
 - 真机：record.md 没有 K90 结果；S02.3（[记录](../../../S-质量和验证/S02-真机验证/S02.3-K90验证主流程/record.md)）看过观看记录的列表和点进房。刷新、筛选、保留数量没有真机记录（见[子分类说明](../README.md)“已知问题”）。
 
 ## 留下的问题

@@ -5,7 +5,7 @@
 - 参考：
   - v3：`lib/modules/live_play/dialogs/live_dlna_dialog.dart`（524 行）和它的测试 `test/live_dlna_dialog_test.dart`；v3 用的第三方包 `dlna_dart` 0.1.1（`lib/dlna.dart` 725 行、`lib/xmlParser.dart` 231 行）。归档分支 `legacy/` 下的这个文件和 `v3.2.11` 完全相同；
   - 归档 v4 的 `packages/live_cast`（没上线过，只作参考）；
-  - SwipeWorld_TV `4686b7df`、media_core：都没有投屏代码，没有可借鉴的修复。
+  - SwipeFlow_TV `4686b7df`、media_core：都没有投屏代码，没有可借鉴的修复。
 
 ## 做法
 

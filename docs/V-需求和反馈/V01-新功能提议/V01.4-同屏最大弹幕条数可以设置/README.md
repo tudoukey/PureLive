@@ -2,7 +2,7 @@
 
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：功能（新功能提议）
-- 来源：上游 SwipeWorld_TV `9a7bb104`（电视版弹幕设置加了“同屏最大弹幕条数”，0 表示按设备自动：弱机 40、富余 64，滑条 0～120、步长 5），W01.1 列为可借鉴的新功能；旧任务清单 T06e.5
+- 来源：上游 SwipeFlow_TV `9a7bb104`（电视版弹幕设置加了“同屏最大弹幕条数”，0 表示按设备自动：弱机 40、富余 64，滑条 0～120、步长 5），W01.1 列为可借鉴的新功能；旧任务清单 T06e.5
 - 旧编号：T06e.5
 - 相关：决定 D-026、D-018；弹幕设置生效 [D05](../../../D-弹幕/D05-弹幕设置生效/README.md)；飞行弹幕引擎 [D03](../../../D-弹幕/D03-飞行弹幕引擎/README.md)；设置界面 [A08.1](../../../A-界面设计/A08-弹幕界面/A08.1-弹幕列表和弹幕设置页/README.md)、[A08.5](../../../A-界面设计/A08-弹幕界面/A08.5-设置里的弹幕页/README.md)；任务书 [brief.md](brief.md)
 
@@ -14,7 +14,7 @@
 
 ## 3.x 和现状
 
-| 方面 | 3.x（`v3.2.11:lib/`） | 4.x 现在（`apps/swipe_world/lib/`） | 上游电视版 | 提议 |
+| 方面 | 3.x（`v3.2.11:lib/`） | 4.x 现在（`apps/swipe_flow/lib/`） | 上游电视版 | 提议 |
 |---|---|---|---|---|
 | 直播间画面 | `modules/live_play/widgets/video_player/video_controller_panel.dart:801`、`video_controller.dart:968`：`maxVisibleCount: 48` 写死 | `shared/danmaku/danmaku_overlay.dart:158`：`maxVisible = 48` 默认值；`features/live_play/player/player_view.dart:469` 没传，用默认；到上限时新的在队列里等（`_place` `:466`），队列最多 120 条（`maxPending` `:213`）、最多等 5 秒（`maxPendingAge` `:216`） | `lib/player/danmaku_config_builder.dart:65`：用户设了非 0 就用它，0 按设备（弱机 40、富余 64）；设置页滑条 0～120、步长 5（`features/settings/pages/danmaku_settings_section.dart:236-247`） | 新设置，默认 48；滑条 10～120、步长 2（或 5） |
 | 多画面 | `modules/multiview/multiview_page.dart:1309`：48 | `features/multiview/multiview_page.dart:878` 的 `DanmakuOverlay` 没传，48 | — | 是否跟着这个设置走，要用户选（格子小，建议另算：设置值 × 格子面积比例，或保持 48） |
@@ -40,12 +40,12 @@
 
 | 用处 | 文件 | 改之前 | 定稿 |
 |---|---|---|---|
-| 直播间画面（竖屏、全屏、宽屏、画中画里的主画面都是这一个） | `apps/swipe_world/lib/features/live_play/player/player_view.dart` 的 `_danmaku` | 不传 `maxVisible`，用 `DanmakuOverlay` 的默认 48 | 传新设置 |
-| 多画面（只有选中的那一格有弹幕） | `apps/swipe_world/lib/features/multiview/multiview_page.dart` 的弹幕 `Consumer` | 不传，48 | 传新设置（c4 选“跟设置”） |
-| 电视直播间 | `apps/swipe_world/lib/tv/room/tv_live_play_page.dart` 的 `_Picture` | 不传，48 | 传新设置（同一个画面弹幕，跟着走） |
-| 应用内小窗、系统画中画、桌面小窗的弹幕层 | `apps/swipe_world/lib/features/live_play/mini/compact_danmaku.dart` | 传 `pipDanmakuMaxVisibleCount`（默认 6，1～20） | 不变：小窗有自己的“最大同时显示数量”（3.x 就有） |
-| 设置页“小窗弹幕”的预览 | `apps/swipe_world/lib/features/settings/playback_tiles.dart` | 传 `pipDanmakuMaxVisibleCount` | 不变 |
-| 弹幕层本身 | `apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart` 的 `_place` | 平台弹幕数 ≥ 上限时不放，在队列里等（最多 120 条、5 秒）；本地弹幕不算 | 不变（规则照旧，只是上限从设置来） |
+| 直播间画面（竖屏、全屏、宽屏、画中画里的主画面都是这一个） | `apps/swipe_flow/lib/features/live_play/player/player_view.dart` 的 `_danmaku` | 不传 `maxVisible`，用 `DanmakuOverlay` 的默认 48 | 传新设置 |
+| 多画面（只有选中的那一格有弹幕） | `apps/swipe_flow/lib/features/multiview/multiview_page.dart` 的弹幕 `Consumer` | 不传，48 | 传新设置（c4 选“跟设置”） |
+| 电视直播间 | `apps/swipe_flow/lib/tv/room/tv_live_play_page.dart` 的 `_Picture` | 不传，48 | 传新设置（同一个画面弹幕，跟着走） |
+| 应用内小窗、系统画中画、桌面小窗的弹幕层 | `apps/swipe_flow/lib/features/live_play/mini/compact_danmaku.dart` | 传 `pipDanmakuMaxVisibleCount`（默认 6，1～20） | 不变：小窗有自己的“最大同时显示数量”（3.x 就有） |
+| 设置页“小窗弹幕”的预览 | `apps/swipe_flow/lib/features/settings/playback_tiles.dart` | 传 `pipDanmakuMaxVisibleCount` | 不变 |
+| 弹幕层本身 | `apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart` 的 `_place` | 平台弹幕数 ≥ 上限时不放，在队列里等（最多 120 条、5 秒）；本地弹幕不算 | 不变（规则照旧，只是上限从设置来） |
 
 ### 需要选的和选择（D-003，维护者按建议定）
 
@@ -71,11 +71,11 @@
 
 ## 验证（做了以后怎么验证）
 
-- 自动测试：`apps/swipe_world/test/shared/danmaku_overlay_test.dart` 现在没有上限的用例，要加“满 N 条后新的排队、有一条飞出后再进”“上限从设置读、改了以后新进的按新上限”；设置页测试加这一行（三处一样、搜索“同屏”能找到）。
+- 自动测试：`apps/swipe_flow/test/shared/danmaku_overlay_test.dart` 现在没有上限的用例，要加“满 N 条后新的排队、有一条飞出后再进”“上限从设置读、改了以后新进的按新上限”；设置页测试加这一行（三处一样、搜索“同屏”能找到）。
 - 真机：热门直播间把上限改成 10 和 120 各看 30 秒，画面上弹幕数量明显不同；改回 48。
 
 ## 留下的问题
 
 - 做不做（D-036 同意）、范围和步长、多画面、电视都已定（上一节）；实现在 D05.2。
-- 上游 swipe_world `a7783b525` 的“海量模式”不做（上一节）；以后有人要再提。
+- 上游 swipe_flow `a7783b525` 的“海量模式”不做（上一节）；以后有人要再提。
 - 本提议在 D05.2 真机看过、改“完成”以后改“完成”（PROCESS 第 6 节第 4 步）。

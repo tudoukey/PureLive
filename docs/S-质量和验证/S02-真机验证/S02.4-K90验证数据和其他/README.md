@@ -12,9 +12,9 @@
 
 ## 3.x 和现状
 
-| 功能点 | 3.x（`v3.2.11:lib/`，文件:行） | 4.x（`apps/swipe_world/lib/`） | 没验证的原因 | CHECKLIST |
+| 功能点 | 3.x（`v3.2.11:lib/`，文件:行） | 4.x（`apps/swipe_flow/lib/`） | 没验证的原因 | CHECKLIST |
 |---|---|---|---|---|
-| F-BAK-01～03 完整备份、仅关注、备份目录 | `plugins/backup_recovery_service.dart:13`、`:46`；`modules/backup/backup_page.dart:14`（每次备份都让用户选目录） | `features/backup/backup_page.dart`（读 3.x 的 `backupDirectory` `:86`）、`shared/backup/backup_files.dart:73` 的 `defaultBackupFolder`（没选过目录时：能写就用 `/storage/emulated/0/Download/SwipeWorld` `:76`，否则应用自己的外部目录）、`shared/backup/backup_data.dart:196` 的 `RestorePreview` | Android 11 起 `Download/SwipeWorld` 免权限写入没在真机试；恢复 3.x 备份的预览没在真机看 | 5.1 |
+| F-BAK-01～03 完整备份、仅关注、备份目录 | `plugins/backup_recovery_service.dart:13`、`:46`；`modules/backup/backup_page.dart:14`（每次备份都让用户选目录） | `features/backup/backup_page.dart`（读 3.x 的 `backupDirectory` `:86`）、`shared/backup/backup_files.dart:73` 的 `defaultBackupFolder`（没选过目录时：能写就用 `/storage/emulated/0/Download/SwipeFlow` `:76`，否则应用自己的外部目录）、`shared/backup/backup_data.dart:196` 的 `RestorePreview` | Android 11 起 `Download/SwipeFlow` 免权限写入没在真机试；恢复 3.x 备份的预览没在真机看 | 5.1 |
 | E06.1 网络电视和多画面进备份 | 3.x 的备份不含网络电视列表 | `shared/backup/backup_data.dart`（多画面会话 `:33`）、`shared/backup/backup_iptv.dart`（E06.1 第 5 条） | 只有单元测试 | 5.13 |
 | A12.3 云账号停用说明 | 3.x 有云账号登录（`v3.2.11:lib/modules/auth/`） | `features/auth/auth_page.dart`：从备份与恢复进的“云端账号（已停用）”说明页 | 静态页，没在真机点过 | 5.12 |
 | F-BAK-04 WebDAV | `modules/web_dav/web_dav_page.dart:12`、`web_dav_controller.dart:50` | `features/web_dav/`（J04.1 加了 Digest 认证 `web_dav_auth.dart:18`、`:127`） | 没连过真实服务器 | 5.2 |
@@ -62,7 +62,7 @@
 ## 验证
 
 - 本任务本身就是真机验证；步骤和期望在 [brief.md](brief.md)，结果写进 `verify.md` 和 CHECKLIST。
-- 自动测试：无新增。各功能的测试在原任务里（例：`apps/swipe_world/test/features/backup/`、`test/features/web_dav/`、`test/features/remote_receiver/remote_sync_test.dart`、`test/features/version/update_dialogs_test.dart`、`packages/live_danmaku/test/` 的各平台用例）。
+- 自动测试：无新增。各功能的测试在原任务里（例：`apps/swipe_flow/test/features/backup/`、`test/features/web_dav/`、`test/features/remote_receiver/remote_sync_test.dart`、`test/features/version/update_dialogs_test.dart`、`packages/live_danmaku/test/` 的各平台用例）。
 
 ## 留下的问题
 

@@ -1,7 +1,7 @@
 # I05.1 页面：搜索
 
 - 日期：2026-10-01
-- 目标：`apps/swipe_world/lib/features/search/`（路由 `RoutePath.kSearch`、`RoutePath.kWebSearch`，类名 `SearchPage` 和构造参数不变）
+- 目标：`apps/swipe_flow/lib/features/search/`（路由 `RoutePath.kSearch`、`RoutePath.kWebSearch`，类名 `SearchPage` 和构造参数不变）
 - v3 来源：标签 `v3.2.11` 的 `lib/modules/search/`（10 个文件，2331 行：`search_controller.dart` 654、`search_page.dart` 370、`search_capability.dart` 164、`search_platform_strip.dart` 105、`search_ranking.dart` 69、`web_search_controller.dart` 550、`web_search_page.dart` 215、`web_search_room_parser.dart` 186、两个 binding）
 - 用到的模块：E04.1（`LinkParser` 链接解析）、E/M4.U（各平台 `searchRooms`、`searchAnchors`、`LiveSearchPaginationPolicy`、`LiveCancellableSearch`）、J02.1（设置、关注、`MetaStore`）、A01.1（`RoomCard`、`AppStatusView`、`PlatformLogo`、滚动）、I01.1（provider、`AppNavigator`、`i18n`）
 
@@ -106,7 +106,7 @@ v3 没有的：主播搜索、搜索历史、粘贴链接直接进房、粘贴�
 
 ## 测试
 
-`apps/swipe_world/test/search_test.dart`，12 个（加速流程，只覆盖主要路径）：
+`apps/swipe_flow/test/search_test.dart`，12 个（加速流程，只覆盖主要路径）：
 
 - 能力表（3）：所有平台都有条目，YY、TwitCasting 只搜直播中（A-5），主播搜索平台，网页搜索地址与能力一致；排序和筛选（直播 > 回放 > 未开播，隐藏未开播保留回放）；卡片转换（观众数简写、受限标签、`//` 图片地址、空昵称用平台名）。
 - 模型（3）：全平台合并排序、失败平台记名、只有能翻页的平台再请求、没有新结果后停止；超时算失败、换平台搜索草稿、草稿为空时清空；主播模式只搜支持的平台、单个不支持的平台给出说明。
@@ -114,4 +114,4 @@ v3 没有的：主播搜索、搜索历史、粘贴链接直接进房、粘贴�
 - 页面（4，假平台 + `LiveStore.memory`）：搜索出卡片和失败横幅、点卡片进房、长按菜单关注写进关注列表、回到初始状态显示历史；粘贴链接（中文标点结尾）直接进房且不发搜索；主播模式列出主播并进房、不支持的平台的空状态；网页搜索用浏览器打开该平台的地址。
 - 网页搜索路由（1）：v3 参数格式、非 http(s) 和带用户信息的地址被拒、打开系统浏览器。
 
-`flutter analyze`（apps/swipe_world）没有问题；`i18n_test.dart` 照常通过（中英文都加了同样的 56 个键）。
+`flutter analyze`（apps/swipe_flow）没有问题；`i18n_test.dart` 照常通过（中英文都加了同样的 56 个键）。

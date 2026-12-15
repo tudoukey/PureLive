@@ -3,7 +3,7 @@
 - 状态：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 范围：竖屏全屏里中间一竖条上下滑换到列表里的下一个或上一个直播间：手势分区、拖动时下一个直播间的预览、松手判定、同一个页面和播放器里换台，以及设置“竖屏全屏上下滑换台”和进直播间时带上的列表
 - 来源：[A07.2](../A07.2-竖屏流和竖屏全屏/README.md) 的 c14（候选 C-9，选择 X1 选 A，用户 2026-10-01 确认）当时没做，A07.2 [记录](../A07.2-竖屏流和竖屏全屏/record.md)“没做的”第 1 条；原来写在 A07.2 README 末尾的一节挪到这里
-- 对应：[specs/UI.md](../../../specs/UI.md) 第 14 节候选 C-9、附录 A 第 5 条（底部上滑仍回面板）；参照电视版（SwipeWorld_TV）上下键换台；相关决定 D-003
+- 对应：[specs/UI.md](../../../specs/UI.md) 第 14 节候选 C-9、附录 A 第 5 条（底部上滑仍回面板）；参照电视版（SwipeFlow_TV）上下键换台；相关决定 D-003
 - 评审页：没有单独的评审页；设计是 A07.2 评审页“需要你选的”X1 和“改了什么”c14 两节，图是 A07.2 的 [v4-swipe-zones.jpg](../A07.2-竖屏流和竖屏全屏/v4-swipe-zones.jpg)、[v4-swipe.jpg](../A07.2-竖屏流和竖屏全屏/v4-swipe.jpg)（源文件在 A07.2 的 `src/`）
 - 旧编号：U.2b2、T05h.1
 
@@ -22,7 +22,7 @@
 - 竖屏全屏里的上下滑只有两种：左半边调亮度、右半边调音量（`modules/live_play/widgets/video_player/video_controller_panel.dart:851-902`），屏幕最下面 96 内上滑回到面板（`:904-930`）。
 - 换直播间只有“切换直播间”按钮（`video_controller_panel.dart:394-397`）：关注里正在播的、回放、观看记录三个列表（`dialogs/play_other.dart:41-50`），点了在同一个页面里换（`play_other.dart:259-266` → `controllers/live_play_controller.dart:884-930` 的 `switchRoom`：关掉播放器、换弹幕、重新加载）。
 - 竖屏直播的设置（`common/services/settings/player_settings_controller.dart:54-70`）里没有换台开关；翻译里也没有“换台”“上下滑”的句子（只有多画面的“换台” `multiview_change_room`）。
-- 电视（SwipeWorld_TV，v4 `tv/room/tv_live_play_page.dart:214-238`）：上下键在进来时的列表里换台，按住连按 300 毫秒内合成一次，到头回到开头。
+- 电视（SwipeFlow_TV，v4 `tv/room/tv_live_play_page.dart:214-238`）：上下键在进来时的列表里换台，按住连按 300 毫秒内合成一次，到头回到开头。
 
 **设计时 v4 的样子**（2026-10-02，当时的行号）：
 
@@ -80,7 +80,7 @@
 |---|---|
 | Android 手机 | 本设计（只在竖屏全屏） |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 没有竖屏全屏，不适用；设置行只在手机上显示 |
-| 电视 | 本来就是上下键换台（SwipeWorld_TV），顺序规则照它 |
+| 电视 | 本来就是上下键换台（SwipeFlow_TV），顺序规则照它 |
 | 苹果平台差异 | iPhone 同 Android（没有构建）；底部上滑区域避开主屏指示条（A18.1） |
 
 ## 待选和决定
@@ -94,8 +94,8 @@
 
 | 编号 | 做到 | 现在的代码和说明 |
 |---|---|---|
-| c1 | ✅ | `apps/swipe_world/lib/routes/route_args.dart:32` 的 `LiveRoomArgs(room, playlist)`；`routes/app_navigator.dart:117` 的 `liveRoomArguments`（只留平台可用、有房间号的；除了当前房间没有别的就只传 `LiveRoom`）。关注：当前分组（含“未开播”的行）；热门和分区房间：`shared/rooms/room_grid.dart` 的 `RoomFeedView` 已加载的全部房间；搜索：房间结果（主播结果不带） |
-| c2 | ✅ | `packages/live_store/lib/src/settings/settings.dart:374` 的 `portraitFullscreenSwipeSwitch`（`player` 节，默认 `false`，随备份）；设置行 `apps/swipe_world/lib/features/settings/settings_catalog.dart:978`（`portrait_swipe`，只在手机上显示，“恢复默认”也会关掉） |
+| c1 | ✅ | `apps/swipe_flow/lib/routes/route_args.dart:32` 的 `LiveRoomArgs(room, playlist)`；`routes/app_navigator.dart:117` 的 `liveRoomArguments`（只留平台可用、有房间号的；除了当前房间没有别的就只传 `LiveRoom`）。关注：当前分组（含“未开播”的行）；热门和分区房间：`shared/rooms/room_grid.dart` 的 `RoomFeedView` 已加载的全部房间；搜索：房间结果（主播结果不带） |
+| c2 | ✅ | `packages/live_store/lib/src/settings/settings.dart:374` 的 `portraitFullscreenSwipeSwitch`（`player` 节，默认 `false`，随备份）；设置行 `apps/swipe_flow/lib/features/settings/settings_catalog.dart:978`（`portrait_swipe`，只在手机上显示，“恢复默认”也会关掉） |
 | c3 | ✅ | `features/live_play/logic/room_layout.dart:197` 的 `pictureDragAt`（三等分或左右两半）；`player/player_gestures.dart:143-169` 先判断最下面 96，再看三等分；锁定时整层手势关闭；只在 `RoomDisplay.portraitFullscreen`、手机、开关开、列表至少两个时有（`live_play_page.dart:1006-1018`） |
 | c4 | ✅ | `player/room_swipe.dart`：`RoomSwipeController`（`:18`，拖动、松手判定、220 毫秒移出或弹回）、`RoomSwipeStage`（`:142`，整块播放器 `Transform.translate`）、`RoomSwipePreview`（`:225`）；判定 `room_layout.dart:208` 的 `swipeSwitchStep`：距离 ≥ 屏幕高 1/3，或速度 ≥800 且拖了 ≥48；反方向快甩不换；顺序 `logic/room_playlist.dart:9` 的 `RoomPlaylist`（首尾相接，进来的房间不在列表里时放在最前） |
 | c5 | ✅ | `live_play_page.dart:360` 的 `_switchRoom`：新建这个直播间的 `RoomRuntime` 但沿用旧的 `PlaybackSession`；旧的停完（`_handover` 排队）新的才 `start()`；页面不变，留在竖屏全屏；属于这个直播间的部分用新的 key 重建（`_roomEpoch`）；换到横屏直播用 `PicturePresentation.ambient`；观看记录照常每个直播间记一条 |
@@ -108,6 +108,6 @@
 
 **验证**
 
-- 自动测试：`apps/swipe_world/test/features/live_play/room_swipe_test.dart`（新，9 个：路由参数、列表顺序、首尾相接、三等分和两半、松手判定、上滑下一个和下滑上一个、同一个 `PlaybackSession` 和同一个页面、停止没做完时连滑两次只有最后一个开始、拖动预览、开关关和没有列表时不换台、换到横屏直播仍是竖屏全屏）；`favorite_test.dart` +1、`search_test.dart` +1、`popular_test.dart`、`areas_test.dart` 加断言；`settings_playback_test.dart` 竖屏页的行顺序（新加一行）；当时 `apps/swipe_world` 722 个全部通过。
+- 自动测试：`apps/swipe_flow/test/features/live_play/room_swipe_test.dart`（新，9 个：路由参数、列表顺序、首尾相接、三等分和两半、松手判定、上滑下一个和下滑上一个、同一个 `PlaybackSession` 和同一个页面、停止没做完时连滑两次只有最后一个开始、拖动预览、开关关和没有列表时不换台、换到横屏直播仍是竖屏全屏）；`favorite_test.dart` +1、`search_test.dart` +1、`popular_test.dart`、`areas_test.dart` 加断言；`settings_playback_test.dart` 竖屏页的行顺序（新加一行）；当时 `apps/swipe_flow` 722 个全部通过。
 - 真机：没有在 K90 上看过。记录里列的 8 条要看的（开关、从各列表进、跟手预览、三分之一、快甩、连续快滑、滑到未开播的直播间、换到横屏直播、左右三分之一和底部上滑、链接进来的不能滑、返回后小窗是最后看的那个、拖动帧时间）还没有人做。
 - 留下的问题和去向：真机验证 → 和 A07.10～A07.13 的真机一起补（登记表问题，见子分类 README 路线第 1 条）；拖动手感（弹簧、橡皮筋）→ A03.3。

@@ -7,8 +7,8 @@
 ## 范围
 
 - 包括：
-  - **通知和电池优化**：`PermissionsPlugin.kt`（通道 `swipe_world/permissions`）和 Dart 一侧 `platform/system_permissions.dart`、`shared/permission_prompts.dart`（`BackgroundPermissions`、`RecordingPermissionPrompts`、`showPermissionDialog`）；设置开关的守门 `switchGateProvider`（`features/settings/playback_tiles.dart:72`）。
-  - **本地网络（Android 17）**和**安装未知应用**：`SystemAccessPlugin.kt`（通道 `swipe_world/system_access`）和 `platform/system_access.dart`（`SystemAccess`、`ensureLocalNetworkFor`、`LocalNetworkGuard`）；四个使用方：局域网代理（启动时和改代理设置后）、设备同步、投屏搜索、局域网直播源（直播间、多画面）。
+  - **通知和电池优化**：`PermissionsPlugin.kt`（通道 `swipe_flow/permissions`）和 Dart 一侧 `platform/system_permissions.dart`、`shared/permission_prompts.dart`（`BackgroundPermissions`、`RecordingPermissionPrompts`、`showPermissionDialog`）；设置开关的守门 `switchGateProvider`（`features/settings/playback_tiles.dart:72`）。
+  - **本地网络（Android 17）**和**安装未知应用**：`SystemAccessPlugin.kt`（通道 `swipe_flow/system_access`）和 `platform/system_access.dart`（`SystemAccess`、`ensureLocalNetworkFor`、`LocalNetworkGuard`）；四个使用方：局域网代理（启动时和改代理设置后）、设备同步、投屏搜索、局域网直播源（直播间、多画面）。
   - **存储（录制目录）**：`RecorderPlugin.kt` 的 `storageGranted`、`requestStorage`（Android 11+ 所有文件访问，10 及以下读写存储），Dart 的 `androidStorageAccess`（`platform/recording_platform.dart:322`）。
   - 清单里的权限声明（`AndroidManifest.xml:4-30`）和请求码的分配。
 - 不包括（归哪里）：
@@ -23,7 +23,7 @@
 
 - **打开“后台播放”或“新直播间自动助眠”**（设置 → 视频）：通知没开时先弹说明“需要通知权限”（取消 / 去开启）→ 系统框；拒绝时开关保持关、不变红。永久拒绝（拒绝两次，或系统设置里关了）时说明框换成“通知权限已关闭”+“去设置”，从系统设置回来自动再查一次，开了就打开开关。接着问电池优化（说明 → 系统的“允许后台运行”框），不给也照样打开开关（同 3.x）。
 - **第一次开始录制而通知关着**：在前台时说明一次（meta `permission.recordingNotifications` 记住），不等它就开始录。**录制目录要写公共目录而没有所有文件权限**：先说明，确定后跳系统的“所有文件访问”页，取消就不跳。
-- **本地网络（Android 17，K90 就是）**：代理指向局域网（例如电脑上的 Clash）时，启动后和改完代理设置 1 秒后申请，一次运行只问一次，拒绝时提示“未获得「本地网络」权限，局域网代理（如电脑上的 Clash）无法连接。请在系统设置 → 应用 → 刷界 → 权限中允许。”；投屏每次搜索前申请，拒绝提示“……无法搜索投屏设备……”；直播地址是局域网地址时先申请，拒绝提示“……局域网里的直播源……无法连接……”；设备同步开始前申请，拒绝时提示的是局域网代理那句（3.x 也是，见已知问题）。Android 16 及以下直接当已允许。
+- **本地网络（Android 17，K90 就是）**：代理指向局域网（例如电脑上的 Clash）时，启动后和改完代理设置 1 秒后申请，一次运行只问一次，拒绝时提示“未获得「本地网络」权限，局域网代理（如电脑上的 Clash）无法连接。请在系统设置 → 应用 → 刷流 → 权限中允许。”；投屏每次搜索前申请，拒绝提示“……无法搜索投屏设备……”；直播地址是局域网地址时先申请，拒绝提示“……局域网里的直播源……无法连接……”；设备同步开始前申请，拒绝时提示的是局域网代理那句（3.x 也是，见已知问题）。Android 16 及以下直接当已允许。
 - **安装更新包**：版本页“下载并安装”前查“安装未知应用”，没有就打开系统页（I01.3、Y02）。
 
 内部怎么工作：
@@ -48,25 +48,25 @@
 
 | 文件 | 职责 |
 |---|---|
-| `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/PermissionsPlugin.kt`（205 行） | 通道 `swipe_world/permissions`；请求码 `NOTIFICATION_REQUEST` 20261001、`BATTERY_REQUEST` 20261002（:43-44）；`SharedPreferences` `swipe_world_permissions` 的 `notificationsAsked`（:45-46）；`notificationsAllowed`（:77，Android 13+ 先看运行时权限，再看 `areNotificationsEnabled`）、`notificationState`（:91）、`requestNotifications`（:107）、`batteryUnrestricted`（:127）、`requestBatteryUnrestricted`（:133，厂商去掉了这个框时回答 false）、`openNotificationSettings`（:149，先通知设置页再应用详情）；结果回调（:166-185） |
-| `.../SystemAccessPlugin.kt`（143 行） | 通道 `swipe_world/system_access`：`canInstallPackages`（:88）、`openInstallSettings`（:93）、`localNetworkGranted`（:106，API < 37 返回 true）、`requestLocalNetwork`（:118，同时只允许一个请求）、请求码 20261003（:42）；Activity 分离时把挂着的请求按当前状态回答（:70-75）。另有 `sensorLandscape`（:112，属 O05） |
+| `apps/swipe_flow/android/app/src/main/kotlin/com/mystyle/swipeflow/PermissionsPlugin.kt`（205 行） | 通道 `swipe_flow/permissions`；请求码 `NOTIFICATION_REQUEST` 20261001、`BATTERY_REQUEST` 20261002（:43-44）；`SharedPreferences` `swipe_flow_permissions` 的 `notificationsAsked`（:45-46）；`notificationsAllowed`（:77，Android 13+ 先看运行时权限，再看 `areNotificationsEnabled`）、`notificationState`（:91）、`requestNotifications`（:107）、`batteryUnrestricted`（:127）、`requestBatteryUnrestricted`（:133，厂商去掉了这个框时回答 false）、`openNotificationSettings`（:149，先通知设置页再应用详情）；结果回调（:166-185） |
+| `.../SystemAccessPlugin.kt`（143 行） | 通道 `swipe_flow/system_access`：`canInstallPackages`（:88）、`openInstallSettings`（:93）、`localNetworkGranted`（:106，API < 37 返回 true）、`requestLocalNetwork`（:118，同时只允许一个请求）、请求码 20261003（:42）；Activity 分离时把挂着的请求按当前状态回答（:70-75）。另有 `sensorLandscape`（:112，属 O05） |
 | `.../RecorderPlugin.kt`（242 行） | `storageGranted`（:163，Android 11+ `isExternalStorageManager`）、`requestStorage`（:173，先本应用的所有文件访问页，没有就总列表页；10 及以下申请读写存储）；请求码 20260907 |
-| `apps/swipe_world/android/app/src/main/AndroidManifest.xml` | `POST_NOTIFICATIONS`（:8）、`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`（:28）、`WRITE_EXTERNAL_STORAGE`（≤29）、`READ_EXTERNAL_STORAGE`（≤32）、`MANAGE_EXTERNAL_STORAGE`（:12-16）、`ACCESS_LOCAL_NETWORK`（:21）、`REQUEST_INSTALL_PACKAGES`（:25）、`READ_MEDIA_AUDIO`/`VIDEO`（:29-30，照 3.x 声明，4.x 没有申请它们的代码） |
-| `apps/swipe_world/lib/platform/system_permissions.dart`（74 行） | `NotificationPermission`（granted / askable / blocked）、`SystemPermissions`（:26）：非 Android 或原生出错时一律当允许 |
-| `apps/swipe_world/lib/shared/permission_prompts.dart`（217 行） | `showPermissionDialog`（:30，通用说明框）、`nextResume`（:49）、`BackgroundPermissions`（:72，`confirm` :85）、`RecordingPermissionPrompts`（:146：`notificationsOnce` :168、`explainStorage` :207） |
-| `apps/swipe_world/lib/platform/system_access.dart`（125 行） | `SystemAccess`（:12，非 Android 一律允许，测试用 `debugCall`）、`isLocalNetworkUrl`（:47）、`ensureLocalNetworkFor`（:56）、`LocalNetworkGuard`（:67，settle 1 秒，`_asked` 一次运行只问一次） |
-| `apps/swipe_world/lib/features/settings/playback_tiles.dart` | `switchGateProvider`（:72，默认用 `BackgroundPermissions`）、开关守门的结果 `SwitchGateResult`（取消时 `cancelled`，开关不变红） |
+| `apps/swipe_flow/android/app/src/main/AndroidManifest.xml` | `POST_NOTIFICATIONS`（:8）、`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`（:28）、`WRITE_EXTERNAL_STORAGE`（≤29）、`READ_EXTERNAL_STORAGE`（≤32）、`MANAGE_EXTERNAL_STORAGE`（:12-16）、`ACCESS_LOCAL_NETWORK`（:21）、`REQUEST_INSTALL_PACKAGES`（:25）、`READ_MEDIA_AUDIO`/`VIDEO`（:29-30，照 3.x 声明，4.x 没有申请它们的代码） |
+| `apps/swipe_flow/lib/platform/system_permissions.dart`（74 行） | `NotificationPermission`（granted / askable / blocked）、`SystemPermissions`（:26）：非 Android 或原生出错时一律当允许 |
+| `apps/swipe_flow/lib/shared/permission_prompts.dart`（217 行） | `showPermissionDialog`（:30，通用说明框）、`nextResume`（:49）、`BackgroundPermissions`（:72，`confirm` :85）、`RecordingPermissionPrompts`（:146：`notificationsOnce` :168、`explainStorage` :207） |
+| `apps/swipe_flow/lib/platform/system_access.dart`（125 行） | `SystemAccess`（:12，非 Android 一律允许，测试用 `debugCall`）、`isLocalNetworkUrl`（:47）、`ensureLocalNetworkFor`（:56）、`LocalNetworkGuard`（:67，settle 1 秒，`_asked` 一次运行只问一次） |
+| `apps/swipe_flow/lib/features/settings/playback_tiles.dart` | `switchGateProvider`（:72，默认用 `BackgroundPermissions`）、开关守门的结果 `SwitchGateResult`（取消时 `cancelled`，开关不变红） |
 | 本地网络的使用方 | `app/startup.dart:76`（`LocalNetworkGuard` 启动）；`features/live_play/logic/room_controller.dart:489`（取流）；`features/multiview/logic/multiview_controller.dart:590`；`features/live_play/dialogs/stream_dialogs.dart:336`（投屏搜索）；`features/remote_receiver/remote_sync_service.dart:180`（设备同步） |
 
 测试：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/swipe_world/test/shared/permission_prompts_test.dart`（7 个） | 已允许不问；通知和电池两个说明（通用对话框布局）；取消、拒绝、电池不阻止；永久拒绝去设置后回来再查；`switchGateProvider` 的映射；录制的通知说明（只在前台、只一次）；所有文件权限先说明、取消不跳 |
-| `apps/swipe_world/test/services_test.dart` | 局域网代理只问一次（:336）；局域网直播源先申请、拒绝时提示（:366） |
-| `apps/swipe_world/test/features/live_play/live_play_more_test.dart`、`live_play_more_page_test.dart` | 局域网源打开前先申请（`live_play_more_test.dart:214`）；投屏搜索前先申请（`live_play_more_page_test.dart:233`） |
-| `apps/swipe_world/test/platform/system_surfaces_test.dart` | 各插件的请求码全应用唯一 |
-| `apps/swipe_world/test/features/settings/settings_playback_test.dart` | 取消说明后开关不打开、不变红 |
+| `apps/swipe_flow/test/shared/permission_prompts_test.dart`（7 个） | 已允许不问；通知和电池两个说明（通用对话框布局）；取消、拒绝、电池不阻止；永久拒绝去设置后回来再查；`switchGateProvider` 的映射；录制的通知说明（只在前台、只一次）；所有文件权限先说明、取消不跳 |
+| `apps/swipe_flow/test/services_test.dart` | 局域网代理只问一次（:336）；局域网直播源先申请、拒绝时提示（:366） |
+| `apps/swipe_flow/test/features/live_play/live_play_more_test.dart`、`live_play_more_page_test.dart` | 局域网源打开前先申请（`live_play_more_test.dart:214`）；投屏搜索前先申请（`live_play_more_page_test.dart:233`） |
+| `apps/swipe_flow/test/platform/system_surfaces_test.dart` | 各插件的请求码全应用唯一 |
+| `apps/swipe_flow/test/features/settings/settings_playback_test.dart` | 取消说明后开关不打开、不变红 |
 
 ## 3.x 基线
 
@@ -95,8 +95,8 @@
 
 ## 测试和验证
 
-- 自动测试：`cd apps/swipe_world && flutter test test/shared/permission_prompts_test.dart test/services_test.dart test/platform/system_surfaces_test.dart`。系统框、权限状态、AppOps 只能在真机看。
-- 真机：[CHECKLIST](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 1 节第 10 条（后台播放的权限）、第 5 节第 8 条（本地网络）。重置权限：`adb shell pm revoke com.tudoukey.swipeworld.v4dev android.permission.POST_NOTIFICATIONS`、`… android.permission.ACCESS_LOCAL_NETWORK`；清掉“不再询问”：`adb shell pm clear-permission-flags com.tudoukey.swipeworld.v4dev <权限> user-set user-fixed`；电池：`adb shell dumpsys deviceidle whitelist -com.tudoukey.swipeworld.v4dev`。
+- 自动测试：`cd apps/swipe_flow && flutter test test/shared/permission_prompts_test.dart test/services_test.dart test/platform/system_surfaces_test.dart`。系统框、权限状态、AppOps 只能在真机看。
+- 真机：[CHECKLIST](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 1 节第 10 条（后台播放的权限）、第 5 节第 8 条（本地网络）。重置权限：`adb shell pm revoke com.tudoukey.swipeflow.v4dev android.permission.POST_NOTIFICATIONS`、`… android.permission.ACCESS_LOCAL_NETWORK`；清掉“不再询问”：`adb shell pm clear-permission-flags com.tudoukey.swipeflow.v4dev <权限> user-set user-fixed`；电池：`adb shell dumpsys deviceidle whitelist -com.tudoukey.swipeflow.v4dev`。
 
 ## 路线
 

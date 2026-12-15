@@ -62,7 +62,7 @@
 
 - `RecordMerger.merge` 只读日志和退出码（`packages/live_record/lib/src/merge.dart:131-148`），不读 `FfmpegExecution.statistics`（`ffmpeg.dart:22`）。
 - 录制器合并时只把任务改成 `processing`（`recorder.dart:720`、`:769`、`:962`、`:1248`），任务没有进度。
-- 状态卡“正在整理文件”只有转圈和说明（`apps/swipe_world/lib/shared/record/record_status_card.dart:401-416`），录制面板和录制中心共用这张卡。
+- 状态卡“正在整理文件”只有转圈和说明（`apps/swipe_flow/lib/shared/record/record_status_card.dart:401-416`），录制面板和录制中心共用这张卡。
 
 ### 差别和根因
 
@@ -87,7 +87,7 @@ INVENTORY 里 F-REC-13 写 v3“界面显示百分比”，实际 v3 只发事�
 ## 测试和验证
 
 - `live_record`：哔哩哔哩游客样本走录制解析器是“超清”；列表只有“原画”、平台给 250 时记“超清”并算受限（改之前失败）；平台没确认时是“原画?”；整个录制器跑一遍只提示一次；合并进度从假 FFmpeg 的统计算出，单调、到 100%；录制器把进度写到任务、结束后清掉。
-- `apps/swipe_world`：状态卡在合并时显示百分比和进度条；提示文字。
+- `apps/swipe_flow`：状态卡在合并时显示百分比和进度条；提示文字。
 - K90：TASKS 第 5 节 5.3 第 1 条（停止后看“正在整理文件”的百分比）；另加：游客录哔哩哔哩，面板、通知、录制中心写平台实际给的清晰度，开始后弹一次“平台实际返回 …”。
 
 ## 风险和性能
@@ -111,7 +111,7 @@ INVENTORY 里 F-REC-13 写 v3“界面显示百分比”，实际 v3 只发事�
   - c2：`RecordNoticeKind.qualityLimited`（`recorder.dart:57-59`），FFmpeg 开始写之后发，每次录制只发一次（`_Runtime.qualityNoticed`，`:480-483`）；文字键 `record_quality_limited_to`。
   - c3：`RecordMerger.merge(onProgress:)` 读 FFmpeg 统计，`mergeProgress` 照 3.x 算（`merge.dart:137-151`、`:203-219`），0～0.99 只增不减，改名成功后报 1。
   - c4：`RecordTask.mergeProgress`（`task.dart:308`，只在内存、不进 JSON）；`_mergePending`（`recorder.dart:821-839`）按各尝试源文件字节加权合成，整数百分比变了才通知界面，结束清成 null。
-  - c5：`apps/swipe_world/lib/shared/record/record_status_card.dart` 的“正在整理文件”：标题右边百分比、下面一条进度条（`:445`），FFmpeg 还没报进度时进度条来回走。
+  - c5：`apps/swipe_flow/lib/shared/record/record_status_card.dart` 的“正在整理文件”：标题右边百分比、下面一条进度条（`:445`），FFmpeg 还没报进度时进度条来回走。
 - 偏差：无（“需要选的”按 A 做）。直播间播放遇到“确认的编号不在列表里”仍显示“原画?”，不在本任务目录，见下。
 - 测试：`live_record` 新增 9 个（`applied_quality_test.dart` 6、`merge_progress_test.dart` 3，共 43 个）；应用新增 1 个、改 3 个，当时全部 692 个通过。
 

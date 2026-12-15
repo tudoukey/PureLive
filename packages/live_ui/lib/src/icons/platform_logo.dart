@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 /// The logos of the live platforms (3.x `Sites.logoForId`, artwork from
-/// liuchuancong/swipe_world), stored in this package as
+/// liuchuancong/swipe_flow), stored in this package as
 /// `assets/platforms/<platform id>.png`.
 abstract final class PlatformLogos {
   /// The package that holds the images (for [Image.asset]'s `package`).

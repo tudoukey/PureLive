@@ -2,7 +2,7 @@
 
 ## 背景
 
-- 来源：新功能提议 V01.3（D-036 同意做）；上游 flame_barrage `3eddae8`（`pauseItemAt`、`resumeAllPaused`）、swipe_world `2d2ad2039`（长按时定住那一条）。
+- 来源：新功能提议 V01.3（D-036 同意做）；上游 flame_barrage `3eddae8`（`pauseItemAt`、`resumeAllPaused`）、swipe_flow `2d2ad2039`（长按时定住那一条）。
 - 现象：飞得快的弹幕看不清；长按要 500 毫秒，这期间那一条飞走了约 60 像素，长按常常点不中它。
 - 为什么现在做：第三档；D-036 路线的第二个（同屏条数 → 按住停住 → …）。
 - 已经做过的：V01.3 的评估、和现有手势的冲突分析、设计（`docs/V-需求和反馈/V01-新功能提议/V01.3-按住弹幕让它停住/README.md`“评估结论和设计”，维护者按 D-003 选做法 A、开关默认关）；A08.4（长按面板）、A07.14（双击）、A08.9（D-038 单击）。
@@ -17,8 +17,8 @@
 
 ## 现状（读代码得出）
 
-- `apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`：每条 `_Flying` 的位置 = 速度 × (它那条时钟 − `start`)；`held` 整层停住；`messageAt` 找手指下那一条；`_place` 选轨道用每条轨道列表里的最后一条。
-- `apps/swipe_world/lib/features/live_play/player/player_view.dart`：画面 `GestureDetector` 的 `onTapDown`、`onTap`（`_onTap`）、`onLongPressStart`；`_danmakuAt` 看开关、锁定、`danmakuTapAllowed`；`_openMessage` 打开面板、整层停住。
+- `apps/swipe_flow/lib/shared/danmaku/danmaku_overlay.dart`：每条 `_Flying` 的位置 = 速度 × (它那条时钟 − `start`)；`held` 整层停住；`messageAt` 找手指下那一条；`_place` 选轨道用每条轨道列表里的最后一条。
+- `apps/swipe_flow/lib/features/live_play/player/player_view.dart`：画面 `GestureDetector` 的 `onTapDown`、`onTap`（`_onTap`）、`onLongPressStart`；`_danmakuAt` 看开关、锁定、`danmakuTapAllowed`；`_openMessage` 打开面板、整层停住。
 
 ## 3.x 基线
 
@@ -41,9 +41,9 @@
 
 ## 测试
 
-- `apps/swipe_world/test/shared/danmaku_overlay_test.dart`：钉住的那一条 2 秒不动、另一条照飞 240 像素；`messageAt` 还能找到它；放开后 0.5 秒走 60 像素；整层停住时钉住再放开不跳；撤回后不再钉着；一条轨道时钉着它新弹幕不进、放开后马上进。
-- `apps/swipe_world/test/features/live_play/live_play_page_test.dart`：默认关时按住它照飞；开了以后按住它不动、别的照飞、整层不停；抬手放开，单击照旧（等双击时间过了打开面板）；长按打开面板、整层停住、抬手后不再钉着；拖动 40 像素放开；双击只切全屏、面板不出。
-- `apps/swipe_world/test/features/live_play/live_play_popups_test.dart`、`apps/swipe_world/test/features/settings/settings_danmaku_test.dart`：开关的位置、说明、默认关、改了是设置；搜索“按住”。
+- `apps/swipe_flow/test/shared/danmaku_overlay_test.dart`：钉住的那一条 2 秒不动、另一条照飞 240 像素；`messageAt` 还能找到它；放开后 0.5 秒走 60 像素；整层停住时钉住再放开不跳；撤回后不再钉着；一条轨道时钉着它新弹幕不进、放开后马上进。
+- `apps/swipe_flow/test/features/live_play/live_play_page_test.dart`：默认关时按住它照飞；开了以后按住它不动、别的照飞、整层不停；抬手放开，单击照旧（等双击时间过了打开面板）；长按打开面板、整层停住、抬手后不再钉着；拖动 40 像素放开；双击只切全屏、面板不出。
+- `apps/swipe_flow/test/features/live_play/live_play_popups_test.dart`、`apps/swipe_flow/test/features/settings/settings_danmaku_test.dart`：开关的位置、说明、默认关、改了是设置；搜索“按住”。
 - `packages/live_store/test/danmaku_new_settings_test.dart`、`settings_defaults_test.dart`：默认关、跟备份、3.x 备份没有它时保持关。
 
 ## 真机验证（维护者在 K90 上做）

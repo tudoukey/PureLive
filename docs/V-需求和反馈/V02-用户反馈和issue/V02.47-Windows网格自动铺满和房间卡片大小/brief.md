@@ -25,11 +25,11 @@
 
 ## 测试
 
-- `apps/swipe_world/test/shared/paging_test.dart`、`card_size_test.dart`（新）。
-- `apps/swipe_world/test/features/popular/popular_test.dart`：桌面固定数量用例先写入 20；新增自动铺满/缩放/切回自动用例。
-- `apps/swipe_world/test/features/favorite/favorite_test.dart`：桌面自动切片随窗口变化；固定值缩放不变。
-- `apps/swipe_world/test/features/settings/settings_page_test.dart`：桌面可见、Android 不可见、选“大”写入键值。
-- `packages/live_store/test/settings_defaults_test.dart`、`apps/swipe_world/test/i18n_test.dart`。
+- `apps/swipe_flow/test/shared/paging_test.dart`、`card_size_test.dart`（新）。
+- `apps/swipe_flow/test/features/popular/popular_test.dart`：桌面固定数量用例先写入 20；新增自动铺满/缩放/切回自动用例。
+- `apps/swipe_flow/test/features/favorite/favorite_test.dart`：桌面自动切片随窗口变化；固定值缩放不变。
+- `apps/swipe_flow/test/features/settings/settings_page_test.dart`：桌面可见、Android 不可见、选“大”写入键值。
+- `packages/live_store/test/settings_defaults_test.dart`、`apps/swipe_flow/test/i18n_test.dart`。
 - `bash tools/gate/gate.sh --all` 通过。
 
 ## 真机步骤

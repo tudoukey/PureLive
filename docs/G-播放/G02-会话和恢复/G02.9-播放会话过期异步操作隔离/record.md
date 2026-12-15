@@ -34,4 +34,4 @@ bash tools/gate/gate.sh --all
 
 ## 合并结果
 
-2026-10-27：[PR #76](https://github.com/tudoukey/SwipeWorld/pull/76) 已合并为 `79acc2e4cd49fef0e9b5ecd7decf4eb02c93046f`。远端提交树与公开候选 `8cc473f805a0b491d27f55c4e6eaffcf3e5dd403` 一致。完整门禁之后只有公开任务文档精简，生产代码、测试、依赖和构建/门禁输入逐字节不变，文档及结构检查重新通过；没有将旧完整测试记录写成在新文档树上重跑。原机验收与新版本发布仍未完成。
+2026-10-27：[PR #76](https://github.com/tudoukey/SwipeFlow/pull/76) 已合并为 `79acc2e4cd49fef0e9b5ecd7decf4eb02c93046f`。远端提交树与公开候选 `8cc473f805a0b491d27f55c4e6eaffcf3e5dd403` 一致。完整门禁之后只有公开任务文档精简，生产代码、测试、依赖和构建/门禁输入逐字节不变，文档及结构检查重新通过；没有将旧完整测试记录写成在新文档树上重跑。原机验收与新版本发布仍未完成。

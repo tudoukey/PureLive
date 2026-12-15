@@ -25,7 +25,7 @@
 | 超时和取消 | 12 秒 | `parse(..., timeout: 12 秒)`（`:273`）；超时或调用方取消时所有请求一起取消 | 同 3.x |
 | 返回值 | `[房间号, 平台]` 字符串列表 | `RoomLink(platform, roomId)`（`links.dart:10`）、`LinkRoom`（`:37`）、`LinkRedirect`（`:46`） | 带类型 |
 | 通用路径规则 | `modules/search/web_search_room_parser.dart` | `RoomPaths`（`links.dart:318`）：保留路径段 18 个、`hostIs`、`firstSegment` | 网页搜索和多个平台共用 |
-| 界面流程 | `getPlayUrlByRoomId`（`live_url_tool.dart:388`）、`castPlayUrlByRoomId`（`:405`）带弹窗 | 移到工具箱 `apps/swipe_world/lib/features/toolbox/toolbox_actions.dart:23` | 平台层不带界面 |
+| 界面流程 | `getPlayUrlByRoomId`（`live_url_tool.dart:388`）、`castPlayUrlByRoomId`（`:405`）带弹窗 | 移到工具箱 `apps/swipe_flow/lib/features/toolbox/toolbox_actions.dart:23` | 平台层不带界面 |
 
 应用里调用 `LinkParser` 的地方：搜索框粘贴（`features/search/search_view.dart:125`）、网页搜索进房（`features/search/web_search_view.dart:116`）、工具箱（`features/toolbox/toolbox_actions.dart:23-24`）、系统分享接收（`app/intake/system_intake.dart:48`，`ShareIntake` 在 `share_intake.dart:52`）。
 

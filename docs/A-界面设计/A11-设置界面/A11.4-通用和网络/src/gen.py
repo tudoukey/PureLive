@@ -48,7 +48,7 @@ G = {
     'splash_d': '启动时显示 Logo',
     'gh_d': '开启后，版本检查和安装包下载仅连接 GitHub 官方地址，适合已配置网络代理的用户；关闭时自动提供镜像线路。',
     'cd_d': '开启后立即开始倒计时；到时关闭整个应用，与直播间停止播放、自动助眠相互独立',
-    'startup_d': '登录 Windows 后自动启动 SwipeWorld。',
+    'startup_d': '登录 Windows 后自动启动 SwipeFlow。',
 }
 
 

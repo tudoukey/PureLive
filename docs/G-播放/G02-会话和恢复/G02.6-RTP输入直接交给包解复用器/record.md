@@ -54,4 +54,4 @@ media_kit仅为这个内部RTP语法增加早返回，在Android content URI解�
 
 最终RTP保持原URI并显式选择MPEG-TS，其他协议每次清空覆盖；12项输入协调回归及K90、Linux实际变化画面通过。前三轮否决与第四轮扩充前候选全部保留，由最终提交重建十包；原运营商及Apple真机仍有边界。
 
-已发布 [5.4.15](https://github.com/tudoukey/SwipeWorld/releases/tag/v5.4.15)，PR #50 已合并。详见[完整验证、范围限制和本次旧库例外记录](../../../Y-发布和运营/Y01-版本签名和发布/Y01.26-5.4.15全平台发布/verify.md)。
+已发布 [5.4.15](https://github.com/tudoukey/SwipeFlow/releases/tag/v5.4.15)，PR #50 已合并。详见[完整验证、范围限制和本次旧库例外记录](../../../Y-发布和运营/Y01-版本签名和发布/Y01.26-5.4.15全平台发布/verify.md)。

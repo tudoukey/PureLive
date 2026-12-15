@@ -10,7 +10,7 @@ typedef SiteFactory = LiveSite Function(LiveHttp http, ProxyPolicy proxy);
 typedef DanmakuFactory = DanmakuConnection Function(LiveHttp http, ProxyPolicy proxy, LiveSite site);
 
 /// The anonymous adapters of the 5 platforms (3 domestic, 2 overseas), with the app's constructor
-/// arguments (`apps/swipe_world/lib/app/platforms.dart`, `buildSiteRegistry`)
+/// arguments (`apps/swipe_flow/lib/app/platforms.dart`, `buildSiteRegistry`)
 /// at their defaults: an empty cookie vault, `preferH264` on, and no Twitch
 /// fallbacks (no Android TLS on a PC).
 Map<String, SiteFactory> siteFactories({CookieVault? cookies}) {

@@ -5,7 +5,7 @@
 ## 范围
 
 - 管什么：
-  - 应用底座：入口和启动（`apps/swipe_world/lib/main.dart`、`lib/app/bootstrap.dart`、`services.dart`、`startup.dart`、`app.dart`、`launch_args.dart`、`data_root.dart`）、路由（`lib/routes/`）、首页外壳的行为（`lib/features/home/`）、多语言（`lib/i18n/`）、字体、日志、下载服务（`lib/app/fonts.dart`、`app_log.dart`、`downloads.dart`）→ I01。
+  - 应用底座：入口和启动（`apps/swipe_flow/lib/main.dart`、`lib/app/bootstrap.dart`、`services.dart`、`startup.dart`、`app.dart`、`launch_args.dart`、`data_root.dart`）、路由（`lib/routes/`）、首页外壳的行为（`lib/features/home/`）、多语言（`lib/i18n/`）、字体、日志、下载服务（`lib/app/fonts.dart`、`app_log.dart`、`downloads.dart`）→ I01。
   - 浏览列表的数据：热门（`features/popular/`）和热门、分区共用的取数（`shared/rooms/room_feed.dart` 的 `RoomFeed`）、列表规则（`shared/rooms/room_cards.dart` 的 `cannotPlayHere`、`AudiencePolicy`，`room_texts.dart` 的错误说明，`paging.dart` 的翻页规则）→ I02；分区目录、借图、分区房间、关注分区、平台显示（`features/areas/`、`area_rooms/`、`hot_areas/`）→ I03。
   - 关注的分组、排序、核验和刷新（`features/favorite/`）→ I04；搜索（`features/search/`）→ I05；观看记录（`features/history/`）→ I06；标签管理和给直播间设标签（`features/tags/`、`shared/rooms/room_tags_dialog.dart`、`room_menu.dart` 的 `editRoomTags`）、设置里弹幕屏蔽页的入口（`features/shield/`）→ I07；工具箱、启动页、关于（`features/toolbox/`、`splash/`、`about/`、`shared/links/`）→ I08。
 - 不管什么：
@@ -32,7 +32,7 @@
 - 做到哪：登记的 10 个任务（I01.1～I01.3、I02.1～I08.1，都是 2026-10-01 的模块重构）全部“完成”，组进度 100%。之后的界面重做（A06、A09、A15）、共用模块合并（I01.2）、插件接入（O03.1）改了其中很多文件，各子分类说明已按 2026-10-07 的代码重写。
 - 真机：这些任务的记录都写“本次没装机”，按 [PROCESS.md](../PROCESS.md) 第 3.2 节“完成必须有真机结果”不够严格。实际的真机证据来自 S02.2、S02.3（冷启动、首页、热门、关注核验和下拉、分区、搜索、观看记录、工具箱进房），网页搜索归 S02.6，应用内更新、字体、本地网络权限、设备同步归 S02.4；移动网络提示、关注的定时和回到前台刷新、标签管理、观看记录的刷新和保留数量、工具箱的“获取直链”没有归属（各子分类“已知问题”里写了建议）。
 - 和 3.x 比：功能都在；多了搜索历史、主播搜索、粘贴链接进房、关注页和分区页的数量、观看记录分组和筛选、刷新失败保留旧列表并说原因、隐藏不能播放的直播；去掉了分区筛选按钮（A09.4 照 3.x）。
-- 主要的代码：`lib/app/`（启动和服务）、`lib/routes/`、`lib/features/home/`；`lib/features/` 下的 popular、areas、area_rooms、hot_areas、favorite、search、history、tags、shield、toolbox、splash、about；`lib/shared/rooms/`（共用的取数、卡片规则、文字）。测试在 `apps/swipe_world/test/features/` 对应目录（热门 19、分区 14、关注 16、搜索 31、观看记录 17、标签 7、工具箱 10、启动页 7、首页 15）和 `test/shared/`。
+- 主要的代码：`lib/app/`（启动和服务）、`lib/routes/`、`lib/features/home/`；`lib/features/` 下的 popular、areas、area_rooms、hot_areas、favorite、search、history、tags、shield、toolbox、splash、about；`lib/shared/rooms/`（共用的取数、卡片规则、文字）。测试在 `apps/swipe_flow/test/features/` 对应目录（热门 19、分区 14、关注 16、搜索 31、观看记录 17、标签 7、工具箱 10、启动页 7、首页 15）和 `test/shared/`。
 
 ## 当前重点和顺序
 

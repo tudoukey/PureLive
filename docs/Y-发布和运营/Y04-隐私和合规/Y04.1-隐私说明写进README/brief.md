@@ -18,11 +18,11 @@
 ## 现状（读代码得出，写文件:行）
 
 - README：`README.md:218-223` 隐私四条；`:395-398` 反馈和参与；`:400-404` 开源许可；`:406-411` 免责声明。
-- 加密：`apps/swipe_world/lib/platform/secret_cipher.dart:9-14`（Android `AndroidKeystoreCipher` `:20`，AES-256-GCM、不可导出的密钥；Windows `WindowsDpapiCipher` `:45`，当前用户；其他平台没有）。
-- 备份：`packages/live_store/lib/src/backup/backup_service.dart:20-21`（账号只在要求时带上）、`:32-34` `exportAll({bool includeSensitiveData = false})`；`apps/swipe_world/lib/features/backup/backup_page.dart:241` 调默认的 `exportAll()`；测试 `packages/live_store/test/backup_test.dart:119-121`（默认不含 `cookie`）。
-- 设备同步：`apps/swipe_world/lib/features/remote_receiver/remote_sync_service.dart:122` `bool includeAccounts = false;`、`:352`、`:380` 传给 `exportAll(includeSensitiveData: includeAccounts)`；界面开关 `remote_receiver_page.dart:505`。
-- 日志：`apps/swipe_world/lib/app/app_log.dart:52-60` `_secretNames`（cookie、set-cookie、authorization、proxy-authorization 和各平台的令牌字段）、`:104` 请求头行的正则、`:127` `redactSecrets`；测试 `apps/swipe_world/test/services_test.dart:112`。
-- 出站：`apps/swipe_world/lib/features/version/update_feed.dart:12`（`updateRepository`）、`:340-346`（`githubOrigin` 时只问 GitHub，否则问 `mirrors`）；`packages/live_net/lib/src/race.dart:92-140`（`GitHubMirror` 的前缀列表）；设置 `useGitHubOriginForUpdates`、`enableAutoCheckUpdate`（`packages/live_store/lib/src/settings/settings.dart:36-40`）。字体下载 `apps/swipe_world/lib/app/fonts.dart`。
+- 加密：`apps/swipe_flow/lib/platform/secret_cipher.dart:9-14`（Android `AndroidKeystoreCipher` `:20`，AES-256-GCM、不可导出的密钥；Windows `WindowsDpapiCipher` `:45`，当前用户；其他平台没有）。
+- 备份：`packages/live_store/lib/src/backup/backup_service.dart:20-21`（账号只在要求时带上）、`:32-34` `exportAll({bool includeSensitiveData = false})`；`apps/swipe_flow/lib/features/backup/backup_page.dart:241` 调默认的 `exportAll()`；测试 `packages/live_store/test/backup_test.dart:119-121`（默认不含 `cookie`）。
+- 设备同步：`apps/swipe_flow/lib/features/remote_receiver/remote_sync_service.dart:122` `bool includeAccounts = false;`、`:352`、`:380` 传给 `exportAll(includeSensitiveData: includeAccounts)`；界面开关 `remote_receiver_page.dart:505`。
+- 日志：`apps/swipe_flow/lib/app/app_log.dart:52-60` `_secretNames`（cookie、set-cookie、authorization、proxy-authorization 和各平台的令牌字段）、`:104` 请求头行的正则、`:127` `redactSecrets`；测试 `apps/swipe_flow/test/services_test.dart:112`。
+- 出站：`apps/swipe_flow/lib/features/version/update_feed.dart:12`（`updateRepository`）、`:340-346`（`githubOrigin` 时只问 GitHub，否则问 `mirrors`）；`packages/live_net/lib/src/race.dart:92-140`（`GitHubMirror` 的前缀列表）；设置 `useGitHubOriginForUpdates`、`enableAutoCheckUpdate`（`packages/live_store/lib/src/settings/settings.dart:36-40`）。字体下载 `apps/swipe_flow/lib/app/fonts.dart`。
 - 依赖：13 个成员的 `pubspec.yaml` 没有统计、上报、云服务的包（用 `grep -i 'firebase\|sentry\|analytics\|crash' */pubspec.yaml packages/*/pubspec.yaml` 核对）。
 - 样本：`fixtures/README.md`（规则；`:3`、`:17`、`:24`、`:32`、`:43` 的引用已失效）；`tools/gate/check_fixtures.py`（`main` `:210`，失败时提示换成 `203.0.113.x`）。
 

@@ -10,7 +10,7 @@
 ## 目标和验收
 
 1. 定稿（README 的待选 G1～G3，规模小可按 D-003 用建议 A）；登记表改“已确认”。
-2. “弹幕列表”组（列表样式、显示礼物）和“小窗弹幕”组挪到 `apps/swipe_world/lib/shared/danmaku/`，直播间的标签和画面面板照旧显示，样子、顺序、规则一个字不变。
+2. “弹幕列表”组（列表样式、显示礼物）和“小窗弹幕”组挪到 `apps/swipe_flow/lib/shared/danmaku/`，直播间的标签和画面面板照旧显示，样子、顺序、规则一个字不变。
 3. 设置 → 弹幕：`DanmakuSettingsContent` 之后依次是“弹幕列表”“小窗弹幕”（G2 A：完整一组；G2 B：一行“小窗弹幕 ›”）、“更多”。
 4. “在聊天列表显示礼物”（G1 A）是一个设置：在设置页改了，已经打开的直播间立即生效；老用户在 meta 里存的选择（`live_play.showGifts` = `0`）第一次启动后照旧是关。
 5. （G3 A）设置的“小窗弹幕”页正文是同一个组件，说明和预览保留。
@@ -18,8 +18,8 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 设置的弹幕页：`apps/swipe_world/lib/features/settings/danmaku_page.dart`：`DanmakuSettingsPage`（`:32`），正文 `DanmakuSettingsContent(hint:, extra: [PanelGroupTitle(更多), _More()])`（`:60-63`）。
-- 直播间：`apps/swipe_world/lib/features/live_play/danmaku/danmaku_settings_panel.dart`：`RoomDanmakuSettings`（`:76`）在 `extra` 里放“弹幕列表”（`:97-130`：`SettingRow` + `SegmentedButton<ChatListStyle>` `:107-117`，键 `danmaku-list-style`；`ListenableSelector` 读 `controller.showGifts`，`SettingSwitchRow` 键 `gifts` `:118-128`）和“小窗弹幕”（`:131-132` → `PipDanmakuSettings` `:143`，14 个 `settingKey`：`pip`、`pipNoEmoji`、`pipAutoScale`、`pipOriginalColor`、`pipColor`、`pipFontSize`、`pipFontWeight`、`pipSpeed`、`pipOpacity`、`pipArea`、`pipMaxVisible`、`pipInterval`、`pipAutoFps`、`pipFps`，`:154-293`）。
+- 设置的弹幕页：`apps/swipe_flow/lib/features/settings/danmaku_page.dart`：`DanmakuSettingsPage`（`:32`），正文 `DanmakuSettingsContent(hint:, extra: [PanelGroupTitle(更多), _More()])`（`:60-63`）。
+- 直播间：`apps/swipe_flow/lib/features/live_play/danmaku/danmaku_settings_panel.dart`：`RoomDanmakuSettings`（`:76`）在 `extra` 里放“弹幕列表”（`:97-130`：`SettingRow` + `SegmentedButton<ChatListStyle>` `:107-117`，键 `danmaku-list-style`；`ListenableSelector` 读 `controller.showGifts`，`SettingSwitchRow` 键 `gifts` `:118-128`）和“小窗弹幕”（`:131-132` → `PipDanmakuSettings` `:143`，14 个 `settingKey`：`pip`、`pipNoEmoji`、`pipAutoScale`、`pipOriginalColor`、`pipColor`、`pipFontSize`、`pipFontWeight`、`pipSpeed`、`pipOpacity`、`pipArea`、`pipMaxVisible`、`pipInterval`、`pipAutoFps`、`pipFps`，`:154-293`）。
 - `ChatListStyle`：`features/live_play/danmaku/chat_list.dart:24`（`compact`、`card`，存在设置 `Settings.danmakuListStyle`，`packages/live_store/lib/src/settings/settings.dart:457`）；直播间的列表在 `chat_list.dart:394` 读它。
 - 礼物开关：`features/live_play/logic/room_controller.dart`：`_showGifts`（`:179`）、`showGiftsKey = 'live_play.showGifts'`（`:189`）、进房时读 meta（`:317-319`）、`setShowGifts`（`:604-610`，关掉时 `chat.removeWhere` 去掉礼物行）、收到礼物时判断（`:909`）。meta（`packages/live_store/lib/src/live_store.dart` 的 `MetaStore`）只有 `get`/`set`，没有监听。
 - 设置的“小窗弹幕”页：`features/settings/playback_tiles.dart:604` 的 `PipDanmakuPage`（说明 + 预览 `PipDanmakuPreviewBinding` + `SettingsSectionView(section: pipDanmaku)`），行来自 `features/settings/settings_catalog.dart:1085-1234`；颜色是 `PipColorTile`（`playback_tiles.dart:510`）。
@@ -39,7 +39,7 @@
 
 ## 范围
 
-- 可以改：`apps/swipe_world/lib/shared/danmaku/`（新文件放两组）；`features/live_play/danmaku/danmaku_settings_panel.dart`、`chat_list.dart`（`ChatListStyle` 挪走后改引用）、`features/live_play/logic/room_controller.dart`（礼物开关改读设置）；`features/settings/danmaku_page.dart`、（G3 A 时）`playback_tiles.dart`、`settings_catalog.dart`；`packages/live_store`（G1 A：只加一个设置和一次性接管 meta）；翻译文件（只在有新文字时）；对应测试；本文件夹。
+- 可以改：`apps/swipe_flow/lib/shared/danmaku/`（新文件放两组）；`features/live_play/danmaku/danmaku_settings_panel.dart`、`chat_list.dart`（`ChatListStyle` 挪走后改引用）、`features/live_play/logic/room_controller.dart`（礼物开关改读设置）；`features/settings/danmaku_page.dart`、（G3 A 时）`playback_tiles.dart`、`settings_catalog.dart`；`packages/live_store`（G1 A：只加一个设置和一次性接管 meta）；翻译文件（只在有新文字时）；对应测试；本文件夹。
 - 不能改：两组的样子、顺序、范围、默认值（除非 G3 定了新顺序）；3.x 的设置键名和含义；`DanmakuSettingsContent` 本身；其他组的界面和逻辑；版本号、`assets/version.json`、`assets/releases.json`；签名配置。
 
 ## 方案和阶段
@@ -54,7 +54,7 @@
 
 ## 测试
 
-- 改之前会失败：`apps/swipe_world/test/features/settings/settings_danmaku_test.dart` 加用例“设置 → 弹幕里有‘弹幕列表样式’和‘小窗显示弹幕’”（现在没有）。
+- 改之前会失败：`apps/swipe_flow/test/features/settings/settings_danmaku_test.dart` 加用例“设置 → 弹幕里有‘弹幕列表样式’和‘小窗显示弹幕’”（现在没有）。
 - 加：礼物开关在设置页关掉后，已经打开的直播间（测试里先 pump 一个直播间再改设置）列表里的礼物行消失；meta 里存的 `live_play.showGifts = '0'` 第一次读取后设置为关；列表样式在设置页改成“卡片”后直播间列表用卡片（`live-play-chat-card`）。
 - 界面：竖屏、宽屏（右栏、最宽 720）各一个布局测试；（G3 A）设置的“小窗弹幕”页顺序和直播间一致。
 - 测试里的定时器至少 1 秒；不访问真实平台。
@@ -78,10 +78,10 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 效果图（需要时）：`tools/ui/mock/README.md`；`python3 tools/ui/mock/render.py docs/A-界面设计/A08-弹幕界面/A08.6-设置的弹幕页补两组/src/`。
 - 分支 `ai/A08.6` 或本机工作区；提交信息以 `[A08.6]` 开头（英文）；不推 master。
-- 提交前：改过的包（`apps/swipe_world`，G1 A 时还有 `packages/live_store`）跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：改过的包（`apps/swipe_flow`，G1 A 时还有 `packages/live_store`）跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

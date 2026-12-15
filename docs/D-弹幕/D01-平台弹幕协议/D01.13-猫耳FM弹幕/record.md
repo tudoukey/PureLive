@@ -17,7 +17,7 @@
 - 参考：
   - 归档 v4（`archive/v4`，6ba709135）：`packages/live_danmaku/lib/src/sites/missevan.dart`（`MissevanProtocol`、`MissevanConnector`）、`runtime/socket_connector.dart`、`test/missevan_test.dart`；规格 `spec/sites/missevan.md` 第 7 节；
   - 网站自己的 IM 客户端（2026-09-29 下载的 `s1.hdslb.com/bfs/static/maoer-static/assets/fm/js/bundle.42fe79ce.js`）：加入、应答按 `uuid` 对应、5 s 请求超时、30 s 心跳、帧格式、按房间过滤、重连（见“协议”“连接和时序”）；
-  - SwipeWorld_TV `e1cca224`：`lib/platforms/missevan/missevan_site.dart:33` 仍是 `EmptyDanmaku`（注释“Remote danmaku remains absent until its contract is verified”），没有可参考的实现；
+  - SwipeFlow_TV `e1cca224`：`lib/platforms/missevan/missevan_site.dart:33` 仍是 `EmptyDanmaku`（注释“Remote danmaku remains absent until its contract is verified”），没有可参考的实现；
   - 2026-09-28 20:20～20:55 UTC（北京时间 29 日凌晨）的只读实测（匿名游客、直连、不登录、不发言），见“实测”。
 
 ## 做法

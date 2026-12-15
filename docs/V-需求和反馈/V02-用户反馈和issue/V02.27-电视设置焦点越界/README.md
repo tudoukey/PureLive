@@ -1,6 +1,6 @@
 # V02.27 issue #30：电视二级设置行缩放与选择框外描边越界
 
-来源：[issue #30](https://github.com/tudoukey/SwipeWorld/issues/30)。基线 d94f1c934（5.4.9 发布后），分支 ai/V02.26。
+来源：[issue #30](https://github.com/tudoukey/SwipeFlow/issues/30)。基线 d94f1c934（5.4.9 发布后），分支 ai/V02.26。
 
 ## 根因与范围
 

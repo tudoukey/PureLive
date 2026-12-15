@@ -41,7 +41,7 @@
 ## 结果
 
 - 代码：
-  - `apps/swipe_world/lib/features/live_play/logic/mini_window.dart`：`inAppMiniRoom`（整宽）、`inAppMiniScale`（无 0.9 上限）、`MiniDock`、`inAppMiniDockPeek`、`inAppMiniOffset`（满宽不留边距、收边）、`inAppMiniDragOffset`、`inAppMiniSettle`、`inAppMiniFlingSeconds`。
+  - `apps/swipe_flow/lib/features/live_play/logic/mini_window.dart`：`inAppMiniRoom`（整宽）、`inAppMiniScale`（无 0.9 上限）、`MiniDock`、`inAppMiniDockPeek`、`inAppMiniOffset`（满宽不留边距、收边）、`inAppMiniDragOffset`、`inAppMiniSettle`、`inAppMiniFlingSeconds`。
   - `mini/floating_window.dart`：`_FloatingWindow` 重写（`_Layout`、`_frame`、`_grip`、滑动动画、收边、记住位置、自动画中画布防、画中画按钮、画中画时整屏）。
   - `mini/mini_player.dart`：单击 / 双击、静音、主播名、弹幕开关、画中画按钮；拖角改成跟着 `ValueListenable` 换角。
   - `mini/room_mini_window.dart`：画面位置、标题、画中画里跟随比例、布防带主人。

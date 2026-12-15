@@ -1,4 +1,4 @@
-/// SwipeWorld's command-line probe and patrol (docs/E-直播平台/E07-平台巡检):
+/// SwipeFlow's command-line probe and patrol (docs/E-直播平台/E07-平台巡检):
 /// real-network checks of the platform adapters, run by hand and never in
 /// the gate (D-017).
 library;

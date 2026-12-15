@@ -643,7 +643,7 @@ abstract final class Settings {
   /// Default volume on desktops.
   static const DoubleSetting defaultDesktopVolume = _PlayerSettings.defaultDesktopVolume;
 
-  /// "音量增强" (issue tudoukey/SwipeWorld#38): extra gain in dB on top of the volume, for streams quieter than the.
+  /// "音量增强" (issue tudoukey/SwipeFlow#38): extra gain in dB on top of the volume, for streams quieter than the.
   static const IntSetting volumeBoostDb = _PlayerSettings.volumeBoostDb;
 
   /// The choices of [volumeBoostDb].
@@ -1072,26 +1072,26 @@ abstract final class Settings {
   /// Where the picture or video came from (its address), so the grids can mark "✓ 当前", and the file the blur starts.
   static const StringSetting tvWallpaperSource = _AppearanceSettings.tvWallpaperSource;
 
-  /// How the background fills the screen (A17.8 h1; `BoxFit` names; SwipeWorld_TV `cover`).
+  /// How the background fills the screen (A17.8 h1; `BoxFit` names; SwipeFlow_TV `cover`).
   static const StringSetting tvWallpaperFit = _AppearanceSettings.tvWallpaperFit;
 
-  /// The dark veil over the background, 0 to 1 (SwipeWorld_TV 0.35).
+  /// The dark veil over the background, 0 to 1 (SwipeFlow_TV 0.35).
   static const DoubleSetting tvWallpaperMask = _AppearanceSettings.tvWallpaperMask;
 
   /// The blur of a picture background (sigma; 0 is none), applied once when it is set (A17.8 h7).
   static const DoubleSetting tvWallpaperBlur = _AppearanceSettings.tvWallpaperBlur;
 
   // ---- music mode (A17.7) ----
-  /// New (A17.7, SwipeWorld_TV `musicDefaultPlayMode`): how the music queue moves on.
+  /// New (A17.7, SwipeFlow_TV `musicDefaultPlayMode`): how the music queue moves on.
   static const StringSetting musicPlayMode = _AppearanceSettings.musicPlayMode;
 
-  /// New (A17.7, SwipeWorld_TV `musicDefaultAudioOnly`): music plays the audio only (cover and lyrics on screen).
+  /// New (A17.7, SwipeFlow_TV `musicDefaultAudioOnly`): music plays the audio only (cover and lyrics on screen).
   static const BoolSetting musicAudioOnly = _AppearanceSettings.musicAudioOnly;
 
-  /// New (A17.7, SwipeWorld_TV `musicResumeOnOpen`): opening music mode restores the last queue at the last.
+  /// New (A17.7, SwipeFlow_TV `musicResumeOnOpen`): opening music mode restores the last queue at the last.
   static const BoolSetting musicResumeOnOpen = _AppearanceSettings.musicResumeOnOpen;
 
-  /// New (A17.7, SwipeWorld_TV `musicPlayerProgressBar`): a thin progress line along the bottom of the player while.
+  /// New (A17.7, SwipeFlow_TV `musicPlayerProgressBar`): a thin progress line along the bottom of the player while.
   static const BoolSetting musicProgressLine = _AppearanceSettings.musicProgressLine;
 
   /// New (A17.7): prefer the Hi-Res (FLAC) audio when the account gets it.

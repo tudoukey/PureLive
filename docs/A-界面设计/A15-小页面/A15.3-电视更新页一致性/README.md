@@ -2,7 +2,7 @@
 
 ## 范围和原因
 
-接 A15.2，处理 [issue #70](https://github.com/tudoukey/SwipeWorld/issues/70) 的电视外壳与遥控器操作。更新元数据一致性和下载完整性分别由 Y02.2、Y02.3 处理，不在这里重做。
+接 A15.2，处理 [issue #70](https://github.com/tudoukey/SwipeFlow/issues/70) 的电视外壳与遥控器操作。更新元数据一致性和下载完整性分别由 Y02.2、Y02.3 处理，不在这里重做。
 
 电视路由的在线更新、版本历史没有使用设置页的 `TvSettingsScaffold`；共享页面直接构建手机 `AppBar`，导致背景、页头和返回入口不一致。复用既有电视设置外壳和共享页头作用域，不引入新设计，不改变手机、平板和桌面的现有布局。
 

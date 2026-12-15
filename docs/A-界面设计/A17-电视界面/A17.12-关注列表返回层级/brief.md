@@ -1,6 +1,6 @@
 # A17.12 接 A17.3：关注列表返回筛选再返回菜单
 
-来源：[issue #35](https://github.com/tudoukey/SwipeWorld/issues/35)。5.4.11 已完成发布、两仓库更新和审计；本项在独立分支处理，计划发布 5.4.12+5116。
+来源：[issue #35](https://github.com/tudoukey/SwipeFlow/issues/35)。5.4.11 已完成发布、两仓库更新和审计；本项在独立分支处理，计划发布 5.4.12+5116。
 
 ## 方案
 

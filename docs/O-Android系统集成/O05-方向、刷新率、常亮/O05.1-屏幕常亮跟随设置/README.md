@@ -66,9 +66,9 @@
 ## 结果
 
 - 提交：合并 `b8462638a`（2026-10-02）；逐条见 [record.md](record.md)。c1、c2 都做到，没有偏差。
-- 现在的位置：`packages/live_player/lib/src/screen_wake.dart`（新，`ScreenWake` 全应用计数，`WakelockPlus.toggle`）；`packages/live_player/lib/src/video_view.dart`（`keepScreenOn` :28、`_syncWake` :77：播放或缓冲时才请求，media_kit `Video` 自带的常亮关掉）；`packages/live_player/pubspec.yaml` 加 `wakelock_plus`；直播间 `apps/swipe_world/lib/features/live_play/player/player_view.dart:503-516`、应用内小窗 `mini/floating_window.dart:187` 传 `enableScreenKeepOn`。
+- 现在的位置：`packages/live_player/lib/src/screen_wake.dart`（新，`ScreenWake` 全应用计数，`WakelockPlus.toggle`）；`packages/live_player/lib/src/video_view.dart`（`keepScreenOn` :28、`_syncWake` :77：播放或缓冲时才请求，media_kit `Video` 自带的常亮关掉）；`packages/live_player/pubspec.yaml` 加 `wakelock_plus`；直播间 `apps/swipe_flow/lib/features/live_play/player/player_view.dart:503-516`、应用内小窗 `mini/floating_window.dart:187` 传 `enableScreenKeepOn`。
 - 没有新设置、没有新翻译键。
-- 测试：`packages/live_player/test/frame_rate_test.dart` 2 个（:102 关时不请求、开时立即请求、销毁释放；:118 两个画面一个计数、暂停释放）；`apps/swipe_world/test/features/live_play/live_play_page_test.dart` 1 个（:439，设置关了不请求，再开立即请求，离开释放）。
+- 测试：`packages/live_player/test/frame_rate_test.dart` 2 个（:102 关时不请求、开时立即请求、销毁释放；:118 两个画面一个计数、暂停释放）；`apps/swipe_flow/test/features/live_play/live_play_page_test.dart` 1 个（:439，设置关了不请求，再开立即请求，离开释放）。
 
 ## 验证
 

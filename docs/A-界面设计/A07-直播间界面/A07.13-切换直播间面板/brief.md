@@ -21,13 +21,13 @@
 
 ## 现状（读代码得出，写文件:行）
 
-`apps/swipe_world/lib/features/live_play/` 省略前缀：
+`apps/swipe_flow/lib/features/live_play/` 省略前缀：
 
 - 面板：`switch_room/room_switch_panel.dart:75`（`RoomSwitchPanel`）、`:39`（`showRoomSwitchPanel`）、`:22`（`FollowsRefresher`）、`:409`（刷新按钮）、`:478`（分组条）、`:529`（正在观看）、`:576`（空和出错）；卡片 `switch_room/room_switch_tiles.dart:265`（`RoomSwitchCard`）、`:347`（`RoomSwitchRow`）、`:13`（`agoText`）。
 - 规则：`logic/room_switch.dart:10`（分组）、`:25`（样式）、`:60`（列数）、`:70`（卡高）、`:134`（分组列表）、`:172`（筛选）。
 - 换台：`live_play_page.dart:342`（`_pickRoom`）、`:360`（`_switchRoom`）。
 - 去重：`buttons/room_menu_button.dart:188`（`menuEntriesOnBars`）；三个入口 `buttons/room_menu_button.dart:241`、`player/player_controls.dart:398`、`player/player_status.dart:198`。
-- 设置：`packages/live_store/lib/src/settings/settings.dart:394`（`roomSwitcherLayout`）；刷新接线 `apps/swipe_world/lib/app/app.dart:86`。
+- 设置：`packages/live_store/lib/src/settings/settings.dart:394`（`roomSwitcherLayout`）；刷新接线 `apps/swipe_flow/lib/app/app.dart:86`。
 
 ## 3.x 基线
 
@@ -43,7 +43,7 @@
 
 ## 范围
 
-- 可以改（阶段 1、2 当时的范围）：`apps/swipe_world/lib/features/live_play/`、`apps/swipe_world/lib/shared/rooms/`（只在需要时）、`packages/live_ui`（只添加）、本文件夹；实现时另外必须改了 `packages/live_store`（新设置）、`apps/swipe_world/lib/app/app.dart`（刷新接线）、翻译、`tools/gate/ui_baseline.json`。
+- 可以改（阶段 1、2 当时的范围）：`apps/swipe_flow/lib/features/live_play/`、`apps/swipe_flow/lib/shared/rooms/`（只在需要时）、`packages/live_ui`（只添加）、本文件夹；实现时另外必须改了 `packages/live_store`（新设置）、`apps/swipe_flow/lib/app/app.dart`（刷新接线）、翻译、`tools/gate/ui_baseline.json`。
 - 阶段 3 只改本文件夹（`verify.md`、`verify/`）和登记表。
 - 不能改：其他组的界面和逻辑（关注页、热门页怎么带列表是 A07.3 做的）；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义。
 
@@ -57,7 +57,7 @@
 
 ## 测试
 
-- 已有（阶段 2）：`apps/swipe_world/test/features/live_play/room_switch_test.dart`（17 个，一屏卡片数按 v3 代码的公式算，和 `src/gen.py --counts` 同一套）；改了 `room_extras_test.dart`、`live_play_layouts_test.dart`、`packages/live_store/test/stores_test.dart`。
+- 已有（阶段 2）：`apps/swipe_flow/test/features/live_play/room_switch_test.dart`（17 个，一屏卡片数按 v3 代码的公式算，和 `src/gen.py --counts` 同一套）；改了 `room_extras_test.dart`、`live_play_layouts_test.dart`、`packages/live_store/test/stores_test.dart`。
 - 真机发现问题要修时：先写改之前会失败的测试；定时器至少 1 秒（“X 分钟前”每分钟一次）；不访问真实平台（关注、观看记录用假的存储）。
 
 ## 真机验证（维护者在 K90 上做）
@@ -81,7 +81,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 效果图（要改设计时）：`python3 docs/A-界面设计/A07-直播间界面/A07.13-切换直播间面板/src/gen.py`（`--counts` 打印卡片数表）、`python3 tools/ui/mock/render.py docs/A-界面设计/A07-直播间界面/A07.13-切换直播间面板/src --annotate`；评审页 `python3 tools/ui/mock/page.py docs/A-界面设计/A07-直播间界面/A07.13-切换直播间面板/page.json`。
 - 真机用的构建：master 上包含 `531fcd0ba` 的提交；在 `verify.md` 写清提交号。
 - 要改代码时：分支 `ai/A07.13` 或本机工作区；提交信息以 `[A07.13]` 开头（英文）；不推 master；提交前 format、analyze、全部测试、`python3 tools/gate/check_ui_structure.py`、`python3 tools/docs/docs.py --check`。

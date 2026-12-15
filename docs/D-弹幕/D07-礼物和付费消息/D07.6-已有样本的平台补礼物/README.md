@@ -16,7 +16,7 @@
 | 虎牙 | `HuyaGift`（`huya.dart:13`、`:256`）不读连击号 `lComboSeqId` | `comboKey = lComboSeqId` | `fixtures/huya/danmaku/S11`、`S18-gift`（字段大多删了，连击号留着） |
 | 猫耳 | `MissevanGift`（`missevan.dart:16`、`:334`）丢了 `combo{id, num, remain_time}` | `comboKey = combo.id`、`comboTotal = combo.num` | `S09-events` 1 条 |
 | 克拉克拉 | `KilakilaGift`（`kilakila.dart:13`、`:283`、`:310`）丢 220 的连击中间帧（`:314`）、不留连击号 `no` 和单价 | `comboKey = no`；10004 是结束行，`price` 是单价 | 220 共 8、10004 共 4 |
-| AcFun | 只有聊天和人数（`acfun.dart:504-525`），不请求礼物表；归档 v4 做过（`~/ref/swipe_world_archive/packages/live_danmaku/lib/src/sites/acfun.dart`） | 进房取一次 `gift/list`（48 个：`giftName`、`giftPrice`、`payWalletType` AC 币或香蕉、`webpPicList`、`canCombo`）；解 `CommonActionSignalGift`（编号、`batchSize`、`comboCount`）和扔香蕉 | `S07-live/frames.jsonl` 第 3 行是礼物表；解密后没有礼物信号（只有点赞 15、进场 3） |
+| AcFun | 只有聊天和人数（`acfun.dart:504-525`），不请求礼物表；归档 v4 做过（`~/ref/swipe_flow_archive/packages/live_danmaku/lib/src/sites/acfun.dart`） | 进房取一次 `gift/list`（48 个：`giftName`、`giftPrice`、`payWalletType` AC 币或香蕉、`webpPicList`、`canCombo`）；解 `CommonActionSignalGift`（编号、`batchSize`、`comboCount`）和扔香蕉 | `S07-live/frames.jsonl` 第 3 行是礼物表；解密后没有礼物信号（只有点赞 15、进场 3） |
 | 17LIVE | 礼物 type 13 不报（`seventeenlive.dart:686`） | 解：`giftID`、`point`、`combo.count`、`validDurationMs`；名称没有礼物表时先显示编号（翻译“礼物 {编号}”） | `S06-live` 等共 35 条 |
 | BIGO | 760969 不报（`bigo.dart:299`） | 解：`vgift_typeid`、`vgift_name`、`vgift_count`、连送 `send_times` | `S05-live` 第 63 行 |
 | Twitch | Bits 当普通聊天；`submysterygift` 后面 N 条 `subgift` 出 N+1 条通知（`twitch.dart:170`、`:285`） | `bits=` 标签的聊天是礼物（`unit = bits`，留言照样显示）；按 `community-gift-id` 把 N 条 `subgift` 并进 `submysterygift` 一条 | `bits=` 0 条（**要合成测试帧**，按公开协议）；`subgift` 3、`submysterygift` 3 |

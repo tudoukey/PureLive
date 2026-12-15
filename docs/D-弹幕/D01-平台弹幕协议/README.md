@@ -6,7 +6,7 @@
 
 - 包括：
   - 纯 Dart 包 `packages/live_danmaku` 的连接框架（D01.1：`connection.dart`、`connection_base.dart`、`socket_connection.dart`、`registry.dart`、`binary.dart`、`codec/protobuf.dart`、`exact_websocket.dart`、`emoji.dart`、`sender.dart`）和 5 个平台的实现（`lib/src/sites/`，D01.2 起）。
-  - 应用里登记哪些平台有弹幕：`apps/swipe_world/lib/app/platforms.dart:196` 的 `buildDanmakuRegistry`；连接状态和原因怎么变成聊天里的系统行（`features/live_play/logic/room_controller.dart` 的 `_syncDanmaku`、`_onDanmaku`，文字 `shared/rooms/room_texts.dart:171`、`:178`）。
+  - 应用里登记哪些平台有弹幕：`apps/swipe_flow/lib/app/platforms.dart:196` 的 `buildDanmakuRegistry`；连接状态和原因怎么变成聊天里的系统行（`features/live_play/logic/room_controller.dart` 的 `_syncDanmaku`、`_onDanmaku`，文字 `shared/rooms/room_texts.dart:171`、`:178`）。
   - 弹幕带来的数据：哔哩哔哩访客昵称提示、粉丝牌和头像（D01.32）；各平台的醒目留言、撤回、通知、礼物、在线人数的上报。
   - 样本和对照：`fixtures/<平台>/danmaku/`（5 个平台目录）和它们的冻结输出。
 - 不包括（归哪里）：
@@ -19,7 +19,7 @@
 
 ## 现状：做到哪、怎么工作的
 
-- 用户看得到的：进直播间后聊天列表先写“开始连接弹幕服务器”，连上写“弹幕服务器连接正常”，之后弹幕同时进聊天列表和画面；断了写“与弹幕服务器断开连接，正在尝试重连”，重连 8 次失败写“弹幕服务器多次重连失败，已断开；刷新直播间可再次连接”，第一次尝试 30 秒没完成写“弹幕服务器连接超时，已自动释放并可重新连接”并给“重新连接”（`apps/swipe_world/assets/translations/zh.json:274`、`:308`、`:309`、`:772-780`）。哔哩哔哩未登录时列表顶上有“访客模式下哔哩哔哩会隐藏昵称 · 去登录”（D01.32）。
+- 用户看得到的：进直播间后聊天列表先写“开始连接弹幕服务器”，连上写“弹幕服务器连接正常”，之后弹幕同时进聊天列表和画面；断了写“与弹幕服务器断开连接，正在尝试重连”，重连 8 次失败写“弹幕服务器多次重连失败，已断开；刷新直播间可再次连接”，第一次尝试 30 秒没完成写“弹幕服务器连接超时，已自动释放并可重新连接”并给“重新连接”（`apps/swipe_flow/assets/translations/zh.json:274`、`:308`、`:309`、`:772-780`）。哔哩哔哩未登录时列表顶上有“访客模式下哔哩哔哩会隐藏昵称 · 去登录”（D01.32）。
 - 内部怎么工作：
 
 ```text
@@ -72,7 +72,7 @@ DanmakuConnection.events（同步广播流）
 
 “3.x”一列的文件都在 `~/ref/v3ref/lib/core/danmaku/`；“没有弹幕”指 3.x 的 `core/site/<平台>/` 里 `getDanmaku()` 返回 `EmptyDanmaku`。
 
-应用里（`apps/swipe_world/lib/`）：
+应用里（`apps/swipe_flow/lib/`）：
 
 | 文件 | 职责 |
 |---|---|
@@ -83,7 +83,7 @@ DanmakuConnection.events（同步广播流）
 | `shared/rooms/room_texts.dart` | `interruptionText`（`:171`）、`closeText`（`:178`） |
 | `tv/room/tv_live_play_page.dart`、`features/multiview/logic/multiview_controller.dart`、`app/recording.dart` | 电视直播间、多画面、录制弹幕 XML 也用同一个登记表 |
 
-测试：`packages/live_danmaku/test/` 共约 1165 个 `test(`（有的在循环里展开，`dart test` 报的数更多，D01.32 合并时是 1594 个）；框架的见 [D01.1](D01.1-弹幕框架和过滤/README.md)，平台的见上表。应用侧：`apps/swipe_world/test/features/live_play/live_play_controller_test.dart`（连接状态、超时、重连、访客提示）、`chat_names_test.dart`（D01.32）。
+测试：`packages/live_danmaku/test/` 共约 1165 个 `test(`（有的在循环里展开，`dart test` 报的数更多，D01.32 合并时是 1594 个）；框架的见 [D01.1](D01.1-弹幕框架和过滤/README.md)，平台的见上表。应用侧：`apps/swipe_flow/test/features/live_play/live_play_controller_test.dart`（连接状态、超时、重连、访客提示）、`chat_names_test.dart`（D01.32）。
 
 ## 3.x 基线
 

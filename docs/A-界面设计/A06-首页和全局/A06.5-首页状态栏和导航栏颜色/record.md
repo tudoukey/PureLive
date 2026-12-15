@@ -16,16 +16,16 @@
 
 ## 根因
 
-- 启动页 `apps/swipe_world/lib/features/splash/splash_page.dart:95-98`（改前）用 Flutter 的 `SystemUiOverlayStyle.light/dark`（Flutter SDK 3.47.5 `services/system_chrome.dart:316-330`：`systemNavigationBarColor: 0xFF000000`、`systemNavigationBarIconBrightness: Brightness.light`），浅色主题也是黑色导航栏、浅色图标。
+- 启动页 `apps/swipe_flow/lib/features/splash/splash_page.dart:95-98`（改前）用 Flutter 的 `SystemUiOverlayStyle.light/dark`（Flutter SDK 3.47.5 `services/system_chrome.dart:316-330`：`systemNavigationBarColor: 0xFF000000`、`systemNavigationBarIconBrightness: Brightness.light`），浅色主题也是黑色导航栏、浅色图标。
 - 离开启动页后没有人再设导航栏：首页 `home_page.dart:58-67`（改前）照 3.x 只设状态栏透明和 `navigationBarTheme.backgroundColor`（主题没设，`null` = 不改）；页面的 `AppBar` 样式不含导航栏字段；Flutter 每帧的 `_updateSystemChrome`（`rendering/view.dart`）在底部找不到区域时只发顶部的样式，导航栏字段是 `null`，系统保持原样。
 - 3.x 在启动时全局设透明（`git show v3.2.11:lib/common/global/platform/mobile_manager.dart:11-15`、`:43-51`），4.x 没有对应代码；3.x 的导航栏图标固定深色（`:49`），深色主题看不清（P1，不照搬）。
 
 ## 改了哪些文件
 
-- 新文件 `apps/swipe_world/lib/app/system_bars.dart`（`systemBarsStyle`、`SystemBarsScope`）。
-- `apps/swipe_world/lib/app/app.dart`（`MaterialApp.builder` 里包一层 `SystemBarsScope`）。
-- `apps/swipe_world/lib/features/splash/splash_page.dart`（只改 `AnnotatedRegion` 的值）。
-- `apps/swipe_world/lib/features/home/home_page.dart`（去掉 `setSystemUIOverlayStyle`，留 `edgeToEdge`）。
+- 新文件 `apps/swipe_flow/lib/app/system_bars.dart`（`systemBarsStyle`、`SystemBarsScope`）。
+- `apps/swipe_flow/lib/app/app.dart`（`MaterialApp.builder` 里包一层 `SystemBarsScope`）。
+- `apps/swipe_flow/lib/features/splash/splash_page.dart`（只改 `AnnotatedRegion` 的值）。
+- `apps/swipe_flow/lib/features/home/home_page.dart`（去掉 `setSystemUIOverlayStyle`，留 `edgeToEdge`）。
 - 测试：`test/features/splash/splash_page_test.dart`、`test/features/home/home_test.dart`。
 - 文档：本文件夹 `README.md`（各版的经过、确认的改动、实现和验证）、`docs/inventory/FEATURES.md` 的 F-APP-23（写明新做法，状态仍是“没验证”，等 K90）。
 
@@ -36,7 +36,7 @@
 ## 测试
 
 - 新增 2 个，改之前都失败（启动页导航栏是不透明黑色；首页在 Android 目标平台下导航栏字段是 `null`）。
-- `apps/swipe_world` 全部通过。
+- `apps/swipe_flow` 全部通过。
 
 ## 真机上要看的
 

@@ -25,7 +25,7 @@ for target in "$@"; do
       # Java/JNI entry points remain FFmpegKit 0.11.2. Reuse its verified
       # Java API instead of resolving a Maven publication plugin just to zip
       # an AAR. check.sh verifies the newly compiled native payload afterward.
-      python3 /usr/local/share/swipeworld-ffmpeg/pack_android.py \
+      python3 /usr/local/share/swipeflow-ffmpeg/pack_android.py \
         /usr/local/share/ffmpeg-kit-api-baseline.aar \
         prebuilt/android/jniLibs-base/jniLibs \
         tools/android/build/outputs/aar/bundle-base-shared-lgpl-release.aar

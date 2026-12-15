@@ -3,7 +3,7 @@
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A09-浏览界面/A09.1-房间卡片/README.md](README.md)（用户已确认；A1～A4 按 A）；计划书 [specs/UI.md](../../../specs/UI.md) 第 3、5、7、8、9 节
 - 协调员补充（开工后）：分区卡片的长按也用这个对话框组件（A09.4 X3 改动）；取消关注确认按钮写“取消关注”（A02.2 D2）；状态页第一个按钮浅色实心、第二个文字按钮（A02.1 C1）；开关用 live_ui 的，不自己改样式
-- 改动的目录：`packages/live_ui`（新增组件；两处只加可选字段，见下）、`apps/swipe_world/lib/shared/rooms/`、翻译文件。没有改原生部分，没有构建 APK，没有往手机安装
+- 改动的目录：`packages/live_ui`（新增组件；两处只加可选字段，见下）、`apps/swipe_flow/lib/shared/rooms/`、翻译文件。没有改原生部分，没有构建 APK，没有往手机安装
 
 ## 新组件（放在哪）
 
@@ -14,10 +14,10 @@
 | `FollowPill` | `packages/live_ui/lib/src/widgets/follow_pill.dart` | 和 A07.1 顶栏同样子的“＋ 关注 / ✓ 已关注”；`live_play` 自己的按钮没改（别的任务目录），以后可换成它 |
 | `showAdaptivePanel`、`PanelHeader` | `packages/live_ui/lib/src/widgets/adaptive_panel.dart` | 没有画面的页面的面板：竖屏底部、宽屏右侧 360（A09.2 全部平台用） |
 | `GridColumns`、`WindowWidthClass` | `packages/live_ui/lib/src/theme/grid_columns.dart` | 计划书 5.3 的列数公式（房间卡片 160/180/200、2–8 列；分区卡片 110/130/150、3–10 列） |
-| `RoomGridCard`、`RoomGridGeometry`、`RoomGridSkeleton`、`JumpButtons`、`NoticeBar`、`MobileDataBanner`、`RoomFeedView` | `apps/swipe_world/lib/shared/rooms/room_grid.dart` | 应用侧：卡片接上设置和点按、网格几何、骨架、回到顶部/底部、整页（热门、分区房间共用） |
-| `PaginationBar`、`pageSizesOf`、`usesDesktopPages`、`phonePageSize` | `apps/swipe_world/lib/shared/rooms/paging.dart` | 从 `features/popular/pagination_bar.dart` 挪来（热门、关注、分区、分区房间都用） |
-| `showRoomMenu`、`confirmUnfollowRoom` | `apps/swipe_world/lib/shared/rooms/room_menu.dart` | 长按对话框、关注和取消关注 |
-| `RoomTagPicker` | `apps/swipe_world/lib/shared/rooms/room_tags_dialog.dart`（新） | 设置房间标签 / 分类（不再借用 `features/tags` 的编辑框，去掉了 shared → feature 的引用） |
+| `RoomGridCard`、`RoomGridGeometry`、`RoomGridSkeleton`、`JumpButtons`、`NoticeBar`、`MobileDataBanner`、`RoomFeedView` | `apps/swipe_flow/lib/shared/rooms/room_grid.dart` | 应用侧：卡片接上设置和点按、网格几何、骨架、回到顶部/底部、整页（热门、分区房间共用） |
+| `PaginationBar`、`pageSizesOf`、`usesDesktopPages`、`phonePageSize` | `apps/swipe_flow/lib/shared/rooms/paging.dart` | 从 `features/popular/pagination_bar.dart` 挪来（热门、关注、分区、分区房间都用） |
+| `showRoomMenu`、`confirmUnfollowRoom` | `apps/swipe_flow/lib/shared/rooms/room_menu.dart` | 长按对话框、关注和取消关注 |
+| `RoomTagPicker` | `apps/swipe_flow/lib/shared/rooms/room_tags_dialog.dart`（新） | 设置房间标签 / 分类（不再借用 `features/tags` 的编辑框，去掉了 shared → feature 的引用） |
 
 live_ui 里两处改动不是纯新增，但不改已有行为：`RoomCardData` 加可选字段 `platformName`、`isOffline`；`LiveUiStrings` 加可选字段 `offline`（默认“未开播”）。`AppStatusView` 的按钮按协调员要求由文字按钮改为浅色实心（全应用的状态页都跟着变），并新增可选的第二个文字按钮。
 
@@ -54,8 +54,8 @@ live_ui 里两处改动不是纯新增，但不改已有行为：`RoomCardData` 
 | v3 | v4 |
 |---|---|
 | `common/widgets/room_card.dart` 卡片 `:1053-1229`、角标 `:858-908`、`:1312-1411` | `packages/live_ui/lib/src/widgets/live_room_card.dart` |
-| `room_card.dart` 长按 `:177-316`、关注确认 `:125-175`、`FollowButton` 和取消关注 `:1232-1310` | `packages/live_ui/lib/src/widgets/card_dialog.dart`、`follow_pill.dart`；`apps/swipe_world/lib/shared/rooms/room_menu.dart` |
-| `room_card.dart` 设置标签 `:318-856` | `apps/swipe_world/lib/shared/rooms/room_tags_dialog.dart` |
+| `room_card.dart` 长按 `:177-316`、关注确认 `:125-175`、`FollowButton` 和取消关注 `:1232-1310` | `packages/live_ui/lib/src/widgets/card_dialog.dart`、`follow_pill.dart`；`apps/swipe_flow/lib/shared/rooms/room_menu.dart` |
+| `room_card.dart` 设置标签 `:318-856` | `apps/swipe_flow/lib/shared/rooms/room_tags_dialog.dart` |
 | `room_card_layout.dart` | `LiveRoomCardMetrics`、`RoomGridGeometry` |
 | 各页面的列数（`popular_grid_view.dart:16` 等） | `GridColumns` |
 
@@ -73,9 +73,9 @@ live_ui 里两处改动不是纯新增，但不改已有行为：`RoomCardData` 
 
 - `packages/live_ui/test/live_room_card_test.dart`（14 个）：卡片各状态（直播、录播、未开播、受限、核验、占位）、平台标三种模式、角标位置和 12 号等宽、颜色角色深浅两套、点按 / 长按 / 右键（附录 A 第 14 条）、悬停和键盘焦点、紧凑信息行、骨架同尺寸无动画、`RoomRow`、`FollowPill`、列数表（房间、分区）、面板两种位置。
 - `status_view_test.dart` +1：第二个按钮是文字按钮。
-- `apps/swipe_world/test/shared/shared_test.dart` 菜单两个测试重写、加 1 个：对话框结构和顺序（分享在左、关闭在关注左边）、Esc 关闭、关注后关闭并提示；没关注时先问再关注、原地新建（空名、重名的提示，“确认”先建再存）、点选取消、红色“取消关注”和撤销；横屏两列。
+- `apps/swipe_flow/test/shared/shared_test.dart` 菜单两个测试重写、加 1 个：对话框结构和顺序（分享在左、关闭在关注左边）、Esc 关闭、关注后关闭并提示；没关注时先问再关注、原地新建（空名、重名的提示，“确认”先建再存）、点选取消、红色“取消关注”和撤销；横屏两列。
 - 和新设计冲突、照实改的旧测试：`history_page_test.dart`（“房间号: 7”改为“房间号 7”，已关注时按钮写“已关注”）、`favorite_test.dart` 和 `shared_test.dart` 里用旧标签编辑框的步骤、`status_view_test.dart` 和 `favorite_test.dart` 里找 `TextButton` 的状态页按钮。
-- live_ui 全部 60 个通过；`apps/swipe_world` 全部 291 个通过（本批共新增 13 个用例，不含参数化展开）。
+- live_ui 全部 60 个通过；`apps/swipe_flow` 全部 291 个通过（本批共新增 13 个用例，不含参数化展开）。
 
 ## 没做的和原因
 

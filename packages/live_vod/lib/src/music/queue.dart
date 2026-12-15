@@ -1,6 +1,6 @@
 import 'dart:math';
 
-/// How the queue moves on (SwipeWorld_TV `MusicPlayMode`).
+/// How the queue moves on (SwipeFlow_TV `MusicPlayMode`).
 enum PlayMode {
   /// In order; music wraps to the start after the last item.
   sequence,
@@ -35,7 +35,7 @@ enum PlayNextResult {
 }
 
 /// The play queue of music mode and of multi-part videos, without the
-/// player (SwipeWorld_TV `b9d2f739` `music_player_controller.dart`'s queue and
+/// player (SwipeFlow_TV `b9d2f739` `music_player_controller.dart`'s queue and
 /// advance rules).
 ///
 /// Changes from the TV controller:

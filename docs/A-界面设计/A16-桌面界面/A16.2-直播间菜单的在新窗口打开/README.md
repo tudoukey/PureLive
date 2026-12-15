@@ -13,13 +13,13 @@
 |---|---|---|---|---|
 | A16.2-01 | 直播间菜单第二组的“在新窗口打开” | 直播间顶栏右上角四宫格按钮（竖屏普通布局的应用栏 `layout/room_header.dart:108`）；横屏全屏、宽屏画面控制层的同一个按钮（`player/player_controls.dart:374-377`） | Windows（以后 Linux，有桌面外壳时）；Android、电视不显示 | 有（有桌面外壳且设置“新建独立播放窗口”开）/ 没有（设置关、或没有桌面外壳）；点了：新窗口打开并直接进这个直播间；失败：提示条“新窗口启动失败，请重试” |
 | 相关 | 首页左上菜单“新建独立播放窗口” | 首页菜单 | Windows | 不变（A16.1 已做） |
-| 相关 | 设置 → 通用“新建独立播放窗口” | 设置 | Windows | 不变；说明已经写着“首页菜单和直播间菜单里显示‘在新窗口打开’”（`settings_new_window_desc`，`apps/swipe_world/assets/translations/zh.json:1979`），现在和直播间不符 |
+| 相关 | 设置 → 通用“新建独立播放窗口” | 设置 | Windows | 不变；说明已经写着“首页菜单和直播间菜单里显示‘在新窗口打开’”（`settings_new_window_desc`，`apps/swipe_flow/assets/translations/zh.json:1979`），现在和直播间不符 |
 
 ## 3.x 的样子和问题
 
 - 3.x：直播间右上角菜单（`git show v3.2.11:lib/modules/live_play/widgets/button/live_play_menu_button.dart`）最后一项“在新窗口播放此直播间”（`open_room_in_new_window`），图标 `Icons.open_in_new_rounded`，**只看 `Platform.isWindows`，不看设置**（`:206`）；第一项“打开直播间”用的是同一个图标（`:188`）。点了另起一个进程，带着全部设置的临时副本（A16.1 的 D12）。
 - 4.x 现在（2026-10-07 master）：
-  - P1 显示条件还是按平台：`roomMenuGroups(windows:)`（`apps/swipe_world/lib/features/live_play/buttons/room_menu_button.dart:158-180`，`:173` `if (windows) RoomMenuEntry.newWindow`），`windows` 来自 `TargetPlatform.windows`（`player/player_controls.dart:73`、`live_play_page.dart:1108` 的 `_platform.windows`）。关掉设置“新建独立播放窗口”后直播间菜单里仍有这一项；首页菜单已经看设置（`features/home/menu_button.dart:56`）。两处规则不一样，正是 A16.1 的 D10。
+  - P1 显示条件还是按平台：`roomMenuGroups(windows:)`（`apps/swipe_flow/lib/features/live_play/buttons/room_menu_button.dart:158-180`，`:173` `if (windows) RoomMenuEntry.newWindow`），`windows` 来自 `TargetPlatform.windows`（`player/player_controls.dart:73`、`live_play_page.dart:1108` 的 `_platform.windows`）。关掉设置“新建独立播放窗口”后直播间菜单里仍有这一项；首页菜单已经看设置（`features/home/menu_button.dart:56`）。两处规则不一样，正是 A16.1 的 D10。
   - P2 文字和图标是旧的：`:300` 显示“在新窗口播放此直播间”（`open_room_in_new_window`）、图标 `AppIcons.newWindow`（`Icons.open_in_new_rounded`，`packages/live_ui/lib/src/icons/app_icons.dart:289`，和“在<平台>打开”的外链图标太像）。A16.1 c12 定的是“在新窗口打开”、图标 `add_to_photos`（`AppIcons.newPlayerWindow`，`app_icons.dart:68`，和首页菜单同一个）。
   - P3 走旧接口：`:254-261` 调 `launchNewWindow(services.store, services.cipher, room: room)`（`app/launch_args.dart:115`，参数已用不上，注释写着“new code calls `DesktopWindow.openNewWindow`”），失败提示自己写一遍；不经过 `DesktopWindow.newWindowLauncher`，所以测试里换不掉，Linux 有桌面外壳时也不会走对的启动器。
   - P4 翻译键没了：`open_in_new_window` 被 `00f5edf18` 删掉（那次的 diff 里 `zh.json` 第 1231 行），现在两个翻译文件里都没有。

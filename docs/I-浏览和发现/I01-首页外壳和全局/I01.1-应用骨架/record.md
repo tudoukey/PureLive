@@ -1,9 +1,9 @@
 # I01.1 应用骨架：入口、路由、首页外壳、多语言、Android 和 Windows 原生部分
 
 - 日期：2026-10-01
-- 目标：新成员 `apps/swipe_world`（Flutter 应用，包名 `swipe_world`），依赖方向按 `tools/gate/check_deps.py`：`live_ui`、`live_player`、`live_media`、`live_record`、`live_danmaku`、`live_iptv`、`live_store`、`live_core`、`live_net`（`live_cast` 允许但现在用不到）
+- 目标：新成员 `apps/swipe_flow`（Flutter 应用，包名 `swipe_flow`），依赖方向按 `tools/gate/check_deps.py`：`live_ui`、`live_player`、`live_media`、`live_record`、`live_danmaku`、`live_iptv`、`live_store`、`live_core`、`live_net`（`live_cast` 允许但现在用不到）
 - v3 来源：标签 `v3.2.11` 的 `lib/main.dart`、`lib/common/global/initialized.dart`（启动）、`lib/routes/`、`lib/modules/home/`、`lib/common/widgets/menu_button.dart`、`common_appbar_actions.dart`、`lib/common/utils/windows_multi_instance_launcher.dart`、`lib/common/global/app_path_manager.dart`（数据目录、注册表）、`lib/plugins/locale_helper.dart`、`assets/translations/`、`android/`、`windows/`、`plugins/built_in_kotlin/`
-- 设计参考：归档 v4 的 `apps/swipe_world`（借鉴了数据目录 `UserData` 的做法，见 `lib/app/data_root.dart`；它的页面结构、slang 多语言与 v3 不同，没有采用）
+- 设计参考：归档 v4 的 `apps/swipe_flow`（借鉴了数据目录 `UserData` 的做法，见 `lib/app/data_root.dart`；它的页面结构、slang 多语言与 v3 不同，没有采用）
 
 ## 做法
 
@@ -20,13 +20,13 @@
 - **导航**：`AppNavigator` 保留 v3 的静态方法（`toLiveRoomDetail`、`offAndToRoomDetail`、`toCategoryDetail`、`toMultiview`、`toBiliBiliLogin`），并补上 `toNamed`、`offAllNamed`、`offAndToNamed`、`back` 对应 v3 的 `Get.toNamed` 等，页面可以逐个调用替换。提示（v3 `ToastUtil.show`）是 `AppNavigator.toast`，应用接到根 `ScaffoldMessenger` 的 SnackBar。
 - **首页外壳**（`lib/home/`）：手机底部 `NavigationBar`、宽于 680 时侧边 `NavigationRail`，菜单来自设置 `savedMenuIds`；外观、图标、侧栏动作（菜单、多画面、链接、搜索、录制中心）和 v3 一样。首页各 Tab 用的是同一套页面类（`RouteArgs(inHome: true)`），手机上标题栏左边菜单、右边搜索菜单（v3 的 `showAction`）。`MenuButton`、`CommonAppBarActions` 照 v3 的菜单项和路由。
 - **多语言**：保留 v3 的 `assets/translations/zh.json`、`en.json` 和用法：全局函数 `i18n(key, args:)`、`i18nOr`、`i18nExists` 同名同参，`{name}` 占位符同 easy_localization。语言来自设置 `language`（`简体中文`/`English`）；用户没选过时跟随系统（同 v3 实际行为），都不匹配时中文。`LiveUiScope` 的文字（`LiveUiStrings`）从同一份翻译取。
-- **主题和界面基础**：`LiveDynamicColorBuilder` + `LiveTheme`（种子色或系统动态色、五档字体大小、字体）、`themeMode`、`MaterialUiThemeBridge`、`LiveUiScope`（文字、加载样式和颜色）、文字缩放、Android 的 `AdaptiveRefreshRateScope`（刷新率策略来自设置，经原生 `swipe_world/display_mode`）、滚动行为 `AppScrollBehavior`（v3 `MyCustomScrollBehavior`）；`pubspec.yaml` 写了 `uses-material-design: true`。
-- **Android 原生**（`apps/swipe_world/android`，照 v3 改）：
-  - 包名：release 保持 `com.tudoukey.swipeworld`（Y01 覆盖安装 3.x）；debug 和 profile 加后缀 `.v4dev`、应用名“刷界 v4dev”，和手机上的 3.x 并存；签名照 v3 读 `key.properties`（不进 Git）；
-  - `MainActivity` 改为 `FlutterActivity`（v3 的 `AudioServiceActivity` 属于后台播放，随系统媒体通知一起回来），保留 v3 的 `swipe_world/display_mode`、`swipe_world/background_playback`、`swipe_world/predictive_back`，加 `swipe_world/app`（返回键退到后台，代替 v3 的 move_to_desktop 插件）；
-  - `AppChannelsPlugin`（不依赖 Activity）：`swipe_world/secret_cipher`（Android Keystore 的 AES-256-GCM，密钥不可导出，名字作附加数据）、`swipe_world/native_http`（系统 TLS 的 HTTPS，只放行白名单主机）、`swipe_world/text_codec`（严格 GBK 解码）、`swipe_world/multicast_lock`（DLNA 发现用的组播锁）；
+- **主题和界面基础**：`LiveDynamicColorBuilder` + `LiveTheme`（种子色或系统动态色、五档字体大小、字体）、`themeMode`、`MaterialUiThemeBridge`、`LiveUiScope`（文字、加载样式和颜色）、文字缩放、Android 的 `AdaptiveRefreshRateScope`（刷新率策略来自设置，经原生 `swipe_flow/display_mode`）、滚动行为 `AppScrollBehavior`（v3 `MyCustomScrollBehavior`）；`pubspec.yaml` 写了 `uses-material-design: true`。
+- **Android 原生**（`apps/swipe_flow/android`，照 v3 改）：
+  - 包名：release 保持 `com.tudoukey.swipeflow`（Y01 覆盖安装 3.x）；debug 和 profile 加后缀 `.v4dev`、应用名“刷流 v4dev”，和手机上的 3.x 并存；签名照 v3 读 `key.properties`（不进 Git）；
+  - `MainActivity` 改为 `FlutterActivity`（v3 的 `AudioServiceActivity` 属于后台播放，随系统媒体通知一起回来），保留 v3 的 `swipe_flow/display_mode`、`swipe_flow/background_playback`、`swipe_flow/predictive_back`，加 `swipe_flow/app`（返回键退到后台，代替 v3 的 move_to_desktop 插件）；
+  - `AppChannelsPlugin`（不依赖 Activity）：`swipe_flow/secret_cipher`（Android Keystore 的 AES-256-GCM，密钥不可导出，名字作附加数据）、`swipe_flow/native_http`（系统 TLS 的 HTTPS，只放行白名单主机）、`swipe_flow/text_codec`（严格 GBK 解码）、`swipe_flow/multicast_lock`（DLNA 发现用的组播锁）；
   - 清单：v3 的权限、深链和分享入口照旧，加 `CHANGE_WIFI_MULTICAST_STATE`；去掉 Firebase（`google-services`）、录制前台服务和 audio_service 的声明（随 H01.1/M13 的原生部分回来）、调试探针。
-- **Windows 原生**（`apps/swipe_world/windows`，照 v3 改）：`runner/main.cpp` 在启动 Flutter 之前按窗口 id 建互斥体：主窗口重复启动时把已有窗口提到前台并退出，额外窗口同一 id 只留一个；DPAPI 和 GBK（代码页 936）在 Dart 里用 FFI 直接调系统 DLL，不需要插件；注册表读取用 `win32_registry`（v3 同款）。安装包脚本（`windows/packaging`）留给 Y01。
+- **Windows 原生**（`apps/swipe_flow/windows`，照 v3 改）：`runner/main.cpp` 在启动 Flutter 之前按窗口 id 建互斥体：主窗口重复启动时把已有窗口提到前台并退出，额外窗口同一 id 只留一个；DPAPI 和 GBK（代码页 936）在 Dart 里用 FFI 直接调系统 DLL，不需要插件；注册表读取用 `win32_registry`（v3 同款）。安装包脚本（`windows/packaging`）留给 Y01。
 
 ## 页面怎么取服务
 
@@ -61,7 +61,7 @@ M13 每个页面任务只改 `lib/pages/<页面>/`：保留类名和构造参数
 | `routes/navigation_observer.dart`、`route_observer_controller.dart` | 148 | `lib/routes/route_observer.dart` | 只报事件，见问题 7 |
 | `modules/home/*.dart` | 554 | `lib/home/` | 外观、行为照旧 |
 | `common/widgets/menu_button.dart`、`common_appbar_actions.dart` | 163 | `lib/home/menu_button.dart` | 同上 |
-| `plugins/locale_helper.dart`、`assets/translations/` | 15 + 2×2066 键 | `lib/i18n/i18n.dart`、`apps/swipe_world/assets/translations/` | 去掉 easy_localization |
+| `plugins/locale_helper.dart`、`assets/translations/` | 15 + 2×2066 键 | `lib/i18n/i18n.dart`、`apps/swipe_flow/assets/translations/` | 去掉 easy_localization |
 | `android/`（`MainActivity`、`NativeHttpChannel` 等 5 个 Kotlin 文件，1330 行） | — | `android/`（2 个 Kotlin 文件） | 录制服务（806 行）属于 H01.1 原生部分，后补 |
 | `plugins/built_in_kotlin/`（better_player_plus、flutter_inappwebview_android、share_handler_android、mobile_scanner、floating、flutter_exit_app 的 AGP 9 补丁） | — | 不搬 | v4 不用 better_player（只用 mpv）；网页、分享、扫码、画中画、退出的插件在用到它们的页面（M13）引入时再看是否还要补丁 |
 | `windows/` | — | `windows/` | `main.cpp` 改单实例；`packaging/` 留给 Y01 |
@@ -79,7 +79,7 @@ v3 调用方（`git grep` v3.2.11 的 `lib`）：`AppNavigator` 被 13 个文件
 | 5 | 单实例只在没有参数时由原生层拦截；带参数的启动交给 windows_single_instance 插件，插件只把旧窗口提前、丢掉参数，而且要先起一个 Flutter 引擎 | `windows/runner/main.cpp:44-58`、`initialized.dart:131-139` | 两层各管一半 | 原生层按窗口 id 一律拦截（主窗口提到前台），不再需要插件 |
 | 6 | 分区房间页取参数用 `Get.arguments[0]`、`[1]`，没有参数时直接崩 | `app_pages.dart:105` | 路由参数无类型 | 参数放在 `RouteArgs.arguments`，页面自己判断（占位页显示参数） |
 | 7 | 路由观察者直接找 `LivePlayController`、调播放器，路由层和播放、直播间互相引用 | `navigation_observer.dart:11-139` | 用观察者当事件总线 | 观察者只发出进出事件，直播间和播放（M13）自己监听 |
-| 8 | Android 的 Kotlin 源码目录是 `com/mystyle/swipe_world`，包名却是 `com.tudoukey.swipeworld` | `android/app/src/main/kotlin/` | 改过包名没挪目录 | 目录改为 `com/mystyle/swipeworld` |
+| 8 | Android 的 Kotlin 源码目录是 `com/mystyle/swipe_flow`，包名却是 `com.tudoukey.swipeflow` | `android/app/src/main/kotlin/` | 改过包名没挪目录 | 目录改为 `com/mystyle/swipeflow` |
 | 9 | debug 构建和正式版同一个包名，开发时装到手机会覆盖用户的 3.x | `android/app/build.gradle.kts`（没有后缀） | — | debug、profile 加 `.v4dev` 后缀和名字 |
 | 10 | 应用带着 Firebase（`google-services` 插件、`firebase_core`、`firebase_auth`、`cloud_firestore`） | `android/app/build.gradle.kts:6-12`、`google-services.json` | 账号功能用了 Firebase（PLAN 第 5 节列为 GMS 问题） | 去掉；账号页（M13）要的话另议 |
 | 11 | 原生 HTTP 通道只会发 Twitch 的 POST，回答只有状态和文字，没有响应头 | `NativeHttpChannel.kt:41-111` | 为一个请求写的 | 通用的 `send`（方法、头、二进制体、代理），回答带头和字节；仍然只放行白名单主机 |
@@ -90,7 +90,7 @@ v3 调用方（`git grep` v3.2.11 的 `lib`）：`AppNavigator` 被 13 个文件
 
 - 路由路径、首页菜单 id 和默认顺序（`favorites`、`popular`、`areas`、`record`）、宽度 680 的分界、平板侧栏不放录制中心而放成动作、只有一个菜单时不显示底栏、没有菜单时的提示、再次点关注会刷新、后台 15 秒以上回来刷新当前页（延迟 450 ms）、命令行房间在首页出来后打开、返回键退到后台。
 - `toLiveRoomDetail`：平台名去空格转小写，已下线平台提示 `platform_retired`，房间号空提示 `get_room_info_failed_retry`，打开中再点忽略；CC 官方入口用外部浏览器打开，打不开提示 `external_browser_not_opened`。
-- 命令行：实例 id 的过滤规则（含 Windows 设备名）、房间参数只带卡片字段、交接文件只认 `<临时目录>/swipe_world_instance_*/<id>.json`。
+- 命令行：实例 id 的过滤规则（含 Windows 设备名）、房间参数只带卡片字段、交接文件只认 `<临时目录>/swipe_flow_instance_*/<id>.json`。
 - 图片解码缓存上限（桌面 240 张/72 MB，手机 160 张/48 MB）；框架错误完整打印。
 - Android：v3 的权限、深链、分享入口、显示模式和预测返回的原生逻辑原样搬过来。
 
@@ -117,7 +117,7 @@ v3 调用方（`git grep` v3.2.11 的 `lib`）：`AppNavigator` 被 13 个文件
 | 编号 | 本块做了什么 |
 |---|---|
 | X-1 恢复 Kick | 完成（E03.16）：Kick 适配器和弹幕在 Android 上走 `AndroidNativeHttp`（Kick 的主机已进白名单）；Twitch 的无界面 WebView 传输作为最后一个 GraphQL 备用传输注入（Android）。余下：Windows 的 WinHTTP 通道（之前 Windows 不登记 Kick，3.x 的 Kick 关注在 Windows 上只显示存下的信息），见 E03.16 |
-| B-2 握手不带 `Dart/` 前缀 | 部分完成：留开关和说明。`live_net` 的 `connectIoSocket` 加了可选参数 `plainUserAgent`（只添加，默认关）；应用里的开关是编译参数 `--dart-define=SWIPE_WORLD_PLAIN_WS_UA=true`，打开后用 dart:io 握手的弹幕平台（YY、FC2 除外）都不带前缀。余下：Android 真机逐平台验证（v3 实测自定义直连客户端可能让握手挂到超时），通过后改成默认开 |
+| B-2 握手不带 `Dart/` 前缀 | 部分完成：留开关和说明。`live_net` 的 `connectIoSocket` 加了可选参数 `plainUserAgent`（只添加，默认关）；应用里的开关是编译参数 `--dart-define=SWIPE_FLOW_PLAIN_WS_UA=true`，打开后用 dart:io 握手的弹幕平台（YY、FC2 除外）都不带前缀。余下：Android 真机逐平台验证（v3 实测自定义直连客户端可能让握手挂到超时），通过后改成默认开 |
 | 17-1、23-1、抖音 room_id → web_rid | 应用接上 J02.1 的 `IdentityMigration`：niconico、YouTube 用 `resolveRoomId` 加 `watchUrl`/`roomLink`，抖音用 `getRoomDetailForRefresh`；在启动后台运行，`followsReady` 给关注刷新等待。余下 M13 的页面 |
 | B-13 YouTube“显示全部聊天” | 弹幕登记按连接时的设置 `youtubeShowAllChat` 创建连接 |
 | B-6 SOOP 弹幕走代理 | 登记时传 `proxy` |
@@ -142,14 +142,14 @@ v3 调用方（`git grep` v3.2.11 的 `lib`）：`AppNavigator` 被 13 个文件
 
 ## 依赖变化
 
-- 新成员 `apps/swipe_world` 加进根 `pubspec.yaml` 的 `workspace`。
+- 新成员 `apps/swipe_flow` 加进根 `pubspec.yaml` 的 `workspace`。
 - 第三方包：`flutter_riverpod` 3.4.3、`go_router` 18.0.2（PLAN 第 4 节）、`path_provider` 2.1.6、`url_launcher` 6.3.2、`win32_registry` 3.0.3（v3 同款）、`ffi`、`path`、`flutter_localizations`。根 `pubspec.lock` 新增 riverpod、go_router、url_launcher 系列、win32、win32_registry 等。
 - 比 v3 少：easy_localization、GetX、flutter_smart_dialog、windows_single_instance、move_to_desktop、charset_converter、Firebase 三件套、better_player_plus 等。
 - 对其他包只做了一处添加：`live_net` 的 `webSocketClientFor`、`connectIoSocket` 加可选参数 `plainUserAgent`（默认关，行为不变）。
 
 ## 构建
 
-- WSL：`flutter analyze` 无问题；`flutter build apk --debug` 成功，产物包名 `com.tudoukey.swipeworld.v4dev`、名字“刷界 v4dev”、targetSdk 37。构建产物不进 Git。
+- WSL：`flutter analyze` 无问题；`flutter build apk --debug` 成功，产物包名 `com.tudoukey.swipeflow.v4dev`、名字“刷流 v4dev”、targetSdk 37。构建产物不进 Git。
 - Windows：在主机上构建，本次没做（见上表）。
 
 ## 测试

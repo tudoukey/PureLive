@@ -10,8 +10,8 @@ void main() {
     late Directory fallback;
 
     setUp(() async {
-      parent = await Directory.systemTemp.createTemp('swipeworld_records_parent_');
-      fallback = await Directory.systemTemp.createTemp('swipeworld_records_default_');
+      parent = await Directory.systemTemp.createTemp('swipeflow_records_parent_');
+      fallback = await Directory.systemTemp.createTemp('swipeflow_records_default_');
       addTearDown(() async {
         await parent.delete(recursive: true);
         await fallback.delete(recursive: true);
@@ -21,7 +21,7 @@ void main() {
     RecordStorage storage(String configured) =>
         RecordStorage(defaultDirectory: () async => fallback.path, configuredPath: () => configured);
 
-    test('a fresh chosen parent gets SwipeWorldRecords with the new marker', () async {
+    test('a fresh chosen parent gets SwipeFlowRecords with the new marker', () async {
       final directory = await storage(parent.path).recordDirectory();
       expect(p.basename(directory.path), RecordStorage.managedFolderName);
       expect(File(p.join(directory.path, RecordStorage.ownershipMarkerName)).existsSync(), isTrue);
@@ -35,7 +35,7 @@ void main() {
       await File(p.join(legacy.path, 'room.mp4')).writeAsString('video');
 
       final directory = await storage(parent.path).recordDirectory();
-      expect(p.basename(directory.path), 'SwipeWorldRecords');
+      expect(p.basename(directory.path), 'SwipeFlowRecords');
       expect(File(p.join(directory.path, 'room.mp4')).readAsStringSync(), 'video');
       expect(legacy.existsSync(), isFalse);
       expect(File(p.join(directory.path, RecordStorage.ownershipMarkerName)).existsSync(), isTrue);
@@ -47,7 +47,7 @@ void main() {
       await File(p.join(legacy.path, '.pure_live_recording_root')).writeAsString('legacy\n');
 
       final directory = await storage(legacy.path).recordDirectory();
-      expect(p.basename(directory.path), 'SwipeWorldRecords');
+      expect(p.basename(directory.path), 'SwipeFlowRecords');
       expect(legacy.existsSync(), isFalse);
     });
 
@@ -56,7 +56,7 @@ void main() {
       await legacy.create(recursive: true);
       await File(p.join(legacy.path, '.pure_live_recording_root')).writeAsString('legacy\n');
       await File(p.join(legacy.path, 'old.mp4')).writeAsString('old');
-      final current = Directory(p.join(parent.path, 'SwipeWorldRecords'));
+      final current = Directory(p.join(parent.path, 'SwipeFlowRecords'));
       await current.create(recursive: true);
 
       final directory = await storage(parent.path).recordDirectory();
@@ -70,7 +70,7 @@ void main() {
       await File(p.join(legacy.path, 'someone-elses.mp4')).writeAsString('keep');
 
       final directory = await storage(parent.path).recordDirectory();
-      expect(p.basename(directory.path), 'SwipeWorldRecords');
+      expect(p.basename(directory.path), 'SwipeFlowRecords');
       expect(File(p.join(legacy.path, 'someone-elses.mp4')).existsSync(), isTrue);
     });
   });

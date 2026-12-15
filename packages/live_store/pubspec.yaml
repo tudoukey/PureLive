@@ -1,5 +1,5 @@
 name: live_store
-description: Storage of SwipeWorld - follows, history, tags, block lists, typed settings, secrets, backups and the 3.x data migration. Pure Dart.
+description: Storage of SwipeFlow - follows, history, tags, block lists, typed settings, secrets, backups and the 3.x data migration. Pure Dart.
 publish_to: none
 version: 0.1.0
 

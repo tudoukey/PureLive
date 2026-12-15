@@ -10,7 +10,7 @@
 
 ## 范围
 
-packages/live_ui/lib/src/widgets/settings_row.dart、packages/live_ui/test/settings_row_test.dart、apps/swipe_world/lib/tv/widgets/、apps/swipe_world/test/tv/，以及本任务文档和 docs/tasks.toml。
+packages/live_ui/lib/src/widgets/settings_row.dart、packages/live_ui/test/settings_row_test.dart、apps/swipe_flow/lib/tv/widgets/、apps/swipe_flow/test/tv/，以及本任务文档和 docs/tasks.toml。
 
 ## 禁止
 

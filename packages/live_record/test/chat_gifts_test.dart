@@ -88,7 +88,7 @@ void main() {
     const before =
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<i>\n'
-        '<chatserver>swipe_world</chatserver>\n'
+        '<chatserver>swipe_flow</chatserver>\n'
         '<d p="0.007,1,25,16777215,1790856000,0,33caace8,0" user="甲">你好 &lt;b&gt;</d>\n'
         '<d p="1.507,1,25,16711680,1790856003,0,1ad37950,0" user="B &quot;q&quot;">x &amp; y</d>\n'
         '<d p="4.507,1,25,16777215,1790856004,0,2d131f5b,0" user="d">emoji 😀</d>\n'

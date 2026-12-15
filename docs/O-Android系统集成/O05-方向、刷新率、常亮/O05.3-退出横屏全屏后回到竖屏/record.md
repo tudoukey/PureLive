@@ -23,10 +23,10 @@
 
 ## 改了哪些文件
 
-- `apps/swipe_world/lib/platform/screen_orientation.dart`：新增 `portrait()`、`free()`、`restore({upright})`、`settle`（3 秒）、全应用一个放开定时器；`restore` 在 Android 上问 `autoRotate`，关着或问不到时先竖屏。
-- `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/SystemAccessPlugin.kt`：通道 `swipe_world/system_access` 新增 `autoRotate`（只读 `ACCELEROMETER_ROTATION`）。
-- `apps/swipe_world/lib/features/live_play/live_play_page.dart`：进、出全屏都走 `ScreenOrientation`；去掉页面自己的 `_releaseOrientation`。
-- `apps/swipe_world/lib/features/multiview/multiview_page.dart`：退出全屏走 `ScreenOrientation.restore()`。
+- `apps/swipe_flow/lib/platform/screen_orientation.dart`：新增 `portrait()`、`free()`、`restore({upright})`、`settle`（3 秒）、全应用一个放开定时器；`restore` 在 Android 上问 `autoRotate`，关着或问不到时先竖屏。
+- `apps/swipe_flow/android/app/src/main/kotlin/com/mystyle/swipeflow/SystemAccessPlugin.kt`：通道 `swipe_flow/system_access` 新增 `autoRotate`（只读 `ACCELEROMETER_ROTATION`）。
+- `apps/swipe_flow/lib/features/live_play/live_play_page.dart`：进、出全屏都走 `ScreenOrientation`；去掉页面自己的 `_releaseOrientation`。
+- `apps/swipe_flow/lib/features/multiview/multiview_page.dart`：退出全屏走 `ScreenOrientation.restore()`。
 - 文档：本文件、O05 的 README（现状、代码地图）、登记表。
 
 ## 新设置、翻译键、门禁基线
@@ -35,11 +35,11 @@
 
 ## 测试
 
-- 新增 `apps/swipe_world/test/platform/screen_orientation_test.dart` 6 个：自动旋转关着先竖屏、3 秒后放开；开着直接放开；`upright` 开着也先竖屏；问不到当作关着；3 秒内再进全屏（横屏、竖屏全屏、跟随系统）不会被旧的定时器放开；iOS 直接放开。
+- 新增 `apps/swipe_flow/test/platform/screen_orientation_test.dart` 6 个：自动旋转关着先竖屏、3 秒后放开；开着直接放开；`upright` 开着也先竖屏；问不到当作关着；3 秒内再进全屏（横屏、竖屏全屏、跟随系统）不会被旧的定时器放开；iOS 直接放开。
 - `live_play_layouts_test.dart` 新增 3 个（O05.3 组）：自动旋转关着时全屏按钮进、返回出，双击进、双击出，调用顺序都是 `[landscapeLeft, landscapeRight]` → `sensorLandscape` → `[portraitUp]` → 3 秒后 `[]`；开着时直接 `[]`；全屏里关掉直播间也先竖屏再放开。原有的“横屏全屏”胶囊测试不变、通过。
 - `multiview_page_test.dart` 新增 1 个：多画面全屏退出同样的顺序。
 - 先写测试、看到失败（直播间 2 个、多画面 1 个是 `[]` 而不是 `[portraitUp]`；单元测试是没有这些方法），再改代码。
-- 通过范围：`test/features/live_play`、`test/features/multiview`、`test/platform` 311 个；连同 A08.9 一起跑的整个 `apps/swipe_world` 的 `flutter test` 876 个全部通过。
+- 通过范围：`test/features/live_play`、`test/features/multiview`、`test/platform` 311 个；连同 A08.9 一起跑的整个 `apps/swipe_flow` 的 `flutter test` 876 个全部通过。
 
 ## 真机上要看的
 

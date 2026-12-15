@@ -1,4 +1,4 @@
-/// DLNA casting of SwipeWorld (docs/N-多画面和投屏/N02-投屏/N02.1-投屏/record.md): SSDP search for
+/// DLNA casting of SwipeFlow (docs/N-多画面和投屏/N02-投屏/N02.1-投屏/record.md): SSDP search for
 /// media renderers, device descriptions, AVTransport control over SOAP and
 /// the cast dialog's logic. Pure Dart on `dart:io`; sockets and HTTP are
 /// injectable so tests never touch the network.

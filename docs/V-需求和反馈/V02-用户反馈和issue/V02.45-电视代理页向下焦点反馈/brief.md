@@ -1,6 +1,6 @@
 # V02.45 电视代理页向下焦点反馈
 
-来源：[# 52](https://github.com/tudoukey/SwipeWorld/issues/52)。
+来源：[# 52](https://github.com/tudoukey/SwipeFlow/issues/52)。
 
 Windows隔离正式候选电视模式复现首次Down落到禁用地址框、白框消失；原Sony Android9尚未操作，修正转A17.17。
 

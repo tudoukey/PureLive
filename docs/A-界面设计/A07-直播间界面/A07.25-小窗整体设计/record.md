@@ -34,7 +34,7 @@
 
 ## 测试
 
-- `apps/swipe_world/test/features/live_play/live_play_mini_window_test.dart`：51 个通过。新增和改动：
+- `apps/swipe_flow/test/features/live_play/live_play_mini_window_test.dart`：51 个通过。新增和改动：
   - 规则：把手往下拉变大；收边露出 56 / 62、排除范围、重启后不收着。
   - 收边后的把手位置和淡入；甩进边再从把手拉出；从画面飞进角落、✕ 先淡出再停；从桌面回来接上位置和大小；按钮显示时把手一角不触发返回；点小窗按钮缩成应用内小窗、不退桌面、没权限只提示一次、有权限时离开应用按小窗位置布防。
 - `test/platform/overlay_window_test.dart`：原生 `placed` 换算成逻辑像素。

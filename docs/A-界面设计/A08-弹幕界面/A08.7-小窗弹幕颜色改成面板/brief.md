@@ -18,11 +18,11 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 直播间的行：`apps/swipe_world/lib/features/live_play/danmaku/danmaku_settings_panel.dart:192-209`：`InkWell(onTap: keepColors ? null : () async { showDanmakuColorDialog(...); set(Settings.pipDanmakuColor, picked.toARGB32()) })`，子组件 `SettingRow(settingKey: 'pipColor', enabled: !keepColors, trailing: DanmakuColorChip(...))`。
-- 对话框：`apps/swipe_world/lib/shared/danmaku/danmaku_color_dialog.dart`：`danmakuColorSwatches`（`:8-19`，10 色）、`danmakuColorText`（`:22`）、`DanmakuColorChip`（`:26`）、`showDanmakuColorDialog`（`:66`，`showAppDialog`）、`_ColorDialogState._apply`（`:94-103`：去 `#`、6 位补 `FF`、8 位解析，失败显示 `settings_color_invalid`）、色圈 44（`:122-133`）、色值框（`:142-158`）、按钮（`:162-165`）。
-- 设置的“小窗弹幕”页：`apps/swipe_world/lib/features/settings/playback_tiles.dart:510-540` 的 `PipColorTile`（`needsOn` 变灰说明、`SettingsSwatch`，点开 `showColorDialog`）；`features/settings/settings_dialogs.dart:317` 的 `showColorDialog`（`LiveColorPicker`，`packages/live_ui/lib/src/widgets/color_picker.dart:73`）。
-- 面板外壳：直播间里是 `RoomSidePanel`（`apps/swipe_world/lib/shared/panels/side_panel.dart:24`），标签里是 `TabBarView` 的一页；两处都在滚动视图里，展开后要能滚到色板完整可见（`Scrollable.ensureVisible`）。
-- 相关测试：`apps/swipe_world/test/features/live_play/live_play_tabs_test.dart:300` 起的用例检查“保留平台颜色”开时颜色行 `InkWell.onTap` 为空、关掉后可点（键 `danmaku-setting-pipColor`）。
+- 直播间的行：`apps/swipe_flow/lib/features/live_play/danmaku/danmaku_settings_panel.dart:192-209`：`InkWell(onTap: keepColors ? null : () async { showDanmakuColorDialog(...); set(Settings.pipDanmakuColor, picked.toARGB32()) })`，子组件 `SettingRow(settingKey: 'pipColor', enabled: !keepColors, trailing: DanmakuColorChip(...))`。
+- 对话框：`apps/swipe_flow/lib/shared/danmaku/danmaku_color_dialog.dart`：`danmakuColorSwatches`（`:8-19`，10 色）、`danmakuColorText`（`:22`）、`DanmakuColorChip`（`:26`）、`showDanmakuColorDialog`（`:66`，`showAppDialog`）、`_ColorDialogState._apply`（`:94-103`：去 `#`、6 位补 `FF`、8 位解析，失败显示 `settings_color_invalid`）、色圈 44（`:122-133`）、色值框（`:142-158`）、按钮（`:162-165`）。
+- 设置的“小窗弹幕”页：`apps/swipe_flow/lib/features/settings/playback_tiles.dart:510-540` 的 `PipColorTile`（`needsOn` 变灰说明、`SettingsSwatch`，点开 `showColorDialog`）；`features/settings/settings_dialogs.dart:317` 的 `showColorDialog`（`LiveColorPicker`，`packages/live_ui/lib/src/widgets/color_picker.dart:73`）。
+- 面板外壳：直播间里是 `RoomSidePanel`（`apps/swipe_flow/lib/shared/panels/side_panel.dart:24`），标签里是 `TabBarView` 的一页；两处都在滚动视图里，展开后要能滚到色板完整可见（`Scrollable.ensureVisible`）。
+- 相关测试：`apps/swipe_flow/test/features/live_play/live_play_tabs_test.dart:300` 起的用例检查“保留平台颜色”开时颜色行 `InkWell.onTap` 为空、关掉后可点（键 `danmaku-setting-pipColor`）。
 
 ## 3.x 基线
 
@@ -38,7 +38,7 @@
 
 ## 范围
 
-- 可以改：`apps/swipe_world/lib/shared/danmaku/danmaku_color_dialog.dart`（改成展开色板组件，或新文件）；“小窗弹幕”组所在的文件（A08.6 之前是 `features/live_play/danmaku/danmaku_settings_panel.dart`，之后是 `shared/danmaku/` 的新文件）；（H1 A）`features/settings/playback_tiles.dart` 的 `PipColorTile`；对应测试；本文件夹。
+- 可以改：`apps/swipe_flow/lib/shared/danmaku/danmaku_color_dialog.dart`（改成展开色板组件，或新文件）；“小窗弹幕”组所在的文件（A08.6 之前是 `features/live_play/danmaku/danmaku_settings_panel.dart`，之后是 `shared/danmaku/` 的新文件）；（H1 A）`features/settings/playback_tiles.dart` 的 `PipColorTile`；对应测试；本文件夹。
 - 不能改：别处的颜色选择（主题色、加载样式颜色仍用 `LiveColorPicker`）；`packages/live_ui` 的 `LiveColorPicker`；3.x 的设置键名和含义；其他组的界面和逻辑；版本号、`assets/version.json`、`assets/releases.json`；签名配置。
 
 ## 方案和阶段
@@ -53,7 +53,7 @@
 
 ## 测试
 
-- 改之前会失败：`apps/swipe_world/test/features/live_play/room_popups_test.dart`（或 `live_play_tabs_test.dart`）加“横屏全屏 852×393 打开弹幕设置面板、关掉保留平台颜色、点统一弹幕颜色：没有 `Dialog`，面板里出现 `danmaku-color-` 开头的色圈”。
+- 改之前会失败：`apps/swipe_flow/test/features/live_play/room_popups_test.dart`（或 `live_play_tabs_test.dart`）加“横屏全屏 852×393 打开弹幕设置面板、关掉保留平台颜色、点统一弹幕颜色：没有 `Dialog`，面板里出现 `danmaku-color-` 开头的色圈”。
 - 加：点色圈后 `Settings.pipDanmakuColor` 变了、勾移到这个色圈；色值输入 `FE0302` 回车生效，输入 `XYZ` 框下出现说明且不收起；保留平台颜色开时点行不展开；色圈的点击区 ≥48（`tester.getSize`）；竖屏 393×852、宽屏 1280×800 各一个布局测试。
 - 已有的 `live_play_tabs_test.dart:300` 起的用例（颜色行可点 / 不可点）照旧通过。
 - 测试里的定时器至少 1 秒；不访问真实平台。
@@ -76,9 +76,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/A08.7` 或本机工作区；提交信息以 `[A08.7]` 开头（英文）；不推 master。
-- 提交前：`apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`apps/swipe_flow` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

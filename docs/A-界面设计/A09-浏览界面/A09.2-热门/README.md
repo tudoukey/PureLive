@@ -134,7 +134,7 @@
 |---|---|
 | Android 手机 | 竖屏 2 列、横屏 4 列；“全部平台”从底部升起 |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 列数按公式；“全部平台”在右侧；Windows、Linux、macOS 有翻页栏（照 v3），平板滑到底加载；悬停显示完整标题 |
-| 电视 | A17.3 出图（以 SwipeWorld_TV 为基线）；“全部平台”是同一面板的电视样式 |
+| 电视 | A17.3 出图（以 SwipeFlow_TV 为基线）；“全部平台”是同一面板的电视样式 |
 | 苹果平台差异 | iOS 同 Android 手机，iPad 同 Android 平板，macOS 同 Windows |
 
 ## 待选和决定
@@ -161,14 +161,14 @@
 ## 实现和验证
 
 - 实现：c1～c9、选择 B1～B3 都做了（逐条见 [record.md](record.md)）。现在的代码：
-  - `apps/swipe_world/lib/features/popular/popular_page.dart`：`PopularPage`（`:33`）；平台标签在标题位置（`ScrollableTabBar`，键 `popular-platform-tabs`，`:183-184`），末尾 ⌄（`popular-all-platforms`，`:194`）；“全部平台”`PlatformPicker`（`:225`）由 `showAdaptivePanel` 打开（`:155`）：窗口宽 600 起在右侧（宽 360、整高），否则从底部升起（可下拉关闭），说明“N 个平台，点一个直接切过去；在“平台显示”里可以隐藏和排序”；左右的菜单按钮看 `showsHomeBarButtons`（`:168-175`，I 的外壳规则）。
-  - `features/popular/popular_grid.dart`：`popularNoticeOf`（`:14`，平台说明）、`PopularPlatformView`（`:23`，只配文字，页面主体是 `apps/swipe_world/lib/shared/rooms/room_grid.dart:357` 的 `RoomFeedView`）。
-  - 翻页栏挪到 `apps/swipe_world/lib/shared/rooms/paging.dart`（`PaginationBar` `:37`，键名改为 `pager-*`）；电脑翻页栏照 v3 看窗口宽 >680 且不是手机系统（`usesDesktopPages` `:18`，输入方式的判断，不是排版）。
+  - `apps/swipe_flow/lib/features/popular/popular_page.dart`：`PopularPage`（`:33`）；平台标签在标题位置（`ScrollableTabBar`，键 `popular-platform-tabs`，`:183-184`），末尾 ⌄（`popular-all-platforms`，`:194`）；“全部平台”`PlatformPicker`（`:225`）由 `showAdaptivePanel` 打开（`:155`）：窗口宽 600 起在右侧（宽 360、整高），否则从底部升起（可下拉关闭），说明“N 个平台，点一个直接切过去；在“平台显示”里可以隐藏和排序”；左右的菜单按钮看 `showsHomeBarButtons`（`:168-175`，I 的外壳规则）。
+  - `features/popular/popular_grid.dart`：`popularNoticeOf`（`:14`，平台说明）、`PopularPlatformView`（`:23`，只配文字，页面主体是 `apps/swipe_flow/lib/shared/rooms/room_grid.dart:357` 的 `RoomFeedView`）。
+  - 翻页栏挪到 `apps/swipe_flow/lib/shared/rooms/paging.dart`（`PaginationBar` `:37`，键名改为 `pager-*`）；电脑翻页栏照 v3 看窗口宽 >680 且不是手机系统（`usesDesktopPages` `:18`，输入方式的判断，不是排版）。
   - c3 平台全关：“没有要显示的平台”“在“平台显示”里选择要在热门页显示的平台”、按钮“平台显示”；c4 空：手机“……也可以下拉刷新”，电脑“……也可以点下面的刷新”；有“已隐藏 N 个暂时不能播放的直播”时第一个按钮“显示”、第二个文字按钮“刷新”；c5 出错按 `describeLoadError`（`shared/rooms/room_texts.dart:140`），需要登录（含风控）“需要登录账号”“前往登录”（登录图标）；c6 平台说明 `NoticeBar`，点一下展开全文。
 - 偏差：c9 只做到“网格列数用页面的宽度”；“是否用电脑翻页栏”照 v3 看窗口宽；顶栏要不要菜单按钮仍用 I 的外壳规则。
 - 没有新设置。门禁：`popular` 直接写的颜色和图标 26 → 0。
 - 提交：代码 `2a6bd204b`（`feat(ui): U.4a room card and dialogs, U.4b popular page`）；合并 `0e46099b2`（2026-10-01）；登记表写的是记录提交 `7daeb3805`。
 - 后来的变化：A03.1（`a048ea540`）能刷新的列表用 `AppRefreshView`（D-009）；A03.2（`14e8eb6f6`）标签页翻页手感照 Android；D-011（`e320e0e72`）热门标题居中（`centredPageTitle`）；E06.1（`1239eb087`）卡片加“· 已播 N”。
-- 自动测试：`apps/swipe_world/test/features/popular/popular_test.dart`（现在 19 个用例声明）：全部平台面板（竖屏底部、打勾、点了切过去；宽屏右侧 360、✕ 关闭）、393×852 两列 / 852×393 四列 / 1280×800 五列和边距 6、空状态文字和刷新；照实改的旧断言（标题位置是平台标签、翻页栏键名、`LiveRoomCard`、长按对话框“虎牙 · 房间号 7”）；`home_test.dart` 两处“AppBar 里有‘热门’”改为“热门页在”。
+- 自动测试：`apps/swipe_flow/test/features/popular/popular_test.dart`（现在 19 个用例声明）：全部平台面板（竖屏底部、打勾、点了切过去；宽屏右侧 360、✕ 关闭）、393×852 两列 / 852×393 四列 / 1280×800 五列和边距 6、空状态文字和刷新；照实改的旧断言（标题位置是平台标签、翻页栏键名、`LiveRoomCard`、长按对话框“虎牙 · 房间号 7”）；`home_test.dart` 两处“AppBar 里有‘热门’”改为“热门页在”。
 - 真机：没有单独的 `verify.md`。S02.2 冒烟（2026-10-02，K90，`288fec0ec`）：“热门：哔哩哔哩列表、卡片、热度；右下‘到底部’按钮”通过（[S02.2 记录](../../../S-质量和验证/S02-真机验证/S02.2-K90冒烟/record.md)）。全部平台面板、平台说明、平台全关、出错各状态没有记录，对应 [CHECKLIST](../../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 4 节第 4 条。没在 profile 模式看过滚动帧时间。
 - 留下的问题：电视（A17.3）；横屏手机时左侧导航栏把“关注 / 热门 / 分区”挤出屏幕的问题交给 I（A06.2），见“设计时拿不准的地方”第 1 条。

@@ -22,7 +22,7 @@
 5. Twitch：存的 Cookie 被拒时直播间（和多画面）提示一次 `twitch_cookie_expired`；同一份 Cookie 不重复提示；`TwitchSite` 建时传 `codecs`。
 6. 断线恢复后平台换了档：画质按钮和画质面板显示实际在播的档名（规则和 C01.4 一致）；多画面同样。
 7. FC2：探测的控制连接交给播放，任何档都能用；20 秒没人用就关；同一频道新的替换旧的；应用退出时全部关。
-8. 每个阶段各有测试；`apps/swipe_world`、`packages/live_media` 测试和门禁通过；`tools/gate/ui_baseline.json` 不增加。
+8. 每个阶段各有测试；`apps/swipe_flow`、`packages/live_media` 测试和门禁通过；`tools/gate/ui_baseline.json` 不增加。
 
 ## 现状（读代码得出，写文件:行）
 
@@ -31,7 +31,7 @@
 - Twitch：`live_site.dart:400-408`（`LiveSiteCookieRefusals`）、`twitch_site.dart:196`（`cookieRefusals` 流）、`:147`/`:153`/`:166`（`codecs`）、`:552`（请求 usher 时用）；应用 `app/platforms.dart:152-158`。
 - 实际清晰度：`room_controller.dart:462-512` `_openQuality`（`:491` 调 `resolveAppliedPlayQuality`）；`:546-549` `_refreshPlan` 只返回 `_plan(resolution)`；`multiview_controller.dart:592`（打开时已调）、`:611`（刷新没调）。`resolveAppliedPlayQuality` 在 `live_site.dart:224`。C01.4 也要改这两处。
 - FC2：`fc2live_site.dart:59-67`、`:91`（`probeControl`）；`app/platforms.dart:178` 没传；`packages/live_media/lib/src/inputs/recipes.dart:93-130`：`Fc2RecipeOpener.adopt` 按 `'${channelId}:${requestedQuality}'` 存（`:104-110`），`open` 按 `'${fc2.channelId}:${fc2.quality}'` 取（`:117`）、只用 `control.playlist`；打开器在 `app/recording.dart:31-36` 的 `recipeOpeners` 建一次，播放和录制共用（`bootstrap.dart:235`）。
-- **半成品**（登记表 `branch`：`worktree-agent-af6f5e80c4e19804f`，工作区 `/home/tudoukey/projects/swipe_world/.claude/worktrees/agent-af6f5e80c4e19804f`，HEAD `c695f45a1`，未提交）：只改了 `packages/live_media/lib/src/inputs/recipes.dart`：新类 `Fc2ControlPool`（`unclaimedLifetime` 默认 20 秒、计时器可注入、`static of(Fc2LiveSite)` 用 `Expando`、`adopt`/`take`/`close`/`length`），`Fc2RecipeOpener` 改为持有 `pool`、`open` 先 `pool.take(channelId)` 并用 `Fc2LiveApi.playlistFor(control.playlists, fc2.quality)`。没有测试，没有接 `platforms.dart`；其他 5 个阶段没动。用法：在那个工作区 `git diff packages/live_media` 拿到 diff，在新分支上应用后补测试（master 上这个文件从 `c695f45a1` 起没变）。
+- **半成品**（登记表 `branch`：`worktree-agent-af6f5e80c4e19804f`，工作区 `/home/tudoukey/projects/swipe_flow/.claude/worktrees/agent-af6f5e80c4e19804f`，HEAD `c695f45a1`，未提交）：只改了 `packages/live_media/lib/src/inputs/recipes.dart`：新类 `Fc2ControlPool`（`unclaimedLifetime` 默认 20 秒、计时器可注入、`static of(Fc2LiveSite)` 用 `Expando`、`adopt`/`take`/`close`/`length`），`Fc2RecipeOpener` 改为持有 `pool`、`open` 先 `pool.take(channelId)` 并用 `Fc2LiveApi.playlistFor(control.playlists, fc2.quality)`。没有测试，没有接 `platforms.dart`；其他 5 个阶段没动。用法：在那个工作区 `git diff packages/live_media` 拿到 diff，在新分支上应用后补测试（master 上这个文件从 `c695f45a1` 起没变）。
 
 ## 3.x 基线
 
@@ -49,7 +49,7 @@
 
 ## 范围
 
-- 可以改：`apps/swipe_world/lib/features/live_play/`（`logic/room_controller.dart`、`logic/room_status.dart`、`player/player_status.dart`、`danmaku/chat_list.dart`、`mini/compact_danmaku.dart`）、`features/multiview/logic/multiview_controller.dart`、`app/platforms.dart`、翻译 `assets/translations/zh.json`、`en.json`（只加键）；`packages/live_media/lib/src/inputs/recipes.dart` 和它的测试；对应测试；本文件夹。
+- 可以改：`apps/swipe_flow/lib/features/live_play/`（`logic/room_controller.dart`、`logic/room_status.dart`、`player/player_status.dart`、`danmaku/chat_list.dart`、`mini/compact_danmaku.dart`）、`features/multiview/logic/multiview_controller.dart`、`app/platforms.dart`、翻译 `assets/translations/zh.json`、`en.json`（只加键）；`packages/live_media/lib/src/inputs/recipes.dart` 和它的测试；对应测试；本文件夹。
 - 不能改：`packages/live_core`、`packages/live_danmaku`（只读；需要改时停下写进报告）；`LiveRoom.isPlayableNow` 和关注分组；聊天行已有的配色规则；其他组的界面；版本号、`assets/version.json`、`assets/releases.json`；签名配置；3.x 的设置键名和含义。
 
 ## 方案和阶段
@@ -67,9 +67,9 @@
 
 ## 测试
 
-- 修 bug 式的“改之前会失败”：阶段 1 `apps/swipe_world/test/features/live_play/live_play_controller_test.dart` 新用例 `'a carousel room plays its video from play_time (1-1)'`；阶段 5 同文件 `'a recovery that switched quality shows the quality now played (11-1)'`。
-- 聊天行：`apps/swipe_world/test/features/live_play/live_play_tabs_test.dart` 加 B-14、B-16 用例；颜色断言照现有“名字 4.5:1”的写法（`chat_names_test.dart`）。
-- 平台接线：`apps/swipe_world/test/platforms_test.dart` 加 Twitch `codecs`、FC2 `probeControl` 两个用例。
+- 修 bug 式的“改之前会失败”：阶段 1 `apps/swipe_flow/test/features/live_play/live_play_controller_test.dart` 新用例 `'a carousel room plays its video from play_time (1-1)'`；阶段 5 同文件 `'a recovery that switched quality shows the quality now played (11-1)'`。
+- 聊天行：`apps/swipe_flow/test/features/live_play/live_play_tabs_test.dart` 加 B-14、B-16 用例；颜色断言照现有“名字 4.5:1”的写法（`chat_names_test.dart`）。
+- 平台接线：`apps/swipe_flow/test/platforms_test.dart` 加 Twitch `codecs`、FC2 `probeControl` 两个用例。
 - FC2 池：`packages/live_media/test/fc2_control_pool_test.dart`（新）。
 - 界面：轮播按钮竖屏和横屏全屏各一个布局测试。
 - 测试里的定时器至少 1 秒（池的 20 秒用注入的计时器）；不访问真实平台（D-017）。
@@ -97,9 +97,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/E06.2` 或本机工作区（不要在旧工作区 `agent-af6f5e80c4e19804f` 上继续，它的基线落后 master 47 个提交）；提交信息以 `[E06.2]` 开头（英文），一个阶段一个提交；不推 master。
-- 提交前：`apps/swipe_world`、`packages/live_media` 跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`apps/swipe_flow`、`packages/live_media` 跑 `dart format --output=none --set-exit-if-changed .`、analyze、测试；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

@@ -1,7 +1,7 @@
 # J01.1 页面：设置
 
 - 日期：2026-10-01
-- 目录：`apps/swipe_world/lib/features/settings/`（路由 `RoutePath.kSettings`，类名和构造参数不变）
+- 目录：`apps/swipe_flow/lib/features/settings/`（路由 `RoutePath.kSettings`，类名和构造参数不变）
 - v3 来源：标签 `v3.2.11` 的 `lib/modules/settings/`（23 个文件，7573 行），以及它们读写的 `lib/common/services/settings/*_controller.dart`（存储部分已在 J02.1 变成 `Settings` 注册表）、`lib/common/consts/app_consts.dart`（主题色、加载动画名）、`lib/player/utils/mpv_option_labels.dart`、`player_consts.dart`（播放器选项）
 - 用到的包：`live_store`（`Settings`、`SettingsStore`、`BackupService`）、`live_ui`（设置积木、`RoomCard`、`LoadingStyles`、`PlatformLogo`）、`live_core`（平台登记）
 - 用户授权（2026-10-01）：设置页可以重新设计，分类、层级、选项归属、搜索、说明、默认值、键名都可以改，前提是 3.x 的设置完整迁移
@@ -145,7 +145,7 @@
 
 ## 测试
 
-`apps/swipe_world/test/pages/settings/settings_page_test.dart`，13 个（加速流程，只测主要路径）：
+`apps/swipe_flow/test/pages/settings/settings_page_test.dart`，13 个（加速流程，只测主要路径）：
 
 - 手机分区列表、进入分区、开关立即写入、反向开关（画面上显示弹幕 = 非 `hideDanmaku`）、链接到屏蔽页；
 - 分区的“已修改”数量和“恢复本页默认”只恢复本分区改过的；

@@ -16,23 +16,23 @@ void main() {
   test('as a parent or unapplied it keeps the edges: damped on a phone (A03.5), hard on a desktop', () {
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     // AlwaysScrollable over the unapplied physics scrolled past the end (M13.1).
-    const nested = AlwaysScrollableScrollPhysics(parent: SwipeWorldScrollPhysics());
+    const nested = AlwaysScrollableScrollPhysics(parent: SwipeFlowScrollPhysics());
     for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
       debugDefaultTargetPlatformOverride = platform;
       expect(nested.applyBoundaryConditions(metrics, 130), 0, reason: '$platform: past the end with the finger');
-      expect(const SwipeWorldScrollPhysics().applyTo(null), isA<SwipeWorldDampedScrollPhysics>());
-      expect(const SwipeWorldScrollPhysics().spring, AppMotion.refreshSpring);
+      expect(const SwipeFlowScrollPhysics().applyTo(null), isA<SwipeFlowDampedScrollPhysics>());
+      expect(const SwipeFlowScrollPhysics().spring, AppMotion.refreshSpring);
     }
     for (final platform in [TargetPlatform.windows, TargetPlatform.linux]) {
       debugDefaultTargetPlatformOverride = platform;
       expect(nested.applyBoundaryConditions(metrics, 130), 30, reason: '$platform');
-      expect(const SwipeWorldScrollPhysics().applyTo(null), isA<ClampingScrollPhysics>());
+      expect(const SwipeFlowScrollPhysics().applyTo(null), isA<ClampingScrollPhysics>());
     }
     debugDefaultTargetPlatformOverride = null;
   });
 
   test('strips and pages: damped past their ends, put back inside when the content shrinks at rest', () {
-    const physics = SwipeWorldBoundedScrollPhysics();
+    const physics = SwipeFlowBoundedScrollPhysics();
     expect(physics.applyBoundaryConditions(metrics, 130), 0);
     final shrunk = metrics.copyWith(maxScrollExtent: 40, pixels: 100);
     expect(
@@ -54,7 +54,7 @@ void main() {
         textDirection: TextDirection.ltr,
         child: ListView(
           controller: controller,
-          physics: const AlwaysScrollableScrollPhysics(parent: SwipeWorldScrollPhysics()),
+          physics: const AlwaysScrollableScrollPhysics(parent: SwipeFlowScrollPhysics()),
           children: [for (var i = 0; i < 20; i++) SizedBox(height: 50, child: Text('$i'))],
         ),
       ),

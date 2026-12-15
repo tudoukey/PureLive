@@ -21,9 +21,9 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 定时刷新：`apps/swipe_world/lib/features/live_play/logic/room_controller.dart`：`refreshInterval` 默认 60 秒（`:99`），`start()` 里 `Timer.periodic`（`:325-327`）；`refreshDetail`（`:758-787`）：状态待定不动（`:771`）；`!playing && _stage != RoomStage.unplayable && fetched.isPlayableNow` → `await load()`（`:775-777`）；`playing && !fetched.isPlayableNow && session.state.status == PlaybackStatus.error` → `await load()`（`:779-781`）。控制器不知道应用在不在前台。
+- 定时刷新：`apps/swipe_flow/lib/features/live_play/logic/room_controller.dart`：`refreshInterval` 默认 60 秒（`:99`），`start()` 里 `Timer.periodic`（`:325-327`）；`refreshDetail`（`:758-787`）：状态待定不动（`:771`）；`!playing && _stage != RoomStage.unplayable && fetched.isPlayableNow` → `await load()`（`:775-777`）；`playing && !fetched.isPlayableNow && session.state.status == PlaybackStatus.error` → `await load()`（`:779-781`）。控制器不知道应用在不在前台。
 - `load()`（`:360-393`）：未开播时 `_stage = offline`，`_stopStream()`（`:399-405`）把会话 `stop()`；能播时 `_startStream` → `session.open`。
-- 后台规则：`apps/swipe_world/lib/features/live_play/logic/background_playback.dart`：
+- 后台规则：`apps/swipe_flow/lib/features/live_play/logic/background_playback.dart`：
   - `RoomBackgroundPolicy`（`:393` 起）：`_continues`（`:415-418`，`shouldContinueInBackground(backgroundPlaybackEnabled:, sleepSessionActive:)`）；`start()`（`:421-427`）听会话状态和控制器，都走 `_syncNotification`。
   - `_syncNotification`（`:431-459`）：`wanted = (playing || buffering || paused) && _continues`；第一次显示必须在前台（`:437-438` `if (_hidden) return;`）；`!wanted && _notified && status != opening` → `hide`（`:455-458`）。会话被 `stop()` 后状态是 `stopped`，通知就被藏掉，之后在后台再 `playing` 也不会再显示。
   - `didChangeAppLifecycleState`（`:459-468`）：`hidden`/`paused`/`detached` → `onHidden`，`resumed` → `onResumed`，`inactive`（画中画、下拉通知栏）不管。
@@ -31,7 +31,7 @@
   - `onResumed`（`:493-506`）：恢复 `_pausedByUs` 的，`_syncNotification()`。
 - 媒体通知：`RoomMediaNotification`（`:299` 起）：`available` 只看 `Platform.isAndroid`（`:304`），**没有测试口子**；`show`（`:326`）、`update`（`:355`）、`hide`（`:373`）。`AudioServiceConfig`（`:310-317`）`androidNotificationOngoing: true`（暂停时降为普通通知，`audio_service` 要求同时 `androidStopForegroundOnPause`）。
 - 组装：`live_play_page.dart:266` `_newRuntime`：先建 `LiveRoomController`（`:274-286`），再建 `RoomBackgroundPolicy(controller:, settings:)..start()`（`:292`）。应用内小窗接手同一个 `RoomRuntime`（`logic/room_runtime.dart` 的 `FloatingRoom`），策略跟着走。
-- 测试：`apps/swipe_world/test/features/live_play/live_play_more_test.dart:219` “leaving the app pauses unless background play is on; coming back resumes”（`onHidden`/`onResumed` 直接调，`hiddenPauseDelay` 传短值）；`live_play_controller_test.dart:178`（前台刷新后自动开播、弹幕结束后重连）；假引擎 `engine.opens`、假会话在 `live_play_support.dart`。
+- 测试：`apps/swipe_flow/test/features/live_play/live_play_more_test.dart:219` “leaving the app pauses unless background play is on; coming back resumes”（`onHidden`/`onResumed` 直接调，`hiddenPauseDelay` 传短值）；`live_play_controller_test.dart:178`（前台刷新后自动开播、弹幕结束后重连）；假引擎 `engine.opens`、假会话在 `live_play_support.dart`。
 
 ## 3.x 基线
 
@@ -47,7 +47,7 @@
 
 ## 范围
 
-- 可以改：`apps/swipe_world/lib/features/live_play/logic/room_controller.dart`（`refreshDetail` 和一个回调、一个“回来再开播”的标记）、`logic/background_playback.dart`（`RoomBackgroundPolicy`、`RoomMediaNotification` 加测试口子）、`live_play_page.dart`（`_newRuntime` 里接线）；测试 `live_play_more_test.dart`、`live_play_controller_test.dart`、`live_play_support.dart`；本文件夹。
+- 可以改：`apps/swipe_flow/lib/features/live_play/logic/room_controller.dart`（`refreshDetail` 和一个回调、一个“回来再开播”的标记）、`logic/background_playback.dart`（`RoomBackgroundPolicy`、`RoomMediaNotification` 加测试口子）、`live_play_page.dart`（`_newRuntime` 里接线）；测试 `live_play_more_test.dart`、`live_play_controller_test.dart`、`live_play_support.dart`；本文件夹。
 - 不能改：60 秒刷新间隔；`shouldContinueInBackground`（`packages/live_player`）；通知的内容、按钮、渠道和图标（A14.1、O01）；画中画的进入和退出（C02）；多画面；设置键名和含义（D-018）；版本号、`assets/version.json`、`assets/releases.json`；签名配置。
 
 ## 方案和阶段
@@ -88,9 +88,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/C01.5` 或本机工作区；提交信息以 `[C01.5]` 开头（英文）；不推 master。
-- 提交前：`apps/swipe_world` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：`apps/swipe_flow` 跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

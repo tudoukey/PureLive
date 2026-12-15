@@ -1,5 +1,5 @@
 name: live_vod
-description: Bilibili video on demand and music of SwipeWorld's TV mode — UGC and PGC APIs, on-demand danmaku, subtitles, playlist import, track matching, lyrics, the play queue and the audio cache rules.
+description: Bilibili video on demand and music of SwipeFlow's TV mode — UGC and PGC APIs, on-demand danmaku, subtitles, playlist import, track matching, lyrics, the play queue and the audio cache rules.
 publish_to: none
 version: 0.1.0
 

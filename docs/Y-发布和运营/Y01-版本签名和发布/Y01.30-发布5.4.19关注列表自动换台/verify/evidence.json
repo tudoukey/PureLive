@@ -6,7 +6,7 @@
   "source_gate_passed": true,
   "source_gate_members": 14,
   "apple_run_id": 40668580369,
-  "release_url": "https://github.com/tudoukey/SwipeWorld/releases/tag/v5.4.19",
+  "release_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v5.4.19",
   "package_manifest": {
     "source_commit": "8aa2e47164e4adbac90fff08c0a34cd149d2959d",
     "source_tree": "574881476d848ab93669f15c047a023f2fb8ba20",
@@ -15,52 +15,52 @@
     "apple_run_id": 40668580369,
     "packages": [
       {
-        "name": "SwipeWorld-5.4.19-5123-debug-signed-android-arm64-v8a-release.apk",
+        "name": "SwipeFlow-5.4.19-5123-debug-signed-android-arm64-v8a-release.apk",
         "bytes": 114062024,
         "sha256": "ff6f06dc9833bc322f92375c82110dd9e4096ff23fbcba192ce4abc3ee9293ae"
       },
       {
-        "name": "SwipeWorld-5.4.19-5123-debug-signed-android-armeabi-v7a-release.apk",
+        "name": "SwipeFlow-5.4.19-5123-debug-signed-android-armeabi-v7a-release.apk",
         "bytes": 101625162,
         "sha256": "5995d63a48dbf59fc54758b653907a183aac91f3f25d899d09f5e28c80487cf0"
       },
       {
-        "name": "SwipeWorld-5.4.19-5123-debug-signed-android-x86_64-release.apk",
+        "name": "SwipeFlow-5.4.19-5123-debug-signed-android-x86_64-release.apk",
         "bytes": 125776555,
         "sha256": "3bed3326b7b77a4aefd87527bac0681fd11f589267e4d43943a66eb9a0a63ce9"
       },
       {
-        "name": "SwipeWorld-5.4.19-5123-linux-x64.tar.gz",
+        "name": "SwipeFlow-5.4.19-5123-linux-x64.tar.gz",
         "bytes": 57737162,
         "sha256": "810edf99e9bed775e2717ced25ae8cdd8cb2e8b44bddb72e7ab86166b0efef6f"
       },
       {
         "bytes": 68985509,
-        "name": "SwipeWorld-5.4.19-5123-windows-x64-portable.zip",
+        "name": "SwipeFlow-5.4.19-5123-windows-x64-portable.zip",
         "sha256": "68af258ef2dd1d1c054e42e127dd580a2ff4e164c26c9354f5a87bc033d3a771"
       },
       {
         "bytes": 53058841,
-        "name": "SwipeWorld-5.4.19-5123-windows-x64-setup.exe",
+        "name": "SwipeFlow-5.4.19-5123-windows-x64-setup.exe",
         "sha256": "cd51d54fd10b8a65a5711f3a295d5efddfab8796ecbffed37c1b99fca2a140d2"
       },
       {
-        "name": "SwipeWorld-5.4.19-5123-ios-trollstore.ipa",
+        "name": "SwipeFlow-5.4.19-5123-ios-trollstore.ipa",
         "bytes": 47701693,
         "sha256": "11f8e8ec499cb1fee0e1f862dd953077f90accd3245c0e3755052ac0bde28e42"
       },
       {
-        "name": "SwipeWorld-5.4.19-5123-ios-unsigned.ipa",
+        "name": "SwipeFlow-5.4.19-5123-ios-unsigned.ipa",
         "bytes": 47535450,
         "sha256": "be37b900da20d4b1fec4518df6d9447307223bc76a60b7da68c3227e18c66666"
       },
       {
-        "name": "SwipeWorld-5.4.19-5123-macos-universal.dmg",
+        "name": "SwipeFlow-5.4.19-5123-macos-universal.dmg",
         "bytes": 100613706,
         "sha256": "a115073547b7ca3f3bbcf02610abeb035a2488b77fbb27f3c86ceb45b022d6c0"
       },
       {
-        "name": "SwipeWorld-5.4.19-5123-macos-universal.zip",
+        "name": "SwipeFlow-5.4.19-5123-macos-universal.zip",
         "bytes": 89423080,
         "sha256": "45d3d5464093b535cbe031b76d3c3a21fd299652bd0110a75e68b30c18611557"
       }

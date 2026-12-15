@@ -52,8 +52,8 @@ K90 上没抓日志；下面是读代码和用假引擎复现得出的，每条�
   - `SessionTimings` 新增 `stallNotice`（4 秒）、`offlineGrace`（20 秒）、`networkProbe`（2 秒）、`networkProbeTimeout`（5 秒）。
 - `packages/live_player/lib/src/state.dart`：`recovery` 的说明。
 - `packages/live_media/lib/src/errors.dart`：`classify` 去掉 URL 再判断（`:153`），传输类加上 “connection aborted / software caused connection abort / broken pipe / no route to host”；新增 `isNetworkFailure`（`:290`）和 `networkLostCode`（`:284`）。
-- `apps/swipe_world/lib/shared/rooms/room_texts.dart:178`：`network_lost` 的文字。
-- `apps/swipe_world/lib/features/live_play/logic/reconnect_watch.dart`：只改说明（逻辑不用改：会话自己报恢复）。
+- `apps/swipe_flow/lib/shared/rooms/room_texts.dart:178`：`network_lost` 的文字。
+- `apps/swipe_flow/lib/features/live_play/logic/reconnect_watch.dart`：只改说明（逻辑不用改：会话自己报恢复）。
 - 翻译：`playback_network_lost`（zh、en）。
 
 ## 新设置、翻译键、门禁基线
@@ -65,18 +65,18 @@ K90 上没抓日志；下面是读代码和用假引擎复现得出的，每条�
 
 - `packages/live_player/test/session_test.dart` 新增 5 个（G02.3 组）：卡住时 4 秒内显示第 1 次、标志来回翻不推迟、重开后“在播”不算接上；断网时次数递增、不换线路和解码、失败原因是网络、恢复后自己播放；刷新请求挂住不回也算断网、一分钟内出失败页；网络正常时的解码失败仍是解码失败；暂停、等待中的继续播放、换线路不算重连。改前 3 个失败（另 2 个守住原有行为）。
 - `packages/live_media/test/errors_test.dart` 新增 3 个：URL 里的字不算数（改前失败）、被系统断开的连接算传输失败（改前失败）、`isNetworkFailure`。
-- `apps/swipe_world/test/features/live_play/`：`live_play_room_test.dart` 新增 1 个（会话 + `ReconnectWatch`：重连次数、失败文字、恢复后播放），`live_play_states_test.dart` 加了 `network_lost` 和解码失败的文字断言。
+- `apps/swipe_flow/test/features/live_play/`：`live_play_room_test.dart` 新增 1 个（会话 + `ReconnectWatch`：重连次数、失败文字、恢复后播放），`live_play_states_test.dart` 加了 `network_lost` 和解码失败的文字断言。
 - 假引擎加了“位置前进”（两个测试支持文件）。
-- 全部通过：`live_media` 43、`live_player` 41、`live_record` 43、`apps/swipe_world` 893；`dart format`、`dart analyze --fatal-infos`、`check_ui_structure.py`、`docs.py --check` 通过。
+- 全部通过：`live_media` 43、`live_player` 41、`live_record` 43、`apps/swipe_flow` 893；`dart format`、`dart analyze --fatal-infos`、`check_ui_structure.py`、`docs.py --check` 通过。
 
 ## 真机上要看的
 
-K90，测试包 `com.tudoukey.swipeworld.v4dev`，哔哩哔哩房间（多线路）播放中：
+K90，测试包 `com.tudoukey.swipeflow.v4dev`，哔哩哔哩房间（多线路）播放中：
 
-1. `adb shell cmd connectivity set-chain3-enabled true`；`adb shell cmd connectivity set-package-networking-enabled false com.tudoukey.swipeworld.v4dev`。
+1. `adb shell cmd connectivity set-chain3-enabled true`；`adb shell cmd connectivity set-package-networking-enabled false com.tudoukey.swipeflow.v4dev`。
 2. 10 秒内：画面变暗，“正在重连（第 1 次）”和“换线路”。
 3. 继续断 60 秒：次数递增（每几秒加 1）；大约 45～50 秒时变成“播放已中断 · 网络已断开，恢复后会自动重连”，不是“解码失败”，线路不乱换。
-4. 恢复：`adb shell cmd connectivity set-package-networking-enabled true com.tudoukey.swipeworld.v4dev`；10 秒内出“正在重连（第 N 次）”后自己播放，提示消失，不用点“重试”。
+4. 恢复：`adb shell cmd connectivity set-package-networking-enabled true com.tudoukey.swipeflow.v4dev`；10 秒内出“正在重连（第 N 次）”后自己播放，提示消失，不用点“重试”。
 5. 再断一次再恢复（S02.5 1A-06 的第二次）：仍然正常。
 6. 暂停 20 秒再继续、换清晰度、刷新：没有“正在重连”（1A-05）。
 7. 弱网时（可选）：几秒的卡顿只转圈；超过 4 秒会显示“正在重连（第 1 次）”，画面一走就消失。

@@ -1,7 +1,7 @@
 # A07.10 暂停状态：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.tudoukey.swipeworld.v4dev`，提交 ……（master 上包含合并提交 `5dc1d84b8` 的任一提交；profile / debug）
+- 构建：`com.tudoukey.swipeflow.v4dev`，提交 ……（master 上包含合并提交 `5dc1d84b8` 的任一提交；profile / debug）
 - 日期：YYYY-MM-DD；验证人：……
 - 准备：关注里有一个弹幕多的正常直播间、一个 YY 直播间；设置 → 弹幕 →“暂停时的弹幕”先是默认“随视频暂停”；设置“退出小窗播放”打开（第 7 步要用应用内小窗）。截图放本文件夹的 `verify/`。
 

@@ -4,8 +4,8 @@
 - 类型：平台
 - 来源：3.x 平台逐个重构（D-001）；升级落地（2026-09-29，[UPGRADES](../../../specs/UPGRADES.md) 4-1，另按统一原则补开播时间、受限类型和占位名字）；国内平台完善（2026-10-01）和附录 C 落地（C-12、C-13）；2026-10-02 给 G04.1 补了线路的画面尺寸。过程都记在 [record.md](record.md)
 - 旧编号：M4.04、M4.U.4、T02a.4
-- 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；弹幕 [D01.5](../../../D-弹幕/D01-平台弹幕协议/D01.5-抖音弹幕/README.md)（用这里的 X-Bogus）；竖屏比例预判 G04.1（读这里的 `DouyinApi.pictureSize`）；旧关注的身份迁移在 `apps/swipe_world/lib/app/platforms.dart:265` 的 `identityResolver`；巡检 [E01.6](../E01.6-国内平台巡检和修复/README.md)；决定 D-001、D-017、D-018（见 [DECISIONS.md](../../../DECISIONS.md)）
-- 代码：`packages/live_core/lib/src/sites/douyin/`（`douyin_api.dart` 1265 行解析，`douyin_site.dart` 867 行请求编排、会话和链接，`douyin_sign.dart` 437 行签名）；应用里在 `apps/swipe_world/lib/app/platforms.dart:149` 建 `DouyinSite`；样本 `fixtures/douyin/`（22 组接口样本；另有 `danmaku/` 下 3 组弹幕样本归 D01.5）
+- 相关：模型 [E05.1](../../E05-平台框架和模型/E05.1-基础模型与接口/README.md)、[E05.2](../../E05-平台框架和模型/E05.2-模型扩展/README.md)；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；弹幕 [D01.5](../../../D-弹幕/D01-平台弹幕协议/D01.5-抖音弹幕/README.md)（用这里的 X-Bogus）；竖屏比例预判 G04.1（读这里的 `DouyinApi.pictureSize`）；旧关注的身份迁移在 `apps/swipe_flow/lib/app/platforms.dart:265` 的 `identityResolver`；巡检 [E01.6](../E01.6-国内平台巡检和修复/README.md)；决定 D-001、D-017、D-018（见 [DECISIONS.md](../../../DECISIONS.md)）
+- 代码：`packages/live_core/lib/src/sites/douyin/`（`douyin_api.dart` 1265 行解析，`douyin_site.dart` 867 行请求编排、会话和链接，`douyin_sign.dart` 437 行签名）；应用里在 `apps/swipe_flow/lib/app/platforms.dart:149` 建 `DouyinSite`；样本 `fixtures/douyin/`（22 组接口样本；另有 `danmaku/` 下 3 组弹幕样本归 D01.5）
 
 ## 目标
 

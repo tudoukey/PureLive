@@ -11,9 +11,9 @@
 
 ## 5.4.11 发布交付
 
-[5.4.11](https://github.com/tudoukey/SwipeWorld/releases/tag/v5.4.11) 已公开；PR #34 合并 `528bcd023ec4d2dbfeb5d668df404f1a1e84530a`，构建与标签固定 `815473543f5e08a11e3db062525723ffabd3a7b1`。完整门禁 all/14 通过；十个正式包和 SHA256SUMS 的全部远端哈希及公开下载通过。
+[5.4.11](https://github.com/tudoukey/SwipeFlow/releases/tag/v5.4.11) 已公开；PR #34 合并 `528bcd023ec4d2dbfeb5d668df404f1a1e84530a`，构建与标签固定 `815473543f5e08a11e3db062525723ffabd3a7b1`。完整门禁 all/14 通过；十个正式包和 SHA256SUMS 的全部远端哈希及公开下载通过。
 
-本轮定向测试、合成截图、Windows/Linux/macOS/iPhone 模拟器首页与同提交 K90 v4dev 冒烟分别记录在 Y01.22 和本地 outputs/swipeworld-5.4.11。Windows/K90 多画面操作以独立原生回执为准；不将布局或首页测试扩大为所有硬件和多路长时间播放通过。#32 发布后回复关闭；#33 智慧屏故障与 #15 账号故障继续开放。Apple 真机、原智慧屏、Windows 安装覆盖及长时间多路播放尚未验证。
+本轮定向测试、合成截图、Windows/Linux/macOS/iPhone 模拟器首页与同提交 K90 v4dev 冒烟分别记录在 Y01.22 和本地 outputs/swipeflow-5.4.11。Windows/K90 多画面操作以独立原生回执为准；不将布局或首页测试扩大为所有硬件和多路长时间播放通过。#32 发布后回复关闭；#33 智慧屏故障与 #15 账号故障继续开放。Apple 真机、原智慧屏、Windows 安装覆盖及长时间多路播放尚未验证。
 
 
 ## 更新通道
@@ -25,13 +25,13 @@
 
 ## macOS 候选包重建与启动核验
 
-首次构建截图出现启动页/黑屏，独立解包运行也重现该现象，原候选已标记失败并保留证据，未公开发布。原包诊断作业 https://github.com/tudoukey/SwipeWorld/actions/runs/40065816149，诊断提交 `5b26dbd546b5f077b7de4812d924bf01b757b229`。同一产品源提交重新构建的作业 https://github.com/tudoukey/SwipeWorld/actions/runs/40066503754 已逐张看到首次首页、菜单后首页以及关闭窗口后重开首页。发布使用重建的两个 macOS 包，ZIP SHA-256 `b8227fd3c61e99cdcf7bcc29114a67f11b7c8117a2e5fe324d0a8dc3c0dd1d19`；远端两个包哈希均与重建日志一致，iOS 两包保持原构建产物。
+首次构建截图出现启动页/黑屏，独立解包运行也重现该现象，原候选已标记失败并保留证据，未公开发布。原包诊断作业 https://github.com/tudoukey/SwipeFlow/actions/runs/40065816149，诊断提交 `5b26dbd546b5f077b7de4812d924bf01b757b229`。同一产品源提交重新构建的作业 https://github.com/tudoukey/SwipeFlow/actions/runs/40066503754 已逐张看到首次首页、菜单后首页以及关闭窗口后重开首页。发布使用重建的两个 macOS 包，ZIP SHA-256 `b8227fd3c61e99cdcf7bcc29114a67f11b7c8117a2e5fe324d0a8dc3c0dd1d19`；远端两个包哈希均与重建日志一致，iOS 两包保持原构建产物。
 
 重建的启动证据来自原 Apple 工作流：对同一个构建应用验签、打包后启动并截图；未将其写成独立解包 ZIP 的启动验收。原构建异常的底层原因尚未宣称修复，保留单变量诊断结果与 Apple 真机限制。临时诊断工作流不合入产品分支。完整回执见 `mac-accepted-visual.json` 和 `mac-original-candidate-visual-failure.json`。
 
 [原候选40秒仍停留在启动页](verify/macos-original-stalled.jpg)；[重建候选首页](verify/macos-rebuilt-home.png)；[关闭窗口后重开的首页](verify/macos-rebuilt-reopened.png)。截图仅含公开空首页。
 
-单变量对照作业 https://github.com/tudoukey/SwipeWorld/actions/runs/40067396205 的五组副本均看到首页；仅重签名组仍使用 Impeller，原 5.4.10 与 5.4.11 的 Flutter 引擎二进制相同。后一个 runner 没有未修改原包控制，故不能单独归因于签名，也不把此次对照写成字体或渲染后端修复。正式 Mac 包来自上述未改源码的独立重建，不采用这些混合诊断副本。
+单变量对照作业 https://github.com/tudoukey/SwipeFlow/actions/runs/40067396205 的五组副本均看到首页；仅重签名组仍使用 Impeller，原 5.4.10 与 5.4.11 的 Flutter 引擎二进制相同。后一个 runner 没有未修改原包控制，故不能单独归因于签名，也不把此次对照写成字体或渲染后端修复。正式 Mac 包来自上述未改源码的独立重建，不采用这些混合诊断副本。
 
 
 ## 本轮原生交互结果

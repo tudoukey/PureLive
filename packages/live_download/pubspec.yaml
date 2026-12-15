@@ -1,5 +1,5 @@
 name: live_download
-description: Offline download engine of SwipeWorld — a small persistent queue (direct files with HTTP Range resume, unencrypted VOD HLS segment merge, plain text) over the app transport. Pure Dart; the app gates it to Android and supplies storage.
+description: Offline download engine of SwipeFlow — a small persistent queue (direct files with HTTP Range resume, unencrypted VOD HLS segment merge, plain text) over the app transport. Pure Dart; the app gates it to Android and supplies storage.
 publish_to: none
 version: 0.1.0
 

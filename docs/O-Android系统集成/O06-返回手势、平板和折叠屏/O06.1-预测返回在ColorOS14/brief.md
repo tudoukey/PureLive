@@ -2,7 +2,7 @@
 
 ## 背景
 
-- 来源：上游 swipe_world 提交 `a424399e6`（liuchuancong，2026-10-01）：“关闭预测性返回, 修复 ColorOS 14 全面屏手势返回卡死”。原话：“`enableOnBackInvokedCallback=true` 时 Android 14 走 OnBackInvokedCallback 预测返回路径；ColorOS 14 的该实现与 GetX RouterDelegate 的异步 popRoute 应答不兼容——手势返回提交后路由无响应（卡死），而左上角箭头是 programmatic pop 走传统通道所以正常；ColorOS 16 修复了系统侧实现。”上游删掉了清单里两处开关。2026-10-03 的上游对照（W01.1）把它开到这里。在本仓库看：`git show a424399e6`（`upstream` 远端）。
+- 来源：上游 swipe_flow 提交 `a424399e6`（liuchuancong，2026-10-01）：“关闭预测性返回, 修复 ColorOS 14 全面屏手势返回卡死”。原话：“`enableOnBackInvokedCallback=true` 时 Android 14 走 OnBackInvokedCallback 预测返回路径；ColorOS 14 的该实现与 GetX RouterDelegate 的异步 popRoute 应答不兼容——手势返回提交后路由无响应（卡死），而左上角箭头是 programmatic pop 走传统通道所以正常；ColorOS 16 修复了系统侧实现。”上游删掉了清单里两处开关。2026-10-03 的上游对照（W01.1）把它开到这里。在本仓库看：`git show a424399e6`（`upstream` 远端）。
 - 现象（上游）：ColorOS 14 手机，打开全面屏手势，在设置页等页面从屏幕边缘滑动返回 → 页面不动、之后返回都没反应；点左上角箭头能退。
 - 为什么现在做：第二档、小。4.x 两处开关都开着（和 3.x 一样）；如果 ColorOS 14 用户遇到，整个应用的手势返回都会失效。
 - 已经做过的：C03.1（直播间接管返回，按持有者放开）；S02.3 在 K90 上看过“返回逐级退出”（当时构建还没有接管）。
@@ -17,17 +17,17 @@
 
 ## 现状（读代码得出，写文件:行）
 
-`apps/swipe_world/` 下：
+`apps/swipe_flow/` 下：
 
 - 清单 `android/app/src/main/AndroidManifest.xml`：`application` 的 `android:enableOnBackInvokedCallback="true"`（:61），`MainActivity` 的同一属性（:68）。
-- 原生 `android/app/src/main/kotlin/com/mystyle/swipeworld/MainActivity.kt`：Android 13 的 `OnBackInvokedCallback`（:155-161）、14+ 的 `OnBackAnimationCallback`（:164-188，把 `backStarted`、`backProgress`、`backCancelled` 发给 Dart，Dart 现在只处理 `backInvoked`）；`setPredictiveBackEnabled`（:630）、`registerPredictiveBack`（:639-650，`PRIORITY_OVERLAY`，注释：Flutter 在 DEFAULT 注册，直播间要先收到）；`onBackPressed`（:663-671，厂商系统的返回键仍到这里）；`onResume` 重新注册（:714-716）、`onStop` 注销（:721）。
+- 原生 `android/app/src/main/kotlin/com/mystyle/swipeflow/MainActivity.kt`：Android 13 的 `OnBackInvokedCallback`（:155-161）、14+ 的 `OnBackAnimationCallback`（:164-188，把 `backStarted`、`backProgress`、`backCancelled` 发给 Dart，Dart 现在只处理 `backInvoked`）；`setPredictiveBackEnabled`（:630）、`registerPredictiveBack`（:639-650，`PRIORITY_OVERLAY`，注释：Flutter 在 DEFAULT 注册，直播间要先收到）；`onBackPressed`（:663-671，厂商系统的返回键仍到这里）；`onResume` 重新注册（:714-716）、`onStop` 注销（:721）。
 - Flutter 一侧：go_router 18（`pubspec.yaml:52`，路由表 `lib/routes/app_router.dart`）；`RouterDelegate.popRoute` 是异步的（和 GetX 一样），所以上游的根因（异步应答）不能直接排除。
 - 有自己返回处理的页面：首页 `lib/features/home/home_page.dart:143`（`PopScope(canPop: false)` + `_onBack` :122 → `moveToBack`）；设置 `lib/features/settings/settings_page.dart:132-133`（宽屏右栏嵌套 `Navigator`）、`:225`（`PopScope`）；观看记录 `lib/features/history/history_page.dart:224`（搜索框打开时先关）；内置浏览器 `lib/shared/in_app_web.dart:111`；Cookie 编辑 `lib/features/account/cookie_editor.dart:393`（没保存时确认）；直播间 `lib/features/live_play/live_play_page.dart:262`（Android 上 `RoomBackChannel.hold`）、`:646-658`（`_nativeBack`，没有防重入）。
 - 页面切换 `FadeForwardsPageTransitionsBuilder`（`packages/live_ui/lib/src/theme/live_theme.dart:12-17`），没有预测返回的页面动画。
 
 ## 3.x 基线
 
-- `git show v3.2.11:android/app/src/main/AndroidManifest.xml:49`、`:56`（两处开关，和 4.x 相同）；`android/app/src/main/kotlin/com/mystyle/swipe_world/MainActivity.kt:184-221`（`PRIORITY_OVERLAY` 和 `onBackPressed`，和 4.x 相同）。
+- `git show v3.2.11:android/app/src/main/AndroidManifest.xml:49`、`:56`（两处开关，和 4.x 相同）；`android/app/src/main/kotlin/com/mystyle/swipe_flow/MainActivity.kt:184-221`（`PRIORITY_OVERLAY` 和 `onBackPressed`，和 4.x 相同）。
 - `lib/modules/live_play/widgets/layout/live_play_back_scope.dart`（130 行）：`_handleNativeBack` 有 `_handlingBack` 防重入，上面有路由先 `maybePop`。
 - 要保留：[specs/UI.md](../../../specs/UI.md) 附录 A 第 7 条（直播间返回链：弹层 → 全屏 → 普通 → 离开）；首页返回退到后台（3.x move_to_desktop）。
 
@@ -52,12 +52,12 @@
 
 ## 测试
 
-- 不改合并的代码，不加测试。上机前确认构建的提交是好的：`cd apps/swipe_world && flutter test test/features/live_play/room_extras_test.dart`。
+- 不改合并的代码，不加测试。上机前确认构建的提交是好的：`cd apps/swipe_flow && flutter test test/features/live_play/room_extras_test.dart`。
 - 对照包（只在卡死时）：本机分支删掉 `AndroidManifest.xml:61`、`:68` 两处属性，`flutter build apk --debug`，装成测试包对比。
 
 ## 真机验证（ColorOS 14 设备；没有时 K90）
 
-准备：系统设置里打开“全面屏手势”；装合并后 master 的测试包 `com.tudoukey.swipeworld.v4dev`；`adb shell getprop ro.build.version.release`（14）、`adb shell getprop ro.build.version.opporom` 或“关于手机”记下 ColorOS 版本。每一步用边缘滑动返回，卡住时再试左上角箭头。
+准备：系统设置里打开“全面屏手势”；装合并后 master 的测试包 `com.tudoukey.swipeflow.v4dev`；`adb shell getprop ro.build.version.release`（14）、`adb shell getprop ro.build.version.opporom` 或“关于手机”记下 ColorOS 版本。每一步用边缘滑动返回，卡住时再试左上角箭头。
 
 | 步骤 | 期望 |
 |---|---|
@@ -72,7 +72,7 @@
 | 9. 直播间里很快连续两次手势返回（全屏状态下） | 记下结果：只退出全屏，还是连带离开直播间（`_nativeBack` 没有防重入） |
 | 10. 第 1～9 步中任何一步卡住时：点左上角箭头 | 记下箭头能不能退（上游的现象是箭头正常） |
 
-卡住时：`adb logcat -d -v time | grep -iE 'OnBackInvoked|WindowOnBackDispatcher|BackNavigation|flutter|swipeworld' > verify/logcat.txt`。
+卡住时：`adb logcat -d -v time | grep -iE 'OnBackInvoked|WindowOnBackDispatcher|BackNavigation|flutter|swipeflow' > verify/logcat.txt`。
 
 ## 风险和注意
 
@@ -83,7 +83,7 @@
 
 ## 环境和提交
 
-- 构建：`source ~/tools/swipeworld-env.sh`；根目录 `bash tools/ffmpeg_kit/fetch.sh`、`flutter pub get`；`cd apps/swipe_world && flutter build apk --profile`。安装：`adb -s <设备> install -r build/app/outputs/flutter-apk/app-profile.apk`。
+- 构建：`source ~/tools/swipeflow-env.sh`；根目录 `bash tools/ffmpeg_kit/fetch.sh`、`flutter pub get`；`cd apps/swipe_flow && flutter build apk --profile`。安装：`adb -s <设备> install -r build/app/outputs/flutter-apk/app-profile.apk`。
 - 提交只有文档（`verify.md`、`record.md`、截图、登记表），信息以 `[O06.1]` 开头（英文）；运行 `python3 tools/docs/docs.py` 和 `--check`。对照包的分支不推送。
 
 ## 停下时（额度或时间不够）

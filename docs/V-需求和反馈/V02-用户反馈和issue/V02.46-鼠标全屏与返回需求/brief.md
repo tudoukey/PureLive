@@ -1,6 +1,6 @@
 # V02.46 鼠标全屏与返回需求
 
-来源：[# 53](https://github.com/tudoukey/SwipeWorld/issues/53)。
+来源：[# 53](https://github.com/tudoukey/SwipeFlow/issues/53)。
 
 记录右键切换窗口内全屏、鼠标侧后退键的需求，评估弹幕菜单、控件和弹窗优先级；没有实现或验收，不随5.4.15关闭。
 

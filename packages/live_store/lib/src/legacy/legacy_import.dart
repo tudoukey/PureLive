@@ -61,7 +61,7 @@ abstract final class LegacyLocations {
       await for (final entity in parent.list(followLinks: false)) {
         if (entity is! Directory) continue;
         if (p.basename(entity.path).toLowerCase().replaceAll(RegExp('[_ -]'), '') == 'purelive' ||
-            p.basename(entity.path).toLowerCase().replaceAll(RegExp('[_ -]'), '') == 'swipeworld') {
+            p.basename(entity.path).toLowerCase().replaceAll(RegExp('[_ -]'), '') == 'swipeflow') {
           roots.add(p.join(entity.path, 'AppData'));
         }
       }

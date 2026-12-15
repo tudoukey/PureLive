@@ -1,7 +1,7 @@
 # I01.2 共用模块和应用外壳接线
 
 - 日期：2026-10-01
-- 范围：`apps/swipe_world`（新目录 `lib/shared/`、`lib/app/startup.dart`，各卡片页、直播间、多画面、启动页、首页、设置页的图片缓存）；`packages/live_ui` 只修 `SwipeWorldScrollPhysics`
+- 范围：`apps/swipe_flow`（新目录 `lib/shared/`、`lib/app/startup.dart`，各卡片页、直播间、多画面、启动页、首页、设置页的图片缓存）；`packages/live_ui` 只修 `SwipeFlowScrollPhysics`
 - 来源：I02.1～I08.1 各页面记录的“缺的共享服务”“留给后续”，`~/ref/notes/m13_notes.md` 的 “M13 shared” 条目
 - v3 对照：`lib/common/widgets/room_card.dart`（卡片和长按菜单、`FollowButton`、标签选择框）、`common/utils/share_command_handler.dart`（分享口令）、`common/utils/network_image_url.dart`（图片地址和请求头）、`common/services/settings/cache_controller.dart`（`imageCacheEpoch`）、`common/services/settings/bilibili_account_service.dart`（启动核验）、`routes/app_pages.dart`（启动页等关注核验 350 毫秒）、`modules/home`（启动后检查更新）
 
@@ -98,7 +98,7 @@ M13 的页面并行开发，每页在自己目录里写了一份卡片转换、�
 
 ## 小修
 
-- `live_ui` 的 `SwipeWorldScrollPhysics`：没经过 `applyTo` 直接用时（作为别的物理效果的 `parent`，或作为滚动行为的默认物理效果）是一个没有边界的 `ScrollPhysics`，列表可以滚出内容（I02.1 发现；历史页、分区页正是 `AlwaysScrollableScrollPhysics(parent: SwipeWorldScrollPhysics())`）。现在实例本身把边界、惯性、拖动阈值交给平台的物理效果（iOS/macOS 回弹，其他硬边），`applyTo` 不变。加了 `live_ui/test/scrolling_test.dart`（2 个）。
+- `live_ui` 的 `SwipeFlowScrollPhysics`：没经过 `applyTo` 直接用时（作为别的物理效果的 `parent`，或作为滚动行为的默认物理效果）是一个没有边界的 `ScrollPhysics`，列表可以滚出内容（I02.1 发现；历史页、分区页正是 `AlwaysScrollableScrollPhysics(parent: SwipeFlowScrollPhysics())`）。现在实例本身把边界、惯性、拖动阈值交给平台的物理效果（iOS/macOS 回弹，其他硬边），`applyTo` 不变。加了 `live_ui/test/scrolling_test.dart`（2 个）。
 - `docs/I-浏览和发现/I01-首页外壳和全局/I01.1-应用骨架/record.md`：删掉“启动页暂不出现”“启动时不检查更新”“IPTV 库暂时在内存里”三条有意差异和“启动后检查更新”“IPTV 库的持久化”两条去向，结尾指向本记录。
 - D01.13、D01.15、D01.17、D01.30 记录：“多画面弹幕是否接入 → M13”改为已完成（N01.1）。
 
@@ -107,7 +107,7 @@ M13 的页面并行开发，每页在自己目录里写了一份卡片转换、�
 - 应用 `flutter test`：178 个全部通过（原 170 个 + 新 8 个）；`flutter analyze` 无问题。
 - 新增 `test/shared/shared_test.dart`（7 个）：房间标记、人数换算（中英文、带单位）、列表错误说明；卡片（缺标题、已播时长、标记）和卡片外观（预设、坏值回退）；卡片菜单（简介、复制链接、分享口令、页面操作；未关注先关注、标签页编辑框新建标签并选中、取消关注确认和撤销）；哔哩哔哩核验（有效记 uid、网络失败提示且保留、失效退出）。
 - `home_test.dart` 加 1 个：启动页开着时先进启动页再进首页，首帧后开始关注核验，图片请求头和缓存代数传到 `LiveUiScope`，2 秒后的更新检查没网时不打扰。
-- 改了的断言：分区房间的取数测试改用 `RoomFeed` + `AreaRoomSource`（登录类房间在“已登录”时显示）；关注、推荐、历史、搜索的菜单测试改用统一菜单的键（`room-menu-*`、`room-tags-*`、`unfollow-confirm`）和新提示文字；历史、搜索的卡片测试改用 `AudiencePolicy.cardOf`；用 `SwipeWorldApp` 的推荐、分区、首页测试关掉启动页（默认开）。
+- 改了的断言：分区房间的取数测试改用 `RoomFeed` + `AreaRoomSource`（登录类房间在“已登录”时显示）；关注、推荐、历史、搜索的菜单测试改用统一菜单的键（`room-menu-*`、`room-tags-*`、`unfollow-confirm`）和新提示文字；历史、搜索的卡片测试改用 `AudiencePolicy.cardOf`；用 `SwipeFlowApp` 的推荐、分区、首页测试关掉启动页（默认开）。
 - `live_ui`：37 个全部通过。
 
 ## 留给后续

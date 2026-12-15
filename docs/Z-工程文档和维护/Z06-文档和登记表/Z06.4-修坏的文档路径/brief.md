@@ -3,14 +3,14 @@
 ## 背景
 
 - 来源：docs v2 写作时 X、Y、Z 组代理发现，写在 `docs/Z-工程文档和维护/Z06-文档和登记表/README.md` 的“已知问题”（含 16 处的对照表）。
-- 现象：例如 `apps/swipe_world/lib/platform/display_mode.dart:140-141` 的注释写 `docs/README.md/` 换行 `research-smoothness-2026-10-02.md 1.4`，按路径找不到文档（应指向 `docs/V-需求和反馈/V03-审查和调研/V03.2-流畅度、刷新率、分辨率调研/`）。门禁的“docs”一步没报。
+- 现象：例如 `apps/swipe_flow/lib/platform/display_mode.dart:140-141` 的注释写 `docs/README.md/` 换行 `research-smoothness-2026-10-02.md 1.4`，按路径找不到文档（应指向 `docs/V-需求和反馈/V03-审查和调研/V03.2-流畅度、刷新率、分辨率调研/`）。门禁的“docs”一步没报。
 - 为什么现在做：第二档；门禁检查形同虚设，以后改文档目录还会再坏；改动小。
 - 已经做过的：`c613b73f9`（Z06.1、Z02.2）加了 `check_code_paths`，同一提交里批量换路径时弄坏了这 16 处。
 
 ## 目标和验收
 
 1. `python3 tools/docs/docs.py --check` 能发现“路径在 `/` 处换行”的写法（先只做 c1 时，正好报出 16 处）。
-2. 16 处注释和 `apps/swipe_world/android/app/build.gradle.kts:9` 改好后，`--check` 0 个问题。
+2. 16 处注释和 `apps/swipe_flow/android/app/build.gradle.kts:9` 改好后，`--check` 0 个问题。
 3. `fixtures/README.md` 在检查范围里，里面没有指向不存在文件的路径（`tools/live_cli` 按 E07.1 的结论处理，E07.1 没做时写“见 E07.1”而不是假路径）。
 4. `tools/gate/tests/test_docs.py` 存在，`tools/gate/gate.sh --all` 的 “gate tests” 通过。
 5. 只改注释、文档和 `tools/`，不改任何代码行为。
@@ -47,7 +47,7 @@
 ## 测试
 
 - `test_docs.py` 用例：`test_link_missing`、`test_code_path_missing`、`test_code_path_broken_at_slash`（`docs/README.md/` 加换行要报）、`test_code_path_ok_one_line`、`test_generated_block_stale`、`test_folder_name_mismatch`。docs.py 里的 `ROOT`、`DOCS` 要能注入临时目录（现在是模块常量，测试里 `mock.patch` 或改成参数）。
-- 改注释不需要新测试；跑一次 `apps/swipe_world` 和改到的包的 `dart format`、`dart analyze` 确认没碰坏。
+- 改注释不需要新测试；跑一次 `apps/swipe_flow` 和改到的包的 `dart format`、`dart analyze` 确认没碰坏。
 
 ## 真机验证
 
@@ -60,7 +60,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；分支 `ai/Z06.4` 或本机工作区；提交信息以 `[Z06.4]` 开头（英文）；不推 master。
+- `source ~/tools/swipeflow-env.sh`；分支 `ai/Z06.4` 或本机工作区；提交信息以 `[Z06.4]` 开头（英文）；不推 master。
 - 提交前：`python3 -m unittest discover -s tools/gate/tests`；`python3 tools/docs/docs.py --check`；`tools/gate/gate.sh --all`。
 
 ## 停下时（额度或时间不够）

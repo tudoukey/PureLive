@@ -314,10 +314,10 @@ abstract final class _AppearanceSettings {
   /// mark "✓ 当前", and the file the blur starts from.
   static const tvWallpaperSource = StringSetting('tvWallpaperSource', section: 'app', defaultValue: '');
 
-  /// How the background fills the screen (A17.8 h1; `BoxFit` names; SwipeWorld_TV `cover`).
+  /// How the background fills the screen (A17.8 h1; `BoxFit` names; SwipeFlow_TV `cover`).
   static const tvWallpaperFit = StringSetting('tvWallpaperFit', section: 'app', defaultValue: 'cover');
 
-  /// The dark veil over the background, 0 to 1 (SwipeWorld_TV 0.35).
+  /// The dark veil over the background, 0 to 1 (SwipeFlow_TV 0.35).
   static const tvWallpaperMask = DoubleSetting('tvWallpaperMask', section: 'app', defaultValue: 0.35, min: 0, max: 1);
 
   /// The blur of a picture background (sigma; 0 is none), applied once when
@@ -326,7 +326,7 @@ abstract final class _AppearanceSettings {
 
   // ---- music mode (A17.7) ----
 
-  /// New (A17.7, SwipeWorld_TV `musicDefaultPlayMode`): how the music queue
+  /// New (A17.7, SwipeFlow_TV `musicDefaultPlayMode`): how the music queue
   /// moves on — `sequence`, `repeatOne` or `shuffle` (live_vod `PlayMode`
   /// names; the TV client stored `sequence`/`loopOne`/`random`).
   static const musicPlayMode = StringSetting(
@@ -336,15 +336,15 @@ abstract final class _AppearanceSettings {
     allowed: {'sequence', 'repeatOne', 'shuffle'},
   );
 
-  /// New (A17.7, SwipeWorld_TV `musicDefaultAudioOnly`): music plays the
+  /// New (A17.7, SwipeFlow_TV `musicDefaultAudioOnly`): music plays the
   /// audio only (cover and lyrics on screen); off shows the video picture.
   static const musicAudioOnly = BoolSetting('musicAudioOnly', section: 'music', defaultValue: true);
 
-  /// New (A17.7, SwipeWorld_TV `musicResumeOnOpen`): opening music mode
+  /// New (A17.7, SwipeFlow_TV `musicResumeOnOpen`): opening music mode
   /// restores the last queue at the last position.
   static const musicResumeOnOpen = BoolSetting('musicResumeOnOpen', section: 'music', defaultValue: false);
 
-  /// New (A17.7, SwipeWorld_TV `musicPlayerProgressBar`): a thin progress
+  /// New (A17.7, SwipeFlow_TV `musicPlayerProgressBar`): a thin progress
   /// line along the bottom of the player while its controls are hidden.
   static const musicProgressLine = BoolSetting('musicProgressLine', section: 'music', defaultValue: true);
 

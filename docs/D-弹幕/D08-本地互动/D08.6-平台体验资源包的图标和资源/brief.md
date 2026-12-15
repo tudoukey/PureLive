@@ -19,12 +19,12 @@
 
 ## 现状（读代码得出）
 
-- `apps/swipe_world/lib/features/live_play/local_interaction/logic/local_catalog.dart`：`packs`（改之前 `:367-402`，34 个 `_pack(id, nameKey, accent, badge, [own])`）、`_platformGifts`（8 个平台）、`badgeKeyFor`（8 个平台的 switch）。
+- `apps/swipe_flow/lib/features/live_play/local_interaction/logic/local_catalog.dart`：`packs`（改之前 `:367-402`，34 个 `_pack(id, nameKey, accent, badge, [own])`）、`_platformGifts`（8 个平台）、`badgeKeyFor`（8 个平台的 switch）。
 - 平台图标：`packages/live_ui/lib/src/icons/platform_logo.dart` 的 `PlatformLogos`、`PlatformLogo`（35 个，含 Kick、IPTV）；房间卡片 `packages/live_ui/lib/src/widgets/live_room_card.dart:283`、`:723`。
 - 平台颜色：应用里只有资源包的 `accent`；`features/live_play/danmaku/gift_line.dart` 的 `giftPlatformInk` 读 `LocalCatalog.packFor(...).accent`。
 - 徽章画在：`local_interaction_settings_page.dart`（选择片 `ChoiceChip.avatar` ~`:148-175`、`_PackPreview`）、`local_interaction_panel.dart`（`LocalIdentityCard`、`_GiftGrid`、`LocalHistory`）、`local_chat_line.dart`（徽章胶囊）、`local_gift_effect.dart`（横幅第二行）；徽章文字存在消息数据里（`LocalProfile.badge`）。
 - 座驾：`local_interaction/effects/local_gift_vehicle.dart` 的 `_byGift`；档位 `logic/local_gift_tier.dart`。
-- emoji 用自带的子集字体 `apps/swipe_world/assets/fonts/emoji/NotoColorEmoji-Subset.ttf`（40 个，A08.2 K4）。
+- emoji 用自带的子集字体 `apps/swipe_flow/assets/fonts/emoji/NotoColorEmoji-Subset.ttf`（40 个，A08.2 K4）。
 
 ## 3.x 基线
 
@@ -69,7 +69,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；根目录先 `bash tools/ffmpeg_kit/fetch.sh android` 和 `linux`。
+- `source ~/tools/swipeflow-env.sh`；根目录先 `bash tools/ffmpeg_kit/fetch.sh android` 和 `linux`。
 - 本机工作区；提交信息以 `[D08.6]` 开头（英文）；不推送、不合并。
 - `python3 tools/docs/docs.py`、`owners.py`、`settings_audit.py` 和它们的 `--check`；`tools/gate/gate.sh --all`。
 

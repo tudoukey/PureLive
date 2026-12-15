@@ -32,7 +32,7 @@ void main() {
   });
 
   test('schema8 upgrade preserves existing data and creates only the retained shelf table', () async {
-    final dir = await Directory.systemTemp.createTemp('swipeworld-shelf-migration-');
+    final dir = await Directory.systemTemp.createTemp('swipeflow-shelf-migration-');
     addTearDown(() => dir.delete(recursive: true));
     var store = await LiveStore.open(dir, cipher: const FakeCipher());
     await store.database.run(

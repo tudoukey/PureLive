@@ -4,48 +4,48 @@
     "build_number": 6000,
     "title": "刷界 SwipeWorld v6.0.0（构建 6000）",
     "date": "2026-12-15",
-    "github": "https://github.com/tudoukey/SwipeWorld/releases/tag/v6.0.0+6000",
+    "github": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.0+6000",
     "author": {
       "name": "tudoukey",
       "avatar": "https://github.com/tudoukey.png"
     },
-    "changelog": "# 刷界 SwipeWorld 6.0.0（构建 6000）\n\n- 刷界（SwipeWorld）自有版首版，基于上游 v6.0.0+6000。\n- 应用名改为刷界 / SwipeWorld，包名改为 com.tudoukey.swipeworld，应用内更新源指向 tudoukey/SwipeWorld。\n- 图标暂时保留上游图标。\n",
+    "changelog": "# 刷界 SwipeWorld 6.0.0（构建 6000）\n\n- 刷界（SwipeWorld）自有版首版，基于上游 v6.0.0+6000。\n- 应用名改为刷界 / SwipeWorld，包名改为 com.tudoukey.swipeworld，应用内更新源指向 tudoukey/SwipeFlow。\n- 图标暂时保留上游图标。\n",
     "files": [
       {
         "name": "SHA256SUMS.txt",
         "size": "0.00mb",
         "downloads": 0,
-        "url": "https://github.com/tudoukey/SwipeWorld/releases/download/v6.0.0+6000/SHA256SUMS.txt"
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.0.0+6000/SHA256SUMS.txt"
       },
       {
         "name": "SwipeWorld-6.0.0-6000-android-arm64-v8a-release.apk",
         "size": "0.00mb",
         "downloads": 0,
-        "url": "https://github.com/tudoukey/SwipeWorld/releases/download/v6.0.0+6000/SwipeWorld-6.0.0-6000-android-arm64-v8a-release.apk"
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.0.0+6000/SwipeWorld-6.0.0-6000-android-arm64-v8a-release.apk"
       },
       {
         "name": "SwipeWorld-6.0.0-6000-android-armeabi-v7a-release.apk",
         "size": "0.00mb",
         "downloads": 0,
-        "url": "https://github.com/tudoukey/SwipeWorld/releases/download/v6.0.0+6000/SwipeWorld-6.0.0-6000-android-armeabi-v7a-release.apk"
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.0.0+6000/SwipeWorld-6.0.0-6000-android-armeabi-v7a-release.apk"
       },
       {
         "name": "SwipeWorld-6.0.0-6000-android-x86_64-release.apk",
         "size": "0.00mb",
         "downloads": 0,
-        "url": "https://github.com/tudoukey/SwipeWorld/releases/download/v6.0.0+6000/SwipeWorld-6.0.0-6000-android-x86_64-release.apk"
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.0.0+6000/SwipeWorld-6.0.0-6000-android-x86_64-release.apk"
       },
       {
         "name": "SwipeWorld-6.0.0-6000-windows-x64-portable.zip",
         "size": "0.00mb",
         "downloads": 0,
-        "url": "https://github.com/tudoukey/SwipeWorld/releases/download/v6.0.0+6000/SwipeWorld-6.0.0-6000-windows-x64-portable.zip"
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.0.0+6000/SwipeWorld-6.0.0-6000-windows-x64-portable.zip"
       },
       {
         "name": "SwipeWorld-6.0.0-6000-windows-x64-setup.exe",
         "size": "0.00mb",
         "downloads": 0,
-        "url": "https://github.com/tudoukey/SwipeWorld/releases/download/v6.0.0+6000/SwipeWorld-6.0.0-6000-windows-x64-setup.exe"
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.0.0+6000/SwipeWorld-6.0.0-6000-windows-x64-setup.exe"
       }
     ]
   }

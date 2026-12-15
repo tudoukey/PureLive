@@ -14,7 +14,7 @@
 
 ## 3.x 和现状
 
-| 方面 | 3.x（`v3.2.11`） | 现在（`apps/swipe_world/lib/` 下） | 要确认 |
+| 方面 | 3.x（`v3.2.11`） | 现在（`apps/swipe_flow/lib/` 下） | 要确认 |
 |---|---|---|---|
 | 进画中画前的准备 | `lib/player/core/player_manager.dart:2808` `enablePip`：先 `isPipPreparing = true` 画紧凑布局，等一帧再进（:2839-2853） | 按钮进入一样：`features/live_play/mini/room_mini_window.dart:132` `_enterPip` 先 `preparing`；自动进入（Android 12+ 由系统进）没有准备（`_AutoPip` :256 只登记参数） | 自动进入时画中画的第一帧是不是整页缩小 |
 | 播放器在布局之间 | 一个播放器，切紧凑布局 | S02.1 之前：画中画、全屏、普通三处各建一个 `RoomPlayer`，进出画中画整棵子树重建；S02.1 之后：同一个 `GlobalKey`（`live_play_page.dart:771` 的 `_playerKey`、`:784`），状态不丢 | 回来后是同一个播放器（画面不黑一下、不重新起播） |
@@ -39,7 +39,7 @@ S02.1 记录里的排查结论：现象最符合“界面帧没再更新、只�
 
 ## 验证
 
-- 自动测试：已有 `apps/swipe_world/test/features/live_play/live_play_page_test.dart:203`（M13.16：进出画中画是同一个播放器状态、回来控制条显示、4 秒后隐藏、点画面再点全屏能进全屏、返回退出全屏）；本任务不加测试。
+- 自动测试：已有 `apps/swipe_flow/test/features/live_play/live_play_page_test.dart:203`（M13.16：进出画中画是同一个播放器状态、回来控制条显示、4 秒后隐藏、点画面再点全屏能进全屏、返回退出全屏）；本任务不加测试。
 - 真机：还没做。
 
 ## 留下的问题

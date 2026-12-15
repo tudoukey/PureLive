@@ -3,7 +3,7 @@
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A12-账号和数据界面/A12.3-云账号停用说明/README.md](README.md)（第 1 版，用户已确认；待选 X1、X2 按建议 A）
 - 范围：三个旧路由 `kSignIn`、`kMine`、`kUserManage` 落到的说明页“云端账号”。备份页“云端备份”里留的“云端账号（已停用）”一行（X1 A）由 A12.4 做，这次没有改备份页。
-- 改动的目录：`apps/swipe_world/lib/features/auth/auth_page.dart`、`packages/live_ui`（只加图标，随 A13.1 提交）、翻译文件、门禁基线、文档。没有新依赖，没有原生改动。
+- 改动的目录：`apps/swipe_flow/lib/features/auth/auth_page.dart`、`packages/live_ui`（只加图标，随 A13.1 提交）、翻译文件、门禁基线、文档。没有新依赖，没有原生改动。
 
 ## 逐条对照
 

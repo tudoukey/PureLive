@@ -16,17 +16,17 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 刷新率：`apps/swipe_world/lib/platform/display_mode.dart:142-148`（`playbackRefreshRate`：省电 0 → 只声明视频帧率；均衡空闲取 ≤60 的整数倍、没有就最低的整数倍；操作中和最高取整数倍里最高；没有整数倍取设备最高）；`packages/live_ui/lib/src/widgets/refresh_rate.dart`（三档、1.5 秒回落）；默认 `refreshRateMode = powerSaving`（`packages/live_store/lib/src/settings/settings.dart:64-69`）、`matchVideoFrameRate = true`（`:73`）。
+- 刷新率：`apps/swipe_flow/lib/platform/display_mode.dart:142-148`（`playbackRefreshRate`：省电 0 → 只声明视频帧率；均衡空闲取 ≤60 的整数倍、没有就最低的整数倍；操作中和最高取整数倍里最高；没有整数倍取设备最高）；`packages/live_ui/lib/src/widgets/refresh_rate.dart`（三档、1.5 秒回落）；默认 `refreshRateMode = powerSaving`（`packages/live_store/lib/src/settings/settings.dart:64-69`）、`matchVideoFrameRate = true`（`:73`）。
 - 解码：`packages/live_player/lib/src/mpv_options.dart:88-96`（硬解 `auto-safe`）；`enableCodec` 默认开（`settings.dart:289`）。
 - 纯音频：`packages/live_player/lib/src/mpv_engine.dart:230-258`（Android 只关视频输出）。
-- 后台：`apps/swipe_world/lib/features/live_play/logic/background_playback.dart` 的 `BackgroundKeepAlive`（唤醒锁和 Wi-Fi 锁）、`RoomBackgroundPolicy`（不开后台播放时离开 1.5 秒后暂停）；`enableBackgroundPlay` 默认关（`settings.dart:21`）。
+- 后台：`apps/swipe_flow/lib/features/live_play/logic/background_playback.dart` 的 `BackgroundKeepAlive`（唤醒锁和 Wi-Fi 锁）、`RoomBackgroundPolicy`（不开后台播放时离开 1.5 秒后暂停）；`enableBackgroundPlay` 默认关（`settings.dart:21`）。
 - 屏幕常亮：`packages/live_player/lib/src/screen_wake.dart`（只在播放或缓冲时），`enableScreenKeepOn` 默认开（`settings.dart:33`）。
-- 弹幕：`apps/swipe_world/lib/shared/danmaku/danmaku_templates.dart` 的 `resolvedDanmakuFps`（取刷新率的整数分之一）；没有弹幕时弹幕层停（D03.1）。
+- 弹幕：`apps/swipe_flow/lib/shared/danmaku/danmaku_templates.dart` 的 `resolvedDanmakuFps`（取刷新率的整数分之一）；没有弹幕时弹幕层停（D03.1）。
 
 ## 3.x 基线
 
 - 3.x 默认省电档，播放时不按帧率选刷新率（`git show v3.2.11:lib/common/widgets/adaptive_refresh_rate_scope.dart`）；弹幕帧率省电档上限 60（`lib/common/services/settings/danmaku_settings_controller.dart:135-158`）。
-- 3.x 在 K90 上是用户的正式包，**不能拿来测**（D-019）。对比包：在独立工作区 `git worktree add <路径> v3.2.11`，`android/app/build.gradle` 的 `applicationId` 改成 `com.tudoukey.swipeworld.v3bench`、应用名改“刷界 v3bench”，本机构建 profile 包；测完卸载（和 G03.1、R04.1 共用这个包；3.x 的设置在 v3bench 里是全新的，要手动设成和 4.x 测试时一样：省电档、同一清晰度、弹幕开）。
+- 3.x 在 K90 上是用户的正式包，**不能拿来测**（D-019）。对比包：在独立工作区 `git worktree add <路径> v3.2.11`，`android/app/build.gradle` 的 `applicationId` 改成 `com.tudoukey.swipeflow.v3bench`、应用名改“刷流 v3bench”，本机构建 profile 包；测完卸载（和 G03.1、R04.1 共用这个包；3.x 的设置在 v3bench 里是全新的，要手动设成和 4.x 测试时一样：省电档、同一清晰度、弹幕开）。
 
 ## 先读
 
@@ -64,7 +64,7 @@ adb -s 192.168.1.2:5555 shell dumpsys batterystats --reset
 adb -s 192.168.1.2:5555 shell dumpsys battery | grep level      # 记开始电量
 # 进房间，播 30 分钟，不碰屏幕
 adb -s 192.168.1.2:5555 shell dumpsys battery | grep level      # 记结束电量
-adb -s 192.168.1.2:5555 shell dumpsys batterystats --charged com.tudoukey.swipeworld.v4dev > battery-<组>-<次>.txt
+adb -s 192.168.1.2:5555 shell dumpsys batterystats --charged com.tudoukey.swipeflow.v4dev > battery-<组>-<次>.txt
 adb -s 192.168.1.2:5555 shell dumpsys thermalservice | grep -i skin
 ```
 
@@ -88,7 +88,7 @@ adb -s 192.168.1.2:5555 shell dumpsys thermalservice | grep -i skin
 
 ## 环境和提交
 
-- 只需要 adb；v3bench 包的构建见“3.x 基线”（`source ~/tools/swipeworld-env.sh`，本机构建，构建完 `./gradlew --stop`）。
+- 只需要 adb；v3bench 包的构建见“3.x 基线”（`source ~/tools/swipeflow-env.sh`，本机构建，构建完 `./gradlew --stop`）。
 - 分支 `ai/R05.1` 或本机工作区；提交信息以 `[R05.1]` 开头（英文）；不推 master。原始的 `batterystats` 输出不进仓库，汇总表写进 `record.md`。
 - 提交前：`python3 tools/docs/docs.py --check`。
 

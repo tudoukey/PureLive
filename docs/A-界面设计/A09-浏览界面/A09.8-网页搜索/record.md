@@ -2,7 +2,7 @@
 
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A09-浏览界面/A09.8-网页搜索/README.md](README.md)（用户已确认；Y1～Y3 按 A）
-- 改动的目录：`apps/swipe_world/lib/features/search/web_search_view.dart`、`apps/swipe_world/lib/shared/in_app_web.dart`（只加可选参数，另修一个死循环，见下）、`packages/live_ui`（`PageTitle`，见 [A09.7 记录](../A09.7-搜索/record.md)）、翻译文件。没有改原生部分
+- 改动的目录：`apps/swipe_flow/lib/features/search/web_search_view.dart`、`apps/swipe_flow/lib/shared/in_app_web.dart`（只加可选参数，另修一个死循环，见下）、`packages/live_ui`（`PageTitle`，见 [A09.7 记录](../A09.7-搜索/record.md)）、翻译文件。没有改原生部分
 
 ## 逐条对照
 

@@ -1,8 +1,8 @@
 # S02.1 真机问题修复
 
 - 日期：2026-10-01
-- 来源：两轮真机测试（K90，开发版 `com.tudoukey.swipeworld.v4dev`；第一轮 8df75a12a，第二轮 e62c995e4），`~/ref/notes/m13_notes.md` 的 “DEVICE TEST 2026-10-01” 条目和协调员补充的 4 个直播间问题
-- 范围：`apps/swipe_world`；`packages/live_core`（文字规范化、`LiveMessage` 只加字段、快手表情表、YY 分区预置表）；`packages/live_danmaku`（文字规范化、表情片段、快手表情表）；`packages/live_ui`（状态视图按钮图标、`EmoteText` 本地图片）
+- 来源：两轮真机测试（K90，开发版 `com.tudoukey.swipeflow.v4dev`；第一轮 8df75a12a，第二轮 e62c995e4），`~/ref/notes/m13_notes.md` 的 “DEVICE TEST 2026-10-01” 条目和协调员补充的 4 个直播间问题
+- 范围：`apps/swipe_flow`；`packages/live_core`（文字规范化、`LiveMessage` 只加字段、快手表情表、YY 分区预置表）；`packages/live_danmaku`（文字规范化、表情片段、快手表情表）；`packages/live_ui`（状态视图按钮图标、`EmoteText` 本地图片）
 - 不往手机安装。真实环境只读探测约 5 分钟（YY 82 个在播详情、快手房间页一次）；手机当时在前台运行别的应用，没有操作，只读了一次 logcat（只有最近 20 分钟，没有开发版的记录）。
 
 ## 问题一览
@@ -110,8 +110,8 @@
 
 ### 本地表情包（应用）
 
-- 来源：3.x `assets/emo`（`~/ref/swipe_world_archive/legacy/assets/emo`，和上游电视版 `~/ref/SwipeWorld_TV/assets/emo` 的表完全一样，3.x 另多 32 张表里没引用的图片）。
-- 带进 `apps/swipe_world/assets/emo/`：哔哩哔哩 127、抖音 349、斗鱼 364、虎牙 303、快手 207 个表情，表 5 个、图片 1350 张，共 11.6 MB；`pubspec.yaml` 登记 `assets/emo/json/` 和五个图片目录。
+- 来源：3.x `assets/emo`（`~/ref/swipe_flow_archive/legacy/assets/emo`，和上游电视版 `~/ref/SwipeFlow_TV/assets/emo` 的表完全一样，3.x 另多 32 张表里没引用的图片）。
+- 带进 `apps/swipe_flow/assets/emo/`：哔哩哔哩 127、抖音 349、斗鱼 364、虎牙 303、快手 207 个表情，表 5 个、图片 1350 张，共 11.6 MB；`pubspec.yaml` 登记 `assets/emo/json/` 和五个图片目录。
 - 没带：网易 CC 的表和图片（8.8 MB，599 张里只有 139 张对得上表）——CC 在 v4 没有弹幕（D01 未接入），带了也用不上；表里没引用的 32 张图片。
 - `shared/danmaku/emotes.dart`：`EmoteLibrary` 第一次打开某个平台的直播间时读它的表（以后复用），`EmoteTable` 存表情码 → `(asset, url)`，虎牙的转义码（`/{dx`、`/{s_666` 等）也算表情码。
 - `chatSegments(message, table)`：消息自带的表情码和本地表的表情码变成图片片段，其余是文字；同一个表情码**本地图片优先**，地址作为它的后备（消息自带的地址优先于表里的地址）。
@@ -164,7 +164,7 @@
 ## 合并时注意（冲突点）
 
 - 翻译文件 `zh.json`、`en.json`：加删了上面列出的键（第 3、6 节），按键名排序合并。
-- `apps/swipe_world/pubspec.yaml` 的 `assets`：加了表情目录；`assets/emo/` 新增约 1355 个文件（11.6 MB）。
+- `apps/swipe_flow/pubspec.yaml` 的 `assets`：加了表情目录；`assets/emo/` 新增约 1355 个文件（11.6 MB）。
 - `live_core`：`live_room.dart` 的构造函数（`title`、`nick`、`introduction`、`notice` 不再是字段形参）、`live_message.dart`（新类和字段）、`json.dart`、`kuaishou_api.dart`（`roomDetail` 先读整页状态再取 `playList`）、`yy_api.dart`。
 - `live_danmaku`：`connection_base.dart`（`DanmakuRun.message`）、`emoji.dart`、`sites/{bilibili,chzzk,kuaishou,youtube}.dart`。
 - `live_ui`：`status_view.dart`、`emote_text.dart`。

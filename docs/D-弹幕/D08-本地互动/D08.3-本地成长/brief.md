@@ -19,7 +19,7 @@
 
 ## 现状（读代码得出）
 
-- `apps/swipe_world/lib/features/live_play/local_interaction/logic/local_interaction.dart`：`recharge`（`:219`）、`sendGift`（加经验）、`statusLine`、`level`。
+- `apps/swipe_flow/lib/features/live_play/local_interaction/logic/local_interaction.dart`：`recharge`（`:219`）、`sendGift`（加经验）、`statusLine`、`level`。
 - `logic/local_catalog.dart`：等级（`:582`）。
 - `logic/local_room_session.dart`：每个直播间一个会话，有 `room`（`LiveRoomController`，知道播放状态）。
 - 身份卡 `local_interaction/local_interaction_panel.dart` 的 `LocalIdentityCard`（`:151`、`:205-211`）、`LocalRechargeRow`（`:322`）。
@@ -69,7 +69,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`；`apps/swipe_world` 全部 `flutter test`；推送前 `bash tools/gate/gate.sh --all`。
+- `source ~/tools/swipeflow-env.sh`；`apps/swipe_flow` 全部 `flutter test`；推送前 `bash tools/gate/gate.sh --all`。
 - 分支 `ai/D08.3`；每个阶段一次提交，信息以 `[D08.3]` 开头（英文）；不推 master。
 
 ## 停下时（额度或时间不够）

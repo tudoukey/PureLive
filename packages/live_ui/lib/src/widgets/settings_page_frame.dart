@@ -108,7 +108,7 @@ class SettingsPageList extends StatelessWidget {
     final embedded = start || SettingsPane.of(context);
     return SingleChildScrollView(
       controller: controller,
-      physics: physics ?? const SwipeWorldScrollPhysics(),
+      physics: physics ?? const SwipeFlowScrollPhysics(),
       padding: EdgeInsets.fromLTRB(embedded ? 24 : 16, 0, embedded ? 24 : 16, 32),
       child: Align(
         alignment: embedded ? AlignmentDirectional.topStart : Alignment.topCenter,

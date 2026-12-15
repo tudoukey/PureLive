@@ -34,8 +34,8 @@ jobs:
           expected_source=b1dea4c60418834430e0860147b953b446dcb19d
           actual_source=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/40083139304" --jq .head_sha)
           test "$actual_source" = "$expected_source"
-          gh run download 40083139304 --repo "$GITHUB_REPOSITORY" --name SwipeWorld-5.4.13-5117-apple --dir artifacts
-          name=SwipeWorld-5.4.13-5117-macos-universal.zip
+          gh run download 40083139304 --repo "$GITHUB_REPOSITORY" --name SwipeFlow-5.4.13-5117-apple --dir artifacts
+          name=SwipeFlow-5.4.13-5117-macos-universal.zip
           expected=c8dca334c2ce68bbae5e66c910f45cc14b4016d0bf0489501daccc3e951205eb
           actual=$(shasum -a 256 "artifacts/$name" | awk '{print $1}')
           test "$actual" = "$expected"
@@ -47,29 +47,29 @@ jobs:
         run: |
           set -euo pipefail
           unset GH_TOKEN GITHUB_TOKEN
-          root=$(mktemp -d "$RUNNER_TEMP/swipeworld-render-XXXXXX")
-          ditto -x -k artifacts/SwipeWorld-5.4.13-5117-macos-universal.zip "$root/original"
-          original="$root/original/SwipeWorld.app"
+          root=$(mktemp -d "$RUNNER_TEMP/swipeflow-render-XXXXXX")
+          ditto -x -k artifacts/SwipeFlow-5.4.13-5117-macos-universal.zip "$root/original"
+          original="$root/original/SwipeFlow.app"
           codesign --verify --deep --strict "$original"
           codesign -d --entitlements - --xml "$original" > "$root/entitlements.plist" 2> diag/original-codesign.txt
           plutil -lint "$root/entitlements.plist"
-          shasum -a 256 "$original/Contents/MacOS/SwipeWorld" > diag/original-binary-before.txt
+          shasum -a 256 "$original/Contents/MacOS/SwipeFlow" > diag/original-binary-before.txt
           sw_vers > diag/os.txt
           uname -m > diag/architecture.txt
           system_profiler SPDisplaysDataType -json > diag/displays.json
           for renderer in default skia; do
             mkdir -p "$root/$renderer"
-            app="$root/$renderer/SwipeWorld.app"
+            app="$root/$renderer/SwipeFlow.app"
             ditto "$original" "$app"
             if [[ "$renderer" = skia ]]; then
               /usr/libexec/PlistBuddy -c 'Add :FLTEnableImpeller bool false' "$app/Contents/Info.plist"
             fi
             codesign --force --sign - --entitlements "$root/entitlements.plist" "$app"
             codesign --verify --deep --strict "$app"
-            shasum -a 256 "$app/Contents/MacOS/SwipeWorld" > "diag/$renderer-signed-binary-sha256.txt"
+            shasum -a 256 "$app/Contents/MacOS/SwipeFlow" > "diag/$renderer-signed-binary-sha256.txt"
             # The plist hash is part of the embedded signature. Compare
             # signature-stripped copies, leaving the launch binaries intact.
-            cp "$app/Contents/MacOS/SwipeWorld" "$root/$renderer-code"
+            cp "$app/Contents/MacOS/SwipeFlow" "$root/$renderer-code"
             codesign --remove-signature "$root/$renderer-code"
             shasum -a 256 "$root/$renderer-code" > "diag/$renderer-code-sha256.txt"
             plutil -p "$app/Contents/Info.plist" > "diag/$renderer-info.txt"
@@ -106,9 +106,9 @@ jobs:
             if [[ "$renderer" = original ]]; then
               app="$original"
             else
-              app="$root/$renderer/SwipeWorld.app"
+              app="$root/$renderer/SwipeFlow.app"
             fi
-            owned_binary="$app/Contents/MacOS/SwipeWorld"
+            owned_binary="$app/Contents/MacOS/SwipeFlow"
             "$owned_binary" > "diag/$trial-stdout.log" 2> "diag/$trial-stderr.log" &
             owned_pid=$!
             printf 'trial=%s\npid=%s\n' "$trial" "$owned_pid" > "diag/$trial-state.txt"
@@ -142,7 +142,7 @@ jobs:
             stop_owned
           done
           codesign --verify --deep --strict "$original"
-          shasum -a 256 "$original/Contents/MacOS/SwipeWorld" > diag/original-binary-after.txt
+          shasum -a 256 "$original/Contents/MacOS/SwipeFlow" > diag/original-binary-after.txt
           cmp diag/original-binary-before.txt diag/original-binary-after.txt
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: ${{ always() }}

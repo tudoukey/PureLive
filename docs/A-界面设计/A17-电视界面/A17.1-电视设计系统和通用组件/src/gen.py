@@ -1,7 +1,7 @@
-"""U.15a TV design system and shared components: SwipeWorld_TV restored (v3-*)
+"""U.15a TV design system and shared components: SwipeFlow_TV restored (v3-*)
 and the new design (v4-*), 960x540 logical (1920x1080 TV).
 
-SwipeWorld_TV sources (~/ref/SwipeWorld_TV/lib):
+SwipeFlow_TV sources (~/ref/SwipeFlow_TV/lib):
   core/widgets/tv_focusable.dart, tv_focus_style.dart, tv_button.dart, tv_icon_button.dart,
   tv_tab_bar.dart, tv_room_card.dart, tv_cover_chip.dart, tv_area_card.dart,
   tv_settings_row.dart (+ switch / nav / option / slider / menu tiles), tv_app_bar.dart,
@@ -142,7 +142,7 @@ def rows3():
             + g('主题定制') + card(row3(r('function_line', 15), '主题外观', None, chev) + row3(mo('image', 15), '背景设置', '壁纸、动态壁纸、纯色渐变', chev))
             + g('区域与语言') + card(row3(mr('language', 15), '切换语言', '切换软件的显示语言', val))
             + g('界面字号调节') + card(row3(mr('format_size', 15), '全局文字缩放', None, '<span style="font:600 10px Noto Sans SC">100%</span>', footer=bar))
-            + '</div><div class="ab" style="right:40px;top:60px;width:240px;font:400 10px/1.6 Noto Sans SC;color:#9AA0A6">各行取自 SwipeWorld_TV 的主题定制和导航栏设置页，放在一起对照各种行的样子。<br>焦点行：底色变 #1E3948，主色描边加光晕；不放大。<br>开关：方形，打开时主色描边；←→ 也能切换。<br>滑块：←→ 调节，到头后焦点才离开。</div></div>')
+            + '</div><div class="ab" style="right:40px;top:60px;width:240px;font:400 10px/1.6 Noto Sans SC;color:#9AA0A6">各行取自 SwipeFlow_TV 的主题定制和导航栏设置页，放在一起对照各种行的样子。<br>焦点行：底色变 #1E3948，主色描边加光晕；不放大。<br>开关：方形，打开时主色描边；←→ 也能切换。<br>滑块：←→ 调节，到头后焦点才离开。</div></div>')
     return page(body, CSS, dark=False, bg='#121212')
 
 

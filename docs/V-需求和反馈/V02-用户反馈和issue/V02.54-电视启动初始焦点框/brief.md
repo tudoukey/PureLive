@@ -10,9 +10,9 @@
 
 ## 范围
 
-- [tv_home_page.dart](../../../../apps/swipe_world/lib/tv/home/tv_home_page.dart)
-- [tv_nav_item.dart](../../../../apps/swipe_world/lib/tv/widgets/tv_nav_item.dart)
-- [tv_focusable.dart](../../../../apps/swipe_world/lib/tv/widgets/tv_focusable.dart)
+- [tv_home_page.dart](../../../../apps/swipe_flow/lib/tv/home/tv_home_page.dart)
+- [tv_nav_item.dart](../../../../apps/swipe_flow/lib/tv/widgets/tv_nav_item.dart)
+- [tv_focusable.dart](../../../../apps/swipe_flow/lib/tv/widgets/tv_focusable.dart)
 
 ## 验收
 

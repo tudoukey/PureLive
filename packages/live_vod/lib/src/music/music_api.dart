@@ -43,7 +43,7 @@ final class MusicTrack {
   ];
 }
 
-/// The Bilibili side of music mode (SwipeWorld_TV `b9d2f739`
+/// The Bilibili side of music mode (SwipeFlow_TV `b9d2f739`
 /// `bilibili_music_api.dart`, `bilibili_lyric_api.dart`): a track's audio
 /// stream, an archive's parts, uploader playlists (seasons and series) and
 /// the archive's own BGM lyric.

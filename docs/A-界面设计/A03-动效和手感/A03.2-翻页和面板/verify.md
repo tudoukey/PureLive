@@ -1,7 +1,7 @@
 # A03.2 翻页和面板：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.tudoukey.swipeworld.v4dev`，提交 ……（含合并提交 `5f904f7cc` 或更新；profile 构建看手感）
+- 构建：`com.tudoukey.swipeflow.v4dev`，提交 ……（含合并提交 `5f904f7cc` 或更新；profile 构建看手感）
 - 日期：……；验证人：……
 - 准备：关注里有几个直播间，至少一个竖屏主播（看竖屏全屏）；开多画面能用。每次点按前确认前台是测试包；截图缩到宽 540 放在 `verify/`。
 - 步骤来自 [record.md](record.md)“要在 K90 上看的”和 [brief.md](brief.md) 的真机表。

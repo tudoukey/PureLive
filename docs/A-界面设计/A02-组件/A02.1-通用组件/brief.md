@@ -23,7 +23,7 @@
 
 合并后的代码（2026-10-03）：
 
-- 状态页：`packages/live_ui/lib/src/widgets/status_view.dart`：`AppStatusType`（`:18`，加载、空、出错、受限、离线）、`AppStatusView`（`:64`）、按窗口判断横排（`:236`）、`showStatusDetails`（`:352`）、`StatusSkeleton`（`:463`）；列表的出错统一走 `apps/swipe_world/lib/shared/rooms/room_grid.dart:290` 的 `loadErrorStatus`。
+- 状态页：`packages/live_ui/lib/src/widgets/status_view.dart`：`AppStatusType`（`:18`，加载、空、出错、受限、离线）、`AppStatusView`（`:64`）、按窗口判断横排（`:236`）、`showStatusDetails`（`:352`）、`StatusSkeleton`（`:463`）；列表的出错统一走 `apps/swipe_flow/lib/shared/rooms/room_grid.dart:290` 的 `loadErrorStatus`。
 - 横幅 `status_banner.dart:30`；头像 `avatar.dart:12`；计数 `count_button.dart:15`（`CounterControl`）、`:218`（`CountButton`）；二维码 `qr_code_widget.dart:21`、`:99`；标签 `tab_label.dart:12`、`:79`；芯片 `app_chip.dart:14`、`:38`；设置行 `settings_row.dart:118`～`:1095`；回到顶部 `jump_buttons.dart:13`；焦点框 `focus_ring.dart:12`；Esc 返回 `escape_back.dart:10`；主题 `live_theme.dart`（`centredPageTitle` `:24`、`FocusFrame` `:31`、标签叠层和芯片主题 `:277-288`、按钮焦点框 `:289-319`、列表行 `:324-337`）。
 - 用在页面：`AppStatusView` 22 个文件 46 处、`SettingsGroup` 16 个文件、`TabLabel` 6 个文件、`AppChip` 7 个文件、`ScrollJumpButtons` 和 `StatusBanner` 在 `shared/rooms/room_grid.dart`（`:197-209`、`:230`）、`EscapeBack` 在搜索、网页搜索、观看记录；应用里没有 `RefreshIndicator`、`activeThumbColor`、原生 `PopupMenuButton`。
 - 门禁：`tools/gate/ui_baseline.json` 的 `raw_styles` 为空（`features/`、`tv/` 0 处）。
@@ -59,7 +59,7 @@
 
 ## 测试
 
-- 已有：`packages/live_ui/test/components_test.dart`（26 条，见 [record-2.md](record-2.md)“测试”）；改了 `status_view_test`、`theme_test`、`widgets_test`、`room_card_test`、`settings_row_test`；`apps/swipe_world` 按新设计改了热门、翻页栏、搜索、扫码登录、分区、观看记录的断言，新增 8 处“主要按钮写明动作”的断言。
+- 已有：`packages/live_ui/test/components_test.dart`（26 条，见 [record-2.md](record-2.md)“测试”）；改了 `status_view_test`、`theme_test`、`widgets_test`、`room_card_test`、`settings_row_test`；`apps/swipe_flow` 按新设计改了热门、翻页栏、搜索、扫码登录、分区、观看记录的断言，新增 8 处“主要按钮写明动作”的断言。
 - 真机修补时：先写一个能复现问题的 widget 测试（改之前会失败），再改；竖屏、横屏、宽屏至少各一个布局测试；定时器至少 1 秒；不访问真实平台。
 
 ## 真机验证（维护者在 K90 上做）
@@ -80,9 +80,9 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）或按 `toolchain.env` 装 Flutter；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 分支 `ai/A02.1` 或本机工作区；提交信息以 `[A02.1]` 开头（英文）；不推 master。
-- 提交前：改过的包跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`apps/swipe_world` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
+- 提交前：改过的包跑 `dart format --output=none --set-exit-if-changed .`、`flutter analyze`、`flutter test`；`apps/swipe_flow` 跑全部 `flutter test`；`python3 tools/gate/check_ui_structure.py`；`python3 tools/docs/docs.py --check`。
 
 ## 停下时（额度或时间不够）
 

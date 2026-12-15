@@ -18,18 +18,18 @@
 | 恢复网络 30 秒 | 仍是“播放已中断”，要手动点“重试” | 自己接上 |
 | 弹幕 | 列表里“与弹幕服务器断开连接，正在尝试重连”，恢复后“连接正常”——弹幕这边是好的 | — |
 
-断网方法（只断测试包，不影响手机其他应用）：`adb shell cmd connectivity set-chain3-enabled true`，`adb shell cmd connectivity set-package-networking-enabled false com.tudoukey.swipeworld.v4dev`；恢复时把 `false` 换成 `true`，最后 `set-chain3-enabled false`。
+断网方法（只断测试包，不影响手机其他应用）：`adb shell cmd connectivity set-chain3-enabled true`，`adb shell cmd connectivity set-package-networking-enabled false com.tudoukey.swipeflow.v4dev`；恢复时把 `false` 换成 `true`，最后 `set-chain3-enabled false`。
 
 ## 方案
 
-- c1 查“正在重连”为什么没出现：`apps/swipe_world/lib/features/live_play/logic/reconnect_watch.dart` 只认会话自己的恢复（`PlaybackState.recovery`）；断网时 mpv 先进入缓冲，会话是不是一直没把它当成失败（`packages/live_media`、`packages/live_player` 的卡顿判定和超时），所以只有转圈。
+- c1 查“正在重连”为什么没出现：`apps/swipe_flow/lib/features/live_play/logic/reconnect_watch.dart` 只认会话自己的恢复（`PlaybackState.recovery`）；断网时 mpv 先进入缓冲，会话是不是一直没把它当成失败（`packages/live_media`、`packages/live_player` 的卡顿判定和超时），所以只有转圈。
 - c2 失败原因：断网导致的读流失败（mpv 的 `end-file` 原因、HTTP 连接错误）不能归成解码失败；找到把它映射成 `error_codec` 的地方，按原因分类。
 - c3 网络恢复后自动接上：会话放弃以后，监听网络恢复（`connectivity_plus` 已在依赖里）后自动重试一次；或者放弃前的重试轮次覆盖到网络回来。
 - 先写失败的测试：用假引擎模拟“读流失败 → 一直失败 → 网络恢复”，断言状态依次是重连第 1 次、第 2 次……、失败原因、恢复后播放。
 
 ## 验证
 
-- 自动测试：`packages/live_media/test/`、`apps/swipe_world/test/features/live_play/` 的恢复测试。
+- 自动测试：`packages/live_media/test/`、`apps/swipe_flow/test/features/live_play/` 的恢复测试。
 - 真机：照上面的断网方法重做 S02.5 的 1A-06。
 
 ## 留下的问题

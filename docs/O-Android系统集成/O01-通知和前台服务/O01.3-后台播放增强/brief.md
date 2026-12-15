@@ -19,8 +19,8 @@
 
 1. `AGENTS.md`、`docs/PROCESS.md`、`docs/specs/UI.md`、`docs/DECISIONS.md`。
 2. `docs/O-Android系统集成/README.md`、`O01`、`O04` 的说明；`docs/G-播放/README.md`、`G05.1`。
-3. `apps/swipe_world/lib/features/live_play/logic/background_playback.dart`、`audio_focus.dart`、`room_controller.dart`、`packages/live_player/lib/src/session.dart`。
-4. `apps/swipe_world/android/app/src/main/AndroidManifest.xml`、`MainActivity.kt`、`PermissionsPlugin.kt`；audio_service 0.18.19 的 `AudioService.java`。
+3. `apps/swipe_flow/lib/features/live_play/logic/background_playback.dart`、`audio_focus.dart`、`room_controller.dart`、`packages/live_player/lib/src/session.dart`。
+4. `apps/swipe_flow/android/app/src/main/AndroidManifest.xml`、`MainActivity.kt`、`PermissionsPlugin.kt`；audio_service 0.18.19 的 `AudioService.java`。
 
 ## 范围
 

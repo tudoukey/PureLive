@@ -5,7 +5,7 @@
 - 对应：[TASKS.md](../../../TASKS.md)、[inventory/UI.md](../../../inventory/UI.md#a101)（A10.1-01 页面、A10.1-02 取消监控对话框）、[inventory/UI_FILES.md](../../../inventory/UI_FILES.md#a101)；和 A09.1（房间卡片，已完成）无关：这里的卡片头是录制专用的
 - 旧编号：U.7a、T08b.2（见 [MAPPING.md](../../../MAPPING.md)）；相关决定 D-003（U1～U3 按建议 A）、D-018
 - 评审页：claude.ai 私有页面（只有项目所有者能打开）；源文件 [page.json](page.json)，效果图源文件 [src/gen.py](src/gen.py)
-- 图片：v3 按 `v3.2.11` 代码还原（文字取自 `assets/translations/zh.json`）；封面和头像是示意图片；新设计的状态卡照 A07.6 已确认的录制面板（`apps/swipe_world/lib/features/live_play/record/record_panel.dart`）
+- 图片：v3 按 `v3.2.11` 代码还原（文字取自 `assets/translations/zh.json`）；封面和头像是示意图片；新设计的状态卡照 A07.6 已确认的录制面板（`apps/swipe_flow/lib/features/live_play/record/record_panel.dart`）
 
 ## 界面清点表
 
@@ -20,7 +20,7 @@
 | A10.1-g | 开播检测关着的提示（新） | 有等待开播的任务且“启用开播检测”关着 | 同上 | — |
 | A10.1-h | 提示条 | 打开文件夹失败、复制路径（v4 已有）；启动失败（v3 `recorder_task_starting` 等） | — | — |
 
-电视：SwipeWorld_TV 没有录制功能，不适用。
+电视：SwipeFlow_TV 没有录制功能，不适用。
 
 ## v3 的样子
 
@@ -150,7 +150,7 @@
 |---|---|
 | Android 手机 | 竖屏一列（底部导航标签，左上角菜单）；横屏两列 |
 | 宽屏（平板、Windows、Linux、iPad、macOS） | 从导航栏或直播间进入（左上角返回）；2～4 列；悬停高亮，右键 = 更多菜单 |
-| 电视 | 不适用（SwipeWorld_TV 没有录制） |
+| 电视 | 不适用（SwipeFlow_TV 没有录制） |
 | 苹果平台差异 | macOS 用访达打开文件夹；iOS 不能打开某个文件夹，两个“打开文件夹”的做法交给 A18.1 |
 
 ## 待选
@@ -172,7 +172,7 @@
 
 **实现**（详见 [record.md](record.md)；2026-10-01，提交 `220825af9`“feat(recorder): recording centre per the confirmed U.7a design”、`2cda9f3d5`（测试），合并 `d389bc6d6`“Merge U.7a: recording centre”；登记表记的是 `83b1de999`（记录））。先把 A07.6 直播间录制面板的状态卡搬到共用的 `shared/record/record_status_card.dart`（加紧凑尺寸参数，直播间样子不变）、九种状态的判断搬到 `shared/record/record_state.dart`、按钮动作搬到 `shared/record/record_actions.dart`，再写页面。
 
-| 编号 | 做到 | 现在的代码（`apps/swipe_world/lib/` 省略前缀） |
+| 编号 | 做到 | 现在的代码（`apps/swipe_flow/lib/` 省略前缀） |
 |---|---|---|
 | c1 | ✅（偏差 1、2） | 入口：手机底部导航标签和宽屏导航项都是 `features/home/home_page.dart:169`（`inHome: true`；宽屏从 3.x 的导航栏按钮改成导航项是后来 A06.2 的改动）、录制面板“录制中心 ›”`features/live_play/record/record_panel.dart:76`、“在录制中心查看”`:346`。顶栏 `features/recorder/recorder_page.dart:276-301`：标题居中，手机首页标签里左上角菜单（`showsHomeBarButtons`，只看是不是首页标签、不读整屏宽度），右边打开文件夹 `AppIcons.recordFolder`、录制设置 `AppIcons.recordSettings`（22 号）。排序 `features/recorder/logic/recorder_view.dart:48-58`（按 `recordCardOrder` `shared/record/record_state.dart:145`，同状态新的在前）。筛选格照 v3：圆角 11（`recorder_page.dart:447`）、选中主色容器底 |
 | c2 | ✅（偏差 4） | `features/recorder/recorder_task_card.dart:268` 用 `RecordStatusCard(compact: true)`（`shared/record/record_status_card.dart:164`）：计时 24 号（`:344`）、按钮 40 高（`:623`）、内边距 8（`:626`）、卡片圆角 12 和内边距 12（`:526-529`）；没在录制不写说明句（`:271`），整理文件用短说明 `record_card_processing_desc`（`:437`）；录像有缺失时加 3.x 的黄色提示（`:519`，只在紧凑尺寸） |
@@ -193,6 +193,6 @@
 
 **验证**
 
-- 自动测试：`apps/swipe_world/test/features/recorder/recorder_centre_test.dart`（新，当时 14 个，现在 23 个用例声明：后来加了 A10.3 的卡片头图形、B09 c6 的后台检查、3.x 默认目录搬家和 A08.5 的定位高亮 5 个）：顶栏、空、手机一列和筛选数量、九种状态卡、已保存三个按钮、筛选和空筛选、开播检测提示、更多菜单三种打开方式、删除、横屏两列、宽屏三列、逻辑。A07.6 的 20 个弹窗测试只改引用、断言没改。`recorder_page_test.dart` 里 v3 九个筛选和红色“删除”的旧用例删掉（照实改的断言见记录）。当时 `apps/swipe_world` 291 个全部通过。
+- 自动测试：`apps/swipe_flow/test/features/recorder/recorder_centre_test.dart`（新，当时 14 个，现在 23 个用例声明：后来加了 A10.3 的卡片头图形、B09 c6 的后台检查、3.x 默认目录搬家和 A08.5 的定位高亮 5 个）：顶栏、空、手机一列和筛选数量、九种状态卡、已保存三个按钮、筛选和空筛选、开播检测提示、更多菜单三种打开方式、删除、横屏两列、宽屏三列、逻辑。A07.6 的 20 个弹窗测试只改引用、断言没改。`recorder_page_test.dart` 里 v3 九个筛选和红色“删除”的旧用例删掉（照实改的断言见记录）。当时 `apps/swipe_flow` 291 个全部通过。
 - 真机：[S02.2 记录](../../../S-质量和验证/S02-真机验证/S02.2-K90冒烟/record.md)：停止录制后录制中心显示“已保存”卡片（时长、大小、播放、打开文件夹、再录一次），通过；[S02.3](../../../S-质量和验证/S02-真机验证/S02.3-K90验证主流程/record.md) 录一场 5 分钟以上、两段合成一个 MP4，通过。筛选、更多菜单、删除、开播检测提示、横屏两列没有记录（登记表是“完成”，问题见[子分类页](../README.md)“已知问题”）。
 - 留下的问题和去向：拿不准的第 2 条（Android 上“打开文件夹”打开子目录各机型是否都支持）没在 K90 上看，归 CHECKLIST 第 3 节第 6 条；iOS 的“打开文件夹”→ A18.1；只录一个直播间时点前台通知不定位 → H05.2；`recorder -> home/*` 的两条跨功能引用没有任务管（子分类页“已知问题”）。

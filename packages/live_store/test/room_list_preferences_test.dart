@@ -30,7 +30,7 @@ void main() {
   test(
     'issue333 hiding and search order survive SQLite reopen and portable backup without changing defaults',
     () async {
-      final folder = await Directory.systemTemp.createTemp('swipeworld-list-preferences-');
+      final folder = await Directory.systemTemp.createTemp('swipeflow-list-preferences-');
       addTearDown(() => folder.delete(recursive: true));
       var store = await LiveStore.open(folder, cipher: const FakeCipher());
       try {

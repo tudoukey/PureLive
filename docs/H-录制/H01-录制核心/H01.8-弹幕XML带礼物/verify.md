@@ -1,9 +1,9 @@
 # H01.8 录制的弹幕 XML 带礼物：真机验证
 
 - 设备：Redmi K90 Pro Max（Android 17，120 Hz）
-- 构建：`com.tudoukey.swipeworld.v4dev`，合并 H01.8 之后的 master 提交（debug 即可）
+- 构建：`com.tudoukey.swipeflow.v4dev`，合并 H01.8 之后的 master 提交（debug 即可）
 - 日期：（待填）；验证人：（待填）
-- 说明：录制设置里“同时录制弹幕”要开着（或在直播间录制面板给这个任务开“录弹幕”）。XML 在录像旁边，同名 `.xml`；默认目录在 `Android/data/com.tudoukey.swipeworld.v4dev/files/Records/<平台>/<主播>/<日期>/<时间>/`，系统文件管理进不去，用 `adb pull` 拿到电脑上看。格式和每条的意思见 [README](README.md)“定稿”。
+- 说明：录制设置里“同时录制弹幕”要开着（或在直播间录制面板给这个任务开“录弹幕”）。XML 在录像旁边，同名 `.xml`；默认目录在 `Android/data/com.tudoukey.swipeflow.v4dev/files/Records/<平台>/<主播>/<日期>/<时间>/`，系统文件管理进不去，用 `adb pull` 拿到电脑上看。格式和每条的意思见 [README](README.md)“定稿”。
 
 | 步骤 | 期望 | 结果 | 截图 |
 |---|---|---|---|

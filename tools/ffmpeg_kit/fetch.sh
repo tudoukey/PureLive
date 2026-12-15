@@ -6,13 +6,13 @@
 #   tools/ffmpeg_kit/fetch.sh            # every bundle
 #   tools/ffmpeg_kit/fetch.sh android    # only the names containing "android"/"aar"
 #
-# Cache: $SWIPE_WORLD_FFMPEG_KIT_CACHE, else ${XDG_CACHE_HOME:-~/.cache}/swipe_world/ffmpeg_kit.
+# Cache: $SWIPE_FLOW_FFMPEG_KIT_CACHE, else ${XDG_CACHE_HOME:-~/.cache}/swipe_flow/ffmpeg_kit.
 # Downloads honour HTTPS_PROXY. Without network a filled cache is enough; CI
 # (empty cache) downloads every time, as before.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-cache="${SWIPE_WORLD_FFMPEG_KIT_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/swipe_world/ffmpeg_kit}"
+cache="${SWIPE_FLOW_FFMPEG_KIT_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/swipe_flow/ffmpeg_kit}"
 target="$root/.ffmpeg_kit"
 filter="${1:-}"
 mkdir -p "$cache" "$target"

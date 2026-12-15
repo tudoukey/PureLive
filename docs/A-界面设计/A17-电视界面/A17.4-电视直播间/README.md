@@ -3,9 +3,9 @@
 - 状态：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 范围：电视直播间的播放、信息栏、控制栏、飞行弹幕、左侧直播间列表（含切换直播间）、右侧播放设置（清晰度、线路、画面比例、弹幕、屏蔽、录制……）、各种状态。下面的界面清点表是这一批出图的清单
 - 对应：[TASKS.md](../../../TASKS.md)、[inventory/UI.md](../../../inventory/UI.md#a174)、[inventory/UI_FILES.md](../../../inventory/UI_FILES.md#a174)；计划书 [specs/UI.md](../../../specs/UI.md) 第 5.5 节
-- 基线：SwipeWorld_TV（`~/ref/SwipeWorld_TV/lib/modules/live/playback/`），不是 v3；同一功能用手机版的同一个组件：小菜单、弹幕设置、录制面板照 [A07.6](../../A07-直播间界面/A07.6-直播间弹窗/README.md)（已确认），全屏按钮照 [A07.4](../../A07-直播间界面/A07.4-横屏全屏/README.md)，屏蔽管理照 [A08.1](../../A08-弹幕界面/A08.1-弹幕列表和弹幕设置页/README.md)，状态照 [A07.7](../../A07-直播间界面/A07.7-直播间的状态/README.md)，信息照 [A07.1](../../A07-直播间界面/A07.1-竖屏普通布局/README.md)
+- 基线：SwipeFlow_TV（`~/ref/SwipeFlow_TV/lib/modules/live/playback/`），不是 v3；同一功能用手机版的同一个组件：小菜单、弹幕设置、录制面板照 [A07.6](../../A07-直播间界面/A07.6-直播间弹窗/README.md)（已确认），全屏按钮照 [A07.4](../../A07-直播间界面/A07.4-横屏全屏/README.md)，屏蔽管理照 [A08.1](../../A08-弹幕界面/A08.1-弹幕列表和弹幕设置页/README.md)，状态照 [A07.7](../../A07-直播间界面/A07.7-直播间的状态/README.md)，信息照 [A07.1](../../A07-直播间界面/A07.1-竖屏普通布局/README.md)
 - 评审页：claude.ai 私有页面（已发布，用户评审确认），由 `page.json` 生成（`tools/ui/mock/page.py`）；效果图源文件 [src/gen.py](src/gen.py)（电视的公共样式在 [src/tvkit.py](src/tvkit.py)，A17.5 也用）
-- 图片：SwipeWorld_TV 按代码还原，尺寸是它的 1920×1080 设计像素折半画在 960×540 上（出图 1920 宽）；文字取自 SwipeWorld_TV 的 `assets/translations/zh.json`（`i18nOr` 的键也查了）；画面和头像是示意图片
+- 图片：SwipeFlow_TV 按代码还原，尺寸是它的 1920×1080 设计像素折半画在 960×540 上（出图 1920 宽）；文字取自 SwipeFlow_TV 的 `assets/translations/zh.json`（`i18nOr` 的键也查了）；画面和头像是示意图片
 - 旧编号：U.15d、T18c.1。设计确认：2026-10-01（用户同意全部电视设计：“后续全部通过”；确认记录 `62391fdd2`），待选 T1～T4 按建议 A（D-003）。下面正文里“改动（待确认）”“待评审”等是定稿前的字样，正文没有改。还没开发，任务书见 [brief.md](brief.md)
 
 ## 界面清点表
@@ -18,13 +18,13 @@
 | A17.4-04 | 左侧：切换直播间（`PlaylistPanel` + `RoomSwitchDialog` 合并） | 左键；控制栏“切换直播间”；未开播页按钮 | 同上 | 四个标签；某个标签为空（“当前没有已开播的关注房间”“暂无观看记录”）；菜单键的关注小菜单 |
 | A17.4-05 | 右侧：播放设置（新） | 右键、菜单键、控制栏最后一个按钮 | 同上 | 第一屏；行上的小菜单 |
 | A17.4-06 | 弹幕设置（`DanmakuSettingsPanel`） | 控制栏、播放设置 | 同上 | 焦点在滑块行（左右调值）；完整内容 |
-| A17.4-07 | 屏蔽管理（`ShieldPanel`） | 播放设置（SwipeWorld_TV 在控制栏） | 同上 | 有关键词；手机远程服务启动中（“正在启动手机远程服务...”）；删除后可撤销；空（“暂无屏蔽关键词”） |
+| A17.4-07 | 屏蔽管理（`ShieldPanel`） | 播放设置（SwipeFlow_TV 在控制栏） | 同上 | 有关键词；手机远程服务启动中（“正在启动手机远程服务...”）；删除后可撤销；空（“暂无屏蔽关键词”） |
 | A17.4-08 | 录制（新，A07.6 录制面板） | 控制栏录制按钮、播放设置 | 同上 | 没在录（其余 8 种同 A07.6） |
 | A17.4-09 | 状态（`PlaybackFailureOverlay`、`NotLivingVideoWidget`、加载、`AudioOnlySurface`） | 自动 | 同上 | A07.7 的 18 种里电视用得上的全部；图里画 8 种 |
-| A17.4-10 | 提示条 | — | 同上 | “没有可切换的频道”；“已移除‘…’ · 按菜单键撤销”；SwipeWorld_TV 的“双击关注 / 双击取消关注 / 已关注 / 已取消关注”去掉 |
-| — | 弹幕列表（`DanmakuListView`） | SwipeWorld_TV 写了组件但没有任何地方用到 | — | 不出图（电视没有弹幕列表，A08.1 已这样定） |
+| A17.4-10 | 提示条 | — | 同上 | “没有可切换的频道”；“已移除‘…’ · 按菜单键撤销”；SwipeFlow_TV 的“双击关注 / 双击取消关注 / 已关注 / 已取消关注”去掉 |
+| — | 弹幕列表（`DanmakuListView`） | SwipeFlow_TV 写了组件但没有任何地方用到 | — | 不出图（电视没有弹幕列表，A08.1 已这样定） |
 
-## SwipeWorld_TV 的样子
+## SwipeFlow_TV 的样子
 
 文件都在 `lib/modules/live/playback/` 下。尺寸写“设计像素”（1920 宽），电视上的逻辑像素是一半。
 
@@ -46,9 +46,9 @@
 
 **按宽度分支**：没有；纯音频画面在高度 <500 时紧凑（`audio_only_surface.dart:50`）。字号跟“字体大小”设置和 720p 面板放大（`core/theme/tv_text_scale.dart`）。
 
-**v4 现在**（`apps/swipe_world/lib/tv/room/tv_live_play_page.dart`、`tv_room_overlays.dart`，X03.1 的基础版）：确认键出控制栏（清晰度、线路、弹幕、关注、刷新、直播间列表）；左、右、菜单键都打开右侧的直播间列表；清晰度和线路是居中的选择对话框（`showTvChoice`）；状态是 `TvRoomStatus` 一行字；没有弹幕设置、屏蔽、播放设置。
+**v4 现在**（`apps/swipe_flow/lib/tv/room/tv_live_play_page.dart`、`tv_room_overlays.dart`，X03.1 的基础版）：确认键出控制栏（清晰度、线路、弹幕、关注、刷新、直播间列表）；左、右、菜单键都打开右侧的直播间列表；清晰度和线路是居中的选择对话框（`showTvChoice`）；状态是 `TvRoomStatus` 一行字；没有弹幕设置、屏蔽、播放设置。
 
-## SwipeWorld_TV 的问题
+## SwipeFlow_TV 的问题
 
 | 编号 | 问题 | 位置 |
 |---|---|---|
@@ -87,7 +87,7 @@
 - [对比：屏蔽](page/07-对比-屏蔽.jpg)
 - [录制（新）](page/08-录制-新.jpg)
 - [对比：状态](page/09-对比-状态.jpg)
-- [SwipeWorld_TV 的问题](page/10-SwipeWorld_TV-的问题.jpg)
+- [SwipeFlow_TV 的问题](page/10-SwipeFlow_TV-的问题.jpg)
 - [改了什么](page/11-改了什么.jpg)
 - [按钮用法：控制栏](page/12-每个按钮是干什么的-怎么用-控制栏.jpg)、[左右两个面板](page/13-每个按钮是干什么的-怎么用-左右两个面板.jpg)、[弹幕设置、屏蔽、录制](page/14-每个按钮是干什么的-怎么用-弹幕设置-屏蔽-录制.jpg)
 - [遥控器按键和焦点路线](page/15-遥控器按键和焦点路线.jpg)
@@ -99,16 +99,16 @@
 
 | 图 | 内容 |
 |---|---|
-| [v3-entry.jpg](v3-entry.jpg)、[v4-switch.jpg](v4-switch.jpg) | 换台后：SwipeWorld_TV 卡片 + 主播名 / 新设计信息栏带“播放列表 2 / 24”，正在进入 |
+| [v3-entry.jpg](v3-entry.jpg)、[v4-switch.jpg](v4-switch.jpg) | 换台后：SwipeFlow_TV 卡片 + 主播名 / 新设计信息栏带“播放列表 2 / 24”，正在进入 |
 | [v3-controls.jpg](v3-controls.jpg)、[v4-info.jpg](v4-info.jpg)、[v4-info-n.jpg](v4-info-n.jpg) | 确认键：卡片 + 12 个带字按钮 / 信息栏 + 一行图标按钮（焦点在刷新） |
 | [v3-quality.jpg](v3-quality.jpg)、[v4-quality.jpg](v4-quality.jpg) | 清晰度：屏幕正中的列表 / 贴着按钮的小菜单 |
-| [v3-playlist.jpg](v3-playlist.jpg)、[v3-switch.jpg](v3-switch.jpg) | SwipeWorld_TV 的播放列表面板、切换直播间对话框 |
+| [v3-playlist.jpg](v3-playlist.jpg)、[v3-switch.jpg](v3-switch.jpg) | SwipeFlow_TV 的播放列表面板、切换直播间对话框 |
 | [v4-list.jpg](v4-list.jpg)、[v4-list-n.jpg](v4-list-n.jpg)、[v4-list-live.jpg](v4-list-live.jpg) | 新设计左侧切换直播间：播放列表标签（焦点在行）/ 已开播标签（焦点在标签） |
 | [v4-settings.jpg](v4-settings.jpg)、[v4-settings-n.jpg](v4-settings-n.jpg)、[v4-settings-quality.jpg](v4-settings-quality.jpg)、[v4-settings-full.jpg](v4-settings-full.jpg)、[v4-settings-full-n.jpg](v4-settings-full-n.jpg) | 右侧播放设置：第一屏、行上的小菜单、完整内容 |
 | [v3-danmaku.jpg](v3-danmaku.jpg)、[v3-danmaku-full.jpg](v3-danmaku-full.jpg)、[v4-danmaku.jpg](v4-danmaku.jpg)、[v4-danmaku-n.jpg](v4-danmaku-n.jpg)、[v4-danmaku-full.jpg](v4-danmaku-full.jpg) | 弹幕设置 |
-| [v3-shield.jpg](v3-shield.jpg)、[v4-shield.jpg](v4-shield.jpg)、[v4-shield-n.jpg](v4-shield-n.jpg)、[v4-shield-undo.jpg](v4-shield-undo.jpg)、[v4-shield-full.jpg](v4-shield-full.jpg) | 屏蔽：SwipeWorld_TV / 新设计、删除后撤销、完整内容 |
+| [v3-shield.jpg](v3-shield.jpg)、[v4-shield.jpg](v4-shield.jpg)、[v4-shield-n.jpg](v4-shield-n.jpg)、[v4-shield-undo.jpg](v4-shield-undo.jpg)、[v4-shield-full.jpg](v4-shield-full.jpg) | 屏蔽：SwipeFlow_TV / 新设计、删除后撤销、完整内容 |
 | [v4-record.jpg](v4-record.jpg)、[v4-record-n.jpg](v4-record-n.jpg) | 录制（新） |
-| [v3-states.jpg](v3-states.jpg)、[v4-states.jpg](v4-states.jpg) | 状态：SwipeWorld_TV 四种 / 新设计八种 |
+| [v3-states.jpg](v3-states.jpg)、[v4-states.jpg](v4-states.jpg) | 状态：SwipeFlow_TV 四种 / 新设计八种 |
 
 ## 改动（待确认）
 
@@ -132,9 +132,9 @@
 | c16 | 去掉 | 内核切换（v4 只有 mpv） | — |
 | c17 | 保留 | 飞行弹幕；电视没有弹幕列表和醒目留言 | — |
 
-**弹幕设置项对照**（SwipeWorld_TV → 新设计，一项不少）：
+**弹幕设置项对照**（SwipeFlow_TV → 新设计，一项不少）：
 
-| SwipeWorld_TV | 新设计（A07.6 组件） |
+| SwipeFlow_TV | 新设计（A07.6 组件） |
 |---|---|
 | 弹幕开关 | 控制栏“弹幕开关”、播放设置“显示弹幕” |
 | 弹幕字号、弹幕速度、弹幕透明度、弹幕描边、描边宽度、弹幕字重 | 样式：字体大小、滚动速度（像素/秒）、透明度、弹幕描边、描边宽度、字体粗细 |
@@ -173,28 +173,28 @@
 
 ## 待选（A 是建议）
 
-- T1 左右键：A 左键切换直播间、右键播放设置（计划书）；B 照 SwipeWorld_TV 左键双击关注、右键播放列表。
-- T2 播放列表和切换直播间：A 合成一个左侧面板；B 照 SwipeWorld_TV 分开。
+- T1 左右键：A 左键切换直播间、右键播放设置（计划书）；B 照 SwipeFlow_TV 左键双击关注、右键播放列表。
+- T2 播放列表和切换直播间：A 合成一个左侧面板；B 照 SwipeFlow_TV 分开。
 - T3 电视上的录制：A 提供（同手机面板）；B 不提供。
-- T4 控制栏按钮名字：A 只有焦点按钮显示名字；B 照 SwipeWorld_TV 每个都带字、左右滚。
+- T4 控制栏按钮名字：A 只有焦点按钮显示名字；B 照 SwipeFlow_TV 每个都带字、左右滚。
 
 ## 拿不准的地方
 
-1. **焦点样式和配色**：A17.1（电视设计系统）还没做；图里焦点照计划书第 5.5 节（3 像素近白描边、1.05 倍），配色用手机深色主题的颜色角色。SwipeWorld_TV 自己的调色（`TvThemeData`，v4 已有 `TvPalette`）用不用，随 A17.1 定。
-2. **菜单键**：多数遥控器没有菜单键，计划书定“长按确认 = 菜单”；SwipeWorld_TV 的直播间没有长按的用法，所以不冲突。屏蔽“按菜单键撤销”和列表“菜单键关注”都靠它。
-3. **控制栏开着时上下键仍换台**：照 SwipeWorld_TV（`player_key_scope.dart:108-118`）；如果嫌容易误换台，可以改成控制栏开着时上下键不起作用。
+1. **焦点样式和配色**：A17.1（电视设计系统）还没做；图里焦点照计划书第 5.5 节（3 像素近白描边、1.05 倍），配色用手机深色主题的颜色角色。SwipeFlow_TV 自己的调色（`TvThemeData`，v4 已有 `TvPalette`）用不用，随 A17.1 定。
+2. **菜单键**：多数遥控器没有菜单键，计划书定“长按确认 = 菜单”；SwipeFlow_TV 的直播间没有长按的用法，所以不冲突。屏蔽“按菜单键撤销”和列表“菜单键关注”都靠它。
+3. **控制栏开着时上下键仍换台**：照 SwipeFlow_TV（`player_key_scope.dart:108-118`）；如果嫌容易误换台，可以改成控制栏开着时上下键不起作用。
 4. **定时关闭、房间音量、分享、获取直链** 的子界面同手机（A07.6 说的下一批），这里没出图；电视上“分享”“获取直链”打算显示二维码和地址。
-5. **录制存哪、录制中心入口**：SwipeWorld_TV 没有录制；电视盒子的存储位置、录制中心在电视上的入口随 A17.9（电视设置）定。
+5. **录制存哪、录制中心入口**：SwipeFlow_TV 没有录制；电视盒子的存储位置、录制中心在电视上的入口随 A17.9（电视设置）定。
 6. **电视不提供的手机项**：投屏（电视就是屏幕）、小窗、方向、本地弹幕输入和本地互动体验（要打字）、在平台打开（电视上一般没有平台 App）。如果要保留本地互动，需要另设计输入方式。
 7. **“去登录”** 在电视上是扫码登录（账号页，A17.9 / A12.2）。
-8. SwipeWorld_TV 的默认值按代码：速度 8 被 `normalizeSpeed` 换成 120 px/s，底部 0.5 被 `normalizeDistance` 换成 0 px（`services/danmaku_settings/danmaku_settings_model.dart:42-55`）；图里写换算后的值。
-9. **面板字号、左右距离的选项**：SwipeWorld_TV 是 80%–150% 六档、0–64 七档（`player_panel_layout.dart:57,80`）；新设计改成点开小菜单选，不再用左右键（播放设置里左键一律是关闭）。
+8. SwipeFlow_TV 的默认值按代码：速度 8 被 `normalizeSpeed` 换成 120 px/s，底部 0.5 被 `normalizeDistance` 换成 0 px（`services/danmaku_settings/danmaku_settings_model.dart:42-55`）；图里写换算后的值。
+9. **面板字号、左右距离的选项**：SwipeFlow_TV 是 80%–150% 六档、0–64 七档（`player_panel_layout.dart:57,80`）；新设计改成点开小菜单选，不再用左右键（播放设置里左键一律是关闭）。
 
 ## 文件对照
 
-| SwipeWorld_TV | v4 |
+| SwipeFlow_TV | v4 |
 |---|---|
-| `pages/live_play_page.dart`、`widgets/player_key_scope.dart` | `apps/swipe_world/lib/tv/room/tv_live_play_page.dart` |
+| `pages/live_play_page.dart`、`widgets/player_key_scope.dart` | `apps/swipe_flow/lib/tv/room/tv_live_play_page.dart` |
 | `widgets/video_player/tv_video_surface.dart`（卡片、提示条、加载） | `tv/room/tv_room_overlays.dart`（`TvChannelBanner`、`TvRoomStatus`） |
 | `widgets/video_player/video_controller_panel_parts.dart` | `tv/room/tv_room_overlays.dart`（`TvRoomControls`）；小菜单 `live_ui` 的菜单组件（A07.6） |
 | `widgets/panels/playlist_panel.dart`、`player_room_row.dart`、`dialogs/room_switch_dialog_parts.dart` | `tv/room/tv_room_overlays.dart`（`TvRoomList`）；切换直播间组件（A07.6 下一批） |
@@ -206,7 +206,7 @@
 ## 实现和验证
 
 - 实现：**还没开发**（登记表“已确认”，第三档；阶段“设计 ✓ → 开发 → 真机”只做完设计）。按 D-004 的客户端顺序，电视排在 Android、Windows 之后；开发的要求、阶段、测试和真机步骤都在 [brief.md](brief.md)，开发顺序见[子分类页](../README.md)的“路线”。
-- 现在的代码：X03.1 的基础直播间（`apps/swipe_world/lib/tv/room/tv_live_play_page.dart`、`tv_room_overlays.dart`）：控制层带字按钮、左右键都开右侧房间列表、画质线路是居中选择框，没有播放设置、弹幕设置、屏蔽、录制；旧分支 M14.2（`69f12f418`）有重做前的半成品。
+- 现在的代码：X03.1 的基础直播间（`apps/swipe_flow/lib/tv/room/tv_live_play_page.dart`、`tv_room_overlays.dart`）：控制层带字按钮、左右键都开右侧房间列表、画质线路是居中选择框，没有播放设置、弹幕设置、屏蔽、录制；旧分支 M14.2（`69f12f418`）有重做前的半成品。
 - 开发前要知道的：手机的面板组件（弹幕设置、屏蔽、录制、状态）要加电视样式，做法写进 record.md 给 A17.6、A17.9 用；网络电视的“节目单”一行依赖 A17.5。
 - 验证：没有自动测试，也没有真机结果。真机要一台 Android 电视或电视盒子（任务书“真机验证”一节）。
 - 留下的问题和去向：见[子分类页](../README.md)“已知问题”。

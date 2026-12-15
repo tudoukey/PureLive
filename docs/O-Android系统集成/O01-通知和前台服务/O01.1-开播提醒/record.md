@@ -10,7 +10,7 @@
 | 编号 | 做了没有 | 偏差和原因 |
 |---|---|---|
 | 1 两个新设置，默认关、空 | 做了 | `Settings.liveAlertEnabled`、`Settings.liveAlertTagIds`（`refresh` 一节）；关着时 `LiveAlerts.observe` 第一行就忘掉记录返回，没有定时器、不发 |
-| 2 开播发通知，点了进直播间 | 做了 | Dart `platform/live_alert_channel.dart` → `swipe_world/live_alerts` `post` → `LiveAlerts.kt`；点按意图和桌面长按快捷方式同一条路（`ShareIntakePlugin.ACTION_OPEN`） |
+| 2 开播发通知，点了进直播间 | 做了 | Dart `platform/live_alert_channel.dart` → `swipe_flow/live_alerts` `post` → `LiveAlerts.kt`；点按意图和桌面长按快捷方式同一条路（`ShareIntakePlugin.ACTION_OPEN`） |
 | 3 同一场只一次 | 做了 | `LiveAlertTracker`：`unknown` 跳过、第一次看到只记、15 分钟内重连和开播时间相差 2 分钟以内算同一场、开播时间往后挪 15 分钟以上算新的一场；录制检查和关注刷新共用一个记录 |
 | 4 不加常驻服务 | 做了 | 每一轮关注刷新的结果交给它；`Recorder.changes` 里成功的检查交给它；没开“关注自动刷新”时 `_scheduleAutoRefresh` 每 15 分钟只刷要提醒的关注；启动核验、下拉、再点“关注”、直播间“看其他”的刷新按钮只记不发（`refreshAll` 加了 `alert` 参数，`app/app.dart` 的按钮传 `alert: false`） |
 | 5 按标签选 | 做了 | `liveAlertRooms`；设置里每个标签一个开关；已删除的标签不算 |
@@ -25,12 +25,12 @@
 
 ## 改了哪些文件
 
-- 逻辑：`apps/swipe_world/lib/features/favorite/live_alerts.dart`（新）、`apps/swipe_world/lib/features/favorite/favorite_controller.dart`、`apps/swipe_world/lib/app/app.dart`（“看其他”的刷新按钮只记不发）
-- 通知：`apps/swipe_world/lib/platform/live_alert_channel.dart`（新）、`apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/LiveAlerts.kt`（新）、`AppChannelsPlugin.kt`（注册通道，7 行）
-- 设置和权限：`apps/swipe_world/lib/features/settings/live_alert_tiles.dart`（新）、`settings_catalog.dart`、`playback_tiles.dart`（`switchGateProvider`）、`apps/swipe_world/lib/shared/permission_prompts.dart`（`confirmNotifications`）
+- 逻辑：`apps/swipe_flow/lib/features/favorite/live_alerts.dart`（新）、`apps/swipe_flow/lib/features/favorite/favorite_controller.dart`、`apps/swipe_flow/lib/app/app.dart`（“看其他”的刷新按钮只记不发）
+- 通知：`apps/swipe_flow/lib/platform/live_alert_channel.dart`（新）、`apps/swipe_flow/android/app/src/main/kotlin/com/mystyle/swipeflow/LiveAlerts.kt`（新）、`AppChannelsPlugin.kt`（注册通道，7 行）
+- 设置和权限：`apps/swipe_flow/lib/features/settings/live_alert_tiles.dart`（新）、`settings_catalog.dart`、`playback_tiles.dart`（`switchGateProvider`）、`apps/swipe_flow/lib/shared/permission_prompts.dart`（`confirmNotifications`）
 - `packages/live_store/lib/src/settings/settings.dart`、`packages/live_ui/lib/src/icons/app_icons.dart`（`settingsLiveAlert` = `notification_3_line`）
-- 翻译：`apps/swipe_world/assets/translations/zh.json`、`en.json`
-- 登记：`docs/inventory/OWNERS.toml`（`live_alerts.dart`、`live_alert_channel.dart`、`LiveAlerts.kt`、通道 `swipe_world/live_alerts`、两个设置 → O01）、`tools/docs/settings_audit_notes.py`；重新生成 `OWNERS.md`、J01.2 的 `settings.md`（223 个设置）
+- 翻译：`apps/swipe_flow/assets/translations/zh.json`、`en.json`
+- 登记：`docs/inventory/OWNERS.toml`（`live_alerts.dart`、`live_alert_channel.dart`、`LiveAlerts.kt`、通道 `swipe_flow/live_alerts`、两个设置 → O01）、`tools/docs/settings_audit_notes.py`；重新生成 `OWNERS.md`、J01.2 的 `settings.md`（223 个设置）
 - 文档：本文件夹；V01.1、V01、O01、O、I04 的说明；`docs/tasks.toml`（V01.1 已确认，新登记 O01.1、O01.2、A09.13）
 - 测试：见下
 
@@ -45,11 +45,11 @@
 
 新增 26 个用例：
 
-- `apps/swipe_world/test/features/favorite/live_alerts_test.dart`（新，12 个）：第一次看到只记、离线 → 在播发一次；`unknown` 不算证据；录播、轮播、封禁不算在播，受限的直播算；15 分钟内重连不发、之后发；同一个开播时间不发；开播时间挪后 15 分钟以上发；“安静”的一轮只记；`forget`；按标签选（含已删除的标签）；开关关着不发不记、打开时在播的不发；只发要提醒的、发失败只记日志；录制检查（第一次只记、同一次不重复、失败的不算、更早的失败不影响）。
-- `apps/swipe_world/test/features/favorite/favorite_test.dart`（3 个）：启动核验和下拉只记，回到前台发一次、再回来不重复，“看其他”按钮（`alert: false`）不发，关掉后不发；录制检查先发、之后关注刷新同一场不再发，不在关注里的录制任务不发；没开“关注自动刷新”时定时器只查带所选标签的关注（测试里间隔 1 秒），开了“关注自动刷新”后换成它的 30 分钟。
-- `apps/swipe_world/test/platform/system_surfaces_test.dart`（3 个）：通知文字（主播名、没有主播名用平台名、没有标题）和全部通道参数；`post` 走 `swipe_world/live_alerts`、没有原生端时不出错；`LiveAlerts.kt` 和 `AppChannelsPlugin.kt` 的关键处（打开直播间的意图和四个参数、一个房间一个标签、默认重要性、请求码范围、通道注册）。
-- `apps/swipe_world/test/shared/permission_prompts_test.dart`（2 个）：只问通知、用开播提醒的文字、不问电池；永久拒绝时“去设置”的文字；`switchGateProvider` 对开播提醒只问通知。
-- `apps/swipe_world/test/features/settings/settings_general_test.dart`（4 个）：刷新设置里“关注列表”下面一组“开播提醒”、默认关、标签行变灰写“打开“开播提醒”后生效”，打开后没标签时的说明，加两个标签后按标签顺序存、再关掉一个；权限被拒时不开、说明变红；搜索“开播”找到两行；只在 Android 有。
+- `apps/swipe_flow/test/features/favorite/live_alerts_test.dart`（新，12 个）：第一次看到只记、离线 → 在播发一次；`unknown` 不算证据；录播、轮播、封禁不算在播，受限的直播算；15 分钟内重连不发、之后发；同一个开播时间不发；开播时间挪后 15 分钟以上发；“安静”的一轮只记；`forget`；按标签选（含已删除的标签）；开关关着不发不记、打开时在播的不发；只发要提醒的、发失败只记日志；录制检查（第一次只记、同一次不重复、失败的不算、更早的失败不影响）。
+- `apps/swipe_flow/test/features/favorite/favorite_test.dart`（3 个）：启动核验和下拉只记，回到前台发一次、再回来不重复，“看其他”按钮（`alert: false`）不发，关掉后不发；录制检查先发、之后关注刷新同一场不再发，不在关注里的录制任务不发；没开“关注自动刷新”时定时器只查带所选标签的关注（测试里间隔 1 秒），开了“关注自动刷新”后换成它的 30 分钟。
+- `apps/swipe_flow/test/platform/system_surfaces_test.dart`（3 个）：通知文字（主播名、没有主播名用平台名、没有标题）和全部通道参数；`post` 走 `swipe_flow/live_alerts`、没有原生端时不出错；`LiveAlerts.kt` 和 `AppChannelsPlugin.kt` 的关键处（打开直播间的意图和四个参数、一个房间一个标签、默认重要性、请求码范围、通道注册）。
+- `apps/swipe_flow/test/shared/permission_prompts_test.dart`（2 个）：只问通知、用开播提醒的文字、不问电池；永久拒绝时“去设置”的文字；`switchGateProvider` 对开播提醒只问通知。
+- `apps/swipe_flow/test/features/settings/settings_general_test.dart`（4 个）：刷新设置里“关注列表”下面一组“开播提醒”、默认关、标签行变灰写“打开“开播提醒”后生效”，打开后没标签时的说明，加两个标签后按标签顺序存、再关掉一个；权限被拒时不开、说明变红；搜索“开播”找到两行；只在 Android 有。
 - `packages/live_store/test/live_alert_settings_test.dart`（新，2 个）：默认值、分节、跟备份往返、3.x 备份没有它们时保持默认；`settings_defaults_test.dart` 的 `newInV4` 加两行。
 - 默认值下行为不变的证据：原来的关注刷新、设置页、权限、系统界面测试一行没改照样通过（`favorite_test.dart` 原来的 21 个、`settings_general_test.dart` 原来的 10 个等）。
 
@@ -59,7 +59,7 @@
 
 ## 真机上要看的
 
-K90（`com.tudoukey.swipeworld.v4dev`，每次点按前确认前台是测试包）。先 `flutter build apk --debug` 确认 `LiveAlerts.kt` 能编译。
+K90（`com.tudoukey.swipeflow.v4dev`，每次点按前确认前台是测试包）。先 `flutter build apk --debug` 确认 `LiveAlerts.kt` 能编译。
 
 1. 覆盖安装后先不改设置：设置 → 刷新设置，“关注列表”一组下面是“开播提醒”一组：开关关着，说明是“关注的主播开播时发通知，点了进直播间；只在应用开着时（前台、后台播放或录制）提醒”；下面“只提醒这些标签的关注”是灰的，写“打开“开播提醒”后生效”。用一会儿，不会来任何开播通知（和以前一样）。
 2. 系统设置里先关掉测试包的通知，再打开“开播提醒”：弹“通知权限已关闭”，文字讲开播提醒（不是后台播放），“去设置”；不开通知回来，开关不开、说明变红。打开通知后再开：开关打开，**不问**电池优化。
@@ -72,7 +72,7 @@ K90（`com.tudoukey.swipeworld.v4dev`，每次点按前确认前台是测试包�
 9. 自动录制：给一个关注建录制任务，录制设置里开“自动轮询”；它开播时录制开始，同时来一条开播提醒（只一条，之后关注刷新不会再来第二条）；录制的常驻通知照旧。
 10. 打开“关注自动刷新”选 5 分钟：开播最多 5 分钟内来通知（这时查的是全部关注）。
 11. 关掉“开播提醒”：不再来通知。
-12. `adb shell dumpsys notification --noredact | grep -A5 live_alert` 能看到 `live_alert:<平台>:<房间号>` 的通知；`adb shell dumpsys activity services com.tudoukey.swipeworld.v4dev` 里没有为开播提醒多出的服务。
+12. `adb shell dumpsys notification --noredact | grep -A5 live_alert` 能看到 `live_alert:<平台>:<房间号>` 的通知；`adb shell dumpsys activity services com.tudoukey.swipeflow.v4dev` 里没有为开播提醒多出的服务。
 
 ## 留下的问题
 

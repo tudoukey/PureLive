@@ -21,7 +21,7 @@
 
 | 方面 | 3.x | 现在 | 要做到 |
 |---|---|---|---|
-| 面板 | `v3.2.11:lib/modules/live_play/widgets/danmaku/danmaku_message_actions.dart`：复制、屏蔽此用户、屏蔽关键词 + `Lv.N` | `apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart`：第一张卡片、复制（`:181`）、屏蔽此用户（`:193`，本地弹幕没有）、屏蔽关键词（`:207`） | 复制下面加一行 |
+| 面板 | `v3.2.11:lib/modules/live_play/widgets/danmaku/danmaku_message_actions.dart`：复制、屏蔽此用户、屏蔽关键词 + `Lv.N` | `apps/swipe_flow/lib/features/live_play/danmaku/message_panel.dart`：第一张卡片、复制（`:181`）、屏蔽此用户（`:193`，本地弹幕没有）、屏蔽关键词（`:207`） | 复制下面加一行 |
 | 发本地弹幕 | — | `LocalRoomSession.sendChat(text)`（`features/live_play/local_interaction/logic/local_room_session.dart`），经 `LocalRoomScope` 找到 | 面板调它 |
 
 ## 设计（V03.6 第 5.1 节，做法 A，D-003 维护者选 A）
@@ -43,12 +43,12 @@ c1～c4 照上面的设计做；任务书没写死、开发时定下的几条：
 | s3 | 发出走 `LocalRoomSession.sendChat`：和输入框、D08.1 记录里的“再发一次”同一条路——立即进列表、按“本地弹幕在画面上飞过”飞、写一条 `local_events` 记录、画面弹幕关着时第一条照旧提示 | 不另开一条发送路径；逻辑（`logic/`）一行没改 |
 | s4 | 提示条“已发送本地弹幕”（新键 `local_message_sent`），经会话的 `toast`（和记录里的“已再发一次”同一个出口） | 面板已经关了，要让人知道发出去了；全屏时提示条在画面中下部 |
 | s5 | 超过 40 个字的平台弹幕截成前 40 个字（表情、emoji 各算一个字）再发 | 本地弹幕的上限是 40（A08.13 c3，`LocalCatalog.danmakuLimit`）；输入框粘贴时也是截掉多的，这里照做；不因为太长就不给这一行 |
-| s6 | 只给聊天行：`type == chat`、不带礼物、去掉首尾空白后有字；“之前发的”（D08.1 放回的）也是本地弹幕，给“再发一次” | c4；本地礼物的一句话以名字开头（“SwipeWorld 送出 辣条 ×1”），不是能跟的一句话 |
+| s6 | 只给聊天行：`type == chat`、不带礼物、去掉首尾空白后有字；“之前发的”（D08.1 放回的）也是本地弹幕，给“再发一次” | c4；本地礼物的一句话以名字开头（“SwipeFlow 送出 辣条 ×1”），不是能跟的一句话 |
 | s7 | 会话从面板周围的 `LocalRoomScope` 找；没有直播间面板、弹成底部面板时（`showRoomMessageActions` 的退路）在打开的地方先找好传进去 | 多画面、电视没有 `LocalRoomScope`，自然没有这一行（c2） |
 | s8 | 面板开着时在别处关掉本地互动，这一行立刻消失（听 `LocalInteraction`） | 和输入框一样跟着开关走 |
 
 ## 实现和验证
 
-- 代码：`apps/swipe_world/lib/features/live_play/danmaku/message_panel.dart`（`localSendAgainText`、`_SendAgainRow`、`RoomMessagePanel.session`）；`packages/live_ui/lib/src/icons/app_icons.dart`（`localSendAgain`）；翻译 `local_message_sent`、`local_plus_one`、`local_plus_one_desc`。
-- 测试：`apps/swipe_world/test/features/live_play/local_plus_one_test.dart`（7 个）；`packages/live_ui/test/design_system_test.dart` 对照表。
+- 代码：`apps/swipe_flow/lib/features/live_play/danmaku/message_panel.dart`（`localSendAgainText`、`_SendAgainRow`、`RoomMessagePanel.session`）；`packages/live_ui/lib/src/icons/app_icons.dart`（`localSendAgain`）；翻译 `local_message_sent`、`local_plus_one`、`local_plus_one_desc`。
+- 测试：`apps/swipe_flow/test/features/live_play/local_plus_one_test.dart`（7 个）；`packages/live_ui/test/design_system_test.dart` 对照表。
 - 记录：[record.md](record.md)；真机：[verify.md](verify.md)。

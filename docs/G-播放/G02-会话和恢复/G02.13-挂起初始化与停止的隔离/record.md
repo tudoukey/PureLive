@@ -13,4 +13,4 @@
 
 ## 发布验收补记
 
-代码PR [#119](https://github.com/tudoukey/SwipeWorld/pull/119)已合并。构建源码`7c3136d04c96982be9b7252af985962b0829b314`，合并提交`a98239d167b4ae261d06b42677bfb2b9e1472173`。完整门禁、同源十包和原生范围详见verify.md及Y01.36。原设备验收仍保留开放。
+代码PR [#119](https://github.com/tudoukey/SwipeFlow/pull/119)已合并。构建源码`7c3136d04c96982be9b7252af985962b0829b314`，合并提交`a98239d167b4ae261d06b42677bfb2b9e1472173`。完整门禁、同源十包和原生范围详见verify.md及Y01.36。原设备验收仍保留开放。

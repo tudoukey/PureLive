@@ -4,7 +4,7 @@
 - 类型：文档（调研）
 - 来源：用户 2026-10-09 要“全面加强弹幕系统和本地互动体验”：只有自己看得到的本地弹幕、本地礼物和特效、体验币和经验、记录、预设
 - 相关：平台礼物体系由 **V03.5**（并行）调研，本报告只引用；聊天列表的名字和内容样式由 **A08.10**（并行）重做，本报告不出样式方案；按住停住 D03.4（D-039 默认开）、同屏条数 D05.2、单击优先调出控制层 D-038、长按面板等级 D-033
-- 日期：2026-10-09。代码：本分支起点 master `87dd63729`，路径相对仓库根；`apps/swipe_world/lib/features/live_play/local_interaction/` 下的文件简写成 `local_*.dart`、`logic/*.dart`。3.x 写成 `v3.2.11:<路径>:<行>`（本仓库的 `v3.2.11` 标签）；上游 swipe_world 是远程 `upstream/master`（`4bf28f0b6`），看的范围 `v3.2.11..upstream/master`；SwipeWorld_TV、flame_barrage 读的是 `~/ref/` 下的工作区文件。
+- 日期：2026-10-09。代码：本分支起点 master `87dd63729`，路径相对仓库根；`apps/swipe_flow/lib/features/live_play/local_interaction/` 下的文件简写成 `local_*.dart`、`logic/*.dart`。3.x 写成 `v3.2.11:<路径>:<行>`（本仓库的 `v3.2.11` 标签）；上游 swipe_flow 是远程 `upstream/master`（`4bf28f0b6`），看的范围 `v3.2.11..upstream/master`；SwipeFlow_TV、flame_barrage 读的是 `~/ref/` 下的工作区文件。
 - 只读：没有改代码，没有访问直播平台，没有连手机。“常见客户端”一栏按公开功能说明和常识写，没有核对它们的代码。
 
 ---
@@ -49,15 +49,15 @@
 
 | # | 功能 | 在哪、怎么用 | 代码 |
 |---|---|---|---|
-| L1 | 总开关“本地互动体验” | 设置 → 本地用户与互动（`/local_interaction`）第一组；默认开。关掉后输入框、右上角菜单的“本地互动体验”、本地弹幕都没有 | `Settings.localInteractionEnabled`（`packages/live_store/lib/src/settings/settings.dart:1177`）；`localInteractionAvailable`（`apps/swipe_world/lib/features/live_play/local_interaction/local_interaction_scope.dart:33`）；菜单 `features/live_play/buttons/room_menu_button.dart:175`、`:242` |
+| L1 | 总开关“本地互动体验” | 设置 → 本地用户与互动（`/local_interaction`）第一组；默认开。关掉后输入框、右上角菜单的“本地互动体验”、本地弹幕都没有 | `Settings.localInteractionEnabled`（`packages/live_store/lib/src/settings/settings.dart:1177`）；`localInteractionAvailable`（`apps/swipe_flow/lib/features/live_play/local_interaction/local_interaction_scope.dart:33`）；菜单 `features/live_play/buttons/room_menu_button.dart:175`、`:242` |
 | L2 | 本地弹幕输入框 | 三处同一个组件：竖屏和宽屏在弹幕列表下面（竖屏普通布局收成列表右下角的按钮，A07.17 c3），全屏下栏中间（窄于 180 收成按钮），互动面板里。发出立即进列表、飞过（不再等 3.x 的 2 秒）；画面弹幕关着时每个直播间第一次提示“画面弹幕已关闭，只加到了弹幕列表” | `local_composer.dart:49`（`LocalDanmakuComposer`）、`:26`（180）、`:488`（`LocalComposerChatStar`）；`logic/local_room_session.dart:71`、`:97-104` |
 | L3 | 本地弹幕样式 | 输入框左边的星形，或面板里“本地弹幕样式 ›”：6 个模板（清爽、醒目、霓虹、极简、底部字幕、赛博）+ 自定义；位置（滚动、顶部固定、底部固定）、字体（系统、圆润、衬线、等宽）、12 种颜色、字号 14～32、速度 60～260、透明度、字距、粗体、斜体、描边（颜色、宽度）、阴影/发光（颜色、模糊、偏移）、固定弹幕停留 2～10 秒；预览固定在顶上；“恢复默认”=清爽 | `local_style_panel.dart:19`、`:257`；模板 `logic/local_catalog.dart:156-225`；颜色 `:239-252`；存储 18 个键 `settings.dart:1257-1401` |
-| L4 | 本地弹幕上屏 | 列表里一行：“本地”标签 + 平台徽章胶囊（如“📺 舰队等级 Lv.1”）+“听众 · SwipeWorld：”+ 内容；可长按（复制、屏蔽关键词，没有“屏蔽此用户”）、双击复制。画面上按自己的样式飞，单独的轨道（不和平台弹幕抢轨道、不算进同屏条数），暂停时照飞 | `local_chat_line.dart:11`；`features/live_play/danmaku/chat_list.dart:611-619`；`shared/danmaku/danmaku_overlay.dart:411`、`:568`（`_placeLocal`）；`message_panel.dart:193` |
+| L4 | 本地弹幕上屏 | 列表里一行：“本地”标签 + 平台徽章胶囊（如“📺 舰队等级 Lv.1”）+“听众 · SwipeFlow：”+ 内容；可长按（复制、屏蔽关键词，没有“屏蔽此用户”）、双击复制。画面上按自己的样式飞，单独的轨道（不和平台弹幕抢轨道、不算进同屏条数），暂停时照飞 | `local_chat_line.dart:11`；`features/live_play/danmaku/chat_list.dart:611-619`；`shared/danmaku/danmaku_overlay.dart:411`、`:568`（`_placeLocal`）；`message_panel.dart:193` |
 | L5 | 互动面板 | 右上角菜单第三组“本地互动体验”：竖屏在画面下方、横屏和宽屏在右侧 360。顺序：说明 → 身份卡 → 输入框 → 礼物中心（每行 4 个，余额不够变淡）→ 本地体验币 +500/+2000/+10000 → 我的资料（昵称 20 字、4 个头衔）→ 画面上（两个开关、本地弹幕样式）→ 本地互动记录 | `local_interaction_panel.dart:24`、`:74-146` |
 | L6 | 本地礼物 | 哔哩哔哩、斗鱼、虎牙、抖音、快手、网易 CC、Twitch、SOOP 各 3 个（各有一个大礼物），其他平台通用 4 个（爱心 10、鲜花 50、火箭 500、城堡 2000）。点一下送 1 个：扣体验币、加同样多的经验、写一条记录；余额不够提示“体验币余额不足” | `logic/local_catalog.dart:276-299`、`:361-554`；`logic/local_interaction.dart:267-301`；`logic/local_room_session.dart:79-95` |
 | L7 | 礼物特效 | 画面中间一条横幅 3 秒（大礼物更大），从 72% 放大进场；只在画面上一层，不重建直播间；“显示本地礼物特效”可关 | `local_gift_effect.dart:13`、`:54`；`player_view.dart:829`；`local_room_session.dart:87-93` |
 | L8 | 体验币和经验 | 体验币默认 1000、只能点按钮免费加；经验 = 送礼花掉的币；等级 = 经验 ÷ 500 + 1，没有上限；身份卡写“哔哩哔哩 · 用户等级 Lv.1 · 1000 电池”（币名、等级名按平台资源包） | `settings.dart:1234-1248`；`logic/local_catalog.dart:270`、`:582`；`logic/local_interaction.dart:218-233` |
-| L9 | 身份 | 昵称（默认“SwipeWorld”，20 字）、头衔（听众、守夜人、应援团、守护者）、平台徽章和等级徽章开关；34 个平台资源包（主题色、徽章、币名、等级名） | `logic/local_catalog.dart:264`、`:302-357`；`logic/local_interaction.dart:236-246` |
+| L9 | 身份 | 昵称（默认“SwipeFlow”，20 字）、头衔（听众、守夜人、应援团、守护者）、平台徽章和等级徽章开关；34 个平台资源包（主题色、徽章、币名、等级名） | `logic/local_catalog.dart:264`、`:302-357`；`logic/local_interaction.dart:236-246` |
 | L10 | 记录 | 只记“送礼”和“加体验币”，最新的在上，最多 30 条，存成**已经拼好的中文句子**；面板和设置页都能“清空”（一点就清，没有确认也没有撤销） | `settings.dart:1250`；`logic/local_catalog.dart:267`；`logic/local_interaction.dart:223`、`:228`、`:276`；`local_interaction_panel.dart:447-527`（清空 `:519`） |
 | L11 | 设置页 | “本地用户与互动”五组：本地互动（总开关和入口说明）→ 用户资料（状态）→ 画面上（飞过、平台徽章、等级徽章、礼物特效、本地弹幕样式）→ 平台资源包预览 → 本地体验币与记录 | `local_interaction_settings_page.dart:24`、`:64-186` |
 | L12 | 数据 | 29 个设置都在 3.x 的 `localInteraction.*` 键下（D-018），v4 备份带 `localInteraction` 一节；从 3.x 导入时由 `LegacyMigration.adoptLegacyValues` 接过来 | `settings.dart:1167-1433`；`local_interaction_scope.dart:21-28` |
@@ -66,7 +66,7 @@
 
 ### 1.2 测试和文档
 
-- 测试：`apps/swipe_world/test/features/live_play/local_interaction_test.dart` 15 个（资料库、3.x 键和默认值、送礼扣币、记录 30 条、样式变自定义、各处输入框、面板顺序、礼物横幅 3 秒、关掉特效、样式页、宽屏、设置页五组、顶部固定的停留）；`packages/live_store/test/migration_test.dart`、`backup_test.dart`、`settings_defaults_test.dart` 管键和迁移。另有 `live_play_popups_test.dart`、`live_play_layouts_test.dart`、`room_switch_test.dart`、`accessibility_test.dart` 顺带用到。
+- 测试：`apps/swipe_flow/test/features/live_play/local_interaction_test.dart` 15 个（资料库、3.x 键和默认值、送礼扣币、记录 30 条、样式变自定义、各处输入框、面板顺序、礼物横幅 3 秒、关掉特效、样式页、宽屏、设置页五组、顶部固定的停留）；`packages/live_store/test/migration_test.dart`、`backup_test.dart`、`settings_defaults_test.dart` 管键和迁移。另有 `live_play_popups_test.dart`、`live_play_layouts_test.dart`、`room_switch_test.dart`、`accessibility_test.dart` 顺带用到。
 - 文档：设计和记录在 [A08.2](../../../A-界面设计/A08-弹幕界面/A08.2-本地互动/README.md)（c1～c16，K1～K4 按 D-003 选 A）；A08 README 的“已知问题”写着“本地互动的数据和规则没有登记在哪个功能子分类”（[A08](../../../A-界面设计/A08-弹幕界面/README.md)）；D 组 README 范围里也写了“目前没有归到本组”（[D](../../../D-弹幕/README.md)）。功能清点 F-LOC-01～03 都是“完成”（`docs/inventory/FEATURES.md:249-251`）。
 - **真机**：CHECKLIST 第 2 节第 8 条（本地弹幕和礼物）结果为空，排在 S02.6 阶段 4（`docs/S-质量和验证/S02-真机验证/CHECKLIST.md:55`）；V03.4 两轮真机对照都没看本地互动面板（`V03.4-界面真机对照/record.md:10`、`:43`）。也就是说，**整个本地互动在 K90 上没有被系统地看过**，只在 V03.4 里看到过输入框提示被截断（R2-01，已由 A07.17 修）。
 
@@ -86,13 +86,13 @@
 | 礼物横幅 3 秒、0.72→1 放大，大礼物更大；新的顶掉旧的 | `pages/live_play_page.dart:47-92`；`controllers/live_play_controller.dart:594-598` | 有；不再整页重建，改成画面上单独一层，去掉模糊光晕 | `local_gift_effect.dart:13`（A08.2 c9，规范第 9.3 节） |
 | 输入框发出后等 2 秒才显示（面板里的不等） | `v3.2.11:lib/modules/live_play/controllers/live_play_controller.dart:105`；`widgets/danmaku/danmaku_list_view.dart:255-266` | 改成三处都立即显示 | A08.2 K1 |
 | 不进备份 | `v3.2.11:lib/common/services/settings/backup_controller.dart:56-86` | 进 v4 备份 | A08.2 记录 |
-| 列表里礼物行重复名字（“SwipeWorld：🌶️ 📺 舰队等级 · 听众 · SwipeWorld 送出 辣条 ×1”） | LIC:883、:887 | 已修（“送出 🌶 辣条 ×1”） | `local_chat_line.dart:391-410` |
+| 列表里礼物行重复名字（“SwipeFlow：🌶️ 📺 舰队等级 · 听众 · SwipeFlow 送出 辣条 ×1”） | LIC:883、:887 | 已修（“送出 🌶 辣条 ×1”） | `local_chat_line.dart:391-410` |
 | 等级只在长按面板里看得到 | `widgets/danmaku/danmaku_message_actions.dart:19` | 列表徽章胶囊里有 `Lv.N` | `logic/local_interaction.dart:50` |
 | 换房、关闭时丢掉还没送达的本地消息（2 秒队列） | `widgets/local_interaction/local_message_delivery_queue.dart:22-60` | 不需要（立即显示） | — |
 | 上游：弹幕设置页最上面加“启用本地互动”开关，只在直播间里显示 | `upstream` `4ec83bb24`、`7ef95314e` | 没有；开关只在设置 → 本地用户与互动 | 价值低：总开关很少改。可以并进 E2（不急） |
 | 上游：其余本地互动文件只改了 import 和接口 | `git diff --stat v3.2.11 upstream/master` | — | 没有新功能可借 |
-| flame_barrage：发光、渐变、阴影效果类，连击动画，序列帧表情，八种“座驾”动效（骑马、飞机、火箭、UFO、流星、祥龙、幽灵、魔毯，纯 Canvas 加粒子，不用图片） | `~/ref/flame_barrage/lib/src/effect/`、`lib/src/effect/motion/`（9 个文件 1841 行）、`lib/src/animation/combo_animation.dart` | 没有 | **3.x 和上游 swipe_world 都没接上**（3.x 的“发光”只是文字阴影）。MIT 许可，可以借来做 E8、E9（PROCESS 第 9 节：保留版权声明） |
-| SwipeWorld_TV：没有本地互动 | `~/ref/SwipeWorld_TV/lib/` | — | — |
+| flame_barrage：发光、渐变、阴影效果类，连击动画，序列帧表情，八种“座驾”动效（骑马、飞机、火箭、UFO、流星、祥龙、幽灵、魔毯，纯 Canvas 加粒子，不用图片） | `~/ref/flame_barrage/lib/src/effect/`、`lib/src/effect/motion/`（9 个文件 1841 行）、`lib/src/animation/combo_animation.dart` | 没有 | **3.x 和上游 swipe_flow 都没接上**（3.x 的“发光”只是文字阴影）。MIT 许可，可以借来做 E8、E9（PROCESS 第 9 节：保留版权声明） |
+| SwipeFlow_TV：没有本地互动 | `~/ref/SwipeFlow_TV/lib/` | — | — |
 
 **结论**：3.x 和上游有的本地互动功能，4.x 一样不少；上游之后没有新功能。要加强只能自己设计，flame_barrage 里有现成可借的动效。
 
@@ -130,7 +130,7 @@
 | 样式 | 字号 10～30、字重、描边宽度、透明度、速度 20～400、区域、上下留白、统一字体（可下载）、纯文字；观看模板 3 套 + “我的模板”1 个 | 同（键名、范围照 3.x，D-018） | 另有“粗体”“阴影/描边二选一”；B 站有区域 1/4、半屏、3/4、满屏的快捷档 | 区域只有滑块；“我的模板”只能存 1 个（`danmaku_settings_content.dart:312`） |
 | 密度 | 同屏最大条数 10～120（D05.2，默认 48，待真机）；排队 120 条、等 5 秒；每帧最多进 4 条；轨道满了就排队，不重叠 | 3.x 固定 48 | B 站“弹幕密度”稀疏/适中/密集；弹弹play“同屏数量”和“防重叠” | 只有一个数值，没有一键“稀疏/适中/密集”（可以由模板承担） |
 | 弹幕类型 | 平台弹幕全部从右往左滚；礼物只进聊天列表 | 同 | B 站、斗鱼有顶部/底部弹幕、彩色弹幕，并能按类型屏蔽 | 平台给的“顶部、底部、彩色”信息没有用（目前也没解析）；见 3.4 |
-| 按住停住 | D03.4：按住的那一条停住、其他照飞，松手继续；默认开（D-039），待真机 | 3.x 没有；上游 flame_barrage `3eddae8`、swipe_world `2d2ad2039` | B 站点住弹幕会停住并出菜单 | **注释写反**：`settings.dart:546-550` 的注释还写“Off by default”，实际默认开（`:551`） |
+| 按住停住 | D03.4：按住的那一条停住、其他照飞，松手继续；默认开（D-039），待真机 | 3.x 没有；上游 flame_barrage `3eddae8`、swipe_flow `2d2ad2039` | B 站点住弹幕会停住并出菜单 | **注释写反**：`settings.dart:546-550` 的注释还写“Off by default”，实际默认开（`:551`） |
 | 点按、长按 | 控制层显示时单击命中弹幕、长按命中弹幕都打开同一个面板（D-038）：复制、屏蔽此用户、屏蔽关键词（第二页） | 3.x 同样三项 + `Lv.N`（A08.8 加回） | B 站：点赞、举报、复制、屏蔽、“+1”（跟着发同一句） | 没有“+1/复读”（第三方做不了真发送，但可以发成**本地弹幕**，见第 5 节 E1）；没有“只看 TA 的弹幕”；复制只能复制“名字: 内容”整句 |
 | 自己的弹幕 | 本地弹幕用自己的样式，和平台弹幕叠在一起飞（单独的轨道） | 3.x 同 | B 站自己发的弹幕带一个框，一眼认得出 | 没有“自己的弹幕加框”的选项 |
 | 多画面、电视 | 多画面跟帧率、表情和条数（N01.2）；电视只传样式、显示开关和条数 | — | — | 多画面、电视没有本地互动，也没有点按弹幕（照 3.x，不算缺） |
@@ -166,7 +166,7 @@
 - 字体：平台弹幕可以下载、换字体（`app/fonts.dart`，I01.3）；本地弹幕只有“系统、圆润、衬线、等宽”四种，映射成 `sans-serif-rounded`、`serif`、`monospace`（`logic/local_catalog.dart:593-598`），**用不了下载的弹幕字体**；`sans-serif-rounded` 不是 Android 标准字体族，很多机型上“圆润”和“系统”画出来一样（要在 K90 上确认）。
 - 性能：弹幕层每条录一次 Picture、每帧只 translate + drawPicture（D03.1）；聊天列表每帧最多通知一次（D04.1）。**K90 上的 profile 数字一个都没测**（D03、D04 README 的已知问题），D04.1 待真机。本地弹幕的“发光”用带模糊的文字阴影（`danmaku_overlay.dart:831`），和 [specs/UI.md](../../../specs/UI.md) 第 9.3 节“弹幕只描边、不加模糊阴影”不一致：现在本地弹幕很少，影响小；如果做“+1/复读”、连击这类会让本地弹幕变多的功能，要先量一次。
 
-### 3.5 3.x、上游、SwipeWorld_TV 有，4.x 没有的弹幕项
+### 3.5 3.x、上游、SwipeFlow_TV 有，4.x 没有的弹幕项
 
 3.x 用户看得到的弹幕功能（设置页 `v3.2.11:lib/modules/live_play/pages/danmaku_settings_page.dart:202-418`、屏蔽页 `keyword_block_page.dart`、长按 `danmaku_message_actions.dart`、列表 `danmaku_list_view.dart`），4.x 全部都有（D、A08 各子分类的“3.x 基线”逐项对过）。3.x 也没有发送真实弹幕、弹幕搜索和导出、正则、按房间屏蔽（`v3.2.11:lib/core/interface/live_danmaku.dart:4-41` 没有发送方法；`danmaku_controller.dart:252-269` 只按包含匹配）。下面是之后的上游和电视版多出来的：
 
@@ -176,9 +176,9 @@
 | “海量模式”：来了就上屏，同屏上限换成 1000 | 上游 `a7783b525`（W01.3 并进 V01.4 的评估） | 没有；V01.4 选了 10～120 的条数 | 不做：手机上 1000 条看不清也费电；V01.4 已定 |
 | 三个“显示弹幕”开关合成一个 `hideDanmaku` | 上游 `d629b8b78` | 4.x 保留 `enableDanmakuDisplay`、`enablePipDanmaku`、`hideDanmaku` 三个（D-018） | 不做：键名不改；4.x 的说明文字已经分清“连接”和“画面上显示” |
 | 小窗弹幕改成“主设置 × 比例（0.4～1）” | 上游 `94ced49d7`、`2ee3ee8fd` | 4.x 小窗有自己的 12 项 | 并进 V01.5 的评估（W01.3 已记） |
-| 电视版：阴影开关和模糊、固定弹幕停留、防重叠间距、等待队列和最长等待、“0 = 按设备自动”的同屏条数、按设备分档 | `~/ref/SwipeWorld_TV/lib/services/danmaku_settings/danmaku_settings_model.dart`、`lib/player/danmaku_config_builder.dart` | 只有同屏条数（D05.2 已兼容电视版备份里的 0） | 不做：都是调参项，手机上默认值够用；电视客户端开工时再看（A17.4） |
-| 电视版：手机扫码网页遥控，增删屏蔽词 | `~/ref/SwipeWorld_TV/web_remote/src/views/DanmakuFilter.vue` | 没有 | 电视开工时看；手机上 E12 的批量粘贴解决同一个问题 |
-| 电视版：点播里发真实的哔哩哔哩弹幕（`x/v2/dm/send`） | `~/ref/SwipeWorld_TV/lib/modules/vod/api/bilibili_danmaku_api.dart:73` | 没有 | 不在本次范围（见第 4 节“不做”）；是点播，不是直播 |
+| 电视版：阴影开关和模糊、固定弹幕停留、防重叠间距、等待队列和最长等待、“0 = 按设备自动”的同屏条数、按设备分档 | `~/ref/SwipeFlow_TV/lib/services/danmaku_settings/danmaku_settings_model.dart`、`lib/player/danmaku_config_builder.dart` | 只有同屏条数（D05.2 已兼容电视版备份里的 0） | 不做：都是调参项，手机上默认值够用；电视客户端开工时再看（A17.4） |
+| 电视版：手机扫码网页遥控，增删屏蔽词 | `~/ref/SwipeFlow_TV/web_remote/src/views/DanmakuFilter.vue` | 没有 | 电视开工时看；手机上 E12 的批量粘贴解决同一个问题 |
+| 电视版：点播里发真实的哔哩哔哩弹幕（`x/v2/dm/send`） | `~/ref/SwipeFlow_TV/lib/modules/vod/api/bilibili_danmaku_api.dart:73` | 没有 | 不在本次范围（见第 4 节“不做”）；是点播，不是直播 |
 | media_core 的过滤策略返回“被哪条规则拦下” | `media_core_danmaku/lib/src/danmaku_filter_policy.dart` | 没有 | E11 的“本场已屏蔽 N 条”可以照这个思路做 |
 
 ## 4. 增强清单（按优先级）
@@ -202,7 +202,7 @@
 | E13 | 丙 | 聊天列表不能筛、不能找 | 列表顶上可选的筛选（全部、弹幕、礼物、醒目留言、我的本地）和搜索（只搜这场的 500 条）；每行可选显示时间 | 中 | 中 | 等 A08.10 定了行样式再做；筛选不能让列表重建整页（D04 的规则） |
 | E14 | 丙 | 本地互动只认 8 个平台的礼物（P13） | 用 V03.5 调研出的各平台真实礼物（名字、价格档位、币名、等级名）补全资源包；每个平台 4～8 个 | 中 | 中 | **依赖 V03.5**；只用名字、价格和 emoji，不搬平台的图片（版权） |
 | E15 | 丙 | 和主播没有“关系” | 本地粉丝牌：每个主播一块（主播名的前两个字），送礼和观看时长涨亲密度，亲密度分级；本地弹幕和列表行带这块牌子；关注页可选显示 | 中～高：B 站粉丝牌的乐趣 | 大 | 依赖 E5（存储）、E7（观看计时）；按“平台 + 房间号”存，主播改名不影响 |
-| E16 | 丙 | 进房没有仪式感 | 进直播间时列表里一行本地欢迎“欢迎 守护者 · SwipeWorld 进入直播间”（可关，默认关）；升级时一行“升到 Lv.N” | 低～中 | 小 | 默认关，老用户感觉不到变化（D-036 的原则） |
+| E16 | 丙 | 进房没有仪式感 | 进直播间时列表里一行本地欢迎“欢迎 守护者 · SwipeFlow 进入直播间”（可关，默认关）；升级时一行“升到 Lv.N” | 低～中 | 小 | 默认关，老用户感觉不到变化（D-036 的原则） |
 | E17 | 丙 | 弹幕密度、区域只能拉滑块 | 弹幕设置“显示范围”加一排快捷档：区域 1/4、1/2、3/4、满屏；密度 稀疏（24）、适中（48）、密集（96）——只是写现有的键 | 中 | 小 | 不加新键；选中状态从现值推出来 |
 | E18 | 丙 | “我的模板”只有 1 个 | 平台弹幕的模板存多个（最多 5 个，命名）；可选“竖屏直播自动用某个模板” | 低～中 | 中 | `savedDanmakuTemplate` 是 3.x 的键（D-018），旧的那个当第一个；新列表用新键 |
 | E19 | 丙 | 按等级、按类型屏蔽 | “屏蔽 N 级以下的用户”（只对给了等级的平台生效，界面写明）；平台顶部、底部、彩色弹幕（先在 D01 解析出类型）可以分别屏蔽 | 中 | 大 | 平台数据不齐，先做哔哩哔哩、斗鱼、虎牙；归 D01 + D02 |

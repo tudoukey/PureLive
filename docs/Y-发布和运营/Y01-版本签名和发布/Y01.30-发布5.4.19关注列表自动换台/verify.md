@@ -1,6 +1,6 @@
 # 验证
 
-构建源码 `8aa2e47164e4adbac90fff08c0a34cd149d2959d`，5.4.19+5123；修复合并 [PR #86](https://github.com/tudoukey/SwipeWorld/pull/86)，保留贡献者 [PR #80](https://github.com/tudoukey/SwipeWorld/pull/80) 原提交。门禁与原生证据区分如下。
+构建源码 `8aa2e47164e4adbac90fff08c0a34cd149d2959d`，5.4.19+5123；修复合并 [PR #86](https://github.com/tudoukey/SwipeFlow/pull/86)，保留贡献者 [PR #80](https://github.com/tudoukey/SwipeFlow/pull/80) 原提交。门禁与原生证据区分如下。
 
 | 范围 | 实际结果 | 限制 |
 |---|---|---|

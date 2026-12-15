@@ -12,7 +12,7 @@ const Duration swipeWorldTabTransitionDuration = Duration(milliseconds: 220);
 /// more heavily, at most the 0.52 of 3.x's lists, and springs back with
 /// [AppMotion.refreshSpring]); on a desktop the hard edge its wheel and
 /// scroll bars expect.
-class SwipeWorldScrollPhysics extends ScrollPhysics {
+class SwipeFlowScrollPhysics extends ScrollPhysics {
   /// Creates the physics.
   const new({super.parent});
 
@@ -23,12 +23,12 @@ class SwipeWorldScrollPhysics extends ScrollPhysics {
 
   /// The physics for this platform over [parent].
   ScrollPhysics get _platform =>
-      _touch ? SwipeWorldDampedScrollPhysics(parent: parent) : ClampingScrollPhysics(parent: parent);
+      _touch ? SwipeFlowDampedScrollPhysics(parent: parent) : ClampingScrollPhysics(parent: parent);
 
   @override
   ScrollPhysics applyTo(ScrollPhysics? ancestor) {
     final parent = buildParent(ancestor);
-    return _touch ? SwipeWorldDampedScrollPhysics(parent: parent) : ClampingScrollPhysics(parent: parent);
+    return _touch ? SwipeFlowDampedScrollPhysics(parent: parent) : ClampingScrollPhysics(parent: parent);
   }
 
   // Used without [applyTo] (as another physics' parent, or the scroll
@@ -67,13 +67,13 @@ class SwipeWorldScrollPhysics extends ScrollPhysics {
 /// The damped edge (A03.5): iOS's deceleration and rubber band, which are
 /// 3.x's refreshable lists' (easy_refresh's `_ERScrollPhysics`), springing
 /// back with [AppMotion.refreshSpring].
-class SwipeWorldDampedScrollPhysics extends BouncingScrollPhysics {
+class SwipeFlowDampedScrollPhysics extends BouncingScrollPhysics {
   /// Creates the physics.
   const new({super.parent});
 
   @override
-  SwipeWorldDampedScrollPhysics applyTo(ScrollPhysics? ancestor) =>
-      SwipeWorldDampedScrollPhysics(parent: buildParent(ancestor));
+  SwipeFlowDampedScrollPhysics applyTo(ScrollPhysics? ancestor) =>
+      SwipeFlowDampedScrollPhysics(parent: buildParent(ancestor));
 
   @override
   SpringDescription get spring => AppMotion.refreshSpring;
@@ -83,13 +83,13 @@ class SwipeWorldDampedScrollPhysics extends BouncingScrollPhysics {
 /// platform (A03.5; a hard one before), and never left before the first or
 /// after the last item when the content shrinks while the route stays
 /// mounted.
-class SwipeWorldBoundedScrollPhysics extends SwipeWorldDampedScrollPhysics {
+class SwipeFlowBoundedScrollPhysics extends SwipeFlowDampedScrollPhysics {
   /// Creates the physics.
   const new({super.parent});
 
   @override
-  SwipeWorldBoundedScrollPhysics applyTo(ScrollPhysics? ancestor) =>
-      SwipeWorldBoundedScrollPhysics(parent: buildParent(ancestor));
+  SwipeFlowBoundedScrollPhysics applyTo(ScrollPhysics? ancestor) =>
+      SwipeFlowBoundedScrollPhysics(parent: buildParent(ancestor));
 
   @override
   double adjustPositionForNewDimensions({
@@ -111,7 +111,7 @@ class SwipeWorldBoundedScrollPhysics extends SwipeWorldDampedScrollPhysics {
   }
 }
 
-/// The pages of a `TabBarView`: [SwipeWorldBoundedScrollPhysics]'s damped
+/// The pages of a `TabBarView`: [SwipeFlowBoundedScrollPhysics]'s damped
 /// edges past the first and the last page, a firmer spring and Android
 /// ViewPager's fling rule (research 2026-10-02
 /// S3). A release turns the page by itself only when at least
@@ -120,13 +120,13 @@ class SwipeWorldBoundedScrollPhysics extends SwipeWorldDampedScrollPhysics {
 /// part of an upward scroll does not turn it. The page settles with
 /// [AppMotion.pageSpring] in about 0.27 s, in step with a tapped tab
 /// ([swipeWorldTabTransitionDuration]).
-class SwipeWorldPageScrollPhysics extends SwipeWorldBoundedScrollPhysics {
+class SwipeFlowPageScrollPhysics extends SwipeFlowBoundedScrollPhysics {
   /// Creates the physics.
   const new({super.parent});
 
   @override
-  SwipeWorldPageScrollPhysics applyTo(ScrollPhysics? ancestor) =>
-      SwipeWorldPageScrollPhysics(parent: buildParent(ancestor));
+  SwipeFlowPageScrollPhysics applyTo(ScrollPhysics? ancestor) =>
+      SwipeFlowPageScrollPhysics(parent: buildParent(ancestor));
 
   // The page physics `TabBarView` and `PageView` wrap this in read these
   // from their parent.
@@ -144,7 +144,7 @@ class SwipeWorldPageScrollPhysics extends SwipeWorldBoundedScrollPhysics {
 /// A scroll controller that turns discrete mouse-wheel steps on Windows into
 /// one continuous movement (Chromium's ease-in-out curve); a plain controller
 /// elsewhere, so touch keeps Flutter's own scrolling.
-ScrollController createSwipeWorldScrollController({double initialScrollOffset = 0}) {
+ScrollController createSwipeFlowScrollController({double initialScrollOffset = 0}) {
   if (defaultTargetPlatform == TargetPlatform.windows) {
     return AnimatedScrollController(
       animationFactory: const ChromiumEaseInOut(),
@@ -158,7 +158,7 @@ ScrollController createSwipeWorldScrollController({double initialScrollOffset = 
 /// pages without a controller of their own scroll smoothly with the wheel on
 /// Windows. Per route: a controller at the app root would attach to several
 /// offstage routes and tab views.
-class SwipeWorldRouteScrollScope extends StatelessWidget {
+class SwipeFlowRouteScrollScope extends StatelessWidget {
   /// Wraps a route's [child].
   const new({required this.child, super.key});
 

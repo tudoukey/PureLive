@@ -2,7 +2,7 @@
 
 - 日期：2026-10-02
 - 来源：[TASKS.md](../../../TASKS.md) 第 7 节“跨任务待同步”里的四条：A07.4、A07.5 → C 收尾（投屏只在 Android）；A13.2 → A13.2 收尾（点击区域补到 48）；A12.1 → K 收尾（退出确认同一套文字）；A12.1 → 平台名统一。设计都已确认（2026-10-01“后续全部通过”），没有新的选择题。
-- 改动的目录：`apps/swipe_world/lib/features/live_play/`、`features/multiview/`、`features/account/`、翻译文件、文档。没有改 `packages/`、`shared/`，没有原生改动（不用构建 APK，Windows 也没有要构建的）。
+- 改动的目录：`apps/swipe_flow/lib/features/live_play/`、`features/multiview/`、`features/account/`、翻译文件、文档。没有改 `packages/`、`shared/`，没有原生改动（不用构建 APK，Windows 也没有要构建的）。
 - 每条一次提交；任务 README 的状态行没有改。
 
 ## 1. 投屏只在 Android（A07.4、A07.5）
@@ -67,5 +67,5 @@
 ## 门禁和测试
 
 - `check_ui_structure.py`：通过；直接写的颜色和图标没有增减（`live_play` 仍是 8，`multiview`、`account` 仍是 0），`ui_baseline.json` 不用改；没有新的跨功能引用。
-- `apps/swipe_world`：`flutter analyze` 没有问题；新增测试 3 个（直播间菜单各平台 1、多画面点击区域 1、平台名 1），改了 5 个（菜单分组 1、账号退出 3、账号平台名 1）。全部 `flutter test`：465 个，464 个通过。
+- `apps/swipe_flow`：`flutter analyze` 没有问题；新增测试 3 个（直播间菜单各平台 1、多画面点击区域 1、平台名 1），改了 5 个（菜单分组 1、账号退出 3、账号平台名 1）。全部 `flutter test`：465 个，464 个通过。
 - 没通过的 1 个和这次的改动无关：`test/features/iptv/iptv_page_test.dart` 的“one page: counts, playlists, guides…”。它把页面的时钟固定在 2026-10-01 20:00（`iptvClockProvider`），导入的播放列表却记的是真实时间，过了 2026-10-02 零点，卡片写“10-02 00:03 更新”而不是“今天 …更新”（时间炸弹，A13.1 的测试）；不在这次的范围，没有改。

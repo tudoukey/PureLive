@@ -5,7 +5,7 @@
 ## 范围
 
 - 包括：
-  - `packages/live_core/lib/src/sites/{bilibili,douyin}/` 的全部代码（解析 `*_api.dart`、请求编排 `*_site.dart`、抖音签名 `douyin_sign.dart`），和它们在 `apps/swipe_world/lib/app/platforms.dart:141-150` 的构造参数。
+  - `packages/live_core/lib/src/sites/{bilibili,douyin}/` 的全部代码（解析 `*_api.dart`、请求编排 `*_site.dart`、抖音签名 `douyin_sign.dart`），和它们在 `apps/swipe_flow/lib/app/platforms.dart:141-150` 的构造参数。
   - 每个平台的链接规则（`LiveSiteLinks` 的方法写在 `*_site.dart` 里，公共部分在 E04）。
   - 登录相关的平台接口：哔哩哔哩扫码三个接口（`bilibili_site.dart:545-582`）续期、抖音账号（`douyin_site.dart:743`）；Cookie 只读，存储在 J、K 组。
   - 样本 `fixtures/<平台>/` 和测试 `packages/live_core/test/sites/<平台>_*_test.dart`。
@@ -39,7 +39,7 @@
 |---|---|
 | `sites/bilibili/bilibili_api.dart`（926 行）、`bilibili_site.dart`（660） | 游客身份和 WBI（`:92-184`）、分类和分区（`:233-266`）、推荐（`:291`）、搜索（`:328`、`:337`）、详情（`:377`）、开播状态和醒目留言（`:400`、`:406`）、画质和取流含轮播（`:415-468`）、弹幕凭据（`:498`）、扫码（`:545-582`）、链接（`:600-625`）；任务 [E01.1](E01.1-哔哩哔哩/README.md) |
 | `sites/douyin/douyin_api.dart`（1265）、`douyin_site.dart`（867）、`douyin_sign.dart`（437） | `ttwid`（`:171`）、分类和分区（`:211-283`，滑块后退到 amemv）、推荐（`:326`）、搜索（`:376-468`）、详情三条路 enter / 房间页 / reflow（`:502-560`）、弹幕参数（`:604`）、开播时间（`:624-638`）、取流（`:686-717`）、账号（`:743`）、链接（`:761-804`）；签名纯 Dart；[E01.4](E01.4-抖音/README.md) |
-| `apps/swipe_world/lib/app/platforms.dart` | 构造参数（`:141-150`）、弹幕表（`:202-211`）、抖音旧关注的身份迁移（`:265-277`） |
+| `apps/swipe_flow/lib/app/platforms.dart` | 构造参数（`:141-150`）、弹幕表（`:202-211`）、抖音旧关注的身份迁移（`:265-277`） |
 
 测试和样本：
 
@@ -61,7 +61,7 @@
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
 | 没有定期巡检，平台改接口后要等用户反馈 | — | 上一轮一次就发现 3 处失效 | [E01.6](E01.6-国内平台巡检和修复/README.md)（第一档，用 E07.1 的工具） |
-| 哔哩哔哩轮播在直播间里不能播（平台层已有） | `apps/swipe_world/lib/features/live_play/logic/room_controller.dart:387-392` | 轮播房间只能看“轮播”两个字 | E06.2 第 1 阶段 |
+| 哔哩哔哩轮播在直播间里不能播（平台层已有） | `apps/swipe_flow/lib/features/live_play/logic/room_controller.dart:387-392` | 轮播房间只能看“轮播”两个字 | E06.2 第 1 阶段 |
 | 哔哩哔哩禁言通知（C-3）进房补醒目留言（C-5）贵族通知（C-11）受阻：没录到样本或找不到接口 | 弹幕层 | 少几种通知 | UPGRADES 写“未排”，录到样本后归 D01.2、 |
 | 付费、私密房间没有真实样本（抖音），按网页代码或接口含义实现 | 各 `*_api.dart` 的受限类型 | 受限类型可能不准 | 巡检时遇到就录样本（E01.6） |
 

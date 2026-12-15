@@ -19,11 +19,11 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 关注刷新：`apps/swipe_world/lib/features/favorite/follow_refresher.dart`（`FollowRefresher.refresh`，返回 `FollowRefreshResult.rooms` 写回存储）；`favorite_controller.dart:298-307` 的 `_scheduleAutoRefresh`（`Timer.periodic(Duration(minutes: autoRefreshInterval))`，`autoRefreshFavorite` 默认关）；回前台刷新 `refreshFavoriteOnResume` 默认开（`packages/live_store/lib/src/settings/settings.dart:741`）。刷新结果合并进存储（`FollowStore.update`），**没有保留上一轮的状态**——c2 要在合并前比较。
+- 关注刷新：`apps/swipe_flow/lib/features/favorite/follow_refresher.dart`（`FollowRefresher.refresh`，返回 `FollowRefreshResult.rooms` 写回存储）；`favorite_controller.dart:298-307` 的 `_scheduleAutoRefresh`（`Timer.periodic(Duration(minutes: autoRefreshInterval))`，`autoRefreshFavorite` 默认关）；回前台刷新 `refreshFavoriteOnResume` 默认开（`packages/live_store/lib/src/settings/settings.dart:741`）。刷新结果合并进存储（`FollowStore.update`），**没有保留上一轮的状态**——c2 要在合并前比较。
 - 状态：`packages/live_core/lib/src/live_room.dart:9` 的 `LiveStatus`，`:383` `effectiveLiveStatus`、`:386` `isLiveNow`、`:393` `isExplicitlyOfflineNow`（offline、banned、carousel）；失败的房间标 `pendingAfterError`（状态待确认，不能当成“刚开播”的前一状态）。
 - 等开播：`packages/live_record/lib/src/recorder.dart:1071` 的 `_schedulePoll`（普通 `Timer`）。
-- 通知：没有通用的本地通知插件（`apps/swipe_world/pubspec.yaml` 只有 `audio_service`）；录制提醒是原生发的：`android/app/src/main/kotlin/com/mystyle/swipeworld/RecorderForegroundService.kt:98`（类别 `swipe_world_recording_alerts`）、`:130` 起的 `alert`、`:154-161` 建类别；Dart 侧 `apps/swipe_world/lib/app/recording_notice.dart`、`platform/recording_platform.dart`。
-- 权限：`apps/swipe_world/lib/shared/permission_prompts.dart`（通知权限、永久拒绝时的“去设置”）。
+- 通知：没有通用的本地通知插件（`apps/swipe_flow/pubspec.yaml` 只有 `audio_service`）；录制提醒是原生发的：`android/app/src/main/kotlin/com/mystyle/swipeflow/RecorderForegroundService.kt:98`（类别 `swipe_flow_recording_alerts`）、`:130` 起的 `alert`、`:154-161` 建类别；Dart 侧 `apps/swipe_flow/lib/app/recording_notice.dart`、`platform/recording_platform.dart`。
+- 权限：`apps/swipe_flow/lib/shared/permission_prompts.dart`（通知权限、永久拒绝时的“去设置”）。
 - 后台：没有 WorkManager 一类的插件；进程活着时定时器才跑。
 
 ## 3.x 基线

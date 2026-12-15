@@ -5,10 +5,10 @@
 ## 范围
 
 - 包括：
-  - `apps/swipe_world/lib/platform/native_http.dart`：`AndroidNativeHttp`（`LiveHttp` 的实现，经通道 `swipe_world/native_http` 用 Android 的 `HttpURLConnection` 和系统 TLS），和 Kotlin 一侧 `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/AppChannelsPlugin.kt:191-230`（白名单、8 MiB 上限）。
-  - `apps/swipe_world/lib/platform/twitch_webview_http.dart`：`TwitchWebViewHttp`（无界面浏览器打开 twitch.tv 的空白页，跑 KPSDK 拿完整性令牌再发 GraphQL；Android 的 WebView 代理覆盖是全进程的，一次只开一个页面）。
+  - `apps/swipe_flow/lib/platform/native_http.dart`：`AndroidNativeHttp`（`LiveHttp` 的实现，经通道 `swipe_flow/native_http` 用 Android 的 `HttpURLConnection` 和系统 TLS），和 Kotlin 一侧 `apps/swipe_flow/android/app/src/main/kotlin/com/mystyle/swipeflow/AppChannelsPlugin.kt:191-230`（白名单、8 MiB 上限）。
+  - `apps/swipe_flow/lib/platform/twitch_webview_http.dart`：`TwitchWebViewHttp`（无界面浏览器打开 twitch.tv 的空白页，跑 KPSDK 拿完整性令牌再发 GraphQL；Android 的 WebView 代理覆盖是全进程的，一次只开一个页面）。
   - `packages/live_net/lib/src/socket.dart`：`SocketChannel`、`SocketConnector`、`webSocketClientFor`、`connectIoSocket`、`LiveSocket`（多地址轮换、有限次数重连、心跳和沉默检测、分代、关闭握手时限）。
-  - 弹幕握手 User-Agent 的开关：`apps/swipe_world/lib/app/platforms.dart:240-258`（`plainDanmakuUserAgent`、`danmakuHandshake`）和它在弹幕登记里的传递（`:200`，传给 21 个平台）——Q03.1。
+  - 弹幕握手 User-Agent 的开关：`apps/swipe_flow/lib/app/platforms.dart:240-258`（`plainDanmakuUserAgent`、`danmakuHandshake`）和它在弹幕登记里的传递（`:200`，传给 21 个平台）——Q03.1。
 - 不包括（归哪里）：
   - 各平台弹幕的协议、帧、心跳内容、登录包，以及 `packages/live_danmaku` 的 `DanmakuSocketConnection`（`socket_connection.dart`）怎么用 `LiveSocket` → [D01](../../D-弹幕/D01-平台弹幕协议/README.md)。 的“保留大小写的握手”`exact_websocket.dart` 也归 D01（本子分类只关心它和 Q03.1 开关的关系）。
   - 普通 HTTP 请求 → [Q01](../Q01-请求和编码/README.md)；代理路线 → [Q02](../Q02-代理和镜像/README.md)。
@@ -21,7 +21,7 @@
   - 原生通道：`AndroidNativeHttp.send`（`native_http.dart:38-65`）只放行 `allowedHosts`（`:23`：`gql.twitch.tv`、必须 https），带上应用代理的主机和端口（`HttpProxyRoute` 时），超时用请求的超时；取消时不等通道结果；`decodeNativeAnswer`（`:68`）把状态、头、体变回 `LiveResponse`。`open` 只是一次读完的包装（`:83-92`），不是真流式。Kotlin 侧在 `AppChannelsPlugin.kt:196`（`ALLOWED_HOSTS`）、`:197`（`MAX_RESPONSE_BYTES` 8 MiB）、`:216`（https 和白名单检查）。
   - 应用里：`bootstrap.dart:160` 只在 Android 建它；`:175-178` 把它和 `TwitchWebViewHttp` 作为 Twitch 的 GraphQL 回退；`kickApi: native`（`:179`）。
   - WebSocket：`LiveSocket`（`socket.dart:135`）按 `endpoints` 顺序连接，失败立即换下一个，每轮之后等 `reconnectBaseDelay ×（轮数 + 1）`（最多 6 倍），收到任何消息清零，连续 `maxReconnects`（8）次失败放弃并报 `onClosed`；有心跳时 max(3 个心跳, 90 秒) 没有消息当半开、替换；每次握手读一次代理路线；`close` 中止挂起的握手、最多等 2 秒关闭握手。默认连接器 `connectIoSocket`（`:74-98`）：`WebSocket.connect(customClient: webSocketClientFor(route))`，**直连时用 `dart:io` 的默认客户端**（`:56-66`，3.x 在 Android 上给直连握手传自定义客户端会挂到超时），走代理时建一个只用于握手的客户端，握手完就关。
-  - 握手 User-Agent：`dart:io` 的 `WebSocket` 会在调用方给的 `user-agent` 前面加上 `Dart/<版本> (dart:io)`。`webSocketClientFor(plainUserAgent: true)` 总是建客户端并把它的 `userAgent` 清空（`:64`），这样只发调用方的头；开关 `plainDanmakuUserAgent`（编译参数 `SWIPE_WORLD_PLAIN_WS_UA`，默认关，`platforms.dart:245`）打开时 `danmakuHandshake()`（`:249-258`）给出这样的连接器，`buildDanmakuRegistry`（`:196-238`）把它传给 21 个平台；默认关时传 `null`，各平台用自己的默认连接器。
+  - 握手 User-Agent：`dart:io` 的 `WebSocket` 会在调用方给的 `user-agent` 前面加上 `Dart/<版本> (dart:io)`。`webSocketClientFor(plainUserAgent: true)` 总是建客户端并把它的 `userAgent` 清空（`:64`），这样只发调用方的头；开关 `plainDanmakuUserAgent`（编译参数 `SWIPE_FLOW_PLAIN_WS_UA`，默认关，`platforms.dart:245`）打开时 `danmakuHandshake()`（`:249-258`）给出这样的连接器，`buildDanmakuRegistry`（`:196-238`）把它传给 21 个平台；默认关时传 `null`，各平台用自己的默认连接器。
 - 完成度（和 3.x 对照）：
   - 一致：WebSocket 的重连、换地址、半开检测、关闭时限、直连用默认客户端（移植 3.x 的 9 个用例）；Twitch 的回退链（3.x 的 `android_native_http.dart`、`twitch_web_integrity.dart`）。
   - 确认过的改动：代理不再是全局可变函数，每次握手读注入的策略（Q01.1 问题 8）； 恢复； 弹幕跟随应用代理（B-6）。
@@ -32,11 +32,11 @@
 | 文件 | 职责 |
 |---|---|
 | `packages/live_net/lib/src/socket.dart`（418 行） | `SocketStatus`（`:7`）、`SocketChannel`（`:19`）、`SocketConnector`（`:38`）、`webSocketClientFor`（`:56`，直连默认 null，`plainUserAgent` 时清空 UA `:64`）、`connectIoSocket`（`:74`，可选 `pingInterval`）、`LiveSocket`（`:135`：参数 `:137-157`，`connect` `:240`，沉默检测 `:319`，放弃 `:342`，`send` `:358`，`reconnect` `:369`，`close` `:404`） |
-| `apps/swipe_world/lib/platform/native_http.dart`（96） | `AndroidNativeHttp`（`:16`）、`allowedHosts`（`:23`）、`allows`（`:35`）、`send`（`:38`）、`decodeNativeAnswer`（`:68`）、`open`（`:83`） |
-| `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/AppChannelsPlugin.kt`（281） | 通道 `swipe_world/native_http`（`:191-230`）：白名单 `:196`、8 MiB `:197`、`allowedHosts` 查询 `:209`、https 检查 `:216` |
-| `apps/swipe_world/lib/platform/twitch_webview_http.dart` | `HeadlessBrowser` 接口、`TwitchWebViewHttp`（只服务 Twitch GraphQL 一个端点，令牌缓存到过期前 1 分钟，一次一个页面） |
-| `apps/swipe_world/lib/app/platforms.dart` | `PlatformDeps.twitchFallbacks`、（`:102-126`）；Twitch 的回退（`:155`） 只在有原生通道时登记（`:172`）；`buildDanmakuRegistry`（`:196`，`connector:200`）；`plainDanmakuUserAgent`（`:245`）、`danmakuHandshake`（`:249`） |
-| `apps/swipe_world/lib/app/bootstrap.dart` | 建原生通道（`:160`）、Twitch 回退（`:175-178`）、`kickApi`（`:179`） |
+| `apps/swipe_flow/lib/platform/native_http.dart`（96） | `AndroidNativeHttp`（`:16`）、`allowedHosts`（`:23`）、`allows`（`:35`）、`send`（`:38`）、`decodeNativeAnswer`（`:68`）、`open`（`:83`） |
+| `apps/swipe_flow/android/app/src/main/kotlin/com/mystyle/swipeflow/AppChannelsPlugin.kt`（281） | 通道 `swipe_flow/native_http`（`:191-230`）：白名单 `:196`、8 MiB `:197`、`allowedHosts` 查询 `:209`、https 检查 `:216` |
+| `apps/swipe_flow/lib/platform/twitch_webview_http.dart` | `HeadlessBrowser` 接口、`TwitchWebViewHttp`（只服务 Twitch GraphQL 一个端点，令牌缓存到过期前 1 分钟，一次一个页面） |
+| `apps/swipe_flow/lib/app/platforms.dart` | `PlatformDeps.twitchFallbacks`、（`:102-126`）；Twitch 的回退（`:155`） 只在有原生通道时登记（`:172`）；`buildDanmakuRegistry`（`:196`，`connector:200`）；`plainDanmakuUserAgent`（`:245`）、`danmakuHandshake`（`:249`） |
+| `apps/swipe_flow/lib/app/bootstrap.dart` | 建原生通道（`:160`）、Twitch 回退（`:175-178`）、`kickApi`（`:179`） |
 | `packages/live_danmaku/lib/src/socket_connection.dart`（416）、`exact_websocket.dart`（656） | 弹幕连接用 `connector ?? connectIoSocket`（`:302`）； 的保留大小写握手 `connectExactWebSocket`、`connectExactWebSocketViaRoute`（D01 的文件） |
 
 测试：
@@ -44,7 +44,7 @@
 | 测试文件 | 覆盖什么 |
 |---|---|
 | `packages/live_net/test/socket_test.dart`（13） | 移植 3.x 的 9 个：半开换地址、有流量时保持、关闭码和原因、中止挂起的握手、重复连接合并、真实握手可放弃、关闭握手时限；另加每次握手读代理、达到最大次数放弃、本机回声服务器双向收发、直连不建客户端（`:141-146`，**没有 `plainUserAgent` 的用例**） |
-| `apps/swipe_world/test/platforms_test.dart`、`apps/swipe_world/test/platform/twitch_webview_http_test.dart` | 原生通道的 `decodeNativeAnswer` 和白名单、弹幕登记（没有 `danmakuHandshake` 的用例）；Twitch 无界面浏览器的令牌和回退 |
+| `apps/swipe_flow/test/platforms_test.dart`、`apps/swipe_flow/test/platform/twitch_webview_http_test.dart` | 原生通道的 `decodeNativeAnswer` 和白名单、弹幕登记（没有 `danmakuHandshake` 的用例）；Twitch 无界面浏览器的令牌和回退 |
 
 ## 3.x 基线
 
@@ -74,7 +74,7 @@
 
 ## 测试和验证
 
-- 自动测试：`cd packages/live_net && dart test test/socket_test.dart`；`cd apps/swipe_world && flutter test test/platforms_test.dart test/platform/twitch_webview_http_test.dart`。缺的：`plainUserAgent` 的握手头、`danmakuHandshake` 对 的处理（Q03.1 补）。
+- 自动测试：`cd packages/live_net && dart test test/socket_test.dart`；`cd apps/swipe_flow && flutter test test/platforms_test.dart test/platform/twitch_webview_http_test.dart`。缺的：`plainUserAgent` 的握手头、`danmakuHandshake` 对 的处理（Q03.1 补）。
 - 真机：CHECKLIST 第 2 节第 1 条（国内平台弹幕和断网重连）；第 5 节第 7 条（有代理时进 Twitch，S02.4）；Q03.1 的逐平台握手表。
 
 ## 路线

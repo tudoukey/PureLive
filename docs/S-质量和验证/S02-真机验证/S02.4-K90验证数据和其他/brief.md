@@ -3,7 +3,7 @@
 ## 背景
 
 - 来源：功能清点（[inventory/FEATURES.md](../../../inventory/FEATURES.md)）里归给本任务的 8 个“没验证”功能点；4.0.0 发布说明“已知问题”对用户写明“多画面、网络电视、投屏、账号登录、备份和恢复、WebDAV、设备同步、扫码、应用内更新、字体下载，以及 Twitch 和 Kick……还没在真机上完整走过，遇到问题请反馈”；D-029 把原 Q04.1 的播放代理（F-NET-02）和 Twitch 令牌（F-NET-04）并进来；2026-10-07 docs v2 核对时，各组发现的“登记完成但没有真机结果”里**海外平台和数据类**的部分也并进来（见子分类说明“已知问题”第 1 行）：14 个海外平台的弹幕（D01）、日志导出（I01.3）、关于和版本（A15.2）、云账号停用说明（A12.3）、网络电视和多画面进备份（E06.1 第 5 条）。
-- 现象：没有已知的坏现象；风险在于这些功能只在组件测试和电脑上跑过。例：备份默认写 `/storage/emulated/0/Download/SwipeWorld`，Android 11 起的分区存储下没在真机试过；SHOWROOM、BIGO LIVE、PandaTV 的弹幕连真实服务器都没接过；应用内更新的“安装未知应用”权限页跳转没走过。
+- 现象：没有已知的坏现象；风险在于这些功能只在组件测试和电脑上跑过。例：备份默认写 `/storage/emulated/0/Download/SwipeFlow`，Android 11 起的分区存储下没在真机试过；SHOWROOM、BIGO LIVE、PandaTV 的弹幕连真实服务器都没接过；应用内更新的“安装未知应用”权限页跳转没走过。
 - 为什么是第二档：不影响天天用的看直播，但都是“换机、升级、备份”这类一出问题就丢数据或装不上的功能，以及要代理才能用的海外平台；做完后发布说明的“已知问题”可以删掉对应几项。决定 D-019（只点测试包，不碰 3.x 和正式包）。
 - 已经做过的：S02.2、S02.3 走了 CHECKLIST 第 1～4 节的一部分；J04.1 给 WebDAV 加了 Digest 认证；Y01.1 第 4 条加了 Android 17 本地网络权限的申请；O03.2 接上了播放代理。
 
@@ -13,17 +13,17 @@
 2. 本文件夹写 `verify.md`（照 `docs/templates/verify.md`）：设备、构建（提交号、debug 或 profile）、下面“真机验证”表每一步的结果；截图在 `verify/`（宽不超过 1080、单张不超过 300 KB，凭据打码）。
 3. 每个问题都有现象、截图或日志、根因线索（文件:行）和去向（已有任务或建议的新任务）；README 的“发现”表补上。
 4. 通过的功能点在 `docs/inventory/FEATURES.md` 改“完成”，备注“K90（S02.4，日期）”，统计表同步；对应任务（A12.3～A12.6、A15.2、A11.2 字体、I01.3、E03.2、E03.16、E06.1、D01 的 14 个海外平台）的“验证”一节各加一行结果。
-5. 用户的 3.x（`com.tudoukey.swipeworld`）和它的数据始终没被碰过；应用内更新那一步**停在系统安装器并取消**，不安装；测试包恢复成测试前的关注和设置（第 1 步的完整备份留底）。
+5. 用户的 3.x（`com.tudoukey.swipeflow`）和它的数据始终没被碰过；应用内更新那一步**停在系统安装器并取消**，不安装；测试包恢复成测试前的关注和设置（第 1 步的完整备份留底）。
 
 ## 现状（读代码得出，写文件:行）
 
-路径相对 `apps/swipe_world/lib/`。
+路径相对 `apps/swipe_flow/lib/`。
 
-- 备份：`shared/backup/backup_files.dart:73` 的 `defaultBackupFolder`：Android 上候选先是 `/storage/emulated/0/Download/SwipeWorld`（`:76`），再是应用外部目录下的 `backup`、应用支持目录下的 `backup`，取第一个 `isWritableFolder` 的；`features/backup/backup_page.dart:86` 先读 3.x 的设置 `backupDirectory`（用户选过就用它，`:213` 保存）；恢复前预览 `shared/backup/backup_data.dart:196` 的 `RestorePreview`；多画面会话（`:33` 起，`{"multiview": {"session": …}}`）和网络电视列表（`shared/backup/backup_iptv.dart`）是 E06.1 第 5 条加的。
+- 备份：`shared/backup/backup_files.dart:73` 的 `defaultBackupFolder`：Android 上候选先是 `/storage/emulated/0/Download/SwipeFlow`（`:76`），再是应用外部目录下的 `backup`、应用支持目录下的 `backup`，取第一个 `isWritableFolder` 的；`features/backup/backup_page.dart:86` 先读 3.x 的设置 `backupDirectory`（用户选过就用它，`:213` 保存）；恢复前预览 `shared/backup/backup_data.dart:196` 的 `RestorePreview`；多画面会话（`:33` 起，`{"multiview": {"session": …}}`）和网络电视列表（`shared/backup/backup_iptv.dart`）是 E06.1 第 5 条加的。
 - 云账号停用说明：`features/auth/auth_page.dart`（从备份与恢复页进）。
 - WebDAV：`features/web_dav/`（`web_dav_client.dart`；`web_dav_auth.dart:18` Basic、`:127` Digest）。
 - 设备同步：`features/remote_receiver/remote_sync_service.dart`：HTTP 服务从 39888 起找空闲端口（`:66`）、6 位配对码（`:205`）、错的配对码 10 次后换码（`maxWrongCodes` `:100`、`:317-321`）；广播和发现走 UDP 39889 和 mDNS `_purelive-sync._tcp`（`:73`，兼容 3.x 的 TXT）；手动地址的提示 `192.168.1.100:39888`（`remote_receiver_page.dart:611`）；扫码 `shared/qr_scan.dart`。
-- 应用内更新：`features/version/update_feed.dart:353` 从 GitHub（含镜像）读 `assets/version.json`（现在是 4.0.0、构建号 5001）；`features/version/update_download.dart:65-73`：Android 先要“安装未知应用”，没有可用的下载目录时让用户选，再下载（进度、取消、继续），最后交给系统安装器。**下载的是正式包 `com.tudoukey.swipeworld`**，和用户的 3.x 同包名、同签名，装下去就会覆盖用户的 3.x。
+- 应用内更新：`features/version/update_feed.dart:353` 从 GitHub（含镜像）读 `assets/version.json`（现在是 4.0.0、构建号 5001）；`features/version/update_download.dart:65-73`：Android 先要“安装未知应用”，没有可用的下载目录时让用户选，再下载（进度、取消、继续），最后交给系统安装器。**下载的是正式包 `com.tudoukey.swipeflow`**，和用户的 3.x 同包名、同签名，装下去就会覆盖用户的 3.x。
 - 字体：`app/fonts.dart:156` 的 `FontLibrary`，字体仓库 `liuchuancong/fonts`（`:73-74`）；设置 → 外观 →“字体和字号”组 →“字体”（`features/settings/settings_catalog.dart:441-446`）。
 - 日志：`app/app_log.dart`（`AppLog` 内存 2000 条，`redactSecrets` `:127` 在写入前去掉 Cookie 和令牌）；设置 → 数据 → 日志管理（`features/backup/log_page.dart`：`_share` `:83` 先导出到临时目录再走系统分享，分享不了时复制到剪贴板并提示 `settings_log_copied_instead`；`_openFolder` `:95`；`_clear` `:109`）。
 - 播放代理：设置 → 通用和网络 → 自定义网络代理 →“播放器内核代理”组 →“启用播放代理”（`settings_catalog.dart:1473-1480`）；规则 `app/platforms.dart:29-45` 的 `PlaybackProxyPolicy`（读 3.x 的键 `enableProxy`、`proxyHost`、`proxyPort`，关掉时视频流直连，即使开着应用层代理）。
@@ -34,8 +34,8 @@
 ## 3.x 基线
 
 - 各功能点的 3.x 位置见本文件夹 [README.md](README.md) 的“3.x 和现状”表（例：备份 `v3.2.11:lib/plugins/backup_recovery_service.dart:13`，扫码 `lib/modules/backup/scan_page.dart:50`，应用内更新 `lib/common/widgets/download_apk_dialog.dart:32`）。
-- 要保留的行为：3.x 导出的备份能在 4.x 恢复（发布说明对用户的承诺）；设备同步和 3.x 设备能互相发现（mDNS 名字 `SwipeWorld-<id 后 6 位>`）；应用内更新的流程照 3.x（先权限、再下载、再交给系统安装器）；播放代理和应用层代理分开（3.x `playback_proxy_policy.dart:6`）。
-- 和 3.x 不同、不算问题的：3.x 每次备份都让用户选目录，4.x 没选过时用 `Download/SwipeWorld`；3.x 的日志在浏览器里看，4.x 在应用里看和导出。
+- 要保留的行为：3.x 导出的备份能在 4.x 恢复（发布说明对用户的承诺）；设备同步和 3.x 设备能互相发现（mDNS 名字 `SwipeFlow-<id 后 6 位>`）；应用内更新的流程照 3.x（先权限、再下载、再交给系统安装器）；播放代理和应用层代理分开（3.x `playback_proxy_policy.dart:6`）。
+- 和 3.x 不同、不算问题的：3.x 每次备份都让用户选目录，4.x 没选过时用 `Download/SwipeFlow`；3.x 的日志在浏览器里看，4.x 在应用里看和导出。
 
 ## 先读
 
@@ -46,14 +46,14 @@
 ## 范围
 
 - 可以改：本文件夹的 `README.md`（发现、结果）、`verify.md`、`verify/`；[CHECKLIST.md](../CHECKLIST.md) 的“结果”一列；`docs/inventory/FEATURES.md` 里本任务这些功能点的状态和统计；上面验收第 4 条列的任务 README 的“验证”一节（只加结果行）。
-- 不能改：任何代码和测试；其他文档的正文（问题写进报告，由维护者开任务）；版本号、`assets/version.json`、`assets/releases.json`；手机上的 `com.tudoukey.swipeworld`（用户的 3.x）和它的数据；Windows 上 `D:\Soft\SwipeWorld`、`D:\Soft\swipe_world`。
+- 不能改：任何代码和测试；其他文档的正文（问题写进报告，由维护者开任务）；版本号、`assets/version.json`、`assets/releases.json`；手机上的 `com.tudoukey.swipeflow`（用户的 3.x）和它的数据；Windows 上 `D:\Soft\SwipeFlow`、`D:\Soft\swipe_flow`。
 - 不能做：在系统安装器里点“安装”（会用正式包覆盖用户的 3.x）；把真实的 WebDAV 账号、Cookie、配对码写进仓库或截图（截图前遮掉）；在 K90 上改系统代理；关 Wi-Fi（adb 会断）。
 
 ## 方案和阶段
 
 | 阶段 | 做什么（CHECKLIST 条目） | 需要准备 | 怎么算做完 |
 |---|---|---|---|
-| 1 | 备份恢复：完整备份、仅关注备份、恢复 3.x 导出的备份（先看预览再确认）；网络电视和多画面进备份（5.13）；云账号停用说明（5.12）；扫码页的手电筒和相机权限被拒的说明 | 一个 3.x 导出的备份文件（向用户要，或在 S04.1 的模拟器里用 3.2.11 导出一个）；推到 `/sdcard/Download/` | 5.1、5.12、5.13 有结果；文件确实在 `Download/SwipeWorld`（`adb shell ls -l /sdcard/Download/SwipeWorld`） |
+| 1 | 备份恢复：完整备份、仅关注备份、恢复 3.x 导出的备份（先看预览再确认）；网络电视和多画面进备份（5.13）；云账号停用说明（5.12）；扫码页的手电筒和相机权限被拒的说明 | 一个 3.x 导出的备份文件（向用户要，或在 S04.1 的模拟器里用 3.2.11 导出一个）；推到 `/sdcard/Download/` | 5.1、5.12、5.13 有结果；文件确实在 `Download/SwipeFlow`（`adb shell ls -l /sdcard/Download/SwipeFlow`） |
 | 2 | WebDAV（5.2）：添加服务器、测试连接、上传、浏览、下拉刷新、点文件看预览后恢复、删除；错误密码、断网时的提示 | 一个 WebDAV 账号（用户的坚果云；或电脑上 `rclone serve webdav --addr :8080 --user t --pass t <临时目录>` 起一个带 Basic 认证的临时服务，同一 Wi-Fi） | 5.2 有结果；Basic 和 Digest 至少一种真实通过；坚果云的错误是否都落到四类原因里记下来 |
 | 3 | 设备同步和扫码（5.3）：两台设备互相发现、扫码配对、发送和接收（看预览）、错的配对码 | 第二台设备：优先 S04.1 的 Android 模拟器（装测试包；桥接网络）或电脑上的 4.x Windows 测试版（工作目录里构建，不碰 `D:\Soft`）；装 3.x 的第二设备（模拟器装 3.2.11）用来看 3.x 兼容 | 5.3 有结果；缺设备的部分写“没验证（缺设备）” |
 | 4 | 应用内更新（5.4，到系统安装器为止）、关于和版本（5.11）、字体（5.5）、日志导出（5.10） | 5.4 要一个版本号更低的测试包：`flutter build apk --debug --build-name=3.9.0 --build-number=1` | 5.4、5.5、5.10、5.11 有结果；5.4 停在系统安装器并取消，下载的 APK 删掉 |
@@ -65,15 +65,15 @@
 ## 测试
 
 - 本任务不写自动测试。发现的问题由去向任务先写改之前会失败的测试再修。
-- 构建：WSL 里 `source ~/tools/swipeworld-env.sh`，根目录 `bash tools/ffmpeg_kit/fetch.sh`、`flutter pub get`，`cd apps/swipe_world && flutter build apk --profile --target-platform android-arm64`；在 `verify.md` 写下提交号。
+- 构建：WSL 里 `source ~/tools/swipeflow-env.sh`，根目录 `bash tools/ffmpeg_kit/fetch.sh`、`flutter pub get`，`cd apps/swipe_flow && flutter build apk --profile --target-platform android-arm64`；在 `verify.md` 写下提交号。
 
 ## 真机验证（维护者在 K90 上做）
 
-准备：`adb -s 192.168.1.2:5555 install -r build/app/outputs/flutter-apk/app-profile.apk`；`export PL_APP=com.tudoukey.swipeworld.v4dev; source ~/tools/pl-adb.sh`；先 `adb -s 192.168.1.2:5555 logcat -d | grep "adbd service requested"`；“只断测试包的网”的命令见子分类说明第 5 步。
+准备：`adb -s 192.168.1.2:5555 install -r build/app/outputs/flutter-apk/app-profile.apk`；`export PL_APP=com.tudoukey.swipeflow.v4dev; source ~/tools/pl-adb.sh`；先 `adb -s 192.168.1.2:5555 logcat -d | grep "adbd service requested"`；“只断测试包的网”的命令见子分类说明第 5 步。
 
 | 步骤 | 期望 |
 |---|---|
-| 1. 设置 → 数据 → 备份与恢复 → 创建完整备份 | 提示保存成功；`/sdcard/Download/SwipeWorld/` 下有新文件；没有弹“所有文件访问” |
+| 1. 设置 → 数据 → 备份与恢复 → 创建完整备份 | 提示保存成功；`/sdcard/Download/SwipeFlow/` 下有新文件；没有弹“所有文件访问” |
 | 2. 同页“仅关注”备份 | 另一个文件，只含关注和关注的分区 |
 | 3. 恢复 → 选 3.x 导出的备份 | 先出预览（关注、分区、历史、分组、屏蔽词、设置各有几条、哪些会改）；确认后关注页、设置变过来；不确认就什么都不变 |
 | 4. 网络电视里删一个播放列表、多画面关掉“恢复上次”；恢复第 1 步的备份 | 预览里列出网络电视；恢复后播放列表和“恢复上次”回来（E06.1） |
@@ -106,7 +106,7 @@
 
 ## 环境和提交
 
-- `source ~/tools/swipeworld-env.sh`（本机）；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
+- `source ~/tools/swipeflow-env.sh`（本机）；根目录先 `bash tools/ffmpeg_kit/fetch.sh`，再 `flutter pub get`。
 - 本机工作区；只提交文档：提交信息以 `[S02.4]` 开头（英文），例如 `[S02.4] device checks stage 1: backup and restore`；不推 master。
 - 提交前：`python3 tools/docs/docs.py --check`。
 

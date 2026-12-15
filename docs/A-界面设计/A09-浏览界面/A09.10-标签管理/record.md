@@ -2,7 +2,7 @@
 
 - 日期：2026-10-01
 - 设计：[docs/A-界面设计/A09-浏览界面/A09.10-标签管理/README.md](README.md)（第 1 版，用户已确认；J1、J2 按建议 A）；计划书 [specs/UI.md](../../../specs/UI.md) 第 3、5、7–10 节
-- 改动的目录：`apps/swipe_world/lib/features/tags/`、`packages/live_ui`（只加图标）、翻译文件、门禁基线、文档。没有改原生部分，没有构建 APK
+- 改动的目录：`apps/swipe_flow/lib/features/tags/`、`packages/live_ui`（只加图标）、翻译文件、门禁基线、文档。没有改原生部分，没有构建 APK
 
 ## 逐条对照
 

@@ -332,7 +332,7 @@ final class DouyinSite extends LiveSite
 
   /// The feed (unsigned). It takes no page: every request is a new random
   /// draw, so later pages give only the rooms not delivered since page 1
-  /// (SwipeWorld_TV's fix; 3.x appended the same rooms again). A draw brings
+  /// (SwipeFlow_TV's fix; 3.x appended the same rooms again). A draw brings
   /// few new rooms (3 of 20 in M4.D), so a later page draws again, at most
   /// [_recommendDraws] times, until it holds [_recommendFill] rooms; a draw
   /// with nothing new stops it, and an empty page ends the list. A later
@@ -722,7 +722,7 @@ final class DouyinSite extends LiveSite
   }
 
   /// Follow-card refresh: the same lookup without danmaku arguments
-  /// (SwipeWorld_TV).
+  /// (SwipeFlow_TV).
   @override
   Future<LiveRoom> getRoomDetailForRefresh({required String roomId}) async =>
       _detail(await _fetch(roomId), danmaku: false);

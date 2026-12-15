@@ -71,9 +71,9 @@
       ["预览 3", "重新读取（出错时）", "见“各种状态”图：重新读取本地配置。"]
      ]},
     {"h": "各客户端", "table": {"hdr": ["客户端", "怎么做"], "rows": [
-      ["Android 手机", "同上图；下载目录默认在应用的外部存储目录（图里按 <code>Android/data/…/files/Download/swipe_world</code> 画）。横屏最宽 720 居中。"],
+      ["Android 手机", "同上图；下载目录默认在应用的外部存储目录（图里按 <code>Android/data/…/files/Download/swipe_flow</code> 画）。横屏最宽 720 居中。"],
       ["宽屏：平板、Windows、Linux、iPad、macOS", "最宽 720 居中；配置预览概况四列；电脑上目录用系统的文件夹选择框；悬停高亮、Tab 和方向键移动、回车执行。"],
-      ["电视", "A17.9：SwipeWorld_TV 的 <code>cache_settings_section.dart</code>、<code>local_config_preview_section.dart</code>，同一个行组件的电视样式；原始内容用遥控器上下翻页。"],
+      ["电视", "A17.9：SwipeFlow_TV 的 <code>cache_settings_section.dart</code>、<code>local_config_preview_section.dart</code>，同一个行组件的电视样式；原始内容用遥控器上下翻页。"],
       ["苹果平台", "同宽屏和 Android 手机；iOS 能不能选下载目录取决于系统的文件夹授权（拿不准，见最后一节）。"]
     ]}},
     {"h": "需要你选的", "choices": [
@@ -87,7 +87,7 @@
       "概况的四个数字在进入页面时算一次。"
     ]},
     {"h": "拿不准的地方、交给其他任务的", "list": [
-      "Android 默认下载目录的实际路径（<code>getDownloadsDirectory()</code> + <code>swipe_world</code>），v4 的包名是否还是 <code>com.tudoukey.swipeworld</code>；开发时显示真实路径。",
+      "Android 默认下载目录的实际路径（<code>getDownloadsDirectory()</code> + <code>swipe_flow</code>），v4 的包名是否还是 <code>com.tudoukey.swipeflow</code>；开发时显示真实路径。",
       "iOS 上能否选下载目录、选了之后能否长期访问（沙盒和书签授权），没有设备验证。",
       "v3 加载中的动画随“加载样式”设置（A11.2），图里画的是默认转圈。",
       "交给 A11.1：设置总览右上角“配置预览”入口（宽 <520 时只有图标）。",

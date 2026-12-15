@@ -4,11 +4,11 @@
 
 电视日志导出复用现有PhoneBridge，发送完整导出文本到扫码查看流程；手机/iOS系统分享与当前筛选复制入口保留，避免进入Sony系统分享目标选择器。
 
-来源：https://github.com/tudoukey/SwipeWorld/issues/54。按D-003沿用已确认的界面组件和操作，修复已有契约差异。先读AGENTS.md、docs/PROCESS.md、docs/specs/ENGINEERING.md、docs/specs/UI.md和相关既有任务；生产播放、平台请求、账号和迁移语义不改。
+来源：https://github.com/tudoukey/SwipeFlow/issues/54。按D-003沿用已确认的界面组件和操作，修复已有契约差异。先读AGENTS.md、docs/PROCESS.md、docs/specs/ENGINEERING.md、docs/specs/UI.md和相关既有任务；生产播放、平台请求、账号和迁移语义不改。
 
 ## 源码与允许修改
 
-apps/swipe_world/lib/features/backup/log_page.dart；shared/phone_bridge.dart；platform/plugins.dart；app/app_log.dart；tv/phone；test/features/backup；test/tv。跨模块只改必要的页面构造、导航和应用内导出入口；共用组件保持默认行为兼容，测试只用生成数据。
+apps/swipe_flow/lib/features/backup/log_page.dart；shared/phone_bridge.dart；platform/plugins.dart；app/app_log.dart；tv/phone；test/features/backup；test/tv。跨模块只改必要的页面构造、导航和应用内导出入口；共用组件保持默认行为兼容，测试只用生成数据。
 
 ## 验收
 

@@ -1,6 +1,6 @@
 # A01.3 图标：真机验证
 
-- 设备：Redmi K90 Pro Max（Android 17）；构建：`com.tudoukey.swipeworld.v4dev` profile，提交 `9e84b6f7b`（含 A01.3b 的图标决定）
+- 设备：Redmi K90 Pro Max（Android 17）；构建：`com.tudoukey.swipeflow.v4dev` profile，提交 `9e84b6f7b`（含 A01.3b 的图标决定）
 - 日期：2026-10-08；验证人：Claude
 - 步骤来自 [record.md](record.md)“真机（K90）”。截图在 `verify/`，宽 540。
 

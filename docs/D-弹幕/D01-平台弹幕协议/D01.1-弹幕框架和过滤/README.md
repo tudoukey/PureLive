@@ -20,12 +20,12 @@
 
 | 方面 | 3.x（`git show v3.2.11:lib/...`，文件:行） | 现在（`packages/live_danmaku/lib/src/`，文件:行） | 要做到 |
 |---|---|---|---|
-| 连接接口 | `LiveDanmaku`（`core/interface/live_danmaku.dart:4`）：四个可写回调 `onMessage`（`:5`）、`onReconnect`（`:9`）、`onClose`（`:12`）、`onReady`（`:13`），`start(args)`、`stop()`（`:37`），原因是写死的中文 | `DanmakuConnection`（`connection.dart:138`）：`events` 流 + `connect`（`:160`）、`heartbeat`（`:165`）、`close`（`:169`）；事件 `DanmakuReady`（`:57`）、`DanmakuReceived`（`:73`）、`DanmakuReconnecting`（`:86`，带 `DanmakuInterruption` `:24`）、`DanmakuClosed`（`:108`，带 `DanmakuCloseReason` `:37`）；状态 `DanmakuStatus`（`:5`）；`DanmakuStartFailure`（`:176`） | 原因带类型，文字由应用给（`apps/swipe_world/lib/shared/rooms/room_texts.dart:171`、`:178`）（做到） |
+| 连接接口 | `LiveDanmaku`（`core/interface/live_danmaku.dart:4`）：四个可写回调 `onMessage`（`:5`）、`onReconnect`（`:9`）、`onClose`（`:12`）、`onReady`（`:13`），`start(args)`、`stop()`（`:37`），原因是写死的中文 | `DanmakuConnection`（`connection.dart:138`）：`events` 流 + `connect`（`:160`）、`heartbeat`（`:165`）、`close`（`:169`）；事件 `DanmakuReady`（`:57`）、`DanmakuReceived`（`:73`）、`DanmakuReconnecting`（`:86`，带 `DanmakuInterruption` `:24`）、`DanmakuClosed`（`:108`，带 `DanmakuCloseReason` `:37`）；状态 `DanmakuStatus`（`:5`）；`DanmakuStartFailure`（`:176`） | 原因带类型，文字由应用给（`apps/swipe_flow/lib/shared/rooms/room_texts.dart:171`、`:178`）（做到） |
 | 生命周期 | 每个平台自己写；`stop` 后靠控制器的会话令牌兜底（`modules/live_play/controllers/danmaku_controller.dart:247` `_acceptsCallback`） | `DanmakuConnectionBase`（`connection_base.dart:16`）：每次 `connect`（`:54`）是一个 `DanmakuRun`（`:97`），平台只通过它上报（`ready` `:114`、`message` `:122`、`reconnecting` `:127`、`markDisconnected` `:135`、`closed` `:141`、可取消的 `delay` `:152`）；`close`（`:75`）、下一次 `connect`、最终关闭后这个 run 失效 | 停止后没有事件、再次连接先关旧的（做到） |
 | 文字清理 | 没有 | `cleanDanmakuText`（`connection_base.dart:167`）：每条消息在 `DanmakuRun.message` 里去掉 U+FFFC 这类占位字符（文字、昵称、粉丝牌名、醒目留言），`aadad46ef` 加的 | 字体画成方框的字符不再出现（做到） |
 | WebSocket 运行时 | `WebScoketUtils`（`core/common/web_socket_util.dart:73`）：连接超时 10 s（`:170`）、关闭等 2 s（`:113`）、最多 8 次（`:124`）、退避 1 s 起（`:112`） | `DanmakuSocketConnection`（`socket_connection.dart:122`）建在 `live_net` 的 `LiveSocket` 上；平台写 `target`（`:144`）、`onOpen`（`:150`）、`onData`（`:154`）和心跳帧；`DanmakuSocketPolicy`（`:15`，默认 退避 1 s `:22`、连接超时 10 s `:23`、关闭 2 s `:24`）；`DanmakuSocketTarget`（`:88`）；`DanmakuSocketSession`（`:223`：`send`、`ready`、`reconnect` `:281`、`reopen` `:291`）；加入超时默认直接重连（`onJoinTimeout` `:164`） | 参数和 3.x 一样（做到） |
 | 握手被拒 | 没有（只能按普通断线重试到用尽） | `DanmakuHandshakeFailure`（`socket_connection.dart:59`，`refused`、`statusCode`）和 `onHandshakeFailure` 钩子：平台可以换请求头再握手（附录 B-1，猫耳 FM 用） | 做到（`f12bf0f8c`） |
-| 平台表 | `LiveSite.getDanmaku()`，没有弹幕的平台返回 `EmptyDanmaku`（`core/danmaku/empty_danmaku.dart:9`） | `DanmakuRegistry`（`registry.dart:45`，构造时检查平台 id，`supports` `:75`）、`EmptyDanmakuConnection`（`:13`）；应用在 `apps/swipe_world/lib/app/platforms.dart:196` 的 `buildDanmakuRegistry` 登记 29 个平台（`:201-239`），CC、映客、小红书、微博、LiveMe、TikTok、IPTV 不登记（注释 `:190-195`） | 做到 |
+| 平台表 | `LiveSite.getDanmaku()`，没有弹幕的平台返回 `EmptyDanmaku`（`core/danmaku/empty_danmaku.dart:9`） | `DanmakuRegistry`（`registry.dart:45`，构造时检查平台 id，`supports` `:75`）、`EmptyDanmakuConnection`（`:13`）；应用在 `apps/swipe_flow/lib/app/platforms.dart:196` 的 `buildDanmakuRegistry` 登记 29 个平台（`:201-239`），CC、映客、小红书、微博、LiveMe、TikTok、IPTV 不登记（注释 `:190-195`） | 做到 |
 | 二进制工具 | `core/common/binary_writer.dart`、`core/common/utils/list_util.dart:3` | `BinaryWriter`（`binary.dart:10`）、`BinaryReader`（`:66`）、`ListUtil`（`:137`）；protobuf 读写 `codec/protobuf.dart`（`ProtoMessage` `:27`、`ProtoWriter` `:162`，抖音、AcFun 共用，`54baa1109`） | 做到 |
 | 去重闸门 | `danmaku_message_gate.dart:9`（45 s、10 分钟、2.5 s） | `DanmakuMessageGate`（`filters/message_gate.dart:24`）：规则同 3.x；另加补回消息 `replayed` 放宽到 135 s、醒目留言到 `endTime` 前不按年龄丢（附录 B-22、B-26，`f7f0922d3`） | 做到 |
 | 屏蔽 | `DanmakuController._isBlocked`（`danmaku_controller.dart:252`）、`_refreshFilters`（`:259`）：名字整名相同、文字包含屏蔽词，都去空白转小写 | `DanmakuBlockList`（`filters/block_list.dart:13`）：同 3.x；D02.1 起打码昵称（`BilibiliDanmakuProtocol.isMaskedName`）不进屏蔽集合（`:20-22`） | 做到；打码昵称见 D02.1 |
@@ -33,10 +33,10 @@
 | 相似度 | `danmaku_similarity_filter.dart:9`，打分用 fuzzywuzzy 1.2.0（GPL-2.0） | `DanmakuSimilarityFilter`（`filters/similarity_filter.dart:18`）；`partialRatio`（`filters/partial_ratio.dart:30`，对齐 `_alignments` `:49`、`_lcs` `:124`），30 万对随机文本与 fuzzywuzzy 分数全部一致 | 分数相同、许可证干净（做到） |
 | 过滤链 | `_installCallbacks`（`danmaku_controller.dart:191`）：闸门 → 屏蔽 → 重复 → 相似度（本地消息不比） | `DanmakuMessageFilter`（`filters/message_filter.dart:61`，`accepts` `:104`）同顺序，只过滤聊天；`DanmakuFilterSettings`（`:11`）对应 3.x 的 8 个设置；改设置下一条就生效 | 做到 |
 | 状态提示去重 | `_addStatusMessage`（`danmaku_controller.dart:284`）：同一句 3 s 内一次 | `DanmakuNoticeThrottle`（`filters/notice_throttle.dart:4`） | 做到 |
-| 表情表 | `core/emoji/models/unified_emoji_model.dart:4`、`plugins/emoji_manager.dart` | `DanmakuEmoji`（`emoji.dart:16`）、`danmakuEmojiAssets`（`:139`）：只做解析，图片和图集在应用（`apps/swipe_world/lib/shared/danmaku/emotes.dart`） | 做到 |
+| 表情表 | `core/emoji/models/unified_emoji_model.dart:4`、`plugins/emoji_manager.dart` | `DanmakuEmoji`（`emoji.dart:16`）、`danmakuEmojiAssets`（`:139`）：只做解析，图片和图集在应用（`apps/swipe_flow/lib/shared/danmaku/emotes.dart`） | 做到 |
 | 发送者 | 没有 | `DanmakuSender`（`sender.dart:8`，头像地址，D01.32 加的，放在聊天消息的 `data` 里） | 见 D01.32 |
 
-应用里用这个框架的三处：直播间 `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`（`_filter` `:102`、`_statusLines` `:103`、`_reloadFilter` `:340`、`_syncDanmaku` `:809`、`_onDanmaku` `:848`、`_onMessage` `:868`）、多画面 `features/multiview/logic/multiview_controller.dart:164`、录制弹幕 `app/recording.dart:53`。
+应用里用这个框架的三处：直播间 `apps/swipe_flow/lib/features/live_play/logic/room_controller.dart`（`_filter` `:102`、`_statusLines` `:103`、`_reloadFilter` `:340`、`_syncDanmaku` `:809`、`_onDanmaku` `:848`、`_onMessage` `:868`）、多画面 `features/multiview/logic/multiview_controller.dart:164`、录制弹幕 `app/recording.dart:53`。
 
 ## 结果
 
@@ -63,7 +63,7 @@
 ## 留下的问题
 
 - `LiveMessageType.gift` 的注释还写“Gift (not shown yet)”（`packages/live_core/lib/src/live_message.dart:8`），礼物早已在聊天列表单独一行显示（B-21，C01.2）：注释过时，没有任务；下次改这个文件时顺手改。
-- `apps/swipe_world/lib/app/platforms.dart` 和 `packages/live_danmaku/lib/live_danmaku.dart:1-5` 的注释还用旧编号（M5、M5.1–M5.8、M5.17/M5.18），按注释找文档要先查 [MAPPING.md](../../../MAPPING.md)：和其他组一样，Z 组一次性替换。
+- `apps/swipe_flow/lib/app/platforms.dart` 和 `packages/live_danmaku/lib/live_danmaku.dart:1-5` 的注释还用旧编号（M5、M5.1–M5.8、M5.17/M5.18），按注释找文档要先查 [MAPPING.md](../../../MAPPING.md)：和其他组一样，Z 组一次性替换。
 - 网易 CC：3.x 把 CC 和 IPTV 一起排除，不连也不提示（`danmaku_controller.dart:327`）；4.x 只排除 IPTV（`room_controller.dart:811`），CC 没登记弹幕，会提示一次“平台不提供弹幕”。行为差别很小，算可以接受；CC 弹幕要登录后再试（附录 C-22，未排）。
 - 头像暂时借用 `LiveMessage.data`（`DanmakuSender`），以后更多平台给头像时应在 `LiveMessage` 上加正式字段：D01.32 记录“需要维护者决定的”第 1 条，没有任务。
 - 握手被拒时 `connectExactWebSocket`（YY、SOOP）拿不到 HTTP 状态码（record 末节“没改的地方”）：现在没有平台需要，不做。

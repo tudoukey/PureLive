@@ -2,7 +2,7 @@
 
 哔哩哔哩点播和音乐（电视端主要使用）。
 
-`packages/live_vod`：哔哩哔哩的视频点播（热门、排行、推荐、详情、取流、字幕、弹幕、评论、动态、UP 主、收藏、稍后再看、历史、搜索）、番剧和影视（时间表、索引、季详情、取流）、音乐（分 P 当歌、UP 主合集当歌单、BGM 歌词、第三方歌词、网易云 / QQ 歌单导入和匹配、每日推荐、播放队列、音频缓存规则）。这些是从电视版 SwipeWorld_TV 搬来的核心逻辑，**还没有任何界面用它**；电视端的点播、音乐界面是 A17.6、A17.7（第三档）。
+`packages/live_vod`：哔哩哔哩的视频点播（热门、排行、推荐、详情、取流、字幕、弹幕、评论、动态、UP 主、收藏、稍后再看、历史、搜索）、番剧和影视（时间表、索引、季详情、取流）、音乐（分 P 当歌、UP 主合集当歌单、BGM 歌词、第三方歌词、网易云 / QQ 歌单导入和匹配、每日推荐、播放队列、音频缓存规则）。这些是从电视版 SwipeFlow_TV 搬来的核心逻辑，**还没有任何界面用它**；电视端的点播、音乐界面是 A17.6、A17.7（第三档）。
 
 ## 范围
 
@@ -14,11 +14,11 @@
   - 电视端的点播、番剧、音乐界面和播放页 → [A17.6](../../A-界面设计/A17-电视界面/A17.6-电视点播/README.md)、[A17.7](../../A-界面设计/A17-电视界面/A17.7-电视音乐/README.md)（设计已确认，第三档）；手机上要不要点播和音乐没有决定（先进 V01）。
   - 哔哩哔哩直播（`packages/live_core` 的 `BilibiliSite`）→ E01.1；WBI 签名、buvid 直接复用它的实现。
   - 登录 Cookie 的存取 → K、J02（`CookieVault.cookieFor('bilibili')`，和直播同一个登录）；播放器支持外挂音轨 → G（`live_player`、`live_media`）。
-  - 对照 SwipeWorld_TV 之后的修复 → W01。
+  - 对照 SwipeFlow_TV 之后的修复 → W01。
 
 ## 现状：做到哪、怎么工作的
 
-- 用户看得到的：**什么都没有**。`apps/swipe_world/pubspec.yaml` 不依赖 `live_vod`，应用里没有点播或音乐的入口。
+- 用户看得到的：**什么都没有**。`apps/swipe_flow/pubspec.yaml` 不依赖 `live_vod`，应用里没有点播或音乐的入口。
 - 内部怎么工作（给以后接界面的人）：
 
 ```text
@@ -64,14 +64,14 @@ VodStreams（streams.dart:133）：videoFor / bestAudio / linesOf → G 的线�
 
 ## 3.x 基线
 
-- 3.x 手机版**没有**点播和音乐。基线是电视版 SwipeWorld_TV（`b9d2f739`，本机 `~/ref/SwipeWorld_TV`）的 `lib/modules/vod/api/*`、`models/*`（23 个 freezed 模型）、`domain/*`，`lib/modules/music/api/*`、`services/*`，以及 `vod/controllers/music_player_controller.dart` 的队列部分（L03.1 记录有逐文件对照）。
+- 3.x 手机版**没有**点播和音乐。基线是电视版 SwipeFlow_TV（`b9d2f739`，本机 `~/ref/SwipeFlow_TV`）的 `lib/modules/vod/api/*`、`models/*`（23 个 freezed 模型）、`domain/*`，`lib/modules/music/api/*`、`services/*`，以及 `vod/controllers/music_player_controller.dart` 的队列部分（L03.1 记录有逐文件对照）。
 - 必须保留：电视版的接口覆盖面、匹配器的打分规则、第三方服务的默认地址（可改）。
 
 ## 已知问题和限制
 
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
-| 应用里没有任何地方用 `live_vod` | `apps/swipe_world/pubspec.yaml` | 包在门禁里跑测试，但不随应用发布；接口变了没人发现 | 等 A17.6、A17.7（第三档）；开工前先跑一次样本对照 |
+| 应用里没有任何地方用 `live_vod` | `apps/swipe_flow/pubspec.yaml` | 包在门禁里跑测试，但不随应用发布；接口变了没人发现 | 等 A17.6、A17.7（第三档）；开工前先跑一次样本对照 |
 | 登录后才能用的接口没实测；`sendDanmaku` 的路径和电视版不同 | `ugc_api.dart`、`pgc_api.dart` | 接界面后可能有参数错 | 接界面的任务里用维护者的测试账号核对（不把 Cookie 写进仓库） |
 | 评论对游客受限（只给 3 条热评、没有下一页） | 平台限制（L03.1 实测） | 没登录时评论区几乎空 | 界面要说明“登录后可看全部评论” |
 | DASH 音视频分离要播放器支持外挂音轨 | `streams.dart`；`live_player` | 没有它只能用 MP4（画质封顶） | 接界面时在 G 组开任务（`PlaybackSession` 支持 `audio-files`） |
@@ -91,7 +91,7 @@ VodStreams（streams.dart:133）：videoFor / bestAudio / linesOf → G 的线�
 
 1. 电视端界面 A17.6（点播）、A17.7（音乐）开工时：应用依赖 `live_vod`，补 `VodKeyValueStore`、`AudioCacheFiles` 的实现，G 组加外挂音轨，用测试账号核对登录后的接口，重录样本。
 2. 手机上要不要点播和音乐：没有决定，先进 V01 提议。
-3. W01 每周对照 SwipeWorld_TV 的点播和音乐修复，4.x 也有的问题开到这里。
+3. W01 每周对照 SwipeFlow_TV 的点播和音乐修复，4.x 也有的问题开到这里。
 
 <!-- docs:生成开始（下面由 tools/docs/docs.py 根据 docs/tasks.toml 生成，不要手改） -->
 
