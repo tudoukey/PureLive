@@ -136,7 +136,10 @@ enum HomeAction {
   douyinFeed(AppIcons.vodCatalog, 'douyin_feed_title'),
 
   /// Hongguo short dramas (Android only).
-  hongguo(AppIcons.vodCatalog, 'hongguo_title');
+  hongguo(AppIcons.vodCatalog, 'hongguo_title'),
+
+  /// Bilibili on-demand videos (Android only).
+  bilibili(AppIcons.vodCatalog, 'bilibili_vod_title');
 
   new(this.icon, this.labelKey);
 
@@ -154,16 +157,18 @@ enum HomeAction {
     HomeAction.multiview => AppNavigator.toMultiview(),
     HomeAction.douyinFeed => AppNavigator.toNamed<void>(RoutePath.kDouyinFeed),
     HomeAction.hongguo => AppNavigator.toNamed<void>(RoutePath.kHongguo),
+    HomeAction.bilibili => AppNavigator.toNamed<void>(RoutePath.kBilibili),
   };
 }
 
-/// The home actions shown with [multiView] on or off. The Douyin and
-/// Hongguo gateways ship on Android only, so their entries hide elsewhere;
-/// [android] overrides the platform check in tests.
+/// The home actions shown with [multiView] on or off. The Douyin, Hongguo
+/// and Bilibili gateways ship on Android only, so their entries hide
+/// elsewhere; [android] overrides the platform check in tests.
 List<HomeAction> homeActions({required bool multiView, bool? android}) => [
   for (final action in HomeAction.values)
     if ((action != HomeAction.multiview || multiView) &&
-        ((android ?? Platform.isAndroid) || (action != HomeAction.douyinFeed && action != HomeAction.hongguo)))
+        ((android ?? Platform.isAndroid) ||
+            (action != HomeAction.douyinFeed && action != HomeAction.hongguo && action != HomeAction.bilibili)))
       action,
 ];
 

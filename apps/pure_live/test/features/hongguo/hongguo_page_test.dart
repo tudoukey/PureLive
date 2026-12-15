@@ -52,6 +52,7 @@ void main() {
       HomeAction.openLink,
       HomeAction.douyinFeed,
       HomeAction.hongguo,
+      HomeAction.bilibili,
     ]);
     expect(homeActions(multiView: true, android: false), [
       HomeAction.search,

@@ -22,6 +22,14 @@ void _addVideoSettings(_Catalog c) {
       when: _android,
     )
     ..link(
+      'bilibili_vod',
+      'bilibili_vod_title',
+      AppIcons.vodCatalog,
+      route: RoutePath.kBilibili,
+      keywords: ['B站', '哔哩哔哩', '点播', 'bilibili', 'vod'],
+      when: _android,
+    )
+    ..link(
       'playback_hud',
       'playback_hud_title',
       AppIcons.settingsVideo,

@@ -1055,6 +1055,164 @@ impl BiliClient {
         Ok(())
     }
 
+    /// One UP's uploaded videos, newest first (WBI signed).
+    pub async fn up_videos(&self, mid: i64, page: i32) -> Result<(Vec<BiliVideo>, bool), String> {
+        if mid <= 0 {
+            return Err("缺少 UP 主编号".to_string());
+        }
+        let pn = page.max(1);
+        let p = BTreeMap::from([
+            ("mid".into(), mid.to_string()),
+            ("pn".into(), pn.to_string()),
+            ("ps".into(), "30".into()),
+            ("order".into(), "pubdate".into()),
+        ]);
+        let referer = format!("https://space.bilibili.com/{}/video", mid);
+        let data = self.get_api(BASE_URL, "/x/space/wbi/arc/search", p, true, &referer).await?;
+        let count = flex_i64(data.pointer("/page/count"));
+        let size = flex_i64(data.pointer("/page/ps")).max(1);
+        let list: Vec<BiliVideo> = data
+            .pointer("/list/vlist")
+            .and_then(|v| v.as_array())
+            .cloned()
+            .unwrap_or_default()
+            .into_iter()
+            .filter_map(|it| {
+                let bvid = str_field(&it, "bvid");
+                if bvid.is_empty() {
+                    return None;
+                }
+                Some(BiliVideo {
+                    aid: flex_i64(it.get("aid")),
+                    bvid,
+                    cid: 0,
+                    title: clean_html(&str_field(&it, "title")),
+                    cover: norm_img(&str_field(&it, "pic")),
+                    duration_ms: parse_clock_ms(&str_field(&it, "length")),
+                    pub_date: flex_i64(it.get("created")) * 1000,
+                    pub_text: String::new(),
+                    author: str_field(&it, "author"),
+                    author_mid: flex_i64(it.get("mid")),
+                    avatar: String::new(),
+                    view: flex_i64(it.get("play")),
+                    danmaku: flex_i64(it.get("video_review")),
+                    reply: flex_i64(it.get("comment")),
+                    like: 0,
+                    coin: 0,
+                    favorite: 0,
+                    share: 0,
+                    desc: clean_html(&str_field(&it, "description")),
+                    tname: String::new(),
+                    rcmd_reason: String::new(),
+                })
+            })
+            .collect();
+        let has_more = !list.is_empty() && (i64::from(pn) * size) < count;
+        Ok((list, has_more))
+    }
+
+    /// The signed-in account's default favourites folder, one page.
+    pub async fn favorites(&self, page: i32) -> Result<(Vec<BiliVideo>, bool), String> {
+        if !self.logged_in() {
+            return Err("请先登录 B 站账号".to_string());
+        }
+        let mut mid = self.current_account().mid;
+        if mid <= 0 {
+            let data = self.get_api(BASE_URL, "/x/web-interface/nav", BTreeMap::new(), false, DEFAULT_REFERER).await?;
+            mid = flex_i64(data.get("mid"));
+        }
+        if mid <= 0 {
+            return Err("请重新登录 B 站账号".to_string());
+        }
+        let folders = self
+            .get_api(
+                BASE_URL,
+                "/x/v3/fav/folder/created/list-all",
+                BTreeMap::from([("up_mid".into(), mid.to_string())]),
+                false,
+                DEFAULT_REFERER,
+            )
+            .await?;
+        let folder = folders
+            .get("list")
+            .and_then(Value::as_array)
+            .and_then(|list| {
+                list.iter()
+                    .find(|f| flex_i64(f.get("attr")) == 0)
+                    .or_else(|| list.first())
+            })
+            .ok_or("没有可用的 B 站收藏夹")?;
+        let media_id = flex_i64(folder.get("id"));
+        if media_id <= 0 {
+            return Err("没有可用的 B 站收藏夹".to_string());
+        }
+        let p = BTreeMap::from([
+            ("media_id".into(), media_id.to_string()),
+            ("pn".into(), page.max(1).to_string()),
+            ("ps".into(), "20".into()),
+            ("platform".into(), "web".into()),
+        ]);
+        let data = self.get_api(BASE_URL, "/x/v3/fav/resource/list", p, false, DEFAULT_REFERER).await?;
+        let has_more = data.get("has_more").and_then(|v| v.as_bool()).unwrap_or(false);
+        let list: Vec<BiliVideo> = data
+            .get("medias")
+            .and_then(|v| v.as_array())
+            .cloned()
+            .unwrap_or_default()
+            .into_iter()
+            .filter_map(|it| {
+                let bvid = str_field(&it, "bvid");
+                if bvid.is_empty() {
+                    return None;
+                }
+                let upper = it.get("upper").unwrap_or(&Value::Null);
+                let cnt = it.get("cnt_info").unwrap_or(&Value::Null);
+                let pub_secs = flex_i64(it.get("pubtime")).max(flex_i64(it.get("fav_time")));
+                Some(BiliVideo {
+                    aid: flex_i64(it.get("id")),
+                    bvid,
+                    cid: 0,
+                    title: clean_html(&str_field(&it, "title")),
+                    cover: norm_img(&str_field(&it, "cover")),
+                    duration_ms: flex_i64(it.get("duration")) * 1000,
+                    pub_date: pub_secs * 1000,
+                    pub_text: String::new(),
+                    author: str_field(upper, "name"),
+                    author_mid: flex_i64(upper.get("mid")),
+                    avatar: norm_img(&str_field(upper, "face")),
+                    view: flex_i64(cnt.get("play")),
+                    danmaku: flex_i64(cnt.get("danmaku")),
+                    reply: 0,
+                    like: 0,
+                    coin: 0,
+                    favorite: flex_i64(cnt.get("collect")),
+                    share: 0,
+                    desc: clean_html(&str_field(&it, "intro")),
+                    tname: String::new(),
+                    rcmd_reason: String::new(),
+                })
+            })
+            .collect();
+        let has_more = has_more && !list.is_empty();
+        Ok((list, has_more))
+    }
+
+    /// The signed-in account's watch-later list.
+    pub async fn watch_later_list(&self) -> Result<Vec<BiliVideo>, String> {
+        if !self.logged_in() {
+            return Err("请先登录 B 站账号".to_string());
+        }
+        let data = self.get_api(BASE_URL, "/x/v2/history/toview/web", BTreeMap::new(), false, DEFAULT_REFERER).await?;
+        Ok(data
+            .get("list")
+            .and_then(|v| v.as_array())
+            .cloned()
+            .unwrap_or_default()
+            .into_iter()
+            .filter_map(|it| parse_raw_video(&it))
+            .collect())
+    }
+
     pub async fn live_recommend(&self, page: i32) -> Result<(Vec<BiliLiveRoom>, bool), String> {
         let endpoint = if page <= 1 {
             "/xlive/web-interface/v1/webMain/getList"

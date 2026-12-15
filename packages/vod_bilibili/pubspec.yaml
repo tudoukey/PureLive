@@ -1,0 +1,16 @@
+name: vod_bilibili
+description: Bilibili on-demand client for SwipeWorld — Dart client for the local rust-core gateway (recommend, partitions, popular, ranking, search, detail, DASH playback proxy, danmaku, comments, QR login, interactions, UP videos, favourites, watch later).
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.0
+
+resolution: workspace
+
+dependencies:
+  meta: ^1.19.0
+
+dev_dependencies:
+  test: ^1.33.0
+  very_good_analysis: ^11.0.0

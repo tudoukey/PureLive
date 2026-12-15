@@ -104,6 +104,9 @@ abstract final class RoutePath {
   /// Hongguo short dramas (local hg-bridge gateway, Android only).
   static const kHongguo = '/hongguo';
 
+  /// Bilibili on-demand videos (local rust-core gateway, Android only).
+  static const kBilibili = '/bilibili';
+
   /// Official Douyu videos and replay sessions.
   static const kDouyuVod = '/douyu_vod';
 

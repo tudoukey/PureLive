@@ -27,6 +27,21 @@ abstract final class AppIcons {
 
   /// Seek ten seconds forwards in on-demand playback.
   static const IconData vodForward = Icons.forward_10;
+
+  /// Like a Bilibili video.
+  static const IconData biliLike = Icons.thumb_up_outlined;
+
+  /// Give a Bilibili video a coin.
+  static const IconData biliCoin = Icons.toll_outlined;
+
+  /// Favourite a Bilibili video.
+  static const IconData biliFavorite = Icons.star_outline_rounded;
+
+  /// Watch a Bilibili video later.
+  static const IconData biliWatchLater = Icons.watch_later_outlined;
+
+  /// Triple a Bilibili video (like, coin, favourite).
+  static const IconData biliTriple = Icons.bolt_outlined;
   // ---- the home shell (docs/A-界面设计/A06-首页和全局/A06.1-手机首页, U.3b) ----
 
   /// The home destination "关注".

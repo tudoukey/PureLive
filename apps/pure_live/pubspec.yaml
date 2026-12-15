@@ -103,6 +103,7 @@ dependencies:
   tray_manager: ^0.9.1
   # CC's official entries open in the browser (3.x AppNavigator.toCategoryDetail).
   url_launcher: ^6.3.3
+  vod_bilibili: any
   vod_douyin: any
   vod_hongguo: any
   # 3.x's install folders from the uninstall entries (the 3.x data import)
