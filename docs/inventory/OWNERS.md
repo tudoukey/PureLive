@@ -6,7 +6,7 @@
 
 路径规则按 OWNERS.toml 里的顺序第一条匹配的生效，所以一条目录规则只管前面的规则没拿走的文件。本页只随归属表、设置、来源和通道变化，加删代码文件不用重新生成。
 
-路径规则 279 条；设置 357 个（分节默认 24 条、单独指定 120 个）；来源 35 个；通道 26 个。
+路径规则 281 条；设置 357 个（分节默认 24 条、单独指定 120 个）；来源 35 个；通道 26 个。
 
 | 子分类 | 路径规则 | 设置 | 播放 | 弹幕 | 通道 |
 |---|---:|---:|---:|---:|---:|
@@ -70,7 +70,7 @@
 | K02 登录状态 | 1 | 5 |  |  |  |
 | L01 网络电视 | 4 | 8 | 1 |  | 1 |
 | L02 节目单和回看 | 3 |  |  |  |  |
-| L03 点播和音乐 | 12 |  |  |  |  |
+| L03 点播和音乐 | 14 |  |  |  |  |
 | N01 多画面 | 1 | 1 |  |  |  |
 | N02 投屏 | 4 | 1 |  |  | 2 |
 | O01 通知和前台服务 | 8 | 6 |  |  | 4 |
@@ -391,7 +391,7 @@
 
 ## L03 点播和音乐
 
-- 代码：`apps/pure_live/linux/runner/public_guest.*`、`apps/pure_live/lib/app/video_catalog.dart`、`apps/pure_live/lib/platform/public_guest.dart`、`apps/pure_live/lib/platform/public_guest_transport.dart`、`apps/pure_live/android/**/PublicGuestTransport.kt`、`apps/pure_live/tool/public_guest_probe.dart`、`apps/pure_live/android/app/src/main/kotlin/com/tudoukey/swipeworld/PublicGuestPagePolicy.kt`、`apps/pure_live/lib/features/video_catalog/`、`apps/pure_live/lib/features/douyin_feed/`、`apps/pure_live/lib/shared/video_catalog/`、`packages/live_vod/`、`packages/vod_douyin/`
+- 代码：`apps/pure_live/linux/runner/public_guest.*`、`apps/pure_live/lib/app/video_catalog.dart`、`apps/pure_live/lib/platform/public_guest.dart`、`apps/pure_live/lib/platform/public_guest_transport.dart`、`apps/pure_live/android/**/PublicGuestTransport.kt`、`apps/pure_live/tool/public_guest_probe.dart`、`apps/pure_live/android/app/src/main/kotlin/com/tudoukey/swipeworld/PublicGuestPagePolicy.kt`、`apps/pure_live/lib/features/video_catalog/`、`apps/pure_live/lib/features/douyin_feed/`、`apps/pure_live/lib/shared/video_catalog/`、`packages/live_vod/`、`packages/vod_douyin/`、`apps/pure_live/lib/features/hongguo/`、`packages/vod_hongguo/`
 
 ## N01 多画面
 

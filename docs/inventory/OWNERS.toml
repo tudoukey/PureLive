@@ -291,6 +291,8 @@ path = [
   { glob = "apps/pure_live/lib/shared/video_catalog/", sub = "L03" },
   { glob = "packages/live_vod/", sub = "L03" },
   { glob = "packages/vod_douyin/", sub = "L03" },
+  { glob = "apps/pure_live/lib/features/hongguo/", sub = "L03" },
+  { glob = "packages/vod_hongguo/", sub = "L03" },
 
   # ---- tools ----
   { glob = "tools/brotli/", sub = "Q01" },

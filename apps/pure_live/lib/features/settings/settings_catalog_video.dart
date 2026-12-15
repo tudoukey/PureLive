@@ -11,6 +11,15 @@ void _addVideoSettings(_Catalog c) {
       AppIcons.vodCatalog,
       route: RoutePath.kDouyinFeed,
       keywords: ['抖音', '短视频', 'douyin', 'shorts'],
+      when: _android,
+    )
+    ..link(
+      'hongguo',
+      'hongguo_title',
+      AppIcons.vodCatalog,
+      route: RoutePath.kHongguo,
+      keywords: ['红果', '短剧', 'hongguo', 'drama'],
+      when: _android,
     )
     ..link(
       'playback_hud',
