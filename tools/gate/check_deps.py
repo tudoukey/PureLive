@@ -31,6 +31,8 @@ ALLOWED = {
     'packages/vod_douyin': set(),
     # Hongguo VOD gateway client (stage 2): standalone, no live_* deps.
     'packages/vod_hongguo': set(),
+    # Bilibili VOD gateway client (stage 3): standalone, no live_* deps.
+    'packages/vod_bilibili': set(),
     'apps/pure_live': {
         'live_ui', 'live_media', 'live_player', 'live_record', 'live_danmaku', 'live_iptv', 'live_store', 'live_core',
         'live_net', 'live_cast', 'live_vod',
@@ -44,7 +46,7 @@ ALLOWED = {
 PURE_DART = {
     'packages/live_net', 'packages/live_core', 'packages/live_danmaku', 'packages/live_iptv', 'packages/live_media',
     'packages/live_record', 'packages/live_cast', 'packages/live_store', 'packages/live_vod', 'packages/vod_douyin',
-    'packages/vod_hongguo',
+    'packages/vod_hongguo', 'packages/vod_bilibili',
     'tools/live_cli',
     'tools/check_latest',
 }

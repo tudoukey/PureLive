@@ -180,6 +180,9 @@ fn build_router(state: AppState) -> Router {
         .route("/api/bili/auth/poll", get(handle_bili_auth_poll))
         .route("/api/bili/auth/logout", post(handle_bili_auth_logout))
         .route("/api/bili/interact", post(handle_bili_interact))
+        .route("/api/bili/up", get(handle_bili_up))
+        .route("/api/bili/favorites", get(handle_bili_favorites))
+        .route("/api/bili/watchlater", get(handle_bili_watch_later))
         .route("/api/bili/live/recommend", get(handle_bili_live_recommend))
         .route("/api/bili/live/play", post(handle_bili_live_play))
         // Hongguo proxy to slim Go bridge
@@ -958,6 +961,34 @@ struct BiliInteractReq {
 async fn handle_bili_interact(State(st): State<AppState>, Json(req): Json<BiliInteractReq>) -> Response {
     match st.bili.interact(&req.action, req.bvid.trim(), req.aid, req.like).await {
         Ok(rel) => Json(json!({ "ok": true, "relation": rel })).into_response(),
+        Err(e) => err_json(StatusCode::BAD_GATEWAY, e),
+    }
+}
+
+#[derive(Deserialize)]
+struct BiliUpQuery {
+    mid: i64,
+    #[serde(default)]
+    page: i32,
+}
+
+async fn handle_bili_up(State(st): State<AppState>, Query(q): Query<BiliUpQuery>) -> Response {
+    match st.bili.up_videos(q.mid, q.page).await {
+        Ok((items, has_more)) => Json(json!({ "items": items, "hasMore": has_more })).into_response(),
+        Err(e) => err_json(StatusCode::BAD_GATEWAY, e),
+    }
+}
+
+async fn handle_bili_favorites(State(st): State<AppState>, Query(q): Query<PageQuery>) -> Response {
+    match st.bili.favorites(q.page).await {
+        Ok((items, has_more)) => Json(json!({ "items": items, "hasMore": has_more })).into_response(),
+        Err(e) => err_json(StatusCode::BAD_GATEWAY, e),
+    }
+}
+
+async fn handle_bili_watch_later(State(st): State<AppState>) -> Response {
+    match st.bili.watch_later_list().await {
+        Ok(items) => Json(json!({ "items": items, "hasMore": false })).into_response(),
         Err(e) => err_json(StatusCode::BAD_GATEWAY, e),
     }
 }
