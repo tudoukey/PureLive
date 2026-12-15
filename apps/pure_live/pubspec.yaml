@@ -104,6 +104,7 @@ dependencies:
   # CC's official entries open in the browser (3.x AppNavigator.toCategoryDetail).
   url_launcher: ^6.3.3
   vod_douyin: any
+  vod_hongguo: any
   # 3.x's install folders from the uninstall entries (the 3.x data import)
   # and the Windows start-up entry.
   win32_registry: ^3.0.3
