@@ -19,13 +19,13 @@ val hasReleaseSigning = listOf("keyAlias", "keyPassword", "storePassword").all {
     !keystoreProperties.getProperty(it).isNullOrBlank()
 } && releaseStoreFile?.isFile == true
 val requireReleaseSigning =
-    providers.gradleProperty("pureLive.requireReleaseSigning").orNull.toBoolean()
+    providers.gradleProperty("swipeWorld.requireReleaseSigning").orNull.toBoolean()
 if (requireReleaseSigning && !hasReleaseSigning) {
     throw GradleException("Release signing is required but android/key.properties is incomplete.")
 }
 
 extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
-    namespace = "com.mystyle.purelive"
+    namespace = "com.tudoukey.swipeworld"
     buildFeatures {
         buildConfig = true
     }
@@ -43,14 +43,14 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
         targetCompatibility = JavaVersion.VERSION_17
     }
     defaultConfig {
-        // 3.x's id: the release build installs over 3.x and keeps its data (M15).
-        applicationId = "com.mystyle.purelive"
+        // SwipeWorld's own id (刷界自有版): installs beside upstream Pure Live, not over it.
+        applicationId = "com.tudoukey.swipeworld"
         // 3.x's floor (its FFmpeg bundle needs API 26; M8 keeps that engine).
         minSdk = 26
         targetSdk = 37
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["appLabel"] = "纯粹直播"
+        manifestPlaceholders["appLabel"] = "刷界"
     }
 
     signingConfigs {
@@ -79,17 +79,17 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
                 file("proguard-rules.pro"),
             )
         }
-        // Development builds live next to the user's 3.x install and never
+        // Development builds live next to the release install and never
         // touch it or its data: own id, own name.
         debug {
-            applicationIdSuffix = ".v4dev"
-            manifestPlaceholders["appLabel"] = "纯粹直播 v4dev"
+            applicationIdSuffix = ".dev"
+            manifestPlaceholders["appLabel"] = "刷界 dev"
             isMinifyEnabled = false
             isShrinkResources = false
         }
         maybeCreate("profile").apply {
-            applicationIdSuffix = ".v4dev"
-            manifestPlaceholders["appLabel"] = "纯粹直播 v4dev"
+            applicationIdSuffix = ".dev"
+            manifestPlaceholders["appLabel"] = "刷界 dev"
         }
     }
 }

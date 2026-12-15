@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/Y-发布和运营/Y03-发布说明和README/readme/banner-en.jpg" alt="Pure Live" width="100%">
+  <img src="docs/Y-发布和运营/Y03-发布说明和README/readme/banner-en.jpg" alt="SwipeWorld" width="100%">
 </p>
 
-<h1 align="center">Pure Live</h1>
+<h1 align="center">SwipeWorld</h1>
 
 <p align="center"><a href="README.md">简体中文</a> · <b>English</b></p>
 
@@ -12,15 +12,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/wzgrx/PureLive/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/wzgrx/PureLive?include_prereleases&label=release&color=2e6fe0"></a>
-  <a href="https://github.com/wzgrx/PureLive/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/wzgrx/PureLive/total?label=downloads&color=2e6fe0"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/wzgrx/PureLive?label=license&color=555"></a>
+  <a href="https://github.com/tudoukey/SwipeWorld/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/tudoukey/SwipeWorld?include_prereleases&label=release&color=2e6fe0"></a>
+  <a href="https://github.com/tudoukey/SwipeWorld/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/tudoukey/SwipeWorld/total?label=downloads&color=2e6fe0"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/tudoukey/SwipeWorld?label=license&color=555"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/wzgrx/PureLive/releases/tag/v6.0.0%2B6000"><b>Download v6.0.0 (Build 6000 · Pre-release)</b></a>
-  &nbsp;·&nbsp; <a href="https://github.com/wzgrx/PureLive/releases">All Releases</a>
-  &nbsp;·&nbsp; <a href="https://github.com/wzgrx/PureLive/issues/353">Notice</a>
+  <a href="https://github.com/tudoukey/SwipeWorld/releases/tag/v6.0.0%2B6000"><b>Download v6.0.0 (Build 6000 · Pre-release)</b></a>
+  &nbsp;·&nbsp; <a href="https://github.com/tudoukey/SwipeWorld/releases">All Releases</a>
+  &nbsp;·&nbsp; <a href="https://github.com/tudoukey/SwipeWorld/issues">Issues</a>
   &nbsp;·&nbsp; <a href="#features">Features</a>
   &nbsp;·&nbsp; <a href="#supported-platforms">Platforms</a>
   &nbsp;·&nbsp; <a href="#building-from-source">Build</a>
@@ -28,26 +28,17 @@
 
 ---
 
-## Maintenance notice (2026-12-11 · Effective from v6.0)
+## About this fork
 
-> **Please read before opening an issue or PR (pinned at [Issue #353](https://github.com/wzgrx/PureLive/issues/353)):**
-> 1. **Bug reports (latest v6.0+ only, version + logs required)**: Maintenance is now focused primarily on **stability and bug fixes**. Only bug reports reproduced on the [latest v6.0+ release](https://github.com/wzgrx/PureLive/releases) are accepted, and **both the exact app version (`Settings → About & Updates`) and logs (`Settings → General & Network → Advanced Diagnostics → Logs`) are mandatory** — reports without version or logs will be closed without processing. Legacy pre-6.0 issues have been cleared.
-> 2. **Feature requests & UI changes**: Because excessive conflicting feature requests previously made maintenance unsustainable, feature/UI updates are considered on a **1+ month** cadence at earliest, and idea-only feature issues are no longer accepted.
-> 3. **New features require a complete, reviewable AI-authored PR**:
->    - Complete both UI design and full code implementation yourself and submit a reviewable PR for maintainer review.
->    - Both UI design and code implementation must use **Opus 5.5 high or higher**, declaring the exact model, version, reasoning effort, and usage.
->    - Include UI design notes, before/after screenshots, and layout/state verification for any UI change (or state no UI change).
->    - Provide full code, regression tests, full gate results (`bash tools/gate/gate.sh --all`), real-platform verification, default settings, upgrade compatibility, and maintenance cost notes.
->    - Idea-only requests, mockups, or partial work are not accepted; model declarations do not substitute for quality acceptance and do not guarantee scheduling or merge.
->    - The model requirement applies to new-feature PRs; bug fixes, stability fixes, and docs follow standard [CONTRIBUTING.md](CONTRIBUTING.md) rules.
->
-> See [MAINTENANCE.md](MAINTENANCE.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+SwipeWorld is a fork of upstream [wzgrx/PureLive](https://github.com/wzgrx/PureLive) (Pure Live), aligned with upstream v6.0.0+6000 for its first release. The app is renamed to SwipeWorld (刷界), the package id is `com.tudoukey.swipeworld`, and in-app updates point to this repository, [tudoukey/SwipeWorld](https://github.com/tudoukey/SwipeWorld). The upstream icon is retained for now.
+
+Release signing is bring-your-own: place `key.properties` and your keystore in `apps/pure_live/android/` (never commit them); without them release builds are debug-signed and only fit for self-testing. Debug/profile builds use the `.dev` package suffix and install alongside the release.
 
 ---
 
-## About Pure Live & the v6.0 Progressive UI Overhaul
+## About SwipeWorld & the v6.0 Progressive UI Overhaul
 
-Pure Live aggregates 34 domestic and international live-streaming platforms plus custom IPTV playlists into one native client powered by `mpv` and SQLite.
+SwipeWorld aggregates 34 domestic and international live-streaming platforms plus custom IPTV playlists into one native client powered by `mpv` and SQLite.
 
 **v6.0.0 (Pre-release)** preserves 100% of 5.x playback, danmaku, recording, backup and upgrade compatibility while delivering a 4-wave progressive UI redesign across **Phone, Tablet, Desktop, and Android TV**:
 
@@ -134,7 +125,7 @@ Pure Live aggregates 34 domestic and international live-streaming platforms plus
 
 5.7.0 upgrades Flutter/Dart, build tools and playback/recording kernels, adapts the split UI packages and window APIs, and fixes Android static-JNI initialization and Windows cold-start content refresh. It integrates saved room queues and rotation, optional long-press room switching, TV dual view, foreground appointments, public CHZZK VOD and live cache rewind. New optional controls remain off by default. Rewind covers the continuous range still held in memory; appointments require the app running in the foreground. Unverified original-device and account reports remain tracked.
 
-> Since 5.0.0 the project lives in this standalone repository, [wzgrx/PureLive](https://github.com/wzgrx/PureLive). The old [wzgrx/pure_live](https://github.com/wzgrx/pure_live) (a fork of [liuchuancong/pure_live](https://github.com/liuchuancong/pure_live)) is kept; devices running 3.x or 4.x still get update prompts and download new versions from here.
+> Since 5.0.0 upstream lives in the standalone repository [wzgrx/PureLive](https://github.com/wzgrx/PureLive). The old [wzgrx/pure_live](https://github.com/wzgrx/pure_live) (a fork of [liuchuancong/pure_live](https://github.com/liuchuancong/pure_live)) is kept; devices running upstream 3.x or 4.x still get upstream update prompts.
 
 5.7.2 prioritizes crash, input-focus, Windows IME, TV replay controls, interrupted recording recovery, Douyu batch/HEVC, Douyin URL and chat-backlog fixes. It reuses bounded HLS prefetch for overseas live playback and improves isolated visitor initialization. Feature requests are deferred for this release; original-device and account gaps remain explicit.
 
@@ -291,11 +282,11 @@ Accessing international platforms from mainland China usually needs a proxy, whi
 |---|:---:|:---:|---|:---:|---|
 | IPTV | ✓ | — | Local channels | Playlist groups | — |
 
-Platforms without danmaku either have no public chat API or require sign-in or signatures; Xiaohongshu and Weibo Live can only follow a single broadcast, not a streamer. Platform APIs change often; if something stops working, please report it in [Issues](https://github.com/wzgrx/PureLive/issues).
+Platforms without danmaku either have no public chat API or require sign-in or signatures; Xiaohongshu and Weibo Live can only follow a single broadcast, not a streamer. Platform APIs change often; if something stops working, please report it in [Issues](https://github.com/tudoukey/SwipeWorld/issues).
 
 ## Download and install
 
-Download packages from [Releases](https://github.com/wzgrx/PureLive/releases) (latest pre-release: **[v6.0.0+6000](https://github.com/wzgrx/PureLive/releases/tag/v6.0.0%2B6000)** with `SHA256SUMS.txt`):
+Download packages from [Releases](https://github.com/tudoukey/SwipeWorld/releases) (latest pre-release: **[v6.0.0+6000](https://github.com/tudoukey/SwipeWorld/releases/tag/v6.0.0%2B6000)** with `SHA256SUMS.txt`):
 
 | Platform | Requirement | Package |
 |---|---|---|
@@ -321,8 +312,8 @@ Direct workspace dependencies use current official versions. Six transitive pack
 You need Flutter on Linux or Windows. Toolchain versions are pinned in [`toolchain.env`](toolchain.env) (Flutter 3.50.1, Dart 3.14.0, Gradle 9.9.3, AGP 9.5.3, Kotlin 2.4.21, JDK 27, Android SDK 37.2, build-tools 37.0.0, platform-tools 37.0.3, cmdline-tools 23.0, NDK 30.0.16248370, CMake 4.1.2); upgrade them there only (the Android build reads compileSdk, build-tools, NDK and CMake from it).
 
 ```bash
-git clone https://github.com/wzgrx/PureLive.git
-cd PureLive
+git clone https://github.com/tudoukey/SwipeWorld.git
+cd SwipeWorld
 
 # 1. Environment: install the toolchain from toolchain.env and source an env script before each build
 #    (example paths, use your own)
@@ -347,7 +338,7 @@ flutter build apk --release --split-per-abi
 - **Windows**: with Flutter, Visual Studio (Desktop development with C++) and NuGet 8.0.0 on Windows, run `pwsh tools/release/package_windows.ps1` for the portable ZIP and the Inno Setup 7.1.1 installer.
 - **Linux**: install `clang cmake ninja-build pkg-config libgtk-3-dev` and run `bash tools/release/package_linux.sh` for `linux-x64.tar.gz`.
 - Signing keys are not in the repository: without `apps/pure_live/android/key.properties`, release builds are signed with the debug key.
-- Debug and profile builds use the package name suffix `.v4dev` and the name “纯粹直播 v4dev”, so they install alongside the release.
+- Debug and profile builds use the package name suffix `.dev` and the name “刷界 dev”, so they install alongside the release.
 - Run the gate before committing: `bash tools/gate/gate.sh --all` checks formatting, package dependency direction, `dart analyze` and all tests, and must print `gate: passed`. While working on one package, `bash tools/gate/gate.sh` is enough.
 
 ## Project structure
@@ -386,9 +377,9 @@ Plans and progress: [docs/PLAN.md](docs/PLAN.md); UI design: [docs/specs/UI.md](
 
 ## Feedback and contributing
 
-- **Bug reports (v6.0+ latest only, version & logs mandatory)**: Use [Bug report](https://github.com/wzgrx/PureLive/issues/new?template=1-bug.yml), [Platform broken](https://github.com/wzgrx/PureLive/issues/new?template=2-platform.yml), or [Translation](https://github.com/wzgrx/PureLive/issues/new?template=4-translation.yml). Reports without exact version or logs are closed without processing.
+- **Bug reports (v6.0+ latest only, version & logs mandatory)**: Use [Bug report](https://github.com/tudoukey/SwipeWorld/issues/new?template=1-bug.yml), [Platform broken](https://github.com/tudoukey/SwipeWorld/issues/new?template=2-platform.yml), or [Translation](https://github.com/tudoukey/SwipeWorld/issues/new?template=4-translation.yml). Reports without exact version or logs are closed without processing.
 - **New feature / UI PRs**: Idea-only requests are not accepted. Read [MAINTENANCE.md](MAINTENANCE.md) and [CONTRIBUTING.md](CONTRIBUTING.md), complete UI design & code using **Opus 5.5 high or higher** with full declarations, before/after screenshots, regression tests, `bash tools/gate/gate.sh --all`, and real-platform verification.
-- **Security**: Report privately via [Security Advisory](https://github.com/wzgrx/PureLive/security/advisories/new) (see [SECURITY.md](SECURITY.md)).
+- **Security**: Report privately via [Security Advisory](https://github.com/tudoukey/SwipeWorld/security/advisories/new) (see [SECURITY.md](SECURITY.md)).
 
 ## License
 
@@ -396,11 +387,11 @@ Released under the [GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE).
 
 Third-party components are used under their own licenses, listed on the app's About page.
 
-This project derives from [liuchuancong/pure_live](https://github.com/liuchuancong/pure_live) (also AGPL-3.0); thanks to the original author and all contributors. Since 5.0.0 development continues in this standalone repository, with history starting at that version; earlier history is kept in [wzgrx/pure_live](https://github.com/wzgrx/pure_live).
+SwipeWorld is a fork of [wzgrx/PureLive](https://github.com/wzgrx/PureLive) (Pure Live), which derives from [liuchuancong/pure_live](https://github.com/liuchuancong/pure_live) (also AGPL-3.0); thanks to the original author and all contributors. Earlier history is kept in [wzgrx/pure_live](https://github.com/wzgrx/pure_live).
 
 ## Disclaimer
 
-- Pure Live is only a player. It provides no live content and stores or relays none on any server. Video, danmaku, covers and other content belong to the platforms and streamers.
+- SwipeWorld is only a player. It provides no live content and stores or relays none on any server. Video, danmaku, covers and other content belong to the platforms and streamers.
 - Recordings stay on your own device; please use them for personal viewing only and respect the rights of streamers and platforms.
 - This project is for learning and technical exchange. Follow the laws where you live and each platform's terms of service, and don't use it to infringe on others' rights.
 - Platform names and trademarks belong to their owners; this project is not affiliated with any of them.

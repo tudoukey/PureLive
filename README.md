@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/Y-发布和运营/Y03-发布说明和README/readme/banner.jpg" alt="纯粹直播 Pure Live" width="100%">
+  <img src="docs/Y-发布和运营/Y03-发布说明和README/readme/banner.jpg" alt="刷界 SwipeWorld" width="100%">
 </p>
 
-<h1 align="center">纯粹直播 Pure Live</h1>
+<h1 align="center">刷界 SwipeWorld</h1>
 
 <p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
 
@@ -12,15 +12,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/wzgrx/PureLive/releases"><img alt="最新版本" src="https://img.shields.io/github/v/release/wzgrx/PureLive?include_prereleases&label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=2e6fe0"></a>
-  <a href="https://github.com/wzgrx/PureLive/releases"><img alt="下载次数" src="https://img.shields.io/github/downloads/wzgrx/PureLive/total?label=%E4%B8%8B%E8%BD%BD&color=2e6fe0"></a>
-  <a href="LICENSE"><img alt="许可证" src="https://img.shields.io/github/license/wzgrx/PureLive?label=%E8%AE%B8%E5%8F%AF%E8%AF%81&color=555"></a>
+  <a href="https://github.com/tudoukey/SwipeWorld/releases"><img alt="最新版本" src="https://img.shields.io/github/v/release/tudoukey/SwipeWorld?include_prereleases&label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=2e6fe0"></a>
+  <a href="https://github.com/tudoukey/SwipeWorld/releases"><img alt="下载次数" src="https://img.shields.io/github/downloads/tudoukey/SwipeWorld/total?label=%E4%B8%8B%E8%BD%BD&color=2e6fe0"></a>
+  <a href="LICENSE"><img alt="许可证" src="https://img.shields.io/github/license/tudoukey/SwipeWorld?label=%E8%AE%B8%E5%8F%AF%E8%AF%81&color=555"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/wzgrx/PureLive/releases/tag/v6.0.0%2B6000"><b>下载 v6.0.0（构建 6000 · 测试版）</b></a>
-  &nbsp;·&nbsp; <a href="https://github.com/wzgrx/PureLive/releases">全部版本</a>
-  &nbsp;·&nbsp; <a href="https://github.com/wzgrx/PureLive/issues/353">维护公告</a>
+  <a href="https://github.com/tudoukey/SwipeWorld/releases/tag/v6.0.0%2B6000"><b>下载 v6.0.0（构建 6000 · 测试版）</b></a>
+  &nbsp;·&nbsp; <a href="https://github.com/tudoukey/SwipeWorld/releases">全部版本</a>
+  &nbsp;·&nbsp; <a href="https://github.com/tudoukey/SwipeWorld/issues">反馈</a>
   &nbsp;·&nbsp; <a href="#功能详解">功能</a>
   &nbsp;·&nbsp; <a href="#支持的平台">支持的平台</a>
   &nbsp;·&nbsp; <a href="#从源码构建">从源码构建</a>
@@ -28,26 +28,19 @@
 
 ---
 
-## 当前维护公告（2026-12-11 · v6.0 起生效）
+## 刷界自有版说明
 
-> **提交任何 Issue 或 PR 前请务必阅读（同步置顶见 [Issue #353](https://github.com/wzgrx/PureLive/issues/353)）**：
-> 1. **仅受理 6.0 最新版本 Bug 反馈（必填版本号 + 日志）**：现阶段主要维护**稳定性与 Bug 修复**。仅处理基于 [6.0 最新版本](https://github.com/wzgrx/PureLive/releases) 的 Bug 反馈，**必须写明完整版本号（`设置 → 关于与更新`）并附上运行日志（`设置 → 通用与网络 → 高级诊断 → 日志管理`）；缺少版本号或日志将不予处理，直接关闭**。旧版本历史 Issue 已统一清理关闭。
-> 2. **功能需求与 UI 改动收口说明**：此前版本因个人需求过多且相互冲突导致项目难以持续维护，功能与 UI 类更新一般**一个月以上**才会视情况考虑更新；**不再接受纯想法功能需求 Issue**。
-> 3. **新功能请自行使用 AI 完成后提交可审查 PR**：
->    - 需要新功能，请自行完成 UI 设计和代码实现后提交可审查的 PR，再由维护者后续审核。
->    - UI 设计与代码实现均须使用 **Opus 5.5 high 或更高规格 AI 模型**，并声明实际使用的模型、版本、推理档位和用途。
->    - 有界面变化须附设计说明、实现前后截图，以及受影响布局和状态的验证；无界面变化请说明。
->    - 提供完整代码、适当回归测试、完整门禁结果和实际平台验证材料，并说明设置默认值、升级兼容及维护成本。
->    - 不接受仅有想法、设计稿或半成品的功能开发请求。模型声明本身不等于质量验收，提交 PR 不保证排期或合并。
->    - 上述模型要求针对新功能 PR。维护范围内的 bug 修复、稳定性修复和文档贡献，继续按贡献规范审查。
->
-> 完整规范详见 [维护方针（MAINTENANCE.md）](MAINTENANCE.md) 和 [反馈与参与（CONTRIBUTING.md）](CONTRIBUTING.md)。
+刷界（SwipeWorld）是基于上游 [wzgrx/PureLive](https://github.com/wzgrx/PureLive)（纯粹直播）的自有 fork，首版与上游 v6.0.0+6000 对齐。应用名改为刷界 / SwipeWorld，包名改为 `com.tudoukey.swipeworld`，应用内更新源指向本仓库 [tudoukey/SwipeWorld](https://github.com/tudoukey/SwipeWorld)，不再更新回上游版。图标暂时保留上游图标，尚未更换。
+
+Release 签名需自备：把 `key.properties` 与 keystore 放在 `apps/pure_live/android/`（不要提交进 Git）；缺失时 release 包用调试密钥签名，仅适合自测。debug / profile 包名带 `.dev` 后缀、应用名「刷界 dev」，与正式版并存。
+
+上游维护公告与贡献规范见上游仓库；本仓库的 Issue 只受理刷界自有版的问题，反馈时请写明版本号并附日志（`设置 → 通用与网络 → 高级诊断 → 日志管理`）。
 
 ---
 
-## 关于纯粹直播与 v6.0 全端重构
+## 关于刷界与 v6.0 全端重构
 
-纯粹直播是一款开源跨平台第三方直播聚合播放器，将哔哩哔哩、斗鱼、虎牙、抖音、快手等国内平台，以及 Twitch、YouTube、SOOP 等海外平台与自定义 IPTV 直播源整合在同一个客户端内，统一提供关注、弹幕、录制、多画面、小窗与后台播放。
+刷界是一款开源跨平台第三方直播聚合播放器，将哔哩哔哩、斗鱼、虎牙、抖音、快手等国内平台，以及 Twitch、YouTube、SOOP 等海外平台与自定义 IPTV 直播源整合在同一个客户端内，统一提供关注、弹幕、录制、多画面、小窗与后台播放。
 
 **v6.0.0（测试版）** 在保留 5.x 全部稳定核心能力与数据无缝升级的基础上，完成了覆盖 **手机、平板、桌面端与 Android TV** 的四波渐进式全量 UI 重构：
 
@@ -136,7 +129,7 @@
 
 5.7.2优先修复多画面崩溃与输入焦点、中文输入法快捷键、电视回放遥控、录制尾段恢复、斗鱼批量刷新与HEVC识别、抖音链接和弹幕高峰积压，并增强海外HLS分段预取与小红书独立游客初始化。新增需求本轮暂缓，缺少原账号、原设备或同房样本的问题保留复验。
 
-> 从 5.0.0 起项目搬到这个独立仓库 [wzgrx/PureLive](https://github.com/wzgrx/PureLive)。原来的 [wzgrx/pure_live](https://github.com/wzgrx/pure_live)（[liuchuancong/pure_live](https://github.com/liuchuancong/pure_live) 的分支）保留不删，装着 3.x、4.x 的设备会照常收到更新提示并下载到这里的新版本。
+> 上游从 5.0.0 起搬到独立仓库 [wzgrx/PureLive](https://github.com/wzgrx/PureLive)。原来的 [wzgrx/pure_live](https://github.com/wzgrx/pure_live)（[liuchuancong/pure_live](https://github.com/liuchuancong/pure_live) 的分支）保留不删，装着上游 3.x、4.x 的设备会照常收到上游更新提示。
 
 5.7.3修复Linux音频输出回归与专家auto配置，恢复系统音频服务自动探测，并加入实际440Hz音频回路验证。
 
@@ -316,11 +309,11 @@
 |---|:---:|:---:|---|:---:|---|
 | 网络电视（IPTV） | 支持 | — | 本机频道 | 按播放列表分组 | — |
 
-说明：没有弹幕的几个平台，是平台不提供公开的聊天接口，或者需要登录、签名才能接入；小红书和微博直播只能关注某一场直播，不能按主播关注。平台接口时常变化，遇到打不开的请到 [Issues](https://github.com/wzgrx/PureLive/issues) 反馈。
+说明：没有弹幕的几个平台，是平台不提供公开的聊天接口，或者需要登录、签名才能接入；小红书和微博直播只能关注某一场直播，不能按主播关注。平台接口时常变化，遇到打不开的请到 [Issues](https://github.com/tudoukey/SwipeWorld/issues) 反馈。
 
 ## 下载和安装
 
-前往 [Releases](https://github.com/wzgrx/PureLive/releases) 下载对应平台安装包（当前最新测试版为 **[v6.0.0+6000](https://github.com/wzgrx/PureLive/releases/tag/v6.0.0%2B6000)**，均附 `SHA256SUMS.txt` 校验）：
+前往 [Releases](https://github.com/tudoukey/SwipeWorld/releases) 下载对应平台安装包（当前最新测试版为 **[v6.0.0+6000](https://github.com/tudoukey/SwipeWorld/releases/tag/v6.0.0%2B6000)**，均附 `SHA256SUMS.txt` 校验）：
 
 | 平台 | 系统要求 | 安装包 |
 |---|---|---|
@@ -352,8 +345,8 @@
 需要 Linux 或 Windows 上的 Flutter 环境。工具链的版本统一写在 [`toolchain.env`](toolchain.env)（Flutter 3.50.1、Dart 3.14.0、Gradle 9.9.3、AGP 9.5.3、Kotlin 2.4.21、JDK 27、Android SDK 37.2、build-tools 37.0.0、platform-tools 37.0.3、cmdline-tools 23.0、NDK 30.0.16248370、CMake 4.1.2），升级时只改这一处（Android 构建直接读取其中的 compileSdk、build-tools、NDK、CMake；Gradle、AGP 另见 Z01）。
 
 ```bash
-git clone https://github.com/wzgrx/PureLive.git
-cd PureLive
+git clone https://github.com/tudoukey/SwipeWorld.git
+cd SwipeWorld
 
 # 1. 环境：按 toolchain.env 装好工具链，写一个环境脚本，每次构建前 source 一下
 #    （下面是示例路径，换成你自己的）
@@ -378,7 +371,7 @@ flutter build apk --release --split-per-abi
 - **Windows**：在 Windows 上装好 Flutter、Visual Studio（C++ 桌面开发）和 NuGet 8.0.0，运行 `pwsh tools/release/package_windows.ps1`，得到便携 ZIP 和 Inno Setup 7.1.1 安装包。
 - **Linux**：装好 `clang cmake ninja-build pkg-config libgtk-3-dev`，运行 `bash tools/release/package_linux.sh`，得到 `linux-x64.tar.gz`。
 - 签名密钥不在仓库里：没有 `apps/pure_live/android/key.properties` 时，release 包用调试密钥签名。
-- debug 和 profile 包的包名带 `.v4dev`、应用名是“纯粹直播 v4dev”，和正式版互不影响，适合开发调试。
+- debug 和 profile 包的包名带 `.dev`、应用名是“刷界 dev”，和正式版互不影响，适合开发调试。
 - 提交前跑门禁：`bash tools/gate/gate.sh --all`，依次检查格式、包之间的依赖方向、`dart analyze` 和全部测试，输出 `gate: passed` 才算通过。开发中改了哪个包，只跑 `bash tools/gate/gate.sh` 即可。
 
 ## 项目结构
@@ -419,9 +412,9 @@ docs/                   开发计划、模块记录、界面设计和功能清�
 
 ## 反馈和参与
 
-- **Bug 反馈（仅受理 6.0 最新版，必填版本号与日志）**：前往 [Issues](https://github.com/wzgrx/PureLive/issues/new/choose) 选择 [问题反馈](https://github.com/wzgrx/PureLive/issues/new?template=1-bug.yml)、[直播平台失效](https://github.com/wzgrx/PureLive/issues/new?template=2-platform.yml) 或 [翻译和文字](https://github.com/wzgrx/PureLive/issues/new?template=4-translation.yml)。导出日志路径：`设置 → 通用与网络 → 高级诊断 → 日志管理`。**未填写版本号或未提供日志将不予处理，直接关闭。**
+- **Bug 反馈（仅受理 6.0 最新版，必填版本号与日志）**：前往 [Issues](https://github.com/tudoukey/SwipeWorld/issues/new/choose) 选择 [问题反馈](https://github.com/tudoukey/SwipeWorld/issues/new?template=1-bug.yml)、[直播平台失效](https://github.com/tudoukey/SwipeWorld/issues/new?template=2-platform.yml) 或 [翻译和文字](https://github.com/tudoukey/SwipeWorld/issues/new?template=4-translation.yml)。导出日志路径：`设置 → 通用与网络 → 高级诊断 → 日志管理`。**未填写版本号或未提供日志将不予处理，直接关闭。**
 - **新功能与 UI 改动 PR**：不接受纯想法、设计稿或半成品 Issue；请先完整阅读 [MAINTENANCE.md](MAINTENANCE.md) 与 [CONTRIBUTING.md](CONTRIBUTING.md)，使用 **Opus 5.5 high 或更高规格 AI 模型**自行完成 UI 设计与代码实现，附模型声明、前后截图、回归测试、完整门禁（`bash tools/gate/gate.sh --all`）与实测证据后提交可审查 PR。
-- **安全漏洞**：请勿公开提 Issue，通过 [Security Advisory](https://github.com/wzgrx/PureLive/security/advisories/new) 私密报告（见 [SECURITY.md](SECURITY.md)）。
+- **安全漏洞**：请勿公开提 Issue，通过 [Security Advisory](https://github.com/tudoukey/SwipeWorld/security/advisories/new) 私密报告（见 [SECURITY.md](SECURITY.md)）。
 
 ## 开源许可
 
@@ -429,11 +422,11 @@ docs/                   开发计划、模块记录、界面设计和功能清�
 
 应用用到的第三方组件按各自的许可证使用，可以在应用的“关于”页查看。
 
-本项目源自 [liuchuancong/pure_live](https://github.com/liuchuancong/pure_live)（同为 AGPL-3.0），感谢原作者和所有贡献者。5.0.0 起在这个独立仓库继续开发，代码历史从这一版开始；之前的历史保留在 [wzgrx/pure_live](https://github.com/wzgrx/pure_live)。
+刷界 fork 自 [wzgrx/PureLive](https://github.com/wzgrx/PureLive)（纯粹直播），其源头为 [liuchuancong/pure_live](https://github.com/liuchuancong/pure_live)（同为 AGPL-3.0），感谢原作者和所有贡献者。更早的历史保留在 [wzgrx/pure_live](https://github.com/wzgrx/pure_live)。
 
 ## 免责声明
 
-- 纯粹直播只是一个播放工具，本身不提供任何直播内容，也不在任何服务器上存储或转发直播内容。直播画面、弹幕、封面等内容的版权归各直播平台和主播所有。
+- 刷界只是一个播放工具，本身不提供任何直播内容，也不在任何服务器上存储或转发直播内容。直播画面、弹幕、封面等内容的版权归各直播平台和主播所有。
 - 录制下来的内容只保存在你自己的设备上，请仅用于个人观看，尊重主播和平台的版权。
 - 本项目只用于学习和技术交流。请遵守你所在地区的法律法规和各平台的用户协议，不要用于侵犯他人权益的用途。
 - 各平台的名称和商标归其所有者所有，本项目与这些平台没有任何关联。
