@@ -1,0 +1,14 @@
+SwipeWorld vod_douyin
+
+The rust-core/ directory is derived from catmint163/MyDouyin-Android-Tablet
+(https://github.com/catmint163/MyDouyin-Android-Tablet), itself based on
+065021/MyDouyin-Android and margbug01/MyDouyin, licensed under the Apache
+License, Version 2.0. Copyright 2026 margbug01 and contributors.
+A copy of the license is in LICENSE-APACHE-2.0.
+
+Changes made for SwipeWorld: the core is started through its C ABI
+(mydouyin_core_start) from Dart FFI instead of the original JNI bridge;
+no protocol logic was changed in stage 1.
+
+Douyin trademarks and content belong to their respective owners; this is
+an unofficial client.
