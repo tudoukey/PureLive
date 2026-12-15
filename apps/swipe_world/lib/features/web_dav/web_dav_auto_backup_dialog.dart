@@ -72,7 +72,7 @@ class _WebDavAutoBackupDialogState extends State<_WebDavAutoBackupDialog> {
     final hours = await showAppOptionDialog<int>(
       context: context,
       title: i18n('webdav_auto_backup_interval'),
-      icon: AppIcons.syncInterval,
+      icon: AppIcons.settingsInterval,
       selected: _hours,
       showCancel: false,
       options: [
@@ -169,7 +169,7 @@ class _WebDavAutoBackupDialogState extends State<_WebDavAutoBackupDialog> {
     final last = _lastSuccess;
     return AppDialog(
       title: i18n('webdav_auto_backup'),
-      icon: AppIcons.autoSync,
+      icon: AppIcons.settingsAutoRefresh,
       wide: true,
       busy: _saving,
       onEnter: _saving ? null : _save,
@@ -180,7 +180,7 @@ class _WebDavAutoBackupDialogState extends State<_WebDavAutoBackupDialog> {
             children: [
               SettingsSwitchRow(
                 key: const ValueKey('webdav-auto-enabled'),
-                icon: AppIcons.autoSync,
+                icon: AppIcons.settingsAutoRefresh,
                 title: i18n('webdav_auto_backup_enabled'),
                 subtitle: i18n('webdav_auto_backup_enabled_desc'),
                 subtitleMaxLines: null,
@@ -189,7 +189,7 @@ class _WebDavAutoBackupDialogState extends State<_WebDavAutoBackupDialog> {
               ),
               SettingsLinkRow(
                 key: const ValueKey('webdav-auto-hours'),
-                icon: AppIcons.syncInterval,
+                icon: AppIcons.settingsInterval,
                 title: i18n('webdav_auto_backup_interval'),
                 value: i18n('webdav_auto_backup_hours', args: {'hour': '$_hours'}),
                 choice: true,

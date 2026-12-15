@@ -16,7 +16,7 @@ import 'package:live_record/src/resolver.dart';
 /// (FFmpeg does not pass `ca_file` to HLS child requests). A lease that cuts
 /// the connection is renewed inside the relay (FLV splicing, HLS renewal):
 /// the recording continues without a new attempt, which 3.x could not do.
-/// Recipes (Bigo, FC2, niconico) open their own grant per attempt. Other
+/// Recipes open their own grant per attempt. Other
 /// schemes (RTMP, RTSP, files) go to FFmpeg directly.
 ///
 /// The relay this opener starts keeps a retained window of every HLS media

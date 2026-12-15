@@ -218,20 +218,11 @@ class _ToolboxPageState extends ConsumerState<ToolboxPage> {
             ),
             Card(
               child: ListTile(
-                key: const ValueKey('toolbox-huya-archives'),
+                key: const ValueKey('toolbox-replay-archives'),
                 leading: const Icon(AppIcons.vodCatalog),
                 title: Text(i18n('replay_title')),
                 subtitle: Text(i18n('replay_input_hint')),
                 onTap: () => unawaited(openReplayArchives(context)),
-              ),
-            ),
-            Card(
-              child: ListTile(
-                key: const ValueKey('toolbox-douyu-vod'),
-                leading: const Icon(AppIcons.vodCatalog),
-                title: Text(i18n('douyu_vod_title')),
-                subtitle: Text(i18n('douyu_vod_entry_hint')),
-                onTap: () => unawaited(AppNavigator.toNamed<void>(RoutePath.kDouyuVod)),
               ),
             ),
             SettingsGroup(

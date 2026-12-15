@@ -14,7 +14,7 @@ void main() {
     nick: 'One',
     httpHeaders: const {'cookie': 'synthetic-session'},
   );
-  final two = LiveRoom(platform: SiteIds.douyu, roomId: '2', nick: 'Two');
+  final two = LiveRoom(platform: SiteIds.twitch, roomId: '2', nick: 'Two');
   test('full backup restores independent tasks paused and queue order without credentials or claims', () async {
     final source = await memoryStore();
     final target = await memoryStore();
@@ -27,7 +27,7 @@ void main() {
     expect(jsonEncode(backup), isNot(contains('synthetic-session')));
     expect((backup[RoomScheduleStore.backupSection]! as Map)['items'].toString(), isNot(contains('claimed')));
     await BackupService(target).restoreAll(backup);
-    expect((await target.savedRoomQueue.all()).map((r) => r.identityKey), ['bilibili:1', 'douyu:2']);
+    expect((await target.savedRoomQueue.all()).map((r) => r.identityKey), ['bilibili:1', 'twitch:2']);
     final task = (await target.roomSchedules.all()).single;
     expect(task.enabled, isFalse);
     expect(task.lastOccurrence, isNull);
@@ -80,7 +80,7 @@ void main() {
     addTearDown(store.close);
     final result = await store.savedRoomQueue.addMany([one, one, two, LiveRoom(platform: 'unknown', roomId: '3')]);
     expect(result, (added: 2, duplicates: 1, invalid: 1, full: 0));
-    await store.savedRoomQueue.mergeAll([two, LiveRoom(platform: SiteIds.huya, roomId: '3')]);
+    await store.savedRoomQueue.mergeAll([two, LiveRoom(platform: SiteIds.youtube, roomId: '3')]);
     expect((await store.savedRoomQueue.all()).map((r) => r.roomId), ['1', '2', '3']);
   });
 }

@@ -79,7 +79,6 @@ Future<SettingsHarness> pumpSettings(
         RoutePath.kSettingsDanmuShield,
         RoutePath.kSettingsAccount,
         RoutePath.kBackup,
-        RoutePath.kIptv,
         RoutePath.kRecordSettings,
         RoutePath.kLocalInteraction,
         RoutePath.kLogs,

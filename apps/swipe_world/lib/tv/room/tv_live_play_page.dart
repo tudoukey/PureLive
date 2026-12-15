@@ -122,7 +122,7 @@ MpvEngineConfig tvEngineConfig(
 ///
 /// The logic is the phone room's `LiveRoomController` (one per room, with
 /// its own playback session); only the layout and the keys are the TV's.
-/// The fuller TV room (programme guide, catch-up, danmaku panel) is M14.2.
+/// The fuller TV room (danmaku panel) is M14.2.
 class TvLivePlayPage extends ConsumerStatefulWidget {
   /// Creates the room for [route].
   const new({required this.route, super.key});

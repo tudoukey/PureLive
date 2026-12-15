@@ -11,7 +11,7 @@ enum SettingsArea {
   /// Appearance and navigation.
   interface('settings_area_interface'),
 
-  /// Platforms, refresh, IPTV.
+  /// Platforms and refresh.
   sources('settings_area_sources'),
 
   /// Video, danmaku, floating-window danmaku, player, recording.
@@ -50,9 +50,6 @@ enum SettingsSection {
 
   /// Follow and cover refresh, history (U.6d).
   refresh(SettingsArea.sources, 'refresh_settings', 'refresh_settings_subtitle', AppIcons.settingsRefresh),
-
-  /// IPTV sources (U.9).
-  iptv(SettingsArea.sources, 'iptv_settings', 'manage_iptv_sources', AppIcons.settingsIptv, route: RoutePath.kIptv),
 
   /// Video playback (U.6c).
   video(SettingsArea.playback, 'video', 'settings_video_desc', AppIcons.settingsVideo),

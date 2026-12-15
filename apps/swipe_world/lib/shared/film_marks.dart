@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:swipe_world/app/services.dart';
 import 'package:swipe_world/i18n/i18n.dart';
 
-/// On-device Renren/TVBox/Dongpian marks (follow / collect / progress and
+/// On-device TVBox marks (follow / collect / progress and
 /// the TVBox subscription source). They live in `film_local_marks`
 /// (schema 8), keyed by platform + item id; payloads carry display data
 /// only, never media URLs or credentials.

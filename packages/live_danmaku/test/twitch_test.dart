@@ -832,7 +832,7 @@ void main() {
       final registry = DanmakuRegistry({SiteIds.twitch: TwitchDanmakuConnection.new});
       expect(registry.platforms, [SiteIds.twitch]);
       expect(registry.connectionFor(' Twitch '), isA<TwitchDanmakuConnection>());
-      expect(registry.connectionFor('soop'), isA<EmptyDanmakuConnection>());
+      expect(registry.connectionFor('unknown-platform'), isA<EmptyDanmakuConnection>());
     });
 
     test('a local WebSocket server: the recorded session end to end, as text frames', () async {

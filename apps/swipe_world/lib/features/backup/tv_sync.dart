@@ -26,19 +26,14 @@ String? normalizeTvAddress(String? raw) {
 }
 
 /// The flat document 3.x sent to the TV (`exportToTVSettings`): the danmaku
-/// settings, follows, block lists, history and the IPTV User-Agent, taken
+/// settings, follows, block lists and history, taken
 /// from a full backup ([backup] in 3.x's sectioned layout). No accounts.
 Map<String, Object?> tvSyncDocument(Map<String, Object?> backup) {
   Map<String, Object?> section(String name) => switch (backup[name]) {
     final Map<Object?, Object?> map => map.cast<String, Object?>(),
     _ => const {},
   };
-  return {
-    ...section('danmaku'),
-    ...section('favorite'),
-    ...section('history'),
-    'customIptvUserAgent': section('iptv')['customIptvUserAgent'] ?? '',
-  };
+  return {...section('danmaku'), ...section('favorite'), ...section('history')};
 }
 
 /// Sends [document] to the TV at [origin] (`POST /api/setSettings`, the

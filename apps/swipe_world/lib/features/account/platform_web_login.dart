@@ -49,60 +49,15 @@ final class PlatformWebLogin {
 /// The platforms with an official sign-in in the app, by id (Bilibili has
 /// its own pages: the QR code and `BilibiliWebLoginView`). Each page was
 /// opened in the app's WebView on the K90 (2026-10-16): a phone sign-in
-/// where the platform has one (Douyu's, YY's security centre, Twitch's,
-/// SOOP's: password or SMS, which a phone can use itself), else the
-/// desktop site, whose sign-in offers the platform app's QR code (for a
-/// tablet or a second phone) and SMS or password. Huya's and Kuaishou's
-/// phone pages only send to their apps; www.yy.com refuses the WebView.
+/// where the platform has one (Twitch's: password or SMS, which a phone
+/// can use itself), else the desktop site, whose sign-in offers the
+/// platform app's QR code (for a tablet or a second phone) and SMS or
+/// password.
 final Map<String, PlatformWebLogin> platformWebLogins = {
-  SiteIds.douyu: PlatformWebLogin(
-    page: Uri.https('passport.douyu.com', '/h5/loginActivity'),
-    domains: [Uri.https('passport.douyu.com'), Uri.https('www.douyu.com'), Uri.https('m.douyu.com')],
-    signals: const {'acf_auth', 'dy_auth'},
-  ),
-  SiteIds.huya: PlatformWebLogin(
-    page: Uri.https('www.huya.com', '/'),
-    domains: [Uri.https('www.huya.com'), Uri.https('udblgn.huya.com')],
-    signals: const {'udb_biztoken', 'yyuid'},
-    desktop: true,
-    tapSignIn: true,
-  ),
   SiteIds.douyin: PlatformWebLogin(
     page: Uri.https('live.douyin.com', '/'),
     domains: [Uri.https('live.douyin.com'), Uri.https('www.douyin.com')],
     signals: const {'sessionid', 'sessionid_ss'},
-    desktop: true,
-    tapSignIn: true,
-  ),
-  SiteIds.kuaishou: PlatformWebLogin(
-    page: Uri.https('passport.kuaishou.com', '/pc/account/login/', {
-      'sid': 'kuaishou.live.web',
-      'callback': 'https://live.kuaishou.com/',
-    }),
-    domains: [Uri.https('live.kuaishou.com'), Uri.https('passport.kuaishou.com'), Uri.https('id.kuaishou.com')],
-    signals: const {'kuaishou.live.web_st', 'userId'},
-    desktop: true,
-  ),
-  SiteIds.xiaohongshu: PlatformWebLogin(
-    page: Uri.https('www.xiaohongshu.com', '/explore'),
-    domains: [
-      Uri.https('www.xiaohongshu.com'),
-      Uri.https('edith.xiaohongshu.com'),
-      Uri.https('live-room.xiaohongshu.com'),
-    ],
-    signals: const {},
-    desktop: true,
-    tapSignIn: true,
-  ),
-  SiteIds.yy: PlatformWebLogin(
-    page: Uri.https('aq.yy.com', '/'),
-    domains: [Uri.https('aq.yy.com'), Uri.https('www.yy.com')],
-    signals: const {'udb_biztoken', 'yyuid'},
-  ),
-  SiteIds.cc: PlatformWebLogin(
-    page: Uri.https('cc.163.com', '/'),
-    domains: [Uri.https('cc.163.com'), Uri.https('www.163.com')],
-    signals: const {},
     desktop: true,
     tapSignIn: true,
   ),
@@ -111,26 +66,13 @@ final Map<String, PlatformWebLogin> platformWebLogins = {
     domains: [Uri.https('www.twitch.tv')],
     signals: const {'auth-token'},
   ),
-  SiteIds.soop: PlatformWebLogin(
-    page: Uri.https('login.sooplive.com', '/afreeca/login.php'),
-    domains: [
-      Uri.https('login.sooplive.com'),
-      Uri.https('www.sooplive.com'),
-      Uri.https('play.sooplive.com'),
-      Uri.https('live.sooplive.com'),
-      Uri.https('login.sooplive.co.kr'),
-      Uri.https('www.sooplive.co.kr'),
-    ],
-    signals: const {'AuthTicket', 'UserTicket', 'PdboxTicket'},
-    desktop: true,
-  ),
 };
 
 /// Lays a desktop site out 1280 wide and fits it to the screen, still
 /// zoomable: the sites ask for the device's width even with a desktop
 /// browser's name, so the "登录" in their header was off the screen. The
-/// sign-in is the user's tap: the sites ignored a script's click (Douyin,
-/// Huya, CC on the K90), a finger's opened it.
+/// sign-in is the user's tap: the sites ignored a script's click (Douyin
+/// on the K90), a finger's opened it.
 const String desktopFitScript = '''
 (function () {
   var width = 1280;
@@ -160,8 +102,8 @@ Future<String?> _openWebLogin(BuildContext context, AccountPlatform platform) =>
 );
 
 /// Reads the cookies of [domains] from the in-app browser in priority order,
-/// deduplicating by cookie name so earlier domains (such as `.sooplive.com`)
-/// override stale cookies from legacy fallback domains (`.sooplive.co.kr`).
+/// deduplicating by cookie name so earlier domains override stale cookies
+/// from later fallback domains.
 /// [readDomain] replaces `CookieManager` in unit tests.
 Future<List<({String name, String value})>> readWebCookies(
   List<Uri> domains, {
@@ -191,8 +133,7 @@ Future<List<({String name, String value})>> readWebCookies(
 }
 
 /// The site [host] belongs to, whose cookies its pages share:
-/// `passport.douyu.com` → `douyu.com`, `login.sooplive.co.kr` →
-/// `sooplive.co.kr`.
+/// `live.douyin.com` → `douyin.com`.
 String siteDomain(String host) {
   final labels = host.toLowerCase().split('.');
   final keep = labels.length > 2 && labels[labels.length - 2].length <= 3 && labels.last.length == 2 ? 3 : 2;

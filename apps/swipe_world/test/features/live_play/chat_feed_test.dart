@@ -154,8 +154,8 @@ void main() {
   });
 
   group('name colours (c2, audit B-5)', () {
-    // Platform colours as they come: the fixed palettes of Bilibili, Douyu
-    // and Huya and the odd ones (light, dark, greys).
+    // Platform colours as they come: the fixed palettes of Bilibili, Douyin
+    // and Missevan and the odd ones (light, dark, greys).
     const colors = [
       LiveMessageColor(255, 255, 0),
       LiveMessageColor(255, 215, 0),

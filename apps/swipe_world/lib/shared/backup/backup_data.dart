@@ -1,13 +1,10 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:live_iptv/live_iptv.dart';
 import 'package:live_store/live_store.dart';
-import 'package:swipe_world/app/iptv_library.dart';
 import 'package:swipe_world/app/services.dart';
 import 'package:swipe_world/features/multiview/logic/multiview_session.dart';
 import 'package:swipe_world/features/search/search_history.dart';
-import 'package:swipe_world/shared/backup/backup_iptv.dart';
 import 'package:swipe_world/shared/backup/restore_merge.dart';
 import 'package:swipe_world/shared/backup/sync_parts.dart';
 
@@ -31,7 +28,7 @@ enum BackupScope {
 /// plus the preferences, or that plus the sensitive entries.
 enum BackupContents {
   /// The app's data only: follows, history, groups, block lists, search
-  /// words, the IPTV playlists and the multi-view arrangement. No setting
+  /// words and the multi-view arrangement. No setting
   /// travels, so a restore leaves every preference as it is.
   data('backup_contents_data', 'backup_contents_data_desc'),
 
@@ -111,15 +108,13 @@ enum RestoreMode {
 }
 
 /// The data of a new backup: [BackupService]'s file (3.x layout, no
-/// accounts, as 3.x) and, for a full backup, the search words, the IPTV
-/// playlists ([iptvLibrarySection]) and the multi-view's last arrangement.
-/// [iptv] is the IPTV library; null reads the app's tables in [store].
+/// accounts, as 3.x) and, for a full backup, the search words and the
+/// multi-view's last arrangement.
 /// [contents] picks which of the three kinds of file is written.
 Future<Map<String, Object?>> exportBackup(
   BackupService service,
   LiveStore store,
   BackupScope scope, {
-  IptvLibrary? iptv,
   BackupContents contents = BackupContents.settings,
 }) async {
   if (scope == BackupScope.follows) return await service.exportFollows();
@@ -130,14 +125,14 @@ Future<Map<String, Object?>> exportBackup(
     ),
   };
   data[searchSection] = {'history': await storedSearchWords(store)};
-  data[iptvLibrarySection] = await exportIptvLibrary(iptv ?? StoreIptvLibrary(store));
   if (await readMultiviewSession(store.meta) case final session?) data[multiviewSection] = {'session': session};
   return data;
 }
 
 /// Applies [json] for [scope]; a full restore also replaces the search
-/// words, the IPTV playlists and the multi-view's last arrangement when the
-/// file has them (3.x's files have none: they stay). Throws
+/// words and the multi-view's last arrangement when the
+/// file has them (3.x's files have none: they stay). Sections this build
+/// does not know are ignored. Throws
 /// [FormatException] for a file that is not a backup and [StateError] when
 /// another restore runs.
 Future<void> restoreBackup(
@@ -145,7 +140,6 @@ Future<void> restoreBackup(
   LiveStore store,
   Map<String, Object?> json,
   BackupScope scope, {
-  IptvLibrary? iptv,
   Set<SyncPart>? parts,
   RestoreMode mode = RestoreMode.merge,
 }) async {
@@ -155,7 +149,7 @@ Future<void> restoreBackup(
   // writes the file's ([BackupService.restoreAll]), so what the file does
   // not hold stays empty.
   if (mode == RestoreMode.merge) {
-    await mergeBackup(service, store, data, scope, iptv: iptv);
+    await mergeBackup(service, store, data, scope);
     return;
   }
   if (scope == BackupScope.follows) {
@@ -166,7 +160,6 @@ Future<void> restoreBackup(
   // Parse everything the file carries before the first write: a malformed
   // section must not leave the ticked parts cleared.
   final words = settings ? searchWordsIn(data) : null;
-  final library = settings ? iptvBackupIn(data) : null;
   final session = settings ? multiviewSessionIn(data) : null;
   // One protected operation: check, clear, write and the app's own parts
   // share the restore lock and the database transaction, so a rejected
@@ -174,11 +167,10 @@ Future<void> restoreBackup(
   // was.
   await service.restoreAll(
     data,
-    clear: () => clearRestoredParts(store, parts: parts, json: data, iptv: iptv),
+    clear: () => clearRestoredParts(store, parts: parts, json: data),
     after: () async {
       if (!settings) return;
       if (words != null) await store.meta.set(SearchHistory.key, jsonEncode(words));
-      if (library != null) await restoreIptvLibrary(iptv ?? StoreIptvLibrary(store), library);
       if (session != null) await writeMultiviewSession(store.meta, session);
     },
   );
@@ -187,20 +179,15 @@ Future<void> restoreBackup(
 /// Empties the parts a 覆盖 restore takes from [json] before it writes
 /// them: the preferences go back to their defaults, the lists are emptied,
 /// the sign-ins and the local history go, and the pieces the file does not
-/// carry (search words, the multi-view, the IPTV playlists) go too. [parts]
+/// carry (search words, the multi-view) go too. [parts]
 /// is the preview's ticks (null: every part). The accounts' remembered
 /// roster is not wiped, only the current cookies: a file without the
 /// accounts signs this device out, it does not forget who was remembered.
-Future<void> clearRestoredParts(
-  LiveStore store, {
-  Set<SyncPart>? parts,
-  Map<String, Object?>? json,
-  IptvLibrary? iptv,
-}) async {
+Future<void> clearRestoredParts(LiveStore store, {Set<SyncPart>? parts, Map<String, Object?>? json}) async {
   bool on(SyncPart part) => parts == null || parts.contains(part);
   final file = json;
   if (on(SyncPart.settings)) {
-    // IPTV/search data shares this section, but a data-only backup must
+    // Search data shares this section, but a data-only backup must
     // not reset preferences. resetAll already preserves device-local keys.
     if (file?['settingsIncluded'] != false) {
       await store.settings.resetAll();
@@ -236,12 +223,6 @@ Future<void> clearRestoredParts(
   }
   if (on(SyncPart.markedUsers) && (file == null || file.containsKey(RoomToolsStore.usersSection))) {
     await store.roomTools.replaceMarkedUsers(const []);
-  }
-  if (on(SyncPart.settings) && (file == null || iptvBackupIn(file) == null)) {
-    final library = iptv ?? StoreIptvLibrary(store);
-    for (final playlist in await library.playlists()) {
-      if (!playlist.isHot) await library.deletePlaylist(playlist);
-    }
   }
 }
 
@@ -317,9 +298,6 @@ enum RestorePartKind {
 
   /// Search words.
   search('backup_part_search'),
-
-  /// IPTV playlists.
-  iptv('backup_part_iptv'),
 
   /// The rooms of the multi-view's last arrangement.
   multiview('backup_part_multiview'),
@@ -479,7 +457,7 @@ final class RestorePreview {
   /// Settings whose value differs from the current one.
   final int settingsChanged;
 
-  /// Account entries the file writes (cookies, Douyu passport, remembered
+  /// Account entries the file writes (cookies, remembered
   /// sign-ins: [accountEntriesIn]).
   final int accounts;
 
@@ -491,19 +469,13 @@ final class RestorePreview {
       settingsChanged > 0 || accounts > 0 || parts.any((part) => !part.unchangedIn(mode));
 }
 
-/// Works out what restoring [json] for [scope] would change in [store]
-/// ([iptv] as in [exportBackup]).
+/// Works out what restoring [json] for [scope] would change in [store].
 ///
 /// Reads the file the way [BackupService] does ([LegacySnapshot.fromBackup])
 /// and throws the same [FormatException] for a file that is not a backup. A
 /// follows-only file asked to restore everything becomes a follows restore
 /// (3.x refused it with a bare "restore failed").
-Future<RestorePreview> previewRestore(
-  LiveStore store,
-  Map<String, Object?> json,
-  BackupScope scope, {
-  IptvLibrary? iptv,
-}) async {
+Future<RestorePreview> previewRestore(LiveStore store, Map<String, Object?> json, BackupScope scope) async {
   BackupService.checkVersion(json);
   final snapshot = LegacySnapshot.fromBackup(json);
   final version = switch (json['backupVersion']) {
@@ -572,16 +544,6 @@ Future<RestorePreview> previewRestore(
     parts.add(RestorePart.compare(RestorePartKind.search, await storedSearchWords(store), words, lower));
   } else {
     kept.add(RestorePartKind.search);
-  }
-  if (iptvBackupIn(json) case final library?) {
-    final current = [
-      for (final playlist in await (iptv ?? StoreIptvLibrary(store)).playlists())
-        if (!playlist.isHot) playlist,
-    ];
-    final incoming = [for (final entry in library.playlists) entry.playlist];
-    parts.add(RestorePart.compare(RestorePartKind.iptv, current, incoming, (playlist) => playlist.id));
-  } else {
-    kept.add(RestorePartKind.iptv);
   }
   if (LocalEventStore.inBackup(json) case final events?) {
     String key(LocalEvent event) =>
@@ -713,8 +675,7 @@ Future<RestorePreview> previewRestore(
   );
 }
 
-/// The account entries [snapshot] writes: the cookies and Douyu passport
-/// values, and the remembered sign-ins (docs/K-账号和登录/K01-账号和登录方式/K01.2-哔哩哔哩多账号) other
+/// The account entries [snapshot] writes: the cookies and the remembered sign-ins (docs/K-账号和登录/K01-账号和登录方式/K01.2-哔哩哔哩多账号) other
 /// than the file's current ones, which the cookies count already.
 int accountEntriesIn(LegacySnapshot snapshot) {
   final secrets = snapshot.secrets ?? const <String, String>{};

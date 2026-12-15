@@ -49,7 +49,7 @@
 1. `AGENTS.md`、`docs/PROCESS.md`（第 5、8、14 节）。
 2. `docs/specs/ENGINEERING.md`（第 5 节 AGPL；包的依赖方向）；`docs/specs/UI.md` 第 5.5 节。
 3. 本文件夹 `README.md` 和 `page/`；`A17.1`、`A17.2` 的 README（组件、模式按钮）；`A17.4-电视直播间/brief.md`（播放设置面板和弹幕设置电视样式的做法）。
-4. `docs/L-网络电视和点播/L03-点播和音乐/L03.1-哔哩哔哩点播和音乐核心包/record.md`（接口、DASH、游客取流、样本）。
+4. `docs/L-点播和音乐/L03-点播和音乐/L03.1-哔哩哔哩点播和音乐核心包/record.md`（接口、DASH、游客取流、样本）。
 5. 手机：`docs/A-界面设计/A09-浏览界面/A09.1-房间卡片/README.md`（卡片结构和长按弹窗）、`docs/A-界面设计/A02-组件/A02.3-贴着按钮的小菜单/README.md`、`docs/A-界面设计/A12-账号和数据界面/A12.2-登录和Cookie/README.md`（哔哩哔哩扫码）。
 6. 旧分支 M14.3 的 `app/vod.dart`、`tv/video/video_playback.dart`、`video_store.dart`、`packages/live_player` 的改动（只读）。
 

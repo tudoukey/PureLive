@@ -25,18 +25,13 @@ import '../../support.dart';
 
 // Every cookie, name and id here is an obvious placeholder.
 
-/// "Now" of every test (Douyu's session ends are computed from it).
+/// "Now" of every test.
 final DateTime _now = DateTime(2026, 10, 1, 20);
 
 /// Answers like the platforms: `SESSDATA=ok` signs in Alice (uid 42),
 /// `SESSDATA=bob` Bob (uid 7), `SESSDATA=bad` signs in nobody, anything
 /// else cannot be checked.
 Future<AccountIdentity> _verifier(String site, String cookie) async {
-  if (site == SiteIds.soop) {
-    if (cookie.contains('AuthTicket=ok') || cookie.contains('UserTicket=ok')) return (name: '', uid: null);
-    if (cookie.contains('=bad')) throw NeedsLogin(site, 'test');
-    throw NetworkFailure(site, 'test');
-  }
   if (cookie.contains('=bob')) return (name: 'Bob', uid: site == SiteIds.bilibili ? 7 : null);
   if (cookie.contains('=ok')) return (name: 'Alice', uid: site == SiteIds.bilibili ? 42 : null);
   if (cookie.contains('=bad')) throw NeedsLogin(site, 'test');
@@ -62,12 +57,11 @@ final class _FakeQr implements BilibiliQrApi {
 }
 
 final class _Harness {
-  new(this.services, this.toasts, this.router, this.renewals, this.webClears);
+  new(this.services, this.toasts, this.router, this.webClears);
 
   final AppServices services;
   final List<String> toasts;
   final GoRouter router;
-  final List<String> renewals;
 
   /// Calls of the in-app browser's Bilibili cookie removal (K02.2 c3).
   final List<void> webClears;
@@ -85,21 +79,15 @@ const List<String> _accountPaths = [
   RoutePath.kSettingsAccount,
   RoutePath.kBiliBiliQRLogin,
   RoutePath.kBiliBiliWebLogin,
-  RoutePath.kHuyaCookie,
-  RoutePath.kDouyuAccountCookie,
   RoutePath.kDouyinCookie,
-  RoutePath.kDouyuCookie,
   RoutePath.kTwitchCookie,
-  RoutePath.kYyCookie,
-  RoutePath.kSoop,
-  RoutePath.kKuaishouCookie,
 ];
 
 const List<String> _authPaths = [RoutePath.kSignIn, RoutePath.kMine, RoutePath.kUserManage];
 
-/// Pumps [path] over an in-memory store holding [cookies], [secrets],
-/// the remembered Bilibili sign-ins [accounts] and Douyu's
-/// save time; [unreadable] cookies cannot be opened on this device.
+/// Pumps [path] over an in-memory store holding [cookies], [secrets] and
+/// the remembered Bilibili sign-ins [accounts]; [unreadable] cookies
+/// cannot be opened on this device.
 Future<_Harness> _pump(
   WidgetTester tester, {
   String path = RoutePath.kSettingsAccount,
@@ -107,8 +95,6 @@ Future<_Harness> _pump(
   List<({int uid, String name, String cookie})> accounts = const [],
   Map<String, String?> secrets = const {},
   Set<String> unreadable = const {},
-  int douyuSavedAt = 0,
-  String? xhsName,
   BilibiliQrApi? qr,
   Size size = const Size(420, 1400),
 }) async {
@@ -135,13 +121,6 @@ Future<_Harness> _pump(
         if (account.cookie == cookie) await services.store.settings.set(Settings.bilibiliUid, account.uid);
       }
     }
-    if (xhsName != null) {
-      await AccountActions(
-        services.store,
-        clearBilibiliWeb: () async {},
-      ).rememberXiaohongshu(xhsName, verifiedCookie: services.store.secrets.cookieFor(SiteIds.xiaohongshu) ?? '');
-    }
-    if (douyuSavedAt > 0) await services.store.settings.set(Settings.douyuCookieSavedAt, douyuSavedAt);
     services.store.secrets.unreadable.addAll(unreadable.map(SecretRefs.cookie));
     return services;
   }))!;
@@ -151,7 +130,6 @@ Future<_Harness> _pump(
   final previousToast = AppNavigator.toast;
   AppNavigator.toast = toasts.add;
   addTearDown(() => AppNavigator.toast = previousToast);
-  final renewals = <String>[];
   final webClears = <void>[];
   final router = GoRouter(
     initialLocation: path,
@@ -181,10 +159,6 @@ Future<_Harness> _pump(
         accountClockProvider.overrideWithValue(() => _now),
         accountVerifierProvider.overrideWithValue(_verifier),
         bilibiliQrApiProvider.overrideWithValue(qr ?? _FakeQr()),
-        douyuRenewerProvider.overrideWithValue(({required cookie, required ltp0, required did}) async {
-          renewals.add('$ltp0/$did');
-          return 'dy_auth=renewed; LTP0=$ltp0';
-        }),
         bilibiliWebCookieClearerProvider.overrideWithValue(() async => webClears.add(null)),
       ],
       child: LiveUiScope(
@@ -197,7 +171,7 @@ Future<_Harness> _pump(
     ),
   );
   await _settle(tester);
-  return _Harness(services, toasts, router, renewals, webClears);
+  return _Harness(services, toasts, router, webClears);
 }
 
 /// Lets the store (real async work) and the checks finish, then the frames.
@@ -256,10 +230,6 @@ void main() {
           SiteIds.bilibili: 'SESSDATA=ok; DedeUserID=42',
           SiteIds.douyin: 'sessionid=bad',
           SiteIds.twitch: 'auth-token=abc; login=Viewer',
-          SiteIds.huya: 'udb_uid=1; yyuid=1234',
-          SiteIds.cc: 'a=b',
-          SiteIds.soop: 'AuthTicket=ok',
-          SiteIds.xiaohongshu: 'web_session=ok',
         },
       );
       expect(find.text('平台账号'), findsOneWidget);
@@ -268,81 +238,52 @@ void main() {
       // "退出全部账号" is gone (K3 A).
       expect(find.byType(PopupMenuButton<void>), findsNothing);
 
-      // Groups and order (c3, c4).
+      // Groups and order (c3, c4): domestic Bilibili and Douyin, overseas Twitch.
       final order = [
         find.text('国内平台'),
-        for (final id in ['bilibili', 'douyu', 'huya', 'douyin', 'kuaishou', 'xiaohongshu', 'yy', 'cc'])
-          find.byKey(ValueKey('account-$id')),
+        for (final id in ['bilibili', 'douyin']) find.byKey(ValueKey('account-$id')),
         find.text('海外平台'),
-        for (final id in ['twitch', 'soop']) find.byKey(ValueKey('account-$id')),
+        find.byKey(const ValueKey('account-twitch')),
       ];
       for (var i = 1; i < order.length; i++) {
         expect(_top(tester, order[i]), greaterThan(_top(tester, order[i - 1])), reason: '$i');
       }
-      // Names (c5).
-      expect(find.text('SOOP'), findsOneWidget);
-      expect(find.text('网易CC'), findsOneWidget);
+      expect(find.text('Twitch'), findsOneWidget);
 
       // Statuses (c2).
       expect(_status(tester, SiteIds.bilibili), '已登录：Alice');
       expect(harness.store.settings.get(Settings.bilibiliUid), 42);
       expect(_status(tester, SiteIds.douyin), '登录已失效，请重新登录或更换 Cookie');
       expect(_status(tester, SiteIds.twitch), '已保存 · 聊天身份 viewer');
-      expect(_status(tester, SiteIds.huya), '已保存 · 账号 ID 1234');
-      expect(_status(tester, SiteIds.cc), '已保存，暂未用于请求（登录后加入弹幕待验证）');
-      expect(_status(tester, SiteIds.soop), '已保存');
-      expect(_status(tester, SiteIds.xiaohongshu), '已登录·Alice');
-      expect(_status(tester, SiteIds.douyu), '未设置');
-      expect(_status(tester, SiteIds.kuaishou), '未设置');
-      // Colours: fine primary, failure red, warning yellow, not set quiet.
+      // Colours: fine primary, failure red.
       final theme = Theme.of(tester.element(find.byKey(const ValueKey('account-list'))));
       Color? colorOf(String site) => tester.widget<Text>(find.byKey(ValueKey('account-$site-status'))).style?.color;
-      expect(colorOf(SiteIds.huya), theme.colorScheme.primary);
+      expect(colorOf(SiteIds.twitch), theme.colorScheme.primary);
       expect(colorOf(SiteIds.douyin), theme.colorScheme.error);
-      expect(colorOf(SiteIds.cc), LiveSemanticColors.warning(Brightness.light));
-      expect(colorOf(SiteIds.kuaishou), theme.colorScheme.onSurfaceVariant);
       // Wraps instead of cutting.
-      expect(tester.widget<Text>(find.byKey(const ValueKey('account-cc-status'))).maxLines, isNull);
+      expect(tester.widget<Text>(find.byKey(const ValueKey('account-douyin-status'))).maxLines, isNull);
 
-      // Stored: the sign-out button (v3's icon at the end); else a chevron.
-      for (final id in ['bilibili', 'douyin', 'twitch', 'huya', 'cc', 'soop', 'xiaohongshu']) {
+      // Stored: the sign-out button (v3's icon at the end).
+      for (final id in ['bilibili', 'douyin', 'twitch']) {
         final button = find.byKey(ValueKey('account-$id-sign-out'));
         expect(button, findsOneWidget, reason: id);
         expect(find.descendant(of: button, matching: find.byIcon(AppIcons.signOut)), findsOneWidget);
         expect(tester.getSize(button).width, greaterThanOrEqualTo(48));
       }
-      for (final id in ['douyu', 'kuaishou', 'yy']) {
-        expect(find.byKey(ValueKey('account-$id-sign-out')), findsNothing, reason: id);
-        expect(
-          find.descendant(of: find.byKey(ValueKey('account-$id')), matching: find.byIcon(AppIcons.navigate)),
-          findsOneWidget,
-        );
-      }
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Xiaohongshu separates not set, a visitor cookie and an expired login', (tester) async {
-      await _pump(tester);
-      expect(_status(tester, SiteIds.xiaohongshu), '未设置');
-
-      await _pump(tester, cookies: {SiteIds.xiaohongshu: 'web_session=bad'});
-      expect(_status(tester, SiteIds.xiaohongshu), '未登录·游客');
-
-      await _pump(tester, cookies: {SiteIds.xiaohongshu: 'web_session=bad'}, xhsName: 'Alice');
-      expect(_status(tester, SiteIds.xiaohongshu), '登录过期·Alice');
-    });
-
     testWidgets('a tap opens the platform page; Bilibili without a login goes straight to the QR code', (tester) async {
-      await _pump(tester, cookies: {SiteIds.soop: 'x=y'});
+      await _pump(tester, cookies: {SiteIds.twitch: 'auth-token=abc; login=viewer'});
       // 3.x asked "退出登录" on a tap of a stored login (c1).
-      await _tap(tester, find.byKey(const ValueKey('account-soop')));
-      expect(find.text('SOOP账号'), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('account-twitch')));
+      expect(find.text('Twitch账号'), findsOneWidget);
       expect(find.text('退出登录'), findsOneWidget); // the page's button, no dialog
       await tester.pageBack();
       await _settle(tester);
 
-      await _tap(tester, find.byKey(const ValueKey('account-xiaohongshu')));
-      expect(find.text('小红书账号'), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('account-douyin')));
+      expect(find.text('抖音账号'), findsOneWidget);
       expect(find.byKey(const ValueKey('account-cookie-input')), findsOneWidget);
       await tester.pageBack();
       await _settle(tester);
@@ -354,34 +295,34 @@ void main() {
     });
 
     testWidgets('A11.6: back from a platform page the list is where it was', (tester) async {
-      await _pump(tester, size: const Size(420, 600));
+      await _pump(tester, size: const Size(420, 360));
       final list = find.byKey(const ValueKey('account-list'));
       await tester.drag(list, const Offset(0, -2000));
       await _settle(tester);
       final before = scrollPositionOf(tester, list).pixels;
       expect(before, greaterThan(0));
-      await tester.tap(find.byKey(const ValueKey('account-soop')));
+      await tester.tap(find.byKey(const ValueKey('account-twitch')));
       await _settle(tester);
-      expect(find.text('SOOP账号'), findsOneWidget);
+      expect(find.text('Twitch账号'), findsOneWidget);
       await tester.pageBack();
       await _settle(tester);
       expect(scrollPositionOf(tester, list).pixels, before);
     });
 
     testWidgets('signs out from the list after asking with 3.x words', (tester) async {
-      final harness = await _pump(tester, cookies: {SiteIds.soop: 'x=y'});
-      await _tap(tester, find.byKey(const ValueKey('account-soop-sign-out')));
-      _expectSignOutQuestion('SOOP');
+      final harness = await _pump(tester, cookies: {SiteIds.twitch: 'auth-token=abc; login=viewer'});
+      await _tap(tester, find.byKey(const ValueKey('account-twitch-sign-out')));
+      _expectSignOutQuestion('Twitch');
       await _tap(tester, find.byKey(const ValueKey('account-confirm-cancel')));
-      expect(harness.store.secrets.cookieFor(SiteIds.soop), 'x=y');
+      expect(harness.store.secrets.cookieFor(SiteIds.twitch), 'auth-token=abc; login=viewer');
 
-      await _tap(tester, find.byKey(const ValueKey('account-soop-sign-out')));
+      await _tap(tester, find.byKey(const ValueKey('account-twitch-sign-out')));
       expect(find.widgetWithText(DialogActionButton, '退出登录'), findsOneWidget);
       await _tap(tester, find.byKey(const ValueKey('account-confirm-ok')));
-      expect(harness.store.secrets.cookieFor(SiteIds.soop), isNull);
-      expect(harness.toasts.last, '已退出SOOP');
-      expect(_status(tester, SiteIds.soop), '未设置');
-      expect(find.byKey(const ValueKey('account-soop-sign-out')), findsNothing);
+      expect(harness.store.secrets.cookieFor(SiteIds.twitch), isNull);
+      expect(harness.toasts.last, '已退出Twitch');
+      expect(_status(tester, SiteIds.twitch), '未设置');
+      expect(find.byKey(const ValueKey('account-twitch-sign-out')), findsNothing);
     });
 
     testWidgets('an expired Bilibili login is signed out with a message (3.x)', (tester) async {
@@ -392,11 +333,11 @@ void main() {
     });
 
     testWidgets('cookies this device cannot read: a notice on top, the rows say so and can be removed', (tester) async {
-      await _pump(tester, unreadable: {SiteIds.douyu, SiteIds.huya});
-      expect(find.text('斗鱼、虎牙的 Cookie 无法在本机读取（换了设备或重装后会这样），请重新填写。'), findsOneWidget);
-      expect(_status(tester, SiteIds.douyu), '无法在本机读取已保存的 Cookie，请重新填写');
-      expect(find.byKey(const ValueKey('account-douyu-sign-out')), findsOneWidget);
-      expect(find.byKey(const ValueKey('account-huya-sign-out')), findsOneWidget);
+      await _pump(tester, unreadable: {SiteIds.douyin, SiteIds.twitch});
+      expect(find.text('抖音、Twitch的 Cookie 无法在本机读取（换了设备或重装后会这样），请重新填写。'), findsOneWidget);
+      expect(_status(tester, SiteIds.douyin), '无法在本机读取已保存的 Cookie，请重新填写');
+      expect(find.byKey(const ValueKey('account-douyin-sign-out')), findsOneWidget);
+      expect(find.byKey(const ValueKey('account-twitch-sign-out')), findsOneWidget);
     });
 
     testWidgets('wide: one column at most 720 wide, centred', (tester) async {
@@ -413,11 +354,14 @@ void main() {
       tester,
     ) async {
       final harness = await _pump(tester);
-      await _tap(tester, find.byKey(const ValueKey('account-huya')));
-      expect(find.text('虎牙账号'), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('account-twitch')));
+      expect(find.text('Twitch账号'), findsOneWidget);
       expect(_cardStatus(tester), '未设置：粘贴登录后的 Cookie');
-      expect(find.text('登录虎牙网页并进入任意直播间，在浏览器开发者工具的网络请求中复制完整 Cookie。'), findsOneWidget);
-      expect(find.text('打开虎牙网页'), findsOneWidget);
+      expect(
+        find.text('登录 Twitch 网页并进入任意直播间，在浏览器开发者工具的网络请求中复制完整 Cookie；其中 auth-token 与 login 用于读取聊天。Cookie 仅保存在本机。'),
+        findsOneWidget,
+      );
+      expect(find.text('打开Twitch网页'), findsOneWidget);
       // Nothing stored: no sign-out yet; nothing changed: save is grey.
       expect(find.byKey(const ValueKey('account-cookie-sign-out')), findsNothing);
       expect(_enabled(tester, const ValueKey('account-cookie-save')), isFalse);
@@ -425,20 +369,20 @@ void main() {
       await _enter(tester, 'just some text');
       await _tap(tester, find.byKey(const ValueKey('account-cookie-save')));
       expect(find.text('这不像 Cookie：应为 name=value; name2=value2 的形式'), findsOneWidget);
-      expect(harness.store.secrets.cookieFor(SiteIds.huya), isNull);
+      expect(harness.store.secrets.cookieFor(SiteIds.twitch), isNull);
 
       // A copied header line loses its name (c5).
-      await _enter(tester, 'Cookie: udb_uid=1; yyuid=99\n');
+      await _enter(tester, 'Cookie: auth-token=abc; login=viewer\n');
       await _tap(tester, find.byKey(const ValueKey('account-cookie-save')));
-      expect(harness.store.secrets.cookieFor(SiteIds.huya), 'udb_uid=1; yyuid=99');
+      expect(harness.store.secrets.cookieFor(SiteIds.twitch), 'auth-token=abc; login=viewer');
       expect(harness.toasts.last, 'Cookie 已保存在本机');
-      expect(_cardStatus(tester), '已保存 · 账号 ID 99');
+      expect(_cardStatus(tester), '已保存 · 聊天身份 viewer');
       // L1 A: the stored cookie stays readable in the box.
-      expect(find.text('udb_uid=1; yyuid=99'), findsOneWidget);
+      expect(find.text('auth-token=abc; login=viewer'), findsOneWidget);
 
       final order = [
         find.byKey(const ValueKey('account-status')),
-        find.text('打开虎牙网页'),
+        find.text('打开Twitch网页'),
         find.byKey(const ValueKey('account-cookie-input')),
         find.byKey(const ValueKey('account-cookie-paste')),
         find.byKey(const ValueKey('account-cookie-save')),
@@ -455,60 +399,53 @@ void main() {
       expect(tester.getSize(find.byKey(const ValueKey('account-cookie-save'))).height, greaterThanOrEqualTo(48));
 
       // Leaving with changes asks first (3.x words, "继续编辑 / 舍弃").
-      await _enter(tester, 'udb_uid=2');
+      await _enter(tester, 'auth-token=def');
       await tester.pageBack();
       await _settle(tester);
       expect(find.text('舍弃 Cookie 修改？'), findsOneWidget);
       expect(find.text('继续编辑'), findsOneWidget);
       await _tap(tester, find.byKey(const ValueKey('account-confirm-ok')));
-      expect(find.byKey(const ValueKey('account-huya')), findsOneWidget);
-      expect(harness.store.secrets.cookieFor(SiteIds.huya), 'udb_uid=1; yyuid=99');
+      expect(find.byKey(const ValueKey('account-twitch')), findsOneWidget);
+      expect(harness.store.secrets.cookieFor(SiteIds.twitch), 'auth-token=abc; login=viewer');
     });
 
     testWidgets('signing out on the page asks the same 3.x question as the list; clearing and saving is signing out', (
       tester,
     ) async {
-      final harness = await _pump(tester, path: RoutePath.kHuyaCookie, cookies: {SiteIds.huya: 'yyuid=7'});
+      final harness = await _pump(
+        tester,
+        path: RoutePath.kTwitchCookie,
+        cookies: {SiteIds.twitch: 'auth-token=abc; login=viewer'},
+      );
       await _tap(tester, find.byKey(const ValueKey('account-cookie-sign-out')));
       // UI_PLAN 3.7: one action, one dialog, one set of words (U.10a c8).
-      _expectSignOutQuestion('虎牙');
-      expect(find.text('退出虎牙？'), findsNothing);
+      _expectSignOutQuestion('Twitch');
+      expect(find.text('退出Twitch？'), findsNothing);
       await _tap(tester, find.byKey(const ValueKey('account-confirm-cancel')));
-      expect(harness.store.secrets.cookieFor(SiteIds.huya), 'yyuid=7');
+      expect(harness.store.secrets.cookieFor(SiteIds.twitch), 'auth-token=abc; login=viewer');
 
       await _tap(tester, find.byKey(const ValueKey('account-cookie-clear-input')));
       await _tap(tester, find.byKey(const ValueKey('account-cookie-save')));
-      _expectSignOutQuestion('虎牙');
+      _expectSignOutQuestion('Twitch');
       await _tap(tester, find.byKey(const ValueKey('account-confirm-ok')));
-      expect(harness.store.secrets.cookieFor(SiteIds.huya), isNull);
-      expect(harness.toasts.last, '已退出虎牙');
+      expect(harness.store.secrets.cookieFor(SiteIds.twitch), isNull);
+      expect(harness.toasts.last, '已退出Twitch');
       expect(_cardStatus(tester), '未设置：粘贴登录后的 Cookie');
     });
 
-    testWidgets('a Xiaohongshu visitor cookie is saved and shown as guest', (tester) async {
-      final harness = await _pump(tester);
-      await _tap(tester, find.byKey(const ValueKey('account-xiaohongshu')));
-      expect(_cardStatus(tester), '未设置');
-      await _enter(tester, 'web_session=bad; a1=visitor');
-      await _tap(tester, find.byKey(const ValueKey('account-cookie-save')));
-      expect(harness.store.secrets.cookieFor(SiteIds.xiaohongshu), 'web_session=bad; a1=visitor');
-      expect(harness.toasts.last, '已保存，未登录');
-      expect(_cardStatus(tester), '未登录·游客');
-    });
-
     testWidgets('the paste button reads the clipboard; Ctrl+S saves', (tester) async {
-      final harness = await _pump(tester, path: RoutePath.kYyCookie);
-      String? clipboard = 'yyuid=5';
+      final harness = await _pump(tester, path: RoutePath.kTwitchCookie);
+      String? clipboard = 'auth-token=abc; login=viewer';
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
         if (call.method == 'Clipboard.getData') return clipboard == null ? null : {'text': clipboard};
         return null;
       });
       addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
       await _tap(tester, find.byKey(const ValueKey('account-cookie-paste')));
-      expect(find.text('yyuid=5'), findsOneWidget);
+      expect(find.text('auth-token=abc; login=viewer'), findsOneWidget);
       clipboard = null;
       await _tap(tester, find.byKey(const ValueKey('account-cookie-paste')));
-      expect(find.text('yyuid=5'), findsOneWidget);
+      expect(find.text('auth-token=abc; login=viewer'), findsOneWidget);
       expect(harness.toasts.last, '剪贴板里没有文字');
 
       await tester.tap(find.byKey(const ValueKey('account-cookie-input')));
@@ -517,7 +454,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       await _settle(tester);
-      expect(harness.store.secrets.cookieFor(SiteIds.yy), 'yyuid=5');
+      expect(harness.store.secrets.cookieFor(SiteIds.twitch), 'auth-token=abc; login=viewer');
     });
 
     testWidgets('Bilibili and Douyin cookies are checked before they are stored; re-check on the card', (tester) async {
@@ -549,16 +486,6 @@ void main() {
       expect(_cardStatus(tester), '已保存，暂时无法核验账号（网络或平台异常）');
     });
 
-    testWidgets('CC opens its cookie page through the accounts route', (tester) async {
-      final harness = await _pump(tester);
-      await _tap(tester, find.byKey(const ValueKey('account-cc')));
-      expect(find.text('网易CC账号'), findsOneWidget);
-      await _enter(tester, 'NTES_SESS=abc');
-      await _tap(tester, find.byKey(const ValueKey('account-cookie-save')));
-      expect(harness.store.secrets.cookieFor(SiteIds.cc), 'NTES_SESS=abc');
-      expect(_cardStatus(tester), '已保存，暂未用于请求（登录后加入弹幕待验证）');
-    });
-
     testWidgets('K01.3: the official sign-in brings the cookies and saves them like a pasted cookie', (tester) async {
       InAppWeb.available = true;
       final previous = openPlatformWebLogin;
@@ -574,17 +501,17 @@ void main() {
       };
       final harness = await _pump(tester);
 
-      // Kuaishou: not checked online, stored as it comes.
-      harness.router.go(RoutePath.kKuaishouCookie);
+      // Twitch: not checked online, stored as it comes.
+      harness.router.go(RoutePath.kTwitchCookie);
       await _settle(tester);
-      expect(find.text('用快手官方登录'), findsOneWidget);
+      expect(find.text('用Twitch官方登录'), findsOneWidget);
       next = null;
       await _tap(tester, find.byKey(const ValueKey('account-web-login')));
-      expect(opened, [SiteIds.kuaishou]);
-      expect(harness.store.secrets.cookieFor(SiteIds.kuaishou), isNull, reason: 'left without signing in');
-      next = 'userId=1; kuaishou.live.web_st=st';
+      expect(opened, [SiteIds.twitch]);
+      expect(harness.store.secrets.cookieFor(SiteIds.twitch), isNull, reason: 'left without signing in');
+      next = 'auth-token=abc; login=viewer';
       await _tap(tester, find.byKey(const ValueKey('account-web-login')));
-      expect(harness.store.secrets.cookieFor(SiteIds.kuaishou), 'userId=1; kuaishou.live.web_st=st');
+      expect(harness.store.secrets.cookieFor(SiteIds.twitch), 'auth-token=abc; login=viewer');
 
       // Douyin: checked first; a login the platform refuses is not stored.
       harness.router.go(RoutePath.kDouyinCookie);
@@ -604,86 +531,9 @@ void main() {
       expect(find.byKey(const ValueKey('account-web-login')), findsNothing);
     });
 
-    testWidgets("K01.3: Douyu's official sign-in fills the renewal pair from its cookies", (tester) async {
-      InAppWeb.available = true;
-      final previous = openPlatformWebLogin;
-      addTearDown(() {
-        InAppWeb.available = false;
-        openPlatformWebLogin = previous;
-      });
-      openPlatformWebLogin = (context, platform) async => 'dy_auth=login; acf_auth=a; LTP0=long; dy_did=d1';
-      final harness = await _pump(tester, path: RoutePath.kDouyuAccountCookie);
-      expect(find.text('用斗鱼官方登录'), findsOneWidget);
-      await _tap(tester, find.byKey(const ValueKey('account-web-login')));
-      expect(harness.store.secrets.read(SecretRefs.douyuLtp0), 'long');
-      expect(harness.store.secrets.read(SecretRefs.douyuDid), 'd1');
-      expect(harness.store.secrets.cookieFor(SiteIds.douyu), contains('dy_auth=login'));
-    });
-
     testWidgets('without an in-app browser the cookie pages have no official sign-in', (tester) async {
-      await _pump(tester, path: RoutePath.kHuyaCookie);
+      await _pump(tester, path: RoutePath.kTwitchCookie);
       expect(find.byKey(const ValueKey('account-web-login')), findsNothing);
-    });
-
-    testWidgets('Douyu: the session on the card, the renewal group, a passport cookie, renew now, forced renewal', (
-      tester,
-    ) async {
-      final savedAt = _now.subtract(const Duration(days: 1)).millisecondsSinceEpoch ~/ 1000;
-      final harness = await _pump(
-        tester,
-        path: RoutePath.kDouyuAccountCookie,
-        cookies: {SiteIds.douyu: 'dy_auth=login; dy_did=d1'},
-        douyuSavedAt: savedAt,
-      );
-      expect(find.text('斗鱼账号'), findsOneWidget);
-      expect(_cardStatus(tester), contains('未配置 LTP0'));
-      expect(find.text('打开 passport.douyu.com'), findsOneWidget);
-      // The pair is in its own group after the cookie, then the switch,
-      // then sign out (c9, c10).
-      final order = [
-        find.byKey(const ValueKey('account-cookie-save')),
-        find.text('续期'),
-        find.text('LTP0（用于自动续期）'),
-        find.byKey(const ValueKey('douyu-ltp0-input')),
-        find.byKey(const ValueKey('douyu-did-input')),
-        find.byKey(const ValueKey('douyu-renew-now')),
-        find.byKey(const ValueKey('douyu-force-renew')),
-        find.byKey(const ValueKey('account-cookie-sign-out')),
-      ];
-      for (var i = 1; i < order.length; i++) {
-        expect(_top(tester, order[i]), greaterThan(_top(tester, order[i - 1])), reason: '$i');
-      }
-
-      // The passport request's cookie: fields filled, the login kept, the
-      // box shows what is stored.
-      await _enter(tester, 'LTP0=long; dy_did=d1; acf_ssid=s');
-      expect(tester.widget<TextField>(find.byKey(const ValueKey('douyu-ltp0-input'))).controller!.text, 'long');
-      expect(tester.widget<TextField>(find.byKey(const ValueKey('douyu-did-input'))).controller!.text, 'd1');
-      await _tap(tester, find.byKey(const ValueKey('account-cookie-save')));
-      expect(harness.store.secrets.cookieFor(SiteIds.douyu), 'dy_auth=login; dy_did=d1');
-      expect(find.text('dy_auth=login; dy_did=d1'), findsOneWidget);
-      expect(harness.store.secrets.read(SecretRefs.douyuLtp0), 'long');
-      expect(harness.store.secrets.read(SecretRefs.douyuDid), 'd1');
-      expect(harness.store.settings.get(Settings.douyuCookieSavedAt), savedAt);
-      expect(harness.toasts.last, '已从粘贴内容填入 LTP0 / dy_did，并保留了原来的登录 Cookie');
-      expect(_cardStatus(tester), contains('到期前会自动续期'));
-
-      await _tap(tester, find.byKey(const ValueKey('douyu-renew-now')));
-      expect(harness.renewals, ['long/d1']);
-      expect(harness.store.secrets.cookieFor(SiteIds.douyu), 'dy_auth=renewed; LTP0=long');
-      expect(harness.store.settings.get(Settings.douyuCookieSavedAt), _now.millisecondsSinceEpoch ~/ 1000);
-      expect(harness.toasts.last, startsWith('续期成功'));
-
-      expect(harness.store.settings.get(Settings.douyuForceRenew), isFalse);
-      await _tap(tester, find.text('登录后强制续期'));
-      expect(harness.store.settings.get(Settings.douyuForceRenew), isTrue);
-
-      await _tap(tester, find.byKey(const ValueKey('account-cookie-sign-out')));
-      _expectSignOutQuestion('斗鱼');
-      await _tap(tester, find.byKey(const ValueKey('account-confirm-ok')));
-      expect(harness.store.secrets.cookieFor(SiteIds.douyu), isNull);
-      expect(harness.store.secrets.read(SecretRefs.douyuLtp0), isNull);
-      expect(harness.store.settings.get(Settings.douyuCookieSavedAt), 0);
     });
 
     testWidgets('Bilibili QR: the state lies over the code; refresh, confirm, verify, store', (tester) async {
@@ -768,7 +618,7 @@ void main() {
       await _pump(tester, path: RoutePath.kBiliBiliQRLogin, size: const Size(1280, 800));
       expect(tester.getSize(find.byKey(const ValueKey('qr-code'))).width, 220);
 
-      await _pump(tester, path: RoutePath.kHuyaCookie, size: const Size(1280, 800));
+      await _pump(tester, path: RoutePath.kTwitchCookie, size: const Size(1280, 800));
       final status = tester.getRect(find.byKey(const ValueKey('account-status')));
       expect(status.width, lessThanOrEqualTo(720));
       expect(status.center.dx, closeTo(640, 1));
@@ -782,19 +632,8 @@ void main() {
       expect(find.text('哔哩哔哩账号'), findsOneWidget);
     });
 
-    test('Douyu summary follows the session state', () async {
+    test('pasted cookies are cleaned and recognised', () async {
       await loadStrings();
-      String summary(String cookie, {String? ltp0, DateTime? savedAt}) => douyuSummary(
-        AccountSnapshot(cookie: cookie, douyuLtp0: ltp0, douyuSavedAt: savedAt),
-        now: _now,
-      );
-      expect(summary('dy_did=1'), contains('游客'));
-      expect(summary('dy_auth=a', savedAt: _now.subtract(const Duration(days: 8))), contains('已过期'));
-      expect(
-        summary('dy_auth=a; dy_did=d', ltp0: 'L', savedAt: _now.subtract(const Duration(days: 8))),
-        contains('自动用 LTP0'),
-      );
-      expect(summary('dy_auth=a', savedAt: _now), startsWith('登录有效'));
       expect(cleanPastedCookie(' Cookie: a=b; c=d \n'), 'a=b; c=d');
       expect(looksLikeCookie('a=b'), isTrue);
       expect(looksLikeCookie('hello'), isFalse);
@@ -803,21 +642,21 @@ void main() {
 
   group('K02.2 save failures and sign-out', () {
     testWidgets('a failed save says so and keeps the input (K02.2)', (tester) async {
-      final harness = await _pump(tester, path: RoutePath.kHuyaCookie);
+      final harness = await _pump(tester, path: RoutePath.kTwitchCookie);
       harness.cipher.sealFailure = PlatformException(code: 'KeyStoreException', message: 'test');
-      await _enter(tester, 'udb_uid=1; yyuid=99');
+      await _enter(tester, 'auth-token=abc; login=viewer');
       await _tap(tester, find.byKey(const ValueKey('account-cookie-save')));
       expect(harness.toasts, [_secretSaveFailed]);
-      expect(harness.store.secrets.cookieFor(SiteIds.huya), isNull);
+      expect(harness.store.secrets.cookieFor(SiteIds.twitch), isNull);
       // The input stays, still unsaved: saving again is a tap away.
-      expect(find.text('udb_uid=1; yyuid=99'), findsOneWidget);
+      expect(find.text('auth-token=abc; login=viewer'), findsOneWidget);
       expect(_enabled(tester, const ValueKey('account-cookie-save')), isTrue);
       expect(_cardStatus(tester), '未设置：粘贴登录后的 Cookie');
       expect(tester.takeException(), isNull);
 
       harness.cipher.sealFailure = null;
       await _tap(tester, find.byKey(const ValueKey('account-cookie-save')));
-      expect(harness.store.secrets.cookieFor(SiteIds.huya), 'udb_uid=1; yyuid=99');
+      expect(harness.store.secrets.cookieFor(SiteIds.twitch), 'auth-token=abc; login=viewer');
       expect(harness.toasts.last, 'Cookie 已保存在本机');
       expect(_enabled(tester, const ValueKey('account-cookie-save')), isFalse);
     });
@@ -839,17 +678,6 @@ void main() {
       expect(find.byKey(const ValueKey('account-recheck')), findsOneWidget);
       expect(find.text('SESSDATA=ok; bili_jct=2'), findsOneWidget);
       expect(_enabled(tester, const ValueKey('account-cookie-save')), isTrue);
-    });
-
-    testWidgets('a failed Douyu save says so once and keeps the input (K02.2)', (tester) async {
-      final harness = await _pump(tester, path: RoutePath.kDouyuAccountCookie);
-      harness.cipher.sealFailure = PlatformException(code: 'KeyStoreException');
-      await _enter(tester, 'dy_auth=login; dy_did=d1');
-      await _tap(tester, find.byKey(const ValueKey('account-cookie-save')));
-      expect(harness.toasts, [_secretSaveFailed]);
-      expect(harness.store.secrets.cookieFor(SiteIds.douyu), isNull);
-      expect(harness.store.settings.get(Settings.douyuCookieSavedAt), 0);
-      expect(find.text('dy_auth=login; dy_did=d1'), findsOneWidget);
     });
 
     testWidgets('a QR login whose save fails stops with the reason and can start over (K02.2)', (tester) async {
@@ -927,10 +755,13 @@ void main() {
     });
 
     testWidgets('signing out of Bilibili clears its web cookies; other platforms do not (K02.2)', (tester) async {
-      final harness = await _pump(tester, cookies: {SiteIds.bilibili: 'SESSDATA=ok', SiteIds.soop: 'x=y'});
-      await _tap(tester, find.byKey(const ValueKey('account-soop-sign-out')));
+      final harness = await _pump(
+        tester,
+        cookies: {SiteIds.bilibili: 'SESSDATA=ok', SiteIds.twitch: 'auth-token=abc; login=viewer'},
+      );
+      await _tap(tester, find.byKey(const ValueKey('account-twitch-sign-out')));
       await _tap(tester, find.byKey(const ValueKey('account-confirm-ok')));
-      expect(harness.store.secrets.cookieFor(SiteIds.soop), isNull);
+      expect(harness.store.secrets.cookieFor(SiteIds.twitch), isNull);
       expect(harness.webClears, isEmpty);
 
       await _tap(tester, find.byKey(const ValueKey('account-bilibili-sign-out')));
@@ -1200,7 +1031,7 @@ void main() {
           reason: key,
         );
       }
-      expect(find.text(withoutOrphan('哔哩哔哩、斗鱼、虎牙等平台的登录，和云端账号无关')), findsOneWidget);
+      expect(find.text(withoutOrphan('哔哩哔哩、抖音等平台的登录，和云端账号无关')), findsOneWidget);
 
       await _tap(tester, find.byKey(const ValueKey('auth-platform-accounts')));
       expect(find.text('平台账号'), findsOneWidget);
@@ -1221,42 +1052,13 @@ void main() {
     });
   });
 
-  test('every platform is named on the account pages as in the platform list (SOOP, 网易CC)', () async {
-    // 3.x writes "SOOP" in five strings and the platform does too ("Soop"
-    // only in site_soop); "网易CC" as 3.x's site_cc and the platform.
-    for (final (language, cc) in const [(AppLanguage.zh, '网易CC'), (AppLanguage.en, 'NetEase CC')]) {
+  test('every platform is named on the account pages as in the platform list', () async {
+    for (final language in const [AppLanguage.zh, AppLanguage.en]) {
       await loadStrings(language);
-      expect(i18n('site_soop'), 'SOOP', reason: '$language');
-      expect(i18n('site_cc'), cc, reason: '$language');
       for (final platform in accountPlatforms) {
         expect(platform.name, i18n('site_${platform.id}'), reason: '$language ${platform.id}');
       }
     }
     await loadStrings();
-  });
-
-  group('issue343 SOOP account check', () {
-    testWidgets('warns when stored SOOP cookie lacks AuthTicket, flags expired sessions, and refuses incomplete save', (
-      tester,
-    ) async {
-      final missing = await _pump(tester, cookies: {SiteIds.soop: 'AbroadChk=OK'});
-      expect(_status(tester, SiteIds.soop), i18n('soop_cookie_missing_ticket'));
-      expect(accountPlatformOf(SiteIds.soop)!.website, Uri.https('www.sooplive.com', '/'));
-      expect(missing.store.secrets.cookieFor(SiteIds.soop), 'AbroadChk=OK');
-
-      await _pump(tester, cookies: {SiteIds.soop: 'AuthTicket=bad'});
-      expect(_status(tester, SiteIds.soop), '登录已失效，请重新登录或更换 Cookie');
-
-      final page = await _pump(tester, path: RoutePath.kSoop);
-      await _enter(tester, 'AbroadChk=OK');
-      await _tap(tester, find.byKey(const ValueKey('account-cookie-save')));
-      expect(page.toasts.last, i18n('soop_cookie_missing_ticket'));
-      expect(page.store.secrets.cookieFor(SiteIds.soop), isNull);
-
-      await _enter(tester, 'AuthTicket=ok');
-      await _tap(tester, find.byKey(const ValueKey('account-cookie-save')));
-      expect(page.store.secrets.cookieFor(SiteIds.soop), 'AuthTicket=ok');
-      expect(_cardStatus(tester), '已保存');
-    });
   });
 }

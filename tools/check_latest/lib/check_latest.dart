@@ -285,9 +285,7 @@ Future<List<Finding>> collect({
     final xml = await androidRepository;
     return latestAndroidPackage(xml, 'cmake;');
   });
-  for (final (key, name, repository, prefix) in [
-    ('INNO_SETUP_VERSION', 'Inno Setup', 'jrsoftware/issrc', 'is-'),
-  ]) {
+  for (final (key, name, repository, prefix) in [('INNO_SETUP_VERSION', 'Inno Setup', 'jrsoftware/issrc', 'is-')]) {
     if (env[key] case final pinned?) {
       await check('toolchain', name, pinned, () async {
         final data =

@@ -50,14 +50,7 @@ Future<void> _seed(StoreDatabase db) async {
     'positionMs': 90000,
     'durationMs': 180000,
   }, at: 3000);
-  await VodHistoryStore.recordOverseas(db, 'tiktok', 'tt1', {
-    'id': 'tt1',
-    'username': 'someone',
-    'title': 'TikTok一条',
-    'cover': '',
-    'durationMs': 20000,
-  }, at: 4000);
-  await VodHistoryStore.recordOverseas(db, 'youtube', 'yt1', {
+  await VodHistoryStore.recordYouTube(db, 'yt1', {
     'id': 'yt1',
     'title': 'YouTube一条',
     'author': '频道',
@@ -66,13 +59,6 @@ Future<void> _seed(StoreDatabase db) async {
     'durationMs': 600000,
     'positionMs': 150000,
   }, at: 5000);
-  await run('INSERT INTO film_local_marks (kind, platform, item_id, payload, at) VALUES (?, ?, ?, ?, ?)', [
-    'progress',
-    'renren',
-    'rr1',
-    payload({'id': 'rr1', 'title': '人人一剧', 'coverUrl': '', 'episodeIndex': 4, 'episodeNo': 5}),
-    6000,
-  ]);
   await run('INSERT INTO film_local_marks (kind, platform, item_id, payload, at) VALUES (?, ?, ?, ?, ?)', [
     'progress',
     'tvbox',
@@ -95,36 +81,6 @@ Future<void> _seed(StoreDatabase db) async {
     payload({'url': 'https://example.invalid/sub.json'}),
     9000,
   ]);
-  await run('INSERT INTO film_local_marks (kind, platform, item_id, payload, at) VALUES (?, ?, ?, ?, ?)', [
-    'progress',
-    'dongpian',
-    'dp1',
-    payload({'id': 'dp1', 'title': '懂片一剧', 'posterUrl': '', 'episodeIndex': 6, 'episodeNumber': 7}),
-    8000,
-  ]);
-  await run(
-    'INSERT INTO fanqie_shelf (book_id, payload, chapter_id, chapter_index, chapter_title, '
-    'scroll_offset, on_shelf, added_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-    [
-      'fq1',
-      payload({'id': 'fq1', 'title': '番茄一书', 'author': '作者乙', 'coverUrl': '', 'chapterCount': 100}),
-      'c50',
-      49,
-      '第五十章',
-      120.0,
-      1,
-      500,
-      9000,
-    ],
-  );
-  // Shelved but never read: not history.
-  await run('INSERT INTO fanqie_shelf (book_id, payload, on_shelf, added_at, updated_at) VALUES (?, ?, ?, ?, ?)', [
-    'fq2',
-    payload({'id': 'fq2', 'title': '只上架没读'}),
-    1,
-    500,
-    9500,
-  ]);
   // A corrupt payload row is skipped, never shown.
   await run('INSERT INTO douyin_local_marks (kind, video_id, payload, at) VALUES (?, ?, ?, ?)', [
     'history',
@@ -139,16 +95,12 @@ void main() {
   setUp(() async => store = await LiveStore.memory(cipher: FakeCipher()));
   tearDown(() => store.close());
 
-  test('aggregates all nine sources newest first, progress as recorded', () async {
+  test('aggregates all five sources newest first, progress as recorded', () async {
     await _seed(store.database);
     final entries = await VodHistoryStore.list(store.database);
     expect(entries.map((e) => e.source), [
-      VodHistorySource.fanqie,
-      VodHistorySource.dongpian,
       VodHistorySource.tvbox,
-      VodHistorySource.renren,
       VodHistorySource.youtube,
-      VodHistorySource.tiktok,
       VodHistorySource.bilibili,
       VodHistorySource.hongguo,
       VodHistorySource.douyin,
@@ -159,16 +111,13 @@ void main() {
     expect(bySource[VodHistorySource.bilibili]!.fraction, 0.5);
     expect(bySource[VodHistorySource.bilibili]!.episodeLabel, '第三P');
     expect(bySource[VodHistorySource.youtube]!.fraction, 0.25);
-    expect(bySource[VodHistorySource.renren]!.episodeLabel, '5');
-    expect(bySource[VodHistorySource.dongpian]!.episodeLabel, '7');
-    expect(bySource[VodHistorySource.fanqie]!.chapterTitle, '第五十章');
-    expect(bySource[VodHistorySource.fanqie]!.totalCount, 100);
+    expect(bySource[VodHistorySource.tvbox]!.episodeIndex, 2);
 
     final onlyBili = await VodHistoryStore.list(store.database, source: VodHistorySource.bilibili);
     expect(onlyBili.single.itemId, 'BV1fixture');
   });
 
-  test('delete removes only the history record, follows and shelf stay', () async {
+  test('delete removes only the history record, follows stay', () async {
     await _seed(store.database);
     final entries = await VodHistoryStore.list(store.database);
     for (final entry in entries) {
@@ -179,23 +128,17 @@ void main() {
     expect(await store.database.rows("SELECT * FROM douyin_local_marks WHERE kind = 'collect'"), hasLength(1));
     expect(await store.database.rows("SELECT * FROM hongguo_local_marks WHERE kind = 'follow'"), hasLength(1));
     expect(await store.database.rows("SELECT * FROM film_local_marks WHERE kind = 'config'"), hasLength(1));
-    // The shelved book stays on the shelf with its progress cleared.
-    final shelf = await store.database.rows("SELECT on_shelf, chapter_index FROM fanqie_shelf WHERE book_id = 'fq1'");
-    expect(shelf.single.read<int>('on_shelf'), 1);
-    expect(shelf.single.read<int>('chapter_index'), -1);
   });
 
   test('clear by source and clear all', () async {
     await _seed(store.database);
-    await VodHistoryStore.clear(store.database, source: VodHistorySource.tiktok);
+    await VodHistoryStore.clear(store.database, source: VodHistorySource.youtube);
     var entries = await VodHistoryStore.list(store.database);
-    expect(entries.where((e) => e.source == VodHistorySource.tiktok), isEmpty);
-    expect(entries, hasLength(8));
+    expect(entries.where((e) => e.source == VodHistorySource.youtube), isEmpty);
+    expect(entries, hasLength(4));
     await VodHistoryStore.clear(store.database);
     entries = await VodHistoryStore.list(store.database);
     expect(entries, isEmpty);
-    // The never-read shelved book is untouched by clearing.
-    expect(await store.database.rows("SELECT * FROM fanqie_shelf WHERE book_id = 'fq2'"), hasLength(1));
   });
 
   test('feed history prunes to the newest rows per source', () async {
@@ -221,15 +164,14 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.text('vod_history_title'), findsOneWidget);
-    expect(find.text('番茄一书'), findsOneWidget);
-    expect(find.textContaining('第五十章'), findsOneWidget);
+    expect(find.text('TVBox一剧'), findsOneWidget);
 
     // Filter to Bilibili: only its entry shows.
     await tester.tap(find.byKey(const ValueKey('vod-history-chip-bilibili')));
     await tester.pump();
     expect(find.text('B站一条'), findsOneWidget);
-    expect(find.text('番茄一书'), findsNothing);
-    expect(find.textContaining('第三P'), findsOneWidget);
+    expect(find.text('TVBox一剧'), findsNothing);
+    expect(find.textContaining('vod_history_part'), findsOneWidget);
 
     // Clear the filtered source behind the confirmation dialog.
     await tester.tap(find.byKey(const ValueKey('vod-history-clear')));
@@ -242,14 +184,14 @@ void main() {
     expect(find.text('vod_history_empty_source'), findsOneWidget);
     expect(await VodHistoryStore.list(store.database, source: VodHistorySource.bilibili), isEmpty);
 
-    // Back to all: the other eight remain; delete one from its tile.
+    // Back to all: the other four remain; delete one from its tile.
     await tester.tap(find.byKey(const ValueKey('vod-history-chip-all')));
     await tester.pump();
-    expect(find.text('番茄一书'), findsOneWidget);
-    final tile = find.byKey(const ValueKey('vod-history-fanqie-fq1'));
+    expect(find.text('TVBox一剧'), findsOneWidget);
+    final tile = find.byKey(const ValueKey('vod-history-tvbox-site1:tb1'));
     await tester.tap(find.descendant(of: tile, matching: find.byTooltip('vod_history_delete')));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('番茄一书'), findsNothing);
+    expect(find.text('TVBox一剧'), findsNothing);
   });
 }

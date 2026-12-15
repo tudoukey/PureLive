@@ -143,23 +143,10 @@ Future<void> showAreaDialog(BuildContext context, WidgetRef ref, LiveArea area) 
   await toggleAreaFollow(context, ref, area);
 }
 
-/// Opens [area]: IPTV channels play directly, CC's official entries open in
-/// the browser, other areas open their rooms (3.x `AreaCard.onTap`).
+/// Opens [area]'s rooms (3.x `AreaCard.onTap`); an area of a platform
+/// without an adapter says so instead of failing.
 void openArea(WidgetRef ref, LiveArea area) {
   final site = ref.read(sitesProvider).maybeOf(area.platform);
-  if (area.platform == SiteIds.iptv) {
-    AppNavigator.toLiveRoomDetail(
-      liveRoom: LiveRoom(
-        platform: SiteIds.iptv,
-        roomId: area.areaId,
-        title: area.typeName,
-        nick: area.areaName,
-        avatar: area.areaPic,
-        liveStatus: LiveStatus.live,
-      ),
-    ).ignore();
-    return;
-  }
   if (site == null) {
     AppNavigator.toast(i18n(SiteIds.isRetired(area.platform) ? 'platform_retired' : 'areas_platform_unavailable'));
     return;

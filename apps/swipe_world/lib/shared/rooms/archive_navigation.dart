@@ -6,14 +6,14 @@ import 'package:swipe_world/routes/route_path.dart';
 import 'package:swipe_world/shared/rooms/archive/archive_recording.dart';
 
 /// Platforms with an implemented public creator-archive adapter.
-const supportedArchivePlatforms = <String>[SiteIds.huya, SiteIds.douyu, SiteIds.bilibili, SiteIds.soop, SiteIds.chzzk];
+const supportedArchivePlatforms = <String>[SiteIds.bilibili];
 
 /// Card actions depend on source capability, not the current live status.
 bool supportsRoomArchives(LiveRoom room) => supportedArchivePlatforms.contains(room.platform);
 
 /// In-memory ownership callbacks for the application's registered archive route.
 @immutable
-final class HuyaArchiveArguments {
+final class ReplayArchiveArguments {
   /// Keeps media ownership local; this object is never serialized or persisted.
   const new({this.room, this.beforePlay, this.onRetire, this.pickOnly = false});
 
@@ -29,10 +29,6 @@ final class HuyaArchiveArguments {
   /// Reports actual asynchronous native retirement to the owning page.
   final ValueChanged<Future<void>>? onRetire;
 }
-
-/// Uses the route table so individual features do not import each other's pages.
-Future<bool> openHuyaArchives(BuildContext context, {LiveRoom? room, Future<void> Function()? beforePlay}) =>
-    _openArchives(context, RoutePath.kHuyaArchives, room: room, beforePlay: beforePlay);
 
 /// Opens a platform-aware catalog and awaits both entry and native retirement.
 Future<bool> openReplayArchives(BuildContext context, {LiveRoom? room, Future<void> Function()? beforePlay}) =>
@@ -51,7 +47,7 @@ Future<bool> _openArchives(
   try {
     await AppNavigator.toNamed<void>(
       path,
-      arguments: HuyaArchiveArguments(
+      arguments: ReplayArchiveArguments(
         room: room,
         beforePlay: beforePlay == null ? null : () => entering = Future<void>.sync(beforePlay),
         onRetire: (future) {
@@ -82,5 +78,5 @@ Future<bool> _openArchives(
 Future<ArchiveSelection?> pickReplayArchive(BuildContext context, LiveRoom? room) =>
     AppNavigator.toNamed<ArchiveSelection>(
       RoutePath.kReplayArchives,
-      arguments: HuyaArchiveArguments(room: room, pickOnly: true),
+      arguments: ReplayArchiveArguments(room: room, pickOnly: true),
     );

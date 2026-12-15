@@ -1,10 +1,8 @@
 import 'package:flutter/widgets.dart';
-import 'package:live_core/live_core.dart';
 import 'package:swipe_world/features/account/account_list_view.dart';
 import 'package:swipe_world/features/account/account_platforms.dart';
 import 'package:swipe_world/features/account/bilibili_qr_login.dart';
 import 'package:swipe_world/features/account/bilibili_web_login.dart';
-import 'package:swipe_world/features/account/douyu_cookie_view.dart';
 import 'package:swipe_world/features/account/platform_cookie_view.dart';
 import 'package:swipe_world/routes/route_args.dart';
 import 'package:swipe_world/routes/route_path.dart';
@@ -15,11 +13,8 @@ import 'package:swipe_world/shared/in_app_web.dart';
 ///
 /// Routes: `RoutePath.kSettingsAccount` (the list; with a platform id as
 /// argument, that platform's cookie page), `RoutePath.kBiliBiliQRLogin`,
-/// `RoutePath.kBiliBiliWebLogin`, `RoutePath.kHuyaCookie`,
-/// `RoutePath.kDouyuAccountCookie`, `RoutePath.kDouyinCookie`,
-/// `RoutePath.kDouyuCookie` (3.x's alias of the Douyin page),
-/// `RoutePath.kTwitchCookie`, `RoutePath.kYyCookie`, `RoutePath.kSoop`,
-/// `RoutePath.kKuaishouCookie`.
+/// `RoutePath.kBiliBiliWebLogin`, `RoutePath.kDouyinCookie`,
+/// `RoutePath.kTwitchCookie`.
 ///
 /// Cookies are sealed in `LiveStore.secrets` (M9); the adapters read them
 /// through the app's `CookieVault`, so a change applies to the next request.
@@ -44,7 +39,6 @@ class AccountPage extends StatelessWidget {
           }
         : accountPlatformForRoute(path);
     if (platform == null) return const AccountListView();
-    if (platform.id == SiteIds.douyu) return const DouyuCookieView();
     return PlatformCookieView(platform: platform, webLoginFallback: path == RoutePath.kBiliBiliWebLogin);
   }
 }

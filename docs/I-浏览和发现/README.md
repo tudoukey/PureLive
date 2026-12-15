@@ -11,7 +11,7 @@
 - 不管什么：
   - **长什么样**：首页外壳、启动页、全局弹窗 → [A06](../A-界面设计/A06-首页和全局/README.md)；房间卡片、热门、关注、分区、分区房间、搜索、网页搜索、观看记录、标签管理 → [A09](../A-界面设计/A09-浏览界面/README.md)；工具箱、关于和版本 → [A15](../A-界面设计/A15-小页面/README.md)。分工的规矩：A 组的任务管“长什么样、怎么点、各状态怎么说”，I 组管“数据从哪来、什么时候取、怎么排、出错怎么办”；`shared/rooms/` 里 `room_grid.dart`、`paging.dart` 的 `PaginationBar`、`room_menu.dart` 的对话框样子归 A09，`room_feed.dart`、`room_cards.dart`、`room_texts.dart` 的规则归这里。两边都要动的各开一个任务、互相写“相关”。
   - 平台的接口（推荐、分区、搜索、房间详情、链接解析）→ [E](../E-直播平台/README.md)；关注、历史、标签、屏蔽词的存储和 3.x 导入 → [J](../J-设置和数据/README.md)（J02、J06）；屏蔽规则 → [D02](../D-弹幕/D02-过滤和屏蔽/README.md)。
-  - `lib/app/` 里别的组的文件：`desktop/` → A16、X01；`intake/` → O03；`iptv_*` → L01；`recording*.dart` → H；`network.dart` → Q04（`MobileDataNotice` 在列表里的用法归 I02）。`lib/platform/` 各文件 → O04、O05、Q03、R02、H02、J02、O03（见 [I01 说明](I01-首页外壳和全局/README.md)）。
+  - `lib/app/` 里别的组的文件：`desktop/` → A16、X01；`intake/` → O03；`recording*.dart` → H；`network.dart` → Q04（`MobileDataNotice` 在列表里的用法归 I02）。`lib/platform/` 各文件 → O04、O05、Q03、R02、H02、J02、O03（见 [I01 说明](I01-首页外壳和全局/README.md)）。
   - 版本检查和更新下载 → [Y02](../Y-发布和运营/Y02-更新通道/README.md)；设备同步 → [J05](../J-设置和数据/J05-设备同步/README.md)（I08.1 做了第一版）；电视的浏览页面 → [X03](../X-多端客户端/X03-电视/README.md)。
 
 ## 子分类怎么分

@@ -6,7 +6,6 @@ import 'package:live_net/live_net.dart';
 import 'package:live_vod/live_vod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swipe_world/app/overseas_gateway.dart';
-import 'package:swipe_world/features/tiktok/tiktok_page.dart';
 import 'package:swipe_world/features/youtube/youtube_page.dart';
 import 'package:swipe_world/shared/navigation/home_menu_button.dart';
 
@@ -60,42 +59,8 @@ void main() {
     expect(find.text('1:30'), findsOneWidget);
   });
 
-  testWidgets('tiktok seeded feed shows author and caption', (tester) async {
-    const video = TtVideo(
-      id: '1234567890123456789',
-      username: 'author',
-      title: 'Clip caption',
-      author: 'Author',
-      likes: 1500,
-      comments: 3,
-    );
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          tiktokVodProvider.overrideWithValue(
-            TikTokVodClient(
-              http: _Http(),
-              guest: ({required site, required page, required capture, required script, cancel}) async => {
-                'kind': 'ok',
-                'items': const <Object?>[],
-                'hasMore': false,
-              },
-            ),
-          ),
-        ],
-        child: const MaterialApp(home: TikTokPage(initial: [video])),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text('@author'), findsOneWidget);
-    expect(find.text('Clip caption'), findsOneWidget);
-    expect(find.text('1.5K'), findsOneWidget);
-  });
-
-  test('home actions hide tiktok/youtube off Android', () {
-    expect(homeActions(multiView: false, android: true), containsAll([HomeAction.tiktok, HomeAction.youtube]));
-    expect(homeActions(multiView: true, android: false), isNot(contains(HomeAction.tiktok)));
+  test('home actions hide youtube off Android', () {
+    expect(homeActions(multiView: false, android: true), contains(HomeAction.youtube));
     expect(homeActions(multiView: true, android: false), isNot(contains(HomeAction.youtube)));
   });
 }

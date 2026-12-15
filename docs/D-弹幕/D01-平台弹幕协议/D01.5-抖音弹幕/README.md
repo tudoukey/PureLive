@@ -4,7 +4,7 @@
 - 类型：平台
 - 来源：模块重构（弹幕协议的第 4 个平台）：把 3.x 的 `lib/core/danmaku/douyin_danmaku.dart` 和生成的 protobuf 类移到 `packages/live_danmaku`；3.x 已有弹幕的 8 个平台之一；2026-10-01 又做了已批准升级 B-5
 - 旧编号：M5.4、T06a.5
-- 相关：决定 D-001、D-017；框架 [D01.1](../D01.1-弹幕框架和过滤/README.md)（`onReconnectsExhausted` 由本任务加进框架）；平台本身 [E01.4](../../../E-直播平台/E01-国内五大平台/E01.4-抖音/README.md)（签名 `DouyinSigner.danmakuSignature`、弹幕参数和 `refresh`，见 [E01.4 记录](../../../E-直播平台/E01-国内五大平台/E01.4-抖音/record.md)）；protobuf 读取器后来和 AcFun 共用（[D01.10](../D01.10-AcFun弹幕/README.md)）；握手 UA [Q03.1](../../../Q-网络和代理/Q03-原生HTTP和WebSocket/Q03.1-弹幕握手的UA去掉Dart前缀/README.md)（B-2）；巡检 [E01.6](../../../E-直播平台/E01-国内五大平台/E01.6-国内五大平台巡检和修复/README.md)；升级条目 [specs/UPGRADES.md](../../../specs/UPGRADES.md) 的 B-5
+- 相关：决定 D-001、D-017；框架 [D01.1](../D01.1-弹幕框架和过滤/README.md)（`onReconnectsExhausted` 由本任务加进框架）；平台本身 [E01.4](../../../E-直播平台/E01-国内平台/E01.4-抖音/README.md)（签名 `DouyinSigner.danmakuSignature`、弹幕参数和 `refresh`，见 [E01.4 记录](../../../E-直播平台/E01-国内平台/E01.4-抖音/record.md)）；protobuf 读取器后来和 AcFun 共用（D01.10）；握手 UA [Q03.1](../../../Q-网络和代理/Q03-原生HTTP和WebSocket/Q03.1-弹幕握手的UA去掉Dart前缀/README.md)（B-2）；巡检 [E01.6](../../../E-直播平台/E01-国内平台/E01.6-国内平台巡检和修复/README.md)；升级条目 [specs/UPGRADES.md](../../../specs/UPGRADES.md) 的 B-5
 - 记录：[record.md](record.md)
 
 ## 目标
@@ -56,7 +56,7 @@
 
 ## 留下的问题
 
-- 主播下播后重新开播的真实过程没录到，换场次只用合成帧测过：没有任务；真机上留意（直播间里等主播重新开播，看 2～3 分钟内弹幕是否接上），巡检 [E01.6](../../../E-直播平台/E01-国内五大平台/E01.6-国内五大平台巡检和修复/README.md) 遇到时补录样本。
+- 主播下播后重新开播的真实过程没录到，换场次只用合成帧测过：没有任务；真机上留意（直播间里等主播重新开播，看 2～3 分钟内弹幕是否接上），巡检 [E01.6](../../../E-直播平台/E01-国内平台/E01.6-国内平台巡检和修复/README.md) 遇到时补录样本。
 - 本机时钟和抖音相差 45 s 以上时，B-5 之后的聊天会被去重闸门当作过期丢掉：所有带发送时间的平台都一样，没有任务（闸门的规则在 D01.1）。
 - 握手的 User-Agent 带 `Dart/3.13 (dart:io)` 前缀：B-2 的开关（`SWIPE_WORLD_PLAIN_WS_UA`，`apps/swipe_world/lib/app/platforms.dart:245` 的 `plainDanmakuUserAgent`）默认关，在 K90 逐平台验证后再改为默认开，去向 [Q03.1](../../../Q-网络和代理/Q03-原生HTTP和WebSocket/Q03.1-弹幕握手的UA去掉Dart前缀/README.md)。
 - 礼物：匿名网页端收不到 `WebcastGiftMessage`（E01.4 和 B-5 录的 7 个房间都没有），没做；没有任务，除非以后登录后能收到再考虑。

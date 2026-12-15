@@ -92,8 +92,8 @@ final class NativeDiagnostic {
   /// `ffmpeg/video`...). The order of checks is 3.x's: lifecycle, video
   /// output, decoder init, transport, source open, decoder runtime, source
   /// runtime, else an unclassified native diagnostic. URLs in [message] are
-  /// ignored: their hosts, paths and queries carry arbitrary words (Huya's
-  /// `codec=264`), and a line naming the stream it failed to open was taken
+  /// ignored: their hosts, paths and queries carry arbitrary words (a
+  /// `codec=264` query), and a line naming the stream it failed to open was taken
   /// for a decoder failure (G02.3).
   factory classify(String message, {String? nativePrefix}) {
     final value = message.trim().toLowerCase().replaceAll(_url, ' ');

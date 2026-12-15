@@ -81,10 +81,7 @@ Future<AutoRoomFallback?> chooseAutoRoomFallback(
       context: context,
       title: i18n('auto_switch_fallback_platform'),
       selected: current.platform,
-      options: [
-        for (final id in (ids.isEmpty ? sites.ids : ids))
-          if (id != SiteIds.iptv) AppDialogOption(value: id, label: platformName(id)),
-      ],
+      options: [for (final id in (ids.isEmpty ? sites.ids : ids)) AppDialogOption(value: id, label: platformName(id))],
     );
     if (!context.mounted || !active() || platform == null) return null;
     if (mode == AutoRoomFallbackMode.popular) return AutoRoomFallback(mode: mode, platform: platform);

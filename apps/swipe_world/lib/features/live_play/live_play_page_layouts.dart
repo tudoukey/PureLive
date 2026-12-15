@@ -90,7 +90,6 @@ extension _LivePlayPageLayouts on _LivePlayPageState {
     onBack: onBack ?? () => unawaited(_exitFullscreen()),
     onSwipeUp: _display == RoomDisplay.portraitFullscreen ? () => unawaited(_exitFullscreen()) : null,
     entryHint: _entryHint,
-    onOpenGuide: _revealGuide,
     swipe: swipe,
     edge: edge,
     onTitle: onTitle,
@@ -286,9 +285,6 @@ extension _LivePlayPageLayouts on _LivePlayPageState {
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              if (controller.site.id == SiteIds.iptv) {
-                return _channel(controller, settings, layout, constraints, keyboard: keyboard);
-              }
               return switch (layout) {
                 RoomPageLayout.wide => _wide(controller, settings, constraints, portrait: portrait),
                 RoomPageLayout.landscape => _phoneLandscape(controller, settings, portrait: portrait),
@@ -301,73 +297,6 @@ extension _LivePlayPageLayouts on _LivePlayPageState {
       );
     },
   );
-
-  /// An IPTV channel (docs/A-界面设计/A07-直播间界面/A07.7-直播间的状态 c16, Z1): the guide where a room
-  /// has its chat. Phone layout: the picture at 16:9 and the guide under it
-  /// (3.x left that space empty); wide: the guide in the right column, which
-  /// the same edge handle as the chat column's folds away (U.2d).
-  Widget _channel(
-    LiveRoomController controller,
-    _LayoutSettings settings,
-    RoomPageLayout layout,
-    BoxConstraints constraints, {
-    double keyboard = 0,
-  }) {
-    final guide = IptvGuideView(
-      key: const ValueKey('live-play-guide-view'),
-      controller: controller,
-      reveal: _guideReveal,
-    );
-    if (layout == RoomPageLayout.wide || layout == RoomPageLayout.landscape) {
-      final column = chatColumnWidth(constraints.maxWidth);
-      return _withSidePanel(
-        controller,
-        Row(
-          key: const ValueKey('live-play-channel-split'),
-          children: [
-            Expanded(
-              child: _player(
-                controller,
-                settings,
-                arrangement: ControlsArrangement.inline,
-                // B09 c5 (audit B-19): with the controls, off the picture's
-                // right edge otherwise.
-                edge: _ColumnHandle(
-                  key: const ValueKey('live-play-guide-fold'),
-                  folded: _guideFolded,
-                  tooltip: i18n(_guideFolded ? 'live_play_guide_unfold' : 'live_play_guide_fold'),
-                  onPressed: () => _mutate(() => _guideFolded = !_guideFolded),
-                ),
-              ),
-            ),
-            if (!_guideFolded) ...[
-              const VerticalDivider(width: 1),
-              SizedBox(width: column, child: _withDetails(controller, guide)),
-            ],
-          ],
-        ),
-      );
-    }
-    final height = (constraints.maxWidth * 9 / 16).clamp(0.0, constraints.maxHeight * 0.6);
-    final channel = Column(
-      key: const ValueKey('live-play-channel-stack'),
-      children: [
-        SizedBox(
-          height: height,
-          child: _player(controller, settings, arrangement: ControlsArrangement.inline),
-        ),
-        Expanded(child: _withDetails(controller, guide)),
-      ],
-    );
-    // The panels rise over everything under the picture (U.2f).
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        channel,
-        _panelUnderPicture(controller, top: height, keyboard: keyboard),
-      ],
-    );
-  }
 
   /// A phone, a tablet held upright, a narrow window (U.2d change 2): the
   /// 16:9 picture over the strip and the chat; panels cover everything under
@@ -630,7 +559,7 @@ extension _LivePlayPageLayouts on _LivePlayPageState {
 }
 
 /// The handle on the edge of a wide room's right column (the chat, U.2d
-/// change 7; an IPTV channel's guide, U.2g 按钮 12): a 22 × 56 tab, 40 × 64
+/// change 7): a 22 × 56 tab, 40 × 64
 /// to touch; the chevron points the way the column goes.
 class _ColumnHandle extends StatelessWidget {
   const new({required this.folded, required this.tooltip, required this.onPressed, super.key});

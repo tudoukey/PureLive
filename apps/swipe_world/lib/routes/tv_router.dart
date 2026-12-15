@@ -19,7 +19,6 @@ const Set<String> _tvSettingsRoots = {
   RoutePath.kMine,
   RoutePath.kWebDavPage,
   RoutePath.kRemoteSync,
-  RoutePath.kIptv,
   RoutePath.kRecordSettings,
   RoutePath.kLocalInteraction,
   RoutePath.kBackup,
@@ -42,7 +41,7 @@ final Map<String, PageBuilder> tvPageRoutes = {
 
 /// The router of the TV interface: the TV home ([TvHomePage]) at the root,
 /// [tvPageRoutes] on their paths and every other page of [pageRoutes]
-/// (accounts, backups, IPTV: the TV settings open them) with the phone's
+/// (accounts, backups: the TV settings open them) with the phone's
 /// settings rows and choices in their TV look ([TvSettingsStyle]); they
 /// work with the remote through Flutter's directional focus.
 GoRouter buildTvRouter({

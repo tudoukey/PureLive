@@ -84,7 +84,7 @@ enum SyncPart {
   };
 
   /// The sync part of a restore preview's [kind]; null for the parts device
-  /// sync does not carry (search words, IPTV playlists, multi-view).
+  /// sync does not carry (search words, multi-view).
   static SyncPart? of(RestorePartKind kind) => switch (kind) {
     RestorePartKind.follows => follows,
     RestorePartKind.areas => areas,
@@ -100,7 +100,7 @@ enum SyncPart {
     RestorePartKind.savedQueue => savedQueue,
     RestorePartKind.roomSchedules => roomSchedules,
     RestorePartKind.roomLiveOpen => roomLiveOpen,
-    RestorePartKind.search || RestorePartKind.iptv || RestorePartKind.multiview => null,
+    RestorePartKind.search || RestorePartKind.multiview => null,
   };
 }
 

@@ -13,7 +13,7 @@ Map<String, Object?> _backup({int version = 3, String theme = 'Light', String ro
   'backupVersion': version,
   'theme': {'themeMode': theme},
   'favorite': {
-    'favoriteRooms': [LiveRoom(platform: 'douyu', roomId: room).toJson()],
+    'favoriteRooms': [LiveRoom(platform: 'twitch', roomId: room).toJson()],
   },
 };
 
@@ -28,11 +28,11 @@ void main() {
 
   test('merged restore rolls back a late app write failure', () async {
     await store.settings.set(Settings.themeMode, 'Dark');
-    await store.follows.replaceAll([LiveRoom(platform: 'douyu', roomId: '1')]);
+    await store.follows.replaceAll([LiveRoom(platform: 'twitch', roomId: '1')]);
     await expectLater(
       backup.runExclusive(() async {
         await store.settings.set(Settings.themeMode, 'Light');
-        await store.follows.replaceAll([LiveRoom(platform: 'douyu', roomId: '2')]);
+        await store.follows.replaceAll([LiveRoom(platform: 'twitch', roomId: '2')]);
         throw StateError('generated late app failure');
       }),
       throwsStateError,
@@ -42,14 +42,14 @@ void main() {
   });
 
   test('favorites-only restore rolls back rooms when area writing fails', () async {
-    await store.follows.replaceAll([LiveRoom(platform: 'douyu', roomId: '1')]);
-    await store.followAreas.replaceAll(const [LiveArea(platform: 'douyu', areaId: 'old', areaName: 'old')]);
+    await store.follows.replaceAll([LiveRoom(platform: 'twitch', roomId: '1')]);
+    await store.followAreas.replaceAll(const [LiveArea(platform: 'twitch', areaId: 'old', areaName: 'old')]);
     await store.database.run(
       "CREATE TRIGGER generated_area_failure BEFORE INSERT ON follow_areas BEGIN SELECT RAISE(ABORT, 'generated area failure'); END",
     );
     final data = _backup();
     (data['favorite']! as Map<String, Object?>)['favoriteAreas'] = [
-      (const LiveArea(platform: 'douyu', areaId: 'new', areaName: 'new')).toJson(),
+      (const LiveArea(platform: 'twitch', areaId: 'new', areaName: 'new')).toJson(),
     ];
     await expectLater(
       backup.restoreFollows(data),
@@ -69,7 +69,7 @@ void main() {
 
   test('a failing clear rolls the database and the settings cache back', () async {
     await store.settings.set(Settings.themeMode, 'Dark');
-    await store.follows.replaceAll([LiveRoom(platform: 'douyu', roomId: '1')]);
+    await store.follows.replaceAll([LiveRoom(platform: 'twitch', roomId: '1')]);
 
     await expectLater(
       backup.restoreAll(
@@ -92,13 +92,13 @@ void main() {
     addTearDown(bad.close);
     final service = BackupService(bad);
     await bad.settings.set(Settings.themeMode, 'Dark');
-    await bad.follows.replaceAll([LiveRoom(platform: 'douyu', roomId: '1')]);
+    await bad.follows.replaceAll([LiveRoom(platform: 'twitch', roomId: '1')]);
 
     await expectLater(
       service.restoreAll(
         {
           ..._backup(),
-          'cookie': {'douyuCookie': 'dy_auth=1'},
+          'cookie': {'twitchCookie': 'auth-token=1'},
         },
         clear: () async {
           await bad.settings.resetAll();
@@ -109,7 +109,7 @@ void main() {
     );
     expect(bad.settings.get(Settings.themeMode), 'Dark');
     expect([for (final room in await bad.follows.all()) room.roomId], ['1']);
-    expect(bad.secrets.cookieFor('douyu'), isNull);
+    expect(bad.secrets.cookieFor('twitch'), isNull);
   });
 
   test('one restore at a time, including the clear and the app writes', () async {
@@ -131,7 +131,7 @@ void main() {
 
   test('a successful replace clears, writes the file and then the app parts', () async {
     await store.settings.set(Settings.themeMode, 'Dark');
-    await store.follows.replaceAll([LiveRoom(platform: 'douyu', roomId: '1')]);
+    await store.follows.replaceAll([LiveRoom(platform: 'twitch', roomId: '1')]);
     var clearedBeforeWrite = false;
     await backup.restoreAll(
       _backup(),

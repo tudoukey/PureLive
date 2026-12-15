@@ -11,8 +11,8 @@ void main() {
     final opener = MediaOpener();
     addTearDown(opener.close);
     for (final (format, demand, site) in [
-      (StreamFormat.hls, true, 'soop'),
-      (StreamFormat.flv, false, 'soop'),
+      (StreamFormat.hls, true, 'twitch'),
+      (StreamFormat.flv, false, 'twitch'),
       (StreamFormat.hls, false, 'bilibili'),
     ]) {
       final input = await opener.open(
@@ -26,7 +26,7 @@ void main() {
     }
   });
 
-  for (final site in ['soop', 'twitch', 'youtube']) {
+  for (final site in ['twitch', 'youtube']) {
     test('issue240: $site starts bounded parallel HLS reads before the serial engine asks', () async {
       final upstream = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       final started = Completer<void>();

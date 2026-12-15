@@ -77,7 +77,8 @@ NOTES: dict[str, dict] = {
     'realOnlinePlatforms': {
         'v3': "['douyin', 'kuaishou', 'cc', 'twitch', 'soop', 'acfun', 'picarto', 'twitcasting']",
         'v3src': 'app_settings_controller.dart:11-20、:55',
-        'verdict': '`defaultRealOnlinePlatforms` 展开后一样；3.x 的 `audienceMetricMigration` 补的平台都已在列表里',
+        'kind': 'approved',
+        'verdict': '删平台后只剩抖音、Twitch；3.x 列表里的其余平台已删，存下的旧值读时过滤',
     },
     'savedMenuIds': {
         'v3': "['favorites', 'popular', 'areas', 'record']",
@@ -88,7 +89,6 @@ NOTES: dict[str, dict] = {
         **_new('O03.2'),
         'verdict': 'v4 新加（O03.2）；3.x 一直检测剪贴板、没有开关，默认开和 3.x 的行为一样',
     },
-    'douyuForceRenew': _new('UPGRADES 2-1'),
     'twitchLanguages': {
         **_new('UPGRADES 8-3'),
         'verdict': 'v4 新加（UPGRADES 8-3）；空 = 不筛语言（3.x 固定只看中文和韩语，作为预设 `twitchLegacyLanguages` 提供）',
@@ -101,7 +101,7 @@ NOTES: dict[str, dict] = {
         "'baidulive', 'sixroom', 'looklive', '17live', 'iptv']",
         'v3src': '`favorite_room_controller.dart:20`，`AppConsts.supportSites` = `core/sites.dart:217-251`',
         'kind': 'approved',
-        'verdict': 'v4 多了 Kick（排在 chzzk 后面）：Kick 重新支持（UPGRADES X-1，E 组 M4.34）；其余 34 个和顺序一样',
+        'verdict': '删平台后只剩 5 个直播平台（国内哔哩哔哩、抖音、猫耳 FM，海外 Twitch、YouTube），顺序照旧；存下的旧值读时过滤',
     },
     'preferPlatform': {'v3': "'bilibili'", 'v3src': 'favorite_room_controller.dart:24'},
     'historyLimit': {
@@ -120,16 +120,6 @@ NOTES: dict[str, dict] = {
     'liquidGlass': {
         **_new('A01.5，A01.6'),
         'verdict': 'v4 新加（A01.5）；5.2 起默认开（A01.6，用户要液态玻璃）：手机首页底栏悬浮成液态玻璃胶囊，边缘折射、选中项是可拖动的玻璃水滴，不支持着色器的设备是毛玻璃，内存 4 GB 及以下（或读不到）的安卓机只半透明不模糊；关掉是普通底栏；宽屏侧栏、直播间不变',
-        'when': '马上',
-    },
-    'iptvPopularPlaylist': {
-        **_new('V02.9'),
-        'verdict': 'v4 新加（V02.9，issue #6）：热门 → 网络显示哪个播放列表；空是内置热门列表（3.x 只能显示它），列表不在了就回到内置的，内置的删了就用第一个导入的',
-        'when': '马上',
-    },
-    'iptvHotRemoved': {
-        **_new('V02.9'),
-        'verdict': 'v4 新加（V02.9，issue #6）：内置热门列表删掉以后不再自动导入（3.x 每次打开热门都会重新导入，删不掉）；网络电视页可以恢复',
         'when': '马上',
     },
     'themeColorMigration': _new('A11.2，本机记录'),
@@ -227,7 +217,7 @@ NOTES: dict[str, dict] = {
     'superChatIncludesMembership': {
         **_new('D07.2'),
         'v3range': '3.x 没有上舰和会员，醒目留言只有哔哩哔哩、斗鱼、虎牙',
-        'verdict': 'v4 新加（D07.2）：默认开，是 D-040 写明的例外：哔哩哔哩上舰、YouTube 会员，Twitch、CHZZK、Kick、Picarto 的订阅在醒目留言页多一张卡，到点移除；聊天列表里的行开关两种情况都不变；关掉和以前一样',
+        'verdict': 'v4 新加（D07.2）：默认开，是 D-040 写明的例外：哔哩哔哩上舰、YouTube 会员，Twitch 订阅在醒目留言页多一张卡，到点移除；聊天列表里的行开关两种情况都不变；关掉和以前一样',
     },
     'danmakuShowGifts': {
         **_new('A08.12'),
@@ -286,11 +276,6 @@ NOTES: dict[str, dict] = {
     'pipDanmakuFps': {
         **_danmaku('291', '15', '240', fixed=True),
         'ui': '滑块 15～240（`playback_tiles.dart` 的 `PipFpsTile`）',
-    },
-    'filterDouyuSuspectedAutomatedMessages': {
-        'v3': 'false',
-        'v3src': f'{_D}:35、:99-102',
-        'when': '立即（斗鱼弹幕每条消息都读）',
     },
     'danmakuSimilarityThreshold': {'v3range': f'50～100（`{_D}:125`）', 'ui': f'滑块 50～100（{_BLOCK}）', 'when': _FILTER_WHEN},
     'danmakuSimilarityCacheDuration': {'v3range': f'1～60（`{_D}:126`）', 'ui': f'滑块 1～60（{_BLOCK}）', 'when': _FILTER_WHEN},
@@ -403,9 +388,6 @@ NOTES: dict[str, dict] = {
         'reads': '同上（`CoverRefreshTimer`）',
         'when': '立即',
     },
-    # ---- iptv ----
-    'autoSyncHoursInterval': {'v3range': '2～72（`iptv_settings_controller.dart:7-12`）', 'ui': '网络电视页的选项'},
-    'm3uDirectory': {'verdict': '3.x 的默认值就是这个字面量；3.x 也没有读取它的代码'},
     # ---- proxy ----
     'proxyPort': {
         'v3': '7897',
@@ -557,7 +539,6 @@ NOTES: dict[str, dict] = {
     'enableLocalLog': _new('I01.3；3.x 的开关只管当次运行、默认关'),
     'logLevel': _new('I01.3'),
     'bilibiliUid': {'v3range': '不限'},
-    'douyuCookieSavedAt': {'v3range': '不限'},
     'remote_sync_device_id': {
         'v3': "''",
         'v3src': 'modules/remote_receiver/remote_sync_service.dart:134-143（第一次用时生成）',

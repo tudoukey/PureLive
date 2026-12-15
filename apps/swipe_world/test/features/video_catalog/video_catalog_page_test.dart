@@ -17,13 +17,13 @@ import '../../qa_capture.dart';
 import '../../support.dart';
 
 class _Source implements VideoCatalogSource {
-  new(this.site, {this.pages = 1, this.failWith, this.empty = false, this.customCategories});
+  new(this.site, {this.pages = 1, this.failWith, this.customCategories, this.emptyCategoryId});
   @override
   final String site;
   final int pages;
   final Exception? failWith;
-  final bool empty;
   final List<VideoCatalogCategory>? customCategories;
+  final String? emptyCategoryId;
   final visits = <(String, int)>[];
   @override
   Future<List<VideoCatalogCategory>> categories({CancelToken? cancel}) async =>
@@ -41,7 +41,7 @@ class _Source implements VideoCatalogSource {
   }) async {
     visits.add((category.id, page));
     if (failWith case final error?) throw error;
-    if (empty) return const VideoCatalogPage([], hasMore: false);
+    if (category.id == emptyCategoryId) return const VideoCatalogPage([], hasMore: false);
     return VideoCatalogPage([
       for (var i = (page - 1) * 20; i < page * 20; i++)
         CatalogVideo.bilibili(
@@ -84,7 +84,7 @@ void main() {
         ProviderScope(
           overrides: [
             appServicesProvider.overrideWithValue(services),
-            videoCatalogSourcesProvider.overrideWithValue({'bilibili': source, 'huya': _Source('huya')}),
+            videoCatalogSourcesProvider.overrideWithValue({'bilibili': source, 'youtube': _Source('youtube')}),
           ],
           child: MaterialApp(
             theme: spec.$3 ? const LiveTheme().dark : const LiveTheme().light,
@@ -144,25 +144,21 @@ void main() {
     final services = (await tester.runAsync(testServices))!;
     final paged = _Source('bilibili', pages: 2);
     final refused = _Source('douyin', failWith: const RiskControl('douyin', detail: 'refused'));
-    final emptySource = _Source('huya', empty: true);
     final ytSource = _Source(
       'youtube',
       customCategories: const [
         VideoCatalogCategory(site: 'youtube', id: 's1', parent: 'gaming', name: 'Shorts · Shorts'),
         VideoCatalogCategory(site: 'youtube', id: 's2', parent: 'gaming', name: 'Shorts · Trending'),
+        VideoCatalogCategory(site: 'youtube', id: 's3', parent: 'gaming', name: 'Empty · Empty'),
       ],
+      emptyCategoryId: 's3',
     );
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           appServicesProvider.overrideWithValue(services),
-          videoCatalogSourcesProvider.overrideWithValue({
-            'bilibili': paged,
-            'douyin': refused,
-            'huya': emptySource,
-            'youtube': ytSource,
-          }),
+          videoCatalogSourcesProvider.overrideWithValue({'bilibili': paged, 'douyin': refused, 'youtube': ytSource}),
         ],
         child: MaterialApp(theme: const LiveTheme().light, home: const PublicVideoCatalogPage()),
       ),
@@ -202,16 +198,16 @@ void main() {
     expect(err.type, AppStatusType.restricted);
     expect(err.subtitle, contains('风控'));
 
-    await tester.tap(find.text(i18n('video_catalog_site_huya')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('video-catalog-empty')), findsOneWidget);
-
-    // 4. YouTube Shorts label deduplicates "Shorts · Shorts" -> "Shorts".
+    // 4. YouTube Shorts label deduplicates "Shorts · Shorts" -> "Shorts";
+    // an empty category shows the empty state, distinct from the error.
     await tester.tap(find.text(i18n('video_catalog_site_youtube')));
     await tester.pumpAndSettle();
     expect(find.text('Shorts'), findsOneWidget);
     expect(find.text('Shorts · Shorts'), findsNothing);
     expect(find.text('Shorts · Trending'), findsOneWidget);
+    await tester.tap(find.text('Empty'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('video-catalog-empty')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

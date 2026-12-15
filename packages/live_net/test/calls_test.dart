@@ -54,7 +54,7 @@ void main() {
 
   test('getText and getJson send query and headers; JSON is decoded whatever the content type', () async {
     final json = await http.getJson(
-      'douyu',
+      'bilibili',
       base.resolve('/json'),
       query: const {'rid': 9999},
       headers: const {'x-probe': 'yes'},
@@ -63,28 +63,28 @@ void main() {
       'query': {'rid': '9999'},
       'probe': 'yes',
     });
-    expect(await http.getText('douyu', base.resolve('/json')), contains('"query"'));
+    expect(await http.getText('bilibili', base.resolve('/json')), contains('"query"'));
   });
 
   test('postJson sends a form, a JSON body or nothing', () async {
-    final form = (await http.postJson('douyu', base.resolve('/echo'), form: const {'a': '1 2'}))! as Map;
+    final form = (await http.postJson('bilibili', base.resolve('/echo'), form: const {'a': '1 2'}))! as Map;
     expect(form['type'], 'application/x-www-form-urlencoded');
     expect(form['body'], 'a=1+2');
     final json = (await http.postJson('twitch', base.resolve('/echo'), json: const {'x': 1}))! as Map;
     expect(json['type'], 'application/json');
     expect(jsonDecode(json['body'] as String), {'x': 1});
-    final empty = (await http.postJson('huya', base.resolve('/echo'), query: const {'q': 'v'}))! as Map;
+    final empty = (await http.postJson('twitch', base.resolve('/echo'), query: const {'q': 'v'}))! as Map;
     expect(empty['body'], '');
     expect(empty['query'], 'q=v');
   });
 
   test('a status that is not 2xx throws HttpStatusFailure with a short body preview and headers', () async {
     await expectLater(
-      http.getText('douyu', base.resolve('/forbidden')),
+      http.getText('bilibili', base.resolve('/forbidden')),
       throwsA(
         isA<HttpStatusFailure>()
             .having((f) => f.status, 'status', 403)
-            .having((f) => f.site, 'site', 'douyu')
+            .having((f) => f.site, 'site', 'bilibili')
             .having((f) => f.bodyPreview?.length, 'preview length', 256)
             .having((f) => f.headers['x-request-id'], 'request id', 'req-1'),
       ),
@@ -92,7 +92,7 @@ void main() {
   });
 
   test('head returns every status', () async {
-    final response = await http.head('douyu', base.resolve('/forbidden'));
+    final response = await http.head('bilibili', base.resolve('/forbidden'));
     expect(response.status, 403);
   });
 

@@ -1,19 +1,19 @@
 # A17 电视界面
 
-电视设计系统和通用组件、外壳、直播浏览、直播间、网络电视和影片、点播、音乐、壁纸、设置。
+电视设计系统和通用组件、外壳、直播浏览、直播间、链接放映、点播、音乐、壁纸、设置。
 
-一句话：Android 电视和电视盒子上、用遥控器操作的那一套界面（`uiMode` 为电视时整个应用换成它）：焦点和组件、首页外壳和导航轨、直播浏览各页、电视直播间、网络电视和链接放映、哔哩哔哩点播和音乐、界面壁纸、电视设置。基线是上游的电视版 SwipeWorld_TV（`~/ref/SwipeWorld_TV`），不是 3.x——3.x 只在清单里声明了电视启动器，界面还是手机的。
+一句话：Android 电视和电视盒子上、用遥控器操作的那一套界面（`uiMode` 为电视时整个应用换成它）：焦点和组件、首页外壳和导航轨、直播浏览各页、电视直播间、链接放映、哔哩哔哩点播和音乐、界面壁纸、电视设置。基线是上游的电视版 SwipeWorld_TV（`~/ref/SwipeWorld_TV`），不是 3.x——3.x 只在清单里声明了电视启动器，界面还是手机的。
 
 ## 范围
 
 - 包括：
-  - `apps/swipe_world/lib/tv/` 下的全部界面代码（28 个文件，6754 行）：设计系统和通用组件（`tv_theme.dart`、`widgets/`，A17.1）、首页外壳（`home/tv_home_page.dart`，A17.2）、直播浏览各页（`pages/`，A17.3）、电视直播间（`room/`，A17.4）、网络电视页（`pages/tv_iptv_pane.dart`，A17.5），以及还没有代码的点播（A17.6）、音乐（A17.7）、壁纸（A17.8）、电视设置的完整目录（A17.9，现在只有 `pages/tv_settings_pane.dart` 一页常用项）。
+  - `apps/swipe_world/lib/tv/` 下的全部界面代码（28 个文件，6754 行）：设计系统和通用组件（`tv_theme.dart`、`widgets/`，A17.1）、首页外壳（`home/tv_home_page.dart`，A17.2）、直播浏览各页（`pages/`，A17.3）、电视直播间（`room/`，A17.4），以及还没有代码的点播（A17.6）、音乐（A17.7）、壁纸（A17.8）、电视设置的完整目录（A17.9，现在只有 `pages/tv_settings_pane.dart` 一页常用项）。
   - 电视界面的路由表 `apps/swipe_world/lib/routes/tv_router.dart`（直播间、分区房间、搜索三条路径换成电视页面）和外框 `tv/tv_app.dart`（方向键导航模式、Esc 当返回、电视调色板）的样子部分。
   - `packages/live_ui` 里电视专用的 `TvIcons`（`src/icons/tv_icons.dart:9`）、`TvColors`（`src/theme/tv_colors.dart:6`）。
 - 不包括（归哪里）：
   - 电视模式怎么判断和切换（`app/ui_mode.dart` 的 `UiMode`、`TvDevice.detect`、原生通道 `isTelevision`、`inputText`）、Android 清单的 leanback 和横幅、电视客户端的构建和真机：[X03 电视](../../X-多端客户端/X03-电视/README.md)（X03.1 已完成）。A17 只管这些界面长什么样、遥控器怎么走。
-  - 直播间、网络电视、点播和音乐的逻辑：进房、换台、画质线路由手机的 `LiveRoomController` 负责（[C 直播间](../../C-直播间/README.md)）；网络电视的订阅源、节目单在 [L01](../../L-网络电视和点播/L01-网络电视/README.md)、[L02](../../L-网络电视和点播/L02-节目单和回看/README.md)；点播和音乐的接口、解析、队列在 `packages/live_vod`（[L03](../../L-网络电视和点播/L03-点播和音乐/README.md)，L03.1 已完成）。
-  - 手机和宽屏的同一功能：设计系统 [A01](../A01-设计系统/README.md)、组件 [A02](../A02-组件/README.md)、首页 [A06](../A06-首页和全局/README.md)、直播间 [A07](../A07-直播间界面/README.md)、弹幕 [A08](../A08-弹幕界面/README.md)、浏览 [A09](../A09-浏览界面/README.md)、设置 [A11](../A11-设置界面/README.md)、账号和数据 [A12](../A12-账号和数据界面/README.md)、网络电视 [A13](../A13-网络电视和多画面界面/README.md)。电视用的是这些组件的电视样式（[specs/UI.md](../../specs/UI.md) 第 5.5 节最后一句），内容和文字以手机为准。
+  - 直播间、点播和音乐的逻辑：进房、换台、画质线路由手机的 `LiveRoomController` 负责（[C 直播间](../../C-直播间/README.md)）；点播和音乐的接口、解析、队列在 `packages/live_vod`（[L03](../../L-点播和音乐/L03-点播和音乐/README.md)，L03.1 已完成）。
+  - 手机和宽屏的同一功能：设计系统 [A01](../A01-设计系统/README.md)、组件 [A02](../A02-组件/README.md)、首页 [A06](../A06-首页和全局/README.md)、直播间 [A07](../A07-直播间界面/README.md)、弹幕 [A08](../A08-弹幕界面/README.md)、浏览 [A09](../A09-浏览界面/README.md)、设置 [A11](../A11-设置界面/README.md)、账号和数据 [A12](../A12-账号和数据界面/README.md)、多画面 [A13](../A13-多画面界面/README.md)。电视用的是这些组件的电视样式（[specs/UI.md](../../specs/UI.md) 第 5.5 节最后一句），内容和文字以手机为准。
   - 录制：SwipeWorld_TV 没有录制；A17.4 c10 定了电视直播间也给录制面板（A07.6 同一个），录制本身在 [H 录制](../../H-录制/README.md)。
   - 苹果平台没有电视版（不做 Apple TV，见 [A18](../A18-苹果平台界面/README.md)）。
 
@@ -21,10 +21,9 @@
 
 - **用户看得到的**（2026-10-01 X03.1 做的外壳加 A17.1 换上的组件；之后电视代码没有再改过，`git log 727e184ad..master -- apps/swipe_world/lib/tv` 只有两次文档路径替换）：
   - **进入**：Android 电视（`UI_MODE_TYPE_TELEVISION` 或有 `android.software.leanback`）上 `uiMode = auto` 自动进电视界面；手机上可以在设置 → 外观的“界面模式”选“电视”。改设置立即换路由，不用重启（`app/app.dart:174-176`、`:118-129`）。电视界面固定深色（`app.dart:219`）。
-  - **首页**（`tv/home/tv_home_page.dart`）：左边导航栏一直展开，宽 `pxText(200)`（`:338`），表面容器低底色加右边分隔线（`:340-341`）；从上到下时钟（`_Clock` `:411`，时分加日期）、关注（启动时的目的地）、推荐、分区、历史、搜索、网络电视，最下面设置（`TvPane` `:28-77`；视频、音乐、壁纸三项 `available: false` 不显示，内容是“建设中”`:314-316`）。导航项上按 OK 切换并进入页面（`_select` `:260`，回到上次停留的那一项 `_enter` `:248`），按右也进（`_menuKey` `:301`）；页面最左一列按左回到**选中的**导航项（`_remember` `:214`）。访问过的页面留在 `IndexedStack` 里（`:365`），切回来标签、滚动和焦点都在。返回键：页面自己的一层 → 导航栏 → 提示“再按一次返回键退出”，2 秒内再按退到后台（`_back` `:276`，`moveToBack`）。没有退出确认、模式按钮、协议页、启动解锁（A17.2 要做）。
+  - **首页**（`tv/home/tv_home_page.dart`）：左边导航栏一直展开，宽 `pxText(200)`（`:338`），表面容器低底色加右边分隔线（`:340-341`）；从上到下时钟（`_Clock` `:411`，时分加日期）、关注（启动时的目的地）、推荐、分区、历史、搜索，最下面设置（`TvPane` `:28-77`；视频、音乐、壁纸三项 `available: false` 不显示，内容是“建设中”`:314-316`）。导航项上按 OK 切换并进入页面（`_select` `:260`，回到上次停留的那一项 `_enter` `:248`），按右也进（`_menuKey` `:301`）；页面最左一列按左回到**选中的**导航项（`_remember` `:214`）。访问过的页面留在 `IndexedStack` 里（`:365`），切回来标签、滚动和焦点都在。返回键：页面自己的一层 → 导航栏 → 提示“再按一次返回键退出”，2 秒内再按退到后台（`_back` `:276`，`moveToBack`）。没有退出确认、模式按钮、协议页、启动解锁（A17.2 要做）。
   - **浏览各页**（`tv/pages/`）：关注（状态标签带数量 + 平台标签，`tv_favorites_pane.dart:95`、`:110-112`）、推荐（每平台一个 `RoomFeed`，每页 24 个 `tv_popular_pane.dart:19`）、分区（第一个标签是“关注的分区”`tv_areas_pane.dart:93`，然后每个平台、分类、6 列分区卡片）、分区房间（`tv_area_rooms_page.dart`，顶部 `TvPageHeader` 带“关注分区”）、历史（网格、清空先确认 `tv_history_pane.dart:48-50`）、搜索（一页：输入框、平台标签含“全部”、最近搜索、结果网格，`tv_search_page.dart`）。房间网格 4 列，文字放大时减列（`tvRoomColumns` `tv_theme.dart:185`）。卡片 OK 进直播间、当前列表就是换台列表（`openTvRoom` `tv_navigation.dart:41`）；长按 OK 或菜单键打开统一的卡片弹窗（`showTvRoomDialog` `widgets/tv_room_dialog.dart:61`）；分区卡片长按仍是直接关注 / 取消关注（`toggleAreaFollow`，`tv_areas_pane.dart:218`、`tv_area_rooms_page.dart:116`）。
-  - **直播间**（`tv/room/tv_live_play_page.dart`）：始终全屏，画面 + 飞行弹幕；上下键（和频道键）换台，300 毫秒内连按合并（`switchWindow` `:93`），换台横幅 3 秒（`bannerTime` `:96`，`TvChannelBanner` `room/tv_room_overlays.dart:101`）；OK 显示控制层（6 秒自动隐藏 `controlsTimeout` `:90`），房间失败、未开播时 OK 改为重试 / 刷新（`_onKey` `:256-299`）；左、右、菜单、信息键都打开右侧房间列表（`:291-297`，`TvRoomList` `tv_room_overlays.dart:338`），列表里按左关闭。控制层按钮：画质、线路（多于一条时）、弹幕开关、关注、刷新、房间列表（`TvRoomControls` `tv_room_overlays.dart:162`，按钮 `:266-316`），画质和线路是选择框（`:307`、`:325`）。没有播放设置面板、弹幕设置、屏蔽、录制、节目单（A17.4、A17.5）。
-  - **网络电视**（`tv/pages/tv_iptv_pane.dart`）：左边播放列表（内置热门 + 导入的，`loadTvPlaylists` `:36`），右边频道；“IPTV管理”打开手机的网络电视页（`:112-113`、`:165-169`）。没有电视样式的 IPTV 设置和链接放映（A17.5）。
+  - **直播间**（`tv/room/tv_live_play_page.dart`）：始终全屏，画面 + 飞行弹幕；上下键（和频道键）换台，300 毫秒内连按合并（`switchWindow` `:93`），换台横幅 3 秒（`bannerTime` `:96`，`TvChannelBanner` `room/tv_room_overlays.dart:101`）；OK 显示控制层（6 秒自动隐藏 `controlsTimeout` `:90`），房间失败、未开播时 OK 改为重试 / 刷新（`_onKey` `:256-299`）；左、右、菜单、信息键都打开右侧房间列表（`:291-297`，`TvRoomList` `tv_room_overlays.dart:338`），列表里按左关闭。控制层按钮：画质、线路（多于一条时）、弹幕开关、关注、刷新、房间列表（`TvRoomControls` `tv_room_overlays.dart:162`，按钮 `:266-316`），画质和线路是选择框（`:307`、`:325`）。没有播放设置面板、弹幕设置、屏蔽、录制（A17.4）。
   - **设置**（`tv/pages/tv_settings_pane.dart`）：三组：界面模式、主题颜色（6 个预设 `tvThemeColors` `:20`）、文字大小（90%～160% `tvTextScales` `:30`）、焦点放大；默认清晰度、显示弹幕、弹幕大小、弹幕透明度；网络与代理、更多设置（打开手机的设置页 `:145-157`）。其余设置都靠手机设置页加 Flutter 自带的方向键焦点操作（A17.9 要做电视目录）。
   - **组件**（A17.1 c1～c16 都做了，c15 只有外壳）：近白 3 像素描边加放大 1.05、整行不放大、没有光晕；选中是主色容器底、焦点是描边；最小字号 14；危险确认框焦点在“取消”；状态页、骨架、卡片角标、卡片弹窗、设置房间标签、手机推送直播间的对话框。
 - **内部怎么工作**：
@@ -35,7 +34,7 @@
 - **完成度**：
   - A17.1 登记“完成”（2026-10-01，合并 `727e184ad`），但记录写明“没有在电视上看过”（见“已知问题”）。
   - A17.2～A17.9：设计 2026-10-01 都已确认（用户“后续全部通过”，待选按建议 A，D-003），都没开发；按 D-004 的客户端顺序（Android → Windows → 电视），排在 Windows 之后，第三档。
-  - 和 SwipeWorld_TV 比，现在缺：模式（视频、音乐）和它们的全部界面、壁纸、49 个设置页里的大多数、IPTV 设置、链接放映、协议页、启动解锁、退出确认、新版本对话框的电视样式、直播间的播放设置和弹幕设置面板、手机推送的接收端、网页遥控。
+  - 和 SwipeWorld_TV 比，现在缺：模式（视频、音乐）和它们的全部界面、壁纸、49 个设置页里的大多数、协议页、启动解锁、退出确认、新版本对话框的电视样式、直播间的播放设置和弹幕设置面板、手机推送的接收端、网页遥控。
 
 ## 代码地图
 
@@ -72,7 +71,6 @@
 | `pages/tv_area_rooms_page.dart`（135） | `TvAreaRoomsPage`（`:28`，`TvPageHeader` + 关注分区 `:116`） | A17.3 c8 |
 | `pages/tv_history_pane.dart`（114） | `tvHistoryProvider`（`:19`）、`TvHistoryPane`（`:27`，清空 `:48-50`、删除一条 `:103-105`） | A17.3 c10 |
 | `pages/tv_search_page.dart`（270） | `TvSearchPage`（`:23`，路由页）、`TvSearchPane`（`:48`：输入、平台 `:174-176`、结果、最近搜索 `:235`、清空先确认 `:132-134`） | A17.3 c11、c12 |
-| `pages/tv_iptv_pane.dart`（177） | `TvPlaylist`（`:19`）、`loadTvPlaylists`（`:36`）、`TvIptvPane`（`:56`） | A17.5 |
 | `pages/tv_settings_pane.dart`（164） | `tvThemeColors`（`:20`）、`tvTextScales`（`:30`）、`tvDanmakuSizes`（`:33`）、`tvDanmakuOpacities`（`:36`）、`TvSettingsPane`（`:46`，三组） | A17.9（现在是过渡版） |
 | `room/tv_live_play_page.dart`（473） | `TvLivePlayPage`（`:59`）、`TvLivePlayPageState`（`:71`：换台 `switchBy`、按键 `_onKey` `:256`、画质 `:307`、线路 `:325`）、`_Picture`（`:451`） | A17.4 |
 | `room/tv_room_overlays.dart`（468） | `TvRoomStatus`（`:14`，加载、失败、未开播、播放出错）、`TvChannelBanner`（`:101`）、`TvRoomControls`（`:162`）、`TvRoomList`（`:338`） | A17.4 |
@@ -99,7 +97,7 @@
 ## 3.x 基线
 
 - **3.x 没有电视界面**。`git show v3.2.11:android/app/src/main/AndroidManifest.xml` 第 45 行有 `android:banner`、第 63 行 `LEANBACK_LAUNCHER`、第 132 行 `android.software.leanback required="false"`：3.x 能出现在电视启动器里，但打开是手机界面，没有方向键焦点处理（`git grep -l "LogicalKeyboardKey.select" v3.2.11 -- lib` 没有结果）。所以 A17 的基线是上游电视版。
-- **SwipeWorld_TV**（AGPL-3.0，本机 `~/ref/SwipeWorld_TV`）：设计时用的是提交 `b9d2f739`；本机副本已更新到 `37660afc`（2026-10-02，[W01.1](../../W-上游借鉴/W01-定期对照/W01.1-2026-10-03上游对照/README.md)：167 个提交，大部分是点播、音乐和电视界面，`a3b61953` 给长按卡片加了“弹窗开着时不响应”的锁）。目录对应：`lib/core/`（焦点、组件、对话框、主题）→ A17.1；`lib/features/home/`、`agreement/` → A17.2；`lib/modules/live/{hot,favorite,areas,favorite_areas,history,search}` → A17.3；`modules/live/playback/` → A17.4；`modules/live/iptv/`、`movie_playback/` → A17.5；`modules/video/`、`modules/vod/` → A17.6；`modules/music/` → A17.7；`features/wallpaper/`、`services/background_config/` → A17.8；`features/settings/`（49 页） → A17.9。逐项界面在 [inventory/UI.md](../../inventory/UI.md) 的 A17.1～A17.9 节（共 102 个页面、34 个对话框等）。
+- **SwipeWorld_TV**（AGPL-3.0，本机 `~/ref/SwipeWorld_TV`）：设计时用的是提交 `b9d2f739`；本机副本已更新到 `37660afc`（2026-10-02，[W01.1](../../W-上游借鉴/W01-定期对照/W01.1-2026-10-03上游对照/README.md)：167 个提交，大部分是点播、音乐和电视界面，`a3b61953` 给长按卡片加了“弹窗开着时不响应”的锁）。目录对应：`lib/core/`（焦点、组件、对话框、主题）→ A17.1；`lib/features/home/`、`agreement/` → A17.2；`lib/modules/live/{hot,favorite,areas,favorite_areas,history,search}` → A17.3；`modules/live/playback/` → A17.4；`movie_playback/` → A17.5；`modules/video/`、`modules/vod/` → A17.6；`modules/music/` → A17.7；`features/wallpaper/`、`services/background_config/` → A17.8；`features/settings/`（49 页） → A17.9。逐项界面在 [inventory/UI.md](../../inventory/UI.md) 的 A17.1～A17.9 节（共 102 个页面、34 个对话框等）。
 - 要保留的电视习惯（SwipeWorld_TV 有、各设计的 c1 “保留”行）：长按 OK 0.5 秒算长按且松开不再点按；在当前标签上再按 OK 刷新；直播间上下键换台、300 毫秒合并、首尾循环；返回键逐级退出；对话框关闭后焦点回到原处；选择框打开时焦点在当前项；滑块 ←→ 到头才放行；从直播间回来焦点落在最后看的房间。手机的操作习惯（[specs/UI.md](../../specs/UI.md) 附录 A）里第 14 条（长按 = 右键 = 菜单键）也适用于电视。
 
 ## 已知问题和限制
@@ -112,10 +110,9 @@
 | 分区卡片长按还是直接关注 / 取消关注，没有菜单 | `pages/tv_areas_pane.dart:218`、`tv_area_rooms_page.dart:116` | 看不出将要做什么，取消关注不确认 | A17.3 c7（注意：2026-10-01 的跨任务记录定了“分区卡片长按用 A17.1 c9 统一的卡片弹窗”，和 A17.3 README 的 c7“小菜单”不同，开发时以统一弹窗为准，见 A17.3 任务书） |
 | 导航栏固定展开 200，没有收起和焦点进入时展开；没有模式按钮；返回是“再按一次退出”而不是退出确认 | `home/tv_home_page.dart:338`、`:28-77`、`:276` | 和确认的设计（A17.2 c2、c6、c8）不同 | A17.2 |
 | 设置只有一页常用项，其余打开手机设置页；选择行原来 ←→ 改值已按 A17.1 偏差 2 改成 OK 弹框 | `pages/tv_settings_pane.dart:46-160` | 手机设置页的行没有电视焦点样子、字小 | A17.9 |
-| 直播间的控制层按钮带字、一行六个；没有播放设置面板、弹幕设置、屏蔽、录制、节目单；左右键都开房间列表 | `room/tv_room_overlays.dart:266-316`、`room/tv_live_play_page.dart:291-297` | 和 A17.4 c3～c11 不同 | A17.4、A17.5 c6 |
+| 直播间的控制层按钮带字、一行六个；没有播放设置面板、弹幕设置、屏蔽、录制；左右键都开房间列表 | `room/tv_room_overlays.dart:266-316`、`room/tv_live_play_page.dart:291-297` | 和 A17.4 c3～c11 不同 | A17.4 |
 | 旧分支 M14.2～M14.5 的电视半成品建在 4.x 重构前的目录（`lib/pages/`、`lib/app/`），没有合并，也不能直接合并 | 工作区 `agent-af79805552a6c7d0e`（`69f12f418`，直播间）、`agent-a3224b95b79a5b0be`（`e6dd43c8f`，点播）、`agent-a38e678e236092db4`（`e5a6ede7f`、`f712f2bd9`，音乐）、`agent-af3e4f5945df78e33`（`37ef8cbf0`，网页遥控和 SwipeWorld_TV 备份导入）；提交时间之后工作区里没有再改过的文件 | 逻辑可以参考，界面要照新设计重写 | 各任务书写明参考哪个提交；工作区要不要留由维护者在月度清理（PROCESS 第 12 节）时定 |
 | SwipeWorld_TV 本机副本比设计基线新 167 个提交 | `~/ref/SwipeWorld_TV`（`37660afc`，设计用 `b9d2f739`） | 开发时看到的代码和设计里的行号对不上 | 各任务书第一步：对照设计里引用的文件看有没有变，变了的照新代码理解行为，设计不改 |
-| A17.5 的 README 标题是“电视网络电视和链接放映”，登记表原来是“电视网络电视和影片” | `A17.5-电视网络电视和影片/README.md:1`、`docs/tasks.toml` | 名字不一致（SwipeWorld_TV 导航叫“链接放映”） | 已改：2026-10-07 登记表改成“电视网络电视和链接放映”（文件夹名不变） |
 | A17.8 内置随机壁纸接口里有“性感美女”分组和“黑丝”“白丝”来源，电视常是全家一起用 | SwipeWorld_TV `features/wallpaper/` 的 `wallpaper_api_source.dart:136-160`（A17.8 README“拿不准的地方”） | 设计照代码保留，用户没表态 | A17.8 任务书第一阶段请维护者定（保留、加开关或去掉） |
 | A17.1～A17.9 的设计正文里还有“改动（待确认）”“用户意见：待评审”等定稿前的字样 | 各任务 README | 读起来像没确认 | 设计正文不改；确认记录写在各任务“实现和验证”（2026-10-01 用户“后续全部通过”，待选按建议 A） |
 
@@ -142,7 +139,7 @@
 2. A17.2 电视外壳：导航轨收起展开、模式按钮、退出确认、新版本、协议页、启动解锁。模式按钮是 A17.6、A17.7 的入口，导航栏显示控制是 A17.9 的一部分。
 3. A17.3 电视直播浏览和 A17.4 电视直播间（直播是电视最常用的部分）；A17.4 依赖手机 A07.6 的面板组件、A08 的弹幕设置和屏蔽组件；可参考 M14.2 的半成品。
 4. A17.9 电视设置（目录、设置行、选项对话框、扫码到手机组件）——A17.5、A17.8 的入口都在设置里，扫码块也被 A17.5 用。
-5. A17.5 电视网络电视和链接放映（依赖 A17.4 的播放设置面板放“节目单”行、A17.9 的扫码块）。
+5. A17.5 电视链接放映（依赖 A17.9 的扫码块）。
 6. A17.6 点播、A17.7 音乐（依赖 `packages/live_vod` 接进应用、A17.2 的模式按钮；A17.7 用 A17.6 的卡片、控制栏和状态组件，必须先做 A17.6）；可参考 M14.3、M14.4 的半成品。
 7. A17.8 壁纸（依赖 A17.9 的入口、A17.2 的外壳背景层；先请维护者定敏感壁纸来源）。
 
@@ -164,7 +161,7 @@
 | A17.2 | 电视外壳 | 界面 | 完成 | 2026-10-15 | — | [设计或说明](A17.2-电视外壳/README.md)、[任务书](A17.2-电视外壳/brief.md)、[评审页](A17.2-电视外壳/page/01-说明.jpg) |
 | A17.3 | 电视直播浏览 | 界面 | 完成 | 2026-10-15 | — | [设计或说明](A17.3-电视直播浏览/README.md)、[任务书](A17.3-电视直播浏览/brief.md)、[记录](A17.3-电视直播浏览/record.md)、[评审页](A17.3-电视直播浏览/page/01-说明.jpg) |
 | A17.4 | 电视直播间 | 界面 | 完成 | 2026-10-15 | — | [设计或说明](A17.4-电视直播间/README.md)、[任务书](A17.4-电视直播间/brief.md)、[评审页](A17.4-电视直播间/page/01-说明.jpg) |
-| A17.5 | 电视网络电视和链接放映 | 界面 | 完成 | 2026-10-15 | — | [设计或说明](A17.5-电视网络电视和影片/README.md)、[任务书](A17.5-电视网络电视和影片/brief.md)、[评审页](A17.5-电视网络电视和影片/page/01-说明.jpg) |
+| A17.5 | 电视链接放映 | 界面 | 完成 | 2026-10-15 | — | [设计或说明](A17.5-电视链接放映/README.md)、[任务书](A17.5-电视链接放映/brief.md)、[评审页](A17.5-电视链接放映/page/01-说明.jpg) |
 | A17.6 | 电视点播 | 界面 | 完成 | 2026-10-15 | — | [设计或说明](A17.6-电视点播/README.md)、[任务书](A17.6-电视点播/brief.md)、[记录](A17.6-电视点播/record.md)、[评审页](A17.6-电视点播/page/01-说明.jpg) |
 | A17.7 | 电视音乐 | 界面 | 完成 | 2026-10-15 | — | [设计或说明](A17.7-电视音乐/README.md)、[任务书](A17.7-电视音乐/brief.md)、[记录](A17.7-电视音乐/record.md)、[评审页](A17.7-电视音乐/page/01-说明.jpg) |
 | A17.8 | 电视壁纸 | 界面 | 完成 | 2026-10-15 | — | [设计或说明](A17.8-电视壁纸/README.md)、[任务书](A17.8-电视壁纸/brief.md)、[记录](A17.8-电视壁纸/record.md)、[评审页](A17.8-电视壁纸/page/01-说明.jpg) |

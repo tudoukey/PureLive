@@ -72,7 +72,7 @@
 
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
-| **封面和头像不走应用代理**：`LiveUiConfig.imageCacheManager` 全应用没有人设置（只有测试设了），`CachedNetworkImage` 用 flutter_cache_manager 的默认管理器（自己的直连 `HttpClient`、200 个、30 天）；3.x 专门为此建了跟随应用代理的 `CustomImageCacheManager`。功能清点 F-NET-01 写“应用代理（平台请求、弹幕、图片、WebDAV）完成”，图片一项不对 | `packages/live_ui/lib/src/widgets/network_image.dart:46`；`packages/live_ui/lib/src/scope.dart:240-242`；`apps/swipe_world/lib/platform/plugins.dart:39` | 开着应用代理看海外平台（Twitch、YouTube、Kick、SOOP 等）时卡片封面和头像加载失败或很慢；国内平台不受影响 | [Q02.1](Q02.1-封面和头像走应用代理/README.md)（2026-10-07 登记，第二档，小）：照 3.x 建 `CacheManager`（`HttpFileService` + 跟随 `SettingsProxyPolicy` 的 `HttpClient`，320 个、30 分钟），设进 `LiveUiConfig`；清缓存和缓存大小一起改；FEATURES 的 F-NET-01 已改“部分”；2026-10-08 做完（`app/image_cache.dart`），F-NET-01 改“没验证”，等 K90 |
+| **封面和头像不走应用代理**：`LiveUiConfig.imageCacheManager` 全应用没有人设置（只有测试设了），`CachedNetworkImage` 用 flutter_cache_manager 的默认管理器（自己的直连 `HttpClient`、200 个、30 天）；3.x 专门为此建了跟随应用代理的 `CustomImageCacheManager`。功能清点 F-NET-01 写“应用代理（平台请求、弹幕、图片、WebDAV）完成”，图片一项不对 | `packages/live_ui/lib/src/widgets/network_image.dart:46`；`packages/live_ui/lib/src/scope.dart:240-242`；`apps/swipe_world/lib/platform/plugins.dart:39` | 开着应用代理看海外平台（Twitch、YouTube 等）时卡片封面和头像加载失败或很慢；国内平台不受影响 | [Q02.1](Q02.1-封面和头像走应用代理/README.md)（2026-10-07 登记，第二档，小）：照 3.x 建 `CacheManager`（`HttpFileService` + 跟随 `SettingsProxyPolicy` 的 `HttpClient`，320 个、30 分钟），设进 `LiveUiConfig`；清缓存和缓存大小一起改；FEATURES 的 F-NET-01 已改“部分”；2026-10-08 做完（`app/image_cache.dart`），F-NET-01 改“没验证”，等 K90 |
 | 两个策略都不分平台：`routeFor(site, url)` 的 `site` 没用上，海外平台和国内平台同一条路线 | `platforms.dart:21-25`、`:43-47` | 开应用代理时国内平台也绕代理（照 3.x） | 照 3.x；“按平台代理”是新功能，先进 V01 提议 |
 | 两张镜像表不同（`GitHubMirror.rawPrefixes` 14 个、`downloadMirrorPrefixes` 17 个），都是写死的第三方镜像，会失效；没有定期检查 | `race.dart:107-122`、`update_feed.dart:273-291` | 某些镜像挂了时检查更新变慢（竞速会跳过）、下载要多试几个 | 照 3.x 两张表；Z 组定期维护时检查一次（PROCESS 第 12 节“每月”） |
 | 不读 Android 系统设置里的 HTTP 代理 | `dart:io` 的 `HttpClient` 默认 | 用户只在系统 Wi-Fi 设置里配了代理时应用不走 | 照 3.x；VPN 模式的工具透明生效；不做 |
@@ -88,12 +88,12 @@
 ## 测试和验证
 
 - 自动测试：`cd packages/live_net && dart test test/proxy_test.dart test/race_test.dart`；`cd apps/swipe_world && flutter test test/platforms_test.dart`。缺的：图片走代理（功能没做）。
-- 真机：CHECKLIST 第 5 节第 6 条（播放代理指向局域网代理，进海外直播间；关掉再进）、第 7 条（有代理时进 Twitch、Kick）、第 8 条（本地网络权限）——都在 S02.4、O04.1，还没看。
+- 真机：CHECKLIST 第 5 节第 6 条（播放代理指向局域网代理，进海外直播间；关掉再进）、第 7 条（有代理时进 Twitch）、第 8 条（本地网络权限）——都在 S02.4、O04.1，还没看。
 
 ## 路线
 
 1. **Q02.1**（第二档，小）：封面、头像、表情图走应用代理（FEATURES 的 F-NET-01 已改“部分”，完成后改回）。
-2. S02.4 看播放代理和有代理时的 Twitch、Kick。
+2. S02.4 看播放代理和有代理时的 Twitch。
 3. 以后：镜像表的定期检查（Z 组）；“按平台走代理”“读系统代理”这类新行为先进 V01 提议。
 
 <!-- docs:生成开始（下面由 tools/docs/docs.py 根据 docs/tasks.toml 生成，不要手改） -->

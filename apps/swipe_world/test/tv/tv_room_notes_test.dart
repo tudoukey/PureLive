@@ -13,7 +13,7 @@ void main() {
   setUpAll(loadStrings);
   testWidgets('TV edits multiline notes through the shared save and can cancel a cleared draft', (tester) async {
     final services = (await tester.runAsync(testServices))!;
-    final room = LiveRoom(platform: 'soop', roomId: 'streamer', nick: '主播');
+    final room = LiveRoom(platform: 'twitch', roomId: 'streamer', nick: '主播');
     await tester.runAsync(() => services.store.roomTools.setNote(room, 'Old\nNote'));
     final previous = TvRoomNoteInput.prompt;
     addTearDown(() => TvRoomNoteInput.prompt = previous);

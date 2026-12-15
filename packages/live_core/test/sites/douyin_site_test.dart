@@ -1125,7 +1125,7 @@ void main() {
     }
 
     for (final location in [
-      'ftp://www.huya.com/123',
+      'ftp://example.com/123',
       'https://user@live.douyin.com/123',
       'https://example.org/reflow/123',
       'https://[broken',

@@ -26,19 +26,19 @@
 
 | 模块 | 功能点 | 完成 | 部分 | 缺失 | 有问题 | 没验证 | 不做 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 1 应用和全局 APP | 24 | 18 | 0 | 0 | 0 | 6 | 0 |
+| 1 应用和全局 APP | 23 | 18 | 0 | 0 | 0 | 5 | 0 |
 | 2 Android 系统集成 AND | 9 | 4 | 0 | 0 | 0 | 5 | 0 |
 | 3 网络和代理 NET | 4 | 0 | 0 | 0 | 0 | 4 | 0 |
-| 4 推荐和分区 BRW | 9 | 9 | 0 | 0 | 0 | 0 | 0 |
+| 4 推荐和分区 BRW | 8 | 8 | 0 | 0 | 0 | 0 | 0 |
 | 5 房间卡片 CARD | 5 | 5 | 0 | 0 | 0 | 0 | 0 |
 | 6 关注 FAV | 8 | 8 | 0 | 0 | 0 | 0 | 0 |
 | 7 搜索和历史 SRC、HIS | 7 | 6 | 0 | 0 | 0 | 1 | 0 |
-| 8 直播间 ROOM、RT、PORT、MINI | 47 | 43 | 0 | 0 | 0 | 3 | 1 |
+| 8 直播间 ROOM、RT、PORT、MINI | 45 | 41 | 0 | 0 | 0 | 3 | 1 |
 | 9 弹幕和本地互动 DM、LOC | 20 | 20 | 0 | 0 | 0 | 0 | 0 |
 | 10 多画面 MV | 6 | 4 | 1 | 0 | 0 | 1 | 0 |
 | 11 录制 REC | 13 | 9 | 0 | 0 | 0 | 4 | 0 |
-| 12 网络电视、账号、备份、工具、标签 | 25 | 19 | 0 | 0 | 0 | 5 | 1 |
-| **合计** | **177** | **145** | **1** | **0** | **0** | **29** | **2** |
+| 12 账号、备份、工具、标签 | 20 | 14 | 0 | 0 | 0 | 5 | 1 |
+| **合计** | **168** | **137** | **1** | **0** | **0** | **28** | **2** |
 
 2026-10-07 docs v2 收尾核对后改了 3 项：F-NET-01 应用代理“完成”→“部分”（封面和头像不走应用代理 → Q02.1）；F-NET-03 断网预检和移动数据提示“完成”→“部分”（只有热门做了 → I03.2）；新增 F-MINI-05 音频焦点（3.x 有、v4 缺失 → G05.1）。下面是第 3 版的说明。
 
@@ -49,7 +49,7 @@
 - 完成 1 项改“部分”：F-MV-05 多画面的弹幕不跟弹幕帧率设置（→ N01.2）。
 - 26 项“没验证”各自写明由哪个任务验证：S02.4、S02.6、H01.4、J06.1、S04.1、K02.1、O04.1、R02.2、A06.5。
 
-另：第 13 节 Windows 专属 14 项（以后）；第 14 节 35 个平台（33 个 v3 平台、Kick、网络电视）的能力表；第 15 节设置项核对。
+另：第 13 节 Windows 专属 14 项（以后）；第 14 节 5 个直播平台的能力表；第 15 节设置项核对。
 
 v3 没有的、不在清点里的：开播提醒（v3 没有通知开播的功能）、WebDAV 定时备份（v3 没有）、录制历史页（v3 只有路由 `kRecordHistory`，没有页面）。已批准的升级（[specs/UPGRADES.md](../specs/UPGRADES.md)）不是 v3 功能，不在这里；它们的余项和去向写在 UPGRADES 的状态列。
 
@@ -60,7 +60,6 @@ v3 没有的、不在清点里的：开播提醒（v3 没有通知开播的功�
 | 编号 | 功能 | v3 位置 | Android | v4 现状 | 依据 | 备注 |
 |---|---|---|---|---|---|---|
 | F-APP-01 | 首次启动导入 3.x 数据（设置、关注、历史、分组、屏蔽、Cookie、WebDAV、录制任务） | `common/global/initialized.dart:69`、`common/services/utils/settings_upgrade_migration.dart:29` | 是 | 没验证 | `packages/live_store` 的 `LegacyMigration`（J02.1）、`app/bootstrap.dart`（I01.1）；测试用造的 Hive 文件 | 测试包 `.v4dev` 读不到 3.x 的私有目录，只有覆盖安装才会真走这条路 → J06.1、S04.1 |
-| F-APP-02 | 导入 3.x 的网络电视库 `pure_live_tv.db` | `core/iptv/local/database.dart:42` | 是 | 没验证 | `app/iptv_legacy.dart`（L01.2） | 同上 → J06.1、S04.1 |
 | F-APP-03 | 启动页（可关） | `modules/splash/splash_screen.dart:6`、`main.dart:197` | 是 | 完成 | `features/splash/`（I08.1、A06.4） | |
 | F-APP-04 | 启动后检查更新、新版本对话框（可关） | `modules/home/home_page.dart:205`、`plugins/update.dart:18` | 是 | 完成 | `features/version/update_prompt.dart`（I08.1、I01.2、A06.3） | |
 | F-APP-05 | 应用内下载更新包并安装（断点续传、“安装未知应用”权限） | `common/widgets/download_apk_dialog.dart:32`、`:148` | 是 | 没验证 | `app/downloads.dart`、`features/version/update_download.dart`（I01.3） | 权限页跳转、系统安装器没在真机走过 → S02.4（CHECKLIST 5 第 4 条） |
@@ -89,14 +88,14 @@ v3 没有的、不在清点里的：开播提醒（v3 没有通知开播的功�
 | 编号 | 功能 | v3 位置 | Android | v4 现状 | 依据 | 备注 |
 |---|---|---|---|---|---|---|
 | F-AND-01 | 剪贴板识别分享口令（启动时、回前台 1 秒后），弹“进入直播间” | `common/global/platform/desktop_manager.dart:621`、`plugins/share_command_handler.dart:28`、`common/widgets/share_command_import_dialog.dart:6` | 是 | 没验证 | O03.2 c1：`app/intake/clipboard_rooms.dart:34` 的 `ClipboardRoomWatcher`（启动时、回前台 1 秒后检查；Android 先经原生通道读剪贴板的变化时间，没变不读内容）、`shared/rooms/share_code.dart:69` 的 `decodeRoomShareCode`、`:181` 的 `OwnClipboardTexts`；提示用 A06.3 的 `showRoomPrompt`；设置 `detectClipboardRooms`；测试 `test/intake_test.dart` | 2026-10-02 O03.2（提交 `8cf3c21b7`）合并；K90 上没试过（S02.3 记录“没测的”：剪贴板口令），读剪贴板变化时间靠原生 → S02.6 |
-| F-AND-02 | 接收系统分享和“打开方式”：直播链接进房，m3u/txt 导入网络电视，xml/gz/json 导入节目单 | `main.dart:105`、`common/utils/shared_media_intake.dart:9`、`common/utils/shared_live_link_opener.dart:12`、`android/app/src/main/AndroidManifest.xml:38,78` | 是 | 完成 | O03.2 c3：`app/intake/share_intake.dart:52` 的 `ShareIntake`、`platform/share_channel.dart:75`、`android/.../ShareIntakePlugin.kt`（通道 `swipe_world/share_intake`）；测试 `test/intake_test.dart` | 2026-10-02 O03.2；K90 上从别的应用分享哔哩哔哩直播链接直接进房，通过（S02.3 记录）。分享 m3u、节目单文件导入没在真机试 → S02.6 |
+| F-AND-02 | 接收系统分享和“打开方式”：直播链接进房 | `main.dart:105`、`common/utils/shared_media_intake.dart:9`、`common/utils/shared_live_link_opener.dart:12`、`android/app/src/main/AndroidManifest.xml:38,78` | 是 | 完成 | O03.2 c3：`app/intake/share_intake.dart:52` 的 `ShareIntake`、`platform/share_channel.dart:75`、`android/.../ShareIntakePlugin.kt`（通道 `swipe_world/share_intake`）；测试 `test/intake_test.dart` | 2026-10-02 O03.2；K90 上从别的应用分享哔哩哔哩直播链接直接进房，通过（S02.3 记录）。 |
 | F-AND-03 | 打开后台播放、助眠时申请通知权限和“忽略电池优化”，被拒时说明并给系统设置入口 | `player/core/live_audio_service.dart:207` | 是 | 完成 | O03.2 c4：`shared/permission_prompts.dart:72` 的 `BackgroundPermissions`、`platform/system_permissions.dart`、`android/.../PermissionsPlugin.kt`（`notificationState`） | 2026-10-02 O03.2；K90 上打开后台播放：说明 → 系统通知权限 → 电池说明 → 系统电量页，回来开关是开的，通过（S02.2 记录） |
 | F-AND-04 | Android 17 本地网络权限（代理指向局域网、设备同步） | `common/services/local_network_access.dart:10` | 是 | 完成 | `platform/system_access.dart`（I01.3）；4.0.0 发布前修复（Y01.1 第 4 节）：投屏搜索和局域网直播源也先申请 `ACCESS_LOCAL_NETWORK`（`ensureLocalNetworkFor`），请求码改成 `20261003` | O04.1 K90 验证：设备同步、投屏弹框和拒绝后提示正常 |
 | F-AND-05 | Cookie、密码加密存储 | `common/services/settings/cookie_settings_controller.dart:9`（v3 明文） | 是 | 完成 | `platform/secret_cipher.dart`（Android Keystore，I01.1） | v3 明文，v4 加密；K02.1 在模拟器上验证（库、日志无明文，重启解密正常，换安装有提示） |
 | F-AND-06 | 系统画中画（系统关了画中画时说明并去设置） | `player/core/player_manager.dart:2808`、`modules/live_play/widgets/video_player/video_controller_panel.dart:423` | 是 | 完成 | `features/live_play/mini/room_mini_window.dart`、`MainActivity` 的 `swipe_world/pip`（C01.2、A07.8） | 2026-10-02 K90：直播间上栏小窗按钮进入系统画中画，画面在别的应用上方继续播，通过（S02.3 记录）。从画中画回来后控制条卡住（第二轮发现，S02.1 已防御性修改）没复验 → O02.1 |
 | F-AND-07 | 系统媒体通知（标题、主播、封面、播放暂停、停止） | `player/core/live_audio_handler.dart:12` | 是 | 完成 | `features/live_play/logic/background_playback.dart`（C01.2） | 2026-10-02 K90：通知标题是直播间标题、正文是主播名，“暂停”“停止”是中文，通过（S02.2 记录）。v4 只在后台播放或助眠打开时显示（C01.2 确认的改动） |
 | F-AND-08 | Android 14 起的预测返回手势 | `modules/live_play/services/android_predictive_back_service.dart:7`、`android/.../MainActivity.kt:26` | 是 | 没验证 | C03.1 c3：`features/live_play/logic/predictive_back.dart:15` 的 `RoomBackChannel`（原生通道 `swipe_world/predictive_back`，`MainActivity.kt:92`）；直播间打开时接管返回（`live_play_page.dart:262`），按对话框 → 面板、全屏 → 退出直播间的顺序处理（`:646` 的 `_nativeBack`）；测试 `room_extras_test.dart` | 2026-10-02 C03.1（提交 `7b37e6f5f`）合并；K90 验证用的构建（`288fec0ec`）在它之前，接管后的手势返回没在真机走过 → S02.6；ColorOS 另见 O06.1 |
-| F-AND-09 | 原生 HTTP 通道（系统 TLS，Twitch、Kick 用） | `android/.../NativeHttpChannel.kt:16`、`core/common/android_native_http.dart:13` | 是 | 没验证 | `platform/native_http.dart`（I01.1、E03.16） | 有代理时进 Twitch、Kick → S02.4（CHECKLIST 5 第 7 条） |
+| F-AND-09 | 原生 HTTP 通道（系统 TLS，Twitch 用） | `android/.../NativeHttpChannel.kt:16`、`core/common/android_native_http.dart:13` | 是 | 没验证 | `platform/native_http.dart`（I01.1） | 有代理时进 Twitch → S02.4（CHECKLIST 5 第 7 条） |
 
 ## 3 网络和代理（NET）
 
@@ -118,7 +117,6 @@ v3 没有的、不在清点里的：开播提醒（v3 没有通知开播的功�
 | F-BRW-05 | 分区房间 | `modules/area_rooms/area_rooms_page.dart:9` | 是 | 完成 | `features/area_rooms/`（I03.1、A09.5） | |
 | F-BRW-06 | 关注分区（分区房间页的按钮、关注的分区页） | `modules/area_rooms/area_rooms_page.dart:104`、`modules/areas/favorite_areas_page.dart:8` | 是 | 完成 | I03.1、A09.6 | |
 | F-BRW-07 | 平台显示（开关、排序、首选平台） | `modules/hot_areas/hot_areas_page.dart:5`、`common/services/settings/favorite_room_controller.dart:20,24` | 是 | 完成 | `features/hot_areas/` | |
-| F-BRW-08 | 网络电视频道在分区页直接播放；CC 官方入口用浏览器打开 | `routes/app_navigation.dart:18,23` | 是 | 完成 | `routes/app_navigator.dart` | |
 | F-BRW-09 | 人数口径（热度或在线，按平台选） | `common/services/settings/app_settings_controller.dart:54`、`modules/settings/pages/audience_metric_settings_page.dart:4` | 是 | 完成 | `shared/rooms/room_cards.dart` 的 `AudiencePolicy` | |
 
 ## 5 房间卡片（CARD）
@@ -142,7 +140,7 @@ v3 没有的、不在清点里的：开播提醒（v3 没有通知开播的功�
 | F-FAV-05 | 回到前台刷新关注 | `modules/favorite/favorite_controller.dart:131` | 是 | 完成 | I04.1 | |
 | F-FAV-06 | 刷新并发上限、单个 10 秒超时、失败冷却 | `modules/favorite/favorite_controller.dart:772` | 是 | 完成 | `features/favorite/` 的刷新器 | |
 | F-FAV-07 | 紧凑关注卡片 | `modules/favorite/room_grid_view.dart:33` | 是 | 完成 | `Settings.enableDenseFavorites` 有读取 | |
-| F-FAV-08 | 按主播关注的身份迁移（niconico、YouTube、抖音） | 3.x 没有（v4 迁移 3.x 旧关注） | 是 | 完成 | `app/platforms.dart`、`IdentityMigration`（J02.1、I01.1） | 联网解析没在真机跑过：要有 3.x 的旧关注，覆盖安装时看 → J06.1、S04.1 |
+| F-FAV-08 | 按主播关注的身份迁移（YouTube、抖音） | 3.x 没有（v4 迁移 3.x 旧关注） | 是 | 完成 | `app/platforms.dart`、`IdentityMigration`（J02.1、I01.1） | 联网解析没在真机跑过：要有 3.x 的旧关注，覆盖安装时看 → J06.1、S04.1 |
 
 ## 7 搜索（SRC）和观看历史（HIS）
 
@@ -195,14 +193,12 @@ v3 没有的、不在清点里的：开播提醒（v3 没有通知开播的功�
 | F-RT-01 | 投屏（DLNA） | `modules/live_play/dialogs/live_dlna_dialog.dart:6`、`common/utils/live_url_tool.dart:405` | 是 | 没验证 | `packages/live_cast`（N02.1）、`features/live_play/dialogs/stream_dialogs.dart` | 没对真电视试过 → S02.6 |
 | F-RT-02 | 获取直链（选清晰度、线路、复制） | `common/utils/live_url_tool.dart:388`、`modules/live_play/dialogs/known_room_link_dialog.dart:10` | 是 | 完成 | `stream_dialogs.dart`（C01.2） | |
 | F-RT-03 | 分享直播间 | `modules/live_play/widgets/button/live_play_menu_button.dart:8` | 是 | 完成 | `features/live_play/buttons/room_menu_button.dart` | |
-| F-RT-04 | 在平台 App 或浏览器打开（哔哩哔哩、斗鱼、抖音、虎牙、CC 有 App 跳转） | `modules/live_play/services/room_external_opener.dart:33` | 是 | 完成 | `room_menu_button.dart:30` | |
-| F-RT-05 | 快手 App 跳转（按 `liveStreamId`） | `room_external_opener.dart:193` | 是 | 完成 | C03.1 c1：`features/live_play/buttons/room_menu_button.dart:55-66`（`kuaishouStreamId` 先看详情的 `KuaishouRoomData`，再看弹幕参数；`kuaishouAppLink` 照 3.x），没开播只开网页；测试 `room_extras_test.dart` | 2026-10-02 C03.1（提交 `7b37e6f5f`）；打开 App 的方式和 F-RT-04 相同 |
+| F-RT-04 | 在平台 App 或浏览器打开（哔哩哔哩、抖音 有 App 跳转） | `modules/live_play/services/room_external_opener.dart:33` | 是 | 完成 | `room_menu_button.dart:30` | |
+| F-RT-05 | App 跳转（按 `liveStreamId`） | `room_external_opener.dart:193` | 是 | 完成 | C03.1 c1：`features/live_play/buttons/room_menu_button.dart:55-66`（ 先看详情的 ，再看弹幕参数； 照 3.x），没开播只开网页；测试 `room_extras_test.dart` | 2026-10-02 C03.1（提交 `7b37e6f5f`）；打开 App 的方式和 F-RT-04 相同 |
 | F-RT-06 | 切换直播间（已开播的关注、关注的回放、历史） | `modules/live_play/dialogs/play_other.dart:11` | 是 | 完成 | `features/live_play/switch_room/room_switch_panel.dart`（A07.13 换成各布局同一个面板） |  |
 | F-RT-07 | 切换直播间里的刷新按钮（刷新关注） | `modules/live_play/dialogs/play_other.dart:119` | 是 | 完成 | C03.1 c2 加刷新，A07.13 搬进新面板：`switch_room/room_switch_panel.dart:22` 的 `FollowsRefresher`、`:409` 的 `_RefreshButton`（刷新中转圈、不能再点，失败提示可重试）；`app/app.dart:86` 接上关注的 `refreshAll(visible: false)` | 2026-10-02 C03.1、A07.13（A07.13 待真机） |
 | F-RT-08 | 直播间定时关闭 | `modules/live_play/dialogs/room_timer_dialog.dart:6` | 是 | 完成 | `room_dialogs.dart`（C01.2） | |
 | F-RT-09 | 录制按钮和录制选项 | `modules/live_play/widgets/button/record_action_button.dart:11` | 是 | 完成 | `features/live_play/record/record_panel.dart`（A07.6） | |
-| F-RT-10 | 网络电视节目单、回看、返回直播 | `modules/live_play/widgets/video_player/iptv_schedule_dialog.dart:10`、`iptv_programme_policy.dart:7` | 是 | 完成 | `features/live_play/dialogs/iptv_guide.dart`（C01.2） | |
-| F-RT-11 | 网络电视播放带自定义 UA 和频道请求头 | `player/core/playback_header_resolver.dart:144` | 是 | 完成 | `room_controller.dart` 的 `iptvPlayHeaders` | |
 
 ### 8.3 竖屏直播（PORT）
 
@@ -238,7 +234,7 @@ v3 没有的、不在清点里的：开播提醒（v3 没有通知开播的功�
 | F-DM-07 | 观看模板（预设、保存、恢复） | `modules/live_play/widgets/danmaku/danmaku_viewing_preset.dart:3` | 是 | 完成 | `danmaku_templates.dart`（C01.2、A07.6） | 3.x 存的模板照旧可用 |
 | F-DM-08 | 合并重复、相似过滤 | `modules/live_play/controllers/repeated_danmaku_filter.dart:11`、`danmaku_similarity_filter.dart:9` | 是 | 完成 | `packages/live_danmaku` 的 `DanmakuMessageFilter` | |
 | F-DM-09 | 屏蔽关键词、屏蔽用户（直播间和设置页） | `modules/live_play/pages/keyword_block_page.dart:6`、`modules/shield/danmu_shield_page.dart:6` | 是 | 完成 | `shared/danmaku/block_manager.dart`、`features/shield/`（I07.1、A08.1） | |
-| F-DM-10 | 斗鱼疑似机器弹幕过滤 | `core/danmaku/douyu_danmaku.dart:15` | 是 | 完成 | `app/platforms.dart:184` | |
+| F-DM-10 | 疑似机器弹幕过滤 | | 是 | 完成 | `app/platforms.dart:184` | |
 | F-DM-11 | 弹幕列表（跟随到底、新消息提示） | `modules/live_play/widgets/danmaku/danmaku_list_view.dart:41` | 是 | 完成 | `features/live_play/danmaku/chat_list.dart`（A08.1） | |
 | F-DM-12 | 弹幕列表长按：复制、屏蔽此用户、屏蔽关键词 | `modules/live_play/widgets/danmaku/danmaku_message_actions.dart:6`、`:48` | 是 | 完成 | `chat_list.dart:521`（A07.6） | |
 | F-DM-13 | 画面上的弹幕点按、长按（同上三项） | `video_controller.dart:132` | 是 | 完成 | A08.4：`shared/danmaku/danmaku_overlay.dart:292` 的 `messageAt`（命中检测），`player_view.dart` 按 `enableDanmakuTapInteraction`、`enableDanmakuLongPressInteraction` 接点按、长按，弹出和列表长按同样的三项 | 2026-10-02 A08.4（提交 `b8462638a`） |
@@ -275,24 +271,19 @@ v3 没有的、不在清点里的：开播提醒（v3 没有通知开播的功�
 | F-REC-08 | 录制目录、缓存上限清理 | `recorder/services/cache_service.dart:19`、`recorder/consts/recorder_config.dart:135` | 是 | 完成 | `packages/live_record` 的 `RecordStorage` | |
 | F-REC-09 | 录制设置（清晰度、分段、超时、并发、拼音目录等 19 项） | `recorder/pages/record_settings/record_settings_page.dart:10` | 是 | 完成 | `features/record_settings/`（H01.2；界面 A10.2） |  |
 | F-REC-10 | 同时录制弹幕（XML） | `recorder/services/recording_danmaku_service.dart:11` | 是 | 完成 | `packages/live_record` 的 `chat.dart`（H01.2） | H01.4：XML 完整，时间和画面对得上 |
-| F-REC-11 | HLS 预取和保留窗口（减少漏段） | `recorder/services/hls_relay_prefetch.dart:182` | 是 | 完成 | `packages/live_media` 的 `HlsMediaWindow`（H01.2） | H01.4：AcFun（HLS）3 分钟无缺口、内容连续 |
+| F-REC-11 | HLS 预取和保留窗口（减少漏段） | `recorder/services/hls_relay_prefetch.dart:182` | 是 | 完成 | `packages/live_media` 的 `HlsMediaWindow`（H01.2） | H01.4：（HLS）3 分钟无缺口、内容连续 |
 | F-REC-12 | 打开录制文件夹 | `recorder/pages/recorder/recorder_controller.dart:1599` | 是 | 完成 | H01.2（应用专属目录改为复制路径） | |
 | F-REC-13 | 合并进度（v3 只发进度事件，界面没接） | `recorder/services/video_processor_service.dart:26` | 是 | 完成 | H01.3：`packages/live_record/lib/src/merge.dart:67-78`（`merge(onProgress:)` 听 FFmpeg 统计，`mergeProgress` 照 3.x 的公式）；`shared/record/record_status_card.dart:414-425`（“正在整理文件”显示百分比和进度条，录制面板和录制中心同一张卡）；测试 `merge_progress_test.dart` | 2026-10-02 H01.3（提交 `d145aa930`）；FFmpeg 统计在录制计时里已在 K90 上用过（S02.2 记录），合并时的显示没在真机看 → H01.4 的真机步骤。录制通知里不显示进度 → H05.3 |
 
-## 12 网络电视、账号、备份、工具、标签
+## 12 账号、备份、工具、标签
 
 | 编号 | 功能 | v3 位置 | Android | v4 现状 | 依据 | 备注 |
 |---|---|---|---|---|---|---|
-| F-IPTV-01 | 导入播放列表（网络、本地文件） | `core/iptv/services/iptv_import_manager.dart:24`、`modules/iptv/iptv_page.dart:13` | 是 | 完成 | `features/iptv/`（L01.3、A13.1）；本地文件用系统选择器（O03.1） | |
-| F-IPTV-02 | 导入节目单（网络、本地、默认节目单） | `core/iptv/services/epg_import_manager.dart:19`、`core/iptv/services/auto_sync_scheduler.dart:56` | 是 | 完成 | L01.3 | |
-| F-IPTV-03 | 自动同步（按间隔）、手动同步 | `core/iptv/services/auto_sync_scheduler.dart:12` | 是 | 完成 | 启动 3 秒后自动同步（I01.1） | |
-| F-IPTV-04 | 订阅源管理（删除、打开文件、切换节目单） | `modules/iptv/iptv_manage.dart:15` | 是 | 完成 | L01.3 | |
-| F-IPTV-05 | 自定义请求头 | `common/services/settings/iptv_settings_controller.dart:26` | 是 | 完成 | L01.3、C01.2 | |
 | F-ACC-01 | 账号列表（各平台状态、退出） | `modules/account/account_page.dart:9` | 是 | 完成 | `features/account/`（K01.1、A12.1） | |
 | F-ACC-02 | 哔哩哔哩扫码登录 | `modules/account/bilibili/qr_login_page.dart:8` | 是 | 完成 | K01.1 | |
 | F-ACC-03 | 哔哩哔哩网页（短信）登录；退出时清浏览器 Cookie | `modules/account/bilibili/web_login_page.dart:6` | 是 | 没验证 | `features/account/bilibili_web_login.dart`（O03.1） | → S02.6 |
-| F-ACC-04 | 虎牙、抖音、快手、YY、Twitch、SOOP 的 Cookie 页 | `modules/account/widgets/account_cookie_editor.dart:34`、`modules/account/huya/huya_cookie_page.dart:5` | 是 | 完成 | K01.1、A12.2 | |
-| F-ACC-05 | 斗鱼 Cookie 和 LTP0 续期 | `modules/account/douyu/douyu_cookie_controller.dart:5` | 是 | 完成 | K01.1 | |
+| F-ACC-04 | 抖音、Twitch 的 Cookie 页 | `modules/account/widgets/account_cookie_editor.dart:34`、 | 是 | 完成 | K01.1、A12.2 | |
+| F-ACC-05 | Cookie 和 LTP0 续期 | | 是 | 完成 | K01.1 | |
 | F-ACC-06 | 启动时核验哔哩哔哩登录 | `common/services/settings/bilibili_account_service.dart:13` | 是 | 完成 | `app/startup.dart`（I01.2） | |
 | F-ACC-07 | 登录后取流（高画质、受限房间） | `core/site/*`（Cookie 进请求） | 是 | 没验证 | 适配器经 `StoreCookieVault` 读 Cookie | 没用真实登录 Cookie 在真机看过画质 → S02.6 |
 | F-ACC-08 | 云账号（Firebase 登录、云端配置） | `modules/auth/auth_controller.dart:8` | 否 | 不做 | 用户已决定（I01.1、A12.3） | |
@@ -326,55 +317,25 @@ v3 没有的、不在清点里的：开播提醒（v3 没有通知开播的功�
 | F-WIN-09 | 控制栏音量按钮（悬停出滑块、一键静音） | `modules/live_play/widgets/video_player/volume_control.dart:10` |
 | F-WIN-10 | Windows 动态刷新率信息 | `modules/settings/pages/general_settings_page.dart:24` |
 | F-WIN-11 | RTX 超分 | `common/services/settings/player_settings_controller.dart` |
-| F-WIN-12 | Kick 的 WinHTTP 通道 | UPGRADES X-1 |
+| F-WIN-12 | 的 WinHTTP 通道 | UPGRADES X-1 |
 | F-WIN-13 | 鼠标悬停显示控制层、右键菜单 | `modules/live_play/widgets/layout/control_hover_region.dart` |
 | F-WIN-14 | 退出前写盘（`didRequestAppExit`） | `common/global/platform/desktop_manager.dart:765` |
 
 ## 14 平台能力表（Android）
 
-v4 的平台层（`packages/live_core`、`packages/live_danmaku`）在各平台任务（E01.1～E03.16）和弹幕任务（D01.2～D01.31）里一个平台一个记录做完，已批准升级的余项在 E06.1 做完平台层、E06.2 接界面，下表只写 Android 上的现状。“K90 看过”指 2026-10-01 两轮真机测试（`~/ref/notes/m13_notes.md` 的 DEVICE TEST）；其余“完成”是样本和探针测过、没在真机播放。海外平台在国内要代理。
+v4 的平台层（`packages/live_core`、`packages/live_danmaku`）在各平台任务（E01.1 起）和弹幕任务（D01.2 起）里一个平台一个记录做完，已批准升级的余项在 E06.1 做完平台层、E06.2 接界面，下表只写 Android 上的现状。“K90 看过”指 2026-10-01 两轮真机测试（`~/ref/notes/m13_notes.md` 的 DEVICE TEST）；其余“完成”是样本和探针测过、没在真机播放。海外平台在国内要代理。
 
 图例：完成；无（v3 也没有）；新增（v3 没有、v4 加的）；受阻（UPGRADES 里写明原因）；— 不适用。
 
 | 平台 | 播放 | 清晰度和线路 | 弹幕 | 登录（Cookie） | 搜索 | 分区 | 关注状态 | 备注 |
 |---|---|---|---|---|---|---|---|---|
 | 哔哩哔哩 | 完成，K90 看过 | 完成 | 完成，K90 看过 | 扫码、网页、Cookie | 直播和未开播、主播 | 完成 | 完成 | 1-1 游客播放轮播：平台层完成（E06.1），直播间接上 → E06.2 |
-| 斗鱼 | 完成，K90 看过 | 完成 | 完成，K90 看过 | Cookie、续期 | 直播和未开播、主播 | 完成 | 完成 | C-5 进房补拉超级弹幕受阻（找不到网页接口） |
-| 虎牙 | 完成，K90 看过 | 完成 | 完成，K90 看过 | Cookie | 只搜直播中、主播 | 完成 | 完成 | |
 | 抖音 | 完成，K90 看过 | 完成 | 完成，K90 看过 | Cookie | 只搜直播中 | 完成（新增游戏分区） | 完成 | 竖屏比例预判完成（G04.1，F-ROOM-22） |
-| 快手 | 完成，K90 看过 | 完成 | 完成，K90 看过 | Cookie | 直播和未开播、主播 | 完成 | 完成 | App 跳转完成（C03.1，F-RT-05）；详情标题用卡片标题（A-3，E06.1）；登录后直播搜索 C-17 未排（要登录 Cookie） |
-| YY | 完成，K90 看过 | 完成 | 完成 | Cookie | 只搜直播中、主播 | 完成 | 完成 | 6-1 FLV 优先：平台层有开关，应用没打开 → E06.3 |
-| 网易 CC | 完成，K90 看过 | 完成 | 无（匿名加入不回应，C-22 要登录 Cookie 后再试，未排） | 只存，未用于请求 | 直播和未开播、主播 | 完成 | 完成 | |
-| SOOP | 完成 | 完成 | 完成 | Cookie | 只搜直播中 | 完成 | 完成 | 7-8 密码房输入密码受阻；7-9 分享带 App 深链未排（要先定分享格式） |
 | Twitch | 完成（原生 TLS + 浏览器令牌，没验证） | 完成 | 完成 | Cookie | 直播和未开播 | 完成 | 完成 | B-7 Cookie 失效提示：平台层完成（E06.1），直播间提示 → E06.2；8-8 按引擎能力请求编码 → E06.2；播放没在真机看 → S02.4 |
-| AcFun | 完成 | 完成 | 新增 | — | 直播和未开播、主播 | 完成 | 完成 | |
-| Picarto | 完成 | 完成 | 新增 | — | 直播和未开播 | 完成 | 完成 | 11-1 恢复后显示实际画质：平台层完成（E06.1），界面 → E06.2；11-5 搜索卡片简介 → A09.11 |
-| TwitCasting | 完成 | 完成 | 新增 | — | 只搜直播中 | 完成 | 完成 | |
 | 猫耳 FM | 完成 | 完成 | 新增 | — | 直播和未开播 | 完成 | 完成 | |
-| 映客 | 完成 | 完成 | 无 | — | 推荐里筛选 | 完成 | 完成 | |
-| 克拉克拉 | 完成 | 完成 | 新增 | — | 直播和未开播 | 完成 | 完成 | |
-| 小红书 | 完成 | 完成 | 无 | — | 只能按房间号查 | 无（v3 同） | 只能按场次 | 16-5 按主播关注受阻 |
-| niconico | 完成 | 完成 | 新增 | — | 只搜直播中 | 完成 | 完成（按主播） | |
-| 微博直播 | 完成 | 完成 | 无 | — | 只能按房间号查 | 完成 | 只能按场次 | 18-10 按主播关注受阻 |
-| SHOWROOM | 完成 | 完成 | 新增 | — | 只搜直播中 | 完成 | 完成 | 19-5 付费标注受阻 |
-| CHZZK | 完成 | 完成 | 新增 | — | 直播和未开播 | 完成 | 完成 | |
-| LiveMe | 完成 | 完成 | 受阻（要登录 IM） | — | 直播和未开播 | 无（v3 同） | 完成 | |
-| TikTok | 完成（受限房间说明原因） | 完成 | 受阻（要签名） | — | 只能精确查频道 | 受阻（无推荐和分区） | 完成 | |
 | YouTube | 完成 | 完成 | 新增 | — | 只搜直播中 | 无（v3 同） | 完成（按频道） | 推荐是“直播”频道页（23-2，E03.10） |
-| BIGO LIVE | 完成 | 完成 | 新增 | — | 推荐里筛选 | 完成 | 完成 | |
-| PandaTV | 完成 | 完成 | 新增 | — | 直播和未开播 | 完成 | 完成 | |
-| FC2 LIVE | 完成 | 完成（三档） | 新增 | — | 直播和未开播 | 完成 | 完成 | 探测的控制连接交给播放 → E06.2 |
-| Steam 直播 | 完成 | 完成 | 新增 | — | 直播和未开播 | 完成 | 完成 | 27-3 国内 CDN 受阻 |
-| 京东直播 | 完成 | 完成 | 新增 | — | 直播和未开播 | 完成 | 完成 | 28-7 标题和店铺名受阻；28-3 直播间模糊背景 → A07.16 |
-| 酷狗直播 | 完成 | 完成 | 新增 | — | 直播和未开播 | 完成 | 完成 | B-16 PK 对方聊天：弹幕层完成（E06.1），“对方”标记 → E06.2 |
-| 百度直播 | 完成 | 完成 | 新增 | — | 只能按房间号查 | 完成 | 完成 | |
-| 六间房 | 完成 | 完成 | 新增 | — | 直播和未开播 | 完成 | 完成 | |
-| LOOK 直播 | 完成 | 完成 | 新增 | — | 只能按房间号查 | 完成 | 完成 | |
-| 17LIVE | 完成 | 完成 | 新增 | — | 只搜直播中 | 新增 | 完成 | B-14 名字颜色和徽章：弹幕层完成（E06.1），界面 → E06.2 |
-| Kick（v3.2.11 已下线） | 新增，只在 Android（原生 HTTP），没验证 → S02.4 | 完成 | 新增 | — | 一页频道 | 完成 | 完成 | |
-| 网络电视 | 完成 | 完成 | — | — | 本机频道 | 按播放列表 | — | |
 
-依据：播放、清晰度、线路、分区、关注状态见各平台任务（E01.1～E03.16）的记录；弹幕见 D01.2～D01.31 的记录（登记在 `app/platforms.dart`）；搜索能力见 `features/search/search_capability.dart`；登录平台见 `features/account/`；“受阻”“没做（升级）”见 [specs/UPGRADES.md](../specs/UPGRADES.md)。
+依据：播放、清晰度、线路、分区、关注状态见各平台任务（E01.1 起）的记录；弹幕见 D01.2 起 的记录（登记在 `app/platforms.dart`）；搜索能力见 `features/search/search_capability.dart`；登录平台见 `features/account/`；“受阻”“没做（升级）”见 [specs/UPGRADES.md](../specs/UPGRADES.md)。
 
 ## 15 设置项核对
 
@@ -388,7 +349,7 @@ v4 的平台层（`packages/live_core`、`packages/live_danmaku`）在各平台�
 
 | 分节（`section`） | 个数 | 分节 | 个数 |
 |---|---:|---|---:|
-| `danmaku` 弹幕 | 42 | `iptv` 网络电视 | 6 |
+| `danmaku` 弹幕 | 42 |  |  |
 | `player` 播放 | 29 | `proxy` 代理 | 6 |
 | `localInteraction` 本地互动 | 29 | `page` 翻页 | 5 |
 | `app` 应用 | 25 | `volume`、`roomCard`、`exit` | 各 4 |
@@ -397,8 +358,8 @@ v4 的平台层（`packages/live_core`、`packages/live_danmaku`）在各平台�
 | `windowSize` 窗口 | 8 | `refresh` 刷新 | 6 |
 
 - **198 个沿用 3.x 的键名和含义**（D-018）。
-- **20 个是 v4 新加的**：`skippedUpdateVersion`（A06.3）、`matchVideoFrameRate`（R02.1）、`showUnplayableInDiscover`（UPGRADES 统一原则，J02.1）、`detectClipboardRooms`（O03.2）、`douyuForceRenew`（UPGRADES 2-1）、`twitchLanguages`（8-3）、`preferH264`（22-3）、`youtubeShowAllChat`（B-13）、`pureBlackTheme`、`themeColorMigration`（A11.2）、`autoPipOnLeave`（A07.8）、`portraitFullscreenSwipeSwitch`（A07.3）、`livePlayChatCollapsed`（A07.5）、`roomSwitcherLayout`（A07.13）、`danmakuListStyle`（A07.1）、`danmakuPausedBehavior`（A07.10）、`enableLocalLog`、`logLevel`（I01.3）、`uiMode`（X03.1）、`tvFocusZoom`（A17.1）。上一版（213 个）之后加了 5 个：`danmakuPausedBehavior`、`detectClipboardRooms`、`matchVideoFrameRate`、`portraitFullscreenSwipeSwitch`、`roomSwitcherLayout`。
-- **3.x 有、v4 不作为设置的键 24 个**，都在 `packages/live_store/lib/src/legacy/legacy_snapshot.dart` 里导入到别处或有意丢掉：各平台 Cookie（`bilibiliCookie` 等 8 个 `<平台>Cookie`，加 `douyuLtp0`、`douyuDid`）→ 加密的 `SecretStore`（`:353-366`）；`favoriteRooms`、`favoriteAreas`、`historyRooms`、`shieldList`、`blockedDanmakuUsers`、`webDavConfigs`、`currentWebDavConfig` → 各自的存储（`:414-420` 的 `_consumed`）；`recorder_tasks` → 录制任务（换算画质 id）；`audienceMetricMigration`、`danmakuInteractionMigration`、`siteCatalogMigration`、`enableHighRefreshRate`（换成 `refreshRateMode`）是迁移标记；`cached_area_pics` 是缓存；`record_history` 3.x 只写不读（没有页面），v4 原样留在 `otherValues`。另有 `audioOnly`、`taobaoCookie` 两个旧键 3.x 自己启动时就删掉（`common/global/initial_services.dart:72`、`cookie_settings_controller.dart:42`），v4 导入时同样丢掉（`legacy_snapshot.dart:419`），不算在 24 个里。
+- **19 个是 v4 新加的**：`skippedUpdateVersion`（A06.3）、`matchVideoFrameRate`（R02.1）、`showUnplayableInDiscover`（UPGRADES 统一原则，J02.1）、`detectClipboardRooms`（O03.2）、`twitchLanguages`（8-3）、`preferH264`（22-3）、`youtubeShowAllChat`（B-13）、`pureBlackTheme`、`themeColorMigration`（A11.2）、`autoPipOnLeave`（A07.8）、`portraitFullscreenSwipeSwitch`（A07.3）、`livePlayChatCollapsed`（A07.5）、`roomSwitcherLayout`（A07.13）、`danmakuListStyle`（A07.1）、`danmakuPausedBehavior`（A07.10）、`enableLocalLog`、`logLevel`（I01.3）、`uiMode`（X03.1）、`tvFocusZoom`（A17.1）。上一版（213 个）之后加了 5 个：`danmakuPausedBehavior`、`detectClipboardRooms`、`matchVideoFrameRate`、`portraitFullscreenSwipeSwitch`、`roomSwitcherLayout`。
+- **3.x 有、v4 不作为设置的键 24 个**，都在 `packages/live_store/lib/src/legacy/legacy_snapshot.dart` 里导入到别处或有意丢掉：各平台 Cookie（`bilibiliCookie` 等 8 个 `<平台>Cookie`）→ 加密的 `SecretStore`（`:353-366`）；`favoriteRooms`、`favoriteAreas`、`historyRooms`、`shieldList`、`blockedDanmakuUsers`、`webDavConfigs`、`currentWebDavConfig` → 各自的存储（`:414-420` 的 `_consumed`）；`recorder_tasks` → 录制任务（换算画质 id）；`audienceMetricMigration`、`danmakuInteractionMigration`、`siteCatalogMigration`、`enableHighRefreshRate`（换成 `refreshRateMode`）是迁移标记；`cached_area_pics` 是缓存；`record_history` 3.x 只写不读（没有页面），v4 原样留在 `otherValues`。另有 `audioOnly`、`taobaoCookie` 两个旧键 3.x 自己启动时就删掉（`common/global/initial_services.dart:72`、`cookie_settings_controller.dart:42`），v4 导入时同样丢掉（`legacy_snapshot.dart:419`），不算在 24 个里。
 
 ### 读取
 
@@ -407,7 +368,7 @@ v4 的平台层（`packages/live_core`、`packages/live_danmaku`）在各平台�
 | 设置（键） | 3.x 的行为 | v4 | 对应功能点 |
 |---|---|---|---|
 | `videoPlayerKey` | 播放内核 | 只为备份往返保留 | F-ROOM-24（不做） |
-| `autoRefreshTime`、`enableRotateScreen`、`m3uDirectory` | 3.x 里也没有读取的代码（只存、只进备份） | 同 3.x | 不是功能 |
+| `autoRefreshTime`、`enableRotateScreen` | 3.x 里也没有读取的代码（只存、只进备份） | 同 3.x | 不是功能 |
 
 另有 4 个只在 `features/settings/` 里读，但读它的就是功能本身，不算问题：`autoRefreshThumbnails`、`thumbnailRefreshInterval`（`data_tools.dart` 的 `CoverRefreshTimer`，`app/startup.dart` 启动时接上，F-APP-20）；`autoShutDownTime`、`enableAutoShutDownTime`（`settings_editors.dart` 的 `AutoExitTimer`，F-APP-21）。
 

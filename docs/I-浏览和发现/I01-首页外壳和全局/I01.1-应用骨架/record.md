@@ -116,7 +116,7 @@ v3 调用方（`git grep` v3.2.11 的 `lib`）：`AppNavigator` 被 13 个文件
 
 | 编号 | 本块做了什么 |
 |---|---|
-| X-1 恢复 Kick | 完成（E03.16）：Kick 适配器和弹幕在 Android 上走 `AndroidNativeHttp`（Kick 的主机已进白名单）；Twitch 的无界面 WebView 传输作为最后一个 GraphQL 备用传输注入（Android）。余下：Windows 的 WinHTTP 通道（之前 Windows 不登记 Kick，3.x 的 Kick 关注在 Windows 上只显示存下的信息），见 [E03.16](../../../E-直播平台/E03-海外平台/E03.16-Kick/record.md) |
+| X-1 恢复 Kick | 完成（E03.16）：Kick 适配器和弹幕在 Android 上走 `AndroidNativeHttp`（Kick 的主机已进白名单）；Twitch 的无界面 WebView 传输作为最后一个 GraphQL 备用传输注入（Android）。余下：Windows 的 WinHTTP 通道（之前 Windows 不登记 Kick，3.x 的 Kick 关注在 Windows 上只显示存下的信息），见 E03.16 |
 | B-2 握手不带 `Dart/` 前缀 | 部分完成：留开关和说明。`live_net` 的 `connectIoSocket` 加了可选参数 `plainUserAgent`（只添加，默认关）；应用里的开关是编译参数 `--dart-define=SWIPE_WORLD_PLAIN_WS_UA=true`，打开后用 dart:io 握手的弹幕平台（YY、FC2 除外）都不带前缀。余下：Android 真机逐平台验证（v3 实测自定义直连客户端可能让握手挂到超时），通过后改成默认开 |
 | 17-1、23-1、抖音 room_id → web_rid | 应用接上 J02.1 的 `IdentityMigration`：niconico、YouTube 用 `resolveRoomId` 加 `watchUrl`/`roomLink`，抖音用 `getRoomDetailForRefresh`；在启动后台运行，`followsReady` 给关注刷新等待。余下 M13 的页面 |
 | B-13 YouTube“显示全部聊天” | 弹幕登记按连接时的设置 `youtubeShowAllChat` 创建连接 |
@@ -163,4 +163,4 @@ v3 调用方（`git grep` v3.2.11 的 `lib`）：`AppNavigator` 被 13 个文件
 | `platforms_test.dart`（9） | 33 个平台和 IPTV 都登记、适配器复用；弹幕登记的平台（CC、映客、小红书、微博、LiveMe、TikTok、IPTV 不登记）；代理随设置变化；Cookie 来自密钥库并通知变化；斗鱼登录信息；身份迁移不动其他平台；原生 HTTP 的白名单、参数和回答、平台错误转成传输失败（问题 11） |
 | `home_test.dart`（5） | v3 注册的路由全部存在；菜单顺序、未知和重复 id、平板不放录制中心；手机底栏、再点关注发出刷新信号、只剩一个菜单时没有底栏；平板侧栏、录制中心动作、没有菜单的提示；打开直播间带房间参数、已下线平台被拒、返回 |
 
-后续：IPTV 库的持久化和 3.x `pure_live_tv.db` 的导入见 [L01.2 IPTV 列表持久化](../../../L-网络电视和点播/L01-网络电视/L01.2-网络电视列表持久化/record.md)；启动页、启动后检查更新、关注核验、哔哩哔哩登录核验、定时关闭和图片请求头的接线，以及各页面共用的房间卡片、卡片菜单、取数和文字见 [I01.2 共用模块和外壳接线](../I01.2-共用模块和应用外壳接线/record.md)。插件（分享、图片缓存、文件选择、网络类型、扫码、内置浏览器）和 Windows 桌面外壳见 [O03.1 插件接入和 Windows 桌面外壳](../../../O-Android系统集成/O03-分享接收和快捷方式/O03.1-插件接入和Windows桌面/record.md)。
+后续：IPTV 库的持久化和 3.x `pure_live_tv.db` 的导入见 L01.2 IPTV 列表持久化；启动页、启动后检查更新、关注核验、哔哩哔哩登录核验、定时关闭和图片请求头的接线，以及各页面共用的房间卡片、卡片菜单、取数和文字见 [I01.2 共用模块和外壳接线](../I01.2-共用模块和应用外壳接线/record.md)。插件（分享、图片缓存、文件选择、网络类型、扫码、内置浏览器）和 Windows 桌面外壳见 [O03.1 插件接入和 Windows 桌面外壳](../../../O-Android系统集成/O03-分享接收和快捷方式/O03.1-插件接入和Windows桌面/record.md)。

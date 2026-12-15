@@ -245,8 +245,8 @@ final class PlatformPatrol {
     final repeated = second.rooms.where((room) => firstIds.contains(room.roomId)).length;
     final note = '第 2 页 ${second.rooms.length} 个，和第 1 页重复 $repeated 个';
     // A short last page that lists a few rooms of page 1 again is the
-    // platform's (17LIVE's group-call section, E03.18; the app drops rooms
-    // it already shows). A cursor that is ignored gives a full page again.
+    // platform's (the app drops rooms it already shows). A cursor that is
+    // ignored gives a full page again.
     if (second.hasMore == false && second.rooms.length * 4 <= first.rooms.length) {
       return '$note（最后一页，平台把第 1 页的房间又列了一次，应用按房间去重）';
     }
@@ -310,7 +310,7 @@ final class PlatformPatrol {
     SearchKind.liveOnly ||
     SearchKind.channelLookup => target.keyword.isEmpty ? null : target.keyword,
     SearchKind.recommendFilter => _recommended.where((room) => room.hasNick).firstOrNull?.nick,
-    // Without a directory (Xiaohongshu) the fixed room is the only id known.
+    // Without a directory the fixed room is the only id known.
     SearchKind.roomLookup => _recommended.firstOrNull?.roomId ?? target.fixedRooms.firstOrNull?.roomId,
   };
 
@@ -379,8 +379,8 @@ final class PlatformPatrol {
         continue;
       }
       // As the room page does (`room_controller.dart`): what the detail
-      // lacks comes from the card it was entered from (Kuaishou's page has
-      // no broadcast title, A-3). The area rule reads the detail itself.
+      // lacks comes from the card it was entered from. The area rule reads
+      // the detail itself.
       final detail = fetched.fillFromDetail(candidate);
       final fromCard = fetched.title.trim().isEmpty && detail.title.trim().isNotEmpty;
       final missing = [
@@ -475,8 +475,8 @@ final class PlatformPatrol {
       try {
         qualities = await site.discoverPlayQualities(detail: room);
       } on StreamUnavailable catch (error) {
-        // On air without a stream (Douyu's streamStatus 0, E01.7): the
-        // platform's state, as P6 skips rooms that went offline.
+        // On air without a stream: the platform's state, as P6 skips rooms
+        // that went offline.
         withoutStream++;
         notes.add('${room.roomId} 没有流（${describeError(error)}，平台状态，跳过）');
         continue;
@@ -581,8 +581,8 @@ final class PlatformPatrol {
       if (room.link case final link? when link.trim().isNotEmpty) {
         cases.add(LinkCase(link, expected: room.roomId, note: '详情的链接'));
       }
-      // The room page by the detail's id and by the card's (niconico's
-      // card is the programme `lv…`, its detail the streamer).
+      // The room page by the detail's id and by the card's (the two ids
+      // may name the same room differently).
       for (final id in {room.roomId, ?_cardIds[room.roomId]}) {
         if (target.roomLink?.call(id) case final url? when !cases.any((item) => item.url == url)) {
           cases.add(LinkCase(url, expected: room.roomId, note: '房间页'));
@@ -602,8 +602,8 @@ final class PlatformPatrol {
         failed = true;
         notes.add('${item.note}（$label）认不出');
       } else if (expected != null && !sameRoom(target.site, found, expected)) {
-        // A link may name the room another way (a SHOWROOM url key, a
-        // YouTube video of the channel): it is right when its detail is the
+        // A link may name the room another way (a YouTube video of the
+        // channel): it is right when its detail is the
         // same room.
         _step = '解析 ${item.note} 后的详情 $found';
         final same = await _detailId(found);
@@ -639,9 +639,9 @@ final class PlatformPatrol {
     final probe = danmaku;
     if (probe == null) throw const CheckSkipped('工具没有这个平台的弹幕连接');
     if (_live.isEmpty) throw const CheckSkipped('P6 没拿到在播房间');
-    // A hot room can be silent to an anonymous client (斗鱼 288016, an
-    // official event room, 2026-10-08: entries but no chat): then the next
-    // live rooms; only all of them silent fails.
+    // A hot room can be silent to an anonymous client (an official event
+    // room: entries but no chat): then the next live rooms; only all of
+    // them silent fails.
     final notes = <String>[];
     for (final room in _live) {
       _step = '连弹幕 ${room.roomId}';

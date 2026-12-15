@@ -40,9 +40,9 @@ final class PatrolOptions {
 /// The options of `patrol`.
 void addPatrolOptions(ArgParser parser) {
   parser
-    ..addFlag('domestic', negatable: false, help: 'The 18 domestic platforms (direct).')
-    ..addFlag('overseas', negatable: false, help: 'The 16 overseas platforms (through --proxy).')
-    ..addFlag('all', negatable: false, help: 'All 34 platforms.')
+    ..addFlag('domestic', negatable: false, help: 'The 3 domestic platforms (direct).')
+    ..addFlag('overseas', negatable: false, help: 'The 2 overseas platforms (through --proxy).')
+    ..addFlag('all', negatable: false, help: 'All 5 platforms.')
     ..addOption('proxy', help: 'host:port of the HTTP proxy for overseas platforms; domestic ones stay direct.')
     ..addOption('danmaku', defaultsTo: '0', help: "Seconds to listen to one live room's danmaku per platform (P13).")
     ..addOption('out', help: 'Write the Markdown report here.')

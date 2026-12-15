@@ -7,8 +7,8 @@
 | [V3_UI.md](V3_UI.md) | 3.x 的界面清单（按区域） | 手写 |
 | [UI.md](UI.md) | 逐项界面：3.x 和 SwipeWorld_TV 的页面、对话框、面板、菜单、覆盖层、提示条，按任务分组 | `tools/ui/inventory.py --items` 生成 |
 | [UI_FILES.md](UI_FILES.md) | 每个任务对应的 3.x 和电视端界面文件 | `tools/ui/inventory.py --files` 生成 |
-| [FEATURES.md](FEATURES.md) | 功能点 176 项（F-ROOM-01 这类编号）、Windows 专属 14 项、35 个来源的平台能力表、设置项核对 | 手写 |
-| [OWNERS.toml](OWNERS.toml) | 归属表：代码文件（路径规则）、设置（按分节默认、个别指定）、35 个来源（播放和弹幕）、原生通道各归哪个子分类 | 手写 |
+| [FEATURES.md](FEATURES.md) | 功能点 176 项（F-ROOM-01 这类编号）、Windows 专属 14 项、7 个来源的平台能力表、设置项核对 | 手写 |
+| [OWNERS.toml](OWNERS.toml) | 归属表：代码文件（路径规则）、设置（按分节默认、个别指定）、7 个来源（播放和弹幕）、原生通道各归哪个子分类 | 手写 |
 | [OWNERS.md](OWNERS.md) | 每个子分类管的路径、设置、来源、通道 | `tools/docs/owners.py` 生成 |
 
 说明：

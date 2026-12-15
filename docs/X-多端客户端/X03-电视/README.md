@@ -11,7 +11,7 @@
   - Android 清单的电视部分：`LEANBACK_LAUNCHER`（`AndroidManifest.xml:75`）、横幅 `android:banner`（`:57`）、`leanback`、触摸屏、Wi-Fi 都“不强制”（`:151-152`）。
   - 真电视、盒子上的验证（遥控器按键码、输入法、720p 盒子的文字、mpv 硬解）。
 - 不包括（归哪里）：
-  - 电视的每个界面（设计系统、外壳、直播浏览、直播间、网络电视、点播、音乐、壁纸、设置）→ A17（A17.1～A17.9）；X03.1 当时一起做的界面现在归 A17 继续。
+  - 电视的每个界面（设计系统、外壳、直播浏览、直播间、点播、音乐、壁纸、设置）→ A17（A17.1～A17.9）；X03.1 当时一起做的界面现在归 A17 继续。
   - 点播和音乐的核心包 `packages/live_vod` → L03。
   - 直播间的逻辑（`LiveRoomController`，电视直接复用）→ C 组。
 
@@ -41,7 +41,7 @@
 | `apps/swipe_world/lib/tv/widgets/tv_focusable.dart`（254） | `TvFocusable`（`:59`，OK、长按门、焦点样式） |
 | `apps/swipe_world/lib/tv/widgets/tv_grid.dart`（250） | `TvGrid`（`:24`，按下标移动、预取、回到上次的卡片） |
 | `apps/swipe_world/lib/tv/widgets/` 其余 | 卡片、标签、按钮、对话框、设置行、状态、页面标题、推送确认 |
-| `apps/swipe_world/lib/tv/pages/`（8 个） | 关注、推荐、分区、分区房间、历史、搜索、网络电视、设置 |
+| `apps/swipe_world/lib/tv/pages/`（8 个） | 关注、推荐、分区、分区房间、历史、搜索、设置 |
 | `apps/swipe_world/lib/tv/room/`（2 个） | 电视直播间和它的覆盖层 |
 | `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/MainActivity.kt:252-257`、`:348` | `isTelevision`、`inputText` |
 | `apps/swipe_world/android/app/src/main/AndroidManifest.xml:57`、`:75`、`:149-152` | 横幅、电视启动器、不强制的硬件特性 |

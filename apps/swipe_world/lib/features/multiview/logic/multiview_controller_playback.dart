@@ -236,7 +236,7 @@ extension _MultiviewControllerPlayback on MultiviewController {
       _fail(cell, StreamUnavailable(site.id, 'no urls'));
       return false;
     }
-    // A LAN source (a home IPTV server) needs Android 17's local-network
+    // A LAN source (a home server) needs Android 17's local-network
     // permission first; refused, the user is told and the open fails as usual.
     await ensureLocalNetworkFor(resolution.lines.map((line) => line.url), toast: toast);
     if (!_current(cell, epoch)) return false;

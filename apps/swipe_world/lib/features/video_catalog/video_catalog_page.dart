@@ -243,7 +243,6 @@ class _PublicVideoCatalogPageState extends ConsumerState<PublicVideoCatalogPage>
             videoId: item.id,
             recording: _recording(item),
             recordings: entries,
-            archiveVideo: item.video is HuyaArchiveVideo ? item.video as HuyaArchiveVideo : null,
             bilibiliVideo: item.video is VodArchive ? item.video as VodArchive : null,
             onRetire: (future) => _retirement = future,
           ),
@@ -270,10 +269,6 @@ class _PublicVideoCatalogPageState extends ConsumerState<PublicVideoCatalogPage>
   }
 
   String _categoryLabel(VideoCatalogCategory category) => switch ((category.site, category.id)) {
-    ('kwai', 'Film&TV') => i18n('video_catalog_kwai_film'),
-    ('kwai', 'Comedy') => i18n('video_catalog_kwai_comedy'),
-    ('kwai', 'Liferecord') => i18n('video_catalog_kwai_liferecord'),
-    ('kwai', 'Sports') => i18n('video_catalog_kwai_sports'),
     ('youtube', _) when category.name == 'Shorts · Shorts' => 'Shorts',
     _ => category.name,
   };
@@ -406,16 +401,9 @@ class _PublicVideoCatalogPageState extends ConsumerState<PublicVideoCatalogPage>
                 for (final site in sites)
                   switch (site) {
                     'bilibili' => i18n('video_catalog_site_bilibili'),
-                    'huya' => i18n('video_catalog_site_huya'),
-                    'douyu' => i18n('video_catalog_site_douyu'),
-                    'kuaishou' => i18n('video_catalog_site_kuaishou'),
-                    'kwai' => i18n('video_catalog_site_kwai'),
-                    'instagram' => i18n('video_catalog_site_instagram'),
                     'douyin' => i18n('video_catalog_site_douyin'),
-                    'xiaohongshu' => i18n('video_catalog_site_xiaohongshu'),
                     'youtube' => i18n('video_catalog_site_youtube'),
-                    'tiktok' => i18n('video_catalog_site_tiktok'),
-                    _ => ref.read(appServicesProvider).sites.of(site).name,
+                    _ => platformName(site),
                   },
               ],
               sites.indexOf(_site ?? ''),
@@ -487,7 +475,7 @@ class _PublicVideoCatalogPageState extends ConsumerState<PublicVideoCatalogPage>
                         ),
                         TextButton.icon(
                           key: const ValueKey('video-next-batch'),
-                          icon: const Icon(AppIcons.syncAll),
+                          icon: const Icon(AppIcons.refresh),
                           label: Text(i18n('video_catalog_next_batch')),
                           onPressed: feed == null || feed.busy ? null : () => unawaited(_nextBatch()),
                         ),

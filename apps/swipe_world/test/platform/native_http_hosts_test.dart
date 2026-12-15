@@ -2,17 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:swipe_world/platform/native_http.dart';
 
 void main() {
-  test('Xiaohongshu web and API hosts use Android native TLS', () {
-    for (final host in [
-      'edith.xiaohongshu.com',
-      'as.xiaohongshu.com',
-      'live-room.xiaohongshu.com',
-      'www.xiaohongshu.com',
-    ]) {
-      final url = Uri.parse('https://$host/api/sns/web/v1/login/activate');
-      expect(AndroidNativeHttp.allows(url), isTrue, reason: host);
-    }
-    expect(AndroidNativeHttp.allows(Uri.parse('http://edith.xiaohongshu.com/')), isFalse);
+  test('only Twitch GraphQL uses Android native TLS', () {
+    expect(AndroidNativeHttp.allows(Uri.parse('https://gql.twitch.tv/gql')), isTrue);
+    expect(AndroidNativeHttp.allows(Uri.parse('http://gql.twitch.tv/gql')), isFalse);
     expect(AndroidNativeHttp.allows(Uri.parse('https://example.com/')), isFalse);
   });
 }

@@ -102,7 +102,7 @@ final class FakeDav implements LiveHttp {
   void close() {}
 }
 
-LiveRoom _room(String id) => LiveRoom(platform: 'douyu', roomId: id, title: 'Title $id', nick: 'Nick $id');
+LiveRoom _room(String id) => LiveRoom(platform: 'douyin', roomId: id, title: 'Title $id', nick: 'Nick $id');
 
 List<String> _toasts = [];
 

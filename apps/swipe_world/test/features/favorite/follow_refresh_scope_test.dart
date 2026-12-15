@@ -51,10 +51,10 @@ void main() {
   setUpAll(loadFollowRefreshQaFonts);
   test('startup and reselect automatic toggles retain independent explicit semantics', () async {
     final services = await testServices();
-    final site = _Site(SiteIds.douyu);
+    final site = _Site(SiteIds.douyin);
     final controller = FavoriteController(
       store: services.store,
-      refresher: FollowRefresher(sites: SiteRegistry({SiteIds.douyu: () => site})),
+      refresher: FollowRefresher(sites: SiteRegistry({SiteIds.douyin: () => site})),
     );
     addTearDown(() async {
       controller.dispose();
@@ -62,7 +62,7 @@ void main() {
     });
     await services.store.settings.set(Settings.refreshFavoriteOnStart, false);
     await services.store.settings.set(Settings.refreshFavoriteOnReselect, false);
-    await services.store.follows.add(_room(SiteIds.douyu, '1'));
+    await services.store.follows.add(_room(SiteIds.douyin, '1'));
     controller.start();
     await controller.firstCheck;
     expect(site.requested, isEmpty);
@@ -76,10 +76,10 @@ void main() {
   });
   test('disabling full startup still verifies explicit live-rule targets without scanning follows', () async {
     final services = await testServices();
-    final site = _Site(SiteIds.douyu);
+    final site = _Site(SiteIds.douyin);
     final controller = FavoriteController(
       store: services.store,
-      refresher: FollowRefresher(sites: SiteRegistry({SiteIds.douyu: () => site})),
+      refresher: FollowRefresher(sites: SiteRegistry({SiteIds.douyin: () => site})),
     );
     addTearDown(() async {
       controller.dispose();
@@ -87,10 +87,10 @@ void main() {
       await services.close();
     });
     await services.store.settings.set(Settings.refreshFavoriteOnStart, false);
-    await services.store.follows.add(_room(SiteIds.douyu, '1'));
-    await services.store.follows.add(_room(SiteIds.douyu, '2'));
+    await services.store.follows.add(_room(SiteIds.douyin, '1'));
+    await services.store.follows.add(_room(SiteIds.douyin, '2'));
     await services.store.roomLiveOpen.put(
-      RoomLiveOpenRule.room(id: 'only_watched', target: _room(SiteIds.douyu, 'watched')),
+      RoomLiveOpenRule.room(id: 'only_watched', target: _room(SiteIds.douyin, 'watched')),
     );
     controller.start();
     await controller.firstCheck;
@@ -101,8 +101,8 @@ void main() {
   });
 
   test('scope resolution unions tags and intersects literal query without broadening missing references', () {
-    final a = LiveRoom(platform: SiteIds.douyu, roomId: '1', title: 'a.*b', liveStatus: LiveStatus.live);
-    final b = LiveRoom(platform: SiteIds.huya, roomId: '2', title: 'ordinary', liveStatus: LiveStatus.live);
+    final a = LiveRoom(platform: SiteIds.douyin, roomId: '1', title: 'a.*b', liveStatus: LiveStatus.live);
+    final b = LiveRoom(platform: SiteIds.missevan, roomId: '2', title: 'ordinary', liveStatus: LiveStatus.live);
     final context = FollowRefreshContext(
       follows: [a, b],
       tags: const [
@@ -134,7 +134,7 @@ void main() {
     expect(
       resolveFollowRefreshContext(
         context,
-        FollowRefreshScope.keys([a.identityKey, 'huya:history-only']),
+        FollowRefreshScope.keys([a.identityKey, 'missevan:history-only']),
       )?.map((room) => room.identityKey),
       [a.identityKey],
     );
@@ -156,14 +156,14 @@ void main() {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final site = _Site(SiteIds.douyu);
-    final sites = SiteRegistry({SiteIds.douyu: () => site});
+    final site = _Site(SiteIds.douyin);
+    final sites = SiteRegistry({SiteIds.douyin: () => site});
     late FavoriteController controller;
     final services = (await tester.runAsync(() async {
       final services = await testServices();
       await services.store.settings.set(Settings.pageDefaultSize, 2);
       for (var index = 1; index <= 5; index++) {
-        await services.store.follows.add(_room(SiteIds.douyu, '$index'));
+        await services.store.follows.add(_room(SiteIds.douyin, '$index'));
       }
       controller = FavoriteController(
         store: services.store,
@@ -203,8 +203,8 @@ void main() {
     expect(pager, findsOneWidget);
     await tester.tap(find.descendant(of: pager, matching: find.byKey(const ValueKey('pager-page-2'))));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('douyu:3')), findsOneWidget);
-    expect(find.byKey(const ValueKey('douyu:4')), findsOneWidget);
+    expect(find.byKey(const ValueKey('douyin:3')), findsOneWidget);
+    expect(find.byKey(const ValueKey('douyin:4')), findsOneWidget);
     site.requested.clear();
     final refresh = find.descendant(of: pager, matching: find.widgetWithText(OutlinedButton, i18n('refresh')));
     await tester.ensureVisible(refresh);
@@ -219,8 +219,8 @@ void main() {
     tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final site = _Site(SiteIds.douyu);
-    final sites = SiteRegistry({SiteIds.douyu: () => site});
+    final site = _Site(SiteIds.douyin);
+    final sites = SiteRegistry({SiteIds.douyin: () => site});
     late FavoriteController controller;
     final services = (await tester.runAsync(() async {
       final services = await testServices();
@@ -228,7 +228,7 @@ void main() {
       await services.store.settings.set(Settings.favoritePagingMode, 'on');
       await services.store.settings.set(Settings.favoritePageSize, 2);
       for (var index = 1; index <= 5; index++) {
-        await services.store.follows.add(_room(SiteIds.douyu, '$index'));
+        await services.store.follows.add(_room(SiteIds.douyin, '$index'));
       }
       controller = FavoriteController(
         store: services.store,
@@ -270,8 +270,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.descendant(of: pager, matching: find.byKey(const ValueKey('pager-page-2'))));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('douyu:3')), findsOneWidget);
-    expect(find.byKey(const ValueKey('douyu:4')), findsOneWidget);
+    expect(find.byKey(const ValueKey('douyin:3')), findsOneWidget);
+    expect(find.byKey(const ValueKey('douyin:4')), findsOneWidget);
     site.requested.clear();
     final refresh = find.descendant(of: pager, matching: find.widgetWithText(OutlinedButton, i18n('refresh')));
     await tester.ensureVisible(refresh);
@@ -287,8 +287,8 @@ void main() {
     tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final site = _Site(SiteIds.douyu);
-    final sites = SiteRegistry({SiteIds.douyu: () => site});
+    final site = _Site(SiteIds.douyin);
+    final sites = SiteRegistry({SiteIds.douyin: () => site});
     late FavoriteController controller;
     final services = (await tester.runAsync(() async {
       final services = await testServices();
@@ -297,7 +297,7 @@ void main() {
       await services.store.settings.set(Settings.refreshFavoriteOnPageChange, true);
       await services.store.settings.set(Settings.favoritePageSize, 2);
       for (var index = 1; index <= 5; index++) {
-        await services.store.follows.add(_room(SiteIds.douyu, '$index'));
+        await services.store.follows.add(_room(SiteIds.douyin, '$index'));
       }
       controller = FavoriteController(
         store: services.store,
@@ -340,8 +340,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.descendant(of: pager, matching: find.byKey(const ValueKey('pager-page-2'))));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('douyu:3')), findsOneWidget);
-    expect(find.byKey(const ValueKey('douyu:4')), findsOneWidget);
+    expect(find.byKey(const ValueKey('douyin:3')), findsOneWidget);
+    expect(find.byKey(const ValueKey('douyin:4')), findsOneWidget);
     await _settle(tester);
     expect(site.requested.toSet(), {'3', '4'});
     expect(site.requested, hasLength(2));
@@ -351,16 +351,16 @@ void main() {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final site = _Site(SiteIds.douyu);
-    final sites = SiteRegistry({SiteIds.douyu: () => site});
+    final site = _Site(SiteIds.douyin);
+    final sites = SiteRegistry({SiteIds.douyin: () => site});
     late FavoriteController controller;
     final services = (await tester.runAsync(() async {
       final services = await testServices();
       await services.store.settings.set(Settings.pageDefaultSize, 2);
       final samples = [
-        LiveRoom(platform: SiteIds.douyu, roomId: '1', title: '美食分享', nick: '甲', liveStatus: LiveStatus.live),
-        LiveRoom(platform: SiteIds.douyu, roomId: '2', title: '舞蹈练习', nick: '乙', liveStatus: LiveStatus.live),
-        LiveRoom(platform: SiteIds.douyu, roomId: '3', title: '美食与生活', nick: '丙', liveStatus: LiveStatus.live),
+        LiveRoom(platform: SiteIds.douyin, roomId: '1', title: '美食分享', nick: '甲', liveStatus: LiveStatus.live),
+        LiveRoom(platform: SiteIds.douyin, roomId: '2', title: '舞蹈练习', nick: '乙', liveStatus: LiveStatus.live),
+        LiveRoom(platform: SiteIds.douyin, roomId: '3', title: '美食与生活', nick: '丙', liveStatus: LiveStatus.live),
       ];
       for (final room in samples) {
         site.details[room.roomId] = room;
@@ -409,9 +409,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(chip);
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('douyu:1')), findsOneWidget);
-    expect(find.byKey(const ValueKey('douyu:3')), findsOneWidget);
-    expect(find.byKey(const ValueKey('douyu:2')), findsNothing);
+    expect(find.byKey(const ValueKey('douyin:1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('douyin:3')), findsOneWidget);
+    expect(find.byKey(const ValueKey('douyin:2')), findsNothing);
     expect(site.requested, isEmpty, reason: 'A classification preview never triggers network by default');
     await captureFollowRefreshQa(tester, 'desktop-saved-view');
     await tester.runAsync(() => services.store.followRefresh.removeView('food_view'));
@@ -419,7 +419,7 @@ void main() {
     expect(controller.viewId, 'food_view');
     expect(controller.selectedViewAvailable, isFalse);
     expect(find.byKey(const ValueKey('favorite-view-unavailable')), findsOneWidget);
-    expect(find.byKey(const ValueKey('douyu:2')), findsNothing);
+    expect(find.byKey(const ValueKey('douyin:2')), findsNothing);
     expect(site.requested, isEmpty);
   });
 
@@ -427,17 +427,17 @@ void main() {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final site = _Site(SiteIds.douyu);
-    final sites = SiteRegistry({SiteIds.douyu: () => site});
+    final site = _Site(SiteIds.douyin);
+    final sites = SiteRegistry({SiteIds.douyin: () => site});
     late FavoriteController controller;
     final services = (await tester.runAsync(() async {
       final services = await testServices();
       await services.store.settings.set(Settings.pageDefaultSize, 2);
       await services.store.settings.set(Settings.refreshFavoriteOnCategoryChange, true);
       final samples = [
-        LiveRoom(platform: SiteIds.douyu, roomId: '1', title: '美食分享', nick: '甲', liveStatus: LiveStatus.live),
-        LiveRoom(platform: SiteIds.douyu, roomId: '2', title: '舞蹈练习', nick: '乙', liveStatus: LiveStatus.live),
-        LiveRoom(platform: SiteIds.douyu, roomId: '3', title: '美食与生活', nick: '丙', liveStatus: LiveStatus.live),
+        LiveRoom(platform: SiteIds.douyin, roomId: '1', title: '美食分享', nick: '甲', liveStatus: LiveStatus.live),
+        LiveRoom(platform: SiteIds.douyin, roomId: '2', title: '舞蹈练习', nick: '乙', liveStatus: LiveStatus.live),
+        LiveRoom(platform: SiteIds.douyin, roomId: '3', title: '美食与生活', nick: '丙', liveStatus: LiveStatus.live),
       ];
       for (final room in samples) {
         site.details[room.roomId] = room;
@@ -486,9 +486,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(chip);
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('douyu:1')), findsOneWidget);
-    expect(find.byKey(const ValueKey('douyu:3')), findsOneWidget);
-    expect(find.byKey(const ValueKey('douyu:2')), findsNothing);
+    expect(find.byKey(const ValueKey('douyin:1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('douyin:3')), findsOneWidget);
+    expect(find.byKey(const ValueKey('douyin:2')), findsNothing);
     await _settle(tester);
     expect(site.requested.toSet(), {'1', '3'});
     site.requested.clear();
@@ -497,15 +497,15 @@ void main() {
     expect(controller.viewId, 'food_view');
     expect(controller.selectedViewAvailable, isFalse);
     expect(find.byKey(const ValueKey('favorite-view-unavailable')), findsOneWidget);
-    expect(find.byKey(const ValueKey('douyu:2')), findsNothing);
+    expect(find.byKey(const ValueKey('douyin:2')), findsNothing);
     expect(site.requested, isEmpty);
   });
 
   test('issue323 a busy pass never covers a disjoint queued refresh scope', () async {
     final services = await testServices();
-    final a = _Site(SiteIds.douyu);
-    final b = _Site(SiteIds.huya);
-    final sites = SiteRegistry({SiteIds.douyu: () => a, SiteIds.huya: () => b});
+    final a = _Site(SiteIds.douyin);
+    final b = _Site(SiteIds.missevan);
+    final sites = SiteRegistry({SiteIds.douyin: () => a, SiteIds.missevan: () => b});
     final controller = FavoriteController(
       store: services.store,
       refresher: FollowRefresher(sites: sites),
@@ -514,8 +514,8 @@ void main() {
       controller.dispose();
       await services.close();
     });
-    await services.store.follows.add(_room(SiteIds.douyu, '1'));
-    await services.store.follows.add(_room(SiteIds.huya, '2'));
+    await services.store.follows.add(_room(SiteIds.douyin, '1'));
+    await services.store.follows.add(_room(SiteIds.missevan, '2'));
     controller.start();
     await controller.firstCheck;
     a.requested.clear();
@@ -530,18 +530,18 @@ void main() {
     b.onRequest = (_) {
       if (!bStarted.isCompleted) bStarted.complete();
     };
-    final first = controller.refreshVisible(platform: SiteIds.douyu);
+    final first = controller.refreshVisible(platform: SiteIds.douyin);
     await aStarted.future.timeout(const Duration(seconds: 5));
     var secondFinished = false;
-    final second = controller.refreshExact([_room(SiteIds.huya, '2')]).then((_) => secondFinished = true);
+    final second = controller.refreshExact([_room(SiteIds.missevan, '2')]).then((_) => secondFinished = true);
     await Future<void>.delayed(const Duration(seconds: 1));
     expect(b.requested, isEmpty);
     expect(secondFinished, isFalse);
-    a.gates['1']!.complete(_room(SiteIds.douyu, '1'));
+    a.gates['1']!.complete(_room(SiteIds.douyin, '1'));
     await first;
     await bStarted.future.timeout(const Duration(seconds: 5));
     expect(secondFinished, isFalse, reason: 'completion of scope A cannot finish scope B');
-    b.gates['2']!.complete(_room(SiteIds.huya, '2'));
+    b.gates['2']!.complete(_room(SiteIds.missevan, '2'));
     await second;
     expect(secondFinished, isTrue);
     expect(b.requested, ['2']);
@@ -549,17 +549,17 @@ void main() {
   test('review323 exact bypass cannot join a target skipped by the preceding cooldown pass', () async {
     final clock = DateTime.utc(2026, 12, 4, 12);
     final services = await testServices(now: () => clock);
-    final a = _Site(SiteIds.douyu);
-    final b = _Site(SiteIds.huya);
-    final sites = SiteRegistry({SiteIds.douyu: () => a, SiteIds.huya: () => b});
+    final a = _Site(SiteIds.douyin);
+    final b = _Site(SiteIds.missevan);
+    final sites = SiteRegistry({SiteIds.douyin: () => a, SiteIds.missevan: () => b});
     final refresher = FollowRefresher(sites: sites, now: () => clock);
     final controller = FavoriteController(store: services.store, refresher: refresher, now: () => clock);
     addTearDown(() async {
       controller.dispose();
       await services.close();
     });
-    final roomA = _room(SiteIds.douyu, '1');
-    final roomB = _room(SiteIds.huya, '2');
+    final roomA = _room(SiteIds.douyin, '1');
+    final roomB = _room(SiteIds.missevan, '2');
     await services.store.follows.add(roomA);
     await services.store.follows.add(roomB);
     controller.start();
@@ -607,15 +607,15 @@ Future<void> review323MetaOnlyExternalChangeDoesNotStartFullRefresh(
   DateTime clock,
 ) async {
   final at = clock.toUtc();
-  final room = _room(SiteIds.douyu, 'review-meta-room');
+  final room = _room(SiteIds.douyin, 'review-meta-room');
   await first.settings.set(Settings.refreshFavoriteOnStart, true);
   await first.settings.set(Settings.autoRefreshFavorite, false);
   await first.follows.add(room);
   await first.roomLiveOpen.put(RoomLiveOpenRule.room(id: 'review-live-rule', target: room));
-  final site = _Site(SiteIds.douyu);
+  final site = _Site(SiteIds.douyin);
   final controller = FavoriteController(
     store: first,
-    refresher: FollowRefresher(sites: SiteRegistry({SiteIds.douyu: () => site}), now: () => at),
+    refresher: FollowRefresher(sites: SiteRegistry({SiteIds.douyin: () => site}), now: () => at),
     now: () => at,
   );
   try {

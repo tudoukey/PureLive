@@ -474,7 +474,6 @@ class _ChatListState extends ConsumerState<ChatList> {
             made.userMark == userMark &&
             made.style == style &&
             made.showName == names &&
-            made.platform == platform &&
             made.giftRoom == room &&
             made.giftValueInYuan == yuan &&
             made.sizing == sizing &&
@@ -488,7 +487,6 @@ class _ChatListState extends ConsumerState<ChatList> {
       userMark: userMark,
       style: style,
       showName: names,
-      platform: platform,
       emotes: _emotes,
       giftRoom: room,
       giftValueInYuan: yuan,

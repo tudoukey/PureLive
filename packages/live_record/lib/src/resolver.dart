@@ -235,7 +235,7 @@ final class RecordStreamResolver {
     }
     final ordered = orderQualities(qualities, preferredQuality, codec: codec);
     final cursor = site is LivePlayUrlCursorResolver;
-    final previousIndex = _previousIndex(site.id, qualities, ordered, previousQualityId);
+    final previousIndex = _previousIndex(previousQualityId, ordered);
     Object? lastError;
     _Resolved? previous;
 
@@ -299,8 +299,7 @@ final class RecordStreamResolver {
   /// With [codec] (the player's "优先视频编码", for a task that does not
   /// name its quality) a quality ([LivePlayQuality.codec]) of another codec
   /// is not put first while the room offers the chosen one: the nearest one
-  /// is, the better one on a tie (H01.7; the player's G01.3 rule). Inke's 原画 is
-  /// Zego's HEVC in FLV (codec 12), which few players other than ours open.
+  /// is, the better one on a tie (H01.7; the player's G01.3 rule).
   static List<LivePlayQuality> orderQualities(
     List<LivePlayQuality> source,
     String preferredQuality, {
@@ -367,24 +366,9 @@ final class RecordStreamResolver {
       resolveServedPlayQuality(platform: platform, qualities: qualities, requested: requested, resolution: resolution);
 
   /// The position in [ordered] of the quality [id] remembered by a task
-  /// (-1: none). A YY task saved while mobile HLS listed the qualities
-  /// (`mobile-hls:4000`, `mobile-hls:1200`) finds the stream-manager quality
-  /// that stands for it once FLV comes first ([YyApi.flvQualityId] over the
-  /// platform's [qualities], best first; E06.3). Other platforms and ids
-  /// are matched as they are.
-  static int _previousIndex(
-    String platform,
-    List<LivePlayQuality> qualities,
-    List<LivePlayQuality> ordered,
-    String? id,
-  ) {
-    if (id == null) return -1;
-    int find(String id) => ordered.indexWhere((quality) => quality.selectionId.toString() == id);
-    final index = find(id);
-    if (index >= 0 || platform != SiteIds.yy || !id.startsWith(YyApi.mobileHlsPrefix)) return index;
-    final moved = YyApi.flvQualityId(id, qualities);
-    return moved == null || moved == id ? -1 : find(moved);
-  }
+  /// (-1: none). Ids are matched as they are.
+  static int _previousIndex(String? id, List<LivePlayQuality> ordered) =>
+      id == null ? -1 : ordered.indexWhere((quality) => quality.selectionId.toString() == id);
 
   static List<LivePlayQuality> _moveToFront(List<LivePlayQuality> qualities, int index) =>
       List.unmodifiable([qualities[index], ...qualities.take(index), ...qualities.skip(index + 1)]);

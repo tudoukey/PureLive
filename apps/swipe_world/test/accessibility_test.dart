@@ -250,7 +250,6 @@ void main() {
         RoutePath.kRemoteSync,
         RoutePath.kLogs,
         RoutePath.kWebDavPage,
-        RoutePath.kIptv,
         RoutePath.kLocalInteraction,
         RoutePath.kAbout,
         RoutePath.kVersionPage,

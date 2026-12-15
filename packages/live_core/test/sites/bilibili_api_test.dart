@@ -20,7 +20,7 @@ void _expectParity(
   String? reason,
 }) {
   for (final MapEntry(:key, :value) in legacy.entries) {
-    if (changed.contains(key)) continue;
+    if (changed.contains(key) || key == 'isCatchUp') continue; // 3.x catch-up flag, no longer written
     expect(actual[key] ?? '', value ?? '', reason: '${reason ?? ''} $key');
   }
 }

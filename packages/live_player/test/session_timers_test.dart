@@ -22,7 +22,7 @@ void main() {
       fakeAsync((async) {
         final engine = FakeEngine();
         final session = PlaybackSession(engine: () async => engine, opener: MediaOpener());
-        unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan([_lineA]))));
+        unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_lineA]))));
         async.flushMicrotasks();
 
         expect(session.state.status, PlaybackStatus.playing);
@@ -64,7 +64,7 @@ void main() {
           opener: MediaOpener(),
           timings: const SessionTimings(liveRetryDelays: [Duration(seconds: 2), Duration(seconds: 4)]),
         );
-        unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan([_lineA]))));
+        unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_lineA]))));
         async.flushMicrotasks();
 
         Future<void> failOpen(EngineMedia _) async =>
@@ -87,7 +87,7 @@ void main() {
 
         // Reopening clears any retry timer and transitions to playing cleanly.
         engine.onOpen = null;
-        unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan([_lineA]))));
+        unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_lineA]))));
         async.flushMicrotasks();
         engine
           ..onOpen = failOpen
@@ -96,7 +96,7 @@ void main() {
         expect(session.activeTimerNames, {'retry'});
 
         engine.onOpen = null;
-        unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan([_lineB]))));
+        unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_lineB]))));
         async.flushMicrotasks();
         expect(session.state.status, PlaybackStatus.playing);
         expect(session.activeTimerNames, {'budget'});
@@ -136,9 +136,9 @@ void main() {
         unawaited(
           session.open(
             PlaybackRequest(
-              site: 'huya',
+              site: 'twitch',
               plan: _plan([leased]),
-              refresh: () async => throw const StreamUnavailable('huya', 'offline'),
+              refresh: () async => throw const StreamUnavailable('twitch', 'offline'),
             ),
           ),
         );
@@ -156,9 +156,9 @@ void main() {
         unawaited(
           session.open(
             PlaybackRequest(
-              site: 'huya',
+              site: 'twitch',
               plan: _plan([leased]),
-              refresh: () async => throw const TransportFailure('huya', TransportReason.connect),
+              refresh: () async => throw const TransportFailure('twitch', TransportReason.connect),
             ),
           ),
         );
@@ -204,7 +204,7 @@ void main() {
           ),
         );
         unawaited(
-          session.open(PlaybackRequest(site: 'huya', plan: _plan([leased]), refresh: () async => _plan([leased]))),
+          session.open(PlaybackRequest(site: 'twitch', plan: _plan([leased]), refresh: () async => _plan([leased]))),
         );
         async.flushMicrotasks();
         engine
@@ -221,7 +221,7 @@ void main() {
         expect(session.activeTimerCount, 1);
 
         // Reopening cancels the idle timer immediately and reuses the engine.
-        unawaited(session.open(PlaybackRequest(site: 'huya', plan: _plan([_lineB]))));
+        unawaited(session.open(PlaybackRequest(site: 'twitch', plan: _plan([_lineB]))));
         async.flushMicrotasks();
         expect(session.activeTimerNames, {'budget', 'frame'});
         expect(session.activeTimerNames, isNot(contains('idle')));
@@ -246,7 +246,7 @@ void main() {
       fakeAsync((async) {
         final engine = FakeEngine()..reportsFrames = true;
         final session = PlaybackSession(engine: () async => engine, opener: MediaOpener());
-        unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan([_lineA]))));
+        unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_lineA]))));
         async.flushMicrotasks();
         expect(session.activeTimerNames, {'budget', 'frame'});
 
@@ -296,7 +296,7 @@ void main() {
           ),
         );
         unawaited(
-          session.open(PlaybackRequest(site: 'huya', plan: _plan([leased]), refresh: () async => _plan([leased]))),
+          session.open(PlaybackRequest(site: 'twitch', plan: _plan([leased]), refresh: () async => _plan([leased]))),
         );
         async.flushMicrotasks();
         engine
@@ -331,7 +331,7 @@ void main() {
           },
           opener: MediaOpener(),
         );
-        unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan([_lineA]))));
+        unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_lineA]))));
         async.flushMicrotasks();
         expect(engines, hasLength(1));
 
@@ -371,7 +371,7 @@ void main() {
       fakeAsync((async) {
         final engine = FakeEngine();
         final session = PlaybackSession(engine: () async => engine, opener: MediaOpener());
-        unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan(const []))));
+        unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan(const []))));
         async.flushMicrotasks();
         expect(session.state.status, PlaybackStatus.error);
         expect(session.activeTimerCount, 0);

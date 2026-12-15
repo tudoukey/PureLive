@@ -60,9 +60,9 @@ void main() {
 
   test('a refused restricted room is explained with the live room words (22-1)', () {
     final task = RecordTask(
-      taskId: 'tiktok_a',
+      taskId: 'youtube_a',
       roomId: 'a',
-      platform: 'tiktok',
+      platform: 'youtube',
       title: 't',
       nick: '主播甲',
       avatar: '',

@@ -73,7 +73,7 @@ void main() {
       await pumpSettings(tester, arguments: 'cache');
       await tapSettings(tester, settingsRow('clear_cache'));
       expect(_text('确认清空本地缓存？'), findsOneWidget);
-      expect(find.textContaining('录制、下载、字体和 IPTV 数据会完整保留'), findsOneWidget);
+      expect(find.textContaining('录制、下载、字体会完整保留'), findsOneWidget);
       await tapSettings(tester, find.text('取消'));
       expect(_text('确认清空本地缓存？'), findsNothing);
     });

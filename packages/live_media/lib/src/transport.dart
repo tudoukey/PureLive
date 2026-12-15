@@ -29,8 +29,8 @@ final class PlaybackTransport {
   /// The input the engine plays, if any.
   MediaInput? get active => _active;
 
-  /// Whether the active input can still serve: a closed grant (niconico
-  /// seat, FC2 control) means the source must be opened again rather than
+  /// Whether the active input can still serve: a closed grant means the
+  /// source must be opened again rather than
   /// its URI replayed.
   bool get activeInputIsUsable => !_closed && (_active?.isUsable ?? false);
 

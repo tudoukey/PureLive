@@ -14,7 +14,6 @@ extension _RoomLifecycleOps on LiveRoomController {
     Settings.danmakuColoredOnly,
     Settings.danmakuMinUserLevel,
     Settings.danmakuMinFansLevel,
-    Settings.filterDouyuSuspectedAutomatedMessages,
   ];
 
   void _logRecovery(PlaybackState state) {
@@ -148,7 +147,6 @@ extension _RoomLifecycleOps on LiveRoomController {
       coloredOnly: settings.get(Settings.danmakuColoredOnly),
       minUserLevel: settings.get(Settings.danmakuMinUserLevel),
       minFansLevel: settings.get(Settings.danmakuMinFansLevel),
-      filterSuspectedAutomated: settings.get(Settings.filterDouyuSuspectedAutomatedMessages),
     );
   }
 

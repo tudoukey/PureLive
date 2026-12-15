@@ -63,7 +63,7 @@ class AppDialog extends StatelessWidget {
   /// The title; none for a short question.
   final String? title;
 
-  /// An icon before the title, in the primary colour (the IPTV dialogs).
+  /// An icon before the title, in the primary colour (the dialogs).
   final IconData? icon;
 
   /// The text under the title.

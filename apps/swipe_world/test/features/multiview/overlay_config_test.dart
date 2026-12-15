@@ -58,7 +58,7 @@ void main() {
     final old = {
       'layout': 'quad',
       'rooms': [
-        {'platform': 'douyu', 'roomId': '1'},
+        {'platform': 'douyin', 'roomId': '1'},
       ],
     };
     expect(multiviewSessionOf(old)!['layout'], 'quad');

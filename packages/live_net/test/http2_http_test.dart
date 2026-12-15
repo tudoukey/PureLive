@@ -1,5 +1,5 @@
 // Http2LiveHttp against a local HTTP/2 server (TLS with a certificate made
-// for the run by openssl) and a local CONNECT proxy: Kick's API refuses
+// for the run by openssl) and a local CONNECT proxy: Some APIs refuse
 // HTTP/1.1 since 2026-10, so its requests go over HTTP/2 (S02.4).
 @TestOn('vm')
 library;
@@ -127,7 +127,7 @@ void main() {
     final http = Http2LiveHttp(context: clientContext);
     final response = await http.send(
       LiveRequest(
-        site: 'kick',
+        site: 'twitch',
         url: Uri.parse('https://localhost:${server.port}/stream/livestreams/en?page=1&limit=2'),
         headers: const {'User-Agent': 'probe', 'Accept': 'application/json', 'Connection': 'keep-alive'},
       ),
@@ -153,7 +153,7 @@ void main() {
       context: clientContext,
     );
     final response = await http.send(
-      LiveRequest(site: 'kick', url: Uri.parse('https://localhost:${server.port}/api/v1/categories')),
+      LiveRequest(site: 'twitch', url: Uri.parse('https://localhost:${server.port}/api/v1/categories')),
     );
     expect(tunnels.single, 'localhost:${server.port}');
     expect(response.status, 403);
@@ -171,7 +171,7 @@ void main() {
     server.listen((socket) => socket.listen((_) {}));
     final http = Http2LiveHttp(context: clientContext);
     await expectLater(
-      http.send(LiveRequest(site: 'kick', url: Uri.parse('https://localhost:${server.port}/'))),
+      http.send(LiveRequest(site: 'twitch', url: Uri.parse('https://localhost:${server.port}/'))),
       throwsA(isA<TransportFailure>().having((failure) => failure.reason, 'reason', TransportReason.protocol)),
     );
   });
@@ -183,14 +183,14 @@ void main() {
     final http = Http2LiveHttp(context: clientContext);
     final url = Uri.parse('https://localhost:${server.port}/slow');
     final cancel = CancelToken();
-    final cancelled = http.send(LiveRequest(site: 'kick', url: url, cancel: cancel));
+    final cancelled = http.send(LiveRequest(site: 'twitch', url: url, cancel: cancel));
     Timer(const Duration(milliseconds: 200), cancel.cancel);
     await expectLater(
       cancelled,
       throwsA(isA<TransportFailure>().having((failure) => failure.reason, 'reason', TransportReason.cancelled)),
     );
     await expectLater(
-      http.send(LiveRequest(site: 'kick', url: url, timeout: const Duration(milliseconds: 300))),
+      http.send(LiveRequest(site: 'twitch', url: url, timeout: const Duration(milliseconds: 300))),
       throwsA(isA<TransportFailure>().having((failure) => failure.reason, 'reason', TransportReason.timeout)),
     );
   });

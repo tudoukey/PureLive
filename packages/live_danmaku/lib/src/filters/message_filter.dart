@@ -78,7 +78,7 @@ final class DanmakuFilterSettings {
   /// Lowest reported fan level; zero disables this filter.
   final int minFansLevel;
 
-  /// Hide protocol-tagged suspected automated chat (Douyu's existing rule).
+  /// Hide protocol-tagged suspected automated chat.
   final bool filterSuspectedAutomated;
 }
 

@@ -13,7 +13,6 @@ workspace:
   - packages/live_download
   - packages/live_core
   - packages/live_danmaku
-  - packages/live_iptv
   - packages/live_media
   - packages/live_net
   - packages/live_player
@@ -24,10 +23,7 @@ workspace:
   - packages/vod_douyin
   - packages/vod_bilibili
   - packages/vod_hongguo
-  - packages/vod_renren
   - packages/vod_tvbox
-  - packages/vod_dongpian
-  - packages/read_fanqie
   - tools/check_latest
   - tools/live_cli
 

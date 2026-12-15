@@ -39,7 +39,7 @@ void main() {
     addTearDown(store.close);
     final tasks = store.roomSchedules;
     final now = DateTime.utc(2026, 11, 8, 9);
-    final room = LiveRoom(platform: SiteIds.douyu, roomId: '9999');
+    final room = LiveRoom(platform: SiteIds.bilibili, roomId: '9999');
     await tasks.put(RoomOpenSchedule.once(id: 'claimed', room: room, at: now));
     final first = (await tasks.claimDue(now))!;
     expect(await tasks.claimDue(now), isNull);
@@ -56,7 +56,7 @@ void main() {
     addTearDown(store.close);
     final tasks = store.roomSchedules;
     final now = DateTime.utc(2026, 11, 8, 9);
-    final room = LiveRoom(platform: SiteIds.douyu, roomId: '9999');
+    final room = LiveRoom(platform: SiteIds.bilibili, roomId: '9999');
     await tasks.put(RoomOpenSchedule.once(id: 'missed', room: room, at: now.subtract(const Duration(minutes: 10))));
     await tasks.put(RoomOpenSchedule.once(id: 'countdown', room: room, at: now.toLocal()));
     expect((await tasks.claimDue(now))?.id, 'countdown');

@@ -84,7 +84,7 @@ final class _Http implements LiveHttp {
 
 Future<VideoCatalogCategory> _category(KwaiVideoCatalog source, [int at = 0]) async => (await source.categories())[at];
 void main() {
-  test('overseas namespace and the four published official keys do not borrow Chinese Kuaishou IDs', () async {
+  test('overseas namespace and the four published official keys stay in the Kwai namespace', () async {
     final http = _Http();
     final source = KwaiVideoCatalog(http);
     final sections = await source.categories();
@@ -262,7 +262,9 @@ void main() {
     final http = _Http();
     final source = KwaiVideoCatalog(http);
     await expectLater(
-      source.page(const VideoCatalogCategory(site: 'kuaishou', id: 'Sports', name: 'Wrong', parent: 'discover')),
+      source.page(
+        const VideoCatalogCategory(site: 'unknown-platform', id: 'Sports', name: 'Wrong', parent: 'discover'),
+      ),
       throwsFormatException,
     );
     expect(http.metadata, isEmpty);

@@ -17,13 +17,13 @@ import '../../support.dart';
 
 final class _Site extends LiveSite {
   @override
-  String get id => SiteIds.douyu;
+  String get id => SiteIds.douyin;
   @override
-  String get name => 'Synthetic Douyu';
+  String get name => 'Synthetic Douyin';
   final List<LiveRoom> rooms = List.generate(
     500,
     (index) => LiveRoom(
-      platform: SiteIds.douyu,
+      platform: SiteIds.douyin,
       roomId: '$index',
       title: 'Synthetic room $index',
       nick: 'Synthetic anchor $index',
@@ -54,7 +54,7 @@ void main() {
         final base = await testServices();
         final settings = base.store.settings;
         await settings.set(Settings.savedMenuIds, ['popular', 'favorites']);
-        await settings.set(Settings.hotAreasList, [SiteIds.douyu]);
+        await settings.set(Settings.hotAreasList, [SiteIds.douyin]);
         await settings.set(Settings.showSplashPage, false);
         await settings.set(Settings.liquidGlass, glass);
         for (final room in site.rooms) {
@@ -66,7 +66,7 @@ void main() {
           http: base.http,
           proxy: base.proxy,
           cookies: base.cookies,
-          sites: SiteRegistry({SiteIds.douyu: () => site}),
+          sites: SiteRegistry({SiteIds.douyin: () => site}),
           danmaku: base.danmaku,
           launch: base.launch,
           dataRoot: base.dataRoot,

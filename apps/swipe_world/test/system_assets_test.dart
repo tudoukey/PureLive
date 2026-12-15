@@ -81,13 +81,13 @@ void main() {
     );
   });
 
-  test('the SOOP catalog references direct bundled files', () {
-    final table = DanmakuEmoji.parseList(File('assets/emo/json/soop.json').readAsStringSync(), 'soop');
+  test('the Bilibili catalog references direct bundled files', () {
+    final table = DanmakuEmoji.parseList(File('assets/emo/json/bilibili.json').readAsStringSync(), 'bilibili');
     expect(table, isNotEmpty);
     for (final emoji in table) {
       if (emoji.localFile.isEmpty) continue;
       expect(p.basename(emoji.localFile), emoji.localFile);
-      expect(File(p.join('assets/emo/images/soop', emoji.localFile)).existsSync(), isTrue, reason: emoji.localFile);
+      expect(File(p.join('assets/emo/images/bilibili', emoji.localFile)).existsSync(), isTrue, reason: emoji.localFile);
     }
   });
 

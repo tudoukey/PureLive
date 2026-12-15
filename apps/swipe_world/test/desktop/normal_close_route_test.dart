@@ -156,7 +156,7 @@ void main() {
       final store = await LiveStore.memory(cipher: FakeCipher(), now: () => now);
       final engine = FakeEngine()..onOpen = (_) async {};
       final session = fakeSession(engine);
-      final room = LiveRoom(platform: SiteIds.iptv, roomId: 'generated-owned-hls', title: 'Generated test');
+      final room = LiveRoom(platform: SiteIds.bilibili, roomId: 'generated-owned-hls', title: 'Generated test');
       var ownerAlive = true;
       final recorder = WatchJournalRecorder(
         store: store,

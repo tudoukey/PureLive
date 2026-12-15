@@ -57,7 +57,7 @@ InputDecoration accountFieldDecoration(ThemeData theme, {String? hint, String? e
   );
 }
 
-/// An account input with its label above the box (Douyu's renewal pair).
+/// An account input with its label above the box.
 class AccountField extends StatelessWidget {
   /// Creates the field.
   const new({required this.input, this.error, super.key});
@@ -104,7 +104,7 @@ class AccountField extends StatelessWidget {
 /// A cookie page (3.x `AccountCookieEditorPage`, docs/A-界面设计/A12-账号和数据界面/A12.2-登录和Cookie):
 /// the platform's status card, the instructions with a link to its
 /// website, the "Cookie" group (the box, "粘贴", "清空", "保存"), any
-/// [extra] groups (Douyu's renewal), "退出登录" and the privacy note.
+/// [extra] groups, "退出登录" and the privacy note.
 ///
 /// [extraInputs] are tracked with the cookie: leaving with unsaved text
 /// asks first (3.x tracked the cookie only). Saving with nothing left is
@@ -173,7 +173,7 @@ class CookieEditorScaffold extends StatefulWidget {
   /// (a switch of account): the inputs then count as saved.
   final int storedRevision;
 
-  /// Groups between the cookie and "退出登录" (Douyu's renewal).
+  /// Groups between the cookie and "退出登录".
   final List<Widget> extra;
 
   /// Opens the platform's own sign-in page (K01.3); the cookies it brings

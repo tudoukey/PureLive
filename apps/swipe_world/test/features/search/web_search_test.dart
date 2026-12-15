@@ -39,25 +39,28 @@ void main() {
     }
 
     testWidgets("3.x's arguments, invalid ones refused", (tester) async {
-      await show(tester, {'url': 'ftp://x.test/', 'platform': 'huya'});
+      await show(tester, {'url': 'ftp://x.test/', 'platform': 'missevan'});
       expect(find.byKey(const ValueKey('web-search-invalid')), findsOneWidget);
       expect(find.text('网页搜索暂不可用'), findsOneWidget);
       expect(find.text('网页搜索地址无效，请返回搜索页后重试。'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, '关闭'), findsOneWidget);
-      expect(WebSearchRequest.parse({'url': 'https://u:p@x.test/', 'platform': 'huya'}), isNull);
-      expect(WebSearchRequest.parse({'url': 'https://x.test/', 'platform': 'HUYA', 'keyword': ' a '})?.keyword, 'a');
+      expect(WebSearchRequest.parse({'url': 'https://u:p@x.test/', 'platform': 'missevan'}), isNull);
+      expect(
+        WebSearchRequest.parse({'url': 'https://x.test/', 'platform': 'MISSEVAN', 'keyword': ' a '})?.keyword,
+        'a',
+      );
       expect(uris, isEmpty);
     });
 
     testWidgets('U.5b c2, c7: the system browser opens at once; the page says how to come back', (tester) async {
-      await show(tester, {'url': 'https://www.huya.com/search?hsk=a', 'platform': 'HUYA', 'keyword': 'lol'});
-      expect(uris.single.host, 'www.huya.com');
+      await show(tester, {'url': 'https://fm.missevan.com/search?keyword=a', 'platform': 'MISSEVAN', 'keyword': 'lol'});
+      expect(uris.single.host, 'fm.missevan.com');
       expect(find.text('网页搜索'), findsOneWidget);
-      expect(find.text('虎牙 · lol'), findsOneWidget);
+      expect(find.text('猫耳 FM · lol'), findsOneWidget);
       final title = tester.getRect(find.byKey(const ValueKey('page-title')));
       expect(title.left, lessThan(80), reason: 'two lines on the left');
       expect(find.text('网页搜索在系统浏览器中打开。找到想看的直播间后复制它的链接，回到搜索框粘贴即可直接进入。'), findsOneWidget);
-      expect(find.text('www.huya.com'), findsOneWidget);
+      expect(find.text('fm.missevan.com'), findsOneWidget);
       expect(find.byKey(const ValueKey('web-search-external')), findsNothing, reason: 'the button below does it');
       expect(find.byKey(const ValueKey('web-search-close')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('web-search-open-external')));

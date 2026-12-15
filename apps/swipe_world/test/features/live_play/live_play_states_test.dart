@@ -1,6 +1,6 @@
 // The live room's states of U.2g (docs/A-界面设计/A07-直播间界面/A07.7-直播间的状态/README.md): one
 // picture state for every case, its words and buttons in order, no bars
-// while nothing plays, and the IPTV guide in place of the chat.
+// while nothing plays.
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -8,21 +8,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:live_core/live_core.dart';
 import 'package:live_danmaku/live_danmaku.dart';
-import 'package:live_iptv/live_iptv.dart';
 import 'package:live_media/live_media.dart';
 import 'package:live_player/live_player.dart';
-import 'package:live_store/live_store.dart';
 import 'package:live_ui/live_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swipe_world/app/services.dart';
-import 'package:swipe_world/features/live_play/dialogs/iptv_guide.dart';
 import 'package:swipe_world/features/live_play/live_play_page.dart';
-import 'package:swipe_world/features/live_play/logic/iptv_guide_rows.dart';
 import 'package:swipe_world/features/live_play/logic/room_controller.dart';
 import 'package:swipe_world/features/live_play/logic/room_orientation.dart';
 import 'package:swipe_world/features/live_play/logic/room_status.dart';
 import 'package:swipe_world/features/live_play/player/player_view.dart';
-import 'package:swipe_world/i18n/i18n.dart';
 import 'package:swipe_world/routes/app_navigator.dart';
 import 'package:swipe_world/routes/route_args.dart';
 import 'package:swipe_world/routes/route_path.dart';
@@ -41,24 +36,6 @@ class _SlowSite extends FakeSite {
     await gate.future;
     return await super.getRoomDetail(roomId: roomId);
   }
-}
-
-/// An IPTV channel (the platform id is what matters to the page).
-class _ChannelSite extends FakeSite {
-  new(super.room);
-
-  @override
-  String get id => SiteIds.iptv;
-
-  @override
-  Future<List<LivePlayQuality>> getPlayQualities({required LiveRoom detail}) async => [
-    const LivePlayQuality(quality: '默认', id: 'default'),
-  ];
-
-  @override
-  Future<List<String>> getPlayUrls({required LiveRoom detail, required LivePlayQuality quality}) async => [
-    detail.link!,
-  ];
 }
 
 /// An engine that opens and never plays (the stream that takes long).
@@ -294,49 +271,30 @@ void main() {
         expect(restricted(kind).actions, [PictureAction.openInPlatform, PictureAction.switchRoom], reason: '$kind');
       }
       // Adult restriction: guest-only platforms open externally; account-login
-      // platforms (SOOP #343) offer login + retry + openInPlatform with KYC hint.
+      // platforms offer login + retry + openInPlatform.
       final guestAdult = _state(
         stage: RoomStage.unplayable,
-        failure: const NeedsLogin(SiteIds.chzzk, 'adult'),
+        failure: const NeedsLogin(SiteIds.youtube, 'adult'),
         room: LiveRoom(
-          platform: SiteIds.chzzk,
-          roomId: 'c1',
+          platform: SiteIds.youtube,
+          roomId: 'creator',
           liveStatus: LiveStatus.live,
           restriction: LiveRestriction.adult,
         ),
       );
       expect(guestAdult.actions, [PictureAction.openInPlatform, PictureAction.switchRoom]);
-      final soopAdult = _state(
+      final loginAdult = _state(
         stage: RoomStage.unplayable,
-        failure: const NeedsLogin(SiteIds.soop, 'age-restricted'),
+        failure: const NeedsLogin(SiteIds.twitch, 'age-restricted'),
         room: LiveRoom(
-          platform: SiteIds.soop,
-          roomId: 'eunyoung1238',
+          platform: SiteIds.twitch,
+          roomId: 'streamer',
           liveStatus: LiveStatus.live,
           restriction: LiveRestriction.adult,
         ),
       );
-      expect(soopAdult.actions, [PictureAction.login, PictureAction.retry, PictureAction.openInPlatform]);
-      expect(soopAdult.reason, i18n('soop_adult_relogin_hint'));
-
-      // TikTok (#229): guest-only platform offers web fallback on login/risk/region gates.
-      final tiktokRoom = LiveRoom(platform: SiteIds.tiktok, roomId: 'creator', liveStatus: LiveStatus.live);
-      expect(_state(stage: RoomStage.unplayable, failure: const NeedsLogin(SiteIds.tiktok), room: tiktokRoom).actions, [
-        PictureAction.openInPlatform,
-        PictureAction.retry,
-      ]);
-      expect(
-        _state(stage: RoomStage.unplayable, failure: const RiskControl(SiteIds.tiktok), room: tiktokRoom).actions,
-        [PictureAction.openInPlatform, PictureAction.retry],
-      );
-      expect(
-        _state(stage: RoomStage.unplayable, failure: const RegionBlocked(SiteIds.tiktok), room: tiktokRoom).actions,
-        [PictureAction.openInPlatform, PictureAction.retry],
-      );
-      expect(_state(stage: RoomStage.failed, failure: const RiskControl(SiteIds.tiktok), room: tiktokRoom).actions, [
-        PictureAction.openInPlatform,
-        PictureAction.retry,
-      ]);
+      expect(loginAdult.actions, [PictureAction.login, PictureAction.retry, PictureAction.openInPlatform]);
+      expect(loginAdult.title, '该直播需要通过平台的年龄验证');
 
       expect(restricted(LiveRestriction.regionBlocked).actions, [PictureAction.retry, PictureAction.switchRoom]);
       final noUrl = _state(stage: RoomStage.unplayable, failure: const StreamUnavailable(SiteIds.bilibili, 'no urls'));
@@ -421,68 +379,6 @@ void main() {
       for (final stage in [RoomStage.loading, RoomStage.offline, RoomStage.failed, RoomStage.unplayable]) {
         expect(pictureHasControls(stage), isFalse, reason: '$stage');
       }
-    });
-  });
-
-  group('the IPTV guide rows (c17)', () {
-    final now = DateTime(2026, 10, 1, 21, 36);
-    EpgProgramme at(int day, int hour, int minute, String title, {int length = 60}) {
-      // Days after the 15th are September's.
-      final start = DateTime(2026, day > 15 ? 9 : 10, day, hour, minute);
-      return EpgProgramme(
-        channelId: 'c',
-        sourceId: 's',
-        start: start,
-        stop: start.add(Duration(minutes: length)),
-        title: title,
-      );
-    }
-
-    final programmes = [
-      at(29, 20, 0, '很早以前'),
-      at(1, 19, 30, '候鸟迁徙'),
-      at(1, 20, 30, '海岸线'),
-      at(1, 21, 30, '江河万里'),
-      at(1, 22, 30, '森林的秘密'),
-      at(2, 0, 10, '高原上的四季'),
-    ];
-
-    test('grouped by day; replayable, gone, live and scheduled; the anchor puts the live one third', () {
-      final entries = guideEntries(
-        programmes,
-        now: now,
-        catchUp: const CatchUp(mode: 'default', days: 2),
-      );
-      expect(entries.whereType<GuideDay>().map((d) => d.day.day), [29, 1, 2]);
-      final kinds = [for (final e in entries.whereType<GuideProgramme>()) e.kind];
-      expect(kinds, [
-        GuideProgrammeKind.gone,
-        GuideProgrammeKind.replayable,
-        GuideProgrammeKind.replayable,
-        GuideProgrammeKind.live,
-        GuideProgrammeKind.scheduled,
-        GuideProgrammeKind.scheduled,
-      ]);
-      // Heading 29, gone, heading 1, two replayable, then live: two rows up.
-      expect(guideAnchorOffset(entries), guideDayHeight * 2 + guideRowHeight * 3 - guideRowHeight * 2);
-      final replaying = guideEntries(
-        programmes,
-        now: now,
-        catchUp: const CatchUp(mode: 'default', days: 2),
-        replaying: programmes[1],
-      );
-      expect((replaying[3] as GuideProgramme).kind, GuideProgrammeKind.replaying);
-    });
-
-    test('day labels, catch-up note and time', () {
-      expect(guideDayLabel(DateTime(2026, 10), now), '今天 · 10月1日 周四');
-      expect(guideDayLabel(DateTime(2026, 10, 2), now), '明天 · 10月2日 周五');
-      expect(guideDayLabel(DateTime(2026, 9, 30), now), '昨天 · 9月30日 周三');
-      expect(guideDayLabel(DateTime(2026, 9, 28), now), '9月28日 周一');
-      expect(guideCatchupNote(const CatchUp(mode: 'default', days: 2), now), '可回看 2 天');
-      expect(guideCatchupNote(const CatchUp(mode: 'disabled'), now), '不支持回看');
-      expect(guideCatchupNote(const CatchUp(mode: 'default'), now), '');
-      expect(guideTime(DateTime(2026, 10, 1, 9, 5)), '09:05');
     });
   });
 
@@ -628,165 +524,6 @@ void main() {
       expect(state.dx, lessThan(hint.dx));
       expect(find.byKey(const ValueKey('video-state-icon')), findsNothing);
       await _close(tester, room);
-    });
-  });
-
-  group('an IPTV channel keeps its guide where a room has its chat (c16, Z1)', () {
-    LiveRoom channel() => LiveRoom(
-      platform: SiteIds.iptv,
-      roomId: 'cctv',
-      title: '纪实频道',
-      link: 'http://tv.example/live.m3u8',
-      liveStatus: LiveStatus.live,
-    );
-
-    testWidgets('portrait: the picture at 16:9 and the guide under it', (tester) async {
-      final room = await _pump(tester, site: _ChannelSite(channel()));
-      expect(find.byKey(const ValueKey('live-play-channel-stack')), findsOneWidget);
-      final guide = tester.getRect(find.byKey(const ValueKey('live-play-guide-view')));
-      final stack = tester.getRect(find.byKey(const ValueKey('live-play-channel-stack')));
-      expect(guide.top - stack.top, closeTo(400 * 9 / 16, 1));
-      expect(find.text('还没有节目单'), findsOneWidget);
-      expect(find.byKey(const ValueKey('live-play-tabs')), findsNothing);
-      await _close(tester, room);
-    });
-
-    testWidgets('wide: the right column folds away with its handle', (tester) async {
-      final room = await _pump(tester, site: _ChannelSite(channel()), width: 1280, height: 800);
-      expect(find.byKey(const ValueKey('live-play-channel-split')), findsOneWidget);
-      expect(find.byKey(const ValueKey('live-play-guide-view')), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('live-play-guide-fold')));
-      await tester.pump();
-      expect(find.byKey(const ValueKey('live-play-guide-view')), findsNothing);
-      // The picture's guide button unfolds it again.
-      await tester.tap(find.byKey(const ValueKey('live-play-guide')));
-      await tester.pump();
-      expect(find.byKey(const ValueKey('live-play-guide-view')), findsOneWidget);
-      await _close(tester, room);
-    });
-
-    testWidgets('fullscreen: the guide button opens it on the right; Esc closes it first', (tester) async {
-      final room = await _pump(tester, site: _ChannelSite(channel()), width: 852, height: 393);
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('live-play-guide')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('panel-guide')), findsOneWidget);
-      final panel = tester.getRect(find.byKey(const ValueKey('live-play-side-panel')));
-      expect(panel.width, 360);
-      expect(panel.right, 852);
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('panel-guide')), findsNothing);
-      expect(find.byKey(const ValueKey('live-play-back')), findsOneWidget, reason: 'still in fullscreen');
-      await _close(tester, room);
-    });
-  });
-
-  group('the IPTV guide (c16-c19)', () {
-    final now = DateTime(2026, 10, 1, 21, 36);
-    EpgProgramme at(int hour, int minute, String title) {
-      final start = DateTime(2026, 10, 1, hour, minute);
-      return EpgProgramme(
-        channelId: 'c',
-        sourceId: 's',
-        start: start,
-        stop: start.add(const Duration(minutes: 60)),
-        title: title,
-      );
-    }
-
-    Future<(LiveRoomController, LiveStore)> host(
-      WidgetTester tester, {
-      required Future<List<EpgProgramme>> Function(DateTime, DateTime) loader,
-      String source = 'guide',
-    }) async {
-      final store = (await tester.runAsync(() => LiveStore.memory(cipher: FakeCipher())))!;
-      await tester.runAsync(() => store.settings.set(Settings.selectedSourceId, source));
-      final channel = LiveRoom(
-        platform: SiteIds.iptv,
-        roomId: 'cctv',
-        title: '纪实频道',
-        link: 'http://tv.example/live.m3u8',
-        liveStatus: LiveStatus.live,
-        catchUp: const CatchUp(mode: 'default', days: 2),
-      );
-      final controller = LiveRoomController(
-        room: channel,
-        site: FakeSite(channel),
-        session: fakeSession(FakeEngine()),
-        danmaku: FakeDanmaku(),
-        danmakuSupported: false,
-        store: store,
-        refreshInterval: Duration.zero,
-        now: () => now,
-      );
-      final services = (await tester.runAsync(testServices))!;
-      addTearDown(() => tester.runAsync(services.close));
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [appServicesProvider.overrideWithValue(services), storeProvider.overrideWithValue(store)],
-          child: MaterialApp(
-            theme: const LiveTheme().light,
-            home: Scaffold(
-              body: SizedBox(
-                width: 393,
-                height: 600,
-                child: IptvGuideView(key: UniqueKey(), controller: controller, loader: loader),
-              ),
-            ),
-          ),
-        ),
-      );
-      return (controller, store);
-    }
-
-    testWidgets('the programmes by day; head, live mark, replay words; a scheduled one says so', (tester) async {
-      final toasts = <String>[];
-      final previous = AppNavigator.toast;
-      AppNavigator.toast = toasts.add;
-      addTearDown(() => AppNavigator.toast = previous);
-      final (controller, _) = await host(
-        tester,
-        loader: (from, to) async => [at(19, 30, '候鸟迁徙'), at(20, 30, '海岸线'), at(21, 30, '江河万里'), at(22, 30, '森林的秘密')],
-      );
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await tester.pump();
-      await tester.pump();
-      expect(find.text('节目单'), findsOneWidget);
-      expect(find.text('可回看 2 天'), findsOneWidget);
-      expect(find.text('今天 · 10月1日 周四'), findsOneWidget);
-      expect(find.byKey(const ValueKey('iptv-live-mark')), findsOneWidget);
-      expect(find.text('回看'), findsNWidgets(2));
-      await tester.tap(find.text('森林的秘密'));
-      await tester.pump();
-      expect(toasts, ['该节目尚未开播']);
-      controller.dispose();
-    });
-
-    testWidgets('loading, failed with retry, not configured with import, empty', (tester) async {
-      final gate = Completer<List<EpgProgramme>>();
-      final (first, _) = await host(tester, loader: (from, to) => gate.future);
-      expect(find.text('正在读取节目单…'), findsOneWidget);
-      gate.completeError(StateError('x'));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await tester.pump();
-      expect(find.text('节目单读取失败'), findsOneWidget);
-      expect(find.text('重试'), findsOneWidget);
-      first.dispose();
-
-      final (second, _) = await host(tester, loader: (from, to) async => const [], source: '');
-      await tester.pump();
-      expect(find.text('还没有节目单'), findsOneWidget);
-      expect(find.text('去导入节目单'), findsOneWidget);
-      second.dispose();
-
-      final (third, _) = await host(tester, loader: (from, to) async => const []);
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await tester.pump();
-      expect(find.text('暂无后续节目排班信息'), findsOneWidget);
-      expect(find.text('这个频道在节目单里没有节目'), findsOneWidget);
-      third.dispose();
     });
   });
 }

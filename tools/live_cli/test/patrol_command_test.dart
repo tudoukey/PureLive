@@ -28,19 +28,19 @@ final class _NoNetwork implements LiveHttp {
 void main() {
   group('arguments', () {
     test('named platforms keep the table order', () {
-      expect(_parse(['douyu', 'bilibili']).targets.map((target) => target.site), ['bilibili', 'douyu']);
+      expect(_parse(['douyin', 'bilibili']).targets.map((target) => target.site), ['bilibili', 'douyin']);
     });
 
-    test('--domestic, --overseas and --all select 18, 16 and 34 platforms', () {
-      expect(_parse(['--domestic']).targets, hasLength(18));
-      expect(_parse(['--overseas']).targets, hasLength(16));
-      expect(_parse(['--all']).targets, hasLength(34));
+    test('--domestic, --overseas and --all select 3, 2 and 5 platforms', () {
+      expect(_parse(['--domestic']).targets, hasLength(3));
+      expect(_parse(['--overseas']).targets, hasLength(2));
+      expect(_parse(['--all']).targets, hasLength(5));
       expect(_parse(['--domestic']).targets.every((target) => !target.overseas), isTrue);
     });
 
     test('options are read', () {
       final options = _parse([
-        'huya',
+        'douyin',
         '--proxy',
         '127.0.0.1:7890',
         '--danmaku',
@@ -59,9 +59,9 @@ void main() {
     test('bad arguments are refused', () {
       expect(() => _parse([]), throwsFormatException);
       expect(() => _parse(['nosuch']), throwsFormatException);
-      expect(() => _parse(['huya', '--danmaku', '-1']), throwsFormatException);
-      expect(() => _parse(['huya', '--proxy', 'localhost']), throwsFormatException);
-      expect(() => _parse(['huya', '--proxy', 'localhost:99999']), throwsFormatException);
+      expect(() => _parse(['douyin', '--danmaku', '-1']), throwsFormatException);
+      expect(() => _parse(['douyin', '--proxy', 'localhost']), throwsFormatException);
+      expect(() => _parse(['douyin', '--proxy', 'localhost:99999']), throwsFormatException);
     });
 
     test('the command turns bad arguments into a usage error (exit 64)', () async {
@@ -71,11 +71,10 @@ void main() {
     });
   });
 
-  test('the table has the 34 platforms of SiteIds without IPTV, and a factory for each', () {
-    expect(patrolTargets.map((target) => target.site), [
-      for (final id in SiteIds.supported)
-        if (id != SiteIds.iptv) id,
-    ]);
+  test('the table has the 5 platforms of SiteIds (3 domestic, 2 overseas), and a factory for each', () {
+    expect(patrolTargets.map((target) => target.site), SiteIds.supported);
+    expect(domesticTargets.length, 3);
+    expect(overseasTargets.length, 2);
     expect(siteFactories().keys.toSet(), patrolTargets.map((target) => target.site).toSet());
   });
 
@@ -111,11 +110,11 @@ void main() {
       expect(report.hasFailure, isTrue);
     });
 
-    test('Kick executes its checks and reports real adapter failures after HTTP2 admission', () async {
-      final site = FakeSite(id: 'kick')..recommend = {1: const ApiChanged('kick', 'fixture-adapter-failure')};
+    test('an overseas platform executes its checks and reports real adapter failures', () async {
+      final site = FakeSite(id: 'twitch')..recommend = {1: const ApiChanged('twitch', 'fixture-adapter-failure')};
       final report = await runPatrol(
-        _parse(['kick', '--proxy', '127.0.0.1:7890']),
-        factories: {'kick': (_, _) => site},
+        _parse(['twitch', '--proxy', '127.0.0.1:7890']),
+        factories: {'twitch': (_, _) => site},
         httpFor: (_) => _NoNetwork(),
       );
       expect(report.sites.single.results.first.outcome, isNot(Outcome.notRun));

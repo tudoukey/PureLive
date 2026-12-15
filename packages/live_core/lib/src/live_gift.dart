@@ -11,12 +11,12 @@ enum LiveGiftKind {
   /// the number of months.
   membership,
 
-  /// Subscriptions gifted to other viewers (Twitch `subgift`, Kick's gifted
-  /// subscriptions). [LiveGift.count] is how many were given.
+  /// Subscriptions gifted to other viewers (Twitch `subgift`).
+  /// [LiveGift.count] is how many were given.
   subscription,
 
-  /// Money given without a gift item (Twitch Bits, SOOP's balloons, FC2
-  /// tips). [LiveGift.name] names the currency.
+  /// Money given without a gift item (Twitch Bits). [LiveGift.name] names
+  /// the currency.
   tip,
 }
 
@@ -37,11 +37,10 @@ enum LiveGiftTier {
 /// platform's own currency, kept as the platform counts it. How many make a
 /// yuan is only in [giftUnitsPerYuan].
 enum LiveGiftUnit {
-  /// Fen, a hundredth of a yuan (Douyu's gift table prices).
+  /// Fen, a hundredth of a yuan.
   fen,
 
-  /// Whole yuan: the super chats of Bilibili (`SUPER_CHAT_MESSAGE.price`),
-  /// Douyu (`cprice` in fen, read as yuan) and Huya (D07.2), and a
+  /// Whole yuan: Bilibili's super chats (`SUPER_CHAT_MESSAGE.price`) and a
   /// Bilibili guard's card (198 yuan a month of 舰长).
   yuan,
 
@@ -54,64 +53,21 @@ enum LiveGiftUnit {
   /// Missevan diamonds (钻石).
   diamond,
 
-  /// KilaKila red beans (红豆).
-  redBean,
-
-  /// Points: niconico, 17LIVE, FC2.
-  point,
-
   /// Twitch Bits.
   bits,
-
-  /// Kick's Kicks.
-  kicks,
-
-  /// CHZZK cheese (치즈).
-  cheese,
-
-  /// SOOP star balloons (별풍선).
-  starBalloon,
 
   /// Douyin coins (抖币).
   douyinCoin,
 
-  /// Six Rooms coins (六币): a fly-screen costs 1000 (D07.2, the room
-  /// page's `data-sug`). Its rate in yuan is not checked, so it is not
-  /// ranked.
-  sixCoin,
-
-  /// AcFun's AC coins (AC币), ten to a yuan (D07.6).
-  acCoin,
-
-  /// AcFun's bananas (香蕉), the platform's free currency: a gift paid in
-  /// them is free (D07.6).
-  banana,
-
-  /// Kugou Live's star coins (星币), a hundred to a yuan (the gift panel
-  /// prices gifts in them, D07.7).
-  starCoin,
-
-  /// PandaTV's hearts (하트), about 110 won each like a SOOP star balloon
-  /// (D07.7).
-  heart,
-
-  /// LOOK's notes (音符), the currency its gifts are priced in (D07.7). Its
-  /// rate in yuan is not checked, so it is not ranked.
-  note,
-
-  /// A unit the platform does not document (Huya's `lPayTotal`), or no
-  /// value at all.
+  /// A unit the platform does not document, or no value at all.
   other,
 }
 
 /// How many of each unit make about one yuan, for [giftTierOf] (V03.5
 /// §6.1, §6.5). The domestic rates are fixed by the platforms; the overseas
-/// ones are rough (100 Bits or 100 Kicks about a US dollar, cheese one won,
-/// a star balloon or a PandaTV heart about 110 won, a niconico point about a
-/// yen) and only
-/// rank gifts, never convert a value shown. A unit missing here (red beans,
-/// six coins, LOOK's notes, silver seeds, bananas, [LiveGiftUnit.other]) is never ranked
-/// above [LiveGiftTier.normal].
+/// one is rough (100 Bits about a US dollar) and only ranks gifts, never
+/// converts a value shown. A unit missing here (silver seeds,
+/// [LiveGiftUnit.other]) is never ranked above [LiveGiftTier.normal].
 ///
 /// The table and the [giftValuableYuan], [giftPreciousYuan] thresholds were
 /// settled by A08.11 (D-003, the table and the reasons in
@@ -123,14 +79,7 @@ const Map<LiveGiftUnit, double> giftUnitsPerYuan = {
   LiveGiftUnit.goldSeed: 1000,
   LiveGiftUnit.diamond: 10,
   LiveGiftUnit.douyinCoin: 10,
-  LiveGiftUnit.acCoin: 10,
-  LiveGiftUnit.starCoin: 100,
   LiveGiftUnit.bits: 14,
-  LiveGiftUnit.kicks: 14,
-  LiveGiftUnit.cheese: 190,
-  LiveGiftUnit.starBalloon: 1.7,
-  LiveGiftUnit.heart: 1.7,
-  LiveGiftUnit.point: 21,
 };
 
 /// From this many yuan a gift is [LiveGiftTier.valuable] (V03.5 §6.1).
@@ -155,8 +104,8 @@ LiveGiftTier giftTierOf(LiveGiftUnit unit, int? totalValue, {bool free = false})
 /// A gift, membership, gifted subscription or tip a viewer sent: the
 /// [LiveMessage.data] of every [LiveMessageType.gift] message the platform
 /// adapters report, filled the same way on every platform (V03.5 §6.1,
-/// E05.5). Each platform's class (`BilibiliGift`, `DouyuGift`…) extends it
-/// with the fields only that platform has.
+/// E05.5). Each platform's class (`BilibiliGift`…) extends it with the
+/// fields only that platform has.
 ///
 /// The sender is the message's: [LiveMessage.userName], [LiveMessage.userId]
 /// and the level, fan badge and badges drawn as on a chat line, so blocking
@@ -195,13 +144,12 @@ base class LiveGift {
   final LiveGiftKind kind;
 
   /// What every message of one combo shares: the platform's combo id
-  /// (Bilibili `batch_combo_id`), or for Douyu, which has none, the sender
-  /// and the gift while `hits` counts; empty otherwise. Combining by
+  /// (Bilibili `batch_combo_id`); empty when it has none. Combining by
   /// sender and gift when it is empty is D07.1's.
   final String comboKey;
 
   /// The combo's running count including this message, as the platform
-  /// counts it (Douyu `hits`, Huya `iItemGroup`); null when it says nothing.
+  /// counts it; null when it says nothing.
   final int? comboTotal;
 
   /// The price of one, in [unit]; null when unknown.
@@ -214,8 +162,7 @@ base class LiveGift {
   /// The unit of [unitPrice] and [totalValue].
   final LiveGiftUnit unit;
 
-  /// The platform marks it free (Bilibili silver gifts, Baidu's 拍拍,
-  /// KilaKila's 克拉之星, a niconico gift of no points).
+  /// The platform marks it free (Bilibili silver gifts).
   final bool free;
 
   /// The gift's picture (https), when the platform gives one.

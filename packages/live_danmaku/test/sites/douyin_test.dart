@@ -1000,7 +1000,7 @@ void main() {
       final registry = DanmakuRegistry({SiteIds.douyin: DouyinDanmakuConnection.new});
       expect(registry.platforms, [SiteIds.douyin]);
       expect(registry.connectionFor(' Douyin '), isA<DouyinDanmakuConnection>());
-      expect(registry.connectionFor('douyu'), isA<EmptyDanmakuConnection>());
+      expect(registry.connectionFor('unknown-platform'), isA<EmptyDanmakuConnection>());
     });
 
     test('a local WebSocket server: the handshake and the recorded session end to end', () async {

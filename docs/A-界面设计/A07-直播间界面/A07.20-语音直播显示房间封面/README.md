@@ -3,7 +3,7 @@
 - 编号、状态、档位、规模：以登记表为准，见[子分类页](../README.md)和 [STATUS.md](../../../STATUS.md)
 - 类型：界面（直播间画面区；用已有的封面层，不需要新设计稿）
 - 来源：上游对照 [W01.3](../../../W-上游借鉴/W01-定期对照/W01.3-2026-10-08上游对照/README.md)：上游 swipe_world `559690d48`（“占位视频轨显示房间封面，不再是一块纯色”，用户报的“蓝屏”）、`01fd4fec5`（克拉克拉同样处理）
-- 相关：纯音频模式的封面（`apps/swipe_world/lib/features/live_play/player/player_status.dart:333`）；猫耳FM [E02.4](../../../E-直播平台/E02-其他国内平台/E02.4-猫耳FM/README.md)、克拉克拉 [E02.6](../../../E-直播平台/E02-其他国内平台/E02.6-克拉克拉/README.md)
+- 相关：纯音频模式的封面（`apps/swipe_world/lib/features/live_play/player/player_status.dart:333`）；猫耳FM [E02.4](../../../E-直播平台/E02-其他国内平台/E02.4-猫耳FM/README.md)、克拉克拉 E02.6
 
 ## 目标
 

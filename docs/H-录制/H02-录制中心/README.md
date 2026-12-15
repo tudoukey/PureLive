@@ -30,7 +30,7 @@ AppBootstrap.wire → platformAppRecording（recording_platform.dart:348）
 
 | 文件 | 职责 |
 |---|---|
-| `apps/swipe_world/lib/app/recording.dart`（574 行） | `recorderTasksKey`（`recorder.tasks`，:17）和额外桌面窗口的键（:23）；`recipeOpeners`（FC2、Bigo、niconico，:32）；`recordChatConnector`（:43）；`defaultRecordDirectory`、`legacyRecordDirectory`、`moveLegacyRecordings`（:91-205，见 H03）；`RecordSettingsStore`（:212，见 H03）；`RecordingKeepAlive`（:356）；`AppRecording`（:369：`available`、`start`、`taskFor`、`addTask`、`startTask`）；`buildAppRecording`（:512）；`savedRecorderTasks`（:565，没有 v4 任务时读 3.x 的 `recorder_tasks`） |
+| `apps/swipe_world/lib/app/recording.dart`（574 行） | `recorderTasksKey`（`recorder.tasks`，:17）和额外桌面窗口的键（:23）；`recipeOpeners`；`recordChatConnector`（:43）；`defaultRecordDirectory`、`legacyRecordDirectory`、`moveLegacyRecordings`（:91-205，见 H03）；`RecordSettingsStore`（:212，见 H03）；`RecordingKeepAlive`（:356）；`AppRecording`（:369：`available`、`start`、`taskFor`、`addTask`、`startTask`）；`buildAppRecording`（:512）；`savedRecorderTasks`（:565，没有 v4 任务时读 3.x 的 `recorder_tasks`） |
 | `apps/swipe_world/lib/platform/recording_platform.dart`（404） | `platformHasFfmpeg`（Android、Windows、Linux）；`FfmpegKitRunner`（日志、统计、退出码、取消转成 `FfmpegExecution`）；`RecordCaBundle`（Android、Linux 把 Mozilla CA 包写到数据目录）；`AndroidRecordKeepAlive`（第一个持有者启动服务、最后一个释放时停止，系统停掉时调 `keepAliveInterrupted`，之后拒绝自动重试直到用户手动开始）；`androidStorageAccess`；`platformAppRecording` |
 | `apps/swipe_world/lib/app/services.dart` | `AppServices.recording`；`recorderProvider`（:126）、`recordingProvider`（:130） |
 | `features/recorder/recorder_page.dart`（637） | `openRecordFolder`（:55，桌面打开文件管理器，Android 公共目录发意图、应用专属目录复制路径）；`RecorderPage`（:94）；`recorderTaskOf`（路由参数里的任务 id）；定位并高亮任务（`_seek`、`_reveal`）；筛选条、任务网格、开播检测关着的提示（`_PollingOffBanner`，:582） |
@@ -39,7 +39,6 @@ AppBootstrap.wire → platformAppRecording（recording_platform.dart:348）
 | `features/recorder/logic/recorder_view.dart` | `RecorderFilter`（五个筛选）、`recorderStates`、`recorderVisible`（按状态顺序、再按开始时间倒序）、各筛选的数量 |
 | `shared/record/record_state.dart`（169） | `RecordCardState`（九种卡片状态）和 `recordCardState`（排队但有空位的显示成准备中）、`recordSlotsInUse`、“开播自动录”的判定、“这次录制”的清晰度选项、计时和大小文字 |
 | `shared/record/record_actions.dart`（90） | 面板和录制中心共用的动作：“改上限”（打开录制设置并定位到最大任务数）、打开开播检测、再录一次、播放、查看原因 |
-| `shared/record/record_status_card.dart`（701）、`record_look.dart`（58）、`saved_file.dart`（58） | 状态卡（界面属 A10、A07.6）、七种状态图形的选择（A10.3）、在后台确认录像文件还在 |
 | `android/app/src/main/kotlin/com/mystyle/swipeworld/RecorderPlugin.kt` | 通道 `swipe_world/recorder`：`setActive`（等服务真正进前台再回答，15 秒超时）、`update`、`alert`、存储权限申请、服务被停时发 `interrupted` |
 
 测试：

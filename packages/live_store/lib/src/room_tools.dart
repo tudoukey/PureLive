@@ -182,9 +182,9 @@ final class RoomToolsStore {
     return LiveRoom(platform: platform, roomId: id, nick: _short(room.nick, 120), title: _short(room.title, 240));
   }
 
-  /// Preserves case for opaque ids; SOOP and Twitch user names ignore it.
+  /// Preserves case for opaque ids; Twitch user names ignore it.
   static String canonicalUserId(String platform, String userId) =>
-      {'soop', 'twitch'}.contains(platform.trim().toLowerCase()) ? userId.trim().toLowerCase() : userId.trim();
+      SiteIds.ignoresRoomIdCase(platform) ? userId.trim().toLowerCase() : userId.trim();
 
   /// A scoped mark key, null without a usable stable sender identity.
   static String? markKey(String platform, String userId) {

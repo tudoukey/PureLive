@@ -3,20 +3,14 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:live_store/live_store.dart';
 import 'package:live_ui/live_ui.dart';
-import 'package:live_vod/live_vod.dart' show TtVideo, YtVideo;
+import 'package:live_vod/live_vod.dart' show YtVideo;
 import 'package:material_ui/material_ui.dart';
-import 'package:swipe_world/app/film_gateway.dart';
 import 'package:swipe_world/app/services.dart';
 import 'package:swipe_world/features/bilibili/bilibili_detail_page.dart';
 import 'package:swipe_world/features/bilibili/bilibili_widgets.dart';
-import 'package:swipe_world/features/dongpian/dongpian_detail_page.dart';
 import 'package:swipe_world/features/douyin_feed/douyin_feed_page.dart';
-import 'package:swipe_world/features/fanqie/fanqie_detail_page.dart';
-import 'package:swipe_world/features/fanqie/fanqie_widgets.dart';
 import 'package:swipe_world/features/hongguo/hongguo_cover.dart';
 import 'package:swipe_world/features/hongguo/hongguo_series_page.dart';
-import 'package:swipe_world/features/renren/renren_detail_page.dart';
-import 'package:swipe_world/features/tiktok/tiktok_page.dart';
 import 'package:swipe_world/features/tvbox/tvbox_detail_page.dart';
 import 'package:swipe_world/features/tvbox/tvbox_widgets.dart';
 import 'package:swipe_world/features/youtube/youtube_page.dart';
@@ -27,7 +21,7 @@ import 'package:swipe_world/shared/film_marks.dart';
 import 'package:swipe_world/shared/vod_history/vod_history.dart';
 
 /// The unified on-demand history (Android only): Douyin, Hongguo,
-/// Bilibili, TikTok, YouTube, Renren, TVBox, Dongpian and Fanqie in
+/// Bilibili, YouTube and TVBox in
 /// one newest-first list, each entry resuming in its own source. The
 /// live watch history is a separate page and is untouched by this one.
 class VodHistoryPage extends ConsumerStatefulWidget {
@@ -78,7 +72,6 @@ class _VodHistoryPageState extends ConsumerState<VodHistoryPage> {
         cid: (entry.payload['cid'] as num?)?.toInt() ?? 0,
         resumeMs: entry.positionMs,
       ),
-      VodHistorySource.tiktok => TikTokPage(initial: [TtVideo.fromJson(entry.payload)]),
       VodHistorySource.youtube => YouTubeDetailPage(
         video: YtVideo(
           id: entry.itemId,
@@ -90,10 +83,7 @@ class _VodHistoryPageState extends ConsumerState<VodHistoryPage> {
         ),
         resumeMs: entry.positionMs,
       ),
-      VodHistorySource.renren => RenrenDetailPage(dramaId: entry.itemId, autoResume: true),
       VodHistorySource.tvbox => _tvboxPage(entry),
-      VodHistorySource.dongpian => DongpianDetailPage(variantId: entry.itemId, autoResume: true),
-      VodHistorySource.fanqie => FanqieDetailPage(bookId: entry.itemId, autoResume: true),
     };
     unawaited(
       Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => page)).then((_) => unawaited(_load())),
@@ -250,30 +240,19 @@ class _VodHistoryPageState extends ConsumerState<VodHistoryPage> {
   Widget _cover(VodHistoryEntry entry) => switch (entry.source) {
     VodHistorySource.hongguo => HongguoCover(url: entry.coverUrl),
     VodHistorySource.bilibili => BilibiliImage(url: entry.coverUrl),
-    VodHistorySource.fanqie => FanqieCover(url: entry.coverUrl),
-    VodHistorySource.renren => FilmCover(url: entry.coverUrl, headers: ref.read(renrenClientProvider).mediaHeaders),
     _ => FilmCover(url: entry.coverUrl),
   };
 
-  /// Progress as the source recorded it: episode/chapter, position or
+  /// Progress as the source recorded it: episode, position or
   /// percentage; empty when the source records none (short videos).
   String _progressText(VodHistoryEntry entry) {
     switch (entry.source) {
-      case VodHistorySource.fanqie:
-        final chapter = entry.chapterTitle.isNotEmpty ? entry.chapterTitle : '${entry.chapterIndex + 1}';
-        final percent = entry.totalCount > 0 && entry.chapterIndex >= 0
-            ? ' · ${((entry.chapterIndex + 1) * 100 / entry.totalCount).clamp(0, 100).round()}%'
-            : '';
-        return '${i18n('fanqie_shelf_progress', args: {'chapter': chapter})}$percent';
       case VodHistorySource.hongguo:
         // Hongguo stores the 1-based episode number itself.
         final episode = entry.episodeIndex ?? 1;
         return entry.totalCount > 0
             ? i18n('vod_history_episode_of', args: {'episode': '$episode', 'total': '${entry.totalCount}'})
             : i18n('hongguo_episode_n', args: {'episode': '$episode'});
-      case VodHistorySource.renren || VodHistorySource.dongpian:
-        final episode = entry.episodeLabel.isNotEmpty ? entry.episodeLabel : '${(entry.episodeIndex ?? 0) + 1}';
-        return i18n('hongguo_episode_n', args: {'episode': episode});
       case VodHistorySource.tvbox:
         return i18n('hongguo_episode_n', args: {'episode': '${(entry.episodeIndex ?? 0) + 1}'});
       case VodHistorySource.bilibili:
@@ -285,7 +264,7 @@ class _VodHistoryPageState extends ConsumerState<VodHistoryPage> {
         return [part, _positionText(entry)].where((part) => part.isNotEmpty).join(' · ');
       case VodHistorySource.youtube:
         return _positionText(entry);
-      case VodHistorySource.douyin || VodHistorySource.tiktok:
+      case VodHistorySource.douyin:
         return '';
     }
   }

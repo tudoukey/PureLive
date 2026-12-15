@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:live_core/live_core.dart';
-import 'package:live_iptv/live_iptv.dart';
 import 'package:live_player/live_player.dart';
 import 'package:live_ui/live_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -394,70 +393,6 @@ class AudioOnlyCover extends StatelessWidget {
       ],
     );
   }
-}
-
-/// The replay mark on the picture (U.2g c18): "回看 19:30" and "返回直播", in
-/// the top-left corner whether the controls show or not. A tap on the time
-/// opens the guide ([onOpenGuide]); "返回直播" goes back to the channel.
-class CatchupBadge extends StatelessWidget {
-  /// Creates the mark for [controller].
-  const new({required this.controller, this.onOpenGuide, super.key});
-
-  /// The room.
-  final LiveRoomController controller;
-
-  /// Opens or reveals the guide.
-  final VoidCallback? onOpenGuide;
-
-  @override
-  Widget build(BuildContext context) => ListenableSelector<EpgProgramme?>(
-    listenable: controller,
-    selector: () => controller.catchup,
-    builder: (context, programme, _) {
-      if (programme == null) return const SizedBox.shrink();
-      final theme = Theme.of(context);
-      final start = programme.start.toLocal();
-      String two(int value) => value.toString().padLeft(2, '0');
-      final style = theme.textTheme.bodyMedium?.emphasis.tabular;
-      return Material(
-        key: const ValueKey('live-play-catchup-badge'),
-        color: OnVideoColors.scrim,
-        shape: const StadiumBorder(),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onOpenGuide,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 4, 4, 4),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(AppIcons.catchup, size: 16, color: OnVideoColors.foreground),
-                const SizedBox(width: 5),
-                Text(
-                  i18n('live_play_catchup_badge', args: {'time': '${two(start.hour)}:${two(start.minute)}'}),
-                  style: style?.copyWith(color: OnVideoColors.foreground),
-                ),
-                const SizedBox(width: 6),
-                Material(
-                  color: OnVideoColors.foreground,
-                  shape: const StadiumBorder(),
-                  child: InkWell(
-                    key: const ValueKey('live-play-catchup-back'),
-                    customBorder: const StadiumBorder(),
-                    onTap: () => unawaited(controller.backToLive()),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                      child: Text(i18n('return_to_live'), style: style?.copyWith(color: OnVideoColors.buttonInk)),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    },
-  );
 }
 
 /// A cover under a solid dark veil (no opacity layer over the picture,

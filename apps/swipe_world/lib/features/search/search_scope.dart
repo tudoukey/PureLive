@@ -10,24 +10,8 @@ import 'package:swipe_world/i18n/i18n.dart';
 import 'package:swipe_world/shared/rooms/room_texts.dart';
 
 /// Platforms outside mainland China: without a proxy their requests usually
-/// fail there (M13.16: "all" listed nine of them as failed on every search).
-const Set<String> overseasPlatforms = {
-  SiteIds.twitch,
-  SiteIds.soop,
-  SiteIds.picarto,
-  SiteIds.twitcasting,
-  SiteIds.niconico,
-  SiteIds.showroom,
-  SiteIds.chzzk,
-  SiteIds.liveMe,
-  SiteIds.tiktok,
-  SiteIds.youtube,
-  SiteIds.bigo,
-  SiteIds.pandaLive,
-  SiteIds.fc2Live,
-  SiteIds.steamBroadcast,
-  SiteIds.seventeenLive,
-};
+/// fail there (M13.16).
+const Set<String> overseasPlatforms = {SiteIds.twitch, SiteIds.youtube};
 
 /// The platforms the user leaves out of the search's "all" (M13.16), kept
 /// in the meta store as a JSON list of ids, like the search history.

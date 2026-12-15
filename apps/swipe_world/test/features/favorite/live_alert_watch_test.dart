@@ -16,10 +16,10 @@ final class _Site extends LiveSite {
   new(this.details);
 
   @override
-  String get id => 'douyu';
+  String get id => 'douyin';
 
   @override
-  String get name => 'douyu';
+  String get name => 'douyin';
 
   final Map<String, LiveRoom> details;
   final List<String> requested = [];
@@ -32,7 +32,7 @@ final class _Site extends LiveSite {
 }
 
 LiveRoom _room(String id, {LiveStatus? status, String nick = '', String title = ''}) =>
-    LiveRoom(platform: 'douyu', roomId: id, nick: nick, title: title, liveStatus: status);
+    LiveRoom(platform: 'douyin', roomId: id, nick: nick, title: title, liveStatus: status);
 
 /// Waits (real time, at most 10 s) until [done] holds: file writes are slow
 /// when the whole suite runs at once.
@@ -127,16 +127,16 @@ void main() {
     await file.write(
       LiveAlertWatch(
         rooms: [_room('1', nick: '晚风', title: '聊天')],
-        names: {'douyu:1': '晚风'},
-        states: {'douyu:1': (live: true, startedAt: at, endedAt: null, seenAt: at)},
+        names: {'douyin:1': '晚风'},
+        states: {'douyin:1': (live: true, startedAt: at, endedAt: null, seenAt: at)},
         texts: _texts,
         nextCheck: at,
       ),
     );
     final read = (await file.read())!;
-    expect(read.rooms.single.identityKey, 'douyu:1');
+    expect(read.rooms.single.identityKey, 'douyin:1');
     expect(read.rooms.single.title, '聊天');
-    expect(read.states['douyu:1'], (live: true, startedAt: at, endedAt: null, seenAt: at));
+    expect(read.states['douyin:1'], (live: true, startedAt: at, endedAt: null, seenAt: at));
     expect(read.nextCheck, at);
     expect(read.contentOf(_room('1', title: ' 新标题 ')), (title: '晚风 开播了', text: '新标题'));
     expect(read.contentOf(_room('2', nick: '小雨')), (title: '小雨 开播了', text: '点按进入直播间'));
@@ -155,18 +155,18 @@ void main() {
     () async {
       LiveAlertWatch watch(String nick) => LiveAlertWatch(
         rooms: [_room('1', nick: nick)],
-        names: {'douyu:1': nick},
+        names: {'douyin:1': nick},
         states: const {},
         texts: _texts,
       );
       // The app's start writes twice at once: with one shared temporary file
       // the second write's rename failed and the first state stayed.
       await Future.wait([file.write(watch('甲')), file.write(watch('乙'))]);
-      expect((await file.read())!.names['douyu:1'], '乙');
+      expect((await file.read())!.names['douyin:1'], '乙');
       // The background check writes through a store of its own.
       final other = LiveAlertWatchFile(file.file);
       await Future.wait([file.write(watch('丙')), other.write(watch('丁')), file.write(watch('戊'))]);
-      expect(['丙', '丁', '戊'], contains((await file.read())!.names['douyu:1']));
+      expect(['丙', '丁', '戊'], contains((await file.read())!.names['douyin:1']));
       expect(folder.listSync().map((entry) => entry.path.split('/').last), [LiveAlertWatchFile.name]);
     },
   );
@@ -184,7 +184,7 @@ void main() {
     Future<List<String>> check() async => [
       for (final room in await runLiveAlertCheck(
         file: file,
-        refresher: FollowRefresher(sites: SiteRegistry({'douyu': () => site})),
+        refresher: FollowRefresher(sites: SiteRegistry({'douyin': () => site})),
         post: (room, watch) async => posted.add(watch.contentOf(room).title),
         now: () => now,
       ))
@@ -194,7 +194,7 @@ void main() {
     Future<void> watch({DateTime? nextCheck, Map<String, LiveAlertSeen> states = const {}}) => file.write(
       LiveAlertWatch(
         rooms: [_room('1'), _room('2')],
-        names: const {'douyu:1': '甲', 'douyu:2': '乙'},
+        names: const {'douyin:1': '甲', 'douyin:2': '乙'},
         states: states,
         texts: _texts,
         nextCheck: nextCheck,
@@ -216,7 +216,7 @@ void main() {
       await watch(nextCheck: now.subtract(const Duration(minutes: 1)));
       expect(await check(), isEmpty, reason: 'first seen');
       expect(site.requested, ['1', '2']);
-      expect((await file.read())!.states.keys, unorderedEquals(['douyu:1', 'douyu:2']));
+      expect((await file.read())!.states.keys, unorderedEquals(['douyin:1', 'douyin:2']));
 
       site.details['2'] = _room('2', status: LiveStatus.live, title: '开播啦');
       now = now.add(const Duration(minutes: 15));
@@ -224,14 +224,14 @@ void main() {
       expect(posted, ['乙 开播了']);
       now = now.add(const Duration(minutes: 15));
       expect(await check(), isEmpty, reason: 'the same broadcast');
-      expect((await file.read())!.states['douyu:2']!.live, isTrue);
+      expect((await file.read())!.states['douyin:2']!.live, isTrue);
     });
 
     test('a broadcast the app already saw is not told again', () async {
       await watch(
         states: {
-          'douyu:1': (live: true, startedAt: null, endedAt: null, seenAt: now),
-          'douyu:2': (live: false, startedAt: null, endedAt: null, seenAt: now),
+          'douyin:1': (live: true, startedAt: null, endedAt: null, seenAt: now),
+          'douyin:2': (live: false, startedAt: null, endedAt: null, seenAt: now),
         },
       );
       site.details['1'] = _room('1', status: LiveStatus.live);
@@ -250,7 +250,7 @@ void main() {
         store: store,
         refresher: FollowRefresher(
           sites: SiteRegistry({
-            'douyu': () => _Site({'1': _room('1', status: LiveStatus.offline)}),
+            'douyin': () => _Site({'1': _room('1', status: LiveStatus.offline)}),
           }),
         ),
         postLiveAlert: (room) async {},
@@ -272,8 +272,8 @@ void main() {
       await _until(() async => scheduled.last && await file.read() != null);
       expect(scheduled.last, isTrue);
       final written = (await file.read())!;
-      expect(written.rooms.map((room) => room.identityKey), ['douyu:1']);
-      expect(written.names, {'douyu:1': '甲'});
+      expect(written.rooms.map((room) => room.identityKey), ['douyin:1']);
+      expect(written.names, {'douyin:1': '甲'});
       expect(written.nextCheck, DateTime(2026, 10, 15, 20, 20), reason: 'its 15-minute timer and 5 minutes more');
 
       await store.settings.set(Settings.liveAlertBackground, false);
@@ -292,7 +292,7 @@ void main() {
       final posted = <String>[];
       final controller = FavoriteController(
         store: store,
-        refresher: FollowRefresher(sites: SiteRegistry({'douyu': () => site})),
+        refresher: FollowRefresher(sites: SiteRegistry({'douyin': () => site})),
         postLiveAlert: (room) async => posted.add(room.roomId),
         now: () => now,
         liveAlertBackground: LiveAlertBackground(
@@ -304,7 +304,7 @@ void main() {
       )..start();
       addTearDown(controller.dispose);
       await controller.firstCheck;
-      await _until(() async => (await file.read())?.states.containsKey('douyu:1') ?? false);
+      await _until(() async => (await file.read())?.states.containsKey('douyin:1') ?? false);
       // The start writes the file twice; the second must not land after the
       // clock below moved on (its "next check" would then hold the
       // background check back: the flaky failure of 2026-10-17).
@@ -315,7 +315,7 @@ void main() {
       now = now.add(const Duration(minutes: 30));
       final told = await runLiveAlertCheck(
         file: file,
-        refresher: FollowRefresher(sites: SiteRegistry({'douyu': () => site})),
+        refresher: FollowRefresher(sites: SiteRegistry({'douyin': () => site})),
         post: (room, watch) async {},
         now: () => now,
       );

@@ -1,7 +1,7 @@
 // D07.2 (docs/D-弹幕/D07-礼物和付费消息/D07.2-醒目留言平台表和价格单位): super chat prices in
 // each platform's unit, memberships and subscriptions as cards among the
 // super chats ("上舰和开会员进醒目留言", on by default, D-040) while the chat
-// list keeps its one line, and Six Rooms' fly-screens as super chats; the
+// list keeps its one line; the
 // cards at 280 wide, with 2x text, in the three themes. The messages come
 // from the real adapters, from recorded samples where there are some.
 import 'dart:convert';
@@ -96,11 +96,15 @@ List<LiveSuperChatMessage> _bilibiliSuperChats() => [
         if (message.data case final LiveSuperChatMessage superChat) superChat,
 ];
 
-/// CHZZK's recorded recent chat (fixtures/chzzk/danmaku/S11-recent).
-List<LiveMessage> _chzzk() => [
-  for (final line in _lines('chzzk/danmaku/S11-recent'))
-    if (line['dir'] == 'in' && line['url'] == null) ...ChzzkDanmakuProtocol.decode(line['text']! as String).messages,
-];
+/// A subscription notice as an adapter reports it.
+LiveMessage _subscription() => const LiveMessage(
+  type: LiveMessageType.notice,
+  userName: '观众132',
+  userId: '132',
+  message: '观众132 订阅了「主播」，已订阅 32 个月',
+  color: LiveMessageColor.white,
+  data: LiveNoticeKind.subscription,
+);
 
 /// Twitch's recorded messages (fixtures/twitch/danmaku/S09-live) as the
 /// connection reports them: a community gift is its announcement only
@@ -118,19 +122,28 @@ List<LiveMessage> _twitch() => [
 List<LiveMessage> _youtube() =>
     YouTubeDanmakuProtocol.chat(jsonDecode(_lines('youtube/danmaku/S10-live-all-chat')[7]['text']! as String)).messages;
 
-/// A Six Rooms fly-screen (108) with the fields the room page's script
-/// reads (`Room.GiftFly.add`: `from`, `content`, `fpic`, `ftype`; the user
-/// id and time as on a chat line). No recording has one: four of the
-/// hottest rooms for 40 minutes on 2026-10-09 sent none.
-LiveMessage _fly({String from = '观众3', String content = '主播生日快乐', DateTime? at}) => SixRoomDanmakuProtocol.fly({
-  'typeID': 108,
-  'from': from,
-  'fid': '10000003',
-  'content': content,
-  'fpic': 'https://vi0.6rooms.com/x.jpg',
-  'ftype': 0,
-  if (at != null) 'tm': at.millisecondsSinceEpoch ~/ 1000,
-})!;
+/// A paid super chat of 1000 diamonds.
+LiveMessage _paid({String from = '观众3', String content = '主播生日快乐', DateTime? at}) {
+  final start = at ?? DateTime(2026, 10, 9, 20);
+  return LiveMessage(
+    type: LiveMessageType.superChat,
+    userName: from,
+    userId: '10000003',
+    message: content,
+    color: LiveMessageColor.white,
+    data: LiveSuperChatMessage(
+      userName: from,
+      face: '',
+      message: content,
+      price: 1000,
+      unit: LiveGiftUnit.diamond,
+      startTime: start,
+      endTime: start.add(const Duration(minutes: 1)),
+      backgroundColor: '',
+      backgroundBottomColor: '',
+    ),
+  );
+}
 
 void main() {
   setUpAll(loadStrings);
@@ -142,20 +155,11 @@ void main() {
       expect(bilibili, isNotEmpty);
       expect(superChatPrice(bilibili.first), '30 元', reason: '3.x wrote ￥30');
       expect(bilibili.map((superChat) => superChat.unit), everyElement(LiveGiftUnit.yuan));
-      final donations = [
-        for (final message in _chzzk())
-          if (message.data case final LiveSuperChatMessage superChat) superChat,
-      ];
-      expect(donations.map(superChatPrice), contains('1,820 치즈'), reason: "the platform's own text");
-      final fly = _fly().data! as LiveSuperChatMessage;
-      expect(superChatPrice(fly), '1000 六币');
-      // Missevan, KilaKila, 17LIVE, Kick, Picarto and YouTube write their
-      // price; the text wins over the unit.
+      final paid = _paid().data! as LiveSuperChatMessage;
+      expect(superChatPrice(paid), '1000 钻石');
+      // Missevan and YouTube write their price; the text wins over the unit.
       for (final (price, unit, text) in [
         (50, LiveGiftUnit.diamond, '50 钻'),
-        (1000, LiveGiftUnit.redBean, '1,000红豆'),
-        (79, LiveGiftUnit.point, '79 coins'),
-        (500, LiveGiftUnit.kicks, '500 Kicks'),
         (5, LiveGiftUnit.other, '5 Kudos'),
         (550, LiveGiftUnit.other, 'TRY 550.00'),
       ]) {
@@ -179,7 +183,7 @@ void main() {
       }
     });
 
-    test('without a text: the unit in words (yuan, gold seeds, diamonds, Bits, six coins), never ￥', () {
+    test('without a text: the unit in words (yuan, gold seeds, diamonds, Bits, Douyin coins), never ￥', () {
       String price(int price, LiveGiftUnit unit) => superChatPrice(
         LiveSuperChatMessage(
           userName: 'a',
@@ -198,8 +202,7 @@ void main() {
       expect(price(1000, LiveGiftUnit.goldSeed), '1000 金瓜子');
       expect(price(50, LiveGiftUnit.diamond), '50 钻石');
       expect(price(100, LiveGiftUnit.bits), '100 Bits');
-      expect(price(1000, LiveGiftUnit.cheese), '1000 奶酪');
-      expect(price(1000, LiveGiftUnit.sixCoin), '1000 六币');
+      expect(price(1000, LiveGiftUnit.douyinCoin), '1000 抖币');
       expect(price(12, LiveGiftUnit.other), '12', reason: 'an unchecked unit: the number alone');
       expect(price(0, LiveGiftUnit.yuan), '');
     });
@@ -209,7 +212,7 @@ void main() {
       addTearDown(loadStrings);
       expect(superChatPrice(_bilibiliSuperChats().first), '¥30');
       // Large amounts the way the gift line writes them (A08.11).
-      expect(superChatPrice(_fly().data! as LiveSuperChatMessage), '1k six coins');
+      expect(superChatPrice(_paid().data! as LiveSuperChatMessage), '1k diamonds');
     });
   });
 
@@ -269,12 +272,11 @@ void main() {
       expect(cards.map((card) => card.message), isNot(contains('gifted a Tier 1 sub to yjjgig81!')));
     });
 
-    test('CHZZK (S11, a subscription notice since D07.6) and YouTube (S10, memberships)', () {
-      final chzzk = [for (final message in _chzzk()) ?membershipCard(message, platform: SiteIds.chzzk, now: now)];
-      expect(chzzk.single.userName, '观众132');
-      // D07.6's notice; the subscriber's words stay a chat line of their own.
-      expect(chzzk.single.message, '订阅了「나나양 좋아」，已订阅 32 个月');
-      expect(superChatPrice(chzzk.single), '订阅');
+    test('a subscription notice and YouTube (S10, memberships)', () {
+      final subscription = membershipCard(_subscription(), platform: SiteIds.twitch, now: now)!;
+      expect(subscription.userName, '观众132');
+      expect(subscription.message, '订阅了「主播」，已订阅 32 个月');
+      expect(superChatPrice(subscription), '订阅');
       final youtube = [for (final message in _youtube()) ?membershipCard(message, platform: SiteIds.youtube, now: now)];
       expect(
         [for (final card in youtube) (card.userName, card.message, superChatPrice(card))],
@@ -295,7 +297,7 @@ void main() {
           color: LiveMessageColor.white,
           data: LiveGift(name: '小心心', totalValue: 1000, unit: LiveGiftUnit.goldSeed),
         ),
-        _fly(),
+        _paid(),
         for (final kind in [LiveNoticeKind.system, LiveNoticeKind.raid, LiveNoticeKind.giftedSubscription])
           LiveMessage(
             type: LiveMessageType.notice,
@@ -439,20 +441,10 @@ void main() {
       controller.dispose();
     });
 
-    test("a subscription notice (CHZZK's, recorded): the notice line and a card", () async {
-      final controller = await open(platform: SiteIds.chzzk);
-      final notice = _chzzk().singleWhere((message) => message.data == LiveNoticeKind.subscription);
-      // Its time is the recording's: a card shown from now.
-      final fresh = LiveMessage(
-        type: notice.type,
-        userName: notice.userName,
-        userId: notice.userId,
-        message: notice.message,
-        messageId: notice.messageId,
-        color: notice.color,
-        data: notice.data,
-      );
-      danmaku.emit(DanmakuReceived(fresh));
+    test('a subscription notice: the notice line and a card', () async {
+      final controller = await open(platform: SiteIds.twitch);
+      final notice = _subscription();
+      danmaku.emit(DanmakuReceived(notice));
       expect(lines(controller), ['notice ${notice.message}'], reason: 'the notice only; no super chat line');
       expect([for (final card in controller.superChats) superChatPrice(card)], ['订阅']);
       // A share of a community gift is the notice line only.
@@ -472,10 +464,10 @@ void main() {
       controller.dispose();
     });
 
-    test('a Six Rooms fly-screen is a super chat: the tab and one super chat line, 1000 六币 (c5)', () async {
-      final controller = await open(platform: SiteIds.sixRoom);
-      danmaku.emit(DanmakuReceived(_fly(at: now)));
-      expect([for (final paid in controller.superChats) (paid.userName, superChatPrice(paid))], [('观众3', '1000 六币')]);
+    test('a paid super chat: the tab and one super chat line, 1000 钻石 (c5)', () async {
+      final controller = await open(platform: SiteIds.missevan);
+      danmaku.emit(DanmakuReceived(_paid(at: now)));
+      expect([for (final paid in controller.superChats) (paid.userName, superChatPrice(paid))], [('观众3', '1000 钻石')]);
       expect(lines(controller), ['superChat 主播生日快乐']);
       expect(controller.chat.lines.where((line) => line.kind == ChatLineKind.chat), isEmpty, reason: 'no longer chat');
       controller.dispose();
@@ -485,7 +477,9 @@ void main() {
   group('the super chat tab (c3, c5): 360 and 280 wide, 2x text, three themes', () {
     for (final MapEntry(key: name, value: theme) in _themes.entries) {
       for (final (width, scale) in [(360.0, 1.0), (280.0, 1.0), (280.0, 2.0), (240.0, 2.0)]) {
-        testWidgets('$name, $width wide, ${scale}x text: a guard, a subscription and a fly-screen fit', (tester) async {
+        testWidgets('$name, $width wide, ${scale}x text: a guard, a subscription and a paid message fit', (
+          tester,
+        ) async {
           tester.view
             ..physicalSize = const Size(400, 3000)
             ..devicePixelRatio = 1;
@@ -496,12 +490,8 @@ void main() {
               platform: SiteIds.bilibili,
               now: now,
             )!,
-            membershipCard(
-              _chzzk().singleWhere((message) => message.data == LiveNoticeKind.subscription),
-              platform: SiteIds.chzzk,
-              now: now,
-            )!,
-            _fly(at: now).data! as LiveSuperChatMessage,
+            membershipCard(_subscription(), platform: SiteIds.twitch, now: now)!,
+            _paid(at: now).data! as LiveSuperChatMessage,
           ];
           await tester.pumpWidget(
             LiveUiScope(
@@ -532,8 +522,8 @@ void main() {
             for (final element in find.byKey(const ValueKey('super-chat-price')).evaluate())
               (element.widget as Text).data,
           ];
-          // Newest first: the fly-screen, the subscription, the guard.
-          expect(prices, ['1000 六币', '订阅', '198 元']);
+          // Newest first: the paid message, the subscription, the guard.
+          expect(prices, ['1000 钻石', '订阅', '198 元']);
           expect(
             find.byKey(const ValueKey('super-chat-head-stacked')),
             // The list's 10 px each side: a 280 column's cards are 260 wide.

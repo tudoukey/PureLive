@@ -46,7 +46,7 @@ String decodeHtmlEntities(String text) {
 }
 
 /// Characters that a platform leaves in display text where it had something
-/// else, and that fonts draw as a box (Kuaishou's titles keep U+FFFC where
+/// else, and that fonts draw as a box (a title may keep U+FFFC where
 /// the app had a picture, shown as "OBJ"): the object replacement character
 /// U+FFFC, the interlinear annotation marks U+FFF9–U+FFFB, the
 /// noncharacters U+FFFE and U+FFFF, and the C0 and C1 control characters

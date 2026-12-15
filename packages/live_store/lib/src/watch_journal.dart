@@ -138,7 +138,7 @@ final class WatchJournalStore {
 
   static String _safeLabel(String label) {
     final clean = label.replaceAll(RegExp(r'[\x00-\x1f\x7f]'), ' ').trim();
-    // Imported IPTV names can contain bare IPs or embedded signed paths.
+    // Imported names can contain bare IPs or embedded signed paths.
     // Prefer the platform fallback over retaining URL delimiters in a label.
     if (RegExp(r'[/\\?#]').hasMatch(clean)) return '';
     final uri = Uri.tryParse(clean);

@@ -126,9 +126,6 @@ abstract final class Settings {
   /// New (F.0a): on start and one second after the app comes back, a share code on the clipboard is offered as.
   static const BoolSetting detectClipboardRooms = _AppSettings.detectClipboardRooms;
 
-  /// New (UPGRADES 2-1): renew the Douyu cookie every 5 minutes after login.
-  static const BoolSetting douyuForceRenew = _AppSettings.douyuForceRenew;
-
   /// New (UPGRADES 8-3): Twitch directory languages; empty = no filter.
   static const StringListSetting twitchLanguages = _AppSettings.twitchLanguages;
 
@@ -600,9 +597,8 @@ abstract final class Settings {
   /// PiP automatic frame rate.
   static const BoolSetting pipDanmakuAutoFps = _DanmakuSettings.pipDanmakuAutoFps;
 
-  /// Drop Douyu's suspected bot messages.
-  static const BoolSetting filterDouyuSuspectedAutomatedMessages =
-      _DanmakuSettings.filterDouyuSuspectedAutomatedMessages;
+  /// Drop suspected bot messages.
+  static const BoolSetting filterSuspectedAutomatedMessages = _DanmakuSettings.filterSuspectedAutomatedMessages;
 
   /// Show only chromatic platform chat; off for existing installations.
   static const BoolSetting danmakuColoredOnly = _DanmakuSettings.danmakuColoredOnly;
@@ -760,31 +756,6 @@ abstract final class Settings {
 
   /// Minutes between cover refreshes (5..360).
   static const IntSetting thumbnailRefreshInterval = _SourcesWindowSettings.thumbnailRefreshInterval;
-
-  // ---- iptv (iptv_settings_controller.dart:22-27) ----
-  /// Selected source name.
-  static const StringSetting selectedSourceName = _SourcesWindowSettings.selectedSourceName;
-
-  /// Selected source id.
-  static const StringSetting selectedSourceId = _SourcesWindowSettings.selectedSourceId;
-
-  /// Automatic sync.
-  static const BoolSetting isAutoSyncEnabled = _SourcesWindowSettings.isAutoSyncEnabled;
-
-  /// Sync interval in hours (2..72).
-  static const IntSetting autoSyncHoursInterval = _SourcesWindowSettings.autoSyncHoursInterval;
-
-  /// IPTV User-Agent.
-  static const StringSetting customIptvUserAgent = _SourcesWindowSettings.customIptvUserAgent;
-
-  /// Playlist folder (3.x's default is the literal key).
-  static const StringSetting m3uDirectory = _SourcesWindowSettings.m3uDirectory;
-
-  /// The playlist the popular page's IPTV tab shows (V02.9, issue #6): a playlist id.
-  static const StringSetting iptvPopularPlaylist = _SourcesWindowSettings.iptvPopularPlaylist;
-
-  /// The built-in hot list was deleted (V02.9): it is not imported again until restored on the IPTV page.
-  static const BoolSetting iptvHotRemoved = _SourcesWindowSettings.iptvHotRemoved;
 
   // ---- proxy (proxy_settings_controller.dart:11-18) ----
   /// Player proxy.
@@ -1069,15 +1040,6 @@ abstract final class Settings {
   // ---- accounts, outside the cookie secrets ----
   /// Bilibili user id of the stored cookie (not secret).
   static const IntSetting bilibiliUid = _AppSettings.bilibiliUid;
-
-  /// The nickname last verified for the stored Xiaohongshu cookie ('' when unknown).
-  static const StringSetting xiaohongshuAccountName = _AppSettings.xiaohongshuAccountName;
-
-  /// SHA-256 of the Xiaohongshu cookie that [xiaohongshuAccountName] belongs to; no cookie is stored in settings.
-  static const StringSetting xiaohongshuCookieTag = _AppSettings.xiaohongshuCookieTag;
-
-  /// When the Douyu cookie was saved (epoch seconds, 0 = unknown).
-  static const IntSetting douyuCookieSavedAt = _AppSettings.douyuCookieSavedAt;
 
   // ---- interface mode (M14.1) ----
   /// New (M14.1): which interface the app shows.

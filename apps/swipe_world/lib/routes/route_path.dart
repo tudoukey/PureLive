@@ -107,38 +107,14 @@ abstract final class RoutePath {
   /// Bilibili on-demand videos (local rust-core gateway, Android only).
   static const kBilibili = '/bilibili';
 
-  /// TikTok on-demand videos (anonymous guest page, Android only).
-  static const kTikTok = '/tiktok_vod';
-
   /// YouTube on-demand videos (anonymous InnerTube, Android only).
   static const kYouTube = '/youtube_vod';
-
-  /// Renren Video on-demand dramas (Android only).
-  static const kRenren = '/renren_vod';
 
   /// TVBox subscription on-demand videos (Android only).
   static const kTvBox = '/tvbox_vod';
 
-  /// Dongpian on-demand videos (Android only).
-  static const kDongpian = '/dongpian_vod';
-
-  /// Fanqie novels (Android only).
-  static const kFanqie = '/fanqie_read';
-
-  /// Official Douyu videos and replay sessions.
-  static const kDouyuVod = '/douyu_vod';
-
-  /// Official Huya broadcast recordings.
-  static const kHuyaArchives = '/huya_archives';
-
   /// Unified official broadcast archives.
   static const kReplayArchives = '/replay_archives';
-
-  /// Huya cookie.
-  static const kHuyaCookie = '/huya_cookie';
-
-  /// Douyu cookie.
-  static const kDouyuAccountCookie = '/douyu_account_cookie';
 
   /// Douyin cookie.
   static const kDouyinCookie = '/douyin_cookie';
@@ -146,20 +122,8 @@ abstract final class RoutePath {
   /// Twitch cookie.
   static const kTwitchCookie = '/twitch_cookie';
 
-  /// YY cookie.
-  static const kYyCookie = '/yy_cookie';
-
-  /// SOOP cookie.
-  static const kSoop = '/soop';
-
   /// WebDAV.
   static const kWebDavPage = '/web_dav_page';
-
-  /// Historical alias that opened the Douyin cookie page in older releases.
-  static const kDouyuCookie = '/douyu_cookie';
-
-  /// Kuaishou cookie.
-  static const kKuaishouCookie = '/kuaishou_cookie';
 
   /// Version (update) page.
   static const kVersionPage = '/version_page';
@@ -175,9 +139,6 @@ abstract final class RoutePath {
 
   /// Web search.
   static const kWebSearch = '/web_search';
-
-  /// IPTV.
-  static const kIptv = '/iptv';
 
   /// Follow groups.
   static const kSettingsTags = '/settingTags';

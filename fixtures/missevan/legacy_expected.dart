@@ -362,8 +362,8 @@ class LiveRoom {
   AudienceMetricType get effectiveAudienceMetricType {
     if (audienceMetricType != null && audienceMetricType != AudienceMetricType.unknown) return audienceMetricType!;
     return switch (normalizedPlatformId) {
-      'bilibili' || 'douyu' || 'huya' || 'cc' || 'yy' || 'missevan' => AudienceMetricType.popularity,
-      'kuaishou' || 'twitch' || 'soop' => AudienceMetricType.onlineViewers,
+      'bilibili' || 'missevan' => AudienceMetricType.popularity,
+      'twitch' => AudienceMetricType.onlineViewers,
       'douyin' => AudienceMetricType.totalViewers,
       _ => AudienceMetricType.unknown,
     };

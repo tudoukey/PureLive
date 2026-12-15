@@ -17,9 +17,8 @@ import 'package:swipe_world/i18n/i18n.dart';
 import 'package:swipe_world/routes/app_navigator.dart';
 import 'package:swipe_world/routes/route_path.dart';
 
-/// The cookie page of one platform (3.x `HuyaCookiePage`, `DouyinCookiePage`,
-/// `KuaishouCookiePage`, `TwitchCookiePage`, `YyCookiePage`,
-/// `SoopCookiePage`; new for Bilibili and CC).
+/// The cookie page of one platform (3.x `DouyinCookiePage`,
+/// `TwitchCookiePage`; new for Bilibili).
 ///
 /// Platforms checked online (Bilibili, Douyin) are asked who the pasted
 /// cookie signs in as before it is stored: a cookie that signs in nobody is
@@ -52,11 +51,9 @@ class _PlatformCookieViewState extends ConsumerState<PlatformCookieView> {
 
   String get _id => widget.platform.id;
 
-  bool get _online =>
-      widget.platform.check == AccountCheckKind.online || widget.platform.check == AccountCheckKind.soop;
+  bool get _online => widget.platform.check == AccountCheckKind.online;
 
-  bool _canVerifyOnline(String cookie) =>
-      _online && cookie.isNotEmpty && (widget.platform.check != AccountCheckKind.soop || SoopApi.hasAuthTicket(cookie));
+  bool _canVerifyOnline(String cookie) => _online && cookie.isNotEmpty;
 
   @override
   void initState() {
@@ -94,9 +91,6 @@ class _PlatformCookieViewState extends ConsumerState<PlatformCookieView> {
     final cookie = _actions.cookieOf(_id);
     final result = await _verify(cookie);
     if (!mounted || run != _checkRun || _actions.cookieOf(_id) != cookie) return;
-    if (result case AccountVerified(:final name) when _id == SiteIds.xiaohongshu) {
-      await _actions.rememberXiaohongshu(name, verifiedCookie: cookie);
-    }
     if (mounted && run == _checkRun) setState(() => _check = result);
   }
 
@@ -121,24 +115,15 @@ class _PlatformCookieViewState extends ConsumerState<PlatformCookieView> {
       AppNavigator.toast(i18n('cookie_saved_local'));
       return true;
     }
-    if (widget.platform.check == AccountCheckKind.soop && !SoopApi.hasAuthTicket(cookie)) {
-      AppNavigator.toast(i18n('soop_cookie_missing_ticket'));
-      return false;
-    }
     final run = ++_checkRun;
     final previous = _check;
     setState(() => _check = const AccountChecking());
     final result = await _verify(cookie);
     if (!mounted || run != _checkRun) return false;
     if (result is AccountRejected) {
-      // Xiaohongshu's visitor cookie still opens room info and the square
-      // search; keep it and let the card say "not signed in · guest". Other
-      // platforms need a real sign-in, so theirs is not stored.
-      if (_id != SiteIds.xiaohongshu) {
-        setState(() => _check = run == _checkRun ? previous : _check);
-        AppNavigator.toast(i18n('account_cookie_rejected'));
-        return false;
-      }
+      setState(() => _check = run == _checkRun ? previous : _check);
+      AppNavigator.toast(i18n('account_cookie_rejected'));
+      return false;
     }
     try {
       await _actions.save(_id, cookie);
@@ -150,15 +135,11 @@ class _PlatformCookieViewState extends ConsumerState<PlatformCookieView> {
     if (result case AccountVerified(:final uid?, :final name) when _id == SiteIds.bilibili) {
       await _actions.rememberBilibili(uid, name: name);
     }
-    if (result case AccountVerified(:final name) when _id == SiteIds.xiaohongshu) {
-      await _actions.rememberXiaohongshu(name, verifiedCookie: cookie);
-    }
     _cookie.text = cookie;
     if (mounted && run == _checkRun) setState(() => _check = result);
     AppNavigator.toast(switch (result) {
       AccountVerified(:final name) =>
         name.trim().isEmpty ? i18n('cookie_saved_local') : i18n('account_saved_signed_in', args: {'name': name}),
-      AccountRejected() when _id == SiteIds.xiaohongshu => i18n('account_saved_not_signed_in'),
       _ => i18n('account_saved_unverified'),
     });
     return true;

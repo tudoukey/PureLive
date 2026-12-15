@@ -51,7 +51,7 @@ void main() {
       blocked = true;
       expect((await client.status())['targetId'], isNull);
       await expectLater(client.command(fresh, 'home'), throwsA(isA<HttpException>()));
-      await expectLater(client.sendLink('https://www.douyu.com/1'), throwsA(isA<HttpException>()));
+      await expectLater(client.sendLink('https://live.douyin.com/1'), throwsA(isA<HttpException>()));
       expect(events, ['ok', 'text:replacement']);
     } finally {
       client.close();

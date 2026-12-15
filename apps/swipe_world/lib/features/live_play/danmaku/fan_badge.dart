@@ -6,16 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:swipe_world/features/live_play/danmaku/chat_text.dart';
 import 'package:swipe_world/features/live_play/local_interaction/local_chat_line.dart';
 
-/// Whether a badge uses the generic Bilibili gradient or a site's own tinted
-/// block. Native medal RGB ignores this.
-enum FanBadgeLook {
-  /// The generic fallback: deep-to-light gradient, no outline.
-  gradient,
-
-  /// A site's own block: a light tint of its level colour and no outline.
-  tinted,
-}
-
 /// The app's one fan-badge builder: "牌子名 等级" in the `ChatChip` block.
 ///
 /// A site supplies only its data:
@@ -23,12 +13,11 @@ enum FanBadgeLook {
 /// - [color] when the site already resolved a base colour.
 /// - [level] alone for the shared nine-band palette; no level and no colour
 ///   falls back to Bilibili blue.
-/// - [look] to keep a site's own tinted block instead of the generic gradient.
 ///
 /// The widget owns sizing and text. Fallback colours target 4.5:1 ink;
-/// arbitrary native gradients keep their RGB and choose the more readable ink. The generic path draws Bilibili's
-/// deep-to-light gradient; the tinted path keeps a site's own block. Only a
-/// native medal's own border is kept; neither fallback adds one.
+/// arbitrary native gradients keep their RGB and choose the more readable
+/// ink. The generic path draws Bilibili's deep-to-light gradient. Only a
+/// native medal's own border is kept; the fallback adds none.
 class FanBadgeView extends StatelessWidget {
   /// Creates the shared fan badge.
   const new({
@@ -38,8 +27,6 @@ class FanBadgeView extends StatelessWidget {
     this.level = '',
     this.nativeColors,
     this.color,
-    this.look = FanBadgeLook.gradient,
-    this.background,
     this.sizing = ChatSizing.standard,
     this.chipKey,
   });
@@ -59,12 +46,6 @@ class FanBadgeView extends StatelessWidget {
   /// An explicit base colour. When null, [level] picks the shared nine-band
   /// palette; with neither, the badge uses Bilibili blue.
   final Color? color;
-
-  /// The generic gradient or a site's own tinted block.
-  final FanBadgeLook look;
-
-  /// The surface behind a tinted block, used to pick readable words.
-  final Color? background;
 
   /// The chat list's text sizing.
   final ChatSizing sizing;
@@ -99,18 +80,6 @@ class FanBadgeView extends StatelessWidget {
         gradient: end == start ? null : LinearGradient(colors: [start, end]),
         border: native.border == null ? null : Border.all(color: _native(native.border!)),
         style: style?.copyWith(color: ink, shadows: _nativeEdge(ink, start, end)),
-      );
-    }
-
-    if (look == FanBadgeLook.tinted) {
-      final base = color ?? theme.colorScheme.primary;
-      final chipBackground = base.withValues(alpha: 0.16);
-      final ground = background ?? theme.colorScheme.surface;
-      return ChatChip(
-        key: chipKey,
-        text: text,
-        background: chipBackground,
-        style: style?.copyWith(color: _readableOn(base, Color.alphaBlend(chipBackground, ground))),
       );
     }
 
@@ -171,21 +140,6 @@ class FanBadgeView extends StatelessWidget {
       raised = hsl.withLightness(lightness).toColor();
     }
     return raised;
-  }
-
-  /// The colour itself when it reads at 4.5:1, else darker step by step on a
-  /// light ground (lighter on a dark one) until it does.
-  static Color _readableOn(Color color, Color ground) {
-    if (_contrast(color, ground) >= 4.5) return color;
-    final luminance = ground.computeLuminance();
-    final darker = (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05);
-    final hsl = HSLColor.fromColor(color);
-    var lightness = hsl.lightness;
-    while (true) {
-      lightness = (lightness + (darker ? -0.01 : 0.01)).clamp(0.0, 1.0);
-      final next = hsl.withLightness(lightness).toColor();
-      if (_contrast(next, ground) >= 4.5 || lightness == 0 || lightness == 1) return next;
-    }
   }
 
   static Color _gradientInk(Color deep, Color light) {

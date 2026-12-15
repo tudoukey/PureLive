@@ -6,10 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:swipe_world/app/services.dart';
 import 'package:swipe_world/features/popular/popular_catalog.dart';
 import 'package:swipe_world/i18n/i18n.dart';
-import 'package:swipe_world/shared/rooms/iptv_room_feed.dart';
 import 'package:swipe_world/shared/rooms/room_grid.dart';
-
-export 'package:swipe_world/shared/rooms/iptv_room_feed.dart' show IptvPopularPlaylists;
 
 /// The note of a platform whose directory is not the whole site (the
 /// adapter's `LiveDirectoryNotice`), rewritten for the popular page (U.4b
@@ -34,14 +31,7 @@ class PopularPlatformView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final catalog = ref.read(popularCatalogProvider);
     final site = ref.read(sitesProvider).of(platform);
-    final feed = _feed(catalog, site, ref);
-    if (platform != SiteIds.iptv) return feed;
-    return Column(
-      children: [
-        const IptvPopularPlaylists(),
-        Expanded(child: feed),
-      ],
-    );
+    return _feed(catalog, site, ref);
   }
 
   Widget _feed(PopularCatalog catalog, LiveSite site, WidgetRef ref) {

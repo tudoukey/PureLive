@@ -147,10 +147,10 @@ void main() {
       await tester.enterText(find.byKey(const ValueKey('settings-platform-filter')), 'zzzz');
       await tester.pump();
       expect(_text('没有匹配的平台'), findsOneWidget);
-      await tester.enterText(find.byKey(const ValueKey('settings-platform-filter')), '斗鱼');
+      await tester.enterText(find.byKey(const ValueKey('settings-platform-filter')), '抖音');
       await tester.pump();
-      await tapSettings(tester, find.byKey(const ValueKey('settings-platform-douyu')));
-      expect(h.settings.get(Settings.preferPlatform), 'douyu');
+      await tapSettings(tester, find.byKey(const ValueKey('settings-platform-douyin')));
+      expect(h.settings.get(Settings.preferPlatform), 'douyin');
 
       await tapSettings(tester, settingsRow('tags'));
       expect(h.opened, [RoutePath.kSettingsTags]);
@@ -275,7 +275,7 @@ void main() {
       // A09.13: the follows given their own switch are counted, with "清除".
       final rooms = find.byKey(const ValueKey('settings-live-alert-rooms'));
       expect(rooms, findsNothing);
-      await tester.runAsync(() => h.settings.set(Settings.liveAlertRoomKeys, ['douyu:1', 'huya:2']));
+      await tester.runAsync(() => h.settings.set(Settings.liveAlertRoomKeys, ['douyin:1', 'missevan:2']));
       await settleSettings(tester);
       expect(find.descendant(of: rooms, matching: findWords('另外单独打开的主播：2 位')), findsOneWidget);
       await tapSettings(tester, find.byKey(const ValueKey('settings-live-alert-rooms-clear')));

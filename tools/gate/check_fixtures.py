@@ -1,16 +1,16 @@
 """Privacy check for recorded fixtures (fixtures/README.md).
 
 Several platforms echo the caller's address back in a response header
-(`x-ksclient-ip`, `xhs-real-ip`, Baidu's Base64 `x-bfe-svbbrers`, ...). The
+(`x-real-ip`, `x-client-ip`, a Base64 `x-bfe-svbbrers`, ...). The
 archive's scrubber missed some of them, and real exit addresses reached git.
-Headers are checked deny-by-default because the names vary (LOOK's
-`x-from-src` echoes it too): a recorded request or response header holding an
+Headers are checked deny-by-default because the names vary (`x-from-src`
+echoes it too): a recorded request or response header holding an
 IPv4 address outside the reserved and documentation ranges, in plain text or
 Base64, fails unless the header is a known server address (SERVER_HEADERS) or
 the match is a version number (`Chrome/140.0.0.0`). In response bodies only
 fields whose name says they carry the client address are checked: their text,
-and their number when the address is written as a 32-bit integer (BIGO's
-`clientIp`, either byte order). Danmaku frames (`*.jsonl`, one record per
+and their number when the address is written as a 32-bit integer (a
+`clientIp` field, either byte order). Danmaku frames (`*.jsonl`, one record per
 line) are checked too, including such fields inside the frame text, inside
 JSON carried as a string and inside Base64 payloads (gzip or zlib ones
 unpacked). Standard library only, so it runs in hooks.

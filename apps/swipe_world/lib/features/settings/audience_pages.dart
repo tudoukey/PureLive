@@ -15,10 +15,7 @@ import 'package:swipe_world/shared/rooms/room_texts.dart';
 // what each platform reports on a page of its own.
 
 /// 3.x's order of the platforms (its eight defaults first).
-const List<String> _legacyOrder = [
-  'bilibili', 'douyu', 'huya', 'douyin', 'kuaishou', 'cc', 'twitch', 'soop', 'yy', 'acfun', 'picarto', //
-  'twitcasting', 'missevan', 'inke', 'kilakila', 'xiaohongshu', 'niconico', 'weibo', 'looklive',
-];
+const List<String> _legacyOrder = ['bilibili', 'douyin', 'twitch', 'missevan'];
 
 /// The platforms of the app, 3.x's first, then the rest in the order of
 /// [audienceCapabilities].

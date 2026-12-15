@@ -7,8 +7,8 @@ import 'package:material_ui/material_ui.dart';
 /// (the renderer picks the ink by contrast). [dark] dims the band eight points
 /// of HSL lightness for a dark surface; the hue and level meaning stay.
 ///
-/// Xiaohongshu was the first site to use it; the generic badge uses it whenever
-/// a site supplies a level but no native RGB and no explicit colour.
+/// The generic badge uses it whenever a site supplies a level but no
+/// native RGB and no explicit colour.
 Color fanBadgeLevelColor(int level, {bool dark = false}) {
   final base = Color(switch (level) {
     <= 5 => 0xFF0E7C6B,

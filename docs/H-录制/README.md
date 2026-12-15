@@ -10,7 +10,7 @@
   - 录制中心和录制设置页背后的逻辑：`features/recorder/`（筛选、排序、打开时定位任务、失败说明）、`features/record_settings/`（设置读写、目录校验）、`shared/record/` 里由任务算出状态和动作的部分（`record_state.dart`、`record_actions.dart`）。
   - 录制通知的文字和“录制已停止”提醒：`app/recording_notice.dart`。
 - 不管什么：
-  - 看得见的样子：录制中心卡片、录制设置页的布局、录制按钮和七种状态图形在 [A10 录制界面](../A-界面设计/A10-录制界面/README.md)（A10.1 录制中心、A10.2 录制设置、A10.3 录制按钮和状态图标），直播间的录制面板在 A07.6，通知的排法和类别在 A14.1；这里只管它们背后的状态和动作。分工的规矩：改“长什么样、怎么点、各状态怎么说”在 A10 开任务；改“什么时候变成这个状态、文件怎么写、通知什么时候发”在 H 开任务；两边都要动的（例如 H05.1 是 A10.3 X4 的后半）各开一个、互相写“相关”。共用的 `shared/record/` 里，`record_state.dart`、`record_actions.dart` 的规则归 H，`record_status_card.dart`、`record_look.dart` 归 A10。
+  - 看得见的样子：录制中心卡片、录制设置页的布局、录制按钮和七种状态图形在 [A10 录制界面](../A-界面设计/A10-录制界面/README.md)（A10.1 录制中心、A10.2 录制设置、A10.3 录制按钮和状态图标），直播间的录制面板在 A07.6，通知的排法和类别在 A14.1；这里只管它们背后的状态和动作。分工的规矩：改“长什么样、怎么点、各状态怎么说”在 A10 开任务；改“什么时候变成这个状态、文件怎么写、通知什么时候发”在 H 开任务；两边都要动的（例如 H05.1 是 A10.3 X4 的后半）各开一个、互相写“相关”。共用的 `shared/record/` 里，`record_state.dart`、`record_actions.dart` 的规则归 H，`record_status_card.dart`、`record_.dart` 归 A10。
   - 中继和 HLS 窗口本身（`packages/live_media`）在 G01；平台取流、清晰度列表在 E；设置注册表和备份（`live_store` 的 `Settings.recorder`）在 J01、J03。
   - Android 共性的通知权限、前台服务类型、返回手势在 O01、O04、O06。
   - 录制历史页：3.x 只有路由 `kRecordHistory`、没有页面，不做（H02.1 记录“留给后续”）。
@@ -53,7 +53,6 @@
 - FFmpegKit 原生包：根 `pubspec.yaml` 指向本地 `.ffmpeg_kit/`，每个新工作区先跑 `bash tools/ffmpeg_kit/fetch.sh`，否则构建和应用测试报 “Local override not found”。
 - 3.x 兼容：任务 JSON（`recorder_tasks`，schema 9）、`RecordStatus` 的下标顺序、19 个设置的 Hive 键名和含义都不改（D-018）；不碰用户的 3.x 安装和数据（D-019）。
 - 已知的跨组问题：
-  - 六间房的录制详情不带弹幕参数（`packages/live_core/lib/src/sites/sixroom/sixroom_site.dart:416`，`getRoomDetailForRecording` 调 `_detail(roomId, media: true)`，没有 `danmaku: true`；进房详情 `:407` 带）。D 组（[D01.28](../D-弹幕/D01-平台弹幕协议/D01.28-六间房弹幕/README.md)）记的影响是“六间房录制没有弹幕 XML”，但读代码看**录制的弹幕不受影响**：录制弹幕的连接器 `recordChatConnector` 自己调 `site.getRoomDetail`（`apps/swipe_world/lib/app/recording.dart:51`），拿的是带弹幕参数的进房详情；录制详情只给 `RecordStreamResolver` 选流（`packages/live_record/lib/src/resolver.dart:166`）。真正受影响的是多画面：`features/multiview/logic/multiview_controller.dart:488` 用录制详情建格子，`:865` 因 `danmakuData` 为空不连弹幕，六间房的格子没有弹幕（N 组）。H 这边不用改；D01.28 的说明已改成指向多画面（2026-10-07），修法（录制详情也带 `SixRoomDanmakuArgs`）→ [E05.4](../E-直播平台/E05-平台框架和模型/E05.4-平台层小问题合集/README.md)。
   - 主播下播、平台说“未开播”时，开着开播自动录的任务不合并（`packages/live_record/lib/src/recorder.dart:495-501`，3.x 同），并入 H01.5 c3b，见 [H04](H04-自动录制和排队/README.md)。
 - 改这一组的代码时：合并失败一律保留原始分段（`merge.dart` fail closed）；签名地址不落盘（`RecordTask.toJson`）；诊断先脱敏（`diagnostics.dart`）；测试定时器至少 1 秒、不访问真实平台（D-017）；用户看得到的文字中文、中英文翻译一起加（D-005）。
 
@@ -70,7 +69,7 @@
 
 | 子分类 | 范围 | 进度 | 完成 / 全部 |
 |---|---|---|---:|
-| [H01 录制核心](H01-录制核心/README.md) | FFmpeg 录制、分段、合并、弹幕文件、重试。 | `████████████████████` 99% | 8 / 9 |
+| [H01 录制核心](H01-录制核心/README.md) | FFmpeg 录制、分段、合并、弹幕文件、重试。 | `████████████████████` 99% | 7 / 8 |
 | [H02 录制中心](H02-录制中心/README.md) | 录制任务的管理和接入。 | `███████████████████░` 97% | 1 / 2 |
 | [H03 录制设置和存储](H03-录制设置和存储/README.md) | 录制设置、存储目录、权限。 | — | 0 / 0 |
 | [H04 自动录制和排队](H04-自动录制和排队/README.md) | 开播自动录、名额和排队。 | — | 0 / 0 |

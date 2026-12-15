@@ -375,8 +375,8 @@ class AudienceStrip extends StatelessWidget {
 
   List<AudienceFigure> _figures() {
     final room = controller.room;
-    final shown = (room.isLiveNow || room.isRecord) && controller.site.id != SiteIds.iptv;
-    return shown ? audienceFigures(room, vipCount: controller.vipCount) : const [];
+    final shown = room.isLiveNow || room.isRecord;
+    return shown ? audienceFigures(room) : const [];
   }
 
   @override

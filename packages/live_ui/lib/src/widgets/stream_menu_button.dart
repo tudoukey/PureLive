@@ -7,7 +7,7 @@ import 'package:live_ui/src/widgets/anchored_menu.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Moved from the live room (docs/A-界面设计/A07-直播间界面/A07.6-直播间弹窗) so the multi-view page
-// (docs/A-界面设计/A13-网络电视和多画面界面/A13.2-多画面) shows the same quality and line menus.
+// (docs/A-界面设计/A13-多画面界面/A13.2-多画面) shows the same quality and line menus.
 
 /// The width a stream menu never goes below (docs/A-界面设计/A07-直播间界面/A07.6-直播间弹窗).
 const double streamMenuMinWidth = 128;

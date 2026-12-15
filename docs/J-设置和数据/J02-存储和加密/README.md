@@ -8,12 +8,11 @@
 
 - 包括：
   - `packages/live_store/lib/src/`：`database.dart`（drift、表、事务、变更通知）、`live_store.dart`（`LiveStore`、`MetaStore`）、`rooms.dart`（关注、历史、关注分区）、`tags.dart`（分组）、`block_lists.dart`（屏蔽词和屏蔽用户）、`secrets.dart`（密钥库）、`webdav.dart`（WebDAV 配置）、`settings/`（设置的存储部分；设置项本身归 J01）、`backup/`（备份服务，格式归 J03）、`legacy/`（3.x 迁移，核对归 J06）。
-  - 应用一侧：数据目录 `apps/swipe_world/lib/app/data_root.dart`；加密 `apps/swipe_world/lib/platform/secret_cipher.dart`（Android Keystore 经通道 `swipe_world/secret_cipher`，Windows DPAPI）；启动时打开库 `app/bootstrap.dart:107-111`；`StoreCookieVault`、`StoreDouyuLogin`（`app/platforms.dart:52`、`:68`，把密钥库交给平台适配器）；网络电视表借用同一个库（`app/iptv_library.dart`，表的定义归 L01）。
+  - 应用一侧：数据目录 `apps/swipe_world/lib/app/data_root.dart`；加密 `apps/swipe_world/lib/platform/secret_cipher.dart`（Android Keystore 经通道 `swipe_world/secret_cipher`，Windows DPAPI）；启动时打开库 `app/bootstrap.dart:107-111`；`StoreCookieVault`、`StoreDouyuLogin`（`app/platforms.dart:52`、`:68`，把密钥库交给平台适配器）。
   - 多个桌面窗口共用一个库：`LiveStore.open(shared: true)`、`syncExternal`（`live_store.dart:100-135`）。
 - 不包括（归哪里）：
   - 每个设置的键、默认值、范围、生效位置 → J01；备份文件的格式和恢复预览 → J03；3.x 数据的转换规则是否对 → J06（代码在这里）。
   - 原生的 Keystore 实现（`AppChannelsPlugin.kt` 的 `SecretCipherChannel`）→ 由 O 组维护，这里只管接口和用法；登录、Cookie 的取得和核验 → K；Keystore 在真机上能不能解开 → K02.1。
-  - 网络电视的表结构和 3.x 网络电视库的读取 → L01（`StoreIptvLibrary`、`LegacyIptvMigration`）。
 
 ## 现状：做到哪、怎么工作的
 
@@ -30,15 +29,15 @@ AppBootstrap.start（bootstrap.dart:98）
       StoreDatabase.file：NativeDatabase.createInBackground（database.dart:71，后台 isolate），共享时 busy_timeout 5 秒（:73、:82）
       建表（:45-55，11 张表，schemaVersion 1）→ SettingsStore.load（整表进内存）→ SecretStore.load（逐个解密进内存，解不开的进 unreadable）
       → _upgradeThemeColor（一次性，:154）
-  → 主窗口：LegacyMigration.importHiveFiles（3.x 设置）→ LegacyIptvMigration（3.x 网络电视库）（J06）
+  → 主窗口：LegacyMigration.importHiveFiles（3.x 设置）（J06）
   → wire：StoreCookieVault(store.secrets) 交给平台适配器；后台 IdentityMigration.run（按主播关注，_moveFollows bootstrap.dart:242）
 写：每个仓库的写都走 StoreDatabase.write(tables, action)（:109，一个事务）→ drift 的表变更通知 → watch 流（:131）重新查询
 读：设置、密钥同步读内存；关注、历史等 Future 查询或 watch 流
 另一个进程写了：PRAGMA data_version（:118）变了 → settings.reload + secrets.reload + notifyAllTables
 ```
 
-- 表（`database.dart:45-55`）：`follows`（身份主键、位置、房间 JSON）、`history`（身份、序号、房间）、`follow_areas`、`tags`、`room_tags`、`block_rules`（种类、折叠后的值、原值、位置）、`settings`（键、JSON 值）、`secrets`（名字、密文 BLOB）、`webdav_profiles`（名字、位置、地址、用户名；**没有密码列**）、`meta`（内部记录：迁移账本、`webdav.current`、搜索记录、多画面上次的画面、礼物开关等）、`legacy_values`（3.x 其他模块的原值，等主人接走）。网络电视另有 6 张 `iptv_` 表（L01.2，版本记在 `meta` 的 `iptv.schemaVersion`）。
-- 密钥的名字（`secrets.dart:21-44`）：`cookie/<平台>`、`cookie/douyu.ltp0`、`cookie/douyu.did`、`webdav/<服务器名>`；K01.2 加了 `account/<平台>/<uid>`（记住的哔哩哔哩账号，值是加密的名字、Cookie 和最后使用时间，`packages/live_store/lib/src/accounts.dart` 的 `AccountRoster`；不以 `cookie/` 开头，所以不算进 `cookieSites`、`cookieChanges`）。
+- 表（`database.dart:45-55`）：`follows`（身份主键、位置、房间 JSON）、`history`（身份、序号、房间）、`follow_areas`、`tags`、`room_tags`、`block_rules`（种类、折叠后的值、原值、位置）、`settings`（键、JSON 值）、`secrets`（名字、密文 BLOB）、`webdav_profiles`（名字、位置、地址、用户名；**没有密码列**）、`meta`（内部记录：迁移账本、`webdav.current`、搜索记录、多画面上次的画面、礼物开关等）、`legacy_values`（3.x 其他模块的原值，等主人接走）。
+- 密钥的名字（`secrets.dart:21-44`）：`cookie/<平台>`、`webdav/<服务器名>`；K01.2 加了 `account/<平台>/<uid>`（记住的哔哩哔哩账号，值是加密的名字、Cookie 和最后使用时间，`packages/live_store/lib/src/accounts.dart` 的 `AccountRoster`；不以 `cookie/` 开头，所以不算进 `cookieSites`、`cookieChanges`）。
 - 完成度：J02.1（2026-10-01，`d2fbe3072`）一次做完，之后 A16.1 加了多窗口共用（`shared`、`syncExternal`）、A11.2 加了主题色迁移。保留了 3.x 的行为（关注和历史的有效性、历史顺序和上限、清空只删当时显示的、屏蔽词去重保留第一次写法、分组名不分大小写唯一、平台列表版本表 1～38、Cookie 规范化）；确认过的改动见 J02.1 README。**真机上从没验证过 Keystore 加解密和“重装后解不开”的提示**（K02.1）。
 
 ## 代码地图
@@ -58,7 +57,7 @@ AppBootstrap.start（bootstrap.dart:98）
 | `apps/swipe_world/lib/app/data_root.dart`（110 行） | `resolveDataRoot`（`:21`）、`instanceFolder`（`:31`，额外窗口只放日志）、`portableDataDir`（`:34`）、`legacyHiveFiles`（`:51`，3.x 的 Hive 文件位置）、`windowsInstallLocations`（`:73`，从卸载项找 3.x 的安装目录） |
 | `apps/swipe_world/lib/platform/secret_cipher.dart`（108 行） | `platformSecretCipher`（`:11`；其他平台抛 `UnsupportedError`）、`AndroidKeystoreCipher`（`:20`）、`WindowsDpapiCipher`（`:45`） |
 | `apps/swipe_world/android/app/src/main/kotlin/com/mystyle/swipeworld/AppChannelsPlugin.kt` | `SecretCipherChannel`（`:147`：密钥别名 `swipe_world.secrets.v1`，AES/GCM/NoPadding，IV 12 字节放在密文前） |
-| `apps/swipe_world/lib/app/platforms.dart` | `StoreCookieVault`（`:52`）、`StoreDouyuLogin`（`:68`，斗鱼 LTP0、DID、保存时间） |
+| `apps/swipe_world/lib/app/platforms.dart` | `StoreCookieVault`（`:52`）、 |
 | `apps/swipe_world/lib/app/bootstrap.dart` | 打开库和迁移的顺序（`:98-137`）、`_moveFollows`（`:242`） |
 
 测试：
@@ -91,7 +90,7 @@ AppBootstrap.start（bootstrap.dart:98）
 ## 相关决定和规范
 
 - D-018（设置键不变）、D-019（不碰 3.x 的数据）、D-006（签名不变，覆盖安装后 Android 的数据目录和 3.x 是同一个应用）。
-- [specs/ENGINEERING.md](../../specs/ENGINEERING.md)：`live_store` 只依赖 `live_core`（所以网络电视的表在应用里实现，L01.2）；不把真实 Cookie、账号写进仓库。
+- [specs/ENGINEERING.md](../../specs/ENGINEERING.md)：`live_store` 只依赖 `live_core`；不把真实 Cookie、账号写进仓库。
 - [specs/UPGRADES.md](../../specs/UPGRADES.md)：统一原则“房间身份”“按主播关注”“占位信息”，11-8、17-1、23-1、6-5、C-17、C-22（J02.1 README 有逐条）。
 
 ## 测试和验证

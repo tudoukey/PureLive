@@ -23,7 +23,7 @@ final class ChatTextSegment extends ChatSegment {
   int get hashCode => text.hashCode;
 }
 
-/// An emote picture (CHZZK emoticons, YouTube channel emoji, the bundled
+/// An emote picture (YouTube channel emoji, the bundled
 /// lists of the Chinese platforms), with the text it stands for, shown
 /// while it loads or when it fails.
 @immutable

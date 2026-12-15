@@ -136,7 +136,7 @@ void main() {
     picture.flights.add(_gift('乙', '小心心', value: 1000));
     expect(picture.words, ['甲 送出 飞机 ×1'], reason: 'nothing grew: no second flight');
 
-    // Joined during a combo the platform counts (Douyu hits): its count.
+    // Joined during a combo the platform counts (hits): its count.
     final joined = _Picture();
     joined.flights.add(_gift('甲', '荧光棒', unitPrice: 2000, value: 2000, comboTotal: 37));
     expect(joined.words, ['甲 送出 荧光棒 ×37']);

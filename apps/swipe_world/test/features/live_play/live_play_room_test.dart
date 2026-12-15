@@ -1184,7 +1184,7 @@ void main() {
 
   testWidgets('A07.20: a voice platform gets the room cover over a full-size picture', (tester) async {
     final site = FakeSite(liveRoom(startedAt: DateTime.now().subtract(const Duration(minutes: 30))))
-      ..siteId = SiteIds.kilakila;
+      ..siteId = SiteIds.missevan;
     final room = await _pump(tester, site: site);
     room.engine.emit(const EngineVideoSize(1280, 720));
     await _settle(tester);
@@ -1193,42 +1193,25 @@ void main() {
     await _close(tester, room);
   });
 
-  group("A07.16 JD Live: the play answer's blurred frame under the dimmed covers", () {
-    /// JD Live's play answer (fixtures/jdlive/S02-play-live): a blurred frame
-    /// as the background and no card cover (upgrade 28-3).
-    JdLiveRoom play() =>
-        JdLiveApi.play(File('../../fixtures/jdlive/S02-play-live/body.json').readAsStringSync(), liveId: '48378944');
-
+  group('A07.16: the room cover under the dimmed covers', () {
     const card = 'https://example.com/card.jpg';
 
     Finder image(String url) => find.byWidgetPredicate((widget) => widget is LiveNetworkImage && widget.url == url);
 
-    testWidgets('audio only: the blurred frame, not the card cover', (tester) async {
-      final jd = play();
-      final detail = liveRoom(startedAt: DateTime.now().subtract(const Duration(minutes: 30)))
-          .copyWith(cover: card, data: jd);
+    testWidgets('audio only: the cover', (tester) async {
+      final detail = liveRoom(startedAt: DateTime.now().subtract(const Duration(minutes: 30))).copyWith(cover: card);
       final room = await _pump(tester, site: FakeSite(detail), images: NoImages());
       await tester.tap(find.byKey(const ValueKey('live-play-audio-only')));
       await tester.pump();
       expect(
-        find.descendant(of: find.byKey(const ValueKey('live-play-audio-cover')), matching: image(jd.background)),
+        find.descendant(of: find.byKey(const ValueKey('live-play-audio-cover')), matching: image(card)),
         findsOneWidget,
       );
-      expect(image(card), findsNothing);
       await _close(tester, room);
     });
 
-    testWidgets('a room off air: the blurred frame under the state; another room keeps its cover', (tester) async {
-      final jd = play();
-      var room = await _pump(
-        tester,
-        site: FakeSite(liveRoom(status: LiveStatus.offline).copyWith(data: jd)),
-        images: NoImages(),
-      );
-      expect(image(jd.background), findsOneWidget);
-      await _close(tester, room);
-
-      room = await _pump(
+    testWidgets('a room off air: its cover under the state', (tester) async {
+      final room = await _pump(
         tester,
         site: FakeSite(liveRoom(status: LiveStatus.offline).copyWith(cover: card)),
         images: NoImages(),
@@ -1237,23 +1220,11 @@ void main() {
       await _close(tester, room);
     });
 
-    test('the order: the blurred frame, the cover, the avatar (or none)', () {
-      final jd = play();
-      final base = LiveRoom(platform: SiteIds.jdLive, roomId: '48378944', cover: card, avatar: 'a.jpg');
-      expect(roomBackdropOf(base.copyWith(data: jd)), jd.background);
+    test('the order: the cover, then the avatar (or none)', () {
+      final base = LiveRoom(platform: SiteIds.bilibili, roomId: '6', cover: card, avatar: 'a.jpg');
       expect(roomBackdropOf(base), card);
       expect(roomBackdropOf(base.copyWith(cover: '')), 'a.jpg');
       expect(roomBackdropOf(base.copyWith(cover: ''), orAvatar: false), '');
-      expect(
-        roomBackdropOf(
-          base.copyWith(
-            data: const JdLiveRoom(liveId: '48378944', state: JdLiveState.live),
-          ),
-        ),
-        card,
-        reason: 'a card: no frame',
-      );
-      expect(roomBackdropOf(base.copyWith(data: 'args')), card, reason: 'not a JD play answer');
     });
   });
 
@@ -1274,7 +1245,7 @@ void main() {
       expect(pictureIsPlaceholder(sized(1280, 720), voiceLive: true), isTrue);
       expect(pictureIsPlaceholder(sized(null, null), voiceLive: true), isTrue);
       expect(pictureIsPlaceholder(sized(null, null, PlaybackStatus.opening), voiceLive: true), isFalse);
-      expect(SiteIds.voiceLive, {SiteIds.missevan, SiteIds.kilakila});
+      expect(SiteIds.voiceLive, {SiteIds.missevan});
     });
 
     test('B02 c4: ReconnectWatch says what the session says: its recovery, not a buffering or a resume', () {
@@ -1289,7 +1260,7 @@ void main() {
       states
         ..add(status(PlaybackStatus.opening))
         ..add(status(PlaybackStatus.playing))
-        // A YY room right after it starts: it buffers, it has not failed.
+        // A room right after it starts: it buffers, it has not failed.
         ..add(status(PlaybackStatus.buffering));
       expect(watch.reconnecting, isFalse, reason: 'a buffering stream is no drop');
       // Paused for a while, then resumed: buffering again, no drop (B-2).

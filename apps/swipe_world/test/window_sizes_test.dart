@@ -54,7 +54,6 @@ const List<String> _pages = [
   RoutePath.kSettingsAccount,
   RoutePath.kSettingsHotAreas,
   RoutePath.kBackup,
-  RoutePath.kIptv,
   RoutePath.kRecordSettings,
   RoutePath.kRemoteSync,
   RoutePath.kWebDavPage,

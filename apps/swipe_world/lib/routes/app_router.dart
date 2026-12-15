@@ -9,23 +9,18 @@ import 'package:swipe_world/features/area_rooms/area_rooms_page.dart';
 import 'package:swipe_world/features/areas/areas_page.dart';
 import 'package:swipe_world/features/auth/auth_page.dart';
 import 'package:swipe_world/features/bilibili/bilibili_page.dart';
-import 'package:swipe_world/features/dongpian/dongpian_page.dart';
 import 'package:swipe_world/features/douyin_feed/douyin_feed_page.dart';
-import 'package:swipe_world/features/douyu_vod/vod_page.dart';
-import 'package:swipe_world/features/fanqie/fanqie_page.dart';
 import 'package:swipe_world/features/favorite/favorite_page.dart';
 import 'package:swipe_world/features/history/history_page.dart';
 import 'package:swipe_world/features/home/home_page.dart';
 import 'package:swipe_world/features/hongguo/hongguo_page.dart';
 import 'package:swipe_world/features/hot_areas/hot_areas_page.dart';
-import 'package:swipe_world/features/huya_replay/huya_archive_page.dart';
 import 'package:swipe_world/features/live_play/live_play_page.dart';
 import 'package:swipe_world/features/multiview/multiview_page.dart';
 import 'package:swipe_world/features/popular/popular_page.dart';
 import 'package:swipe_world/features/recorder/recorder_page.dart';
 import 'package:swipe_world/features/remote_receiver/remote_receiver_page.dart';
 import 'package:swipe_world/features/remote_receiver/screen_mirror_page.dart';
-import 'package:swipe_world/features/renren/renren_page.dart';
 import 'package:swipe_world/features/replay/replay_catalog_page.dart';
 import 'package:swipe_world/features/search/search_page.dart';
 import 'package:swipe_world/features/settings/danmaku_page.dart';
@@ -33,7 +28,6 @@ import 'package:swipe_world/features/settings/settings_page.dart';
 import 'package:swipe_world/features/shield/shield_page.dart';
 import 'package:swipe_world/features/splash/splash_page.dart';
 import 'package:swipe_world/features/tags/tags_page.dart';
-import 'package:swipe_world/features/tiktok/tiktok_page.dart';
 import 'package:swipe_world/features/toolbox/toolbox_page.dart';
 import 'package:swipe_world/features/tvbox/tvbox_page.dart';
 import 'package:swipe_world/features/version/version_page.dart';
@@ -64,7 +58,6 @@ final Map<String, PageBuilder> pageRoutes = {
   RoutePath.kHistory: (route) => HistoryPage(route: route),
   RoutePath.kSearch: (route) => SearchPage(route: route),
   RoutePath.kBackup: (route) => buildSettingsRoutePage(route)!,
-  RoutePath.kIptv: (route) => buildSettingsRoutePage(route)!,
   RoutePath.kAbout: (route) => AboutPage(route: route),
   RoutePath.kAreaRooms: (route) => AreaRoomsPage(route: route),
   RoutePath.kLivePlay: (route) => LivePlayPage(route: route),
@@ -81,15 +74,11 @@ final Map<String, PageBuilder> pageRoutes = {
   RoutePath.kDouyinFeed: (_) => const DouyinFeedPage(),
   RoutePath.kHongguo: (_) => const HongguoPage(),
   RoutePath.kBilibili: (_) => const BilibiliPage(),
-  RoutePath.kTikTok: (_) => const TikTokPage(),
   RoutePath.kYouTube: (_) => const YouTubePage(),
-  RoutePath.kRenren: (_) => const RenrenPage(),
   RoutePath.kTvBox: (_) => const TvBoxPage(),
-  RoutePath.kDongpian: (_) => const DongpianPage(),
-  RoutePath.kFanqie: (_) => const FanqiePage(),
   RoutePath.kReplayArchives: (route) {
     final args = route.arguments;
-    return args is HuyaArchiveArguments
+    return args is ReplayArchiveArguments
         ? ReplayCatalogPage(
             room: args.room,
             beforePlay: args.beforePlay,
@@ -98,22 +87,9 @@ final Map<String, PageBuilder> pageRoutes = {
           )
         : const ReplayCatalogPage();
   },
-  RoutePath.kDouyuVod: (route) => DouyuVodCatalogPage(route: route),
-  RoutePath.kHuyaArchives: (route) {
-    final args = route.arguments;
-    return args is HuyaArchiveArguments
-        ? HuyaArchivePage(room: args.room, beforePlay: args.beforePlay, onRetire: args.onRetire)
-        : const HuyaArchivePage();
-  },
   RoutePath.kFavoriteAreas: (route) => AreasPage(route: route),
-  RoutePath.kHuyaCookie: (route) => AccountPage(route: route),
-  RoutePath.kDouyuAccountCookie: (route) => AccountPage(route: route),
   RoutePath.kDouyinCookie: (route) => AccountPage(route: route),
-  RoutePath.kDouyuCookie: (route) => AccountPage(route: route),
   RoutePath.kTwitchCookie: (route) => AccountPage(route: route),
-  RoutePath.kYyCookie: (route) => AccountPage(route: route),
-  RoutePath.kSoop: (route) => AccountPage(route: route),
-  RoutePath.kKuaishouCookie: (route) => AccountPage(route: route),
   RoutePath.kWebDavPage: (route) => WebDavPage(route: route),
   RoutePath.kSplash: (route) => SplashPage(route: route),
   RoutePath.kVersionPage: (route) => VersionPage(route: route),

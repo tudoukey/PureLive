@@ -35,7 +35,7 @@ final class RoomAreaVisit extends ChangeNotifier {
   bool get busy => _busy;
 
   /// Whether there is meaningful metadata to resolve.
-  static bool canOpen(LiveRoom room) => room.platform != SiteIds.iptv && roomAreaNavigationLabel(room).isNotEmpty;
+  static bool canOpen(LiveRoom room) => roomAreaNavigationLabel(room).isNotEmpty;
 
   /// Stops work after an owner/room is replaced. It never pops another page.
   void cancel() {

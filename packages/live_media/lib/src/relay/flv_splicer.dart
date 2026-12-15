@@ -141,8 +141,8 @@ final class _Candidate {
   int get switchAt => FlvTag.timestamp(keyframe) + offset;
 }
 
-/// Streams one continuous FLV from a line whose lease cuts the connection
-/// (Douyu `expire`), replacing the upstream URL underneath the player (3.x's
+/// Streams one continuous FLV from a line whose lease cuts the connection,
+/// replacing the upstream URL underneath the player (3.x's
 /// `FlvSpliceSession`; this version is archive v4's `FlvSplicer`, which also
 /// holds the old stream at its keyframe until the new connection reaches it).
 ///

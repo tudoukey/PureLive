@@ -276,27 +276,27 @@ void main() {
     test('finds the factory by platform id; other platforms get the empty connection', () {
       var built = 0;
       final registry = DanmakuRegistry({
-        SiteIds.huya: () {
+        SiteIds.twitch: () {
           built++;
           return _Fake();
         },
-        ' Douyu ': _Fake.new,
+        ' Douyin ': _Fake.new,
       });
-      expect(registry.platforms, [SiteIds.douyu, SiteIds.huya], reason: 'display order');
-      expect(registry.supports('HUYA'), isTrue);
-      expect(registry.supports(SiteIds.cc), isFalse);
-      final first = registry.connectionFor('huya');
-      final second = registry.connectionFor(' huya');
+      expect(registry.platforms, [SiteIds.douyin, SiteIds.twitch], reason: 'display order');
+      expect(registry.supports('TWITCH'), isTrue);
+      expect(registry.supports('unknown-platform'), isFalse);
+      final first = registry.connectionFor('twitch');
+      final second = registry.connectionFor(' twitch');
       expect(first, isA<_Fake>());
       expect(identical(first, second), isFalse, reason: 'a new connection per room page, like 3.x getDanmaku()');
       expect(built, 2);
-      expect(registry.connectionFor(SiteIds.acfun), isA<EmptyDanmakuConnection>());
+      expect(registry.connectionFor('unknown-platform'), isA<EmptyDanmakuConnection>());
       expect(registry.connectionFor('unknown'), isA<EmptyDanmakuConnection>());
     });
 
     test('refuses ids that are not platforms, or given twice', () {
       expect(() => DanmakuRegistry({'huajiao': _Fake.new}), throwsArgumentError);
-      expect(() => DanmakuRegistry({'huya': _Fake.new, 'Huya': _Fake.new}), throwsArgumentError);
+      expect(() => DanmakuRegistry({'twitch': _Fake.new, 'Twitch': _Fake.new}), throwsArgumentError);
     });
 
     test('the empty table has no platforms yet', () {

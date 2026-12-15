@@ -244,8 +244,8 @@ abstract final class _DanmakuSettings {
 
   /// New (docs/D-弹幕/D07-礼物和付费消息/D07.2-醒目留言平台表和价格单位; 3.x had no
   /// memberships): a membership or subscription the platform reports
-  /// (Bilibili's guards, YouTube's memberships, Twitch's, CHZZK's, Kick's
-  /// and Picarto's subscriptions) is also a card among the super chats
+  /// (Bilibili's guards, YouTube's memberships, Twitch's subscriptions) is
+  /// also a card among the super chats
   /// ("上舰和开会员进醒目留言"), for as long as a super chat of its price; the
   /// chat list keeps its one line either way. On by default: the exception
   /// D-040 names (V03.5 §6.6: only the super chats get more cards).
@@ -438,9 +438,9 @@ abstract final class _DanmakuSettings {
   /// PiP automatic frame rate.
   static const pipDanmakuAutoFps = BoolSetting('pipDanmakuAutoFps', section: 'danmaku', defaultValue: true);
 
-  /// Drop Douyu's suspected bot messages.
-  static const filterDouyuSuspectedAutomatedMessages = BoolSetting(
-    'filterDouyuSuspectedAutomatedMessages',
+  /// Drop suspected bot messages.
+  static const filterSuspectedAutomatedMessages = BoolSetting(
+    'filterSuspectedAutomatedMessages',
     section: 'danmaku',
     defaultValue: false,
   );
@@ -593,7 +593,7 @@ abstract final class _DanmakuSettings {
     pipDanmakuEmitInterval,
     pipDanmakuFps,
     pipDanmakuAutoFps,
-    filterDouyuSuspectedAutomatedMessages,
+    filterSuspectedAutomatedMessages,
     danmakuColoredOnly,
     danmakuMinUserLevel,
     danmakuMinFansLevel,

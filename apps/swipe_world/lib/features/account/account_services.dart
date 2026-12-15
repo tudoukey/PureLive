@@ -1,7 +1,4 @@
-import 'dart:convert';
 import 'dart:developer';
-
-import 'package:crypto/crypto.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:live_core/live_core.dart';
@@ -27,18 +24,12 @@ abstract interface class BilibiliQrApi {
   Future<({BilibiliQrState state, String? cookie})> qrPoll(String key);
 }
 
-/// Renews a Douyu login with the passport pair (M4.02
-/// `DouyuSite.renewSession`); null when nothing was renewed.
-typedef DouyuRenewer = Future<String?> Function({required String cookie, required String ltp0, required String did});
-
 /// The account checks of the platforms (tests replace it).
 final Provider<AccountVerifier> accountVerifierProvider = Provider<AccountVerifier>((ref) {
   final sites = ref.watch(sitesProvider);
   return (site, cookie) async => switch (sites.of(site)) {
     final BilibiliSite bilibili => await bilibili.account(cookie: cookie).then((a) => (name: a.name, uid: a.uid)),
     final DouyinSite douyin => (name: await douyin.account(cookie: cookie), uid: null),
-    final XiaohongshuSite xiaohongshu => (name: await xiaohongshu.account(cookie: cookie), uid: null),
-    final SoopSite soop => await soop.verifySession(cookie: cookie).then((_) => (name: '', uid: null)),
     _ => throw UnsupportedError('$site has no account check'),
   };
 });
@@ -48,13 +39,7 @@ final Provider<BilibiliQrApi> bilibiliQrApiProvider = Provider<BilibiliQrApi>(
   (ref) => _SiteQrApi(ref.watch(sitesProvider).of(SiteIds.bilibili) as BilibiliSite),
 );
 
-/// Douyu's renewal (tests replace it).
-final Provider<DouyuRenewer> douyuRenewerProvider = Provider<DouyuRenewer>((ref) {
-  final douyu = ref.watch(sitesProvider).of(SiteIds.douyu) as DouyuSite;
-  return douyu.renewSession;
-});
-
-/// The page's clock, for Douyu's session ends (tests replace it).
+/// The page's clock (tests replace it).
 final Provider<DateTime Function()> accountClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
 /// Removes Bilibili's cookies from the in-app browser on sign-out (tests
@@ -65,11 +50,7 @@ final Provider<Future<void> Function()> bilibiliWebCookieClearerProvider = Provi
 
 /// The account writes over the app's store.
 final Provider<AccountActions> accountActionsProvider = Provider<AccountActions>(
-  (ref) => AccountActions(
-    ref.watch(storeProvider),
-    now: ref.watch(accountClockProvider),
-    clearBilibiliWeb: ref.watch(bilibiliWebCookieClearerProvider),
-  ),
+  (ref) => AccountActions(ref.watch(storeProvider), clearBilibiliWeb: ref.watch(bilibiliWebCookieClearerProvider)),
 );
 
 final class _SiteQrApi implements BilibiliQrApi {
@@ -89,14 +70,12 @@ final class _SiteQrApi implements BilibiliQrApi {
 final class AccountActions {
   /// Creates the writer over [store]; [clearBilibiliWeb] removes Bilibili's
   /// cookies from the in-app browser on sign-out.
-  new(this.store, {DateTime Function()? now, Future<void> Function()? clearBilibiliWeb})
-    : _now = now ?? DateTime.now,
-      _clearBilibiliWeb = clearBilibiliWeb ?? clearBilibiliWebCookies;
+  new(this.store, {Future<void> Function()? clearBilibiliWeb})
+    : _clearBilibiliWeb = clearBilibiliWeb ?? clearBilibiliWebCookies;
 
   /// The store.
   final LiveStore store;
 
-  final DateTime Function() _now;
   final Future<void> Function() _clearBilibiliWeb;
 
   /// The stored cookie of [site] ('' when none).
@@ -106,26 +85,7 @@ final class AccountActions {
   bool unreadable(String site) => store.secrets.unreadable.contains(SecretRefs.cookie(site));
 
   /// What is stored for [site].
-  AccountSnapshot snapshot(String site) {
-    if (site == SiteIds.xiaohongshu) {
-      final cookie = cookieOf(site);
-      final name = store.settings.get(Settings.xiaohongshuAccountName).trim();
-      final known =
-          cookie.isNotEmpty &&
-          name.isNotEmpty &&
-          store.settings.get(Settings.xiaohongshuCookieTag) == _cookieTag(cookie);
-      return AccountSnapshot(cookie: cookie, unreadable: unreadable(site), name: known ? name : null);
-    }
-    if (site != SiteIds.douyu) return AccountSnapshot(cookie: cookieOf(site), unreadable: unreadable(site));
-    final login = douyuLogin;
-    return AccountSnapshot(
-      cookie: cookieOf(site),
-      unreadable: unreadable(site),
-      douyuLtp0: login.ltp0,
-      douyuDid: login.did,
-      douyuSavedAt: login.savedAt,
-    );
-  }
+  AccountSnapshot snapshot(String site) => AccountSnapshot(cookie: cookieOf(site), unreadable: unreadable(site));
 
   /// Stores [cookie] for [site]. A new Bilibili cookie forgets the uid of
   /// the old one until it is verified (3.x `_clearLocalAccountState`).
@@ -134,24 +94,7 @@ final class AccountActions {
     final changed = value != cookieOf(site);
     await store.secrets.setCookie(site, value);
     if (changed && site == SiteIds.bilibili) await store.settings.set(Settings.bilibiliUid, 0);
-    if (changed && site == SiteIds.xiaohongshu) {
-      await store.settings.set(Settings.xiaohongshuAccountName, '');
-      await store.settings.set(Settings.xiaohongshuCookieTag, '');
-    }
   }
-
-  /// Remembers the nickname [name] the stored Xiaohongshu cookie was just
-  /// verified as, tied to that cookie's SHA-256. An expired cookie keeps the
-  /// name, so the page can still say whose login expired.
-  Future<void> rememberXiaohongshu(String name, {required String verifiedCookie}) async {
-    final value = name.trim();
-    final cookie = normalizeCookie(verifiedCookie);
-    if (value.isEmpty || cookie.isEmpty || normalizeCookie(cookieOf(SiteIds.xiaohongshu)) != cookie) return;
-    await store.settings.set(Settings.xiaohongshuCookieTag, _cookieTag(cookie));
-    await store.settings.set(Settings.xiaohongshuAccountName, value);
-  }
-
-  static String _cookieTag(String cookie) => sha256.convert(utf8.encode(normalizeCookie(cookie))).toString();
 
   /// Remembers who the stored Bilibili cookie signs in as, just checked:
   /// the uid (the danmaku uid when the cookie has no `DedeUserID`) and, in
@@ -223,11 +166,10 @@ final class AccountActions {
   /// Signs out of [site]: the cookie and what belongs to it (the Bilibili
   /// uid, the remembered sign-in it is (K01.2: signing out forgets it, as
   /// before there was a roster) and the in-app browser's Bilibili cookies,
-  /// 3.x `logout`; Douyu's save time and renewal pair).
+  /// 3.x `logout`).
   Future<void> signOut(String site) async {
     await store.secrets.writeAll({
       SecretRefs.cookie(site): null,
-      if (site == SiteIds.douyu) ...{SecretRefs.douyuLtp0: null, SecretRefs.douyuDid: null},
       if (site == SiteIds.bilibili) ...store.accounts.forgetting(site, isCurrentBilibili),
     });
     if (site == SiteIds.bilibili) {
@@ -239,46 +181,6 @@ final class AccountActions {
         log('Clearing the Bilibili web login failed: $error', name: 'AccountPage');
       }
     }
-    if (site == SiteIds.douyu) await store.settings.set(Settings.douyuCookieSavedAt, 0);
-    if (site == SiteIds.xiaohongshu) {
-      await store.settings.set(Settings.xiaohongshuAccountName, '');
-      await store.settings.set(Settings.xiaohongshuCookieTag, '');
-    }
-  }
-
-  /// Douyu's renewal key, device id and save time.
-  ({String? ltp0, String? did, DateTime? savedAt}) get douyuLogin {
-    final seconds = store.settings.get(Settings.douyuCookieSavedAt);
-    return (
-      ltp0: store.secrets.read(SecretRefs.douyuLtp0),
-      did: store.secrets.read(SecretRefs.douyuDid),
-      savedAt: seconds > 0 ? DateTime.fromMillisecondsSinceEpoch(seconds * 1000) : null,
-    );
-  }
-
-  /// Stores Douyu's login [cookie] with the pair, and the save time when the
-  /// cookie changed (3.x reset it on every save, which moved the assumed
-  /// seven-day end of an unchanged cookie).
-  Future<void> saveDouyu({required String cookie, required String? ltp0, required String? did}) async {
-    final changed = cookie != cookieOf(SiteIds.douyu);
-    await store.secrets.writeAll({
-      SecretRefs.cookie(SiteIds.douyu): cookie,
-      SecretRefs.douyuLtp0: ltp0,
-      SecretRefs.douyuDid: did,
-    });
-    if (changed) {
-      await store.settings.set(Settings.douyuCookieSavedAt, cookie.isEmpty ? 0 : _now().millisecondsSinceEpoch ~/ 1000);
-    }
-  }
-
-  /// Stores Douyu's renewal pair only.
-  Future<void> saveDouyuPair({required String? ltp0, required String? did}) =>
-      store.secrets.writeAll({SecretRefs.douyuLtp0: ltp0, SecretRefs.douyuDid: did});
-
-  /// Stores a renewed Douyu login and its new save time.
-  Future<void> saveDouyuRenewed(String cookie) async {
-    await store.secrets.setCookie(SiteIds.douyu, cookie);
-    await store.settings.set(Settings.douyuCookieSavedAt, _now().millisecondsSinceEpoch ~/ 1000);
   }
 }
 

@@ -178,7 +178,7 @@ final class FlvFramer {
 /// Rewrites legacy "codec id 12" HEVC video tags into Enhanced FLV (3.x's
 /// `FlvLegacyHevcTagRewriter`, unchanged).
 ///
-/// Several CDNs (Kuaishou, 17LIVE, Inke) put HEVC into classic FLV as codec
+/// Several CDNs put HEVC into classic FLV as codec
 /// id 12 before Enhanced RTMP existed. FFmpeg learned that id in 8.0; an
 /// older FFmpeg drops the video. Enhanced FLV (`hvc1`) is understood since
 /// FFmpeg 6.1, so only the tag header changes: NAL payloads and the decoder

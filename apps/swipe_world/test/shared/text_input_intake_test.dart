@@ -46,11 +46,11 @@ void main() {
     addTearDown(input.dispose);
     expect(input.classify('ordinary words').kind, TextInputKind.keyword);
     const list = 'https://media.example/list.M3U?sig=A%2Fb%2Bz';
-    expect((input.classify(list).kind, input.classify(list).location), (TextInputKind.playlist, list));
-    expect(input.classify('https://media.example/live.m3u8').kind, TextInputKind.playlist);
-    expect(input.classify('https://media.example/epg.xml.gz').kind, TextInputKind.guide);
-    expect(input.classify('https://media.example/movie.mp4').kind, TextInputKind.media);
-    expect(input.classify('udp://239.1.2.3:1234').kind, TextInputKind.media);
+    expect((input.classify(list).kind, input.classify(list).location), (TextInputKind.web, list));
+    expect(input.classify('https://media.example/live.m3u8').kind, TextInputKind.web);
+    expect(input.classify('https://media.example/epg.xml.gz').kind, TextInputKind.web);
+    expect(input.classify('https://media.example/movie.mp4').kind, TextInputKind.web);
+    expect(input.classify('udp://239.1.2.3:1234').kind, TextInputKind.unsupported);
     expect(input.classify('https://unknown.example/api?sig=opaque').kind, TextInputKind.web);
     expect(input.classify('javascript:alert(1)').kind, TextInputKind.unsupported);
     expect(input.classify('file:///private/not-media').kind, TextInputKind.unsupported);
@@ -73,15 +73,6 @@ void main() {
     expect(await input.submit('swipeworld-share://share?text=https%3A%2F%2Fbilibili.test%2F88'), isTrue);
     expect(rooms.single.roomId, '88');
     expect(input.classify('swipeworld-share://share?text=%FF').kind, TextInputKind.unsupported);
-  });
-
-  test('direct media opens a raw IPTV room without importing persistent channels', () async {
-    final rooms = <LiveRoom>[];
-    final input = handler(open: (r) async => rooms.add(r));
-    addTearDown(input.dispose);
-    const url = 'https://media.example/watch.mp4?sig=A%2Fb';
-    expect(await input.submit(url), isTrue);
-    expect((rooms.single.platform, rooms.single.roomId), ('iptv', url));
   });
 
   test('only an explicit search-as-text resource choice returns keyword', () async {
@@ -158,7 +149,7 @@ void main() {
     final held = Completer<void>();
     final input = handler(
       notify: errors.add,
-      resource: (_, _) async => TextResourceResult.play,
+      resource: (_, _) async => TextResourceResult.opened,
       open: (room) {
         opened.add(room);
         return held.future;
@@ -180,7 +171,7 @@ void main() {
     input.cancel();
     expect(await result, isTrue);
     expect(input.isBusy, isFalse);
-    stalled.complete(TextResourceResult.imported);
+    stalled.complete(TextResourceResult.opened);
   });
 
   test('clipboard optional URL action offers before handling and deduplicates', () async {

@@ -23,7 +23,7 @@
 - 两份文件有 4 个键不对称，是从 3.x 带来的：`count_wan`、`videofit_scaleDown` 只有中文，`count_k`、`double_click_to_exit` 只有英文（`i18n_test.dart:14-20` 固定了这一点）。
 - 键的来源：3.x 的 2066 个键（`git show v3.2.11:assets/translations/zh.json`）+ 4.x 新加的；2026-10-02 `00f5edf18`（F.5a 第 6 条）删了 930 个“代码里没有字面引用”的键，结果误删了运行时拼出来的键：`portrait_orientation_*`（`b67399a09` 补回）、刷新率三档的说明（`584da6662` 补回，4.0.0 构建号 5000 里刷新率对话框显示成键名，5001 的发布说明写了“修了刷新率对话框里显示成键名的三条说明”）。由此定了 D-016（清理前先列出运行时拼出来的键）和 D-024（这次不再清理）。
 - 运行时拼出来的键：`apps/swipe_world/lib` 里 `i18n('…$…')` 这种写法 19 处（例如 `features/backup/log_page.dart:123` 的 `settings_log_level_${level.name}`、`features/settings/settings_editors.dart:965` 的 `settings_refresh_rate_short_$value`、`shared/rooms/room_texts.dart:15` 的 `site_<平台>`、`:120` 的 `room_mark_<限制>`、`features/live_play/player/bar_parts.dart:258` 的 `portrait_fullscreen_display_<模式>`、`features/live_play/local_interaction/` 的 `local_title_`、`local_danmaku_preset_`、`local_danmaku_placement_`、`local_danmaku_font_`）；另有 226 处把变量传给 `i18n`（设置目录 `settings_catalog.dart` 里的标题、说明键写成字符串常量，再由 `settings_model.dart:266` 等处翻译；平台的 `directoryNoticeKey` 从 `live_core` 来）。
-- 平台层的中文：`packages/live_core` 不依赖翻译（ENGINEERING 第 4 节），公告、受限说明、我们翻译的分区名写成中文常量（例如 `packages/live_core/lib/src/sites/chzzk/chzzk_api.dart:252-260`），英文界面下照样显示中文；3.x 的平台适配器直接调 `i18n`（22 个文件、96 个键），跟界面语言。只有目录说明已经有键机制（`LiveDirectoryNotice`，`packages/live_core/lib/src/live_site.dart:412-415`）。Z05.2 起，应用用 `apps/swipe_world/lib/shared/rooms/platform_texts.dart` 的“适配器常量 → 键”表在显示时换成界面语言（公告、分区名、画质名、弹幕系统提示），平台层仍写中文。
+- 平台层的中文：`packages/live_core` 不依赖翻译（ENGINEERING 第 4 节），公告、受限说明、我们翻译的分区名写成中文常量（例如 ），英文界面下照样显示中文；3.x 的平台适配器直接调 `i18n`（22 个文件、96 个键），跟界面语言。只有目录说明已经有键机制（`LiveDirectoryNotice`，`packages/live_core/lib/src/live_site.dart:412-415`）。Z05.2 起，应用用 `apps/swipe_world/lib/shared/rooms/platform_texts.dart` 的“适配器常量 → 键”表在显示时换成界面语言（公告、分区名、画质名、弹幕系统提示），平台层仍写中文。
 - 完成度：两种语言都能切换，D-005 的规则在合并审查里查（PROCESS 第 8 节第 4 条）；Z05.1 的测试守着运行时拼出来的键、表里的键、没人用的键和文件排序（删 18 个键等 D-024）；Z05.2 待真机，带参数的弹幕行和画质名留给以后。
 
 ## 代码地图
@@ -46,7 +46,7 @@
 ## 3.x 基线
 
 - `git show v3.2.11:lib/plugins/locale_helper.dart`：`i18n`（`:3`）、`i18nOr`（`:10`），底层是 easy_localization；文件 `assets/translations/zh.json`、`en.json` 各 2066 个键。
-- 3.x 的平台适配器直接调 `i18n`（例如 `lib/core/site/chzzk/chzzk_site.dart:246` 的 `chzzk_time_machine_notice`），平台文字跟界面语言。
+- 3.x 的平台适配器直接调 `i18n`（例如 的 ），平台文字跟界面语言。
 - 要保留的：设置 `language` 的键名和取值（D-018）；3.x 的翻译键名能沿用的都沿用（页面移植时一一对上）；两份文件那 4 个不对称的键（3.x 的行为，测试固定）。
 
 ## 已知问题和限制

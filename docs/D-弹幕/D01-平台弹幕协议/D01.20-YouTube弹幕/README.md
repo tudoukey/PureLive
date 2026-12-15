@@ -4,7 +4,7 @@
 - 类型：平台
 - 来源：已批准升级 23-3“聊天当作弹幕，付费留言按普通聊天显示”（[specs/UPGRADES.md](../../../specs/UPGRADES.md)）；3.x 有 YouTube 这个平台但没有聊天，这是新增功能。后续的 B-13（醒目留言、通知、撤回、在线人数、全部聊天）、B-22（进房补报置顶的 Super Chat）、B-23（新礼物）是同一升级表附录 B 的条目
 - 旧编号：M5.19、T06a.20
-- 相关：框架 [D01.1](../D01.1-弹幕框架和过滤/README.md)（`LiveMessage.replayed` 和去重闸门对醒目留言的年龄规则是本平台 B-22 时加的；本平台不用 WebSocket 运行时，同快手 [D01.6](../D01.6-快手弹幕/README.md) 直接继承 `DanmakuConnectionBase`）；平台本身、InnerTube 请求和弹幕参数 [E03.10 记录](../../../E-直播平台/E03-海外平台/E03.10-YouTube/record.md)；设置“YouTube 显示全部聊天”（`apps/swipe_world/lib/features/settings/danmaku_page.dart:98～104`）；表情图片在聊天行（[C01.2](../../../C-直播间/C01-进房和房间逻辑/C01.2-直播间第二部分/README.md)、[S02.1](../../../S-质量和验证/S02-真机验证/S02.1-真机问题修复/record.md)）和飞行弹幕（[D03.2](../../D03-飞行弹幕引擎/D03.2-飞行弹幕里的表情图片/README.md)）；下播后重连 B-24 在 [C01.1](../../../C-直播间/C01-进房和房间逻辑/C01.1-直播间主要流程/README.md)；决定 D-017、D-018（新设置只加不改）；详细记录 [record.md](record.md)
+- 相关：框架 [D01.1](../D01.1-弹幕框架和过滤/README.md)（`LiveMessage.replayed` 和去重闸门对醒目留言的年龄规则是本平台 B-22 时加的；本平台不用 WebSocket 运行时，同快手 D01.6 直接继承 `DanmakuConnectionBase`）；平台本身、InnerTube 请求和弹幕参数 [E03.10 记录](../../../E-直播平台/E03-海外平台/E03.10-YouTube/record.md)；设置“YouTube 显示全部聊天”（`apps/swipe_world/lib/features/settings/danmaku_page.dart:98～104`）；表情图片在聊天行（[C01.2](../../../C-直播间/C01-进房和房间逻辑/C01.2-直播间第二部分/README.md)、[S02.1](../../../S-质量和验证/S02-真机验证/S02.1-真机问题修复/record.md)）和飞行弹幕（[D03.2](../../D03-飞行弹幕引擎/D03.2-飞行弹幕里的表情图片/README.md)）；下播后重连 B-24 在 [C01.1](../../../C-直播间/C01-进房和房间逻辑/C01.1-直播间主要流程/README.md)；决定 D-017、D-018（新设置只加不改）；详细记录 [record.md](record.md)
 
 ## 目标
 

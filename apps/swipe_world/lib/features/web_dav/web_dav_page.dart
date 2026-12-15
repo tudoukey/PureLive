@@ -428,7 +428,7 @@ class _WebDavPageState extends ConsumerState<WebDavPage> {
               AppMenuEntry(
                 key: const ValueKey('webdav-menu-auto-backup'),
                 value: _Menu.autoBackup,
-                icon: AppIcons.autoSync,
+                icon: AppIcons.settingsAutoRefresh,
                 label: i18n('webdav_auto_backup'),
               ),
               AppMenuEntry(

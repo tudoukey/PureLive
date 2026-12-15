@@ -38,27 +38,12 @@ const Map<String, int> _legacyGifts = {
   'bili_snack': 10,
   'bili_tv': 100,
   'bili_voyage': 1980,
-  'douyu_ball': 10,
-  'douyu_rocket': 500,
-  'douyu_super_rocket': 2000,
-  'huya_stick': 10,
-  'huya_sword': 300,
-  'huya_one': 1000,
   'douyin_heart': 10,
   'douyin_badge': 200,
   'douyin_carnival': 3000,
-  'ks_beer': 10,
-  'ks_arrow': 500,
-  'ks_guard': 1500,
-  'cc_flower': 10,
-  'cc_car': 500,
-  'cc_guard': 1800,
   'twitch_cheer': 10,
   'twitch_sub': 500,
   'twitch_hype_train': 2000,
-  'soop_star_balloon': 10,
-  'soop_sticker': 300,
-  'soop_signature_balloon': 2000,
 };
 
 /// Every gift of the catalog.
@@ -117,29 +102,26 @@ void main() {
         expect(LocalPackBadge.hasLogo(id), isTrue, reason: '$id: shows its logo');
         expect(pack.badge, isNotEmpty, reason: '$id: the words where no picture fits');
       }
-      expect(LocalCatalog.packFor(SiteIds.kick).currencyKey, 'local_currency_kicks');
+      expect(LocalCatalog.packFor(SiteIds.twitch).currencyKey, 'local_currency_twitch');
       expect(LocalCatalog.packFor('huajiao'), LocalCatalog.genericPack);
       expect(LocalPackBadge.hasLogo(LocalCatalog.genericPack.id), isFalse);
     });
 
-    test("3.x's eight keep their words, gift ids and prices; every id resolves; no id twice", () {
+    test('the kept platforms keep their words, gift ids and prices; every id resolves; no id twice', () {
       for (final MapEntry(key: id, value: price) in _legacyGifts.entries) {
         final gift = LocalCatalog.giftById(id);
         expect(gift, isNotNull, reason: id);
         expect((gift!.price, gift.nameKey), (price, 'local_gift_$id'), reason: id);
       }
-      for (final (platform, own, badge) in [
-        (SiteIds.bilibili, 'bili', 'bilibili'),
-        (SiteIds.douyu, 'douyu', 'douyu'),
-        (SiteIds.huya, 'huya', 'huya'),
-        (SiteIds.douyin, 'douyin', 'douyin'),
-        (SiteIds.kuaishou, 'kuaishou', 'kuaishou'),
-        (SiteIds.cc, 'cc', 'cc'),
-        (SiteIds.twitch, 'twitch', 'twitch'),
-        (SiteIds.soop, 'soop', 'soop'),
+      for (final (platform, currency, level, badge) in [
+        (SiteIds.bilibili, 'bili', 'bili', 'bilibili'),
+        (SiteIds.douyin, 'douyin', 'douyin', 'douyin'),
+        (SiteIds.twitch, 'twitch', 'twitch', 'twitch'),
+        (SiteIds.missevan, 'diamond', 'noble', 'medal'),
+        (SiteIds.youtube, 'generic', 'member', 'member'),
       ]) {
         final pack = LocalCatalog.packFor(platform);
-        expect((pack.currencyKey, pack.levelKey), ('local_currency_$own', 'local_level_$own'), reason: platform);
+        expect((pack.currencyKey, pack.levelKey), ('local_currency_$currency', 'local_level_$level'), reason: platform);
         expect(LocalCatalog.badgeKeyFor(platform), 'local_badge_$badge', reason: platform);
       }
       expect(LocalCatalog.packFor(SiteIds.bilibili).badge, '📺', reason: "3.x's history line and sender name");
@@ -153,7 +135,7 @@ void main() {
     });
 
     test('the platforms with own gifts: one small, one medium, one big; every big one has its own vehicle', () {
-      expect(LocalCatalog.platformsWithGifts.length, greaterThanOrEqualTo(26));
+      expect(LocalCatalog.platformsWithGifts.length, 5);
       for (final platform in LocalCatalog.platformsWithGifts) {
         final gifts = LocalCatalog.giftsFor(platform);
         expect(
@@ -164,7 +146,7 @@ void main() {
         expect(gifts.last.big, isTrue, reason: '$platform: the big banner');
         expect(
           LocalCatalog.packFor(platform).currencyKey == LocalCatalog.genericPack.currencyKey,
-          platform == SiteIds.youtube || platform == SiteIds.baiduLive,
+          platform == SiteIds.youtube,
           reason: '$platform: its own coin where it has one',
         );
       }
@@ -173,18 +155,8 @@ void main() {
           expect(LocalGiftVehicle.named.containsKey(gift.id), isTrue, reason: '${gift.id}: a vehicle chosen for it');
         }
       }
-      expect(LocalGiftVehicle.of('six_fly_screen'), LocalGiftVehicle.airplane, reason: 'a fly-screen flies');
-      expect(LocalGiftVehicle.of('baidu_rocket'), LocalGiftVehicle.rocket);
-      expect(LocalGiftVehicle.of('look_star'), LocalGiftVehicle.meteor);
-      // The research's own figures: a Six Rooms fly-screen is 1000 six
-      // coins (V03.5 §2), Kick's Kicks and CHZZK's cheese are the coins.
-      expect(LocalCatalog.giftById('six_fly_screen')!.price, 1000);
-      expect(LocalCatalog.packFor(SiteIds.sixRoom).currencyKey, 'local_currency_six_coin');
-      expect(LocalCatalog.packFor(SiteIds.chzzk).currencyKey, 'local_currency_cheese');
       // The ones without a gift system of their own keep the generic four.
-      for (final platform in [SiteIds.steamBroadcast, SiteIds.jdLive, SiteIds.iptv]) {
-        expect(LocalCatalog.giftsFor(platform), LocalCatalog.genericGifts, reason: platform);
-      }
+      expect(LocalCatalog.giftsFor('huajiao'), LocalCatalog.genericGifts);
     });
 
     test('every gift and badge emoji is in the bundled emoji font', () {
@@ -256,7 +228,7 @@ void main() {
             badge: '🎮',
             badgeName: '订阅徽章',
             level: 2,
-            platform: SiteIds.chzzk,
+            platform: SiteIds.twitch,
           ).toData(),
         },
       );
@@ -282,15 +254,15 @@ void main() {
       expect(_in('old', find.text('📺 舰队等级 Lv.1')), findsOneWidget);
       expect(_in('old', find.byType(PlatformLogo)), findsNothing);
       expect(_in('now', find.text('订阅徽章 Lv.2')), findsOneWidget);
-      expect(_in('now', _key('local-pack-logo-chzzk')), findsOneWidget);
-      expect(LocalProfile.of(now)!.platform, SiteIds.chzzk);
+      expect(_in('now', _key('local-pack-logo-twitch')), findsOneWidget);
+      expect(LocalProfile.of(now)!.platform, SiteIds.twitch);
       expect(LocalProfile.of(old)!.platform, isNull);
     });
   });
 
   group('the settings page', () {
     for (final scale in [1.0, 2.0]) {
-      testWidgets("×$scale: a logo on every chip but the chosen one; Kick's preview: logo, coin, gifts", (
+      testWidgets("×$scale: a logo on every chip but the chosen one; Twitch's preview: logo, coin, gifts", (
         tester,
       ) async {
         tester.platformDispatcher.textScaleFactorTestValue = scale;
@@ -319,21 +291,21 @@ void main() {
           findsNWidgets(LocalCatalog.packs.length - 1),
           reason: 'Bilibili, chosen, has the tick',
         );
-        expect(_in('local-settings-packs', _key('local-pack-logo-kick')), findsOneWidget);
+        expect(_in('local-settings-packs', _key('local-pack-logo-twitch')), findsOneWidget);
         expect(_in('local-pack-preview', _key('local-pack-logo-bilibili')), findsOneWidget);
         expect(_in('local-pack-preview', find.text('📺 哔哩哔哩')), findsNothing, reason: 'the logo, not the emoji');
 
-        await tester.ensureVisible(_key('local-pack-kick'));
+        await tester.ensureVisible(_key('local-pack-twitch'));
         await tester.pumpAndSettle();
-        await tester.tap(_key('local-pack-kick'));
+        await tester.tap(_key('local-pack-twitch'));
         await tester.pumpAndSettle();
-        expect(services.store.settings.get(Settings.localInteractionPreviewPlatform), SiteIds.kick);
+        expect(services.store.settings.get(Settings.localInteractionPreviewPlatform), SiteIds.twitch);
         await tester.ensureVisible(_key('local-pack-preview'));
         await tester.pumpAndSettle();
-        expect(_in('local-pack-preview', _key('local-pack-logo-kick')), findsOneWidget);
-        expect(_in('local-pack-preview', find.text('Kick')), findsOneWidget);
-        expect(_in('local-pack-preview', find.text('订阅等级 Lv.1 · 1000 Kicks')), findsOneWidget);
-        for (final name in ['💚 Kicks · 10', '⭐ 订阅 · 500', '🎁 送订阅 · 2000']) {
+        expect(_in('local-pack-preview', _key('local-pack-logo-twitch')), findsOneWidget);
+        expect(_in('local-pack-preview', find.text('Twitch')), findsOneWidget);
+        expect(_in('local-pack-preview', find.text('订阅等级 Lv.1 · 1000 Bits')), findsOneWidget);
+        for (final name in ['💎 Cheer · 10', '⭐ 订阅星标 · 500', '🚂 Hype Train · 2000']) {
           expect(_in('local-pack-preview', find.text(name)), findsOneWidget, reason: name);
         }
         final preview = tester.getRect(_key('local-pack-preview'));
@@ -347,43 +319,44 @@ void main() {
 
   group('the room', () {
     for (final (name, width, height) in [('portrait', 400.0, 900.0), ('landscape', 900.0, 400.0)]) {
-      testWidgets("$name, a Kick room: the card has the logo and Kicks, the grid Kick's gifts; a gift shows the logo", (
-        tester,
-      ) async {
-        final room = await pumpLocalRoom(tester, platform: SiteIds.kick, width: width, height: height);
-        final overlay = tester.element(find.byType(DanmakuOverlay));
-        expect(LocalRoomScope.maybeOf(overlay)!.platform, SiteIds.kick);
-        RoomPanelScope.maybeOf(overlay)!.open(RoomPanelKind.localInteraction);
-        await tester.pumpAndSettle();
-        expect(_in('local-identity-card', _key('local-pack-logo-kick')), findsOneWidget);
-        expect(
-          _in('local-identity-card', find.text('Kick · 订阅等级 Lv.1 · 1100 Kicks')),
-          findsOneWidget,
-          reason: "1000 and the check-in's 100 (D08.3)",
-        );
-        final card = tester.getRect(_key('local-identity-card'));
-        final panel = tester.getRect(_key('local-interaction-panel'));
-        expect(card.left >= panel.left && card.right <= panel.right, isTrue);
-        await tester.scrollUntilVisible(
-          _key('local-gift-kick_gift_subs'),
-          200,
-          scrollable: find.descendant(of: _key('local-panel-list'), matching: find.byType(Scrollable)).first,
-        );
-        await tester.pumpAndSettle();
-        for (final id in ['kick_kicks', 'kick_sub', 'kick_gift_subs']) {
-          expect(_key('local-gift-$id'), findsOneWidget, reason: id);
-        }
-        expect(_key('local-gift-heart'), findsNothing, reason: 'not the generic gifts');
+      testWidgets(
+        "$name, a Twitch room: the card has the logo and Bits, the grid Twitch's gifts; a gift shows the logo",
+        (tester) async {
+          final room = await pumpLocalRoom(tester, platform: SiteIds.twitch, width: width, height: height);
+          final overlay = tester.element(find.byType(DanmakuOverlay));
+          expect(LocalRoomScope.maybeOf(overlay)!.platform, SiteIds.twitch);
+          RoomPanelScope.maybeOf(overlay)!.open(RoomPanelKind.localInteraction);
+          await tester.pumpAndSettle();
+          expect(_in('local-identity-card', _key('local-pack-logo-twitch')), findsOneWidget);
+          expect(
+            _in('local-identity-card', find.text('Twitch · 订阅等级 Lv.1 · 1100 Bits')),
+            findsOneWidget,
+            reason: "1000 and the check-in's 100 (D08.3)",
+          );
+          final card = tester.getRect(_key('local-identity-card'));
+          final panel = tester.getRect(_key('local-interaction-panel'));
+          expect(card.left >= panel.left && card.right <= panel.right, isTrue);
+          await tester.scrollUntilVisible(
+            _key('local-gift-twitch_hype_train'),
+            200,
+            scrollable: find.descendant(of: _key('local-panel-list'), matching: find.byType(Scrollable)).first,
+          );
+          await tester.pumpAndSettle();
+          for (final id in ['twitch_cheer', 'twitch_sub', 'twitch_hype_train']) {
+            expect(_key('local-gift-$id'), findsOneWidget, reason: id);
+          }
+          expect(_key('local-gift-heart'), findsNothing, reason: 'not the generic gifts');
 
-        await tester.tap(_key('local-gift-kick_sub'));
-        await tester.pump();
-        expect(_in('local-gift-banner', _key('local-pack-logo-kick')), findsOneWidget);
-        expect(_in('local-gift-banner', find.text('订阅徽章 Lv.1 · 听众')), findsOneWidget);
-        expect(tester.takeException(), isNull);
-        await tester.pump(LocalGiftTier.medium.duration);
-        await tester.pump();
-        await closeLocalRoom(tester, room);
-      });
+          await tester.tap(_key('local-gift-twitch_sub'));
+          await tester.pump();
+          expect(_in('local-gift-banner', _key('local-pack-logo-twitch')), findsOneWidget);
+          expect(_in('local-gift-banner', find.text('Twitch 徽章 Lv.1 · 听众')), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await tester.pump(LocalGiftTier.medium.duration);
+          await tester.pump();
+          await closeLocalRoom(tester, room);
+        },
+      );
     }
 
     testWidgets("the history: 3.x's and D08.1's gift ids still read, with their platform's logo", (tester) async {
@@ -404,7 +377,7 @@ void main() {
           LocalEvent(
             at: now.subtract(const Duration(minutes: 8)),
             kind: LocalEventKind.gift,
-            platform: SiteIds.yy,
+            platform: SiteIds.youtube,
             roomId: '8',
             roomName: '别的主播',
             giftId: 'castle',
@@ -414,12 +387,12 @@ void main() {
           LocalEvent(
             at: now.subtract(const Duration(minutes: 7)),
             kind: LocalEventKind.gift,
-            platform: SiteIds.douyu,
+            platform: SiteIds.douyin,
             roomId: '9',
-            roomName: '斗鱼主播',
-            giftId: 'douyu_super_rocket',
+            roomName: '抖音主播',
+            giftId: 'douyin_carnival',
             count: 1,
-            coins: 2000,
+            coins: 3000,
           ),
         ]),
       );
@@ -429,10 +402,10 @@ void main() {
       await tester.drag(_key('local-panel-list'), const Offset(0, -1500));
       await tester.pumpAndSettle();
       final rows = [for (var i = 0; i < 3; i++) 'local-history-row-$i'];
-      expect(_in(rows[0], find.text('🛰 送出 超级火箭 ×1')), findsOneWidget);
-      expect(_in(rows[0], _key('local-pack-logo-douyu')), findsOneWidget);
+      expect(_in(rows[0], find.text('🎡 送出 嘉年华 ×1')), findsOneWidget);
+      expect(_in(rows[0], _key('local-pack-logo-douyin')), findsOneWidget);
       expect(_in(rows[1], find.text('🏰 送出 城堡 ×2')), findsOneWidget);
-      expect(_in(rows[1], _key('local-pack-logo-yy')), findsOneWidget);
+      expect(_in(rows[1], _key('local-pack-logo-youtube')), findsOneWidget);
       expect(_in(rows[2], find.text('⚓ 送出 大航海 ×1')), findsOneWidget);
       expect(_in(rows[2], _key('local-pack-logo-bilibili')), findsOneWidget);
       expect(_key('local-history-again-0'), findsOneWidget, reason: 'an old id still sends again');

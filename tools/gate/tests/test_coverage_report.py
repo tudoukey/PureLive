@@ -138,7 +138,7 @@ class ParseTest(unittest.TestCase):
                          'lib/features/live_play')
         self.assertEqual(report.group_of('apps/swipe_world', 'lib/shared/rooms/a.dart'), 'lib/shared')
         self.assertEqual(report.group_of('apps/swipe_world', 'lib/main.dart'), 'lib/main.dart')
-        self.assertEqual(report.group_of('packages/live_core', 'lib/src/sites/douyu/api.dart'),
+        self.assertEqual(report.group_of('packages/live_core', 'lib/src/sites/bilibili/api.dart'),
                          'lib/src/sites')
         self.assertEqual(report.group_of('packages/live_core', 'lib/src/aes.dart'), 'lib/src')
 

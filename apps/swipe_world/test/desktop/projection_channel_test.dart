@@ -32,17 +32,17 @@ void main() {
     try {
       await channel.select(
         ProjectionSelection(
-          LiveRoom(platform: 'douyu', roomId: '1'),
+          LiveRoom(platform: 'bilibili', roomId: '1'),
           display: 'display-a',
         ),
       );
-      await channel.select(ProjectionSelection(LiveRoom(platform: 'douyu', roomId: '2')));
+      await channel.select(ProjectionSelection(LiveRoom(platform: 'bilibili', roomId: '2')));
       expect(starts, 1);
       expect(selections.map((selection) => selection.room.roomId), ['1', '2']);
       expect(selections.map((selection) => selection.display), ['display-a', '']);
       await channel.close();
       expect(closes, 1);
-      await channel.select(ProjectionSelection(LiveRoom(platform: 'douyu', roomId: '3')));
+      await channel.select(ProjectionSelection(LiveRoom(platform: 'bilibili', roomId: '3')));
       expect(selections.length, 2);
     } finally {
       await channel.close();
@@ -105,10 +105,10 @@ void main() {
       },
     );
     try {
-      final initial = channel.select(ProjectionSelection(LiveRoom(platform: 'douyu', roomId: '1')));
+      final initial = channel.select(ProjectionSelection(LiveRoom(platform: 'bilibili', roomId: '1')));
       await entered.future;
-      final second = channel.select(ProjectionSelection(LiveRoom(platform: 'douyu', roomId: '2')));
-      final last = channel.select(ProjectionSelection(LiveRoom(platform: 'douyu', roomId: '3')));
+      final second = channel.select(ProjectionSelection(LiveRoom(platform: 'bilibili', roomId: '2')));
+      final last = channel.select(ProjectionSelection(LiveRoom(platform: 'bilibili', roomId: '3')));
       first.complete();
       await Future.wait([initial, second, last]);
       expect(rooms, ['1', '3']);

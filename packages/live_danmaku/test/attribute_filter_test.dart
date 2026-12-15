@@ -26,14 +26,8 @@ LiveMessage _chat({
 );
 
 void main() {
-  test('Douyu packets keep numeric zero even when display badges are empty', () {
-    final message = DouyuDanmakuProtocol.decode(
-      DouyuDanmakuProtocol.packet(
-        'type@=chatmsg/rid@=1/uid@=synthetic/nn@=viewer/txt@=hello/level@=0/bl@=0/dms@=1/',
-        type: DouyuDanmakuProtocol.serverPacketType,
-      ),
-      roomId: '1',
-    ).single;
+  test('explicit numeric zero levels are kept even when display badges are empty', () {
+    final message = _chat(user: 0, fan: 0);
     expect(message.userLevel, isEmpty);
     expect(message.fansLevel, isEmpty);
     expect(message.userLevelValue, 0);

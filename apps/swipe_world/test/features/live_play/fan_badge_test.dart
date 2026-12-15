@@ -140,19 +140,18 @@ void main() {
     expect(find.byType(ChatChip), findsNothing, reason: 'an absent medal name must not leave a floating rank');
   });
 
-  testWidgets('Bilibili, Douyu and Huya preserve native RGB and outline ahead of fallback styling', (tester) async {
+  testWidgets('platforms preserve native RGB and outline ahead of fallback styling', (tester) async {
     const native = LiveFanBadgeColors(
       start: LiveMessageColor(30, 80, 160),
       end: LiveMessageColor(50, 105, 190),
       border: LiveMessageColor(255, 220, 20),
     );
-    for (final site in [SiteIds.bilibili, SiteIds.douyu, SiteIds.huya]) {
+    for (final site in [SiteIds.bilibili, SiteIds.douyin, SiteIds.missevan]) {
       for (final theme in [_themes['light']!, _themes['pure black']!]) {
         await _pump(
           tester,
           ChatLineView(
             line: _line(colors: native, name: '原生牌'),
-            platform: site,
           ),
           theme: theme,
         );
@@ -164,33 +163,6 @@ void main() {
         ], reason: site);
         expect((chip.border! as Border).top.color, const Color(0xFFFFDC14), reason: site);
         expect(chip.text, '原生牌 22', reason: site);
-      }
-    }
-  });
-
-  testWidgets('Douyu and Huya keep their tinted blocks readable on the actual list surface', (tester) async {
-    for (final site in [SiteIds.douyu, SiteIds.huya]) {
-      for (final (theme, style) in [
-        (_themes['light']!, ChatListStyle.card),
-        (_themes['pure black']!, ChatListStyle.compact),
-      ]) {
-        await _pump(
-          tester,
-          ChatLineView(line: _line(), platform: site, style: style),
-          theme: theme,
-        );
-        final chip = _chip(tester);
-        final ground = style == ChatListStyle.card
-            ? theme.colorScheme.surfaceContainerLowest
-            : theme.colorScheme.surface;
-        expect(chip.gradient, isNull, reason: '$site: native tinted style must not become a generic gradient');
-        expect(chip.border, isNull, reason: '$site: fallback styling must not invent a native outline');
-        expect(chip.background.a, closeTo(0.16, 0.0001));
-        expect(
-          contrastRatio(chip.style!.color!, Color.alphaBlend(chip.background, ground)),
-          greaterThanOrEqualTo(chatNameContrast),
-          reason: '$site, $style: ink against the composited tint, not against an unrelated solid colour',
-        );
       }
     }
   });
@@ -208,7 +180,6 @@ void main() {
         level: '41',
         nativeColors: gold,
         color: const Color(0xFFFF0000),
-        look: FanBadgeLook.tinted,
         chipKey: _chipKey,
       ),
       theme: theme,

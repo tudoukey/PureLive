@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:live_core/live_core.dart';
 import 'package:live_net/live_net.dart';
-import 'package:live_net/testing.dart';
 import 'package:live_player/live_player.dart';
 import 'package:live_store/live_store.dart';
 import 'package:live_ui/live_ui.dart';
@@ -22,113 +21,51 @@ import 'package:swipe_world/tv/widgets/tv_focusable.dart';
 
 import '../../qa_capture.dart';
 import '../../support.dart';
-import '../douyu_vod/vod_support.dart';
-import '../huya_replay/huya_archive_support.dart';
 import '../live_play/live_play_support.dart';
 import 'replay_test_support.dart';
 
-const chzzkChannel = '0123456789abcdef0123456789abcdef';
-const chzzkRecording = '12345678';
-
-ReplayHttp fakeChzzkReplay() {
-  const metadata = {
-    'videoNo': 12345678,
-    'videoTitle': 'CHZZK直播回放',
-    'videoType': 'REPLAY',
-    'channel': {'channelId': chzzkChannel, 'channelName': '测试主播'},
-    'duration': 3600,
-    'adult': false,
-  };
-  ReplaySample reply(Uri url, Object payload) =>
-      ReplaySample(method: 'GET', url: url, status: 200, bytes: utf8.encode(jsonEncode(payload)));
-  return ReplayHttp([
-    reply(
-      Uri.https('api.chzzk.naver.com', '/service/v1/channels/$chzzkChannel/videos', {
-        'size': '20',
-        'page': '0',
-        'videoType': 'REPLAY',
-        'sortType': 'LATEST',
-      }),
-      {
-        'code': 200,
-        'content': {
-          'page': 0,
-          'totalPages': 1,
-          'data': [metadata],
-        },
-      },
-    ),
-    reply(Uri.https('api.chzzk.naver.com', '/service/v3/videos/$chzzkRecording'), {
-      'code': 200,
-      'content': {
-        ...metadata,
-        'exposure': true,
-        'vodStatus': 'ABR_HLS',
-        'videoId': 'EXAMPLE_RECORDING_123',
-        'inKey': 'synthetic',
-      },
-    }),
-    reply(
-      Uri.https('apis.naver.com', '/neonplayer/vodplay/v1/playback/EXAMPLE_RECORDING_123', {
-        'key': 'synthetic',
-        'env': 'real',
-        'lc': 'en_US',
-        'cpl': 'en_US',
-      }),
-      {
-        'type': 'STATIC',
-        'period': [
-          {
-            'adaptationSet': [
-              {
-                'mimeType': 'video/mp4',
-                'representation': [
-                  {
-                    'codecs': 'avc1.64002a,mp4a.40.2',
-                    'height': 144,
-                    'baseURL': [
-                      {'value': 'https://sample.akamaized.net/replay.mp4'},
-                    ],
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-    ),
-  ]);
-}
-
-const soopRecording = SoopArchiveVideo(
-  id: '1234567',
-  title: 'SOOP直播回放',
-  authorId: 'creator',
-  authorName: '测试主播',
+const firstArchive = VodArchive(
+  bvid: 'BV100000001',
+  title: '第一场录像',
+  owner: VodOwner(mid: 123, name: '测试主播'),
   duration: Duration(hours: 2),
+  parts: [
+    VodPart(cid: 100, title: '第一部分', duration: Duration(hours: 1)),
+    VodPart(cid: 200, title: '第二部分', duration: Duration(hours: 1)),
+  ],
+);
+const secondArchive = VodArchive(
+  bvid: 'BV100000002',
+  title: '第二场录像',
+  owner: VodOwner(mid: 123, name: '测试主播'),
+  duration: Duration(hours: 1),
+  parts: [VodPart(cid: 300, title: '第二场录像', duration: Duration(hours: 1))],
 );
 
-class FakeSoopReplay implements SoopArchiveSource {
+/// A Bilibili replay source with scripted list pages.
+class _PagedBiliReplay extends FakeBiliReplay {
   final calls = <String>[];
+  final lists = <String, Completer<VodPage<VodArchive>>>{};
+  bool failList = false;
+
   @override
-  Future<SoopArchiveList> list(String author, {int page = 1, CancelToken? cancel}) async {
-    calls.add('list:$author:$page');
-    return (videos: [soopRecording], hasMore: false);
+  Future<VodArchive> detail(String bvid) async {
+    if (pending != null) return await pending!.future;
+    return switch (bvid) {
+      'BV100000001' => firstArchive,
+      'BV100000002' => secondArchive,
+      _ => archive,
+    };
   }
 
   @override
-  Future<List<SoopArchivePart>> detail(String id, {CancelToken? cancel}) async => [
-    for (var n = 1; n <= 2; n++)
-      SoopArchivePart(
-        recording: soopRecording,
-        order: n,
-        duration: const Duration(hours: 1),
-        qualities: [
-          SoopArchiveQuality(id: 'original', label: '1080p', url: 'https://vod.sooplive.com/$n/manifest.m3u8'),
-          SoopArchiveQuality(id: 'hd4k', label: '720p', url: 'https://vod.sooplive.com/$n/720.m3u8'),
-        ],
-      ),
-  ];
+  Future<VodPage<VodArchive>> list(int mid, ReplayCollection collection, {int page = 1, CancelToken? cancel}) async {
+    calls.add('list:$mid:$page');
+    if (failList) throw StateError('down');
+    final scripted = lists['$mid:$page'];
+    if (scripted != null) return await scripted.future;
+    return page == 1 ? const VodPage([firstArchive, secondArchive], hasMore: true) : const VodPage([archive]);
+  }
 }
 
 Future<void> settle(WidgetTester tester) async {
@@ -137,7 +74,7 @@ Future<void> settle(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 1));
 }
 
-Future<(FakeEngine, FakeHuyaArchive)> page(
+Future<(FakeEngine, _PagedBiliReplay)> _page(
   WidgetTester tester, {
   required String platform,
   Size size = const Size(393, 852),
@@ -146,8 +83,7 @@ Future<(FakeEngine, FakeHuyaArchive)> page(
   bool tv = false,
   bool pickersInVideo = false,
   PlaybackSession Function()? playbackFactory,
-  FakeBiliReplay? biliSource,
-  FakeHuyaArchive? huyaSource,
+  _PagedBiliReplay? biliSource,
 }) async {
   tester.view
     ..physicalSize = size
@@ -162,17 +98,13 @@ Future<(FakeEngine, FakeHuyaArchive)> page(
     await tester.runAsync(() => services.store.settings.set(Settings.livePlayPickersInVideo, true));
   }
   final engine = FakeEngine();
-  final huya = huyaSource ?? FakeHuyaArchive();
+  final source = biliSource ?? _PagedBiliReplay();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         appServicesProvider.overrideWithValue(services),
         replayIdentityProvider.overrideWithValue(ReplayIdentityApi(_IdentityHttp())),
-        huyaArchiveProvider.overrideWithValue(huya),
-        douyuVodProvider.overrideWithValue(FakeVodSource(testSigner())),
-        bilibiliReplayProvider.overrideWithValue(biliSource ?? FakeBiliReplay()),
-        soopArchiveProvider.overrideWithValue(FakeSoopReplay()),
-        chzzkArchiveProvider.overrideWithValue(ChzzkArchiveApi(fakeChzzkReplay())),
+        bilibiliReplayProvider.overrideWithValue(source),
         playbackSessionFactoryProvider.overrideWithValue(({config}) => playbackFactory?.call() ?? fakeSession(engine)),
       ],
       child: LiveUiScope(
@@ -184,36 +116,34 @@ Future<(FakeEngine, FakeHuyaArchive)> page(
             child: tv ? TvAppFrame(child: child!) : child!,
           ),
           home: ReplayCatalogPage(
-            room: standalone
-                ? null
-                : LiveRoom(platform: platform, roomId: platform == SiteIds.chzzk ? chzzkChannel : '998', nick: '测试主播'),
+            room: standalone ? null : LiveRoom(platform: platform, roomId: '998', nick: '测试主播'),
           ),
         ),
       ),
     ),
   );
   await settle(tester);
-  return (engine, huya);
+  return (engine, source);
 }
 
 void main() {
-  testWidgets('SOOP replay uses the existing room UI with actual part choices, speed and one native session', (
+  testWidgets('Bilibili replay uses the existing room UI with actual part choices, speed and one native session', (
     tester,
   ) async {
-    final (engine, _) = await page(tester, platform: SiteIds.soop);
-    expect(find.text('SOOP直播回放'), findsOneWidget);
-    await captureQaFrame(tester, 'replay-soop-catalog');
-    final entry = find.byKey(const ValueKey('replay-recording-1234567'));
+    final (engine, _) = await _page(tester, platform: SiteIds.bilibili);
+    expect(find.text('第一场录像'), findsOneWidget);
+    await captureQaFrame(tester, 'replay-bilibili-catalog');
+    final entry = find.byKey(const ValueKey('replay-recording-BV100000001'));
     await tester.ensureVisible(entry);
     await tester.tap(entry);
     await settle(tester);
     expect(engine.opens, hasLength(1));
     expect(engine.opens.single.onDemand, isTrue);
     expect(find.byKey(const ValueKey('archive-rate')), findsOneWidget);
-    expect(find.byKey(const ValueKey('archive-part-1234567:1')), findsOneWidget);
-    expect(find.byKey(const ValueKey('archive-part-1234567:2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('archive-part-BV100000001:100')), findsOneWidget);
+    expect(find.byKey(const ValueKey('archive-part-BV100000001:200')), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await captureQaFrame(tester, 'replay-soop-room');
+    await captureQaFrame(tester, 'replay-bilibili-room');
     await tester.pumpWidget(const SizedBox.shrink());
     await settle(tester);
   });
@@ -222,13 +152,13 @@ void main() {
     testWidgets('A07.46 wide replay keeps reachable actions after folding chat (pickers=$pickersInVideo)', (
       tester,
     ) async {
-      final (engine, _) = await page(
+      final (engine, _) = await _page(
         tester,
-        platform: SiteIds.soop,
+        platform: SiteIds.bilibili,
         size: const Size(1280, 800),
         pickersInVideo: pickersInVideo,
       );
-      final entry = find.byKey(const ValueKey('replay-recording-1234567'));
+      final entry = find.byKey(const ValueKey('replay-recording-BV100000001'));
       await tester.ensureVisible(entry);
       await tester.tap(entry);
       await settle(tester);
@@ -253,8 +183,8 @@ void main() {
   }
 
   testWidgets('a list failure stops automatic requests and retry preserves the keyword', (tester) async {
-    final source = FakeHuyaArchive()..failList = true;
-    await page(tester, platform: SiteIds.huya, huyaSource: source);
+    final source = _PagedBiliReplay()..failList = true;
+    await _page(tester, platform: SiteIds.bilibili, biliSource: source);
     await tester.enterText(find.byKey(const ValueKey('replay-keyword')), '第一');
     await tester.pump(const Duration(seconds: 5));
     expect(source.calls, ['list:123:1']);
@@ -271,16 +201,16 @@ void main() {
   });
 
   testWidgets('closing the catalog cancels continuation and discards a late page', (tester) async {
-    final source = FakeHuyaArchive();
-    final pending = Completer<HuyaArchiveList>();
+    final source = _PagedBiliReplay();
+    final pending = Completer<VodPage<VodArchive>>();
     source.lists['123:2'] = pending;
-    await page(tester, platform: SiteIds.huya, huyaSource: source);
+    await _page(tester, platform: SiteIds.bilibili, biliSource: source);
     for (var n = 0; n < 5 && source.calls.length < 2; n++) {
       await settle(tester);
     }
     expect(source.calls, ['list:123:1', 'list:123:2']);
     await tester.pumpWidget(const SizedBox.shrink());
-    pending.complete(const HuyaArchiveList(videos: [secondArchive], hasMore: true));
+    pending.complete(const VodPage([secondArchive], hasMore: true));
     await settle(tester);
     await tester.pump(const Duration(seconds: 5));
     expect(source.calls, ['list:123:1', 'list:123:2']);
@@ -288,20 +218,21 @@ void main() {
   });
 
   testWidgets('ordinary downward scrolling loads further pages without tapping more', (tester) async {
-    final source = FakeHuyaArchive();
+    final source = _PagedBiliReplay();
     for (var n = 1; n <= 3; n++) {
-      source.lists['123:$n'] = Completer<HuyaArchiveList>()
+      source.lists['123:$n'] = Completer<VodPage<VodArchive>>()
         ..complete(
-          HuyaArchiveList(
-            videos: [
-              for (var i = 0; i < 12; i++)
-                HuyaArchiveVideo(id: '${300000000 + n * 100 + i}', title: '滚动第$n页录像$i', authorId: '123'),
-            ],
-            hasMore: n < 3,
-          ),
+          VodPage([
+            for (var i = 0; i < 12; i++)
+              VodArchive(
+                bvid: 'BV${300000000 + n * 100 + i}',
+                title: '滚动第$n页录像$i',
+                owner: const VodOwner(mid: 123, name: '测试主播'),
+              ),
+          ], hasMore: n < 3),
         );
     }
-    await page(tester, platform: SiteIds.huya, huyaSource: source);
+    await _page(tester, platform: SiteIds.bilibili, biliSource: source);
     for (var i = 0; i < 12 && source.calls.length < 3; i++) {
       await tester.drag(find.byKey(const ValueKey('replay-catalog-list')), const Offset(0, -650));
       await settle(tester);
@@ -313,7 +244,7 @@ void main() {
 
   for (final size in [const Size(393, 852), const Size(740, 360), const Size(280, 640)]) {
     testWidgets('catalog browsing stays bounded at $size with large text', (tester) async {
-      await page(tester, platform: SiteIds.huya, size: size, scale: 1.5);
+      await _page(tester, platform: SiteIds.bilibili, size: size, scale: 1.5);
       await settle(tester);
       expect(tester.takeException(), isNull);
       await captureQaFrame(tester, 'replay-browse-${size.width.toInt()}x${size.height.toInt()}');
@@ -323,20 +254,20 @@ void main() {
   }
 
   testWidgets('continuous scrolling prefetches once and keyword search continues across later pages', (tester) async {
-    final source = FakeHuyaArchive();
+    final source = _PagedBiliReplay();
     for (var n = 1; n <= 3; n++) {
       final videos = [
         for (var i = 0; i < 10; i++)
-          HuyaArchiveVideo(
-            id: '${200000000 + n * 10 + i}',
+          VodArchive(
+            bvid: 'BV${200000000 + n * 10 + i}',
             title: n == 3 && i == 9 ? '目标复盘录像' : '第$n页场次$i',
-            authorId: '123',
-            date: '2026-11-0$n',
+            owner: const VodOwner(mid: 123, name: '测试主播'),
+            publishedAt: DateTime(2026, 11, n),
           ),
       ];
-      source.lists['123:$n'] = Completer<HuyaArchiveList>()..complete(HuyaArchiveList(videos: videos, hasMore: n < 3));
+      source.lists['123:$n'] = Completer<VodPage<VodArchive>>()..complete(VodPage(videos, hasMore: n < 3));
     }
-    await page(tester, platform: SiteIds.huya, huyaSource: source);
+    await _page(tester, platform: SiteIds.bilibili, biliSource: source);
     await tester.enterText(find.byKey(const ValueKey('replay-keyword')), '目标');
     for (var n = 0; n < 12 && source.calls.length < 3; n++) {
       await settle(tester);
@@ -354,7 +285,7 @@ void main() {
   });
 
   testWidgets('date presets are an anchored choice and filtering has an explicit progress range', (tester) async {
-    await page(tester, platform: SiteIds.huya);
+    await _page(tester, platform: SiteIds.bilibili);
     await tester.tap(find.byKey(const ValueKey('replay-date-range')));
     await tester.pumpAndSettle();
     expect(find.text('近90天'), findsOneWidget);
@@ -369,8 +300,8 @@ void main() {
   });
 
   testWidgets('late recording metadata enables actions and fills parts without another user action', (tester) async {
-    final source = FakeBiliReplay()..pending = Completer<VodArchive>();
-    await page(tester, platform: SiteIds.bilibili, biliSource: source);
+    final source = _PagedBiliReplay()..pending = Completer<VodArchive>();
+    await _page(tester, platform: SiteIds.bilibili, biliSource: source);
     await tester.tap(find.byKey(ValueKey('replay-recording-${archive.bvid}')));
     await settle(tester);
     expect(tester.widget<TextButton>(find.byKey(const ValueKey('archive-rate'))).onPressed, isNull);
@@ -386,26 +317,11 @@ void main() {
   for (final platform in replayPlatforms) {
     for (final layout in [const Size(360, 800), const Size(740, 360), const Size(1280, 800)]) {
       testWidgets('$platform archive layout $layout is bounded at 150 percent type', (tester) async {
-        final (engine, _) = await page(tester, platform: platform, size: layout, scale: 1.5);
+        final (engine, _) = await _page(tester, platform: platform, size: layout, scale: 1.5);
         expect(find.byKey(const ValueKey('replay-catalog-page')), findsOneWidget);
-        final id = switch (platform) {
-          SiteIds.huya => firstArchive.id,
-          SiteIds.douyu => secondVideo.id,
-          SiteIds.soop => soopRecording.id,
-          SiteIds.chzzk => chzzkRecording,
-          _ => archive.bvid,
-        };
-        final recording = find.byKey(ValueKey('replay-recording-$id'));
+        final recording = find.byKey(const ValueKey('replay-recording-BV100000001'));
         expect(recording, findsOneWidget);
         expect(engine.opens, isEmpty, reason: 'browsing an archive does not open a second decoder');
-        if (platform == SiteIds.chzzk) {
-          await tester.ensureVisible(recording);
-          await tester.tap(recording);
-          await settle(tester);
-          expect(engine.opens.single.onDemand, isTrue);
-          expect(engine.opens.single.uri.path, '/replay.mp4');
-          expect(find.byKey(const ValueKey('archive-rate')), findsWidgets);
-        }
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());
         await settle(tester);
@@ -415,7 +331,7 @@ void main() {
   testWidgets('Bilibili room entry opens on-demand media with parts and native ownership releases on Back', (
     tester,
   ) async {
-    final (engine, _) = await page(tester, platform: SiteIds.bilibili);
+    final (engine, _) = await _page(tester, platform: SiteIds.bilibili);
     final entry = find.byKey(ValueKey('replay-recording-${archive.bvid}'));
     await tester.ensureVisible(entry);
     await tester.tap(entry);
@@ -439,14 +355,14 @@ void main() {
   });
 
   testWidgets('TV replay rows have the standard visible focus target and OK opens on-demand playback', (tester) async {
-    final (engine, _) = await page(tester, platform: SiteIds.huya, size: const Size(1280, 720), tv: true);
+    final (engine, _) = await _page(tester, platform: SiteIds.bilibili, size: const Size(1280, 720), tv: true);
     expect(find.byKey(const ValueKey('replay-room-input')), findsNothing);
     expect(find.byKey(const ValueKey('replay-keyword')), findsOneWidget);
-    final row = find.byKey(ValueKey('replay-recording-${firstArchive.id}'));
+    final row = find.byKey(ValueKey('replay-recording-${firstArchive.bvid}'));
     expect(find.descendant(of: row, matching: find.byType(TvFocusable)), findsOneWidget);
     bool focused() =>
         FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<ArchiveRecordingTile>()?.key ==
-        ValueKey('replay-recording-${firstArchive.id}');
+        ValueKey('replay-recording-${firstArchive.bvid}');
     for (var i = 0; i < 8 && !focused(); i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pump();
@@ -472,19 +388,22 @@ void main() {
   });
 
   testWidgets('querying another presenter does not retain the original room name', (tester) async {
-    final (_, source) = await page(tester, platform: SiteIds.huya);
+    final (_, source) = await _page(tester, platform: SiteIds.bilibili);
     expect(find.text('测试主播'), findsOneWidget);
-    source.lists['456:1'] = Completer<HuyaArchiveList>()
+    source.lists['456:1'] = Completer<VodPage<VodArchive>>()
       ..complete(
-        const HuyaArchiveList(
-          videos: [HuyaArchiveVideo(id: '100000003', title: '另一位主播的回放', authorId: '456', authorName: '另一位主播')],
-          hasMore: false,
-        ),
+        const VodPage([
+          VodArchive(
+            bvid: 'BV100000003',
+            title: '另一位主播的回放',
+            owner: VodOwner(mid: 456, name: '另一位主播'),
+          ),
+        ]),
       );
     expect(find.byKey(const ValueKey('replay-room-input')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('replay-open-query')));
     await settle(tester);
-    await tester.enterText(find.byKey(const ValueKey('replay-room-input')), 'https://www.huya.com/video/u/456');
+    await tester.enterText(find.byKey(const ValueKey('replay-room-input')), 'https://live.bilibili.com/456');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await settle(tester);
     expect(find.text('测试主播'), findsNothing);
@@ -496,7 +415,7 @@ void main() {
 
   for (final size in [const Size(393, 852), const Size(740, 360), const Size(1280, 800)]) {
     testWidgets('v5 player and panel remain bounded at $size with 200 percent type', (tester) async {
-      await page(tester, platform: SiteIds.bilibili, size: size, scale: 2);
+      await _page(tester, platform: SiteIds.bilibili, size: size, scale: 2);
       await tester.ensureVisible(find.byKey(ValueKey('replay-recording-${archive.bvid}')));
       await settle(tester);
       await tester.tap(find.byKey(ValueKey('replay-recording-${archive.bvid}')));
@@ -520,7 +439,7 @@ void main() {
   }
 
   testWidgets('original fullscreen keeps the replay output and closes rate before leaving', (tester) async {
-    final (engine, _) = await page(tester, platform: SiteIds.bilibili);
+    final (engine, _) = await _page(tester, platform: SiteIds.bilibili);
     await tester.tap(find.byKey(ValueKey('replay-recording-${archive.bvid}')));
     await settle(tester);
     final session = tester.widget<LiveVideoView>(find.byType(LiveVideoView).last).session;
@@ -542,14 +461,14 @@ void main() {
   testWidgets('standalone entry names platforms correctly and rejects foreign links without catalog requests', (
     tester,
   ) async {
-    final (_, source) = await page(tester, platform: SiteIds.huya, standalone: true);
-    expect(find.text('虎牙'), findsWidgets);
+    final (_, source) = await _page(tester, platform: SiteIds.bilibili, standalone: true);
+    expect(find.text('哔哩哔哩'), findsWidgets);
     await tester.enterText(find.byKey(const ValueKey('replay-room-input')), 'https://evil.example/video/u/123');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await settle(tester);
     expect(source.calls, isEmpty);
     expect(find.text('无法识别输入，请检查所选平台和官方链接'), findsOneWidget);
-    await tester.enterText(find.byKey(const ValueKey('replay-room-input')), 'https://www.huya.com/video/u/123');
+    await tester.enterText(find.byKey(const ValueKey('replay-room-input')), 'https://live.bilibili.com/998');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await settle(tester);
     // A short page fills itself without the old mandatory next-page tap.
@@ -565,9 +484,9 @@ void main() {
 
   testWidgets('switching a recording keeps the original native session', (tester) async {
     final engines = <FakeEngine>[];
-    await page(
+    await _page(
       tester,
-      platform: SiteIds.huya,
+      platform: SiteIds.bilibili,
       playbackFactory: () {
         final engine = FakeEngine();
         engines.add(engine);
@@ -575,10 +494,10 @@ void main() {
       },
     );
     await settle(tester);
-    await tester.ensureVisible(find.byKey(ValueKey('replay-recording-${firstArchive.id}')));
-    await tester.tap(find.byKey(ValueKey('replay-recording-${firstArchive.id}')));
+    await tester.ensureVisible(find.byKey(ValueKey('replay-recording-${firstArchive.bvid}')));
+    await tester.tap(find.byKey(ValueKey('replay-recording-${firstArchive.bvid}')));
     await settle(tester);
-    final target = find.byKey(ValueKey('archive-related-${secondArchive.id}'));
+    final target = find.byKey(ValueKey('archive-related-${secondArchive.bvid}'));
     await tester.ensureVisible(target);
     await tester.tap(target);
     await settle(tester);
@@ -598,19 +517,9 @@ class _IdentityHttp implements LiveHttp {
     url: request.url,
     status: 200,
     bytes: utf8.encode(
-      jsonEncode(switch (request.site) {
-        SiteIds.huya => {
-          'data': {
-            'profileInfo': {'uid': 123},
-          },
-        },
-        SiteIds.douyu => {
-          'room': {'up_id': 'Author0001'},
-        },
-        _ => {
-          'code': 0,
-          'data': {'uid': 7},
-        },
+      jsonEncode({
+        'code': 0,
+        'data': {'uid': request.url.queryParameters['id'] == '456' ? 456 : 123},
       }),
     ),
   );

@@ -31,9 +31,9 @@ void main() {
       });
       final strings = (await tester.runAsync(loadStrings))!;
       final anchor = LiveRoom(platform: 'bilibili', roomId: '1', nick: '主播名字很长' * 6);
-      final extra = LiveRoom(platform: 'douyu', roomId: '99', nick: '可关联直播间');
+      final extra = LiveRoom(platform: 'douyin', roomId: '99', nick: '可关联直播间');
       await tester.runAsync(() async {
-        for (final site in ['huya', 'douyu', 'chzzk']) {
+        for (final site in ['missevan', 'douyin', 'twitch']) {
           await services.store.roomTools.associate(
             anchor,
             LiveRoom(platform: site, roomId: '2', nick: '关联的主播名字很长' * 5),
@@ -94,7 +94,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       if (television) {
-        expect(find.byKey(const ValueKey('tv-room-row-douyu:99')), findsOneWidget);
+        expect(find.byKey(const ValueKey('tv-room-row-douyin:99')), findsOneWidget);
       } else {
         final query = find.byKey(const ValueKey('related-room-picker-search'));
         await tester.ensureVisible(query);
@@ -108,7 +108,7 @@ void main() {
           isTrue,
           reason: 'a short window must keep the active picker editor',
         );
-        expect(find.byKey(const ValueKey('related-room-pick-douyu:99')), findsOneWidget);
+        expect(find.byKey(const ValueKey('related-room-pick-douyin:99')), findsOneWidget);
       }
       await captureQaFrame(tester, 'related-picker-$suffix');
       expect(tester.takeException(), isNull);

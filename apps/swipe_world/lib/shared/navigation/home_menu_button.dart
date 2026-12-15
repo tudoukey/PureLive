@@ -141,23 +141,11 @@ enum HomeAction {
   /// Bilibili on-demand videos (Android only).
   bilibili(AppIcons.vodCatalog, 'bilibili_vod_title'),
 
-  /// TikTok on-demand videos (Android only).
-  tiktok(AppIcons.vodCatalog, 'tiktok_vod_title'),
-
   /// YouTube on-demand videos (Android only).
   youtube(AppIcons.vodCatalog, 'youtube_vod_title'),
 
-  /// Renren Video on-demand dramas (Android only).
-  renren(AppIcons.vodCatalog, 'renren_title'),
-
   /// TVBox subscription on-demand videos (Android only).
-  tvbox(AppIcons.vodCatalog, 'tvbox_title'),
-
-  /// Dongpian on-demand videos (Android only).
-  dongpian(AppIcons.vodCatalog, 'dongpian_title'),
-
-  /// Fanqie novels (Android only).
-  fanqie(AppIcons.vodCatalog, 'fanqie_title');
+  tvbox(AppIcons.vodCatalog, 'tvbox_title');
 
   new(this.icon, this.labelKey);
 
@@ -176,17 +164,13 @@ enum HomeAction {
     HomeAction.douyinFeed => AppNavigator.toNamed<void>(RoutePath.kDouyinFeed),
     HomeAction.hongguo => AppNavigator.toNamed<void>(RoutePath.kHongguo),
     HomeAction.bilibili => AppNavigator.toNamed<void>(RoutePath.kBilibili),
-    HomeAction.tiktok => AppNavigator.toNamed<void>(RoutePath.kTikTok),
     HomeAction.youtube => AppNavigator.toNamed<void>(RoutePath.kYouTube),
-    HomeAction.renren => AppNavigator.toNamed<void>(RoutePath.kRenren),
     HomeAction.tvbox => AppNavigator.toNamed<void>(RoutePath.kTvBox),
-    HomeAction.dongpian => AppNavigator.toNamed<void>(RoutePath.kDongpian),
-    HomeAction.fanqie => AppNavigator.toNamed<void>(RoutePath.kFanqie),
   };
 }
 
 /// The home actions shown with [multiView] on or off. The Douyin, Hongguo,
-/// Bilibili, TikTok, YouTube, Renren, TVBox, Dongpian and Fanqie pages
+/// Bilibili, YouTube and TVBox pages
 /// ship on Android only, so their entries hide elsewhere; [android]
 /// overrides the platform check in tests.
 List<HomeAction> homeActions({required bool multiView, bool? android}) => [
@@ -196,12 +180,8 @@ List<HomeAction> homeActions({required bool multiView, bool? android}) => [
             (action != HomeAction.douyinFeed &&
                 action != HomeAction.hongguo &&
                 action != HomeAction.bilibili &&
-                action != HomeAction.tiktok &&
                 action != HomeAction.youtube &&
-                action != HomeAction.renren &&
-                action != HomeAction.tvbox &&
-                action != HomeAction.dongpian &&
-                action != HomeAction.fanqie)))
+                action != HomeAction.tvbox)))
       action,
 ];
 

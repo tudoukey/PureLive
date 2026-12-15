@@ -1,6 +1,3 @@
-import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/services.dart';
@@ -12,41 +9,10 @@ import 'package:live_net/live_net.dart';
 import 'package:live_net/testing.dart';
 import 'package:live_store/live_store.dart';
 import 'package:swipe_world/app/platforms.dart';
-import 'package:swipe_world/app/recording.dart';
 import 'package:swipe_world/platform/native_http.dart';
-import 'package:swipe_world/platform/xiaohongshu_guest.dart';
 import 'package:swipe_world/shared/danmaku/managed_connection.dart';
 
 import 'support.dart';
-
-/// A fake FC2 control socket replaying the recorded server frames of
-/// fixtures/fc2live/control/S04-control.
-final class _Fc2Socket implements SocketChannel {
-  new() {
-    for (final line in File('../../fixtures/fc2live/control/S04-control/frames.jsonl').readAsLinesSync()) {
-      if (line.trim().isEmpty) continue;
-      if (jsonDecode(line) case {'dir': 'in', 'text': final String text}) incoming.add(text);
-    }
-  }
-
-  final StreamController<Object?> incoming = StreamController<Object?>();
-  bool closed = false;
-
-  @override
-  Stream<Object?> get stream => incoming.stream;
-
-  @override
-  void add(Object data) {}
-
-  @override
-  Future<void> close([int? code, String? reason]) async => closed = true;
-
-  @override
-  int? get closeCode => null;
-
-  @override
-  String? get closeReason => null;
-}
 
 // Production registries add the app policy; the native factory still has
 // exactly the original protocol/configuration and is checked below.
@@ -63,57 +29,11 @@ DanmakuConnection _originalConnection(DanmakuRegistry registry, String platform)
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('Xiaohongshu directory and chat share the injected HTTP API; isolates keep link playback', () async {
+  test('every kept platform is registered, adapters are kept', () async {
     final services = await testServices();
     addTearDown(services.close);
-    final api = XiaohongshuRoomApi(services.http);
-    final deps = PlatformDeps(
-      http: services.http,
-      proxy: services.proxy,
-      cookies: services.cookies,
-      store: services.store,
-      xiaohongshuRoomApi: api,
-    );
-    final sites = buildSiteRegistry(deps);
-    final adapter = sites.of(SiteIds.xiaohongshu) as XiaohongshuSite;
-    final registry = buildDanmakuRegistry(deps, sites);
-    final managed = registry.connectionFor(SiteIds.xiaohongshu);
-    expect(managed, isA<ManagedDanmakuConnection>());
-    addTearDown(managed.close);
-    final connection = (managed as ManagedDanmakuConnection).factory() as XiaohongshuDanmakuConnection;
-    addTearDown(connection.close);
-    expect(adapter.roomApi, same(api));
-    expect(connection.api, isA<XiaohongshuSite>());
-    expect((connection.api as XiaohongshuSite).roomApi, same(api));
-    expect((connection.api as XiaohongshuSite).guest, same(adapter.guest));
-    expect(registry.supports(SiteIds.xiaohongshu), isTrue);
-    expect(services.danmaku.supports(SiteIds.xiaohongshu), WebViewXiaohongshuGuest.isAvailable);
-    final nativeFree = buildDanmakuRegistry(
-      PlatformDeps(http: services.http, proxy: services.proxy, cookies: services.cookies, store: services.store),
-      sites,
-    );
-    expect(
-      nativeFree.supports(SiteIds.xiaohongshu),
-      isFalse,
-      reason: 'a worker without an injected visitor keeps link playback without registering chat',
-    );
-  });
-
-  test('every platform of 3.x and IPTV is registered, adapters are kept', () async {
-    final services = await testServices();
-    addTearDown(services.close);
-    // Kick's API uses HTTP/2 on the two verified app platforms.
-    expect(services.sites.ids, [
-      for (final id in SiteIds.supported)
-        if (id != SiteIds.kick || Platform.isAndroid || Platform.isWindows) id,
-    ]);
+    expect(services.sites.ids, SiteIds.supported);
     expect(identical(services.sites.of('BiliBili '), services.sites.of(SiteIds.bilibili)), isTrue);
-  });
-
-  test('E06.3: YY lists the FLV qualities first, mobile HLS standing in (UPGRADES 6-1)', () async {
-    final services = await testServices();
-    addTearDown(services.close);
-    expect((services.sites.of(SiteIds.yy) as YySite).flvFirst, isTrue);
   });
 
   test('E06.2 c4: Twitch asks usher for the codecs the player decodes (UPGRADES 8-8)', () async {
@@ -170,75 +90,15 @@ void main() {
     );
   });
 
-  test("E06.2 c6: FC2's probe control goes to the pool its openers take from; the app's end closes it", () async {
-    final services = await testServices();
-    final fc2 = services.sites.of(SiteIds.fc2Live) as Fc2LiveSite;
-    final pool = Fc2ControlPool.of(fc2);
-    // Playback and recording each build their openers; both take from it.
-    expect(
-      [for (final opener in recipeOpeners(services.sites).whereType<Fc2RecipeOpener>()) opener.pool],
-      [same(pool)],
-    );
-    final socket = _Fc2Socket();
-    final control = await Fc2LiveControl.open(
-      Fc2LiveGrant(
-        channelId: '62996200',
-        socket: Uri.parse('wss://ws.live.fc2.com/control/channels/62996200'),
-        controlToken: 'token',
-        orz: 'orz',
-      ),
-      connector: (endpoint, {required headers, required protocols, required route, required connectTimeout}) async =>
-          socket,
-    );
-    fc2.probeControl!(control);
-    expect((pool.length, control.isClosed), (1, false));
-    await services.close();
-    expect((pool.length, control.isClosed, socket.closed), (0, true, true));
-  });
-
-  test('Kick is registered with its API transport, after CHZZK', () async {
-    final services = await testServices();
-    addTearDown(services.close);
-    final api = NoNetworkHttp();
-    final sites = buildSiteRegistry(
-      PlatformDeps(
-        http: services.http,
-        proxy: services.proxy,
-        cookies: services.cookies,
-        store: services.store,
-        kickApi: api,
-      ),
-    );
-    expect(sites.ids, SiteIds.supported.where((id) => id != SiteIds.iptv));
-    final kick = sites.of(SiteIds.kick) as KickSite;
-    expect(identical(kick.apiHttp, api), isTrue);
-    expect(identical(kick.http, services.http), isTrue);
-    expect(_originalConnection(services.danmaku, SiteIds.kick), isA<KickDanmakuConnection>());
-  });
-
-  test('danmaku: every platform with a connection, none for the blocked ones', () async {
+  test('danmaku: every kept platform has a connection', () async {
     final services = await testServices();
     addTearDown(services.close);
     final danmaku = services.danmaku;
-    final without = {
-      SiteIds.inke,
-      if (!WebViewXiaohongshuGuest.isAvailable) SiteIds.xiaohongshu,
-      SiteIds.weibo,
-      SiteIds.liveMe,
-      if (!WebViewXiaohongshuGuest.isAvailable) SiteIds.tiktok,
-      SiteIds.iptv,
-    };
-    expect(danmaku.platforms, [
-      for (final id in SiteIds.supported)
-        if (!without.contains(id)) id,
-    ]);
-    expect(
-      _originalConnection(danmaku, SiteIds.tiktok),
-      WebViewXiaohongshuGuest.isAvailable ? isA<TikTokDanmakuConnection>() : isA<EmptyDanmakuConnection>(),
-    );
-    expect(_originalConnection(danmaku, SiteIds.cc), isA<CcDanmakuConnection>());
-    expect(_originalConnection(danmaku, SiteIds.soop), isA<SoopDanmakuConnection>());
-    expect(_originalConnection(danmaku, SiteIds.niconico), isA<NiconicoDanmakuConnection>());
+    expect(danmaku.platforms, SiteIds.supported);
+    expect(_originalConnection(danmaku, SiteIds.bilibili), isA<BilibiliDanmakuConnection>());
+    expect(_originalConnection(danmaku, SiteIds.twitch), isA<TwitchDanmakuConnection>());
+    expect(_originalConnection(danmaku, SiteIds.missevan), isA<MissevanDanmakuConnection>());
+    expect(_originalConnection(danmaku, SiteIds.youtube), isA<YouTubeDanmakuConnection>());
   });
 
   test('the proxy follows the app proxy settings at every request', () async {
@@ -269,37 +129,24 @@ void main() {
     expect(engineProxyUrl(streams, 'twitch', url), 'http://10.0.0.2:1080');
     expect(engineProxyUrl(streams, 'twitch', url, private: true), '', reason: 'loopback inputs are never proxied');
     await settings.set(Settings.enableAppProxy, false);
-    expect(streams.routeFor('douyu', url), const HttpProxyRoute('10.0.0.2', 1080));
-    expect(services.proxy.routeFor('douyu', url), const DirectRoute(), reason: 'the app proxy stays its own');
+    expect(streams.routeFor('douyin', url), const HttpProxyRoute('10.0.0.2', 1080));
+    expect(services.proxy.routeFor('douyin', url), const DirectRoute(), reason: 'the app proxy stays its own');
   });
 
   test('cookies come from the sealed store and report changes', () async {
     final services = await testServices();
     addTearDown(services.close);
     final changes = services.cookies.changes.first;
-    await services.store.secrets.setCookie('douyu', 'acf_uid=1');
-    expect(await changes, 'douyu');
-    expect(services.cookies.cookieFor('douyu'), 'acf_uid=1');
-  });
-
-  test("Douyu's login: LTP0, DID and the save time beside the cookie", () async {
-    final services = await testServices();
-    addTearDown(services.close);
-    final login = StoreDouyuLogin(services.store);
-    expect(login.savedAt, isNull);
-    final at = DateTime.utc(2026, 10, 1, 12);
-    await login.saveRenewed('dy_auth=x', at);
-    expect(services.cookies.cookieFor('douyu'), 'dy_auth=x');
-    expect(login.savedAt, at);
-    await services.store.secrets.write(SecretRefs.douyuLtp0, 'ltp0');
-    expect(login.longTermKey, 'ltp0');
+    await services.store.secrets.setCookie('douyin', 'sessionid=1');
+    expect(await changes, 'douyin');
+    expect(services.cookies.cookieFor('douyin'), 'sessionid=1');
   });
 
   test('the identity move leaves other platforms alone', () async {
     final services = await testServices();
     addTearDown(services.close);
     final resolve = identityResolver(services.sites);
-    expect(await resolve(LiveRoom(platform: 'huya', roomId: '1')), isNull);
+    expect(await resolve(LiveRoom(platform: 'missevan', roomId: '1')), isNull);
   });
 
   group('Android native HTTP', () {
@@ -311,10 +158,10 @@ void main() {
       final http = AndroidNativeHttp(proxy: const FixedProxyPolicy(), channel: channel);
       expect(AndroidNativeHttp.allows(Uri.parse('https://gql.twitch.tv/gql')), isTrue);
       expect(AndroidNativeHttp.allows(Uri.parse('http://gql.twitch.tv/gql')), isFalse);
-      expect(AndroidNativeHttp.allows(Uri.parse('https://kick.com/api/v2/channels/xqc')), isTrue);
-      expect(AndroidNativeHttp.allows(Uri.parse('https://web.kick.com/api/v1/livestreams')), isFalse);
+      expect(AndroidNativeHttp.allows(Uri.parse('https://www.twitch.tv/xqc')), isFalse);
+      expect(AndroidNativeHttp.allows(Uri.parse('https://gql.twitch.tv.evil.test/gql')), isFalse);
       await expectLater(
-        http.send(LiveRequest(site: 'kick', url: Uri.parse('https://example.com/api'))),
+        http.send(LiveRequest(site: 'twitch', url: Uri.parse('https://example.com/api'))),
         throwsA(isA<TransportFailure>()),
       );
     });
@@ -370,21 +217,9 @@ void main() {
       expect(danmakuHandshake(plain: true), isNotNull);
     });
 
-    test('SOOP, YY and FC2 keep their own handshake; the other 21 sockets take the generic one', () {
-      expect(genericDanmakuHandshakeSites, hasLength(21));
-      expect(genericDanmakuHandshakeSites, contains(SiteIds.cc));
-      expect(
-        genericDanmakuHandshakeSites,
-        isNot(anyOf(contains(SiteIds.soop), contains(SiteIds.yy), contains(SiteIds.fc2Live))),
-      );
-      // No socket of ours to shake hands on.
-      for (final site in [
-        SiteIds.kuaishou,
-        SiteIds.niconico,
-        SiteIds.youtube,
-        SiteIds.steamBroadcast,
-        SiteIds.baiduLive,
-      ]) {
+    test('the four dart:io sockets take the generic handshake; YouTube does not', () {
+      expect(genericDanmakuHandshakeSites, {SiteIds.bilibili, SiteIds.douyin, SiteIds.twitch, SiteIds.missevan});
+      for (final site in [SiteIds.youtube]) {
         expect(genericDanmakuHandshakeSites, isNot(contains(site)), reason: site);
       }
     });

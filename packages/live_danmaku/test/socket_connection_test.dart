@@ -94,7 +94,7 @@ final class _Platform extends DanmakuSocketConnection<DanmakuSocketTarget> {
     this.readyOnOpen = true,
     this.slowDecode = false,
     this.joinTimeoutNotice,
-  }) : super(site: SiteIds.douyu, connector: connector.call);
+  }) : super(site: SiteIds.bilibili, connector: connector.call);
 
   final bool readyOnOpen;
   final bool slowDecode;
@@ -186,7 +186,7 @@ final Uri _primary = Uri.parse('wss://primary.example/ws');
 final Uri _backup = Uri.parse('wss://backup.example/ws');
 final DanmakuSocketTarget _target = DanmakuSocketTarget(
   endpoints: [_primary, _backup],
-  headers: const {'Origin': 'https://www.douyu.com'},
+  headers: const {'Origin': 'https://live.bilibili.com'},
   protocols: const ['chat'],
 );
 
@@ -253,7 +253,7 @@ void main() {
     expect(connection.isConnected, isTrue);
     expect(connection.heartbeatInterval, const Duration(milliseconds: 15));
     expect(connector.endpoints, [_primary]);
-    expect(connector.headers.single, {'Origin': 'https://www.douyu.com'});
+    expect(connector.headers.single, {'Origin': 'https://live.bilibili.com'});
     expect(connector.protocols.single, ['chat']);
 
     final channel = connector.channels.single;
@@ -322,7 +322,7 @@ void main() {
     await connection.close();
   });
 
-  test('a join timeout with a notice reports it, then the socket reports its own (3.x YY)', () async {
+  test('a join timeout with a notice reports it, then the socket reports its own (3.x)', () async {
     final connector = _Connector();
     final connection = _Platform(
       policy: const DanmakuSocketPolicy(
@@ -386,7 +386,7 @@ void main() {
     expect(events.whereType<DanmakuReady>().length, greaterThanOrEqualTo(3), reason: '3.x reported every reopen');
   });
 
-  test('the reconnect notice can carry the last failure (3.x YY)', () async {
+  test('the reconnect notice can carry the last failure (3.x)', () async {
     final connector = _Connector(make: () => _FakeChannel(closeCode: 1008, closeReason: 'policy'));
     final connection = _Platform(
       policy: const DanmakuSocketPolicy(heartbeatInterval: Duration.zero),
@@ -647,7 +647,7 @@ void main() {
       "Connection to 'https://primary.example:0/ws#' was not upgraded to websocket",
       403,
     );
-    const renewed = {'Origin': 'https://www.douyu.com', 'Cookie': 'session=new'};
+    const renewed = {'Origin': 'https://live.bilibili.com', 'Cookie': 'session=new'};
 
     test('a refused handshake is reported; renewed headers go with the next one, after the backoff', () async {
       final connector = _Connector(failures: [refused]);
@@ -838,7 +838,7 @@ void main() {
 
 /// [_Platform] on `dart:io`'s WebSocket.
 final class _RealPlatform extends DanmakuSocketConnection<DanmakuSocketTarget> {
-  new({required super.policy}) : super(site: SiteIds.douyu);
+  new({required super.policy}) : super(site: SiteIds.bilibili);
 
   @override
   Future<DanmakuSocketTarget> target(DanmakuSocketTarget args, DanmakuRun run) async => args;

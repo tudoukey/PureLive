@@ -43,9 +43,9 @@ void main() {
     final store = await memoryStore(now: () => _now);
     addTearDown(store.close);
     final a = _room('a');
-    final b = _room('b', platform: 'huya');
-    final c = _room('c', platform: 'douyu');
-    final d = _room('d', platform: 'soop');
+    final b = _room('b', platform: 'youtube');
+    final c = _room('c', platform: 'douyin');
+    final d = _room('d', platform: 'youtube');
     expect(await store.roomTools.associate(a, b), isTrue);
     expect(await store.roomTools.associate(c, d), isTrue);
     expect(await store.roomTools.associate(a, c), isTrue);
@@ -156,7 +156,7 @@ void main() {
     addTearDown(source.close);
     addTearDown(target.close);
     final a = _room('a');
-    final b = _room('b', platform: 'huya');
+    final b = _room('b', platform: 'youtube');
     await source.roomTools.setNote(a, 'Remote');
     await source.roomTools.associate(a, b);
     await source.roomTools.setUserMark(

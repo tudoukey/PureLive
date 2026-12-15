@@ -30,7 +30,7 @@ void main() {
     expect(played.total, const Duration(milliseconds: 900));
 
     // A failure ends when it failed.
-    final failing = OpenTiming(site: 'douyu', startup: null, sink: (_) {});
+    final failing = OpenTiming(site: 'bilibili', startup: null, sink: (_) {});
     wait(100);
     failing.mark(OpenTiming.engineReady);
     wait(250);

@@ -9,20 +9,20 @@
   - `search_capability.dart`：各平台的搜索能力表 `SearchCapabilities`（能不能搜到未开播、能不能翻页、有没有主播搜索、网页搜索）、`webSearchUrl`、说明文字。
   - `search_ranking.dart`：四种排序和“包含未开播”。
   - `search_history.dart`：搜索历史（meta `search.history`，20 条）。
-  - `search_scope.dart` 的数据部分：`SearchScopeStore`（“全部”里去掉的平台，meta `search.allExcluded`）、`overseasPlatforms`（海外 15 个平台）。
+  - `search_scope.dart` 的数据部分：`SearchScopeStore`（“全部”里去掉的平台，meta `search.allExcluded`）、`overseasPlatforms`（海外 3 个平台）。
   - `search_view.dart`、`web_search_view.dart` 里和逻辑有关的部分：链接识别（`LinkParser`）、网页搜索的参数校验（`WebSearchRequest.parse`）、网页里认出直播间（`_pageShown`）。
   - `search_page.dart`：路由 `/search`、`/web_search` 分给两个视图，参数是字符串时作为初始关键词。
 - 不包括（归哪里）：
   - 搜索页、网页搜索页**长什么样**（搜索框、平台条、筛选栏、搜索范围面板、骨架、空状态、直播间提示条）→ [A09.7 搜索](../../A-界面设计/A09-浏览界面/A09.7-搜索/README.md)、[A09.8 网页搜索](../../A-界面设计/A09-浏览界面/A09.8-网页搜索/README.md)；`search_widgets.dart` 和 `search_scope.dart` 的面板是界面，归 A09。
   - 各平台的 `searchRooms`、`searchAnchors`、`LiveSearchPaginationPolicy`、`LiveCancellableSearch` → [E 直播平台](../../E-直播平台/README.md)；链接解析 `LinkParser` → [E04](../../E-直播平台/E04-链接解析和分享口令/README.md)。
-  - 应用内网页 `shared/in_app_web.dart`（flutter_inappwebview、Windows 的 WebView2 检查）→ O03.1；卡片和卡片对话框 → A09.1；Picarto 卡片显示简介 → [A09.11](../../A-界面设计/A09-浏览界面/A09.11-Picarto搜索卡片简介/README.md)。
+  - 应用内网页 `shared/in_app_web.dart`（flutter_inappwebview、Windows 的 WebView2 检查）→ O03.1；卡片和卡片对话框 → A09.1； 卡片显示简介 → 。
   - 分享、剪贴板口令自动识别 → O03（搜索页只在点“粘贴”时读剪贴板）。
 
 ## 现状：做到哪、怎么工作的
 
 - 用户看得到的：
   - 平台条：“全部”+ 平台显示里的平台（页面打开时取一次快照，3.x 同）。“全部”可以在搜索范围面板里去掉一些平台（例如没有代理时去掉海外平台），记住在 meta 里；至少留一个。海外平台失败时横幅建议开代理（M13.16）。
-  - 两种模式：直播间（所有能搜的平台）、主播（哔哩哔哩、斗鱼、虎牙、快手、网易 CC、YY、AcFun 7 个有主播搜索的平台；结果是头像、名字、平台、直播状态，点了进房）。选了不支持的平台时说明。
+  - 两种模式：直播间（所有能搜的平台）、主播（哔哩哔哩 7 个有主播搜索的平台；结果是头像、名字、平台、直播状态，点了进房）。选了不支持的平台时说明。
   - 搜索：同时最多 12 个平台，每个平台每页 12 秒超时，先回来的先显示，“还有 N 个平台在搜索…”；跨平台按房间身份去重；滑到底（距底 480）自动加载下一页，平台不能翻页、本页失败、本页为空就停，连续 2 页没有新结果也停，按关键词决定能不能翻页（YouTube 等）。换平台、换模式、换范围时取消旧请求并重搜输入框里的词。
   - 筛选和排序：“包含未开播”（关掉时能播的回放保留）；综合（直播 > 回放 > 其余）、平台优先、观众（按“优先实时在线”设置）、粉丝。设置变了重排。
   - 部分平台失败：横幅写平台名，可重试、去网页搜索、关掉；全部失败是错误样式加“重试”。
@@ -40,7 +40,7 @@ SearchModel（search_model.dart:61）
      _searchBounded（:398）：最多 12 个并发，每个 _searchSite（:448）12 秒超时
      每批回来：_rawRooms[_roomKey] = room（去重）→ _canLoadAnother（:426）→ _apply（:488，排序筛选）→ 通知
   loadMore（:298）：只请求还能翻页的平台
-  TwitCasting 关键词超过 100 字先截（_queryFor :480）
+   关键词超过 100 字先截（_queryFor :480）
 WebSearchView（web_search_view.dart:65）
   WebSearchRequest.parse（:32，3.x 的 {url, platform} 参数，只认 http(s)、不带用户信息）
   InAppWeb 每显示一页 → _pageShown（:111）→ LinkParser → WebSearchRoomBar → _enter（进房，返回回到网页）
@@ -48,9 +48,9 @@ WebSearchView（web_search_view.dart:65）
 
 - 完成度（和 3.x 对照）：
   - 一致的：“全部”和单个平台、12 个并发和 12 秒、先回来先显示、各自翻页和停止条件、480 像素、`LiveSearchPaginationPolicy`、跨平台去重、“包含未开播”、四种排序、观众口径跟设置、部分失败横幅、空关键词提示、回车和按钮同一帧只搜一次、网页搜索认出直播间后问是否进入（3.x 也是应用内 WebView）。
-  - 确认过的改动：能力表按平台层核对（YY、TwitCasting 只搜直播中，升级 A-5；YouTube 可翻页，23-2；I05.1 问题 1、2）；说明文字重写（问题 3）；回放不算未开播（问题 4）；TwitCasting 超长关键词（问题 5）；粘贴链接进房（问题 6）；网页搜索地址去跟踪参数（问题 8）；主播搜索、搜索历史、粘贴按钮、骨架、平台标志（I05.1 界面改进）；“全部”的搜索范围和海外平台建议（M13.16，A09.7 X3）；网页搜索的提示条（A09.8）。
+  - 确认过的改动：能力表按平台层核对（ 只搜直播中，升级 A-5；YouTube 可翻页，23-2；I05.1 问题 1、2）；说明文字重写（问题 3）；回放不算未开播（问题 4）； 超长关键词（问题 5）；粘贴链接进房（问题 6）；网页搜索地址去跟踪参数（问题 8）；主播搜索、搜索历史、粘贴按钮、骨架、平台标志（I05.1 界面改进）；“全部”的搜索范围和海外平台建议（M13.16，A09.7 X3）；网页搜索的提示条（A09.8）。
   - 和 I05.1 当时不同的：I05.1 时没有 WebView 插件，网页搜索走系统浏览器；O03.1 加了 `flutter_inappwebview` 后接回应用内网页（3.x 的做法），A09.8 定了提示条的样子。
-  - 还缺：卡片上显示 Picarto 简介（升级 11-5，A09.11 未开始）。
+  - 还缺：卡片上显示 简介（升级 11-5， 未开始）。
 
 ## 代码地图
 
@@ -75,7 +75,7 @@ WebSearchView（web_search_view.dart:65）
 
 ## 3.x 基线
 
-- `~/ref/v3ref/lib/modules/search/`（`git show v3.2.11:lib/modules/search/...`，10 个文件 2331 行）：`search_controller.dart`（654：Windows 每次打开查 WebView2 `:146-175`、`:616-630`；网页搜索地址带跟踪参数 `:100-142`；不认链接 `:176-198`；说明文字拼成一大段 `:440-498`；每次比较读设置 `:500-508`）、`search_page.dart`（370）、`search_capability.dart`（164：YY、TwitCasting 标错 `:129-135`，YouTube 只能精确查 `:64-68`）、`search_platform_strip.dart`（105）、`search_ranking.dart`（69：只认 `isLiveNow` `:18`、`:52`）、`web_search_controller.dart`（550）、`web_search_page.dart`（215）、`web_search_room_parser.dart`（186）。
+- `~/ref/v3ref/lib/modules/search/`（`git show v3.2.11:lib/modules/search/...`，10 个文件 2331 行）：`search_controller.dart`（654：Windows 每次打开查 WebView2 `:146-175`、`:616-630`；网页搜索地址带跟踪参数 `:100-142`；不认链接 `:176-198`；说明文字拼成一大段 `:440-498`；每次比较读设置 `:500-508`）、`search_page.dart`（370）、`search_capability.dart`（164： 标错 `:129-135`，YouTube 只能精确查 `:64-68`）、`search_platform_strip.dart`（105）、`search_ranking.dart`（69：只认 `isLiveNow:18`、`:52`）、`web_search_controller.dart`（550）、`web_search_page.dart`（215）、`web_search_room_parser.dart`（186）。
 - 3.x 搜索页不存任何数据（没有历史、没有范围），没有要迁移的。
 - 必须保留的操作习惯（[specs/UI.md](../../specs/UI.md) 附录 A）：第 14 条（结果卡片长按或右键 = 操作菜单）；第 7 条的 Esc 返回（`search_test.dart:908`）。
 
@@ -84,8 +84,6 @@ WebSearchView（web_search_view.dart:65）
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
 | 搜索历史和“全部”的搜索范围存在 meta 里，不进备份 | `search_history.dart:18`、`search_scope.dart:41` | 换手机恢复备份后历史和范围没了 | 没有任务；要进备份需要 J03 的备份带上这两个键（新想法进 V01） |
-| TwitCasting 超过 100 字的关键词在页面里截断，平台层没有自己截 | `search_model.dart:480-481` | 平台层改了以后这里是多余的 | 等 E03.4 改；不单独开任务 |
-| Picarto 卡片上不显示简介（升级 11-5 只做了一半：标题是频道名、对话框里有简介） | `packages/live_ui` 的 `RoomCardData` 没有简介字段 | 搜 Picarto 时卡片第二行没有频道简介 | [A09.11](../../A-界面设计/A09-浏览界面/A09.11-Picarto搜索卡片简介/README.md)（未开始，先改卡片设计） |
 | I05.1 记录里的 `search_cards.dart`、`search_room_sheet.dart` 已没有（卡片和对话框共用 `shared/rooms/`）；记录说网页搜索用系统浏览器，现在是应用内网页；测试数（12）已变成 27 + 4 | [I05.1 记录](I05.1-搜索/record.md) | 只是记录过时 | I05.1 README 已注明 |
 | 网页搜索（F-SRC-04）没有真机结果；I05.1 登记“完成”，记录写“本次没装机”，S02.3 看过关键词搜索 | 功能清点 F-SRC-04 | 应用内网页认出直播间、返回回到网页没有在 K90 上走过 | [S02.6](../../S-质量和验证/S02-真机验证/S02.6-K90补验/README.md) 第 3 阶段（已列） |
 
@@ -105,7 +103,6 @@ WebSearchView（web_search_view.dart:65）
 本子分类没有未完成的任务。
 
 1. S02.6 第 3 阶段验证网页搜索（F-SRC-04）。
-2. A09.11 改卡片设计后显示 Picarto 简介。
 3. 新想法（搜索历史进备份、按分区搜索）写进 [V01](../../V-需求和反馈/V01-新功能提议/README.md)。
 
 <!-- docs:生成开始（下面由 tools/docs/docs.py 根据 docs/tasks.toml 生成，不要手改） -->

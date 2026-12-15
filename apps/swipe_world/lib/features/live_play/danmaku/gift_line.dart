@@ -21,7 +21,7 @@ export 'package:swipe_world/shared/danmaku/gift_words.dart';
 
 /// What the gift line needs of the room besides the message: the platform,
 /// whose colour marks a precious gift (G3), and the streamer, who is not
-/// named as the receiver of every gift (Douyu names them on each).
+/// named as the receiver of every gift.
 @immutable
 final class GiftLineRoom {
   /// Creates the facts.
@@ -148,7 +148,7 @@ class GiftLine extends StatelessWidget {
     final secondary = body?.copyWith(color: scheme.onSurfaceVariant);
     final named = body?.emphasis.copyWith(color: giftInk);
     final name = showName ? message.userName.trim() : '';
-    final notes = gift == null ? const <String>[] : [?giftValueText(gift, inYuan: valueInYuan), ...giftNotes(gift)];
+    final notes = gift == null ? const <String>[] : [?giftValueText(gift, inYuan: valueInYuan)];
     final count = gift == null ? '' : giftCountText(gift);
     final words = Text.rich(
       key: const ValueKey('live-play-gift-text'),

@@ -43,7 +43,7 @@ final class RoomPlaybackPreferences {
   /// Pending durable writes, including fire-and-forget playback observations.
   Future<void> get drained => _pending;
 
-  /// Opaque identity; IPTV identifiers can themselves contain private URLs.
+  /// Opaque identity; Identifiers can themselves contain private URLs.
   static String roomKey(LiveRoom room) => _digest(room.identityKey);
 
   /// Uses the documented selection id, never the request-bearing data field.

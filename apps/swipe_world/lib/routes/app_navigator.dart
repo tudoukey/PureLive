@@ -27,7 +27,6 @@ typedef ToastPresenter = void Function(String message);
 abstract final class AppNavigator {
   static GoRouter? _router;
   static bool _openingLiveRoom = false;
-  static bool _openingOfficialCategory = false;
 
   /// App-owned foreground interruption port; each window isolate has its own.
   /// Features request navigation without importing another playback feature.
@@ -83,30 +82,12 @@ abstract final class AppNavigator {
     return await router.routerDelegate.popRoute();
   }
 
-  /// Opens the rooms of [category] on [site] (3.x `toCategoryDetail`). CC's
-  /// official entries are web pages and open in the browser.
+  /// Opens the rooms of [category] on [site] (3.x `toCategoryDetail`).
   static Future<void> toCategoryDetail({
     required LiveSite site,
     required LiveArea category,
     bool waitForReturn = false,
   }) async {
-    if (CcApi.isOfficialEntry(category)) {
-      if (_openingOfficialCategory) return;
-      final uri = site.id == SiteIds.cc ? CcApi.officialEntryUri(category) : null;
-      if (uri == null) {
-        toast(i18n('external_browser_not_opened'));
-        return;
-      }
-      _openingOfficialCategory = true;
-      try {
-        if (!await openExternal(uri)) toast(i18n('external_browser_not_opened'));
-      } on Object {
-        toast(i18n('external_browser_not_opened'));
-      } finally {
-        _openingOfficialCategory = false;
-      }
-      return;
-    }
     final visit = toNamed<void>(RoutePath.kAreaRooms, arguments: [site, category]);
     if (waitForReturn) {
       await visit;

@@ -8,7 +8,7 @@
 
 - 包括：
   - **核验和失效**：启动 1 秒后核验哔哩哔哩（`apps/swipe_world/lib/app/startup.dart:85-90`、`verifyBilibiliLogin` `:116-131`）；账号列表打开时核验（`features/account/account_list_view.dart:62` 的 `_check`）；直播间里按打码昵称判断“登录可能失效”（`features/live_play/logic/room_controller.dart` 的 `nameHint` `:265-276`，阈值 `maskedChatsForExpiredLogin = 3` `:259`）。
-  - **凭据交给使用方**：`StoreCookieVault`（`app/platforms.dart:52`，`cookieFor` + `cookieChanges`）→ 各平台适配器（`buildSiteRegistry` `app/platforms.dart:137-160`：哔哩哔哩带 `storedUid`、斗鱼带 `StoreDouyuLogin` 和强制续期、虎牙、抖音、快手、SOOP、YY、Twitch）；哔哩哔哩弹幕的 uid（`BilibiliApi.danmakuUid`，`bilibili_site.dart:511`、`:531`）；斗鱼取流前按需续期（`DouyuSite._renew`，`douyu_site.dart:472-491`）。
+  - **凭据交给使用方**：`StoreCookieVault`（`app/platforms.dart:52`，`cookieFor` + `cookieChanges`）→ 各平台适配器（`buildSiteRegistryapp/platforms.dart:137-160`：哔哩哔哩带 `storedUid`带 和强制续期、抖音、Twitch）；哔哩哔哩弹幕的 uid（`BilibiliApi.danmakuUid`，`bilibili_site.dart:511`、`:531`）；取流前按需续期。
   - **登录变化后的直播间**：`room_controller.dart:281` 的 `_onLoginChanged`：哔哩哔哩的登录变了（登录、退出、续期），重新取房间详情拿新的弹幕凭据、重连弹幕，名字按新的登录显示。
   - **加密存储的真机验证**（K02.1）：Keystore 加密、杀掉重开、重装后解不开的提示。
 - 不包括（归哪里）：
@@ -29,7 +29,7 @@
 ```text
 SecretStore（J02）── cookieFor / cookieChanges ──▶ StoreCookieVault（platforms.dart:52）
    ├─▶ 平台适配器：每次请求读 cookieFor(平台)；哔哩哔哩的会话按 Cookie 重建，uid = 核验过的 uid 或设置 bilibiliUid
-   ├─▶ 斗鱼：DouyuSite._renew（取流前，按保存时间判断要不要续期；强制续期开关）→ StoreDouyuLogin.saveRenewed 写回 Cookie 和时间
+   ├─▶ ：DouyuSite._renew（取流前，按保存时间判断要不要续期；强制续期开关）→ StoreDouyuLogin.saveRenewed 写回 Cookie 和时间
    └─▶ 打开着的直播间：cookieChanges.listen → _onLoginChanged（room_controller.dart:281）→ getRoomDetail 拿新 danmakuData → _syncDanmaku(force)
 启动：AppStartup.start（startup.dart:70）→ 1 秒后 LegacyReloginNotice.showOnce + verifyBilibiliLogin
    verify → 记 uid；NeedsLogin（且 Cookie 期间没变）→ 提示并 signOut；其他错误 → 提示核验失败
@@ -48,7 +48,6 @@ SecretStore（J02）── cookieFor / cookieChanges ──▶ StoreCookieVault�
 | `apps/swipe_world/lib/features/account/account_list_view.dart` | `_check`（`:62`，打开列表时核验；失效时退出并提示） |
 | `apps/swipe_world/lib/features/live_play/logic/room_controller.dart` | `ChatNameHint`（`:67`）、`maskedChatsForExpiredLogin`（`:259`）、`nameHint`（`:265`）、`_signedIn`（`:276`）、`_onLoginChanged`（`:281`）、订阅 `cookieChanges`（`:309`） |
 | `packages/live_core/lib/src/sites/bilibili/bilibili_site.dart` | `_login`（`:78`，读 Cookie 并清理）、弹幕 uid（`:511`、`:531`、`:540`） |
-| `packages/live_core/lib/src/sites/douyu/douyu_site.dart` | 构造参数 `forceRenewal`（`:76`）、`_renew`（`:472`）、`renewSession`（`:499`） |
 | `packages/live_core/lib/src/sites/twitch/twitch_site.dart` | `cookieRefusals`（`:196`，E06.1）、`_chat`（`:209`，聊天身份） |
 
 测试：
@@ -63,7 +62,6 @@ SecretStore（J02）── cookieFor / cookieChanges ──▶ StoreCookieVault�
 
 - `git show v3.2.11:lib/common/services/settings/bilibili_account_service.dart`：启动后 1 秒（`initialLoadDelay` `:18`、`:52`）`loadUserInfo`，-101 时 `logout`（`:107`、`:152-173`），退出时清掉 WebView 的全部 Cookie（`:200`）；记下 uid 给弹幕用。
 - Cookie 明文存在设置 box 里（`cookie_settings_controller.dart:10-35`）；没有加密，所以也没有“解不开”的情况。
-- 斗鱼续期：`lib/modules/account/douyu/douyu_cookie_controller.dart` 和平台层；3.x 没有“登录后强制续期”。
 - 必须保留：启动核验的时机和失效时的退出；`bilibiliUid` 的含义（弹幕 uid 的后备）。
 
 ## 已知问题和限制
@@ -72,7 +70,7 @@ SecretStore（J02）── cookieFor / cookieChanges ──▶ StoreCookieVault�
 |---|---|---|---|
 | Keystore 加密、杀掉重开仍登录、重装后解不开的提示都没在真机上看过 | `platform/secret_cipher.dart:20`；`account_state.dart` 的 `unreadable` 状态 | 不知道 K90（HyperOS）上 Keystore 是否正常；也没人见过“无法在本机读取”的样子 | [K02.1](K02.1-Cookie和密码加密存储验证/README.md) |
 | 保存时 Keystore 出错没有提示（编辑框只有 `finally`，`cookie_editor.dart:234-239`）；扫码登录保存出错时停在“核验中”（`bilibili_qr_login.dart:136-161`）；退出哔哩哔哩不清 WebView 的 Cookie（3.x 清，`bilibili_account_service.dart:200`） | `features/account/` | 少见机型上用户以为存上了；扫码页卡住；退出后网页里仍登录 | [K02.2](K02.2-加密存储失败时提示/README.md)（2026-10-07 登记，第二档，小） |
-| 只核验哔哩哔哩和抖音；其他平台的 Cookie 失效没有任何提示，直到用户发现画质变低或搜不到 | `account_platforms.dart` 的 `check` | 斗鱼按保存时间推算到期；虎牙、快手、YY、SOOP 无从判断 | 照 3.x；Twitch 的被拒提示 → E06.2 |
+| 只核验哔哩哔哩和抖音；其他平台的 Cookie 失效没有任何提示，直到用户发现画质变低或搜不到 | `account_platforms.dart` 的 `check` | 按保存时间推算到期； 无从判断 | 照 3.x；Twitch 的被拒提示 → E06.2 |
 | 直播间“登录可能失效”的判断只看打码昵称个数（3 条打码且没有完整名字） | `room_controller.dart:259-276` | 弹幕很少的房间可能一直不提示；平台改打码规则会误报 | 照 D02.1 的设计；有反馈再调阈值 |
 
 ## 相关决定和规范
@@ -89,7 +87,7 @@ SecretStore（J02）── cookieFor / cookieChanges ──▶ StoreCookieVault�
 1. **K02.1**（第二档，小）：真机验证加密存储和三种状态（正常、杀掉重开、重装后解不开），顺带看保存失败。
 2. **K02.2**（第二档，小）：加密存储失败时提示、扫码登录出错不再卡在“核验中”、退出哔哩哔哩时清网页 Cookie。
 3. E06.2 的“Twitch”阶段：Cookie 被拒时直播间提示一次。
-4. 以后：其他平台的失效检测（例如虎牙、快手请求时回登录错误时提示）要先有平台层的错误分类，进 V01 提议或 E 组任务。
+4. 以后：其他平台的失效检测要先有平台层的错误分类，进 V01 提议或 E 组任务。
 
 <!-- docs:生成开始（下面由 tools/docs/docs.py 根据 docs/tasks.toml 生成，不要手改） -->
 

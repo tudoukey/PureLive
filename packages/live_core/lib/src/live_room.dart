@@ -89,52 +89,6 @@ enum FollowGroup {
   offline,
 }
 
-/// Catch-up (time-shift) playback of an IPTV channel.
-@immutable
-final class CatchUp {
-  /// Creates the catch-up state.
-  const new({
-    this.url,
-    this.active = false,
-    this.start,
-    this.end,
-    this.mode,
-    this.source,
-    this.days,
-    this.correctionHours,
-  });
-
-  /// Time-shifted stream URL of the programme being played, if any.
-  final String? url;
-
-  /// Whether a time-shifted programme is playing.
-  final bool active;
-
-  /// Start of the played interval, epoch milliseconds.
-  final int? start;
-
-  /// End of the played interval, epoch milliseconds.
-  final int? end;
-
-  /// The playlist provider's catch-up mode (`default`, `append`, `shift`...).
-  final String? mode;
-
-  /// The provider's URL template or query.
-  final String? source;
-
-  /// How many days the provider keeps.
-  final double? days;
-
-  /// Correction for the provider's timestamps, in hours.
-  final double? correctionHours;
-
-  /// Whether a time-shifted programme is playing (flag or URL present).
-  bool get isActive => active || (url?.trim().isNotEmpty ?? false);
-
-  /// The provider settings without the played interval (back to live).
-  CatchUp withoutInterval() => CatchUp(mode: mode, source: source, days: days, correctionHours: correctionHours);
-}
-
 /// A live room: what lists show, what the room page loads, and what is
 /// stored for follows and history (3.x's `LiveRoom`).
 ///
@@ -148,8 +102,7 @@ final class CatchUp {
 /// "not in this response": [mergeFrom] keeps the stored value then.
 ///
 /// Placeholders: an adapter that does not get the real [nick], [title] or
-/// [cover] leaves it empty, never fills in a stand-in such as "JD Live" or
-/// "Steam Broadcast". [mergeFrom] keeps a stored value only against an empty
+/// [cover] leaves it empty, never fills in a stand-in platform name. [mergeFrom] keeps a stored value only against an empty
 /// one, so a stand-in would overwrite the name a follow stored. The UI shows
 /// the platform's name for an empty [nick] ([displayNick]).
 @immutable
@@ -157,7 +110,7 @@ final class LiveRoom {
   /// Creates a room. [platform] is lower-cased, [roomId] trimmed and
   /// [startedAt] converted to UTC; [title], [nick], [introduction] and
   /// [notice] lose invisible placeholder characters
-  /// ([stripInvisiblePlaceholders], such as Kuaishou's U+FFFC).
+  /// ([stripInvisiblePlaceholders], such as U+FFFC).
   new({
     String? roomId,
     String? platform,
@@ -186,10 +139,6 @@ final class LiveRoom {
     this.broadcastInfo,
     this.data,
     this.danmakuData,
-    this.epgId,
-    this.currentProgramme,
-    this.currentProgrammeDescription,
-    this.catchUp = const CatchUp(),
     Map<String, String> httpHeaders = const {},
     this.lastWatchedAt,
     List<String> tagIds = const [],
@@ -213,24 +162,16 @@ final class LiveRoom {
   ///   `isRecord` booleans; with it, the index is authoritative (a stale
   ///   `status: true` once kept an ended room painted as live).
   /// - `isRecord: true` means [LiveStatus.replay].
-  /// - Earlier builds stored Huya's popularity (URI 8006) as concurrent
-  ///   viewers; it is moved back to [popularity].
   /// - `startedAt` (ISO 8601, or epoch milliseconds) and `restriction` (a
   ///   [LiveRestriction] name) are v4 keys; a record without them has
   ///   neither.
   factory fromJson(Map<String, Object?> json) {
     String? text(String key) => json[key]?.toString();
     final platform = text('platform') ?? 'UNKNOWN';
-    var watching = text('watching') ?? '0';
-    var metric = AudienceMetricType.values.where((value) => value.name == json['audienceMetricType']).firstOrNull;
-    var popularity = text('popularity') ?? '';
-    var online = text('onlineViewers') ?? '';
-    if (platform.trim().toLowerCase() == 'huya' && hasExplicitAudienceValue(online)) {
-      if (!hasAudienceValue(popularity)) popularity = online;
-      online = '';
-      metric = AudienceMetricType.popularity;
-      watching = popularity;
-    }
+    final watching = text('watching') ?? '0';
+    final metric = AudienceMetricType.values.where((value) => value.name == json['audienceMetricType']).firstOrNull;
+    final popularity = text('popularity') ?? '';
+    final online = text('onlineViewers') ?? '';
     final headers = json['httpHeaders'];
     final tags = json['tagIds'];
     final watched = json['lastWatchedAt'];
@@ -258,19 +199,6 @@ final class LiveRoom {
       restriction: json['restriction'] == null ? null : LiveRestriction.fromName(json['restriction']),
       notice: text('notice') ?? '',
       introduction: text('introduction') ?? '',
-      epgId: text('epgId') ?? '',
-      currentProgramme: text('currentProgramme') ?? '',
-      currentProgrammeDescription: text('currentProgrammeDescription') ?? '',
-      catchUp: CatchUp(
-        url: text('catchUpUrl'),
-        active: json['isCatchUp'] == true,
-        start: _int(json['catchUpStart']),
-        end: _int(json['catchUpEnd']),
-        mode: text('catchUpMode'),
-        source: text('catchUpSource'),
-        days: _finiteDouble(json['catchUpDays']),
-        correctionHours: _finiteDouble(json['catchUpCorrectionHours']),
-      ),
       httpHeaders: headers is Map ? HttpHeaderPolicy.normalize(headers) : const {},
       lastWatchedAt: watched is num ? watched.toInt() : null,
       tagIds: tags is List ? [for (final tag in tags) '$tag'] : const [],
@@ -367,19 +295,7 @@ final class LiveRoom {
   /// Platform data needed to connect danmaku; never stored.
   final Object? danmakuData;
 
-  /// IPTV: guide channel id.
-  final String? epgId;
-
-  /// IPTV: programme on air.
-  final String? currentProgramme;
-
-  /// IPTV: description of the programme on air.
-  final String? currentProgrammeDescription;
-
-  /// IPTV: catch-up playback.
-  final CatchUp catchUp;
-
-  /// IPTV: headers the channel's media requests need, normalized.
+  /// Headers the room's media requests need, normalized.
   final Map<String, String> httpHeaders;
 
   /// Last time this room was watched, epoch milliseconds (history).
@@ -458,16 +374,13 @@ final class LiveRoom {
   /// Playing a recording or replay (3.x's `isRecord`).
   bool get isRecord => effectiveLiveStatus == LiveStatus.replay;
 
-  /// IPTV: a time-shifted programme is playing.
-  bool get isCatchUpActive => catchUp.isActive;
-
   /// The audience metric meaning, falling back to the platform's usual one.
   AudienceMetricType get effectiveAudienceMetricType {
     final given = audienceMetricType;
     if (given != null && given != AudienceMetricType.unknown) return given;
     return switch (platform) {
-      'bilibili' || 'douyu' || 'huya' || 'cc' || 'yy' || 'missevan' => AudienceMetricType.popularity,
-      'kuaishou' || 'twitch' || 'soop' => AudienceMetricType.onlineViewers,
+      'bilibili' || 'missevan' => AudienceMetricType.popularity,
+      'twitch' => AudienceMetricType.onlineViewers,
       'douyin' => AudienceMetricType.totalViewers,
       _ => AudienceMetricType.unknown,
     };
@@ -607,7 +520,7 @@ final class LiveRoom {
   /// Responses are sparse: an omitted state, title or audience means "not in
   /// this response", not "offline" or "erase". An empty name, title or cover
   /// keeps the stored one (adapters leave them empty instead of writing a
-  /// placeholder). Tags stay local; IPTV headers come from the playlist.
+  /// placeholder). Tags stay local.
   /// Rooms of another identity are ignored.
   ///
   /// [startedAt] and [restriction] describe one broadcast. The incoming value
@@ -673,20 +586,7 @@ final class LiveRoom {
       broadcastInfo: incoming.broadcastInfo ?? (sameBroadcast ? broadcastInfo : null),
       data: incoming.data ?? (sameBroadcast ? data : null),
       danmakuData: incoming.danmakuData ?? (sameBroadcast ? danmakuData : null),
-      epgId: preferNullable(incoming.epgId, epgId),
-      currentProgramme: preferNullable(incoming.currentProgramme, currentProgramme),
-      currentProgrammeDescription: preferNullable(incoming.currentProgrammeDescription, currentProgrammeDescription),
-      catchUp: CatchUp(
-        url: preferNullable(incoming.catchUp.url, catchUp.url),
-        active: incoming.catchUp.active,
-        start: incoming.catchUp.start ?? catchUp.start,
-        end: incoming.catchUp.end ?? catchUp.end,
-        mode: preferNullable(incoming.catchUp.mode, catchUp.mode),
-        source: preferNullable(incoming.catchUp.source, catchUp.source),
-        days: incoming.catchUp.days ?? catchUp.days,
-        correctionHours: incoming.catchUp.correctionHours ?? catchUp.correctionHours,
-      ),
-      httpHeaders: incoming.platform == 'iptv' ? incoming.httpHeaders : httpHeaders,
+      httpHeaders: incoming.httpHeaders.isNotEmpty ? incoming.httpHeaders : httpHeaders,
       lastWatchedAt: incoming.lastWatchedAt ?? lastWatchedAt,
       tagIds: tagIds,
     );
@@ -698,15 +598,11 @@ final class LiveRoom {
   LiveRoom pendingAfterError() =>
       copyWith(liveStatus: LiveStatus.unknown, watching: watching.trim() == '0' ? '' : watching);
 
-  /// Back to the live stream: the played catch-up interval is removed as one
-  /// snapshot, so a later guide render never highlights a retired programme.
-  LiveRoom withoutCatchUp() => copyWith(catchUp: catchUp.withoutInterval());
-
   /// Title, area, name, avatar and cover from [detail] where this room has
   /// none (blank counts as none). [detail] is the card the room was entered
   /// from: the title matters for a platform whose room page has no broadcast
-  /// title (Kuaishou, A-3), the cover for a detail that gives none (Douyin
-  /// off air, JD, Kuaishou without a poster; E05.3), so the history entry,
+  /// title, the cover for a detail that gives none (Douyin off air; E05.3),
+  /// so the history entry,
   /// the audio-only cover, the mini player and the notification keep it.
   LiveRoom fillFromDetail(LiveRoom? detail) {
     if (detail == null) return this;
@@ -753,10 +649,6 @@ final class LiveRoom {
     LiveBroadcastInfo? broadcastInfo,
     Object? data,
     Object? danmakuData,
-    String? epgId,
-    String? currentProgramme,
-    String? currentProgrammeDescription,
-    CatchUp? catchUp,
     Map<String, String>? httpHeaders,
     int? lastWatchedAt,
     List<String>? tagIds,
@@ -807,10 +699,6 @@ final class LiveRoom {
       broadcastInfo: broadcastInfo ?? (sameBroadcast ? this.broadcastInfo : null),
       data: data ?? (sameBroadcast ? this.data : null),
       danmakuData: danmakuData ?? (sameBroadcast ? this.danmakuData : null),
-      epgId: epgId ?? this.epgId,
-      currentProgramme: currentProgramme ?? this.currentProgramme,
-      currentProgrammeDescription: currentProgrammeDescription ?? this.currentProgrammeDescription,
-      catchUp: catchUp ?? this.catchUp,
       httpHeaders: httpHeaders ?? this.httpHeaders,
       lastWatchedAt: lastWatchedAt ?? this.lastWatchedAt,
       tagIds: tagIds ?? this.tagIds,
@@ -850,17 +738,6 @@ final class LiveRoom {
     if (restriction case final kind?) 'restriction': kind.name,
     'notice': notice,
     'introduction': introduction,
-    'epgId': epgId,
-    'currentProgramme': currentProgramme,
-    'currentProgrammeDescription': currentProgrammeDescription,
-    'catchUpUrl': catchUp.url,
-    'isCatchUp': catchUp.active,
-    'catchUpStart': catchUp.start,
-    'catchUpEnd': catchUp.end,
-    'catchUpMode': catchUp.mode,
-    'catchUpSource': catchUp.source,
-    'catchUpDays': catchUp.days,
-    'catchUpCorrectionHours': catchUp.correctionHours,
     'httpHeaders': httpHeaders,
     'lastWatchedAt': lastWatchedAt,
   };
@@ -966,13 +843,6 @@ final class LiveRoom {
   static final RegExp _broadcastIds = RegExp(r'^[A-Za-z0-9_-]{1,128}$');
 
   static final RegExp _digits = RegExp(r'^\d+$');
-
-  static int? _int(Object? value) => value is num ? value.toInt() : int.tryParse(value?.toString() ?? '');
-
-  static double? _finiteDouble(Object? value) {
-    final parsed = value is num ? value.toDouble() : double.tryParse(value?.toString().trim() ?? '');
-    return parsed != null && parsed.isFinite ? parsed : null;
-  }
 
   @override
   bool operator ==(Object other) => other is LiveRoom && other.identityKey == identityKey;

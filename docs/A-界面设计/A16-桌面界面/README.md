@@ -71,7 +71,7 @@ Windows（以后 Linux）窗口本身的样子和操作：自绘标题栏、窗�
 - 关闭：`plugins/utils.dart`（652）：`exitDesktopApplication`（`:16`）、`_minimizeOrHideDesktopWindow`（`:96`）、`_ExitDecisionDialog`（`:321-393`，“不再询问”和两个按钮）。
 - 窗口大小：`common/services/settings/window_size_controller.dart`（355，最小 400×300 `:99-100`）。
 - 多开：`common/utils/windows_multi_instance_launcher.dart`（190，把全部设置和 Cookie 写到临时文件交给新窗口，新窗口有自己的数据；v4 改成共用数据）。
-- 运行器：`windows/runner/main.cpp`（按标题“刷界”找主窗口 `:22`，互斥量 `:54`）；Linux `linux/my_application.cc:102`（每次另开一个进程）。
+- 运行器：`windows/runner/main.cpp`（按标题“刷界”找主窗口 `:22`，互斥量 `:54`）；Linux `linux/my_application.:102`（每次另开一个进程）。
 - 必须保留（[specs/UI.md](../../specs/UI.md) 附录 A 第 15 条）：Windows 在新窗口打开直播间；小窗可选置顶。3.x 的 `window_width`、`window_height`、`dontAskExit`、`exitChoose`、`enableNewWindowPlay`、`windowsPipAlwaysOnTop` 键不变（D-018）。
 
 ## 已知问题和限制

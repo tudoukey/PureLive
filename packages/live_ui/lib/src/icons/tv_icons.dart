@@ -26,8 +26,8 @@ abstract final class TvIcons {
   /// Search.
   static const IconData menuSearch = CustomIcons.search;
 
-  /// Network TV.
-  static const IconData menuIptv = Icons.live_tv_rounded;
+  /// Live rooms.
+  static const IconData menuLive = Icons.live_tv_rounded;
 
   /// Link playback (A17.5 c12).
   static const IconData menuLink = Remix.links_line;

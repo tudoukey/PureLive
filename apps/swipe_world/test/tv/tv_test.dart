@@ -8,19 +8,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:live_core/live_core.dart';
 import 'package:live_danmaku/live_danmaku.dart';
-import 'package:live_iptv/live_iptv.dart';
 import 'package:live_player/live_player.dart';
 import 'package:live_store/live_store.dart';
 import 'package:live_ui/live_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swipe_world/app/app.dart';
-import 'package:swipe_world/app/iptv_library.dart';
 import 'package:swipe_world/app/recording.dart';
 import 'package:swipe_world/app/services.dart';
 import 'package:swipe_world/app/ui_mode.dart';
 import 'package:swipe_world/features/home/home_page.dart';
-import 'package:swipe_world/features/iptv/iptv_data.dart';
-import 'package:swipe_world/features/iptv/iptv_page.dart';
 import 'package:swipe_world/features/live_play/logic/predictive_back.dart';
 import 'package:swipe_world/features/live_play/logic/room_controller.dart';
 import 'package:swipe_world/features/multiview/widgets/cell_view.dart';
@@ -168,18 +164,6 @@ final class _ExtraTvSite extends LiveSite {
   Future<LiveRoom> getRoomDetail({required String roomId}) async => rooms.firstWhere((room) => room.roomId == roomId);
 }
 
-final class _DelayedIptv extends LiveSite {
-  final ready = Completer<List<LiveRoom>>();
-  @override
-  String get id => SiteIds.iptv;
-  @override
-  String get name => '本地测试';
-  @override
-  Future<List<LiveRoom>> getRecommendRooms({int page = 1, int pageSize = 30}) => ready.future;
-  @override
-  Future<List<LiveCategory>> getCategories(int page, int pageSize) async => [];
-}
-
 Future<void> _openMenuWithRemote(WidgetTester tester, String pane) async {
   for (var i = 0; i < 15 && _focused != 'tv menu $pane'; i++) {
     await _press(tester, LogicalKeyboardKey.arrowDown);
@@ -246,7 +230,6 @@ Future<AppServices> _pumpApp(
   int rooms = 10,
   bool noticeAccepted = true,
   bool recordingEnabled = false,
-  bool iptvEnabled = false,
   List<int> follows = const [],
   Set<int> offline = const {},
   List<LiveSite> extraSites = const [],
@@ -259,7 +242,6 @@ Future<AppServices> _pumpApp(
   DanmakuRegistry? danmakuRegistry,
   bool liveRewind = false,
   FakeEngine Function()? engine,
-  Stream<IptvOverview>? iptvOverview,
   Stream<List<LiveRoom>>? history,
   Size viewport = const Size(1920, 1080),
   double textScale = 1,
@@ -274,11 +256,7 @@ Future<AppServices> _pumpApp(
     await settings.set(Settings.showSplashPage, false);
     await settings.set(Settings.enableAutoCheckUpdate, false);
     if (liveRewind) await settings.set(Settings.livePlayRewind, true);
-    await settings.set(Settings.hotAreasList, [
-      SiteIds.bilibili,
-      if (iptvEnabled) SiteIds.iptv,
-      for (final site in extraSites) site.id,
-    ]);
+    await settings.set(Settings.hotAreasList, [SiteIds.bilibili, for (final site in extraSites) site.id]);
     await settings.set(Settings.uiMode, mode);
     await settings.set(Settings.language, '简体中文');
     await settings.set(Settings.textScaleFactor, textScale);
@@ -304,8 +282,6 @@ Future<AppServices> _pumpApp(
       }
     }
   });
-  final iptvDirectory = iptvEnabled ? Directory.systemTemp.createTempSync('swipe_world_tv_iptv_') : null;
-  if (iptvDirectory != null) addTearDown(() => iptvDirectory.deleteSync(recursive: true));
   final services = AppServices(
     store: base.store,
     cipher: base.cipher,
@@ -318,14 +294,6 @@ Future<AppServices> _pumpApp(
     dataRoot: base.dataRoot,
     followsReady: base.followsReady,
     mediaOpener: base.mediaOpener,
-    iptvImporter: iptvDirectory == null
-        ? null
-        : IptvImporter(
-            library: StoreIptvLibrary(base.store),
-            http: NoNetworkHttp(),
-            playlistDirectory: iptvDirectory,
-            selectedGuideSourceId: () => base.store.settings.get(Settings.selectedSourceId),
-          ),
     recording: recordingEnabled
         ? buildAppRecording(store: base.store, sites: base.sites, proxy: base.proxy, dataRoot: base.dataRoot)
         : null,
@@ -337,7 +305,6 @@ Future<AppServices> _pumpApp(
         appServicesProvider.overrideWithValue(services),
         remoteSyncServiceProvider.overrideWithValue(() => _LayoutOnlySync(services.store)),
         if (history != null) tvHistoryProvider.overrideWith((ref) => history),
-        if (iptvOverview != null) iptvOverviewProvider.overrideWith((ref) => iptvOverview),
         televisionDeviceProvider.overrideWithValue(television),
         danmakuProvider.overrideWithValue(danmakuRegistry ?? DanmakuRegistry({SiteIds.bilibili: FakeDanmaku.new})),
         playbackSessionFactoryProvider.overrideWithValue(({config}) => fakeSession(engine?.call() ?? FakeEngine())),
@@ -535,32 +502,6 @@ void main() {
     expect(_focused, 'tab today');
   });
 
-  testWidgets('issue142 cold IPTV handoff and every channel row return to the playlist column', (tester) async {
-    final site = _DelayedIptv();
-    final services = await _pumpApp(tester, extraSites: [site]);
-    addTearDown(() => _close(tester, services));
-    await _openMenuWithRemote(tester, 'iptv');
-    site.ready.complete([
-      for (var i = 0; i < 12; i++) LiveRoom(platform: SiteIds.iptv, roomId: 'test-$i', title: '频道$i'),
-    ]);
-    await _settle(tester);
-    expect(_focused, 'playlist hot');
-    await _press(tester, LogicalKeyboardKey.arrowRight);
-    for (var row = 0; row < 3; row++) {
-      if (row > 0) await _press(tester, LogicalKeyboardKey.arrowDown);
-      expect(_focused, 'cell ${row * 4}');
-      await _press(tester, LogicalKeyboardKey.arrowLeft);
-      expect(_focused, 'playlist hot', reason: 'row $row must share the playlist boundary');
-      await _press(tester, LogicalKeyboardKey.arrowRight);
-      expect(_focused, 'cell ${row * 4}', reason: 'the playlist restores the last channel');
-    }
-    await _press(tester, LogicalKeyboardKey.arrowLeft);
-    await _press(tester, LogicalKeyboardKey.arrowDown);
-    expect(_focused, 'iptv manage');
-    await _press(tester, LogicalKeyboardKey.arrowDown);
-    expect(_focused, 'iptv manage', reason: 'bottom edge cannot enter the home rail');
-  });
-
   testWidgets('pending content never steals focus after the user moved to another menu item', (tester) async {
     final ready = Completer<List<LiveRoom>>();
     final services = await _pumpApp(tester, history: Stream.fromFuture(ready.future));
@@ -607,14 +548,11 @@ void main() {
     expect(FocusManager.instance.primaryFocus, same(before));
   });
 
-  testWidgets('TV graph: empty favorites, populated history and IPTV expose all visible controls to D-pad', (
-    tester,
-  ) async {
-    final site = _DelayedIptv();
+  testWidgets('TV graph: empty favorites and populated history expose all visible controls to D-pad', (tester) async {
     final rooms = [
       for (var i = 0; i < 8; i++) _TvSite(8).room(i).copyWith(lastWatchedAt: DateTime.now().millisecondsSinceEpoch),
     ];
-    final services = await _pumpApp(tester, extraSites: [site], history: Stream.value(rooms));
+    final services = await _pumpApp(tester, history: Stream.value(rooms));
     addTearDown(() => _close(tester, services));
     await _press(tester, LogicalKeyboardKey.arrowRight);
     await _expectVisibleControlsReachable(tester, 'favorites');
@@ -625,27 +563,16 @@ void main() {
     await _openMenuWithRemote(tester, 'history');
     await _settle(tester);
     await _expectVisibleControlsReachable(tester, 'history');
-    scope.host.focusMenu();
-    await _settle(tester);
-    await _openMenuWithRemote(tester, 'iptv');
-    site.ready.complete([
-      for (var i = 0; i < 8; i++) LiveRoom(platform: SiteIds.iptv, roomId: 'graph-$i', title: '频道$i'),
-    ]);
-    await _settle(tester);
-    await _expectVisibleControlsReachable(tester, 'iptv');
   });
 
-  for (final pane in ['history', 'iptv']) {
+  for (final pane in ['history']) {
     testWidgets('return to lower rail destination keeps its focus ring inside the expanded viewport: $pane', (
       tester,
     ) async {
-      final site = _DelayedIptv();
-      site.ready.complete([LiveRoom(platform: SiteIds.iptv, roomId: 'visibility', title: '测试频道')]);
       final services = await _pumpApp(
         tester,
         viewport: const Size(1280, 720),
         history: Stream.value([_TvSite(1).room(0)]),
-        extraSites: [site],
       );
       addTearDown(() => _close(tester, services));
       await _openMenuWithRemote(tester, pane);
@@ -728,107 +655,6 @@ void main() {
     expect(tester.takeException(), isNull);
     await _close(tester, services);
   });
-
-  for (final size in [const Size(1920, 1080), const Size(869, 400)]) {
-    testWidgets('K90 IPTV first load keeps a visible actionable focus at $size', (tester) async {
-      final highlightStrategy = FocusManager.instance.highlightStrategy;
-      FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTouch;
-      addTearDown(() => FocusManager.instance.highlightStrategy = highlightStrategy);
-
-      final overview = StreamController<IptvOverview>.broadcast();
-      final services = await _pumpApp(tester, iptvEnabled: true, iptvOverview: overview.stream);
-      addTearDown(() async {
-        await _close(tester, services);
-        await overview.close();
-      });
-      tester.view.physicalSize = size;
-      await tester.runAsync(() => services.store.meta.set(defaultGuideMetaKey, '1'));
-      unawaited(AppNavigator.toNamed<void>(RoutePath.kIptv));
-      await _settle(tester, rounds: 8);
-      await tester.pump(const Duration(seconds: 1));
-      overview.add(
-        const IptvOverview(
-          playlists: [
-            (
-              playlist: IptvPlaylist(
-                id: 'fixture',
-                name: 'Synthetic playlist',
-                format: IptvPlaylistFormat.m3u,
-                source: 'https://example.invalid/one.m3u',
-              ),
-              channels: 1,
-            ),
-            (
-              playlist: IptvPlaylist(
-                id: IptvPlaylist.hotId,
-                name: 'hot',
-                format: IptvPlaylistFormat.m3u,
-                source: 'https://example.invalid/hot.m3u',
-              ),
-              channels: 149,
-            ),
-          ],
-          guides: [
-            (
-              source: EpgSource(id: 'guide', name: 'Synthetic guide', source: 'https://example.invalid/guide.xml'),
-              channels: 150,
-            ),
-          ],
-        ),
-      );
-      await _settle(tester, rounds: 8);
-      final first = FocusManager.instance.primaryFocus!;
-      var onImport = false;
-      first.context?.visitAncestorElements((element) {
-        onImport |= element.widget.key == const ValueKey('iptv-import-playlist');
-        return !onImport;
-      });
-      expect(
-        onImport,
-        isTrue,
-        reason: 'loaded IPTV must focus its import row, not an old row or invisible scope: $first',
-      );
-      final viewport = tester.getRect(find.byKey(const ValueKey('iptv-scroll')));
-      final stats = tester.getRect(find.byKey(const ValueKey('iptv-stats')));
-      expect(
-        stats.bottom,
-        lessThanOrEqualTo(viewport.top),
-        reason: 'issue #69: TV overview stays outside focus-driven scrolling',
-      );
-
-      expect(first.rect.top, greaterThanOrEqualTo(viewport.top));
-      expect(first.rect.bottom, lessThanOrEqualTo(viewport.bottom));
-      await _press(tester, LogicalKeyboardKey.arrowDown);
-      final second = FocusManager.instance.primaryFocus!;
-      expect(second, isNot(same(first)), reason: 'Down must advance from the import row');
-      expect(second.rect.top, greaterThanOrEqualTo(viewport.top));
-      expect(second.rect.bottom, lessThanOrEqualTo(viewport.bottom));
-      await _press(tester, LogicalKeyboardKey.arrowDown);
-      final more = find.byKey(const ValueKey('iptv-more-fixture'));
-      final material = tester.widget<Material>(find.descendant(of: more, matching: find.byType(Material)).first);
-      expect(
-        (material.shape! as OutlinedBorder).side,
-        const BorderSide(color: TvColors.focusRing, width: 2),
-        reason: 'the actual nested TV route must retain the standard button focus theme',
-      );
-      expect(FocusManager.instance.highlightMode, FocusHighlightMode.touch);
-      await _press(tester, LogicalKeyboardKey.arrowUp);
-      expect(FocusManager.instance.primaryFocus, same(second));
-      await _press(tester, LogicalKeyboardKey.arrowUp);
-      expect(FocusManager.instance.primaryFocus, same(first));
-      expect(first.rect.top, greaterThanOrEqualTo(viewport.top));
-      expect(first.rect.bottom, lessThanOrEqualTo(viewport.bottom));
-      final position = tester
-          .state<ScrollableState>(
-            find.descendant(of: find.byKey(const ValueKey('iptv-scroll')), matching: find.byType(Scrollable)).first,
-          )
-          .position;
-      final settled = position.pixels;
-      await tester.pump(const Duration(seconds: 1));
-      expect(position.pixels, settled, reason: 'a visible focused row must not keep scrolling after layout settles');
-      expect(tester.takeException(), isNull);
-    });
-  }
 
   testWidgets('TV local nickname opens the input presenter and survives leaving the page', (tester) async {
     final services = await _pumpApp(tester);
@@ -984,7 +810,6 @@ void main() {
     RoutePath.kMine,
     RoutePath.kWebDavPage,
     RoutePath.kRemoteSync,
-    RoutePath.kIptv,
     RoutePath.kRecordSettings,
     RoutePath.kLocalInteraction,
     RoutePath.kBackup,
@@ -992,11 +817,7 @@ void main() {
     RoutePath.kAbout,
   ]) {
     testWidgets('issue 61: TV root $path keeps its header, first focus and transparent background', (tester) async {
-      final services = await _pumpApp(
-        tester,
-        recordingEnabled: path == RoutePath.kRecordSettings,
-        iptvEnabled: path == RoutePath.kIptv,
-      );
+      final services = await _pumpApp(tester, recordingEnabled: path == RoutePath.kRecordSettings);
       addTearDown(() => _close(tester, services));
       unawaited(AppNavigator.toNamed<void>(path));
       await _settle(tester, rounds: 8);
@@ -1128,11 +949,11 @@ void main() {
       await _press(tester, LogicalKeyboardKey.arrowUp);
       await _settle(tester);
       expect(_focused, 'tv menu favorites');
-      for (var step = 0; step < 12 && _focused != 'tv menu iptv'; step++) {
+      for (var step = 0; step < 12 && _focused != 'tv menu multiview'; step++) {
         await _press(tester, LogicalKeyboardKey.arrowDown);
       }
-      expect(_focused, 'tv menu iptv');
-      final target = find.byKey(const ValueKey('tv-menu-iptv'));
+      expect(_focused, 'tv menu multiview');
+      final target = find.byKey(const ValueKey('tv-menu-multiview'));
       final ring = find
           .descendant(
             of: target,
@@ -1240,7 +1061,7 @@ void main() {
 
   testWidgets('issue #35: unselected platform focus returns without changing the selected filter', (tester) async {
     final other = LiveRoom(
-      platform: SiteIds.douyu,
+      platform: SiteIds.douyin,
       roomId: '35',
       title: '另一路',
       nick: '测试主播',
@@ -1251,25 +1072,25 @@ void main() {
       follows: [1, 2],
       offline: {2},
       extraSites: [
-        _ExtraTvSite(SiteIds.douyu, [other]),
+        _ExtraTvSite(SiteIds.douyin, [other]),
       ],
       extraFollows: [other],
     );
     try {
       await waitForFavorite(tester, find.byType(TvRoomCard));
-      await focusTab(tester, SiteIds.douyu);
+      await focusTab(tester, SiteIds.douyin);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pump(const Duration(seconds: 1));
       expect(_focused, startsWith('cell'));
       expect(find.byType(TvRoomCard), findsNWidgets(2));
       final platforms = find.byWidgetPredicate(
-        (widget) => widget is TvTabBar && widget.tabs.any((tab) => tab.id == SiteIds.douyu),
+        (widget) => widget is TvTabBar && widget.tabs.any((tab) => tab.id == SiteIds.douyin),
       );
       TvTabBar bar() => tester.widget<TvTabBar>(platforms);
       expect(bar().tabs[bar().selected].id, 'all');
       await pageBack(tester);
-      expect(_focused, 'tab douyu');
-      expect(bar().tabs[bar().selected].id, 'all', reason: 'focusing the Douyu filter must not select it');
+      expect(_focused, 'tab douyin');
+      expect(bar().tabs[bar().selected].id, 'all', reason: 'focusing the Douyin filter must not select it');
       await pageBack(tester);
       expect(_focused, 'tv menu favorites');
     } finally {
@@ -1373,7 +1194,7 @@ void main() {
 
   testWidgets('issue #35: tag and card Back restore the platform header while keeping the tag', (tester) async {
     final other = LiveRoom(
-      platform: SiteIds.douyu,
+      platform: SiteIds.douyin,
       roomId: '35',
       title: '另一路',
       nick: '测试主播',
@@ -1383,7 +1204,7 @@ void main() {
       tester,
       follows: [1],
       extraSites: [
-        _ExtraTvSite(SiteIds.douyu, [other]),
+        _ExtraTvSite(SiteIds.douyin, [other]),
       ],
       extraFollows: [other],
       taggedFollows: true,
@@ -1392,7 +1213,7 @@ void main() {
       await waitForFavorite(tester, find.byType(TvRoomCard));
       final tags = (await tester.runAsync(services.store.tags.all))!;
       final tag = tags.single;
-      await focusTab(tester, SiteIds.douyu);
+      await focusTab(tester, SiteIds.douyin);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pump(const Duration(seconds: 1));
       await focusTab(tester, tag.id);
@@ -1406,11 +1227,11 @@ void main() {
       );
       TvTabBar tagBar() => tester.widget<TvTabBar>(tagBars);
       await pageBack(tester);
-      expect(_focused, 'tab douyu');
+      expect(_focused, 'tab douyin');
       expect(tagBar().tabs[tagBar().selected].id, tag.id);
       await focusTab(tester, tag.id);
       await pageBack(tester);
-      expect(_focused, 'tab douyu', reason: 'Back from the tag row also goes to the parent filter');
+      expect(_focused, 'tab douyin', reason: 'Back from the tag row also goes to the parent filter');
       expect(tagBar().tabs[tagBar().selected].id, tag.id);
       await pageBack(tester);
       expect(_focused, 'tv menu favorites');

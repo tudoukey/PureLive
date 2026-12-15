@@ -12,8 +12,8 @@ import 'package:swipe_world/shared/rooms/related_rooms.dart';
 import '../support.dart';
 
 final anchor = LiveRoom(platform: 'bilibili', roomId: '1', nick: 'Anchor');
-final target = LiveRoom(platform: 'huya', roomId: '2', nick: 'Target');
-final third = LiveRoom(platform: 'douyu', roomId: '3', nick: 'Third');
+final target = LiveRoom(platform: 'missevan', roomId: '2', nick: 'Target');
+final third = LiveRoom(platform: 'douyin', roomId: '3', nick: 'Third');
 
 Future<AppServices> _mount(
   WidgetTester tester, {
@@ -79,7 +79,7 @@ void main() {
     );
     await tester.tap(find.text('Manage'));
     await _settle(tester);
-    await tester.enterText(find.byKey(const ValueKey('room-related-input')), 'https://www.huya.com/2');
+    await tester.enterText(find.byKey(const ValueKey('room-related-input')), 'https://fm.missevan.com/live/2');
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('room-related-parse')));
     await _settle(tester);
@@ -96,7 +96,7 @@ void main() {
       (await tester.runAsync(() => services.store.roomTools.relatedTo(target)))!.single.identityKey,
       anchor.identityKey,
     );
-    await tester.tap(find.byKey(const ValueKey('related-room-huya:2')));
+    await tester.tap(find.byKey(const ValueKey('related-room-missevan:2')));
     await tester.pumpAndSettle();
     expect(opened?.identityKey, target.identityKey);
     expect(group!.map((r) => r.identityKey), [anchor.identityKey, target.identityKey]);
@@ -111,19 +111,19 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('room-related-follows')));
     await _settle(tester);
     expect(find.byKey(const ValueKey('related-room-pick-bilibili:1')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('related-room-pick-huya:2')));
+    await tester.tap(find.byKey(const ValueKey('related-room-pick-missevan:2')));
     await _settle(tester);
     await tester.tap(find.byKey(const ValueKey('room-related-commit')));
     await _settle(tester);
     await tester.tap(find.byKey(const ValueKey('room-related-history')));
     await _settle(tester);
     expect(tester.widget<ChoiceChip>(find.byKey(const ValueKey('related-room-picker-history'))).selected, isTrue);
-    await tester.tap(find.byKey(const ValueKey('related-room-pick-douyu:3')));
+    await tester.tap(find.byKey(const ValueKey('related-room-pick-douyin:3')));
     await _settle(tester);
     await tester.tap(find.byKey(const ValueKey('room-related-commit')));
     await _settle(tester);
     expect(await tester.runAsync(() => services.store.roomTools.relatedTo(anchor)), hasLength(2));
-    await tester.tap(find.byKey(const ValueKey('related-remove-huya:2')));
+    await tester.tap(find.byKey(const ValueKey('related-remove-missevan:2')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('room-related-remove-confirm')));
     await _settle(tester);
@@ -148,7 +148,7 @@ void main() {
     );
     await tester.tap(find.text('Manage'));
     await _settle(tester);
-    await tester.enterText(find.byKey(const ValueKey('room-related-input')), 'https://www.huya.com/2');
+    await tester.enterText(find.byKey(const ValueKey('room-related-input')), 'https://fm.missevan.com/live/2');
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('room-related-parse')));
     await tester.pump();
@@ -187,11 +187,11 @@ void main() {
       ),
     );
     await _settle(tester);
-    final quick = find.byKey(const ValueKey('related-quick-huya:2'));
+    final quick = find.byKey(const ValueKey('related-quick-missevan:2'));
     expect(find.descendant(of: quick, matching: find.byType(CommonAvatar)), findsOneWidget);
     expect(find.descendant(of: quick, matching: find.byType(PlatformLogo)), findsOneWidget);
     expect(find.descendant(of: quick, matching: find.text('Target')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('related-quick-huya:2')));
+    await tester.tap(find.byKey(const ValueKey('related-quick-missevan:2')));
     await tester.pump();
     expect(chosen?.identityKey, target.identityKey);
     expect(group!.map((r) => r.identityKey), [anchor.identityKey, target.identityKey]);
@@ -203,7 +203,7 @@ void main() {
     await tester.runAsync(() => services.store.roomTools.associate(anchor, target));
     await tester.tap(find.text('Manage'));
     await _settle(tester);
-    final row = find.byKey(const ValueKey('related-room-huya:2'));
+    final row = find.byKey(const ValueKey('related-room-missevan:2'));
     expect(find.descendant(of: row, matching: find.byType(CommonAvatar)), findsOneWidget);
     expect(find.descendant(of: row, matching: find.byType(PlatformLogo)), findsOneWidget);
     expect(find.descendant(of: row, matching: find.text('Target')), findsOneWidget);

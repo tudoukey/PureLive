@@ -43,8 +43,8 @@ final class LineSource extends PlaybackSource {
   String toString() => 'LineSource($line)';
 }
 
-/// A source without an exportable URL (3.x's `OwnedPlaybackSource`): Bigo,
-/// FC2, niconico. Like 3.x, equality is object identity: a rebuilt recipe
+/// A source without an exportable URL (3.x's `OwnedPlaybackSource`). Like
+/// 3.x, equality is object identity: a rebuilt recipe
 /// with the same label is a new source and inherits nothing from the old.
 final class RecipeSource extends PlaybackSource {
   /// Creates the source.
@@ -67,7 +67,7 @@ final class RecipeSource extends PlaybackSource {
 @immutable
 final class EngineProfile {
   /// Creates a profile.
-  const new({this.rewriteLegacyHevcFlv = false, this.legacyHevcHosts = const {'.17app.co'}});
+  const new({this.rewriteLegacyHevcFlv = false, this.legacyHevcHosts = const {}});
 
   /// Whether codec-id-12 HEVC FLV must be rewritten to Enhanced FLV before
   /// the engine sees it. 3.x's libmpv had FFmpeg 7.1, which drops it; v4's
@@ -76,7 +76,7 @@ final class EngineProfile {
   final bool rewriteLegacyHevcFlv;
 
   /// Host suffixes known to serve codec-id-12 HEVC without saying so in the
-  /// line's codec (3.x: 17LIVE's CDN). Lines marked `hevc` qualify anyway.
+  /// line's codec. Lines marked `hevc` qualify anyway.
   final Set<String> legacyHevcHosts;
 
   /// Whether the FLV [line] may carry codec-id-12 HEVC.
@@ -90,7 +90,7 @@ final class EngineProfile {
 /// How a line reaches the engine, checked in this order.
 enum MediaRoute {
   /// FLV whose lease cuts the connection, with a renewer: the relay splices
-  /// renewals in (Douyu).
+  /// renewals in.
   flvSplice,
 
   /// FLV that may carry codec-id-12 HEVC on an engine that cannot read it:
@@ -98,13 +98,11 @@ enum MediaRoute {
   flvRewrite,
 
   /// HLS the engine cannot fetch by itself: token propagation (a query
-  /// policy), a lease that cuts the connection with a renewer (CHZZK,
-  /// PandaTV), or a master to restrict to one variant (a variant selector,
-  /// Steam, G01.4).
+  /// policy), a lease that cuts the connection with a renewer, or a master
+  /// to restrict to one variant (a variant selector, G01.4).
   hlsRelay,
 
-  /// A recipe: the relay serves the consumer's own grant (Bigo, FC2,
-  /// niconico).
+  /// A recipe: the relay serves the consumer's own grant.
   owned,
 
   /// Everything else: the engine connects to the CDN itself.
@@ -165,8 +163,8 @@ final class PlaybackPlan {
   /// first and the others keep the platform's order behind them; `auto`
   /// keeps the platform's order. It defaults to H.264, which is what the
   /// old boolean `preferH264` meant when untouched. [onDemand] marks a
-  /// replay (Huya 3-1, Weibo 18-5, Baidu 30-4: the room is
-  /// `LiveStatus.replay`) whose end is not a failure; [start] is where to
+  /// replay (the room is `LiveStatus.replay`) whose end is not a failure;
+  /// [start] is where to
   /// begin (Bilibili's carousel `play_time`).
   factory of(
     LivePlayUrlResolution resolution, {

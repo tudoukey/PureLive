@@ -50,7 +50,7 @@ Future<T?> raceFirst<T extends Object>(
 }
 
 /// The first JSON object any of [urls] answers with status 200 (update
-/// manifests and Huya's endpoints are fetched from several mirrors).
+/// manifests are fetched from several mirrors).
 Future<Map<String, Object?>?> raceJson(
   LiveHttp http,
   String site,
@@ -83,7 +83,7 @@ Future<Uri?> fastestUrl(
   return response.status == 200 || response.status == 206 ? url : null;
 }, timeout: timeout);
 
-/// Official GitHub file sources used by updates, fonts and Huya configuration.
+/// Official GitHub file sources used by updates and fonts.
 /// The legacy name stays compatible, but no third-party proxy is contacted.
 @immutable
 final class GitHubMirror {

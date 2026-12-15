@@ -39,16 +39,16 @@ final class _Source implements VideoCatalogSource {
 }
 
 void main() {
-  testWidgets('YouTube and TikTok ordinary tabs retain selected platform without live labels', (tester) async {
+  testWidgets('YouTube and Douyin ordinary tabs retain selected platform without live labels', (tester) async {
     await tester.runAsync(loadStrings);
     final services = (await tester.runAsync(testServices))!;
     final youtube = _Source('youtube');
-    final tiktok = _Source('tiktok');
+    final douyin = _Source('douyin');
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           appServicesProvider.overrideWithValue(services),
-          videoCatalogSourcesProvider.overrideWithValue({'youtube': youtube, 'tiktok': tiktok}),
+          videoCatalogSourcesProvider.overrideWithValue({'youtube': youtube, 'douyin': douyin}),
         ],
         child: MaterialApp(theme: const LiveTheme().light, home: const PublicVideoCatalogPage()),
       ),
@@ -56,14 +56,14 @@ void main() {
     try {
       await tester.pumpAndSettle();
       expect(find.text('YouTube'), findsOneWidget);
-      expect(find.text('TikTok'), findsOneWidget);
+      expect(find.text('抖音'), findsOneWidget);
       expect(find.text('YouTube Live'), findsNothing);
       expect(find.text('youtube ordinary selection'), findsOneWidget);
       expect(youtube.visits, 1);
-      await tester.tap(find.text('TikTok'));
+      await tester.tap(find.text('抖音'));
       await tester.pumpAndSettle();
-      expect(find.text('tiktok ordinary selection'), findsOneWidget);
-      expect(tiktok.visits, 1);
+      expect(find.text('douyin ordinary selection'), findsOneWidget);
+      expect(douyin.visits, 1);
       expect(tester.takeException(), isNull);
     } finally {
       await tester.pumpWidget(const SizedBox.shrink());

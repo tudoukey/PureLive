@@ -34,59 +34,23 @@ import 'package:swipe_world/shared/rooms/share_code.dart';
 typedef ExternalRoomTarget = ({Uri web, Uri? native});
 
 /// The external target of [room], or null when it has no official page
-/// (IPTV, a room without a web link).
+/// (a room without a web link).
 ExternalRoomTarget? externalRoomTarget(LiveRoom room) {
   final web = Uri.tryParse(room.link?.trim() ?? '');
-  if (room.platform == SiteIds.iptv ||
-      web == null ||
-      web.host.isEmpty ||
-      web.userInfo.isNotEmpty ||
-      (web.scheme != 'http' && web.scheme != 'https')) {
+  if (web == null || web.host.isEmpty || web.userInfo.isNotEmpty || (web.scheme != 'http' && web.scheme != 'https')) {
     return null;
   }
   final id = Uri.encodeComponent(room.roomId.trim());
   final native = switch (room.platform) {
     SiteIds.bilibili => 'bilibili://live/$id',
-    SiteIds.douyu => 'douyulink://?type=90001&schemeUrl=douyuapp%3A%2F%2Froom%3FliveType%3D0%26rid%3D$id',
     SiteIds.douyin => switch (room.danmakuData) {
       final DouyinDanmakuArgs args when args.roomId.trim().isNotEmpty =>
         'snssdk1128://webcast_room?room_id=${Uri.encodeComponent(args.roomId.trim())}',
       _ => null,
     },
-    SiteIds.huya => switch (room.danmakuData) {
-      final HuyaDanmakuArgs args when args.subSid > 0 =>
-        'yykiwi://homepage/index.html?banneraction=https%3A%2F%2Fdiy-front.cdn.huya.com%2Fzt%2Ffrontpage%2Fcc%2Fupdate.html%3Fhyaction%3Dlive%26channelid%3D${args.subSid}%26subid%3D${args.subSid}%26liveuid%3D${args.subSid}%26screentype%3D1%26sourcetype%3D0%26fromapp%3Dhuya_wap%252Fclick%252Fopen_app_guide%26&fromapp=huya_wap/click/open_app_guide',
-      _ => null,
-    },
-    SiteIds.cc when (room.userId?.trim() ?? '').isNotEmpty =>
-      'cc://join-room/$id/${Uri.encodeComponent(room.userId!.trim())}/',
-    SiteIds.kuaishou => switch (kuaishouStreamId(room)) {
-      final stream? => kuaishouAppLink(stream),
-      _ => null,
-    },
     _ => null,
   };
   return (web: web, native: native == null ? null : Uri.parse(native));
-}
-
-/// The id of [room]'s current Kuaishou broadcast (3.x kept it in `link`),
-/// from the detail or the danmaku arguments; null when off air.
-String? kuaishouStreamId(LiveRoom room) {
-  final id = switch ((room.data, room.danmakuData)) {
-    (final KuaishouRoomData data, _) when (data.liveStreamId?.trim() ?? '').isNotEmpty => data.liveStreamId,
-    (_, final KuaishouDanmakuArgs args) => args.liveStreamId,
-    _ => null,
-  };
-  final trimmed = id?.trim() ?? '';
-  return trimmed.isEmpty ? null : trimmed;
-}
-
-/// The Kuaishou app's room of broadcast [stream] (3.x
-/// `room_external_opener.dart:193-200`, F.1c).
-String kuaishouAppLink(String stream) {
-  final id = Uri.encodeQueryComponent(stream);
-  return 'kwai://liveaggregatesquare?liveStreamId=$id&recoStreamId=$id&recoLiveStreamId=$id&liveSquareSource=28'
-      '&path=/rest/n/live/feed/sharePage/slide/more&mt_product=H5_OUTSIDE_CLIENT_SHARE';
 }
 
 /// Opens [room] in its app or browser (3.x `openNaviteAPP`): on Android
@@ -155,7 +119,7 @@ enum RoomMenuEntry {
   /// The original per-room picture orientation picker.
   orientation,
 
-  /// Official Huya recordings of this presenter.
+  /// Official recordings of this presenter.
   replayArchive,
 
   /// Another followed or watched room.
@@ -203,8 +167,7 @@ enum RoomMenuEntry {
 bool castSupported(TargetPlatform platform) => platform == TargetPlatform.android;
 
 /// Whether this platform currently has an official room replay catalog.
-bool roomHasReplayCatalog(String platform) =>
-    const {SiteIds.huya, SiteIds.douyu, SiteIds.bilibili, SiteIds.soop, SiteIds.chzzk}.contains(platform);
+bool roomHasReplayCatalog(String platform) => platform == SiteIds.bilibili;
 
 /// The groups of the room menu (U.2f M1): watching, passing the room on,
 /// then the local interaction (3.x's last entry, U.2k), only while [local]
@@ -216,11 +179,9 @@ bool roomHasReplayCatalog(String platform) =>
 /// windows and the setting "新建独立播放窗口" on, A16.1 c12). The menu on the picture leaves out what its bars already show
 /// ([onBars], docs/A-界面设计/A07-直播间界面/A07.13-切换直播间面板 c12).
 List<List<RoomMenuEntry>> roomMenuGroups({
-  required bool iptv,
   required bool newWindow,
   required bool cast,
   bool local = false,
-  bool huya = false,
   bool replay = false,
   bool record = false,
   bool orientation = false,
@@ -236,16 +197,15 @@ List<List<RoomMenuEntry>> roomMenuGroups({
       RoomMenuEntry.volume,
       RoomMenuEntry.videoFit,
       RoomMenuEntry.captureFrame,
-      if (huya || replay) RoomMenuEntry.replayArchive,
+      if (replay) RoomMenuEntry.replayArchive,
     ],
     [
       if (cast) RoomMenuEntry.cast,
       RoomMenuEntry.streamLink,
       if (localPlayer) RoomMenuEntry.localPlayer,
       RoomMenuEntry.playbackInfo,
-      // An IPTV channel has no page to share or open (as before).
-      if (!iptv) RoomMenuEntry.share,
-      if (!iptv) RoomMenuEntry.external,
+      RoomMenuEntry.share,
+      RoomMenuEntry.external,
       if (newWindow) RoomMenuEntry.newWindow,
     ],
     [if (local) RoomMenuEntry.localInteraction],
@@ -360,13 +320,12 @@ List<List<RoomMenuItem>> roomMenuItems(
 
   return [
     for (final group in roomMenuGroups(
-      iptv: controller.site.id == SiteIds.iptv,
       replay: roomHasReplayCatalog(controller.room.platform),
       newWindow: DesktopWindow.offersNewWindow(settings),
       local: settings.get(Settings.localInteractionEnabled),
       cast: castSupported(defaultTargetPlatform),
       onBars: onBars,
-      record: record && !controller.isArchive && controller.site.id != SiteIds.iptv,
+      record: record && !controller.isArchive,
       orientation: orientation != null,
       localPlayer: externalPlayerSupported(defaultTargetPlatform),
     ))

@@ -74,7 +74,7 @@ Future<_Fixture> _pump(
   final hub = DanmakuConnectionHub();
   final protocols = <_Protocol>[];
   final connection = ManagedDanmakuConnection(
-    platform: 'douyu',
+    platform: 'douyin',
     settings: services.store.settings,
     hub: hub,
     factory: () {
@@ -84,7 +84,7 @@ Future<_Fixture> _pump(
       return inner;
     },
   );
-  final registry = DanmakuRegistry({'douyu': () => connection});
+  final registry = DanmakuRegistry({'douyin': () => connection});
   attachDanmakuConnectionHub(registry, hub);
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox.shrink());

@@ -216,7 +216,7 @@ void main() {
 
   test('in-app web: web pages only; the Bilibili login lands on the main site with its cookies', () {
     expect(InAppWeb.available, isFalse, reason: 'tests and Linux use the system browser');
-    expect(isWebPage(Uri.parse('https://www.huya.com/search?hsk=a')), isTrue);
+    expect(isWebPage(Uri.parse('https://www.douyin.com/search?keyword=a')), isTrue);
     expect(isWebPage(Uri.parse('bilibili://live/1')), isFalse);
     expect(isWebPage(Uri.parse('javascript:alert(1)')), isFalse);
     expect(isBilibiliHome(Uri.parse('https://www.bilibili.com/')), isTrue);

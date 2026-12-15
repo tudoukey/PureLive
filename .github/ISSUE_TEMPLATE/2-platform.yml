@@ -34,40 +34,10 @@ body:
       label: 平台
       options:
         - 哔哩哔哩
-        - 斗鱼
-        - 虎牙
         - 抖音
-        - 快手
-        - YY
-        - 网易CC
-        - AcFun 直播
         - 猫耳 FM
-        - 映客
-        - 克拉克拉
-        - 小红书
-        - 微博直播
-        - 京东直播
-        - 酷狗直播
-        - 百度直播
-        - 六间房直播
-        - LOOK 直播
         - Twitch
-        - SOOP
         - YouTube Live
-        - TikTok LIVE
-        - Kick
-        - niconico
-        - SHOWROOM
-        - TwitCasting
-        - CHZZK
-        - PandaTV
-        - Picarto
-        - Bigo Live
-        - LiveMe
-        - FC2 Live
-        - Steam Broadcasts
-        - 17LIVE
-        - 网络电视（IPTV）
         - 其他（写在下面）
     validations:
       required: true
@@ -94,7 +64,7 @@ body:
     attributes:
       label: 直播间链接
       description: 出问题的直播间；搜索、分区问题写搜索词或分区名。
-      placeholder: https://www.douyu.com/9999
+      placeholder: https://live.bilibili.com/6
     validations:
       required: true
   - type: textarea

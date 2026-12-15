@@ -417,18 +417,6 @@ class _DanmakuBlockManagerState extends ConsumerState<DanmakuBlockManager> {
                 const SizedBox(height: 8),
               ],
             ),
-            PanelGroupTitle(i18n('platform_danmaku_filter')),
-            PanelCard(
-              children: [
-                SettingSwitchRow(
-                  settingKey: 'douyuFilter',
-                  title: i18n('douyu_suspected_automated_filter'),
-                  subtitle: i18n('douyu_suspected_automated_filter_desc'),
-                  value: watchSetting(ref, Settings.filterDouyuSuspectedAutomatedMessages),
-                  onChanged: (value) => set(Settings.filterDouyuSuspectedAutomatedMessages, value),
-                ),
-              ],
-            ),
             PanelGroupTitle(i18n('danmaku_similarity_filter')),
             PanelCard(
               children: [

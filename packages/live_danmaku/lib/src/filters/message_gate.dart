@@ -18,14 +18,14 @@ import 'package:live_core/live_core.dart';
 /// - Without an id the key is the type, the user id and name (trimmed, lower
 ///   case) and the trimmed text (and a retraction's target, a gift's running
 ///   combo count), once per [fallbackDuplicateWindow]: short on purpose, so a
-///   viewer who repeats a line is still seen. (D07.1: each hit of a Douyu
-///   combo has the same text, `粉丝荧光棒 ×10`, and a higher `hits`.)
+///   viewer who repeats a line is still seen. (D07.1: each hit of a gift
+///   combo has the same text and a higher running count.)
 /// - A rejected duplicate keeps its first time: the window does not slide.
 /// - Keys older than [stableIdWindow] are forgotten; at most [maxEntries]
 ///   are kept.
 final class DanmakuMessageGate {
-  /// Creates the gate with 3.x's windows; [maxReplayAge] is 17LIVE's resume
-  /// window (its `connectionStateTtl` + `maxIdleInterval`, 120 s + 15 s).
+  /// Creates the gate with 3.x's windows; [maxReplayAge] is the resume
+  /// window a reconnect may replay (120 s + 15 s).
   new({
     this.fallbackDuplicateWindow = const Duration(milliseconds: 2500),
     this.stableIdWindow = const Duration(minutes: 10),

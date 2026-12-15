@@ -23,11 +23,11 @@
 |---|---|---|
 | 不需要注册账号；不收集任何数据，没有广告、统计、崩溃上报 | 13 个成员的 `pubspec.yaml` 里没有 Firebase、Sentry、统计或崩溃上报的包（3.x 有 `firebase_core`、`firebase_auth`，`git show v3.2.11:pubspec.yaml:51-52`，用于 3.x 的云账号，4.x 去掉了） | 一致 |
 | 关注、历史、设置保存在本机；Cookie、WebDAV 密码用 Android Keystore 加密保存，备份文件里不含这两样 | `secret_cipher.dart:12-14`：Android 用 Keystore（AES-256-GCM，`:20`），Windows 用 DPAPI（`:45`），其他平台没有；备份页 `features/backup/backup_page.dart:241` 调 `exportAll()`（默认不带账号，`packages/live_store/lib/src/backup/backup_service.dart:32-34`）；**设备同步可以勾选带上账号**（`features/remote_receiver/remote_sync_service.dart:122` `includeAccounts`，默认关） | 基本一致；设备同步那一条没写 |
-| 应用直接和各直播平台通信；检查更新读本仓库在 GitHub 上的版本文件（启动检查可以关）；下载安装包从 GitHub 或国内加速镜像；下载字体访问 GitHub 上的字体仓库 | `apps/swipe_world/lib/features/version/update_feed.dart:12`、`:340-346`（`version.json` 同时问 GitHub 和 `packages/live_net/lib/src/race.dart:92` 的十几个镜像：`cdn.gh-proxy.org`、`gh-proxy.com`、kkgithub、jsDelivr 等第三方）；设置 `enableAutoCheckUpdate`、`useGitHubOriginForUpdates`；虎牙的播放器配置也走这些镜像（`race.dart` 的注释） | 基本一致；没写“检查更新时也会请求第三方镜像”（它们能看到请求的 IP） |
+| 应用直接和各直播平台通信；检查更新读本仓库在 GitHub 上的版本文件（启动检查可以关）；下载安装包从 GitHub 或国内加速镜像；下载字体访问 GitHub 上的字体仓库 | `apps/swipe_world/lib/features/version/update_feed.dart:12`、`:340-346`（`version.json` 同时问 GitHub 和 `packages/live_net/lib/src/race.dart:92` 的十几个镜像：`cdn.gh-proxy.org`、`gh-proxy.com`、kkgithub、jsDelivr 等第三方）；设置 `enableAutoCheckUpdate`、`useGitHubOriginForUpdates`；的播放器配置也走这些镜像（`race.dart` 的注释） | 基本一致；没写“检查更新时也会请求第三方镜像”（它们能看到请求的 IP） |
 | 应用代理和播放代理分开 | `Settings` 里两组代理设置（Q 组） | 一致 |
 
-- 日志：`app_log.dart:52` 起的 `_secretNames` 和 `redactSecrets`（`:127`）把 Cookie、`authorization`、平台的令牌字段（哔哩哔哩 `SESSDATA`、`bili_jct`，斗鱼 `acf_auth`、`LTP0`，虎牙 `udb_biztoken`，Twitch `auth-token`……）替换掉；测试 `apps/swipe_world/test/services_test.dart:112`。
-- 样本隐私：`fixtures/` 下 36 个平台目录、1751 个 JSON、83 个 JSONL；门禁“fixture privacy”拦住保留段和文档段以外的 IPv4（响应头默认拒绝、正文按字段名、整数和 Base64 写法都查，Z02）。2026-09-28 发现归档时的脱敏漏了响应头回显的真实出口地址，已换成 `203.0.113.7` 并加了这道检查。README 没有提样本和脱敏。
+- 日志：`app_log.dart:52` 起的 `_secretNames` 和 `redactSecrets`（`:127`）把 Cookie、`authorization`、平台的令牌字段（哔哩哔哩 `SESSDATA`、`bili_jctacf_auth`、`LTP0udb_biztoken`，Twitch `auth-token`……）替换掉；测试 `apps/swipe_world/test/services_test.dart:112`。
+- 样本隐私：`fixtures/` 下各平台目录；门禁“fixture privacy”拦住保留段和文档段以外的 IPv4（响应头默认拒绝、正文按字段名、整数和 Base64 写法都查，Z02）。2026-09-28 发现归档时的脱敏漏了响应头回显的真实出口地址，已换成 `203.0.113.7` 并加了这道检查。README 没有提样本和脱敏。
 - 许可：AGPL-3.0（`LICENSE`，Z01.1 提交时放入）；README 写了分发修改版要公开源码；借鉴上游 AGPL 代码注明来源、MIT 的保留版权声明（PROCESS 第 9 节第 5 条）。
 - 完成度：README 已有隐私、许可、免责声明三节；Y04.1（隐私说明写完整：补设备同步、第三方镜像、日志、样本脱敏规则）未开始。
 
@@ -42,7 +42,7 @@
 | `packages/live_store/lib/src/backup/backup_service.dart:32` | `exportAll(includeSensitiveData: false)`：备份默认不带账号 |
 | `apps/swipe_world/lib/features/remote_receiver/remote_sync_service.dart:122` | 设备同步的 `includeAccounts`（默认关） |
 | `apps/swipe_world/lib/app/app_log.dart:52-127` | 日志里的秘密字段和 `redactSecrets` |
-| `packages/live_net/lib/src/race.dart:92` | `GitHubMirror`：更新、字体、虎牙配置用的镜像 |
+| `packages/live_net/lib/src/race.dart:92` | `GitHubMirror`：更新、字体配置用的镜像 |
 | `fixtures/README.md` | 样本格式和脱敏规则（部分引用已失效，见“已知问题”） |
 | `tools/gate/check_fixtures.py` | 样本隐私检查（Z02） |
 | `apps/swipe_world/lib/features/about/about_page.dart:59` | “关于”页打开第三方许可 |

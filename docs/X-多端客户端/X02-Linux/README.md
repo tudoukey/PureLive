@@ -15,11 +15,11 @@
 - **master 上没有 Linux 运行器**（`apps/swipe_world/linux/` 不存在），所以 `flutter build linux` 做不了；`flutter test` 在 Linux 主机上跑（门禁），只说明 Dart 代码能在 Linux 的测试环境里运行。
 - `DesktopShell.supported` 只在 Windows 为真（`apps/swipe_world/lib/app/desktop/desktop_window.dart:257`，注释：“the Linux desktop build is paused (M12.6)”）；`secret_cipher.dart:12-14` 在 Linux 上抛 `UnsupportedError`（没有加密器）；`update_feed.dart:310` 能识别 Linux 平台，但 `PackageKind`（`:204-226`）没有 Linux 的包类型，版本页在 Linux 上挑不出安装包。
 - **没合并的半成品 M12.6**：分支 `worktree-agent-ab1a5d264e55120e5`（工作区 `.claude/worktrees/agent-ab1a5d264e55120e5`，最后提交 `0dc0df759`，2026-10-01），4 个提交、36 个文件、约 1500 行：
-  - `96ef79583` Linux 运行器：`flutter create --platforms=linux` 生成后照 3.x 改——应用 id `com.tudoukey.swipeworld`（3.x 是 `com.example.swipe_world`）、中文窗口名、图标、首次 1280×720；主窗口在会话总线上占用 id，再次启动把已有窗口带到前面（3.x 是 `G_APPLICATION_NON_UNIQUE`，`git show v3.2.11:linux/my_application.cc:102`），`--instance=` 的新窗口不占；`flutter_inappwebview` 的 Linux 插件被过滤掉并用桩代替（它要 WPE WebKit，Linux 上用系统浏览器）；3.x 的 libmpv 备用库拷进 `lib/fallback`。
+  - `96ef79583` Linux 运行器：`flutter create --platforms=linux` 生成后照 3.x 改——应用 id `com.tudoukey.swipeworld`（3.x 是 `com.example.swipe_world`）、中文窗口名、图标、首次 1280×720；主窗口在会话总线上占用 id，再次启动把已有窗口带到前面（3.x 是 `G_APPLICATION_NON_UNIQUE`，`git show v3.2.11:linux/my_application.:102`），`--instance=` 的新窗口不占；`flutter_inappwebview` 的 Linux 插件被过滤掉并用桩代替（它要 WPE WebKit，Linux 上用系统浏览器）；3.x 的 libmpv 备用库拷进 `lib/fallback`。
   - `b6c86b695` Linux 平台服务：数据目录 `$XDG_DATA_HOME/com.tudoukey.swipeworld`；加密存储用系统 OpenSSL 的 AES-256-GCM，密钥文件 `$XDG_CONFIG_HOME/com.tudoukey.swipeworld/secret.key`（权限 0600，目录 0700；3.x 是明文）；GBK 播放列表用 glibc 的 iconv；3.x 的 `LinuxMpvRuntime`（系统缺的 libmpv 依赖才用 `lib/fallback` 里的）；`xdg-open` 打开文件和文件夹。
   - `2da83938d` 桌面外壳在 Linux 上启用：隐藏系统标题栏、画自己的（3.x 隐藏了却没画）、Linux 上的拖边改大小、记住大小（Wayland 没有位置）；托盘只在会话总线上有 StatusNotifierItem 宿主时出现，否则“最小化”到任务栏；开机自启写 `~/.config/autostart/com.tudoukey.swipeworld.desktop`（带标记行，别人的同名文件不动），Linux 上默认关；设置加 Linux 的窗口一组和自启一行；测试 `test/linux_test.dart`（214 行）。
   - `0dc0df759` 修 Navigator 构建时改路由名的 `setState` 警告。
-  - 它基于界面目录搬家（Z02.1，`4e8e9998f`）**之前**的结构：改的是 `lib/pages/backup/`、`lib/pages/iptv/`、`lib/pages/settings/`，这些现在在 `lib/features/` 下；直接合并会大量冲突，要按现在的路径重做 Dart 部分，运行器（`linux/` 目录）可以直接取。登记表没有记录这个分支（X02.1 没有 `branch` 或 `note`）。
+  - 它基于界面目录搬家（Z02.1，`4e8e9998f`）**之前**的结构：改的是 `lib/pages/backup/`、`lib/pages/settings/`，这些现在在 `lib/features/` 下；直接合并会大量冲突，要按现在的路径重做 Dart 部分，运行器（`linux/` 目录）可以直接取。登记表没有记录这个分支（X02.1 没有 `branch` 或 `note`）。
 - 完成度：X02.1 未开始。
 
 ## 代码地图
@@ -36,13 +36,13 @@ master 上的：
 | `packages/live_player/lib/src/mpv_options.dart:4` | `MpvPlatform` 里有 `linux` |
 | `tools/ffmpeg_kit/bundles.txt` | Linux 的 FFmpeg 包 |
 
-没合并的（分支 `worktree-agent-ab1a5d264e55120e5`）：`apps/swipe_world/linux/`（`CMakeLists.txt` 163 行、`runner/my_application.cc` 201 行、`runner/stubs/` 两个桩文件）、`lib/platform/linux.dart`（71）、`lib/platform/linux_mpv_runtime.dart`（67）、`lib/platform/secret_cipher.dart`（+191）、`lib/app/desktop/` 四个文件的 Linux 分支、`test/linux_test.dart`（214）。
+没合并的（分支 `worktree-agent-ab1a5d264e55120e5`）：`apps/swipe_world/linux/`（`CMakeLists.txt` 163 行、`runner/my_application.` 201 行、`runner/stubs/` 两个桩文件）、`lib/platform/linux.dart`（71）、`lib/platform/linux_mpv_runtime.dart`（67）、`lib/platform/secret_cipher.dart`（+191）、`lib/app/desktop/` 四个文件的 Linux 分支、`test/linux_test.dart`（214）。
 
 测试：master 上没有 Linux 专门的测试（门禁在 Linux 上跑全部 `flutter test`）；分支上有 `test/linux_test.dart`。
 
 ## 3.x 基线
 
-- `git show v3.2.11:linux/`：`CMakeLists.txt`、`main.cc`、`my_application.cc`（`G_APPLICATION_NON_UNIQUE` `:102`，每次启动另开一个进程）。
+- `git show v3.2.11:linux/`：`CMakeLists.txt`、`main.`、`my_application.`（`G_APPLICATION_NON_UNIQUE:102`，每次启动另开一个进程）。
 - 3.x 的 Linux 发布：`.github/workflows/build_swipe_world_release.yml:395-504`（装桌面依赖、`flutter build linux`、校验 FFmpeg 包、打 `SwipeWorld-<版本>-linux-x64.tar.gz`）；`assets/version.json` 的 `platforms.linux` 停在 3.2.10 / 4133。
 - 3.x 的 `LinuxMpvRuntime`（libmpv 系统库和备用库）、`charset_converter`（GBK）。
 - 要保留：3.x 的设置键；3.x 在 Linux 上的数据位置（`<documents>/SWIPE_WORLD/HIVE_DB`，分支上的导入已经照读）。

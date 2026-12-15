@@ -99,7 +99,7 @@ void main() {
     await _manage(tester, BlockKind.user);
     expect(find.text('还没有屏蔽的用户；长按弹幕可屏蔽发送者'), findsOneWidget);
     await _closeManager(tester);
-    expect(find.text('过滤斗鱼疑似自动弹幕'), findsOneWidget);
+    expect(find.textContaining('疑似自动'), findsNothing);
     // The similarity sliders are greyed out while the filter is off.
     expect(tester.widget<Slider>(find.byKey(const ValueKey('danmaku-slider-similarityThreshold'))).onChanged, isNull);
     // No "clear" (M2 A).

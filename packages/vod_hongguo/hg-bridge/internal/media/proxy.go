@@ -39,7 +39,7 @@ var m3u8URIAttr = regexp.MustCompile(`URI="([^"]+)"`)
 // StreamOptions configures custom HTTP headers and optional ISO-BMFF CENC
 // (AES-128-CTR) streaming decryption for a media stream. Client, when set,
 // fetches the stream instead of the loopback proxy's own (which follows the
-// environment's proxy), as TikTok's goes through its proxy and nothing else
+// environment's proxy), as some platforms' go through their proxy and nothing else
 // does; a stream with one always goes through the loopback proxy.
 type StreamOptions struct {
 	Headers    map[string]string

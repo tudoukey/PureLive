@@ -4,7 +4,7 @@
 - 类型：平台
 - 来源：docs v0 登记（旧编号 T02e.1）。2026-09-28～10-01 各平台重构时都用临时程序跑过一次真实接口（结果在各平台 record.md 的“真实环境检查”），程序放在 scratchpad 没进仓库；那一轮当场查出三处已经失效（哔哩哔哩分区对游客全部 -352、虎牙搜索 403、抖音游戏直播间没有分区）。说明平台会悄悄改接口，要有一个能反复跑的工具
 - 旧编号：T02e.1
-- 相关：国内五大平台巡检 [E01.6](../../E01-国内五大平台/E01.6-国内五大平台巡检和修复/README.md)（用这个工具）；平台任务 [E01](../../E01-国内五大平台/README.md)～[E03](../../E03-海外平台/README.md)；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；弹幕连接是否还能用归 [D01](../../../D-弹幕/D01-平台弹幕协议/README.md)；样本隐私门禁 S 组；决定 D-002（借用归档 v4 的工具）、D-017（测试不访问真实平台）
+- 相关：国内五大平台巡检 [E01.6](../../E01-国内平台/E01.6-国内平台巡检和修复/README.md)（用这个工具）；平台任务 [E01](../../E01-国内平台/README.md)～[E03](../../E03-海外平台/README.md)；链接 [E04.1](../../E04-链接解析和分享口令/E04.1-平台框架与链接解析/README.md)；弹幕连接是否还能用归 [D01](../../../D-弹幕/D01-平台弹幕协议/README.md)；样本隐私门禁 S 组；决定 D-002（借用归档 v4 的工具）、D-017（测试不访问真实平台）
 - 任务书：[brief.md](brief.md)
 
 ## 目标
@@ -22,7 +22,7 @@
 | 归档的探针 | — | `probe_command.dart` 用的是归档 v4 的平台接口（`LinkResolver.resolve`、`RoomSource.detail`、`StreamSource.streams`、`Quality`、`LiveState`），和现在的 `LiveSite` 对不上，不能直接搬 | 按现在的接口重写：`getRoomDetail`、`getPlayQualities`、扩展 `resolvePlayUrls`（`packages/live_core/lib/src/live_site.dart:421`）、`LivePlayLine`（`play_line.dart:41`）、链接 `LiveSiteLinks.roomIdFromUrl`（`links.dart:56`） |
 | 平台工厂 | 3.x `Sites.supportSites` | 应用的 `buildSiteRegistry`（`apps/swipe_world/lib/app/platforms.dart:135-188`）依赖 Flutter 应用的存储，工具不能用 | 工具自己的工厂表：`IoLiveHttp(proxy: FixedProxyPolicy(perSite: …))`（`packages/live_net/lib/src/io_http.dart:17`、`proxy.dart:56`）、空的 `MemoryCookieVault`（`cookies.dart:15`），参数照 `platforms.dart` 的默认值 |
 | 媒体开头字节 | — | 归档探针的 `_head`（读前 64 KB 后断开）和 `_container`（FLV、`#EXTM3U`、TS 同步字节 0x47、fMP4 `ftyp`）可以照搬 | 每条线路都读，不只第一条 |
-| 结果记录 | — | 各平台 record.md 的“真实环境检查”表（例如 [E01.1 记录](../../E01-国内五大平台/E01.1-哔哩哔哩/record.md)第 177 行起），手写 | 工具直接输出同样格式的 Markdown 表 |
+| 结果记录 | — | 各平台 record.md 的“真实环境检查”表（例如 [E01.1 记录](../../E01-国内平台/E01.1-哔哩哔哩/record.md)第 177 行起），手写 | 工具直接输出同样格式的 Markdown 表 |
 
 ## 方案
 

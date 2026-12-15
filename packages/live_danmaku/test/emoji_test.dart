@@ -20,22 +20,6 @@ const List<Map<String, Object>> _douyin = [
   {'display_name': '[无图]', 'local_file': ''},
 ];
 
-const _douyu = {
-  '梗已老实': {'simple_name': '梗已老实', 'img_url': 'https://sta-op.douyucdn.cn/a.png', 'local_file': '梗已老实.png'},
-  '[已带括号]': {'img_url': 'https://sta-op.douyucdn.cn/b.png', 'local_file': 'b.png'},
-};
-
-const _huya = [
-  {'sName': '[666]', 'sEscape': '/{66', 'sUrl': 'http://huya/666.png', 'sFlexiUrl': '', 'local_file': '15.png'},
-  {
-    'sName': '[神金]',
-    'sEscape': '',
-    'sUrl': 'http://huya/a.png',
-    'sFlexiUrl': 'https://huya/b.png',
-    'local_file': '9.png',
-  },
-];
-
 void main() {
   test('Bilibili: the emoji field, or the entry key when it is empty', () {
     final emojis = DanmakuEmoji.parseList(jsonEncode(_bilibili), 'bilibili');
@@ -54,60 +38,24 @@ void main() {
     expect(emojis.last.localFile, '');
   });
 
-  test('Douyu: the entry key in brackets, unless it has them', () {
-    final emojis = DanmakuEmoji.parseList(jsonEncode(_douyu), 'douyu');
-    expect(emojis.map((emoji) => emoji.primaryKey), ['[梗已老实]', '[已带括号]']);
-    expect(emojis.first.url, 'https://sta-op.douyucdn.cn/a.png');
-  });
-
-  test('Huya: the name, its escape code as a second key, the flexible image first', () {
-    final emojis = DanmakuEmoji.parseList(jsonEncode(_huya), 'huya');
-    expect(emojis.first.keys, ['[666]', '/{66']);
-    expect(emojis.first.url, 'http://huya/666.png');
-    expect(emojis.last.keys, ['[神金]']);
-    expect(emojis.last.secondaryKey, isNull);
-    expect(emojis.last.url, 'https://huya/b.png');
-  });
-
-  test('Kuaishou: the entry key, its address and file (M13.16; 3.x bundled the list unread)', () {
-    final emojis = DanmakuEmoji.parseList(
-      jsonEncode({
-        '[笑哭]': {'url': 'https://ali2.a.yximgs.com/bs2/emotion/xk.png', 'local_file': '笑哭.png'},
-      }),
-      'kuaishou',
-    );
-    expect(emojis.single.keys, ['[笑哭]']);
-    expect(emojis.single.url, 'https://ali2.a.yximgs.com/bs2/emotion/xk.png');
-    expect(danmakuEmojiAssets('kuaishou', emojis).single.asset, 'assets/emo/images/kuaishou/笑哭.png');
-  });
-
-  test('Xiaohongshu: the R/H code, its local WebP (same shape as Kuaishou)', () {
-    final emojis = DanmakuEmoji.parseList(
-      jsonEncode({
-        '[微笑R]': {'url': '', 'local_file': '9366d16631e3e208689cbc95eefb7cfb0901001e.png'},
-      }),
-      'xiaohongshu',
-    );
-    expect(emojis.single.keys, ['[微笑R]']);
-    expect(emojis.single.localFile, '9366d16631e3e208689cbc95eefb7cfb0901001e.png');
-    expect(
-      danmakuEmojiAssets('xiaohongshu', emojis).single.asset,
-      'assets/emo/images/xiaohongshu/9366d16631e3e208689cbc95eefb7cfb0901001e.png',
-    );
-  });
-
-  test('other platforms give empty emoticons, so nothing is registered (3.x)', () {
-    final emojis = DanmakuEmoji.parseList(jsonEncode(_bilibili), 'cc');
+  test('an unknown platform gives empty emoticons, so nothing is registered', () {
+    final emojis = DanmakuEmoji.parseList(jsonEncode(_bilibili), 'unknown-platform');
     expect(emojis, hasLength(2));
     expect(emojis.every((emoji) => emoji.keys.isEmpty && emoji.localFile.isEmpty), isTrue);
-    expect(danmakuEmojiAssets('cc', emojis), isEmpty);
+    expect(danmakuEmojiAssets('unknown-platform', emojis), isEmpty);
   });
 
   test('entries that are not objects are skipped; other JSON gives nothing', () {
-    expect(DanmakuEmoji.parseList('[1, "x", {"sName": "[a]", "local_file": "a.png"}]', 'huya'), hasLength(1));
-    expect(DanmakuEmoji.parseList('{"a": 1}', 'douyu'), isEmpty);
-    expect(DanmakuEmoji.parseList('"text"', 'douyu'), isEmpty);
-    expect(() => DanmakuEmoji.parseList('{', 'douyu'), throwsFormatException);
+    expect(
+      DanmakuEmoji.parseList(
+        '[1, "x", {"emoji": "[a]", "url": "https://example.com/a.png", "local_file": "a.png"}]',
+        'bilibili',
+      ),
+      hasLength(1),
+    );
+    expect(DanmakuEmoji.parseList('{"a": 1}', 'bilibili'), isEmpty);
+    expect(DanmakuEmoji.parseList('"text"', 'bilibili'), isEmpty);
+    expect(() => DanmakuEmoji.parseList('{', 'bilibili'), throwsFormatException);
   });
 
   test('atlas entries: bundled images only, grouped by image in order of first use', () {
@@ -117,14 +65,14 @@ void main() {
       DanmakuEmoji(primaryKey: '[c]', text: '[c]', url: '', localFile: 'x.png', secondaryKey: '/{c'),
       DanmakuEmoji(primaryKey: '[d]', text: '[d]', url: '', localFile: ''),
     ];
-    final assets = danmakuEmojiAssets('huya', emojis);
+    final assets = danmakuEmojiAssets('bilibili', emojis);
     expect(assets.map((asset) => asset.keys), [
       ['[a]'],
       ['[c]', '/{c'],
       ['[b]'],
     ]);
     expect(assets.map((asset) => asset.id), ['x.png', 'x.png', 'y.png']);
-    expect(assets.first.asset, 'assets/emo/images/huya/x.png');
-    expect(danmakuEmojiListAsset('huya'), 'assets/emo/json/huya.json');
+    expect(assets.first.asset, 'assets/emo/images/bilibili/x.png');
+    expect(danmakuEmojiListAsset('bilibili'), 'assets/emo/json/bilibili.json');
   });
 }

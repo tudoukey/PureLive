@@ -98,40 +98,6 @@ abstract final class _SourcesWindowSettings {
     max: 360,
   );
 
-  // ---- iptv (iptv_settings_controller.dart:22-27) ----
-
-  /// Selected source name.
-  static const selectedSourceName = StringSetting('selectedSourceName', section: 'iptv', defaultValue: '');
-
-  /// Selected source id.
-  static const selectedSourceId = StringSetting('selectedSourceId', section: 'iptv', defaultValue: '');
-
-  /// Automatic sync.
-  static const isAutoSyncEnabled = BoolSetting('isAutoSyncEnabled', section: 'iptv', defaultValue: false);
-
-  /// Sync interval in hours (2..72).
-  static const autoSyncHoursInterval = IntSetting(
-    'autoSyncHoursInterval',
-    section: 'iptv',
-    defaultValue: 24,
-    min: 2,
-    max: 72,
-  );
-
-  /// IPTV User-Agent.
-  static const customIptvUserAgent = StringSetting('customIptvUserAgent', section: 'iptv', defaultValue: '');
-
-  /// Playlist folder (3.x's default is the literal key).
-  static const m3uDirectory = StringSetting('m3uDirectory', section: 'iptv', defaultValue: 'm3uDirectory');
-
-  /// The playlist the popular page's IPTV tab shows (V02.9, issue #6): a
-  /// playlist id; empty for the built-in hot list (3.x showed only that).
-  static const iptvPopularPlaylist = StringSetting('iptvPopularPlaylist', section: 'iptv', defaultValue: '');
-
-  /// The built-in hot list was deleted (V02.9): it is not imported again
-  /// until restored on the IPTV page (3.x imported it again on every visit).
-  static const iptvHotRemoved = BoolSetting('iptvHotRemoved', section: 'iptv', defaultValue: false);
-
   // ---- proxy (proxy_settings_controller.dart:11-18) ----
 
   /// Player proxy.
@@ -371,14 +337,6 @@ abstract final class _SourcesWindowSettings {
     liveAlertBackground,
     autoRefreshThumbnails,
     thumbnailRefreshInterval,
-    selectedSourceName,
-    selectedSourceId,
-    isAutoSyncEnabled,
-    autoSyncHoursInterval,
-    customIptvUserAgent,
-    m3uDirectory,
-    iptvPopularPlaylist,
-    iptvHotRemoved,
     enableProxy,
     proxyHost,
     proxyPort,

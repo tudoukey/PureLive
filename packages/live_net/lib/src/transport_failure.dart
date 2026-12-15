@@ -49,7 +49,7 @@ final class HttpStatusFailure implements Exception {
   /// The failure for [response]: its status, the first [previewLength]
   /// characters of its body and its headers.
   ///
-  /// A rejected request (Douyu's edge answers 403 with a four-byte body) says
+  /// A rejected request (an edge answering 403 with a four-byte body) says
   /// nothing through the status code alone; the body and the request id
   /// header are what make it diagnosable.
   factory of(String site, LiveResponse response, {int previewLength = 256}) {

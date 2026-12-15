@@ -53,7 +53,7 @@ final class LiveRequest {
   }) => LiveRequest(site: site, url: withQuery(url, query), headers: headers, timeout: timeout, cancel: cancel);
 
   /// A POST with an `application/x-www-form-urlencoded` body; values are
-  /// percent-encoded (Douyu enc_data may hold `+`, `/`, `=`).
+  /// percent-encoded (a field may hold `+`, `/`, `=`).
   factory form({
     required String site,
     required Uri url,

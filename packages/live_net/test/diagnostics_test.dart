@@ -36,10 +36,10 @@ final class _Fixed implements LiveHttp {
 }
 
 LiveRequest _secretRequest() => LiveRequest(
-  site: 'acfun',
+  site: 'bilibili',
   url: Uri.parse(
     'https://fixture-user:fixture-password@cdn.example/fixture-path-secret/stream.flv'
-    '?token=fixture-token&acfun.api.visitor_st=fixture-visitor#fixture-fragment',
+    '?token=fixture-token&example.api.visitor_st=fixture-visitor#fixture-fragment',
   ),
   method: 'POST',
   headers: const {'Cookie': 'fixture-cookie', 'Access-Token': 'fixture-access-token'},
@@ -67,7 +67,7 @@ void main() {
     expect(message, contains('https://cdn.example'));
     expect(message, contains('403'));
     expect(message, contains('POST'));
-    expect(message, contains('Request Query Keys: [token,acfun.api.visitor_st]'));
+    expect(message, contains('Request Query Keys: [token,example.api.visitor_st]'));
     expect(message, contains('Request Header Keys: [Cookie,Access-Token]'));
     expect(message, contains('Response Header Keys: [set-cookie]'));
     expect(message, isNot(contains('fixture-')));
@@ -77,7 +77,7 @@ void main() {
     final messages = <String>[];
     await expectLater(
       LoggingHttp(
-        _Fixed(failure: const TransportFailure('acfun', TransportReason.timeout, 'fixture-inner-secret')),
+        _Fixed(failure: const TransportFailure('bilibili', TransportReason.timeout, 'fixture-inner-secret')),
         onFailure: messages.add,
       ).send(_secretRequest()),
       throwsA(isA<TransportFailure>()),
@@ -89,7 +89,7 @@ void main() {
     messages.clear();
     await expectLater(
       LoggingHttp(
-        _Fixed(failure: const TransportFailure('acfun', TransportReason.cancelled)),
+        _Fixed(failure: const TransportFailure('bilibili', TransportReason.cancelled)),
         onFailure: messages.add,
       ).send(_secretRequest()),
       throwsA(isA<TransportFailure>()),
@@ -114,7 +114,7 @@ void main() {
     expect((await http.send(_secretRequest())).status, 500);
     await expectLater(
       LoggingHttp(
-        _Fixed(failure: const TransportFailure('acfun', TransportReason.connect)),
+        _Fixed(failure: const TransportFailure('bilibili', TransportReason.connect)),
         onFailure: (_) => throw StateError('sink unavailable'),
       ).send(_secretRequest()),
       throwsA(isA<TransportFailure>().having((f) => f.reason, 'reason', TransportReason.connect)),

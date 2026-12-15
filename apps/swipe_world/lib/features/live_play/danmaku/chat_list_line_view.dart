@@ -5,7 +5,7 @@ part of 'chat_list.dart';
 /// A08.10: every line that names a sender draws the name and the content in
 /// the two [ChatText] roles, in both styles; what comes before the name is
 /// always in one order (G5): "本地" or "对方", the platform's badges, the fan
-/// medal, the level (Douyu), the name. With [showName] off ("显示用户名") the
+/// medal, the level, the name. With [showName] off ("显示用户名") the
 /// sender's name and what belongs to them (badges, fan medal, level, avatar)
 /// are left out and the line starts with what was said; "本地" and "对方" stay,
 /// they are about the message.
@@ -15,7 +15,6 @@ class ChatLineView extends StatelessWidget {
     required this.line,
     this.style = ChatListStyle.compact,
     this.showName = true,
-    this.platform = '',
     this.emotes = EmoteTable.empty,
     this.onActions,
     this.onCopy,
@@ -29,9 +28,6 @@ class ChatLineView extends StatelessWidget {
 
   /// The line.
   final ChatLine line;
-
-  /// The room's platform ([SiteIds]): Douyu's levels have their own colours.
-  final String platform;
 
   /// A mark before the name (the local interaction's "本地", U.2k).
   final Widget? tag;
@@ -195,7 +191,7 @@ class ChatLineView extends StatelessWidget {
       ),
     if (showName) ...[
       ..._badges(theme, message),
-      ..._fans(theme, message, background ?? theme.colorScheme.surface),
+      ..._fans(theme, message),
       ..._level(theme, message, background ?? theme.colorScheme.surface),
     ],
   ];
@@ -216,17 +212,10 @@ class ChatLineView extends StatelessWidget {
   /// B06 c2: the fan medal ("粉丝牌 等级"), in the same block as the other
   /// marks (A08.10 G5). The shared [FanBadgeView] owns the drawing; this line
   /// supplies the site's native colours or level palette.
-  List<InlineSpan> _fans(ThemeData theme, LiveMessage message, Color background) {
+  List<InlineSpan> _fans(ThemeData theme, LiveMessage message) {
     final fans = message.fansName.trim();
     if (fans.isEmpty) return const [];
     final level = message.fansLevel.trim();
-    final levelNumber = int.tryParse(level);
-    final dark = theme.brightness == Brightness.dark;
-    final tierColor = platform == SiteIds.douyu
-        ? douyuFanBadgeColor(levelNumber ?? 0, dark: dark)
-        : platform == SiteIds.huya
-        ? huyaFanBadgeColor(levelNumber ?? 0, dark: dark)
-        : null;
     return [
       chatInline(
         FanBadgeView(
@@ -236,25 +225,17 @@ class ChatLineView extends StatelessWidget {
           name: fans,
           level: level,
           nativeColors: message.fansColors,
-          color: tierColor,
-          look: platform == SiteIds.douyu || platform == SiteIds.huya ? FanBadgeLook.tinted : FanBadgeLook.gradient,
-          background: background,
         ),
       ),
     ];
   }
 
-  /// The provided sender level before the name. Douyu keeps its native
-  /// palette; other platforms use the readable neutral text role.
+  /// The provided sender level before the name, in the readable neutral
+  /// text role.
   List<InlineSpan> _level(ThemeData theme, LiveMessage message, Color background) {
     final level = chatUserLevel(message);
     if (level.isEmpty) return const [];
-    final color = _readableOn(
-      platform == SiteIds.douyu
-          ? douyuUserLevelColor(int.tryParse(level) ?? 0, dark: theme.brightness == Brightness.dark)
-          : theme.colorScheme.onSurfaceVariant,
-      background,
-    );
+    final color = _readableOn(theme.colorScheme.onSurfaceVariant, background);
     final style = sizing.piece(
       theme.textTheme.labelSmall?.copyWith(fontSize: 11, height: 1.2, fontWeight: FontWeight.w600, color: color),
       theme,
@@ -372,8 +353,8 @@ class ChatLineView extends StatelessWidget {
   }
 }
 
-/// A badge the platform shows before a sender's name (B-14: 17LIVE's
-/// prefix, attendance and level pictures; E06.2 c2): [height] high at its
+/// A badge the platform shows before a sender's name (B-14, E06.2 c2):
+/// [height] high at its
 /// own width, through the app's image cache. Nothing, and no gap, while it
 /// loads or when it fails.
 class ChatBadge extends StatelessWidget {

@@ -1,67 +1,7 @@
-import 'dart:async';
-import 'dart:ffi';
 import 'dart:io';
 
-import 'package:ffi/ffi.dart';
 import 'package:flutter/services.dart';
-import 'package:live_iptv/live_iptv.dart';
 import 'package:swipe_world/platform/display_mode.dart';
-
-/// Strict GBK decoding for IPTV playlists that are not UTF-8 (3.x used the
-/// charset_converter plugin): Android's `Charset`, Windows code page 936.
-/// Malformed bytes throw [FormatException], so a broken file is reported
-/// instead of imported as replacement characters.
-IptvLegacyDecoder? platformGbkDecoder() {
-  if (Platform.isAndroid) return _androidGbk;
-  if (Platform.isWindows) return _windowsGbk;
-  return null;
-}
-
-const MethodChannel _textCodec = MethodChannel('swipe_world/text_codec');
-
-Future<String> _androidGbk(Uint8List bytes) async {
-  try {
-    return await _textCodec.invokeMethod<String>('decode', {'bytes': bytes, 'charset': 'GBK'}) ?? '';
-  } on PlatformException catch (error) {
-    throw FormatException('Not GBK text: ${error.message}');
-  }
-}
-
-typedef _MultiByteNative = Int32 Function(
-  Uint32 codePage,
-  Uint32 flags,
-  Pointer<Uint8> input,
-  Int32 inputLength,
-  Pointer<Uint16> output,
-  Int32 outputLength,
-);
-typedef _MultiByteDart = int Function(
-  int codePage,
-  int flags,
-  Pointer<Uint8> input,
-  int inputLength,
-  Pointer<Uint16> output,
-  int outputLength,
-);
-
-String _windowsGbk(Uint8List bytes) {
-  if (bytes.isEmpty) return '';
-  const gbkCodePage = 936;
-  const errorOnInvalid = 0x8; // MB_ERR_INVALID_CHARS
-  final convert = DynamicLibrary.open('kernel32.dll')
-      .lookupFunction<_MultiByteNative, _MultiByteDart>('MultiByteToWideChar');
-  return using((arena) {
-    final input = arena<Uint8>(bytes.length);
-    input.asTypedList(bytes.length).setAll(0, bytes);
-    final length = convert(gbkCodePage, errorOnInvalid, input, bytes.length, nullptr, 0);
-    if (length <= 0) throw const FormatException('Not GBK text');
-    final output = arena<Uint16>(length);
-    if (convert(gbkCodePage, errorOnInvalid, input, bytes.length, output, length) != length) {
-      throw const FormatException('Not GBK text');
-    }
-    return String.fromCharCodes(output.asTypedList(length));
-  });
-}
 
 /// Android's Wi-Fi multicast lock (`swipe_world/multicast_lock`): without it
 /// many phones drop the SSDP announcements DLNA discovery listens for

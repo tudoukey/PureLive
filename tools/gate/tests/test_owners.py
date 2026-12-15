@@ -33,11 +33,11 @@ title = "弹幕设置生效"
 
 [[sub]]
 id = "E01"
-title = "国内五大平台"
+title = "国内平台"
 
 [[sub]]
-id = "L01"
-title = "网络电视"
+id = "L03"
+title = "点播和音乐"
 
 [[sub]]
 id = "O02"
@@ -67,7 +67,7 @@ path = [
 ]
 site = [
   { id = "bilibili", play = "E01", danmaku = "D01" },
-  { id = "iptv", play = "L01", danmaku = "无" },
+  { id = "vod", play = "L03", danmaku = "无" },
 ]
 channel = [
   { name = "swipe_world/pip", sub = "O02" },
@@ -103,11 +103,11 @@ abstract final class Settings {
 SITES = '''
 abstract final class SiteIds {
   static const String bilibili = 'bilibili';
-  static const String iptv = 'iptv';
+  static const String vod = 'vod';
   static const String all = 'all';
   static const List<String> supported = [
     bilibili,
-    iptv,
+    vod,
   ];
 }
 '''
@@ -316,18 +316,18 @@ abstract final class _PlayerSettings {
         self.assertProblem("setting 'gone' is not in Settings.all")
 
     def test_site_without_owner(self):
-        self.write(owners.SITES, SITES.replace('    iptv,\n', '    iptv,\n    kick,\n').replace(
-            "static const String all", "static const String kick = 'kick';\n  static const String all"))
-        self.assertProblem('unowned site: kick')
+        self.write(owners.SITES, SITES.replace('    vod,\n', '    vod,\n    newsite,\n').replace(
+            "static const String all", "static const String newsite = 'newsite';\n  static const String all"))
+        self.assertProblem('unowned site: newsite')
 
     def test_site_danmaku(self):
-        self.assertNotIn('iptv', ' '.join(self.problems()))
+        self.assertNotIn('vod', ' '.join(self.problems()))
         self.write(owners.TABLE, TABLE.replace(', danmaku = "无"', ''))
-        self.assertProblem("site 'iptv' has no danmaku sub-category")
+        self.assertProblem("site 'vod' has no danmaku sub-category")
 
     def test_site_gone(self):
-        self.write(owners.SITES, SITES.replace('    iptv,\n', ''))
-        self.assertProblem("site 'iptv' is not in SiteIds.supported")
+        self.write(owners.SITES, SITES.replace('    vod,\n', ''))
+        self.assertProblem("site 'vod' is not in SiteIds.supported")
 
     def test_channels(self):
         self.write('apps/swipe_world/android/app/src/main/kotlin/Main.kt', 'val C = "swipe_world/recorder"\n')
@@ -362,7 +362,7 @@ abstract final class _PlayerSettings {
                          ["O02 画中画  (path 'apps/swipe_world/lib/platform/')"])
         self.assertEqual(o.who('youtubeShowAllChat'), ['D01 平台弹幕协议  (setting)'])
         self.assertEqual(o.who('pip'), ['O02 画中画  (channel)'])
-        self.assertEqual(o.who('iptv'), ['play L01, danmaku 无  (site)'])
+        self.assertEqual(o.who('vod'), ['play L03, danmaku 无  (site)'])
 
 
 if __name__ == '__main__':

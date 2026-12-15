@@ -15,10 +15,10 @@ void main() {
     expect(StoreTables.filmLocalMarks, 'film_local_marks');
     await store.database.run(
       'INSERT INTO film_local_marks (kind, platform, item_id, payload, at) VALUES (?, ?, ?, ?, ?)',
-      ['follow', 'renren', 'd1', '{"title":"Fixture"}', 1],
+      ['follow', 'tvbox', 'd1', '{"title":"Fixture"}', 1],
     );
     final rows = await store.database.rows(
-      "SELECT payload FROM film_local_marks WHERE kind = 'follow' AND platform = 'renren'",
+      "SELECT payload FROM film_local_marks WHERE kind = 'follow' AND platform = 'tvbox'",
     );
     expect(rows.single.read<String>('payload'), '{"title":"Fixture"}');
   });

@@ -63,7 +63,7 @@
 
 ## 3.x 基线
 
-- 读屏：`Semantics(` 44 处（含 GetX 自带代码）、`semanticLabel` 25、`semanticsLabel` 9、`tooltip:` 122（`IconButton(` 98）；能调的：三档面板 `lib/modules/live_play/widgets/layout/live_play_content.dart:314-317`、音量 `lib/modules/live_play/widgets/video_player/volume_control.dart:289-295`（念“房间音量 x%”）、网络电视输入框高度 `lib/modules/iptv/iptv_page.dart:622-623`。
+- 读屏：`Semantics(` 44 处（含 GetX 自带代码）、`semanticLabel` 25、`semanticsLabel` 9、`tooltip:` 122（`IconButton(` 98）；能调的：三档面板 `lib/modules/live_play/widgets/layout/live_play_content.dart:314-317`、音量 `lib/modules/live_play/widgets/video_player/volume_control.dart:289-295`（念“房间音量 x%”）。
 - 键盘：`lib/modules/live_play/widgets/keyboard/video_keyboard.dart:53-80`（Esc 链、空格、媒体键、R、↑↓；`:36-40` 的注释说桌面上 Flutter 不会把没人处理的 Esc 变成返回）；`lib/common/base/base_page_view_extension.dart:8-20`（← → 翻页）。没有焦点框（`lib/common/style/theme.dart:114` 的 `NoSplash`）。
 - 对比度：默认 `Colors.blue` 白字 3.1:1；设置组标题主色 65%、说明提示色 75%（`lib/common/widgets/widget_extensions.dart:28-31`、`:136`、`:203`）；计数按钮深色白图标约 1.7:1（`count_button.dart:69-71`）。
 - 触控：回到顶部 40（`base_page_view_extension.dart:64-99`）。
@@ -76,7 +76,7 @@
 | 二级页面在电脑上 Esc 不返回 | 只有 6 处处理 Esc（见代码地图）；`apps/swipe_world/lib/app/`、`routes/` 没有全局处理 | 规范 5.4 的 Esc 返回链不全 | A05.1 c3 |
 | 自绘可点组件的读屏文字没查过 | `InkWell` 66、`GestureDetector` 20 处（62 个文件） | 读屏可能只念“按钮”或什么都不念 | A05.1 c2 |
 | 没有自动的无障碍检查 | `apps/swipe_world/test`、`packages/live_ui/test` 0 处 `meetsGuideline` | 以后改页面会退回去 | A05.1 c1（主要页面的触控在 A04.1） |
-| 画面上的次要白在最亮画面上约 3.8:1 | `live_colors.dart:17`（20 处用到） | 节目单一行、提示在亮画面上看不清 | A05.1 X3，维护者定（看得见的改动） |
+| 画面上的次要白在最亮画面上约 3.8:1 | `live_colors.dart:17`（20 处用到） | 提示在亮画面上看不清 | A05.1 X3，维护者定（看得见的改动） |
 | 下拉刷新头、回到顶部按钮不跟随减少动态效果 | `refresh_view.dart`、`jump_buttons.dart:98-100` | 开了“移除动画”还有动画 | A05.1 c5 |
 | Tab 顺序没查过 | 设置两栏、直播间分栏、多画面 | 键盘用户可能乱跳 | A05.1 |
 | 可能不到 48 的按钮 | `VisualDensity.compact` 8 处、`shrinkWrap` 1 处（清单在 A04.1 README）；直播间详情把手 20 高 | 难点 | A04.1 阶段 3、A03.3 |

@@ -1,15 +1,12 @@
 package com.tudoukey.swipeworld
 
 import android.content.Context
-import android.app.Activity
 import android.net.wifi.WifiManager
 import android.os.Handler
 import android.os.Looper
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import io.flutter.embedding.engine.plugins.FlutterPlugin
-import io.flutter.embedding.engine.plugins.activity.ActivityAware
-import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -19,9 +16,6 @@ import java.net.HttpURLConnection
 import java.net.InetSocketAddress
 import java.net.Proxy
 import java.net.URI
-import java.nio.ByteBuffer
-import java.nio.charset.Charset
-import java.nio.charset.CodingErrorAction
 import java.security.KeyStore
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -35,36 +29,25 @@ import javax.crypto.spec.GCMParameterSpec
  * - `swipe_world/secret_cipher`: seals cookies and passwords with an Android
  *   Keystore key (live_store's SecretCipher);
  * - `swipe_world/native_http`: HTTPS through the platform TLS stack for hosts
- *   that refuse dart:io (Twitch GraphQL through a proxy; Kick later);
- * - `swipe_world/text_codec`: GBK playlists (IPTV);
+ *   that refuse dart:io (Twitch GraphQL through a proxy);
  * - `swipe_world/multicast_lock`: the Wi-Fi multicast lock of DLNA discovery;
  * - `swipe_world/live_alerts`: `post` "开播提醒" ([LiveAlerts], O01.1).
- * - `swipe_world/xiaohongshu_guest`: isolated visitor initialization; this one
- *   needs the attached activity and is cancelled when it detaches.
  */
-internal class AppChannelsPlugin : FlutterPlugin, ActivityAware {
+internal class AppChannelsPlugin : FlutterPlugin {
     private val channels = mutableListOf<MethodChannel>()
     private var executor: ExecutorService? = null
     private var multicastLock: WifiManager.MulticastLock? = null
-    private var xiaohongshuGuest: XiaohongshuGuestChannel? = null
-    private var activity: Activity? = null
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         val pool = Executors.newFixedThreadPool(2)
         executor = pool
         val context = binding.applicationContext
         val messenger = binding.binaryMessenger
-        val visitor = XiaohongshuGuestChannel { activity }
-        xiaohongshuGuest = visitor
-        channel(messenger, "swipe_world/xiaohongshu_guest", visitor::handle)
         channel(messenger, "swipe_world/secret_cipher") { call, result ->
             background(pool, result) { SecretCipherChannel.handle(call) }
         }
         channel(messenger, "swipe_world/native_http") { call, result ->
             background(pool, result) { NativeHttpChannel.handle(call) }
-        }
-        channel(messenger, "swipe_world/text_codec") { call, result ->
-            background(pool, result) { TextCodecChannel.handle(call) }
         }
         channel(messenger, "swipe_world/live_alerts") { call, result ->
             when (call.method) {
@@ -86,22 +69,12 @@ internal class AppChannelsPlugin : FlutterPlugin, ActivityAware {
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
-        xiaohongshuGuest?.dispose()
-        xiaohongshuGuest = null
         channels.forEach { it.setMethodCallHandler(null) }
         channels.clear()
         executor?.shutdownNow()
         executor = null
         releaseMulticastLock()
     }
-
-    override fun onAttachedToActivity(binding: ActivityPluginBinding) { activity = binding.activity }
-    override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) = onAttachedToActivity(binding)
-    override fun onDetachedFromActivity() {
-        xiaohongshuGuest?.dispose()
-        activity = null
-    }
-    override fun onDetachedFromActivityForConfigChanges() = onDetachedFromActivity()
 
     private fun channel(messenger: BinaryMessenger, name: String, handler: MethodChannel.MethodCallHandler) {
         channels += MethodChannel(messenger, name).also { it.setMethodCallHandler(handler) }
@@ -143,28 +116,6 @@ internal class AppChannelsPlugin : FlutterPlugin, ActivityAware {
 
 /** Marks a method the handler does not know. */
 internal object NotImplemented
-
-/**
- * Strict decoding of legacy text (IPTV playlists in GBK; 3.x used the
- * charset_converter plugin). Malformed input is an error, not U+FFFD.
- */
-internal object TextCodecChannel {
-    private val ALLOWED = setOf("GBK", "GB18030")
-
-    fun handle(call: MethodCall): Any? = when (call.method) {
-        "decode" -> {
-            val charset = (call.argument<String>("charset") ?: "GBK").uppercase()
-            require(charset in ALLOWED) { "Charset not allowed" }
-            Charset.forName(charset).newDecoder()
-                .onMalformedInput(CodingErrorAction.REPORT)
-                .onUnmappableCharacter(CodingErrorAction.REPORT)
-                .decode(ByteBuffer.wrap(call.argument<ByteArray>("bytes")!!))
-                .toString()
-        }
-
-        else -> NotImplemented
-    }
-}
 
 /**
  * AES-256-GCM under a non-exportable Android Keystore key. The secret's name
@@ -221,8 +172,8 @@ internal object SecretCipherChannel {
  * reachable, so the channel cannot be used to reach arbitrary addresses.
  */
 internal object NativeHttpChannel {
-    /** Twitch GraphQL (3.x) and Kick's API (UPGRADES X-1, M4.34: Cloudflare refuses dart:io's TLS there). */
-    private val ALLOWED_HOSTS = setOf("gql.twitch.tv", "kick.com", "edith.xiaohongshu.com", "as.xiaohongshu.com", "live-room.xiaohongshu.com", "www.xiaohongshu.com")
+    /** Twitch GraphQL (3.x). */
+    private val ALLOWED_HOSTS = setOf("gql.twitch.tv")
     private const val MAX_RESPONSE_BYTES = 8 * 1024 * 1024
     private val DISALLOWED_HEADERS = setOf(
         "accept-encoding",

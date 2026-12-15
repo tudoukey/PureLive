@@ -13,7 +13,6 @@ import 'package:live_store/src/room_live_open.dart';
 import 'package:live_store/src/room_schedule.dart';
 import 'package:live_store/src/room_tools.dart';
 import 'package:live_store/src/saved_room_queue.dart';
-import 'package:live_store/src/secrets.dart';
 import 'package:live_store/src/settings/setting.dart';
 import 'package:live_store/src/settings/settings.dart';
 import 'package:live_store/src/webdav.dart';
@@ -104,10 +103,7 @@ final class BackupService {
       final secrets = _store.secrets;
       sections['cookie'] = {
         for (final site in secrets.cookieSites) '${site}Cookie': secrets.cookieFor(site),
-        'douyuLtp0': secrets.read(SecretRefs.douyuLtp0) ?? '',
-        'douyuDid': secrets.read(SecretRefs.douyuDid) ?? '',
         'bilibiliUid': _store.settings.get(Settings.bilibiliUid),
-        'douyuCookieSavedAt': _store.settings.get(Settings.douyuCookieSavedAt),
         // The remembered sign-ins (V01.2) go where the cookies go; 3.x
         // ignores the key.
         for (final site in _store.accounts.sites)

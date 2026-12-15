@@ -63,7 +63,7 @@ void main() {
     final subscription = main.follows.watchAll().listen((rooms) => seen.add(rooms.length));
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(seen, [0]);
-    await second.follows.add(LiveRoom(platform: 'douyu', roomId: '5526219', nick: 'a'));
+    await second.follows.add(LiveRoom(platform: 'twitch', roomId: '5526219', nick: 'a'));
     await main.syncExternal();
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(seen.last, 1);
@@ -86,13 +86,13 @@ void main() {
     expect(changes, ['bilibili', 'bilibili']);
 
     // A value of the main window's own stays and is not reported again.
-    await main.secrets.setCookie('douyu', 'acf=1');
+    await main.secrets.setCookie('twitch', 'acf=1');
     await Future<void>.delayed(Duration.zero);
     changes.clear();
     await second.settings.set(Settings.textScaleFactor, 1.5);
     await main.syncExternal();
     await Future<void>.delayed(Duration.zero);
-    expect(main.secrets.cookieFor('douyu'), 'acf=1');
+    expect(main.secrets.cookieFor('twitch'), 'acf=1');
     expect(changes, isEmpty);
     await subscription.cancel();
   });
@@ -110,8 +110,8 @@ void main() {
   test('both windows write at once: the second waits instead of failing', () async {
     await Future.wait([
       for (var i = 0; i < 10; i++) ...[
-        main.history.record(LiveRoom(platform: 'douyu', roomId: 'm$i')),
-        second.history.record(LiveRoom(platform: 'huya', roomId: 's$i')),
+        main.history.record(LiveRoom(platform: 'twitch', roomId: 'm$i')),
+        second.history.record(LiveRoom(platform: 'youtube', roomId: 's$i')),
       ],
     ]);
     expect(await main.history.all(), hasLength(20));

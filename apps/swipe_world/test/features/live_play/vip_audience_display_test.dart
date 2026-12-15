@@ -19,7 +19,7 @@ void _nothing() {}
 
 void main() {
   for (final surface in ['strip', 'details', 'tv']) {
-    testWidgets('PR94: $surface updates the separate VIP count without changing the room', (tester) async {
+    testWidgets('PR94: $surface ignores a VIP count packet without changing the room', (tester) async {
       final size = surface == 'tv' ? const Size(1280, 720) : const Size(393, 852);
       tester.view
         ..physicalSize = size
@@ -28,8 +28,8 @@ void main() {
       await prepareQaFonts(tester);
       final services = (await tester.runAsync(testServices))!;
       await tester.runAsync(loadStrings);
-      final detail = liveRoom(platform: SiteIds.douyu).copyWith(popularity: '12345');
-      final site = FakeSite(detail)..siteId = SiteIds.douyu;
+      final detail = liveRoom(platform: SiteIds.douyin).copyWith(popularity: '12345');
+      final site = FakeSite(detail)..siteId = SiteIds.douyin;
       final danmaku = FakeDanmaku();
       final session = fakeSession(FakeEngine());
       final controller = LiveRoomController(
@@ -103,17 +103,11 @@ void main() {
         );
         await tester.pump(const Duration(seconds: 1));
         await tester.pumpAndSettle();
-        expect(controller.room, same(initialRoom), reason: 'VIP updates must not replace audience metadata.');
+        expect(controller.room, same(initialRoom), reason: 'VIP packets must not replace audience metadata.');
         expect(controller.room.hasRealOnlineCount, isFalse);
-        if (surface == 'strip') {
-          expect(find.byTooltip('贵宾'), findsOneWidget);
-          expect(find.text('$count'), findsOneWidget);
-        } else if (surface == 'details') {
-          expect(find.text('贵宾'), findsOneWidget);
-          expect(find.text('$count'), findsOneWidget);
-        } else {
-          expect(find.textContaining('贵宾 $count'), findsOneWidget);
-        }
+        expect(find.byTooltip('贵宾'), findsNothing);
+        expect(find.text('贵宾'), findsNothing);
+        expect(find.textContaining('贵宾 $count'), findsNothing);
         expect(tester.takeException(), isNull);
         if (count == 127) await captureQaFrame(tester, 'vip-$surface');
       }

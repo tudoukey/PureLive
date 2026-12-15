@@ -27,7 +27,6 @@
 | `live_vod` | 3 | 约 48 | 4792 |
 | `live_store` | 5 | 约 46 | 4637 |
 | `live_record` | 6 | 约 43 | 4785 |
-| `live_iptv` | 5 | 约 42 | 3094 |
 | `live_media` | 6 | 约 40 | 3762 |
 | `live_player` | 5 | 约 36 | 2357 |
 
@@ -56,7 +55,7 @@
 | `packages/live_store/test/support.dart` | 内存存储 `memoryStore()`、假加密器 `FakeCipher`、造 3.x 房间数据的 `v3Room()` |
 | `packages/live_cast/test/fakes.dart`、`packages/live_cast/test/samples/` | 投屏的假设备和设备描述样本 |
 | `packages/live_vod/test/fixture.dart` | 点播测试读样本 |
-| `fixtures/`（36 个平台目录）、`fixtures/README.md` | 真实接口的录制样本（脱敏），平台和弹幕测试的期望值来源 |
+| `fixtures/`（各平台目录）、`fixtures/README.md` | 真实接口的录制样本（脱敏），平台和弹幕测试的期望值来源 |
 | `tools/gate/check_fixtures.py` | 门禁的“样本隐私”：样本里不能有真实客户端地址 |
 
 测试：
@@ -79,7 +78,7 @@
 | 应用测试里有 48 个文件用固定的短等待（`Future<void>.delayed(const Duration(milliseconds: …))`，最多的是 `search_test.dart` 14 处、`live_play_more_page_test.dart` 9 处），之后直接断言的在机器忙时可能来不及 | `apps/swipe_world/test/features/` | 门禁偶发失败；S01.1 就是这一类 | S01.2 列出“固定等待后直接断言”的地方，按 S01.1 的做法改成按条件等 |
 | 按条件等的辅助写了三份（`remote_sync_test.dart:237`、`update_dialogs_test.dart:159`、`live_play_more_test.dart:77`） | 同上 | 重复，以后还会再抄 | S01.2 建议并到 `apps/swipe_world/test/support.dart` |
 | 覆盖不均：`live_player`（2357 行，约 36 处）、`live_record`（4785 行，约 43 处）、`live_store`（4637 行，约 46 处）的测试相对少；应用的 `features/about/`、`auth/`、`hot_areas/` 没有自己的测试目录 | 各包 `test/` | 改动这些地方时回归靠真机 | S01.2 出清单，缺口开到对应组 |
-| 时间炸弹检查只跑三个纯 Dart 包，`live_iptv`（节目单时间）、`live_record`、应用都没跑 | `tools/timeshift/run.sh:19` | 节目单、录制命名用到“现在”的测试可能到期失败 | S01.2 评估要不要加进去 |
+| 时间炸弹检查只跑三个纯 Dart 包，`live_record`、应用都没跑 | `tools/timeshift/run.sh:19` | 录制命名用到“现在”的测试可能到期失败 | S01.2 评估要不要加进去 |
 | 3.x 数据导入只用造的 Hive 文件测（`packages/live_store/test/migration_test.dart`），没有真实 3.x 文件的样本 | `live_store` | 真实数据的边角情况测不到 | S04.1、J06.1 覆盖安装时取一份脱敏的真实文件做样本（不进仓库前先脱敏） |
 
 ## 相关决定和规范

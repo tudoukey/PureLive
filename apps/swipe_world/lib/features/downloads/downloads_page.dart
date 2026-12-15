@@ -136,7 +136,7 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
                       final progress = task.progress;
                       return ListTile(
                         key: ValueKey('download-${task.id}'),
-                        leading: Icon(task.kind == DownloadKind.text ? AppIcons.playlist : AppIcons.play),
+                        leading: Icon(task.kind == DownloadKind.text ? AppIcons.backupFile : AppIcons.play),
                         title: Text(task.title, maxLines: 2, overflow: TextOverflow.ellipsis),
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

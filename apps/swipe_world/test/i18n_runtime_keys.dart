@@ -168,7 +168,7 @@ List<RuntimeKeyRule> runtimeKeyRules() {
     // features/settings/appearance_pages.dart
     (template: '*_title', keys: [for (final size in _fontSizes) '${size}_title'], optional: false),
     (template: '*_desc', keys: [for (final size in _fontSizes) '${size}_desc'], optional: false),
-    // features/live_play/logic/iptv_guide_rows.dart (DateTime.weekday)
+    // weekday names (DateTime.weekday)
     (
       template: 'live_play_weekday_*',
       keys: [for (var day = DateTime.monday; day <= DateTime.sunday; day++) 'live_play_weekday_$day'],
@@ -276,7 +276,6 @@ const notTranslationKeyTemplates = {
   'pgc_*', // tv/video/video_panes.dart: a Bilibili history row id
   'projection_*', // app/desktop/projection_channel.dart: an owned window instance id
   'pl_*', // app/music_library.dart: a playlist id
-  'playlist_**', // app/iptv_legacy.dart: a copied playlist's file name
   'window_*_*', // app/launch_args.dart: an instance id
 };
 
@@ -301,7 +300,7 @@ const keptUnusedKeys = {
   'exit_yes',
   'monitored',
   'room_playback_timer', // the timer's old title (B07 made it a panel titled otherwise)
-  'user_not_found', // 3.x TikTok's missing user
+  'user_not_found', // 3.x's missing user
   'videofit_scaleDown', // one of 3.x's four one-language keys
 };
 

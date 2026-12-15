@@ -106,6 +106,7 @@ List<String> _urls(Iterable<LiveRequest> requests) => [for (final request in req
 void _expectRoom(LiveRoom room, Object? legacy, {Map<String, String> changed = const {}, String reason = ''}) {
   final actual = {...room.toJson(), 'link': room.link};
   for (final MapEntry(:key, :value) in (legacy! as Map<String, dynamic>).entries) {
+    if (key == 'isCatchUp') continue; // 3.x catch-up flag, no longer written
     if (changed.containsKey(key)) {
       expect(actual[key] ?? '', isNot(value ?? ''), reason: '$reason $key changed: ${changed[key]}');
     } else {

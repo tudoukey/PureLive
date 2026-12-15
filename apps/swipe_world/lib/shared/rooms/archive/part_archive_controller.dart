@@ -6,7 +6,7 @@ import 'package:live_media/live_media.dart';
 import 'package:live_net/live_net.dart';
 import 'package:live_player/live_player.dart';
 import 'package:live_vod/live_vod.dart';
-import 'package:swipe_world/shared/rooms/archive/huya_archive_controller.dart';
+import 'package:swipe_world/shared/rooms/archive/archive_progress.dart';
 import 'package:swipe_world/shared/rooms/archive_playback.dart';
 
 /// Public replay parts on the room's existing native session. No live chat is
@@ -50,7 +50,7 @@ class PartArchiveController<P extends ArchiveVideo, Q extends ArchiveQuality> ex
   final String recordingId;
 
   /// Independent bounded local namespace.
-  final HuyaArchiveProgress progress;
+  final ArchiveProgress progress;
 
   /// Initial room preference.
   final double initialVolume;

@@ -43,11 +43,11 @@ flame_barrage 2 个：`efada9c` 按条撤回（4.x 已经有），`1f1dec4` 点�
 
 | 上游提交 | 问题 | 4.x 的位置 | 任务 |
 |---|---|---|---|
-| swipe_world `a858550bb` | 虎牙播放 UA 跟 simple_live 升到 `pc_exe&7100004`、`SDK(trans&2.40.0.6448)`；斗鱼匿名会话拿到的 `expire=300&fcdn=ws` 线路 5 分钟就失效，上游加 `&expire=0` | 虎牙：`packages/live_core/lib/src/sites/huya/huya_api.dart:236` 内置还是 `7090000`/`2.35.0.5996`；`huya_site.dart:117-120`、`:402-405` 启动时读上游仓库的 `assets/play_config.json`（那里也还是 `7090000`），读到就用它。斗鱼：`douyu/douyu_api.dart:623-627`（`statedLifetime`）按 `expire` 算租约、到期前 45 秒续期接上（`:159-161`），不加 `expire=0` | [E01.8](../../../E-直播平台/E01-国内五大平台/E01.8-虎牙UA和斗鱼expire/README.md)（第二档） |
+| swipe_world `a858550bb` | 虎牙播放 UA 跟 simple_live 升到 `pc_exe&7100004`、`SDK(trans&2.40.0.6448)`；斗鱼匿名会话拿到的 `expire=300&fcdn=ws` 线路 5 分钟就失效，上游加 `&expire=0` | 虎牙：`packages/live_core/lib/src/sites/huya/huya_api.dart:236` 内置还是 `7090000`/`2.35.0.5996`；`huya_site.dart:117-120`、`:402-405` 启动时读上游仓库的 `assets/play_config.json`（那里也还是 `7090000`），读到就用它。斗鱼：`douyu/douyu_api.dart:623-627`（`statedLifetime`）按 `expire` 算租约、到期前 45 秒续期接上（`:159-161`），不加 `expire=0` | E01.8（第二档） |
 | swipe_world `559690d48`、`01fd4fec5` | 猫耳FM 的流只有一路 16×16 的占位画面，克拉克拉是纯色或背景图，拉满整个画面像“蓝屏”“卡住”；上游改成显示房间封面 | `packages/live_core/lib/src/sites/missevan/missevan_api.dart:70-72`（“播放器按找到的轨道来”）；`apps/swipe_world/lib/features/live_play/player/player_view.dart:725-738` 的封面层 `AudioOnlyCover`（`player_status.dart:333`）只在纯音频模式下显示 | [A07.20](../../../A-界面设计/A07-直播间界面/A07.20-语音直播显示房间封面/README.md)（第三档） |
-| swipe_world `2e84d68d3`、`3a960050b`、`21e981da5` | BIGO 的防火墙按请求指纹降级：只带 `Mozilla/5.0` 时 `www.bigo.tv` 的接口回 418，`getInternalStudioInfo` 回 `needLogin:true` 的空壳；上游换完整浏览器请求头，并加了账号 Cookie | `packages/live_core/lib/src/sites/bigo/bigo_api.dart:308-314`：所有请求和媒体都是 3.x 的 `user-agent: Mozilla/5.0` | [E03.19](../../../E-直播平台/E03-海外平台/E03.19-BIGO请求头/README.md)（第三档） |
-| swipe_world `6229284a8` | 小红书分享文案里的短链是 `xhslink.com/o/<码>`，只认 `/m/` 前缀时整段粘贴打不开 | `packages/live_core/lib/src/sites/xiaohongshu/xiaohongshu_api.dart:534`（`_shortPath` 只认 `/m/`）、`:585-588`（`shortLink`）；从文案里抽链接已有（`packages/live_core/lib/src/links.dart:227` `sharedHttpUrls`） | [E04.2](../../../E-直播平台/E04-链接解析和分享口令/E04.2-小红书o前缀短链/README.md)（第三档） |
-| swipe_world `14d965326`、`960bcf7e3` | FC2 的 HLS 分片不带 `l_ortkn` 会话 Cookie 时 403；微博 CDN 对不带 Referer 和 UA 的连接建连后不给数据 | FC2：`packages/live_core/lib/src/sites/fc2live/fc2live_api.dart:258-264`（媒体请求头只有 UA、Origin、Referer，`l_ortkn` 只在控制连接握手里，`:188-193`）。微博：`weibo/weibo_api.dart:112-117`（媒体不带请求头；2026-09-28 实测不需要） | [E07.2](../../../E-直播平台/E07-平台巡检/E07.2-FC2和微博取流复查/README.md)（第三档，先巡检确认） |
+| swipe_world `2e84d68d3`、`3a960050b`、`21e981da5` | BIGO 的防火墙按请求指纹降级：只带 `Mozilla/5.0` 时 `www.bigo.tv` 的接口回 418，`getInternalStudioInfo` 回 `needLogin:true` 的空壳；上游换完整浏览器请求头，并加了账号 Cookie | `packages/live_core/lib/src/sites/bigo/bigo_api.dart:308-314`：所有请求和媒体都是 3.x 的 `user-agent: Mozilla/5.0` | E03.19（第三档） |
+| swipe_world `6229284a8` | 小红书分享文案里的短链是 `xhslink.com/o/<码>`，只认 `/m/` 前缀时整段粘贴打不开 | `packages/live_core/lib/src/sites/xiaohongshu/xiaohongshu_api.dart:534`（`_shortPath` 只认 `/m/`）、`:585-588`（`shortLink`）；从文案里抽链接已有（`packages/live_core/lib/src/links.dart:227` `sharedHttpUrls`） | E04.2（第三档） |
+| swipe_world `14d965326`、`960bcf7e3` | FC2 的 HLS 分片不带 `l_ortkn` 会话 Cookie 时 403；微博 CDN 对不带 Referer 和 UA 的连接建连后不给数据 | FC2：`packages/live_core/lib/src/sites/fc2live/fc2live_api.dart:258-264`（媒体请求头只有 UA、Origin、Referer，`l_ortkn` 只在控制连接握手里，`:188-193`）。微博：`weibo/weibo_api.dart:112-117`（媒体不带请求头；2026-09-28 实测不需要） | E07.2（第三档，先巡检确认） |
 
 没有第一档：五条都不在国内五大平台的主路径上，或者现在还能用（虎牙、斗鱼那条是预防，见 E01.8）。
 
@@ -105,11 +105,11 @@ flame_barrage 2 个：`efada9c` 按条撤回（4.x 已经有），`1f1dec4` 点�
 
 | 任务 | 对应上游 | 档位 | 状态 |
 |---|---|---|---|
-| [E01.8](../../../E-直播平台/E01-国内五大平台/E01.8-虎牙UA和斗鱼expire/README.md) 虎牙播放 UA 跟到 7100004；斗鱼 5 分钟线路加 expire=0 | swipe_world `a858550bb` | 第二档 | 未开始 |
+| E01.8 虎牙播放 UA 跟到 7100004；斗鱼 5 分钟线路加 expire=0 | swipe_world `a858550bb` | 第二档 | 未开始 |
 | [A07.20](../../../A-界面设计/A07-直播间界面/A07.20-语音直播显示房间封面/README.md) 语音直播显示房间封面 | swipe_world `559690d48`、`01fd4fec5` | 第三档 | 未开始 |
-| [E03.19](../../../E-直播平台/E03-海外平台/E03.19-BIGO请求头/README.md) BIGO 请求头换完整浏览器形态 | swipe_world `2e84d68d3`、`3a960050b`、`21e981da5` | 第三档 | 未开始 |
-| [E04.2](../../../E-直播平台/E04-链接解析和分享口令/E04.2-小红书o前缀短链/README.md) 小红书短链认 /o/ 前缀 | swipe_world `6229284a8` | 第三档 | 未开始 |
-| [E07.2](../../../E-直播平台/E07-平台巡检/E07.2-FC2和微博取流复查/README.md) 巡检复查 FC2 会话 Cookie、微博媒体请求头 | swipe_world `14d965326`、`960bcf7e3` | 第三档 | 未开始 |
+| E03.19 BIGO 请求头换完整浏览器形态 | swipe_world `2e84d68d3`、`3a960050b`、`21e981da5` | 第三档 | 未开始 |
+| E04.2 小红书短链认 /o/ 前缀 | swipe_world `6229284a8` | 第三档 | 未开始 |
+| E07.2 巡检复查 FC2 会话 Cookie、微博媒体请求头 | swipe_world `14d965326`、`960bcf7e3` | 第三档 | 未开始 |
 | [V01.7](../../../V-需求和反馈/V01-新功能提议/V01.7-后台停止视频解码/README.md) 退到后台停止视频解码（提议） | swipe_world `15cec5bbf` | 第三档 | 未开始 |
 | [V01.8](../../../V-需求和反馈/V01-新功能提议/V01.8-录像在应用内播放/README.md) 录像在应用内播放（提议） | swipe_world 录像播放页 45 个提交 | 第三档 | 未开始 |
 

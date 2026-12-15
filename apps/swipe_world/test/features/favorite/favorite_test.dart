@@ -85,7 +85,8 @@ final class UidBatchSite extends FakeSite implements LiveSiteFollowBatchRefreshe
 }
 
 final class _FullBatchSite extends FakeSite implements LiveSiteFollowBatchRefresher, LiveSiteFollowBatchPolicy {
-  new(int count) : super('soop', {for (var i = 0; i < count; i++) '$i': room('soop', '$i', status: LiveStatus.live)});
+  new(int count)
+    : super('twitch', {for (var i = 0; i < count; i++) '$i': room('twitch', '$i', status: LiveStatus.live)});
   final List<int> batchSizes = [];
   @override
   int? get maxFollowBatchSize => null;
@@ -122,17 +123,17 @@ void main() {
   group('rules', () {
     test('issue231: untagged filter keeps matching unassigned rooms instead of returning an empty grid', () {
       final rooms = [
-        room('douyu', '1', status: LiveStatus.live),
-        room('douyu', '2', status: LiveStatus.live),
-        room('huya', '3', status: LiveStatus.live),
+        room('douyin', '1', status: LiveStatus.live),
+        room('douyin', '2', status: LiveStatus.live),
+        room('missevan', '3', status: LiveStatus.live),
       ];
       final shown = roomsOf(
         rooms,
         group: FollowGroup.live,
-        platform: 'douyu',
+        platform: 'douyin',
         tagId: untaggedTag,
         assignments: {
-          'douyu:1': ['t1'],
+          'douyin:1': ['t1'],
         },
         order: const FollowOrder(
           preferRealOnline: false,
@@ -144,19 +145,19 @@ void main() {
     });
 
     test('issue231: tag counts respect the status/platform and ignore duplicate or deleted assignments', () {
-      final a = room('douyu', '1', status: LiveStatus.live);
+      final a = room('douyin', '1', status: LiveStatus.live);
       final summary = tagSummaryOf(
-        [a, a, room('douyu', '2', status: LiveStatus.live), room('huya', '3', status: LiveStatus.live)],
+        [a, a, room('douyin', '2', status: LiveStatus.live), room('missevan', '3', status: LiveStatus.live)],
         group: FollowGroup.live,
-        platform: 'douyu',
+        platform: 'douyin',
         tags: const [
           StoreTag(id: 't1', name: 'A'),
           StoreTag(id: 't2', name: 'B'),
         ],
         assignments: {
-          'douyu:1': ['t1', 't1', 'deleted'],
-          'douyu:2': ['deleted'],
-          'huya:3': ['t2'],
+          'douyin:1': ['t1', 't1', 'deleted'],
+          'douyin:2': ['deleted'],
+          'missevan:3': ['t2'],
         },
       );
       expect(summary.counts, {allTags: 2, untaggedTag: 1, 't1': 1});
@@ -166,31 +167,31 @@ void main() {
     test('tabs: live (restricted too), playable replays, everything else offline (UPGRADES 1-1, 3-1)', () {
       expect(groupOf(room('bilibili', '1', status: LiveStatus.live)), FollowGroup.live);
       expect(
-        groupOf(room('tiktok', '2', status: LiveStatus.live, restriction: LiveRestriction.paid)),
+        groupOf(room('youtube', '2', status: LiveStatus.live, restriction: LiveRestriction.paid)),
         FollowGroup.live,
       );
-      expect(groupOf(room('weibo', '3', status: LiveStatus.replay)), FollowGroup.replay);
+      expect(groupOf(room('youtube', '3', status: LiveStatus.replay)), FollowGroup.replay);
       expect(
-        groupOf(room('huya', '4', status: LiveStatus.replay, restriction: LiveRestriction.unplayable)),
+        groupOf(room('missevan', '4', status: LiveStatus.replay, restriction: LiveRestriction.unplayable)),
         FollowGroup.offline,
       );
       expect(groupOf(room('bilibili', '5', status: LiveStatus.carousel)), FollowGroup.offline);
-      expect(groupOf(room('douyu', '6', status: LiveStatus.unknown)), FollowGroup.offline);
+      expect(groupOf(room('douyin', '6', status: LiveStatus.unknown)), FollowGroup.offline);
       // A retired platform's stored "live" is stale: it can no longer be checked.
       expect(groupOf(room('huajiao', '7', status: LiveStatus.live)), FollowGroup.offline);
     });
 
     test('platforms: the platform list order, then the others, retired last; only platforms with follows', () {
-      final rooms = [room('huajiao', 'a'), room('huya', 'b'), room('douyu', 'c'), room('bilibili', 'd')];
-      expect(platformTabs(rooms, ['douyu', 'huya']), ['all', 'douyu', 'huya', 'bilibili', 'huajiao']);
+      final rooms = [room('huajiao', 'a'), room('missevan', 'b'), room('douyin', 'c'), room('bilibili', 'd')];
+      expect(platformTabs(rooms, ['douyin', 'missevan']), ['all', 'douyin', 'missevan', 'bilibili', 'huajiao']);
     });
 
     test('live follows by audience (tag rank first with a tag), offline in the user order, tag filter', () {
       final rooms = [
-        room('douyu', 'small', status: LiveStatus.live, popularity: '10'),
-        room('douyu', 'off2', status: LiveStatus.offline),
-        room('douyu', 'big', status: LiveStatus.live, popularity: '9000'),
-        room('douyu', 'off1', status: LiveStatus.offline),
+        room('douyin', 'small', status: LiveStatus.live, popularity: '10'),
+        room('douyin', 'off2', status: LiveStatus.offline),
+        room('douyin', 'big', status: LiveStatus.live, popularity: '9000'),
+        room('douyin', 'off1', status: LiveStatus.offline),
       ];
       List<String> ids(FollowGroup group, {String tag = allTags, Map<String, List<String>> tags = const {}}) => [
         for (final r in roomsOf(rooms, group: group, platform: 'all', tagId: tag, assignments: tags, order: _order))
@@ -199,8 +200,8 @@ void main() {
       expect(ids(FollowGroup.live), ['big', 'small']);
       expect(ids(FollowGroup.offline), ['off2', 'off1']);
       final assignments = {
-        'douyu:small': ['t1'],
-        'douyu:off1': ['t2'],
+        'douyin:small': ['t1'],
+        'douyin:off1': ['t2'],
       };
       expect(ids(FollowGroup.live, tag: 't1', tags: assignments), ['small']);
       expect(
@@ -216,7 +217,7 @@ void main() {
         ).map((tag) => tag.id),
         ['t2'],
       );
-      expect(groupCounts(rooms, 'douyu'), {FollowGroup.live: 2, FollowGroup.replay: 0, FollowGroup.offline: 2});
+      expect(groupCounts(rooms, 'douyin'), {FollowGroup.live: 2, FollowGroup.replay: 0, FollowGroup.offline: 2});
     });
   });
 
@@ -249,8 +250,8 @@ void main() {
     for (final count in [1, 20, 21, 200]) {
       test('issue260: one full snapshot serves $count rooms in a refresh generation', () async {
         final site = _FullBatchSite(count);
-        final refresher = FollowRefresher(sites: SiteRegistry({'soop': () => site}));
-        final result = await refresher.refresh([for (var i = 0; i < count; i++) room('soop', '$i')], concurrency: 4);
+        final refresher = FollowRefresher(sites: SiteRegistry({'twitch': () => site}));
+        final result = await refresher.refresh([for (var i = 0; i < count; i++) room('twitch', '$i')], concurrency: 4);
         expect(result.rooms, hasLength(count));
         expect(result.failed, 0);
         expect(site.batchSizes, count == 1 ? isEmpty : [count]);
@@ -282,34 +283,34 @@ void main() {
     test('merges into the stored follow: empty names keep the stored ones, failures become pending', () async {
       final store = await memoryStore();
       addTearDown(store.close);
-      await store.follows.add(room('douyu', '1', nick: 'Stored', title: 'Old', status: LiveStatus.live));
-      await store.follows.add(room('douyu', '2', nick: 'Two', status: LiveStatus.live, popularity: '50'));
+      await store.follows.add(room('douyin', '1', nick: 'Stored', title: 'Old', status: LiveStatus.live));
+      await store.follows.add(room('douyin', '2', nick: 'Two', status: LiveStatus.live, popularity: '50'));
       await store.follows.add(room('huajiao', '3', nick: 'Retired', status: LiveStatus.live));
-      final douyu = FakeSite('douyu', {
-        // A placeholder-free answer without a name (JD Live, UPGRADES 28-2).
-        '1': room('douyu', '1', title: 'New', status: LiveStatus.offline),
+      final douyin = FakeSite('douyin', {
+        // A placeholder-free answer without a name.
+        '1': room('douyin', '1', title: 'New', status: LiveStatus.offline),
       });
-      final refresher = FollowRefresher(sites: SiteRegistry({'douyu': () => douyu}));
+      final refresher = FollowRefresher(sites: SiteRegistry({'douyin': () => douyin}));
 
       final result = await refresher.refresh(await store.follows.all(), concurrency: 4);
       await store.follows.update(result.rooms);
 
-      expect(douyu.requested, ['1', '2']); // one request per room; the retired platform is not asked
+      expect(douyin.requested, ['1', '2']); // one request per room; the retired platform is not asked
       expect(result.failed, 1);
-      final one = (await store.follows.find('douyu', '1'))!;
+      final one = (await store.follows.find('douyin', '1'))!;
       expect((one.nick, one.title, one.effectiveLiveStatus), ('Stored', 'New', LiveStatus.offline));
-      final two = (await store.follows.find('douyu', '2'))!;
+      final two = (await store.follows.find('douyin', '2'))!;
       expect((two.nick, two.effectiveLiveStatus, two.popularity), ('Two', LiveStatus.unknown, '50'));
       expect((await store.follows.find('huajiao', '3'))!.effectiveLiveStatus, LiveStatus.live);
     });
 
     test('I03.2 c6: a platform without an adapter is skipped like a retired one, not failed', () async {
-      final douyu = FakeSite('douyu', {'1': room('douyu', '1', status: LiveStatus.live)});
-      final refresher = FollowRefresher(sites: SiteRegistry({'douyu': () => douyu}));
-      final stored = room('huya', '2', status: LiveStatus.live);
+      final douyin = FakeSite('douyin', {'1': room('douyin', '1', status: LiveStatus.live)});
+      final refresher = FollowRefresher(sites: SiteRegistry({'douyin': () => douyin}));
+      final stored = room('missevan', '2', status: LiveStatus.live);
       final progress = <int>[];
       final result = await refresher.refresh(
-        [room('douyu', '1'), stored],
+        [room('douyin', '1'), stored],
         concurrency: 2,
         onProgress: (_, total) => progress.add(total),
       );
@@ -320,11 +321,11 @@ void main() {
 
     test('at most the concurrency setting at a time; a failed room waits out the cooldown', () async {
       var now = DateTime(2026, 10);
-      final site = FakeSite('huya', {
-        for (var i = 0; i < 6; i++) '$i': room('huya', '$i', status: LiveStatus.live),
+      final site = FakeSite('missevan', {
+        for (var i = 0; i < 6; i++) '$i': room('missevan', '$i', status: LiveStatus.live),
       }, delay: const Duration(milliseconds: 5));
-      final refresher = FollowRefresher(sites: SiteRegistry({'huya': () => site}), now: () => now);
-      final rooms = [for (var i = 0; i < 7; i++) room('huya', '$i')];
+      final refresher = FollowRefresher(sites: SiteRegistry({'missevan': () => site}), now: () => now);
+      final rooms = [for (var i = 0; i < 7; i++) room('missevan', '$i')];
 
       final progress = <int>[];
       await refresher.refresh(rooms, concurrency: 2, onProgress: (done, _) => progress.add(done));
@@ -349,12 +350,12 @@ void main() {
     test('checks every follow at start after the identity move, marks them verifying meanwhile', () async {
       final store = await memoryStore();
       addTearDown(store.close);
-      await store.follows.add(room('douyu', '1', nick: 'A', status: LiveStatus.offline));
+      await store.follows.add(room('douyin', '1', nick: 'A', status: LiveStatus.offline));
       final ready = Completer<void>();
-      final site = FakeSite('douyu', {'1': room('douyu', '1', status: LiveStatus.live, popularity: '9')});
+      final site = FakeSite('douyin', {'1': room('douyin', '1', status: LiveStatus.live, popularity: '9')});
       final controller = FavoriteController(
         store: store,
-        refresher: FollowRefresher(sites: SiteRegistry({'douyu': () => site})),
+        refresher: FollowRefresher(sites: SiteRegistry({'douyin': () => site})),
         followsReady: ready.future,
       )..start();
       addTearDown(controller.dispose);
@@ -373,38 +374,38 @@ void main() {
     test('selecting follows again refreshes the shown platform; a resume refreshes all, at most every 15 s', () async {
       final store = await memoryStore();
       addTearDown(store.close);
-      await store.follows.add(room('douyu', '1'));
-      await store.follows.add(room('huya', '2'));
-      final douyu = FakeSite('douyu', {'1': room('douyu', '1', status: LiveStatus.live)});
-      final huya = FakeSite('huya', {'2': room('huya', '2', status: LiveStatus.live)});
+      await store.follows.add(room('douyin', '1'));
+      await store.follows.add(room('missevan', '2'));
+      final douyin = FakeSite('douyin', {'1': room('douyin', '1', status: LiveStatus.live)});
+      final missevan = FakeSite('missevan', {'2': room('missevan', '2', status: LiveStatus.live)});
       var now = DateTime(2026, 10);
       final controller = FavoriteController(
         store: store,
-        refresher: FollowRefresher(sites: SiteRegistry({'douyu': () => douyu, 'huya': () => huya})),
+        refresher: FollowRefresher(sites: SiteRegistry({'douyin': () => douyin, 'missevan': () => missevan})),
         now: () => now,
       )..start();
       addTearDown(controller.dispose);
       await pumpEventQueue();
-      expect((douyu.requested.length, huya.requested.length), (1, 1));
+      expect((douyin.requested.length, missevan.requested.length), (1, 1));
 
-      controller.selectPlatform('huya');
+      controller.selectPlatform('missevan');
       HomeSignals.favoritesReselected.value++;
       await pumpEventQueue();
-      expect((douyu.requested.length, huya.requested.length), (1, 2));
+      expect((douyin.requested.length, missevan.requested.length), (1, 2));
 
       HomeSignals.resumedAfterBackground.value = (HomeMenu.popular, 1);
       await pumpEventQueue();
-      expect(douyu.requested, hasLength(1)); // the start pass was just now
+      expect(douyin.requested, hasLength(1)); // the start pass was just now
       now = now.add(const Duration(seconds: 20));
       HomeSignals.resumedAfterBackground.value = (HomeMenu.popular, 2);
       await pumpEventQueue();
-      expect((douyu.requested.length, huya.requested.length), (2, 3));
+      expect((douyin.requested.length, missevan.requested.length), (2, 3));
 
       await store.settings.set(Settings.refreshFavoriteOnResume, false);
       now = now.add(const Duration(minutes: 1));
       HomeSignals.resumedAfterBackground.value = (HomeMenu.popular, 3);
       await pumpEventQueue();
-      expect(douyu.requested, hasLength(2));
+      expect(douyin.requested, hasLength(2));
     });
   });
 
@@ -419,20 +420,20 @@ void main() {
       final store = await memoryStore();
       addTearDown(store.close);
       await store.settings.set(Settings.liveAlertEnabled, true);
-      await store.follows.add(room('douyu', '1', nick: 'A', status: LiveStatus.offline));
-      await store.follows.add(room('douyu', '2', nick: 'B', status: LiveStatus.offline));
-      await store.follows.add(room('douyu', '3', nick: 'C', status: LiveStatus.offline));
+      await store.follows.add(room('douyin', '1', nick: 'A', status: LiveStatus.offline));
+      await store.follows.add(room('douyin', '2', nick: 'B', status: LiveStatus.offline));
+      await store.follows.add(room('douyin', '3', nick: 'C', status: LiveStatus.offline));
       final details = {
-        '1': room('douyu', '1', status: LiveStatus.offline),
-        '2': room('douyu', '2', status: LiveStatus.live),
-        '3': room('douyu', '3', status: LiveStatus.offline),
+        '1': room('douyin', '1', status: LiveStatus.offline),
+        '2': room('douyin', '2', status: LiveStatus.live),
+        '3': room('douyin', '3', status: LiveStatus.offline),
       };
-      final site = FakeSite('douyu', details);
+      final site = FakeSite('douyin', details);
       var now = DateTime(2026, 10, 8, 20);
       final posted = <LiveRoom>[];
       final controller = FavoriteController(
         store: store,
-        refresher: FollowRefresher(sites: SiteRegistry({'douyu': () => site})),
+        refresher: FollowRefresher(sites: SiteRegistry({'douyin': () => site})),
         now: () => now,
         postLiveAlert: (room) async => posted.add(room),
       )..start();
@@ -440,12 +441,12 @@ void main() {
       await pumpEventQueue();
       expect(posted, isEmpty, reason: 'what is live at the start check is not news');
 
-      details['3'] = room('douyu', '3', status: LiveStatus.live);
+      details['3'] = room('douyin', '3', status: LiveStatus.live);
       await controller.refreshVisible();
       expect(posted, isEmpty, reason: 'a pull: the user sees it');
-      details['3'] = room('douyu', '3', status: LiveStatus.offline);
+      details['3'] = room('douyin', '3', status: LiveStatus.offline);
 
-      details['1'] = room('douyu', '1', nick: 'A', title: 'T', status: LiveStatus.live);
+      details['1'] = room('douyin', '1', nick: 'A', title: 'T', status: LiveStatus.live);
       now = now.add(const Duration(minutes: 20));
       await resume();
       expect([for (final room in posted) (room.roomId, room.nick, room.title)], [('1', 'A', 'T')]);
@@ -454,15 +455,15 @@ void main() {
       expect(posted, hasLength(1), reason: 'the same broadcast');
 
       // The room switcher's refresh button is the user's too.
-      details['3'] = room('douyu', '3', status: LiveStatus.live);
+      details['3'] = room('douyin', '3', status: LiveStatus.live);
       await controller.refreshAll(visible: false, alert: false);
       expect(posted, hasLength(1));
 
       await store.settings.set(Settings.liveAlertEnabled, false);
-      details['2'] = room('douyu', '2', status: LiveStatus.offline);
+      details['2'] = room('douyin', '2', status: LiveStatus.offline);
       now = now.add(const Duration(minutes: 20));
       await resume();
-      details['2'] = room('douyu', '2', status: LiveStatus.live);
+      details['2'] = room('douyin', '2', status: LiveStatus.live);
       now = now.add(const Duration(minutes: 20));
       await resume();
       expect(posted, hasLength(1), reason: 'switched off');
@@ -472,21 +473,21 @@ void main() {
       final store = await memoryStore();
       addTearDown(store.close);
       await store.settings.set(Settings.liveAlertEnabled, true);
-      await store.follows.add(room('douyu', '1', nick: 'A', status: LiveStatus.offline));
-      final details = {'1': room('douyu', '1', status: LiveStatus.offline)};
+      await store.follows.add(room('douyin', '1', nick: 'A', status: LiveStatus.offline));
+      final details = {'1': room('douyin', '1', status: LiveStatus.offline)};
       var now = DateTime(2026, 10, 8, 20);
       final posted = <String>[];
       final controller = FavoriteController(
         store: store,
-        refresher: FollowRefresher(sites: SiteRegistry({'douyu': () => FakeSite('douyu', details)})),
+        refresher: FollowRefresher(sites: SiteRegistry({'douyin': () => FakeSite('douyin', details)})),
         now: () => now,
         postLiveAlert: (room) async => posted.add(room.roomId),
       )..start();
       addTearDown(controller.dispose);
       await pumpEventQueue();
 
-      final followed = RecordTask.fromRoom(room('douyu', '1', nick: 'A'), now: now);
-      final other = RecordTask.fromRoom(room('douyu', '8', nick: 'X'), now: now);
+      final followed = RecordTask.fromRoom(room('douyin', '1', nick: 'A'), now: now);
+      final other = RecordTask.fromRoom(room('douyin', '8', nick: 'X'), now: now);
       controller.recorderChanged([followed, other]);
       for (final task in [followed, other]) {
         task
@@ -503,7 +504,7 @@ void main() {
       await pumpEventQueue();
       expect(posted, ['1'], reason: 'not followed: no alert');
 
-      details['1'] = room('douyu', '1', status: LiveStatus.live);
+      details['1'] = room('douyin', '1', status: LiveStatus.live);
       now = now.add(const Duration(minutes: 20));
       await resume();
       expect(posted, ['1']);
@@ -512,20 +513,20 @@ void main() {
     test('without "关注自动刷新" a timer checks only the covered follows (tags chosen)', () async {
       final store = await memoryStore();
       addTearDown(store.close);
-      await store.follows.add(room('douyu', '1', nick: 'A', status: LiveStatus.offline));
-      await store.follows.add(room('douyu', '2', nick: 'B', status: LiveStatus.offline));
+      await store.follows.add(room('douyin', '1', nick: 'A', status: LiveStatus.offline));
+      await store.follows.add(room('douyin', '2', nick: 'B', status: LiveStatus.offline));
       final tag = (await store.tags.add('提醒'))!;
-      await store.tags.setTagsOf(room('douyu', '1'), [tag.id]);
+      await store.tags.setTagsOf(room('douyin', '1'), [tag.id]);
       await store.settings.set(Settings.liveAlertTagIds, [tag.id]);
       final details = {
-        '1': room('douyu', '1', status: LiveStatus.offline),
-        '2': room('douyu', '2', status: LiveStatus.offline),
+        '1': room('douyin', '1', status: LiveStatus.offline),
+        '2': room('douyin', '2', status: LiveStatus.offline),
       };
-      final site = FakeSite('douyu', details);
+      final site = FakeSite('douyin', details);
       final posted = <String>[];
       final controller = FavoriteController(
         store: store,
-        refresher: FollowRefresher(sites: SiteRegistry({'douyu': () => site})),
+        refresher: FollowRefresher(sites: SiteRegistry({'douyin': () => site})),
         postLiveAlert: (room) async => posted.add(room.roomId),
         liveAlertCheckInterval: const Duration(seconds: 1),
       )..start();
@@ -539,8 +540,8 @@ void main() {
       await store.settings.set(Settings.liveAlertEnabled, true);
       await Future<void>.delayed(const Duration(milliseconds: 1500));
       expect(site.requested, ['1', '2', '1'], reason: 'only the tagged follow');
-      details['1'] = room('douyu', '1', status: LiveStatus.live);
-      details['2'] = room('douyu', '2', status: LiveStatus.live);
+      details['1'] = room('douyin', '1', status: LiveStatus.live);
+      details['2'] = room('douyin', '2', status: LiveStatus.live);
       await Future<void>.delayed(const Duration(seconds: 1));
       expect(site.requested, ['1', '2', '1', '1']);
       expect(posted, ['1']);
@@ -566,8 +567,8 @@ void main() {
         ..physicalSize = Size(width, 900)
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final douyu = FakeSite('douyu', details);
-      final sites = SiteRegistry({'douyu': () => douyu, 'huya': () => FakeSite('huya', const {})});
+      final douyin = FakeSite('douyin', details);
+      final sites = SiteRegistry({'douyin': () => douyin, 'missevan': () => FakeSite('missevan', const {})});
       final services = (await tester.runAsync(() async {
         final services = await testServices();
         for (final follow in follows) {
@@ -625,15 +626,15 @@ void main() {
       );
       if (opened != null) addTearDown(() => AppNavigator.router = null);
       await tester.pumpAndSettle();
-      return (services, controller, douyu);
+      return (services, controller, douyin);
     }
 
     testWidgets('issue333 platform logos and quick choice preserve the group and keep a selected zero tab', (
       tester,
     ) async {
       await prepareQaFonts(tester);
-      final live = room('douyu', 'live', nick: '甲主播', status: LiveStatus.live);
-      final offline = room('huya', 'offline', nick: '乙主播', status: LiveStatus.offline);
+      final live = room('douyin', 'live', nick: '甲主播', status: LiveStatus.live);
+      final offline = room('missevan', 'offline', nick: '乙主播', status: LiveStatus.offline);
       final (services, controller, site) = await pumpPage(tester, follows: [live, offline], details: {'live': live});
       try {
         await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
@@ -645,16 +646,16 @@ void main() {
             matching: find.byType(PlatformLogo),
           ),
         );
-        expect(logos.map((logo) => logo.platformId), containsAll(['douyu', 'huya']));
+        expect(logos.map((logo) => logo.platformId), containsAll(['douyin', 'missevan']));
         final requests = List<String>.of(site.requested);
         await tester.tap(find.byKey(const ValueKey('favorite-all-platforms')).hitTestable());
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey('favorite-platform-all')), findsOneWidget);
         expect(find.byKey(const ValueKey('favorite-platform-settings')), findsNothing);
         await captureQaFrame(tester, 'issue333-favorite-platform-picker');
-        await tester.tap(find.byKey(const ValueKey('favorite-platform-huya')).hitTestable());
+        await tester.tap(find.byKey(const ValueKey('favorite-platform-missevan')).hitTestable());
         await tester.pumpAndSettle();
-        expect(controller.platform, 'huya');
+        expect(controller.platform, 'missevan');
         expect(controller.group, FollowGroup.live);
         expect(controller.tagId, allTags);
         await tester.runAsync(() => services.store.roomListPreferences.setHideEmptyFavoritePlatforms(true));
@@ -662,10 +663,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(
           controller.platforms,
-          containsAll([allPlatforms, 'huya']),
+          containsAll([allPlatforms, 'missevan']),
           reason: 'current choice is never silently replaced',
         );
-        expect(controller.platform, 'huya');
+        expect(controller.platform, 'missevan');
         expect(site.requested, requests, reason: 'zero hiding does not broaden refresh to the other platform');
         expect((await tester.runAsync(services.store.follows.all))!.map((room) => room.identityKey).toSet(), {
           live.identityKey,
@@ -680,8 +681,8 @@ void main() {
     testWidgets('issue333 zero-count hiding is reversible and leaves the all tab and configuration intact', (
       tester,
     ) async {
-      final live = room('douyu', 'live', status: LiveStatus.live);
-      final offline = room('huya', 'offline', status: LiveStatus.offline);
+      final live = room('douyin', 'live', status: LiveStatus.live);
+      final offline = room('missevan', 'offline', status: LiveStatus.offline);
       final (services, controller, site) = await pumpPage(tester, follows: [live, offline], details: {'live': live});
       try {
         await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
@@ -691,7 +692,7 @@ void main() {
         await tester.runAsync(() => services.store.roomListPreferences.setHideEmptyFavoritePlatforms(true));
         await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
         await tester.pumpAndSettle();
-        expect(controller.platforms, [allPlatforms, 'douyu']);
+        expect(controller.platforms, [allPlatforms, 'douyin']);
         await tester.runAsync(() async {
           await tester.tap(find.byKey(const ValueKey('favorite-sort')).hitTestable());
           await Future<void>.delayed(const Duration(seconds: 1));
@@ -706,7 +707,7 @@ void main() {
           await tester.pump();
         });
         await tester.pumpAndSettle();
-        expect(controller.platforms, containsAll([allPlatforms, 'douyu', 'huya']));
+        expect(controller.platforms, containsAll([allPlatforms, 'douyin', 'missevan']));
         expect((await tester.runAsync(services.store.roomListPreferences.read))!.hideEmptyFavoritePlatforms, isFalse);
         expect(services.store.settings.get(Settings.hotAreasList), originalConfiguration);
         expect(site.requested, requests);
@@ -717,8 +718,8 @@ void main() {
     });
 
     testWidgets('issue329 sort is reachable in the body and changes no network membership', (tester) async {
-      final a = room('douyu', 'a', nick: 'Amy', status: LiveStatus.live);
-      final z = room('douyu', 'z', nick: 'Zed', status: LiveStatus.live);
+      final a = room('douyin', 'a', nick: 'Amy', status: LiveStatus.live);
+      final z = room('douyin', 'z', nick: 'Zed', status: LiveStatus.live);
       final (services, controller, site) = await pumpPage(tester, follows: [z, a], details: {'z': z, 'a': a});
       try {
         await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
@@ -753,8 +754,8 @@ void main() {
       tester,
     ) async {
       final rooms = [
-        room('douyu', '1', nick: '甲', status: LiveStatus.live),
-        room('douyu', '2', nick: '乙', status: LiveStatus.live),
+        room('douyin', '1', nick: '甲', status: LiveStatus.live),
+        room('douyin', '2', nick: '乙', status: LiveStatus.live),
       ];
       final (services, controller, _) = await pumpPage(tester, follows: rooms, details: {'1': rooms[0], '2': rooms[1]});
       final tags = (await tester.runAsync(() async {
@@ -769,15 +770,15 @@ void main() {
       expect(find.text('A 1'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('favorite-tag-@untagged')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('douyu:1')), findsNothing);
+      expect(find.byKey(const ValueKey('douyin:1')), findsNothing);
       await tester.tap(find.byKey(const ValueKey('favorite-select-rooms')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('favorite-selection-douyu:2')), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('favorite-selection-douyu:2')));
+      expect(find.byKey(const ValueKey('favorite-selection-douyin:2')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('favorite-selection-douyin:2')));
       await tester.pump();
       expect(find.text('已选择 1 个房间'), findsOneWidget);
       await tester.runAsync(
-        () => services.store.follows.update([room('douyu', '2', nick: '更新乙', status: LiveStatus.live)]),
+        () => services.store.follows.update([room('douyin', '2', nick: '更新乙', status: LiveStatus.live)]),
       );
       await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
       await tester.pumpAndSettle();
@@ -809,8 +810,8 @@ void main() {
       expect(controller.tagId, allTags);
       await tester.tap(find.byKey(const ValueKey('favorite-select-rooms')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('favorite-selection-douyu:2')), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('favorite-selection-douyu:2')));
+      expect(find.byKey(const ValueKey('favorite-selection-douyin:2')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('favorite-selection-douyin:2')));
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('favorite-bulk-remove-tags')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
@@ -828,12 +829,12 @@ void main() {
     });
 
     testWidgets('issue231: Escape cancels selection and never opens a selected room', (tester) async {
-      final one = room('douyu', '1', status: LiveStatus.live);
+      final one = room('douyin', '1', status: LiveStatus.live);
       final opened = <Object?>[];
       final (services, _, _) = await pumpPage(tester, follows: [one], details: {'1': one}, opened: opened);
       await tester.tap(find.byKey(const ValueKey('favorite-select-rooms')));
       await tester.pump();
-      await tester.tap(find.byKey(const ValueKey('douyu:1')));
+      await tester.tap(find.byKey(const ValueKey('douyin:1')));
       await tester.pump();
       expect(opened, isEmpty);
       expect(find.text('已选择 1 个房间'), findsOneWidget);
@@ -846,7 +847,7 @@ void main() {
     });
 
     testWidgets('desktop automatic pages fill the window and follow its size', (tester) async {
-      final follows = [for (var i = 0; i < 30; i++) room('douyu', '$i', nick: '主播$i', status: LiveStatus.live)];
+      final follows = [for (var i = 0; i < 30; i++) room('douyin', '$i', nick: '主播$i', status: LiveStatus.live)];
       final details = {for (var i = 0; i < 30; i++) '$i': follows[i]};
       final (services, _, _) = await pumpPage(tester, follows: follows, details: details, width: 900);
       final pagerSize = find.byKey(const ValueKey('pager-size'));
@@ -889,20 +890,20 @@ void main() {
     });
 
     testWidgets('tabs, counts, platforms, marks and the offline shortcut', (tester) async {
-      final (services, controller, douyu) = await pumpPage(
+      final (services, controller, douyin) = await pumpPage(
         tester,
         follows: [
-          room('douyu', '1', nick: '主播一', status: LiveStatus.offline),
-          room('douyu', '2', nick: '主播二', status: LiveStatus.live),
-          room('huya', '3', nick: '主播三', status: LiveStatus.offline),
+          room('douyin', '1', nick: '主播一', status: LiveStatus.offline),
+          room('douyin', '2', nick: '主播二', status: LiveStatus.live),
+          room('missevan', '3', nick: '主播三', status: LiveStatus.offline),
           room('huajiao', '4', nick: '旧平台', status: LiveStatus.live),
         ],
         details: {
-          '1': room('douyu', '1', status: LiveStatus.live, popularity: '12345', restriction: LiveRestriction.paid),
-          '2': room('douyu', '2', status: LiveStatus.carousel),
+          '1': room('douyin', '1', status: LiveStatus.live, popularity: '12345', restriction: LiveRestriction.paid),
+          '2': room('douyin', '2', status: LiveStatus.carousel),
         },
       );
-      expect(douyu.requested, unorderedEquals(['1', '2']));
+      expect(douyin.requested, unorderedEquals(['1', '2']));
       // P02: 3.x's bounce and classic header, also here (3.x had the
       // Material circle on this page).
       expect(find.byType(RefreshIndicator), findsNothing);
@@ -915,13 +916,13 @@ void main() {
       expect(find.text('1.2万'), findsOneWidget);
       expect(find.text('主播二'), findsNothing);
       // Platform rail: all, then the platforms with follows, the retired one last.
-      expect(controller.platforms, ['all', 'douyu', 'huya', 'huajiao']);
+      expect(controller.platforms, ['all', 'douyin', 'missevan', 'huajiao']);
 
       await tester.tap(find.textContaining(i18n('offline_room_title')));
       await tester.pumpAndSettle();
       expect(find.text('主播二'), findsOneWidget);
       expect(find.text(i18n('room_mark_carousel')), findsOneWidget);
-      // Huya failed: kept, pending. Kick is retired: marked, not pending.
+      // Missevan failed: kept, pending. Huajiao is retired: marked, not pending.
       expect(find.text('主播三'), findsOneWidget);
       expect(find.text(i18n('favorite_status_unknown')), findsOneWidget);
       expect(find.text(i18n('room_mark_retired')), findsOneWidget);
@@ -929,7 +930,7 @@ void main() {
       // A platform without live follows offers its offline ones.
       await tester.tap(find.textContaining(i18n('online_room_title')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(i18n('site_huya')));
+      await tester.tap(find.text(i18n('site_missevan')));
       await tester.pumpAndSettle();
       expect(find.text(i18n('favorite_show_offline')), findsOneWidget);
       await tester.tap(find.text(i18n('favorite_show_offline')));
@@ -944,8 +945,8 @@ void main() {
         tester,
         inHome: true,
         width: 360,
-        follows: [for (var i = 1; i <= 12; i++) room('douyu', '$i', nick: '主播$i', status: LiveStatus.live)],
-        details: {for (var i = 1; i <= 12; i++) '$i': room('douyu', '$i', status: LiveStatus.live)},
+        follows: [for (var i = 1; i <= 12; i++) room('douyin', '$i', nick: '主播$i', status: LiveStatus.live)],
+        details: {for (var i = 1; i <= 12; i++) '$i': room('douyin', '$i', status: LiveStatus.live)},
       );
       final bar = find.byKey(const ValueKey('favorite-status-tabs'));
       for (final label in [i18n('online_room_title'), i18n('recording_room_title'), i18n('offline_room_title')]) {
@@ -978,12 +979,12 @@ void main() {
       final (services, _, _) = await pumpPage(
         tester,
         follows: [
-          room('douyu', '1', nick: '甲', status: LiveStatus.live),
-          room('douyu', '2', nick: '乙', status: LiveStatus.live),
+          room('douyin', '1', nick: '甲', status: LiveStatus.live),
+          room('douyin', '2', nick: '乙', status: LiveStatus.live),
         ],
         details: {
-          '1': room('douyu', '1', status: LiveStatus.live),
-          '2': room('douyu', '2', status: LiveStatus.live),
+          '1': room('douyin', '1', status: LiveStatus.live),
+          '2': room('douyin', '2', status: LiveStatus.live),
         },
       );
       final settings = services.store.settings;
@@ -999,7 +1000,7 @@ void main() {
       }
 
       // Covering every follow: asked first, as from now on only 甲 is.
-      await menu('douyu:1');
+      await menu('douyin:1');
       expect(
         find.descendant(of: find.byKey(const ValueKey('room-menu-live-alert')), matching: find.text('开播提醒')),
         findsOneWidget,
@@ -1010,22 +1011,22 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('room-live-alert-narrow-confirm')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pumpAndSettle();
-      expect(settings.get(Settings.liveAlertRoomKeys), ['douyu:1']);
+      expect(settings.get(Settings.liveAlertRoomKeys), ['douyin:1']);
       final bell = find.byKey(const ValueKey('room-live-alert-bell'));
       expect(bell, findsOneWidget);
-      expect(find.descendant(of: find.byKey(const ValueKey('douyu:1')), matching: bell), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const ValueKey('douyin:1')), matching: bell), findsOneWidget);
 
       // A second one: no question.
-      await menu('douyu:2');
+      await menu('douyin:2');
       await tester.tap(find.byKey(const ValueKey('room-menu-live-alert')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pumpAndSettle();
       expect(find.text('只提醒选中的主播？'), findsNothing);
-      expect(settings.get(Settings.liveAlertRoomKeys), ['douyu:1', 'douyu:2']);
+      expect(settings.get(Settings.liveAlertRoomKeys), ['douyin:1', 'douyin:2']);
       expect(find.byKey(const ValueKey('room-live-alert-bell')), findsNWidgets(2));
 
       // Off again.
-      await menu('douyu:1');
+      await menu('douyin:1');
       expect(
         find.descendant(of: find.byKey(const ValueKey('room-menu-live-alert')), matching: find.text('关闭开播提醒')),
         findsOneWidget,
@@ -1033,19 +1034,19 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('room-menu-live-alert')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pumpAndSettle();
-      expect(settings.get(Settings.liveAlertRoomKeys), ['douyu:2']);
+      expect(settings.get(Settings.liveAlertRoomKeys), ['douyin:2']);
       expect(find.byKey(const ValueKey('room-live-alert-bell')), findsOneWidget);
 
       // "开播提醒" off: no bell; turning one on turns it on again.
       await tester.runAsync(() => settings.set(Settings.liveAlertEnabled, false));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('room-live-alert-bell')), findsNothing);
-      await menu('douyu:1');
+      await menu('douyin:1');
       await tester.tap(find.byKey(const ValueKey('room-menu-live-alert')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pumpAndSettle();
       expect(settings.get(Settings.liveAlertEnabled), isTrue);
-      expect(settings.get(Settings.liveAlertRoomKeys), ['douyu:2', 'douyu:1']);
+      expect(settings.get(Settings.liveAlertRoomKeys), ['douyin:2', 'douyin:1']);
       await tester.pump(const Duration(seconds: 5)); // let the toasts go
       await tester.pumpAndSettle();
     });
@@ -1054,19 +1055,19 @@ void main() {
       final (services, controller, _) = await pumpPage(
         tester,
         follows: [
-          room('douyu', '1', nick: '甲', status: LiveStatus.live),
-          room('douyu', '2', nick: '乙', status: LiveStatus.live),
+          room('douyin', '1', nick: '甲', status: LiveStatus.live),
+          room('douyin', '2', nick: '乙', status: LiveStatus.live),
         ],
         details: {
-          '1': room('douyu', '1', status: LiveStatus.live, popularity: '20'),
-          '2': room('douyu', '2', status: LiveStatus.live, popularity: '10'),
+          '1': room('douyin', '1', status: LiveStatus.live, popularity: '20'),
+          '2': room('douyin', '2', status: LiveStatus.live, popularity: '10'),
         },
       );
       expect(find.byKey(const ValueKey('favorite-tag-strip')), findsOneWidget);
       expect(find.text('未添加标签 2'), findsOneWidget);
 
       // Long press → tags → create "常看" → save.
-      await tester.longPress(find.byKey(const ValueKey('douyu:1')));
+      await tester.longPress(find.byKey(const ValueKey('douyin:1')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('room-menu-tags')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
@@ -1082,14 +1083,14 @@ void main() {
       expect(find.byKey(const ValueKey('favorite-tag-strip')), findsOneWidget);
       await tester.tap(find.text('常看 1'));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('douyu:1')), findsOneWidget);
-      expect(find.byKey(const ValueKey('douyu:2')), findsNothing);
+      expect(find.byKey(const ValueKey('douyin:1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('douyin:2')), findsNothing);
       await tester.tap(find.byKey(const ValueKey('favorite-tag-all')));
       await tester.pumpAndSettle();
       expect(controller.tagId, allTags);
 
       // Unfollow 乙 and undo it.
-      await tester.longPress(find.byKey(const ValueKey('douyu:2')));
+      await tester.longPress(find.byKey(const ValueKey('douyin:2')));
       await tester.pumpAndSettle();
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pumpAndSettle();
@@ -1098,7 +1099,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('unfollow-confirm')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('douyu:2')), findsNothing);
+      expect(find.byKey(const ValueKey('douyin:2')), findsNothing);
       expect(await tester.runAsync(services.store.follows.count), 1);
       await tester.tap(find.text(i18n('room_undo')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
@@ -1113,11 +1114,11 @@ void main() {
       tester,
     ) async {
       final follows = [
-        room('douyu', '1', nick: '甲', status: LiveStatus.live),
-        room('huya', '2', nick: '乙', status: LiveStatus.live),
-        room('huya', '3', nick: '丙', status: LiveStatus.offline),
+        room('douyin', '1', nick: '甲', status: LiveStatus.live),
+        room('missevan', '2', nick: '乙', status: LiveStatus.live),
+        room('missevan', '3', nick: '丙', status: LiveStatus.offline),
       ];
-      final details = {'1': room('douyu', '1', status: LiveStatus.live)};
+      final details = {'1': room('douyin', '1', status: LiveStatus.live)};
       var (services, _, _) = await pumpPage(tester, follows: follows, details: details);
       final status = find.byKey(const ValueKey('favorite-status-tabs'));
       final platforms = find.byKey(const ValueKey('favorite-platform-tabs'));
@@ -1140,13 +1141,13 @@ void main() {
       final (services, _, _) = await pumpPage(
         tester,
         follows: [
-          room('douyu', '1', nick: '甲', status: LiveStatus.live),
-          room('huya', '2', nick: '乙', status: LiveStatus.live),
-          room('douyu', '3', nick: '丙', status: LiveStatus.offline),
+          room('douyin', '1', nick: '甲', status: LiveStatus.live),
+          room('missevan', '2', nick: '乙', status: LiveStatus.live),
+          room('douyin', '3', nick: '丙', status: LiveStatus.offline),
         ],
         details: {
-          '1': room('douyu', '1', status: LiveStatus.live),
-          '3': room('douyu', '3', status: LiveStatus.offline, title: '上次的标题'),
+          '1': room('douyin', '1', status: LiveStatus.live),
+          '3': room('douyin', '3', status: LiveStatus.offline, title: '上次的标题'),
         },
       );
       // "All" mixes platforms: the badge; the grid has popular's padding (c6).
@@ -1155,7 +1156,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byKey(const ValueKey('favorite-platform-tabs')),
-          matching: find.text(i18n('site_douyu')),
+          matching: find.text(i18n('site_douyin')),
         ),
       );
       await tester.pumpAndSettle();
@@ -1179,16 +1180,16 @@ void main() {
         tester,
         opened: opened,
         follows: [
-          room('douyu', '1', nick: '甲', status: LiveStatus.live),
-          room('douyu', '2', nick: '乙', status: LiveStatus.live),
-          room('douyu', '3', nick: '丙', status: LiveStatus.offline),
-          room('douyu', '4', nick: '丁', status: LiveStatus.offline),
+          room('douyin', '1', nick: '甲', status: LiveStatus.live),
+          room('douyin', '2', nick: '乙', status: LiveStatus.live),
+          room('douyin', '3', nick: '丙', status: LiveStatus.offline),
+          room('douyin', '4', nick: '丁', status: LiveStatus.offline),
         ],
         details: {
-          '1': room('douyu', '1', nick: '甲', status: LiveStatus.live, popularity: '10'),
-          '2': room('douyu', '2', nick: '乙', status: LiveStatus.live, popularity: '20'),
-          '3': room('douyu', '3', nick: '丙', status: LiveStatus.offline),
-          '4': room('douyu', '4', nick: '丁', status: LiveStatus.offline),
+          '1': room('douyin', '1', nick: '甲', status: LiveStatus.live, popularity: '10'),
+          '2': room('douyin', '2', nick: '乙', status: LiveStatus.live, popularity: '20'),
+          '3': room('douyin', '3', nick: '丙', status: LiveStatus.offline),
+          '4': room('douyin', '4', nick: '丁', status: LiveStatus.offline),
         },
       );
       final shown = tester.widgetList<RoomGridCard>(find.byType(RoomGridCard)).map((card) => card.room.roomId);
@@ -1221,8 +1222,8 @@ void main() {
       final (services, _, _) = await pumpPage(
         tester,
         opened: opened,
-        follows: [for (var i = 0; i < 30; i++) room('douyu', '$i', nick: '主播$i', status: LiveStatus.live)],
-        details: {for (var i = 0; i < 30; i++) '$i': room('douyu', '$i', nick: '主播$i', status: LiveStatus.live)},
+        follows: [for (var i = 0; i < 30; i++) room('douyin', '$i', nick: '主播$i', status: LiveStatus.live)],
+        details: {for (var i = 0; i < 30; i++) '$i': room('douyin', '$i', nick: '主播$i', status: LiveStatus.live)},
       );
       final grid = find.ancestor(of: find.byType(RoomGridCard).first, matching: find.byType(GridView));
       final before = await scrollDown(tester, grid, 700);
@@ -1241,8 +1242,8 @@ void main() {
     ) async {
       final (services, controller, _) = await pumpPage(
         tester,
-        follows: [room('douyu', '1', nick: '甲', status: LiveStatus.offline)],
-        details: {'1': room('douyu', '1', status: LiveStatus.offline)},
+        follows: [room('douyin', '1', nick: '甲', status: LiveStatus.offline)],
+        details: {'1': room('douyin', '1', status: LiveStatus.offline)},
       );
       expect(find.text(withoutOrphan('关注的 1 个直播间现在都没有开播')), findsOneWidget);
       expect(find.text(i18n('favorite_show_offline')), findsOneWidget);

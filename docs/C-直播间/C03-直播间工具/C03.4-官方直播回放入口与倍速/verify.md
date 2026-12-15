@@ -21,11 +21,8 @@
 
 以下都是冻结包在上述本地模拟器上的实际截图，非HTML提案或正式版本截图；仅缩小/压缩以符合文档图片限制。
 
-![虎牙日期目录](verify/catalog-huya.jpg)
-![虎牙实际播放](verify/player-huya.jpg)
 ![完整12档倍速](verify/rate-presets.jpg)
 ![B站分P回放](verify/player-bilibili.jpg)
-![斗鱼回放](verify/player-douyu.jpg)
 
 ## 尚未覆盖
 

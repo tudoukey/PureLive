@@ -47,7 +47,7 @@ enum _Page { qualities, lines, devices }
 /// cast) a receiver; the header's ← goes back a page. The quality and line
 /// that play are in the primary colour with a tick. One quality goes
 /// straight to its lines, one line straight on (copied, or to the
-/// receivers); an IPTV replay offers its replay address. Copying closes the
+/// receivers). Copying closes the
 /// panel with "已复制直链".
 class RoomStreamPanel extends StatefulWidget {
   /// Creates the panel.
@@ -80,22 +80,12 @@ class _RoomStreamPanelState extends State<RoomStreamPanel> {
   bool _busy = false;
   int _request = 0;
 
-  /// An IPTV replay's address stands for every quality.
-  late final bool _replay;
-
   LiveRoomController get _room => widget.controller;
 
   @override
   void initState() {
     super.initState();
-    final replay = _room.room.catchUp.url?.trim() ?? '';
-    _replay = replay.isNotEmpty;
-    if (_replay) {
-      _urls = [replay];
-      _pages
-        ..clear()
-        ..add(_Page.lines);
-    } else if (_room.qualities.length == 1) {
+    if (_room.qualities.length == 1) {
       unawaited(_resolve(0));
     }
   }
@@ -180,7 +170,7 @@ class _RoomStreamPanelState extends State<RoomStreamPanel> {
   }
 
   /// Whether [index] is the quality that plays.
-  bool _playingQuality(int? index) => !_replay && index == _room.qualityIndex;
+  bool _playingQuality(int? index) => index == _room.qualityIndex;
 
   String get _qualityName => _quality == null ? '' : platformQualityLabel(_room.qualities[_quality!]);
 
@@ -234,10 +224,7 @@ class _RoomStreamPanelState extends State<RoomStreamPanel> {
   }
 
   String _source(int line) {
-    final parts = [
-      if (!_replay && _qualityName.isNotEmpty) _qualityName,
-      if ((_urls?.length ?? 0) > 1) _lineName(line),
-    ];
+    final parts = [if (_qualityName.isNotEmpty) _qualityName, if ((_urls?.length ?? 0) > 1) _lineName(line)];
     return parts.isEmpty ? _lineName(line) : parts.join(' · ');
   }
 
@@ -305,7 +292,7 @@ class _RoomStreamPanelState extends State<RoomStreamPanel> {
       children: [
         ?_errorLine(context),
         PanelGroupTitle(
-          _replay || _qualityName.isEmpty
+          _qualityName.isEmpty
               ? i18n('toolbox_select_line')
               : i18n('live_play_stream_lines', args: {'quality': _qualityName}),
         ),

@@ -23,47 +23,12 @@ const Map<String, Object> v3Defaults = {
   'showSplashPage': true,
   'refreshRateMode': 'powerSaving',
   'preferRealOnlineCounts': false,
-  'realOnlinePlatforms': ['douyin', 'kuaishou', 'cc', 'twitch', 'soop', 'acfun', 'picarto', 'twitcasting'],
+  'realOnlinePlatforms': ['douyin', 'twitch'],
   'savedMenuIds': ['favorites', 'popular', 'areas', 'record'],
   'enableMultiView': true,
   'enableNewWindowPlay': true,
   'showMenuBarIcon': true,
-  'hotAreasList': [
-    'bilibili',
-    'douyu',
-    'huya',
-    'douyin',
-    'kuaishou',
-    'cc',
-    'twitch',
-    'soop',
-    'yy',
-    'acfun',
-    'picarto',
-    'twitcasting',
-    'missevan',
-    'inke',
-    'kilakila',
-    'xiaohongshu',
-    'niconico',
-    'weibo',
-    'showroom',
-    'chzzk',
-    'liveme',
-    'tiktok',
-    'youtube',
-    'bigo',
-    'pandalive',
-    'fc2live',
-    'steambroadcast',
-    'jdlive',
-    'kugoulive',
-    'baidulive',
-    'sixroom',
-    'looklive',
-    '17live',
-    'iptv',
-  ],
+  'hotAreasList': ['bilibili', 'douyin', 'twitch', 'missevan', 'youtube'],
   'preferPlatform': 'bilibili',
   'historyLimit': 50,
   'themeMode': 'System',
@@ -145,7 +110,7 @@ const Map<String, Object> v3Defaults = {
   'pipDanmakuEmitInterval': 0.35,
   'pipDanmakuFps': 30,
   'pipDanmakuAutoFps': true,
-  'filterDouyuSuspectedAutomatedMessages': false,
+  'filterSuspectedAutomatedMessages': false,
   'enableDanmakuSimilarityFilter': false,
   'danmakuSimilarityThreshold': 85,
   'danmakuSimilarityCacheDuration': 3,
@@ -176,12 +141,6 @@ const Map<String, Object> v3Defaults = {
   'maxConcurrentRefresh': 4,
   'autoRefreshThumbnails': false,
   'thumbnailRefreshInterval': 30,
-  'selectedSourceName': '',
-  'selectedSourceId': '',
-  'isAutoSyncEnabled': false,
-  'autoSyncHoursInterval': 24,
-  'customIptvUserAgent': '',
-  'm3uDirectory': 'm3uDirectory',
   'enableProxy': false,
   'proxyHost': '',
   'proxyPort': 7897,
@@ -254,27 +213,17 @@ const Map<String, Object> v3Defaults = {
   'downloadDirectoryPath': '',
   'downloadDirectoryDecisionMade': false,
   'bilibiliUid': 0,
-  'douyuCookieSavedAt': 0,
   'remote_sync_device_id': '',
 };
 
 /// Confirmed changes from 3.x's default: key -> (v4 default, why).
 const Map<String, (Object, String)> changedDefaults = {
-  // UPGRADES X-1 (E group M4.34): Kick is supported again, after chzzk.
-  'hotAreasList': (_withKick, 'UPGRADES X-1'),
   // A11.2 C-3: the brand blue; 3.x's default blue moves to it once.
   'themeColorSwitch': ('FF2E6FE0', 'A11.2 C-3'),
   // J02.1: 0 = by the screen width (12, or 20 above 960 px), as 3.x worked
   // out on its first start; a pure Dart package has no screen.
   'page_default_size': (0, 'J02.1'),
 };
-
-const List<String> _withKick = [
-  'bilibili', 'douyu', 'huya', 'douyin', 'kuaishou', 'cc', 'twitch', 'soop', 'yy', 'acfun', 'picarto', //
-  'twitcasting', 'missevan', 'inke', 'kilakila', 'xiaohongshu', 'niconico', 'weibo', 'showroom', 'chzzk', //
-  'kick', 'liveme', 'tiktok', 'youtube', 'bigo', 'pandalive', 'fc2live', 'steambroadcast', 'jdlive', //
-  'kugoulive', 'baidulive', 'sixroom', 'looklive', '17live', 'iptv',
-];
 
 /// Settings v4 added (no 3.x key) and their defaults, with the task.
 const Map<String, Object> newInV4 = {
@@ -322,9 +271,6 @@ const Map<String, Object> newInV4 = {
   'matchVideoFrameRate': true, // R02.1
   'showUnplayableInDiscover': false, // UPGRADES unified rule, J02.1
   'detectClipboardRooms': true, // O03.2 (3.x always looked)
-  'douyuForceRenew': false, // UPGRADES 2-1
-  'xiaohongshuAccountName': '', // E02.20: nickname tied to the stored cookie.
-  'xiaohongshuCookieTag': '', // E02.20: SHA-256 of that cookie; no cookie stored here.
   'twitchLanguages': <String>[], // UPGRADES 8-3
   'pureBlackTheme': false, // A11.2 C-4
   'liquidGlass': true, // A01.6: liquid glass by default (A01.5 had the plain bar)
@@ -332,8 +278,6 @@ const Map<String, Object> newInV4 = {
   'homeBottomBarCompact': false, // V02.11 (issue #9): the bars' own heights unless asked
   'liquidGlassFrost': 0.5, // A01.8: iOS 27's middle
   'vodGlassTopBar': true, // stage 7: frosted top bars on Android on-demand pages
-  'iptvPopularPlaylist': '', // V02.9 (issue #6): the built-in hot list, as 3.x
-  'iptvHotRemoved': false, // V02.9: the built-in hot list is there until deleted
   'themeColorMigration': 0, // A11.2
   'preferredVideoCodec': 'h264', // UPGRADES 22-3, and 4.x's choice
   'bilibiliPreferRaw': false,
@@ -495,7 +439,6 @@ const Map<String, (num?, num?)> ranges = {
   'favoritePageSize': (0, 1000), // 0 retains the existing automatic page size.
   'maxConcurrentRefresh': (1, 20),
   'thumbnailRefreshInterval': (5, 360),
-  'autoSyncHoursInterval': (2, 72),
   'webdavAutoBackupHours': (1, 168), // J04.2
   'webdavAutoBackupKeep': (1, 100), // J04.2
   'proxyPort': (1, 65535),
@@ -531,7 +474,6 @@ const Map<String, (num?, num?)> ranges = {
   'localInteraction.danmakuShadowOffset': (0, 4),
   'localInteraction.danmakuFixedDurationMs': (2000, 10000),
   'bilibiliUid': (null, null),
-  'douyuCookieSavedAt': (null, null),
 };
 
 void main() {

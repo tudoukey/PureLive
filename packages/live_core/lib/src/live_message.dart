@@ -72,8 +72,7 @@ enum LiveNoticeKind {
   system,
 
   /// A viewer subscribed, renewed or gifted subscriptions or memberships
-  /// (Twitch subscriptions, YouTube memberships, CHZZK, Kick and Picarto
-  /// subscriptions): the purchase itself, once. With "上舰和开会员进醒目留言"
+  /// (Twitch subscriptions, YouTube memberships): the purchase itself, once. With "上舰和开会员进醒目留言"
   /// (D07.2) it is also a card among the super chats.
   subscription,
 
@@ -257,10 +256,9 @@ final class LiveMessageColor {
 /// [LiveMessage.message], exactly as written there, and every occurrence of
 /// it is the picture at [url].
 ///
-/// Codes by platform: CHZZK `{:d_47:}` (the line's `extras.emojis`),
-/// YouTube a channel emoji's shortcut `:face-purple-crying:`, Bilibili an
-/// inline code `[dog]` (the line's `emots`) or, for a sticker, the whole
-/// text, Kuaishou `[笑哭]` (the room page's emoji table).
+/// Codes by platform: YouTube a channel emoji's shortcut
+/// `:face-purple-crying:`, Bilibili an inline code `[dog]` (the line's
+/// `emots`) or, for a sticker, the whole text.
 @immutable
 final class LiveEmote {
   /// Creates an emote.
@@ -282,8 +280,8 @@ final class LiveEmote {
   String toString() => 'LiveEmote($code, $url)';
 }
 
-/// A picture a platform shows next to a sender's name (B-14: 17LIVE's
-/// prefix, role, attendance and level badges): what the chat line draws,
+/// A picture a platform shows next to a sender's name (B-14): what the
+/// chat line draws,
 /// in the platform's order. Level and fan-club text stay in
 /// [LiveMessage.userLevel] and [LiveMessage.fansName].
 @immutable
@@ -294,7 +292,7 @@ final class LiveBadge {
   /// The picture's address (https).
   final String url;
 
-  /// The platform's id for the badge (17LIVE's `styleID`), empty when it
+  /// The platform's id for the badge, empty when it
   /// has none.
   final String id;
 
@@ -424,12 +422,12 @@ final class LiveMessage {
   final List<LiveEmote> emotes;
 
   /// The room the message was said in when it is not the room joined, as
-  /// the platform names it (B-16: Kugou's PK partner); empty for this
+  /// the platform names it (B-16); empty for this
   /// room. The chat marks such a line as the other room's.
   final String sourceRoomId;
 
-  /// The colour the platform gives the sender's name (B-14: 17LIVE's
-  /// `name.textColor`); null for the chat's default.
+  /// The colour the platform gives the sender's name (B-14); null for the
+  /// chat's default.
   final LiveMessageColor? nameColor;
 
   /// The badges the platform shows next to the sender's name, in its order
@@ -486,12 +484,12 @@ final class LiveSuperChatMessage {
   /// that text ([superChatAmount]), which only orders and compares.
   final int price;
 
-  /// The price as the platform shows it (`$5.00`, `1,000 치즈`), when
+  /// The price as the platform shows it (`$5.00`), when
   /// [price] alone cannot say it (several currencies); empty otherwise.
   final String priceText;
 
   /// The unit of [price] (the platform's, `superChatUnits`, D07.2):
-  /// [LiveGiftUnit.yuan] for Bilibili, Douyu and Huya,
+  /// [LiveGiftUnit.yuan] for Bilibili,
   /// [LiveGiftUnit.other] when only [priceText] says it.
   final LiveGiftUnit unit;
 
@@ -554,7 +552,7 @@ final class LiveSuperChatMessage {
 }
 
 /// The words of a super chat's price (D07.2, V03.5 §6.5): the platform's
-/// [priceText] when it gives one (`$5.00`, `1,000 치즈`, `50 钻`); else
+/// [priceText] when it gives one (`$5.00`, `50 钻`); else
 /// [price] in [unit] as [unitText] writes it (the app's words: `30 元`,
 /// `1000 金瓜子`), or the bare number when it has no words for [unit]
 /// (never `￥`, which 3.x wrote for every platform); empty without a price.

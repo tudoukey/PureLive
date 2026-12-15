@@ -32,7 +32,7 @@ COMPONENT = re.compile(r'^class\s+(_?\w*?(Page|Screen|View|Dialog|Sheet|Panel|Ov
 
 V3 = [
     ('get/', None), ('gen/', None),
-    ('main.dart', 'U.1a'), ('plugins/utils.dart', 'U.1d'), ('plugins/update.dart', 'U.3d'), ('core/iptv/', 'U.9'),
+    ('main.dart', 'U.1a'), ('plugins/utils.dart', 'U.1d'), ('plugins/update.dart', 'U.3d'), ('core/iptv/', None),
     ('common/base/desktop_components.dart', 'U.13'), ('common/global/platform/', 'U.13'),
     ('common/widgets/adaptive_refresh_rate_scope.dart', 'U.2i'),
     ('common/widgets/common_appbar_actions.dart', 'U.3a'), ('common/widgets/menu_button.dart', 'U.3a'),
@@ -53,7 +53,7 @@ V3 = [
     *[(f'modules/settings/pages/{p}', 'U.6d') for p in ('general_settings', 'platform_settings', 'refresh_settings', 'network_proxy', 'local_interaction_settings')],
     *[(f'modules/settings/pages/{p}', 'U.6e') for p in ('cache_data', 'local_config')],
     ('recorder/pages/record_settings/', 'U.7b'), ('recorder/', 'U.7a'),
-    ('modules/multiview/', 'U.8'), ('modules/iptv/', 'U.9'),
+    ('modules/multiview/', 'U.8'), ('modules/iptv/', None),
     ('modules/account/account_page.dart', 'U.10a'), ('modules/account/', 'U.10b'),
     ('modules/auth/', 'U.10c'),
     ('modules/backup/', 'U.11a'), ('modules/web_dav/', 'U.11b'), ('modules/remote_receiver/', 'U.11c'),

@@ -10,12 +10,13 @@ import 'package:swipe_world/features/live_play/logic/reconnect_watch.dart';
 import 'package:swipe_world/features/live_play/logic/room_controller.dart';
 import 'package:swipe_world/features/live_play/logic/room_orientation.dart';
 import 'package:swipe_world/features/live_play/logic/room_runtime.dart';
+import 'package:swipe_world/shared/rooms/archive/archive_progress.dart';
 import 'package:swipe_world/shared/rooms/archive/archive_recording.dart';
-import 'package:swipe_world/shared/rooms/archive/huya_archive_controller.dart';
+import 'package:swipe_world/shared/rooms/archive/bilibili_archive_controller.dart';
 
 import '../../support.dart';
-import '../huya_replay/huya_archive_support.dart';
 import '../live_play/live_play_support.dart';
+import 'replay_test_support.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -24,18 +25,12 @@ void main() {
   late PlaybackSession session;
   late FakeSite site;
   late FakeDanmaku danmaku;
-  late FakeHuyaArchive source;
+  late FakeBiliReplay source;
   late LiveRoomController controller;
   String? saved;
   ArchiveSelection choice() => ArchiveSelection(
-    recording: const ArchiveRecording(
-      firstArchive,
-      title: 'Replay',
-      cover: '',
-      date: null,
-      duration: Duration(hours: 2),
-    ),
-    room: liveRoom(platform: SiteIds.huya),
+    recording: const ArchiveRecording(archive, title: 'Replay', cover: '', date: null, duration: Duration(hours: 2)),
+    room: liveRoom(),
   );
   setUpAll(loadStrings);
   setUp(() async {
@@ -43,10 +38,10 @@ void main() {
     store = await LiveStore.memory(cipher: FakeCipher());
     engine = FakeEngine();
     session = fakeSession(engine);
-    site = FakeSite(liveRoom(platform: SiteIds.huya))..siteId = SiteIds.huya;
+    site = FakeSite(liveRoom())..siteId = SiteIds.bilibili;
     danmaku = FakeDanmaku();
-    source = FakeHuyaArchive();
-    final progress = HuyaArchiveProgress(read: () async => saved, write: (v) async => saved = v);
+    source = FakeBiliReplay();
+    final progress = ArchiveProgress(read: () async => saved, write: (v) async => saved = v);
     controller = LiveRoomController(
       room: site.room,
       site: site,
@@ -54,13 +49,8 @@ void main() {
       danmaku: danmaku,
       danmakuSupported: true,
       store: store,
-      archiveFactory: (r) => HuyaArchiveController(
-        source: source,
-        session: session,
-        video: r.video as HuyaArchiveVideo,
-        progress: progress,
-        ownsSession: false,
-      ),
+      archiveFactory: (r) =>
+          BilibiliArchiveController(source: source, session: session, progress: progress, ownsSession: false),
     );
   });
   tearDown(() async {
@@ -105,12 +95,12 @@ void main() {
 
   test('disposing during late archive resolution never opens its decoder', () async {
     await controller.start();
-    final pending = source.pendingQualities = Completer();
+    final pending = source.pending = Completer();
     final enter = controller.playArchive(choice());
     await pumpEventQueue();
     controller.dispose();
     await session.dispose();
-    pending.complete(renditions(1));
+    pending.complete(archive);
     await enter;
     await controller.archiveRetirement;
     expect(engine.opens, hasLength(1));
@@ -118,11 +108,10 @@ void main() {
 
   test('an unverified other creator never inherits the invoking room identity', () async {
     await controller.start();
-    const other = HuyaArchiveVideo(
-      id: '100000003',
+    const other = VodArchive(
+      bvid: 'BV100000003',
       title: 'Other replay',
-      authorId: '456',
-      authorName: 'Other creator',
+      owner: VodOwner(mid: 456, name: 'Other creator'),
     );
     await controller.playArchive(
       const ArchiveSelection(
@@ -130,7 +119,7 @@ void main() {
       ),
     );
     expect(controller.room.nick, 'Other creator');
-    expect(controller.room.roomId, 'archive-100000003');
+    expect(controller.room.roomId, 'archive-BV100000003');
     expect(controller.room.effectiveLiveStatus, LiveStatus.replay);
     expect(controller.canReturnToLive, isTrue);
     await controller.leaveArchive();

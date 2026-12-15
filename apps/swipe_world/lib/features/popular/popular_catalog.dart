@@ -52,8 +52,7 @@ final class PopularCatalog {
   RoomFeed feedOf(String platform) => _feeds[platform] ??= RoomFeed(
     platform: platform,
     source: popularSourceFor(services.sites.of(platform)),
-    // IPTV keeps the playlist's order (3.x).
-    rank: (id, rooms) => id == SiteIds.iptv ? rooms : policy.rank(rooms),
+    rank: (id, rooms) => policy.rank(rooms),
     visible: visible,
     precheck: () => MobileDataNotice.precheck(_probe),
   );
@@ -64,11 +63,6 @@ final class PopularCatalog {
       for (final feed in _feeds.values) {
         feed.visibilityChanged();
       }
-    } else if (key == Settings.iptvPopularPlaylist.key || key == Settings.iptvHotRemoved.key) {
-      // Another playlist for the IPTV tab (V02.9): shown at once when it is
-      // the tab on screen, else when it is shown again.
-      final feed = _feeds[SiteIds.iptv]?..markStale();
-      if (feed != null && currentPlatform == SiteIds.iptv) onRankingChanged?.call();
     } else if (key == Settings.preferRealOnlineCounts.key || key == Settings.realOnlinePlatforms.key) {
       // 3.x refreshed the current platform 160 ms after the change; the
       // others refresh when they are shown again.

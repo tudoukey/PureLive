@@ -9,7 +9,7 @@ import 'package:meta/meta.dart';
 sealed class SiteError implements Exception {
   const new(this.site, [this.detail]);
 
-  /// Platform id, for example `douyu`.
+  /// Platform id, for example `bilibili`.
   final String site;
 
   /// Diagnostic detail for logs; never shown as UI copy.
@@ -108,39 +108,6 @@ final class UnsupportedLink extends SiteError {
 /// Fixed, non-sensitive reasons for an API response failure. Unlike [SiteError.detail],
 /// these may be included in an exported application log.
 enum ApiFailureCode {
-  /// The signing descriptor response was not a JSON object.
-  douyuDescriptorJson,
-
-  /// The descriptor endpoint returned a failed envelope or HTTP status.
-  douyuDescriptorEnvelope,
-
-  /// The signing descriptor lacked a required field.
-  douyuDescriptorFields,
-
-  /// The descriptor's hashing round count was outside its supported range.
-  douyuDescriptorRounds,
-
-  /// The descriptor was already expired or inside its safety margin.
-  douyuDescriptorExpiry,
-
-  /// The play response was not a JSON object.
-  douyuPlayJson,
-
-  /// The play response had no recognised error code.
-  douyuPlayCode,
-
-  /// The play response had no data object or a failed HTTP status.
-  douyuPlayData,
-
-  /// The play endpoint returned a nonzero platform status.
-  douyuPlayUnavailable,
-
-  /// The metadata response explicitly reported no pushed stream.
-  douyuStreamNotPushed,
-
-  /// The WebView cannot safely isolate a temporary visitor from account data.
-  xiaohongshuVisitorIsolationUnavailable,
-
   /// The optional platform website runtime is not installed or lacks its ABI.
   publicBrowserRuntimeUnavailable,
 }

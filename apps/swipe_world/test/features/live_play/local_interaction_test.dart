@@ -68,17 +68,17 @@ void main() {
       expect(LocalCatalog.fontFamilyIds, ['system', 'rounded', 'serif', 'mono']);
       expect(LocalCatalog.placementIds, ['scroll', 'top', 'bottom']);
       expect(LocalCatalog.titles, ['listener', 'night_owl', 'supporter', 'guardian']);
-      // D08.6: 3.x's 34 and Kick, each platform its own.
+      // D08.6: each supported platform its own pack.
       expect(LocalCatalog.packs, hasLength(SiteIds.supported.length));
       expect(LocalCatalog.packFor('BILIBILI').badge, '📺');
-      expect(LocalCatalog.packFor('kick').id, 'kick');
+      expect(LocalCatalog.packFor('youtube').id, 'youtube');
       expect(LocalCatalog.packFor('huajiao'), LocalCatalog.genericPack);
-      for (final platform in ['bilibili', 'douyu', 'huya', 'douyin', 'kuaishou', 'cc', 'twitch', 'soop']) {
+      for (final platform in ['bilibili', 'douyin', 'twitch', 'missevan', 'youtube']) {
         final gifts = LocalCatalog.giftsFor(platform);
         expect(gifts, hasLength(3), reason: platform);
         expect(gifts.where((gift) => gift.big), hasLength(1), reason: platform);
       }
-      expect([for (final g in LocalCatalog.giftsFor('yy')) g.price], [10, 50, 500, 2000]);
+      expect([for (final g in LocalCatalog.giftsFor('huajiao')) g.price], [10, 50, 500, 2000]);
       expect(LocalCatalog.levelFor(0), 1);
       expect(LocalCatalog.levelFor(1499), 3);
       expect(LocalCatalog.normalizeName('  ${'字' * 25}  '), '字' * 20);
@@ -584,12 +584,12 @@ void main() {
           'local-settings-style',
         ],
       );
-      expect(find.byType(ChoiceChip).evaluate().length, greaterThanOrEqualTo(34 + 4));
-      await tester.tap(_key('local-pack-douyu'));
+      expect(find.byType(ChoiceChip).evaluate().length, greaterThanOrEqualTo(5 + 4));
+      await tester.tap(_key('local-pack-douyin'));
       await tester.pump();
       expect(
         find.byWidgetPredicate(
-          (w) => w is Text && w.key == const ValueKey('local-pack-status') && w.data == '用户等级 Lv.1 · 1000 鱼翅',
+          (w) => w is Text && w.key == const ValueKey('local-pack-status') && w.data == '荣誉等级 Lv.1 · 1000 抖币',
         ),
         findsOneWidget,
       );

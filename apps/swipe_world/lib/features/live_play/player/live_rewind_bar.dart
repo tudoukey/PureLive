@@ -145,7 +145,7 @@ class _RoomLiveRewindBarState extends State<RoomLiveRewindBar> {
                   onPressed: returnLive,
                   tooltip: i18n('live_rewind_to_live'),
                   color: OnVideoColors.foreground,
-                  icon: const Icon(AppIcons.liveNow),
+                  icon: const Icon(AppIcons.roomOffline),
                 )
               else
                 TextButton(

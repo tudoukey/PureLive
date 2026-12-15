@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:live_core/live_core.dart';
-import 'package:live_danmaku/live_danmaku.dart';
 import 'package:swipe_world/i18n/i18n.dart';
 import 'package:swipe_world/shared/rooms/room_texts.dart';
 
@@ -12,9 +11,9 @@ import 'package:swipe_world/shared/rooms/room_texts.dart';
 // (`features/live_play/danmaku/gift_line.dart`).
 
 /// The count a gift line shows after "×": the platform's running combo
-/// count when it gives one (Douyu `hits`, Huya `iItemGroup`) and it is
-/// more than this message's count, else the count. D07.1's merging hands
-/// the line a message with a new count; the line only shows it.
+/// count when it gives one and it is more than this message's count, else
+/// the count. D07.1's merging hands the line a message with a new count;
+/// the line only shows it.
 int giftShownCount(LiveGift gift) => math.max(gift.count, gift.comboTotal ?? 0);
 
 /// What the shown count is worth, in the gift's unit: none for a free gift;
@@ -42,16 +41,13 @@ const Set<LiveGiftUnit> giftYuanUnits = {
   LiveGiftUnit.goldSeed,
   LiveGiftUnit.diamond,
   LiveGiftUnit.douyinCoin,
-  LiveGiftUnit.acCoin,
-  LiveGiftUnit.starCoin,
 };
 
-/// The value as the line writes it ("100 元", "2000 金瓜子", "79 Kicks"),
+/// The value as the line writes it ("100 元", "2000 金瓜子", "79 Bits"),
 /// in the platform's own unit (V03.5 §6.5), or with [inYuan] ("礼物价值换算成元",
 /// A08.12) in yuan for the [giftYuanUnits] ("2 元" for 2000 gold seeds);
 /// null when it has none to show: free, unknown, zero, or a unit nobody
-/// has checked ([LiveGiftUnit.other], Huya's `lPayTotal`; silver seeds are
-/// free).
+/// has checked ([LiveGiftUnit.other]; silver seeds are free).
 String? giftValueText(LiveGift gift, {bool inYuan = false}) {
   final value = giftShownValue(gift);
   if (value == null || value <= 0) return null;
@@ -65,28 +61,17 @@ String? giftValueText(LiveGift gift, {bool inYuan = false}) {
 }
 
 /// [value] in [unit] as the app writes it ("100 元" for 10000 fen or 100
-/// yuan, "2000 金瓜子", "79 Kicks", "1000 六币"): the gift line's value and a
+/// yuan, "2000 金瓜子", "79 Bits"): the gift line's value and a
 /// super chat's price (D07.2, `superChatPriceLabel`); null for a unit
-/// nobody has checked ([LiveGiftUnit.other], Huya's `lPayTotal`) and for
-/// silver seeds (free).
+/// nobody has checked ([LiveGiftUnit.other]) and for silver seeds (free).
 String? giftUnitText(LiveGiftUnit unit, int value) {
   final key = switch (unit) {
     LiveGiftUnit.fen || LiveGiftUnit.yuan => 'gift_value_yuan',
     LiveGiftUnit.goldSeed => 'gift_value_gold_seed',
     LiveGiftUnit.diamond => 'gift_value_diamond',
-    LiveGiftUnit.redBean => 'gift_value_red_bean',
-    LiveGiftUnit.point => 'gift_value_point',
     LiveGiftUnit.bits => 'gift_value_bits',
-    LiveGiftUnit.kicks => 'gift_value_kicks',
-    LiveGiftUnit.cheese => 'gift_value_cheese',
-    LiveGiftUnit.starBalloon => 'gift_value_star_balloon',
     LiveGiftUnit.douyinCoin => 'gift_value_douyin_coin',
-    LiveGiftUnit.sixCoin => 'gift_value_six_coin',
-    LiveGiftUnit.acCoin => 'gift_value_ac_coin',
-    LiveGiftUnit.starCoin => 'gift_value_star_coin',
-    LiveGiftUnit.heart => 'gift_value_heart',
-    LiveGiftUnit.note => 'gift_value_note',
-    LiveGiftUnit.silverSeed || LiveGiftUnit.banana || LiveGiftUnit.other => null,
+    LiveGiftUnit.silverSeed || LiveGiftUnit.other => null,
   };
   if (key == null) return null;
   final amount = unit == LiveGiftUnit.fen ? _yuan(value) : _amount(value);
@@ -103,13 +88,6 @@ String _yuan(int fen) {
   final text = (fen / 100).toStringAsFixed(2);
   return text.endsWith('0') ? text.substring(0, text.length - 1) : text;
 }
-
-/// What a platform's gift adds after the value (E05.5 took it out of the
-/// text): niconico's giver rank ("贡献第 3 名").
-List<String> giftNotes(LiveGift gift) => [
-  if (gift case NiconicoGift(:final contributionRank?) when contributionRank > 0)
-    i18n('gift_line_rank', args: {'rank': '$contributionRank'}),
-];
 
 /// The verb before the gift's name, by kind: "送出" (or "送给 嘉宾" when the
 /// platform names a receiver other than [streamer]), "开通" a membership,
@@ -129,8 +107,7 @@ String giftVerb(LiveGift gift, {String streamer = ''}) {
 }
 
 /// The gift's name, never empty: "礼物 {编号}" when the platform gave only
-/// the id (D07.6: 17LIVE, and AcFun before its gift table came), "礼物"
-/// without either.
+/// the id (D07.6), "礼物" without either.
 String giftName(LiveGift gift) {
   final name = gift.name.trim();
   if (name.isNotEmpty) return name;

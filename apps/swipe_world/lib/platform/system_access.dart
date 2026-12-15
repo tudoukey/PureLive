@@ -41,7 +41,7 @@ abstract final class SystemAccess {
   static Future<bool> requestLocalNetwork() => _ask('requestLocalNetwork', fallback: true);
 }
 
-/// Whether [url]'s host is on the local network (a home IPTV server, a
+/// Whether [url]'s host is on the local network (a home server, a
 /// receiver), which Android 17 gates like a LAN proxy
 /// ([isLocalNetworkProxyHost]; loopback is not gated).
 bool isLocalNetworkUrl(String url) {

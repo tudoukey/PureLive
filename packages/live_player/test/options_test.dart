@@ -371,10 +371,10 @@ void main() {
     expect(shouldContinueInBackground(backgroundPlaybackEnabled: false, sleepSessionActive: false), isFalse);
     expect(shouldContinueInBackground(backgroundPlaybackEnabled: true, sleepSessionActive: false), isTrue);
     expect(shouldContinueInBackground(backgroundPlaybackEnabled: false, sleepSessionActive: true), isTrue);
-    expect(roomVolumeKey('Douyu ', ' 9999 '), 'room_vol_douyu_9999');
-    final saved = {'room_vol_douyu_9999': 1.4};
+    expect(roomVolumeKey('Bilibili ', ' 9999 '), 'room_vol_bilibili_9999');
+    final saved = {'room_vol_bilibili_9999': 1.4};
     double volume({bool mute = false, bool mobile = false, String room = '9999'}) =>
-        roomVolume(platform: 'douyu', roomId: room, saved: saved, globalMute: mute, mobile: mobile);
+        roomVolume(platform: 'bilibili', roomId: room, saved: saved, globalMute: mute, mobile: mobile);
     expect(volume(), 1);
     expect(volume(mute: true), 0);
     expect(volume(room: '1', mobile: true), 0.5);

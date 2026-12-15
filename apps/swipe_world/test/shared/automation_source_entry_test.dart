@@ -27,7 +27,7 @@ void main() {
       });
       final rooms = [
         LiveRoom(platform: SiteIds.bilibili, roomId: '123', nick: 'First'),
-        LiveRoom(platform: SiteIds.huya, roomId: '456', nick: 'Second'),
+        LiveRoom(platform: SiteIds.missevan, roomId: '456', nick: 'Second'),
       ];
       final theme = const LiveTheme().dark;
       await tester.pumpWidget(

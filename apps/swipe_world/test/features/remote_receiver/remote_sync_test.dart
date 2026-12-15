@@ -132,7 +132,7 @@ void main() {
   group('page (U.11c)', _pageTests);
 }
 
-LiveRoom _room(String id) => LiveRoom(platform: 'douyu', roomId: id, title: 't$id', nick: 'n$id');
+LiveRoom _room(String id) => LiveRoom(platform: 'douyin', roomId: id, title: 't$id', nick: 'n$id');
 
 /// Follows [room], blocks [word] and sets the splash page to [splash].
 Future<void> _fill(LiveStore store, {required String room, required String word, required bool splash}) async {
@@ -830,7 +830,7 @@ void _pageTests() {
     service.remote = {
       'backupVersion': 3,
       'favorite': {
-        'favoriteRooms': [LiveRoom(platform: 'douyu', roomId: '9', title: 't', nick: 'n').toJson()],
+        'favoriteRooms': [LiveRoom(platform: 'douyin', roomId: '9', title: 't', nick: 'n').toJson()],
       },
     };
     await tester.tap(find.byKey(const ValueKey('remote-sync-receive')).first);

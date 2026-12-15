@@ -159,7 +159,7 @@ void main() {
       tester,
       TvRoomList(
         rooms: [
-          LiveRoom(platform: SiteIds.iptv, roomId: '1', title: 'CCTV1', nick: 'National channels'),
+          LiveRoom(platform: SiteIds.youtube, roomId: '1', title: 'Channel One', nick: 'National channels'),
           LiveRoom(platform: SiteIds.bilibili, roomId: '2', nick: 'Fallback streamer'),
         ],
         current: 0,
@@ -168,7 +168,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final first = find.byKey(const ValueKey('tv-room-list-0'));
-    final title = find.descendant(of: first, matching: find.text('CCTV1'));
+    final title = find.descendant(of: first, matching: find.text('Channel One'));
     final author = find.descendant(of: first, matching: find.text('National channels'));
     expect(tester.getTopLeft(title).dy, lessThan(tester.getTopLeft(author).dy));
     expect(tester.widget<Text>(title).style!.fontSize, greaterThan(tester.widget<Text>(author).style!.fontSize!));
@@ -294,7 +294,7 @@ void main() {
             tabs: const [
               TvTab(id: 'all', label: '全部', icon: TvIcons.allPlatforms, badge: 36),
               TvTab(id: 'bilibili', label: '哔哩哔哩', logo: SiteIds.bilibili, badge: 20),
-              TvTab(id: 'douyu', label: '斗鱼', logo: SiteIds.douyu, badge: 8),
+              TvTab(id: 'douyin', label: '抖音', logo: SiteIds.douyin, badge: 8),
             ],
             selected: selected,
             onSelect: (index) => setState(() => selected = index),
@@ -312,9 +312,9 @@ void main() {
       expect(fill('all'), palette.selected);
       expect(fill('bilibili'), palette.card);
       expect(find.text('36'), findsOneWidget, reason: 'the count after the label');
-      // Order: all, bilibili, douyu from the left.
+      // Order: all, bilibili, douyin from the left.
       final xs = [
-        for (final id in ['all', 'bilibili', 'douyu']) tester.getTopLeft(find.byKey(ValueKey('tv-tab-$id'))).dx,
+        for (final id in ['all', 'bilibili', 'douyin']) tester.getTopLeft(find.byKey(ValueKey('tv-tab-$id'))).dx,
       ];
       expect(xs, orderedEquals([...xs]..sort()));
 
@@ -441,7 +441,7 @@ void main() {
     ) async {
       await card(
         tester,
-        const RoomCardData(platformId: SiteIds.douyu, title: '周末露营', anchorName: '山野', isReplay: true),
+        const RoomCardData(platformId: SiteIds.douyin, title: '周末露营', anchorName: '山野', isReplay: true),
       );
       expect(
         find.descendant(of: find.byKey(const ValueKey('tv-card-replay')), matching: find.text('录播')),
@@ -450,14 +450,14 @@ void main() {
       expect(find.byKey(const ValueKey('tv-card-audience')), findsNothing);
       expect(find.byKey(const ValueKey('tv-card-off-air')), findsNothing);
 
-      await card(tester, const RoomCardData(platformId: SiteIds.douyu, title: '英语口语陪练', anchorName: 'Aki老师'));
+      await card(tester, const RoomCardData(platformId: SiteIds.douyin, title: '英语口语陪练', anchorName: 'Aki老师'));
       expect(find.byKey(const ValueKey('tv-card-off-air')), findsOneWidget);
       expect(find.text('未开播'), findsOneWidget);
 
       await card(
         tester,
         const RoomCardData(
-          platformId: SiteIds.douyu,
+          platformId: SiteIds.douyin,
           title: '主机游戏',
           anchorName: '不吃香菜',
           isLive: true,
@@ -474,25 +474,10 @@ void main() {
       );
     });
 
-    testWidgets('no cover shows the one placeholder (never the offline glyph); IPTV shows the channel number', (
-      tester,
-    ) async {
-      await card(tester, const RoomCardData(platformId: 'iptv', title: 'CCTV-13 新闻', anchorName: '央视', isLive: true));
+    testWidgets('no cover shows the one placeholder (never the offline glyph)', (tester) async {
+      await card(tester, const RoomCardData(platformId: 'bilibili', title: '新闻直播', anchorName: '央视', isLive: true));
       expect(find.byKey(const ValueKey('tv-cover-placeholder')), findsOneWidget);
       expect(find.byIcon(Icons.wifi_off_rounded), findsNothing);
-      await _pump(
-        tester,
-        const SizedBox(
-          width: 184,
-          height: 160,
-          child: TvRoomCard(
-            data: RoomCardData(platformId: 'iptv', title: 'CCTV-13 新闻', anchorName: '央视', isLive: true),
-            channelNumber: 12,
-          ),
-        ),
-      );
-      expect(find.text('12'), findsOneWidget);
-      expect(find.byType(CommonAvatar), findsNothing);
     });
 
     testWidgets('the focused card scrolls a long title; it stops when the focus leaves', (tester) async {

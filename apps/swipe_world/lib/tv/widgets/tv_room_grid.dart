@@ -36,7 +36,6 @@ class TvRoomGrid extends ConsumerStatefulWidget {
     this.captionBuilder,
     this.captionExtentFor,
     this.minCaptionWidth = 0,
-    this.numbered = false,
     this.showPlatform = false,
     this.showFollowed = true,
     super.key,
@@ -73,9 +72,6 @@ class TvRoomGrid extends ConsumerStatefulWidget {
 
   /// Preferred unwrapped caption width; only caption grids may reduce columns.
   final double minCaptionWidth;
-
-  /// Numbers the cards (IPTV channel lists).
-  final bool numbered;
 
   /// Shows each card's platform (lists that mix platforms, U.15a c7).
   final bool showPlatform;
@@ -161,7 +157,6 @@ class TvRoomGridState extends ConsumerState<TvRoomGrid> {
               onKey: onKey,
               followed: widget.showFollowed && followed.contains(room.identityKey),
               showPlatform: widget.showPlatform,
-              channelNumber: widget.numbered ? index + 1 : null,
               detail: widget.detail?.call(room),
               caption: widget.captionBuilder?.call(room),
               captionExtent: captionExtent,

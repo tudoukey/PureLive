@@ -49,7 +49,7 @@ LiveRoomController.addLocal（room_controller.dart:1159）：进 ChatFeed，要�
 | `features/live_play/local_interaction/local_pack_badge.dart`、`packages/live_ui/lib/src/icons/platform_logo.dart` 的 `PlatformLogos.colors` | D08.6：`LocalPackBadge`（平台图标，没有平台的旧消息用 emoji），设置页选择片和预览、身份卡、列表徽章胶囊、礼物横幅、记录都用它；平台颜色只有 `PlatformLogos.colors` 一张表（资源包的 `accent`、礼物行的 `giftPlatformInk`）；本地消息数据多存 `platform`（`LocalProfile.platform`） |
 | `packages/live_store/lib/src/settings/settings.dart` 的 `localInteractionPhrases` | D08.2：常用语，一个列表设置（最多 20 条，`StringListSetting` 的 `maxItems`、`tidy`），默认空，随设置进备份和设备同步；`LocalInteraction` 的 `phrases`、`addPhrase`…`movePhrase`、`recentChats`（最近 5 条取自 `local_events`），每条 40 字（`LocalCatalog.clipDanmaku`） |
 
-测试：`local_history_test.dart`（D08.1）、`local_plus_one_test.dart`（A08.14）、`local_phrases_test.dart`（D08.2，21 个）和 `packages/live_store/test/local_phrases_test.dart`；`local_growth_test.dart`（D08.3，28 个：规则、计时、跨日、上限、等级、界面）和 `packages/live_store/test/local_growth_test.dart`；`local_gift_combo_test.dart`（D08.4，11 个：队列、连击窗口、数量和币、记录、横屏躲开控制层、减少动态、2 倍字）；`local_gift_effects_test.dart`（D08.5，20 个：分档、三选一和旧开关、座驾每一帧、三档在直播间里的样子和时间、连击保住动效、排队、减少动态、只要大礼物和关、右边面板、2 倍字、面板和设置页）和 `local_gift_effects_benchmark_test.dart`（帧时间）、`packages/live_store/test/local_gift_effects_test.dart`；`local_platform_packs_test.dart`（D08.6，11 个：每个平台的包和颜色、3.x 礼物 id、档位和座驾、字体里的 emoji、图标徽章和旧消息、设置页 1 倍和 2 倍字、Kick 直播间竖屏和横屏、旧 id 的记录）；`apps/swipe_world/test/features/live_play/local_interaction_test.dart`（15 个：资料库、3.x 键和默认值、送礼扣币、记录 30 条、样式、各处输入框、面板、横幅 3 秒）；`packages/live_store/test/migration_test.dart`、`backup_test.dart`、`settings_defaults_test.dart`（键和迁移）。
+测试：`local_history_test.dart`（D08.1）、`local_plus_one_test.dart`（A08.14）、`local_phrases_test.dart`（D08.2，21 个）和 `packages/live_store/test/local_phrases_test.dart`；`local_growth_test.dart`（D08.3，28 个：规则、计时、跨日、上限、等级、界面）和 `packages/live_store/test/local_growth_test.dart`；`local_gift_combo_test.dart`（D08.4，11 个：队列、连击窗口、数量和币、记录、横屏躲开控制层、减少动态、2 倍字）；`local_gift_effects_test.dart`（D08.5，20 个：分档、三选一和旧开关、座驾每一帧、三档在直播间里的样子和时间、连击保住动效、排队、减少动态、只要大礼物和关、右边面板、2 倍字、面板和设置页）和 `local_gift_effects_benchmark_test.dart`（帧时间）、`packages/live_store/test/local_gift_effects_test.dart`；`local_platform_packs_test.dart`（D08.6，11 个：每个平台的包和颜色、3.x 礼物 id、档位和座驾、字体里的 emoji、图标徽章和旧消息、设置页 1 倍和 2 倍字 直播间竖屏和横屏、旧 id 的记录）；`apps/swipe_world/test/features/live_play/local_interaction_test.dart`（15 个：资料库、3.x 键和默认值、送礼扣币、记录 30 条、样式、各处输入框、面板、横幅 3 秒）；`packages/live_store/test/migration_test.dart`、`backup_test.dart`、`settings_defaults_test.dart`（键和迁移）。
 
 ## 3.x 基线
 
@@ -68,7 +68,6 @@ LiveRoomController.addLocal（room_controller.dart:1159）：进 ChatFeed，要�
 | 特效只有一种横幅（P7） | `local_gift_effect.dart:54-123` | 用户点名要加强 | D08.5（2026-10-09 代码做完，待真机：小礼物顶部飘屏、中礼物横幅、大礼物横幅加座驾，设置三选一，K90 帧时间） |
 | 清空记录没有撤销、星形两种意思、输入框不限长、粗体丢字重、本地弹幕的“屏蔽关键词”不起作用（P4、P8、P9、P12、P16、P17） | 见 V03.6 第 2.2 节 | 小毛病 | A08.13（V03.6 E2，另一个任务） |
 | 自定义样式存不下、本地弹幕用不了下载的字体、画面上认不出自己的（P10、P11、P18） | `local_interaction.dart:365-388`、`local_catalog.dart:593-598` | — | 没登记（V03.6 E10，留在报告里，D-040） |
-| 只有 8 个平台有自己的本地礼物（P13）；资源包的徽章是 emoji、没有 Kick、颜色和平台图标不一致 | `local_catalog.dart` 的 `packs`、`_platformGifts` | 用户 2026-10-09：“平台资源体验包，没有同步更新图标和资源” | D08.6（2026-10-09 代码做完，待真机：35 个包、各处画平台图标、颜色一张表 `PlatformLogos.colors`、27 个平台有自己的币和礼物） |
 
 ## 相关决定和规范
 

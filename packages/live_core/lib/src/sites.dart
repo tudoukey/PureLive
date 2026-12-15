@@ -5,161 +5,63 @@ abstract final class SiteIds {
   /// Bilibili.
   static const String bilibili = 'bilibili';
 
-  /// Douyu.
-  static const String douyu = 'douyu';
-
-  /// Huya.
-  static const String huya = 'huya';
-
   /// Douyin.
   static const String douyin = 'douyin';
-
-  /// Kuaishou.
-  static const String kuaishou = 'kuaishou';
-
-  /// NetEase CC.
-  static const String cc = 'cc';
 
   /// Twitch.
   static const String twitch = 'twitch';
 
-  /// SOOP.
-  static const String soop = 'soop';
-
-  /// YY.
-  static const String yy = 'yy';
-
-  /// AcFun.
-  static const String acfun = 'acfun';
-
-  /// Picarto.
-  static const String picarto = 'picarto';
-
-  /// TwitCasting.
-  static const String twitcasting = 'twitcasting';
-
   /// Missevan.
   static const String missevan = 'missevan';
 
-  /// Inke.
-  static const String inke = 'inke';
-
-  /// Kilakila.
-  static const String kilakila = 'kilakila';
-
-  /// Xiaohongshu.
-  static const String xiaohongshu = 'xiaohongshu';
-
-  /// niconico.
-  static const String niconico = 'niconico';
-
-  /// Weibo.
-  static const String weibo = 'weibo';
-
-  /// SHOWROOM.
-  static const String showroom = 'showroom';
-
-  /// CHZZK.
-  static const String chzzk = 'chzzk';
-
-  /// Kick (retired in 3.2.11, back in v4: UPGRADES X-1).
-  static const String kick = 'kick';
-
-  /// LiveMe.
-  static const String liveMe = 'liveme';
-
-  /// TikTok LIVE.
-  static const String tiktok = 'tiktok';
-
   /// YouTube Live.
   static const String youtube = 'youtube';
-
-  /// Bigo Live.
-  static const String bigo = 'bigo';
-
-  /// PandaTV.
-  static const String pandaLive = 'pandalive';
-
-  /// FC2 Live.
-  static const String fc2Live = 'fc2live';
-
-  /// Steam Broadcasting.
-  static const String steamBroadcast = 'steambroadcast';
-
-  /// JD Live.
-  static const String jdLive = 'jdlive';
-
-  /// Kugou Live.
-  static const String kugouLive = 'kugoulive';
-
-  /// Baidu Live.
-  static const String baiduLive = 'baidulive';
-
-  /// Six Rooms.
-  static const String sixRoom = 'sixroom';
-
-  /// LOOK Live.
-  static const String lookLive = 'looklive';
-
-  /// 17LIVE.
-  static const String seventeenLive = '17live';
-
-  /// Custom IPTV sources.
-  static const String iptv = 'iptv';
 
   /// The search page's "all platforms" entry; not a platform.
   static const String all = 'all';
 
   /// Supported platforms, in display order.
-  static const List<String> supported = [
-    bilibili,
-    douyu,
-    huya,
-    douyin,
-    kuaishou,
-    cc,
-    twitch,
-    soop,
-    yy,
-    acfun,
-    picarto,
-    twitcasting,
-    missevan,
-    inke,
-    kilakila,
-    xiaohongshu,
-    niconico,
-    weibo,
-    showroom,
-    chzzk,
-    kick,
-    liveMe,
-    tiktok,
-    youtube,
-    bigo,
-    pandaLive,
-    fc2Live,
-    steamBroadcast,
-    jdLive,
-    kugouLive,
-    baiduLive,
-    sixRoom,
-    lookLive,
-    seventeenLive,
-    iptv,
-  ];
+  static const List<String> supported = [bilibili, douyin, twitch, missevan, youtube];
 
   /// Voice platforms (A07.20): the stream's video track is a placeholder
-  /// (Missevan's 16 × 16 picture) or a plain background (Kilakila's colour
-  /// or picture), so the room shows its cover instead.
-  static const Set<String> voiceLive = {missevan, kilakila};
+  /// (Missevan's 16 × 16 picture), so the room shows its cover instead.
+  static const Set<String> voiceLive = {missevan};
 
-  /// Platforms retired in 3.2.8 (hard to maintain, niche or unusable).
-  /// Stored follows, history and links for them stay readable and are shown
-  /// as retired instead of failing as unknown. Kick, retired in 3.2.11
-  /// (Cloudflare refuses dart:io's TLS), is supported again (UPGRADES X-1,
-  /// M4.34): its API goes through Android's system TLS.
+  /// Platforms retired in 3.2.8 (hard to maintain, niche or unusable) and
+  /// the platforms removed after that. Stored follows, history and links
+  /// for them stay readable and are shown as retired instead of failing
+  /// as unknown.
   static const Set<String> retired = {
+    'cc',
+    'inke',
+    'jdlive',
+    'kugoulive',
+    'looklive',
+    'sixroom',
+    'weibo',
+    'xiaohongshu',
+    'baidulive',
+    'kick',
+    'soop',
+    'chzzk',
+    'bigo',
+    'liveme',
+    'pandalive',
+    '17live',
+    'showroom',
+    'niconico',
+    'twitcasting',
+    'fc2live',
+    'picarto',
+    'kilakila',
+    'steambroadcast',
+    'douyu',
+    'huya',
+    'yy',
+    'kuaishou',
+    'acfun',
+    'tiktok',
+    'iptv',
     'huajiao',
     'openrec',
     'ttinglive',
@@ -200,43 +102,10 @@ abstract final class SiteIds {
   ///
   /// - Twitch: the login name. Logins are lower case; the adapter requests
   ///   the lower-case form of any spelling (M4.8).
-  /// - SOOP: the streamer id (BJ id). The platform answers it in lower case
-  ///   and links are lower-cased (M4.7).
-  /// - Picarto: the channel name. The platform finds a channel in any case
-  ///   and answers its own spelling (`kaiyote`, `KAIYOTE` → `Kaiyote`, M4.11).
-  /// - TwitCasting: the screen id. The adapter requests its lower-case form
-  ///   (M4.12).
-  /// - TikTok: the user name (`uniqueId`). The answer is matched in any case
-  ///   and the adapter already lower-cases the room id (M4.22).
-  /// - PandaTV: the login id. 3.x matched the room data in any case (M4.25).
-  /// - Douyu: a rid or 靓号 (digits) or an alias. The room page redirects an
-  ///   alias in any case to the same rid (`lpl`, `LPL`, `Lpl` → 288016,
-  ///   M4.U.2).
-  /// - Kuaishou: the user id. The room page finds a streamer in any case and
-  ///   answers its own spelling (`kpl704668133` → `KPL704668133`,
-  ///   `3X6B3WKUDIYPU2C` → `3x6b3wkudiypu2c`; M4.U.5, sample S13).
-  /// - Bigo: the Bigo id. The studio finds a streamer's chosen id in any case
-  ///   and answers its own spelling (`chrispcritter78`, `CHRISPCRITTER78` →
-  ///   `ChrisPCritter78`, `QASHIA305` → `qashia305`; M4.U.24).
-  /// - Kick: the channel slug. Kick's pages and API find a channel in any
-  ///   case; the adapter requests and answers the lower-case slug (M4.34).
   ///
-  /// Not included: numeric ids (case does not apply), YouTube video and
-  /// channel ids (case-sensitive), niconico programme ids, CHZZK channel ids
-  /// (hex the adapter already lower-cases), and ids whose case rule the
-  /// platform has not shown: Huya aliases.
-  static const Set<String> caseInsensitiveRoomIds = {
-    twitch,
-    soop,
-    picarto,
-    twitcasting,
-    tiktok,
-    pandaLive,
-    douyu,
-    kuaishou,
-    bigo,
-    kick,
-  };
+  /// Not included: numeric ids (case does not apply) and YouTube video and
+  /// channel ids (case-sensitive).
+  static const Set<String> caseInsensitiveRoomIds = {twitch};
 
   /// Whether rooms of [platform] are identified without regard to the room
   /// id's case (see [caseInsensitiveRoomIds]).
@@ -262,9 +131,9 @@ abstract final class SiteIds {
 
 /// One adapter per platform, created on first use and then kept.
 ///
-/// 3.x built all 34 adapters on every read of `Sites.supportSites` and a
+/// 3.x built all adapters on every read of `Sites.supportSites` and a
 /// fresh adapter on every `Sites.of`, which threw away per-platform session
-/// caches (Kuaishou's session cookie, for example) on each lookup.
+/// caches on each lookup.
 final class SiteRegistry {
   /// A registry that builds adapters with [factories], keyed by platform id.
   /// Only supported ids are listed; the order is [SiteIds.supported].

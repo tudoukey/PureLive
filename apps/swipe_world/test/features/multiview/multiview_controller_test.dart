@@ -612,7 +612,7 @@ void main() {
 
 /// Rooms whose every request is served at 250 (a Bilibili guest).
 /// A platform whose cells are built from the recording detail (Six Room,
-/// AcFun, Kilakila since E05.4): it carries the danmaku arguments.
+/// since E05.4): it carries the danmaku arguments.
 class _RecordingSite extends RoomsSite implements LiveSiteRecordRoomResolver {
   @override
   Future<LiveRoom> getRoomDetail({required String roomId}) async =>
@@ -647,7 +647,7 @@ class _CarouselRooms extends RoomsSite implements LivePlayUrlResolver {
 }
 
 /// Rooms whose recovery plays another profile than the one opened
-/// (Picarto, UPGRADES 11-1).
+/// (UPGRADES 11-1).
 class _ProfileChangedRooms extends RoomsSite implements LivePlayRecoveryResolver {
   @override
   Future<LivePlayUrlResolution> resolvePlayUrlsForRecoveryRaw({

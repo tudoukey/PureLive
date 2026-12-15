@@ -21,9 +21,9 @@ void main() {
       tester,
     ) async {
       final services = (await tester.runAsync(testServices))!;
-      final room = LiveRoom(platform: SiteIds.huya, roomId: '660000', nick: '离线主播', liveStatus: LiveStatus.offline);
+      final room = LiveRoom(platform: SiteIds.bilibili, roomId: '660000', nick: '离线主播', liveStatus: LiveStatus.offline);
       await tester.runAsync(() => services.store.follows.add(room));
-      HuyaArchiveArguments? received;
+      ReplayArchiveArguments? received;
       final theme = const LiveTheme().dark;
       final router = GoRouter(
         routes: [
@@ -41,7 +41,7 @@ void main() {
           GoRoute(
             path: RoutePath.kReplayArchives,
             builder: (context, state) {
-              received = state.extra! as HuyaArchiveArguments;
+              received = state.extra! as ReplayArchiveArguments;
               return Scaffold(
                 body: TextButton(onPressed: () => context.pop(), child: const Text('Catalog')),
               );

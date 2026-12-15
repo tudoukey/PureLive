@@ -104,7 +104,7 @@ final class AudiencePolicy {
       platformName: platformName(room.platform),
       isOffline: room.isExplicitlyOfflineNow,
       // A09.11 (UPGRADES 11-5): a title that is already the streamer's
-      // name (Picarto's and CHZZK's channels, Kuaishou's streamers, …)
+      // name (some streamers, …)
       // leaves the second line to the introduction.
       introLine: intro == null || title.isEmpty ? null : intro,
     );

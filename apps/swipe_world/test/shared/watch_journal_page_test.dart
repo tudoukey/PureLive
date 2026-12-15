@@ -75,7 +75,7 @@ Future<AppServices> _pump(
         reason: WatchStopReason.closed,
       );
       await s.store.watchJournal.record(
-        room: LiveRoom(platform: 'huya', roomId: '943153', nick: 'YesterdayMarker'),
+        room: LiveRoom(platform: 'missevan', roomId: '943153', nick: 'YesterdayMarker'),
         at: _now.subtract(const Duration(days: 1)),
         kind: WatchJournalKind.started,
         session: 'yesterday',

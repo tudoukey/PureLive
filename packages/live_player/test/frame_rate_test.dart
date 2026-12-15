@@ -57,7 +57,7 @@ void main() {
         unawaited(
           session.open(
             PlaybackRequest(
-              site: 'douyu',
+              site: 'bilibili',
               plan: PlaybackPlan.of(LivePlayUrlResolution.lines(const [LivePlayLine('https://a.example/1.flv')])),
             ),
           ),
@@ -86,7 +86,7 @@ void main() {
       final session = PlaybackSession(engine: () async => FakeEngine(), opener: MediaOpener());
       await session.open(
         PlaybackRequest(
-          site: 'douyu',
+          site: 'bilibili',
           plan: PlaybackPlan.of(LivePlayUrlResolution.lines(const [LivePlayLine('https://a.example/1.flv')])),
         ),
       );

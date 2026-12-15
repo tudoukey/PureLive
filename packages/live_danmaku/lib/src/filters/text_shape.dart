@@ -22,7 +22,7 @@ DanmakuTextShape danmakuTextShape(String text, {int emotes = 0}) {
 }
 
 /// The shape of [message] by the codes it names itself
-/// ([LiveMessage.emotes]: CHZZK, YouTube, Bilibili, Kuaishou) and Unicode
+/// ([LiveMessage.emotes]: YouTube, Bilibili) and Unicode
 /// emoji; a platform's bundled list (`[笑哭]`) is the app's to add.
 DanmakuTextShape danmakuMessageShape(LiveMessage message) {
   var text = message.message;

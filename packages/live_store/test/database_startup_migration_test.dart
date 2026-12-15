@@ -44,7 +44,7 @@ const _tools = [
 ];
 final _at = DateTime.utc(2026, 12, 4, 3);
 final _room = LiveRoom(platform: 'bilibili', roomId: '327', nick: 'Generated fixture');
-final _other = LiveRoom(platform: 'huya', roomId: '328', nick: 'Other fixture');
+final _other = LiveRoom(platform: 'youtube', roomId: '328', nick: 'Other fixture');
 String _roomJson(LiveRoom room) =>
     jsonEncode({'platform': room.platform, 'roomId': room.roomId, 'nick': room.nick, 'title': ''});
 

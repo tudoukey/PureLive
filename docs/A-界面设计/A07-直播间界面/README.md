@@ -1,6 +1,6 @@
 # A07 直播间界面
 
-直播间看得见的一切：各种布局（竖屏、竖屏流三档面板、竖屏全屏、横屏全屏、横屏手机、宽屏分栏和窗口内全屏、网络电视频道）、画面上的控制层和手势、直播间里弹出的面板和小菜单、画面状态、三种小窗（应用内小窗、系统画中画、桌面小窗），以及它们之间怎么切换。全项目最复杂的一块界面。
+直播间看得见的一切：各种布局（竖屏、竖屏流三档面板、竖屏全屏、横屏全屏、横屏手机、宽屏分栏和窗口内全屏）、画面上的控制层和手势、直播间里弹出的面板和小菜单、画面状态、三种小窗（应用内小窗、系统画中画、桌面小窗），以及它们之间怎么切换。全项目最复杂的一块界面。
 
 ## 范围
 
@@ -8,9 +8,9 @@
   - 页面和布局：`apps/swipe_world/lib/features/live_play/live_play_page.dart`、`layout/`（顶栏、信息行、直播间详情、三档面板、面板位置）。竖屏普通布局 A07.1；竖屏流和竖屏全屏 A07.2；竖屏全屏上下滑换台 A07.3；横屏全屏 A07.4；宽屏分栏和窗口内全屏 A07.5。
   - 画面和控制层：`player/`（上栏、下栏、时间电量、锁定、手势、画面状态、换台拖动）、`buttons/`（关注、录制、右上角菜单、清晰度和线路）。暂停状态 A07.10；单击、全屏状态保持等小问题 A07.11；双击飞行弹幕 A07.14；手势避开系统手势区 A07.15。
   - 直播间的面板和小菜单：`dialogs/`、`record/`、`switch_room/`、`layout/room_panel.dart` 和 `danmaku/message_panel.dart`（长按弹幕）。A07.6（清晰度线路、录制、弹幕设置、菜单、长按弹幕）、A07.12（定时关闭、房间音量、投屏、获取直链、画面比例和方向、取消关注）、A07.13（切换直播间）。
-  - 画面状态：加载、未开播、出错、受限、重连、纯音频、回放播完、网络电视节目单和回看（`player/player_status.dart`、`dialogs/iptv_guide.dart`），A07.7。
+  - 画面状态：加载、未开播、出错、受限、重连、纯音频、回放播完（`player/player_status.dart`），A07.7。
   - 小窗：`mini/`（应用内小窗、系统画中画、桌面小窗、小窗弹幕），A07.8。
-  - 直播间背景图（京东的模糊封面）A07.16；已合并任务的收尾 A07.9。
+  - 直播间背景图；已合并任务的收尾 A07.9。
   - `packages/live_ui` 里只给直播间用的组件：画面上的颜色角色 `OnVideoColors`、沉浸背景 `AmbientBackdrop`、画面状态 `VideoStateView`、中间的 ▶ `VideoCentreButton`、录制图标和角标 `RecordGlyph`、`RecordingBadge`、弹幕按钮图标 `DanmakuIcon`。
 - 不包括（归哪里）：
   - 弹幕列表、醒目留言、弹幕设置页的内容、屏蔽管理、画面弹幕的点按和长按菜单的内容：A08（A08.1、A08.4）；本地互动的输入框、面板、礼物（代码在 `features/live_play/local_interaction/`）：A08.2；飞行弹幕引擎：D03。
@@ -34,7 +34,6 @@
 | 横屏手机（不全屏） | 高 <480、横着且宽 ≥600 | 左右分栏，聊天栏最窄 300（A08.1 c17） | `logic/room_layout.dart:66-71`（`RoomPageLayout.landscape`） |
 | 宽屏分栏 | 宽 ≥840 | 画面区（撑到分栏线，竖屏流用满高度、两边沉浸背景）+ 右侧聊天栏（34%，300–400，顶上信息行）；“视频下方的底栏”开着时（`livePlayWideFooter`，默认开）人数、开播时长、画质和线路在画面下方一条底栏里，聊天栏上方只留标题；关掉后它们回到弹幕列表上方，此时若聊天栏被收起，画质和线路挪进下栏；开启 A07.46「画质和线路固定在画面」后，画质线路始终在下栏，底栏和聊天栏上方只剩人数/时长；下栏右边音量条（电脑）、收起聊天栏、窗口内全屏（电脑）、全屏；边缘把手随控制层显隐、吸在分栏线上；收起记住（`livePlayChatCollapsed`）；面板盖在聊天栏上 | `live_play_page.dart:1804-1921`（`_wide`）、`:1926`（`_ColumnHandle`）；`room_layout.dart:254`（栏宽）；A07.41、A07.44 |
 | 窗口内全屏（电脑） | 下栏“窗口内全屏” | 画面铺满窗口，顶栏和聊天栏隐藏，控制层用横屏排法，右下“退出窗口内全屏” | `live_play_page.dart:613-619` |
-| 网络电视频道 | 网络电视来源 | 竖屏：16:9 画面 + 下面节目单；宽屏：节目单占右栏可收起；全屏：节目单在右侧面板 | `live_play_page.dart:1133-1200`（`_channel`）、`dialogs/iptv_guide.dart:78` |
 | 应用内小窗 | 设置“退出小窗播放”开、离开直播间时房间在播 | 屏幕短边 × 0.56（220–360）宽，右下角，直角加阴影；回到直播间、关闭、播放暂停三个按钮；小窗弹幕；有弹层时隐藏 | `app/app.dart:231`、`mini/floating_window.dart`、`mini/mini_player.dart`、`logic/mini_window.dart:98-170` |
 | 系统画中画、桌面小窗 | 上栏小窗按钮（Android 系统画中画；桌面把主窗口缩成小窗）；可选离开应用时自动画中画 | 只剩画面和小窗弹幕；桌面小窗多置顶图钉、滚轮音量 | `player/player_view.dart:560-576`（画中画时换成 `MiniPlayerSurface`）、`mini/room_mini_window.dart:31` |
 
@@ -47,7 +46,7 @@ LivePlayPage（live_play_page.dart:95）
     → 否则 PlayerStandby.take（上一个房间留下的播放器）或新建 PlaybackSession
     → _newRuntime（:266）：RoomRuntime(LiveRoomController, session, RoomOrientationChoice, ReconnectWatch, RoomBackgroundPolicy)
     → _attachRoom（:300）：LocalRoomSession（本地互动）、RoomMiniWindow（小窗）
-  build（:690）：RoomMiniScope → LocalRoomScope → RoomPanelScope → IptvGuideScope → KeyedSubtree(_roomEpoch) → _page
+  build（:690）：RoomMiniScope → LocalRoomScope → RoomPanelScope → KeyedSubtree(_roomEpoch) → _page
   _page（:730）：PopScope + 快捷键（Esc、F、空格、↑↓、R、媒体键，:736-754）
     → _pip ? 只有画面 : _display == inline ? _buildInline（:1087）: _buildFullscreen（:990）
   _buildInline：AppBar(RoomHeader) + roomPageLayout(宽, 高) → _phone / _portraitPanel / _wide / _channel
@@ -62,20 +61,20 @@ RoomPlayer（player/player_view.dart:67）——同一个组件，三种排法�
         ⊃ AudioOnlyCover + 飞行弹幕 DanmakuOverlay（running = danmakuRunning(状态, 暂停时的弹幕)）
     ⊃ RoomStatusLayer（画面状态，player_status.dart:32）
   PlayerTopBar / PlayerBottomBar（player_controls.dart:260、:557）由 PlayerBarActions（:117）供动作
-  锁定 LockButton、竖屏全屏进入提示、录制角标、回看角标、礼物条、宽屏边缘把手（edge）
+  锁定 LockButton、竖屏全屏进入提示、录制角标、礼物条、宽屏边缘把手（edge）
   控制层 4 秒自动隐藏（_scheduleHide :312）；暂停、菜单或面板开着时不隐藏
 ```
 
 - **显示状态**只有一个：`RoomDisplay`（`logic/room_layout.dart:6`：内嵌、全屏、竖屏全屏、窗口内全屏），系统画中画和桌面小窗另由 `RoomMiniWindow.compact` 跟着（页面的 `_pip`）。
 - **返回链**（`live_play_page.dart:662` 的 `_back`，Android 返回键先由 `RoomBackChannel` 接住，`:646` 的 `_nativeBack`）：桌面小窗 → 面板 → 全屏 → 直播间详情 → 离开。弹层（菜单、对话框）由导航器先关。
-- **面板**：`RoomPanelController`（`layout/room_panel.dart`）一次只开一个，种类 `RoomPanelKind`（录制、弹幕设置、节目单、本地互动、本地弹幕样式、切换直播间、定时关闭、房间音量、获取直链、投屏、长按弹幕）；位置由页面定：竖屏在画面下方（`_withPanelBelow`），竖屏全屏底部 60%（`_withPanelAtBottom`），其余在右侧 360（`_withSidePanel`，窄时不超过一半宽）；外框是 `shared/panels/side_panel.dart` 的 `RoomSidePanel`（多画面也用）。
+- **面板**：`RoomPanelController`（`layout/room_panel.dart`）一次只开一个，种类 `RoomPanelKind`（录制、弹幕设置、本地互动、本地弹幕样式、切换直播间、定时关闭、房间音量、获取直链、投屏、长按弹幕）；位置由页面定：竖屏在画面下方（`_withPanelBelow`），竖屏全屏底部 60%（`_withPanelAtBottom`），其余在右侧 360（`_withSidePanel`，窄时不超过一半宽）；外框是 `shared/panels/side_panel.dart` 的 `RoomSidePanel`（多画面也用）。
 - **小菜单**：清晰度、线路、画面比例、画面方向、竖屏全屏画面模式、取消关注、右上角菜单都是 `live_ui` 的贴着按钮的小菜单（`showSmallMenu`、`showAppMenu`），画面上的放得下就在按钮上方。
 
 ### 完成度（和 3.x 对照）
 
 - 和 3.x 一致的：顶栏、画面上下栏的按钮顺序和图标（A07.1 c2、c4，A07.4 c1）；三档面板的比例、吸附、进入竖屏全屏的判定和四种画面模式（A07.2 c1）；宽屏 34%（300–400）的聊天栏（A07.5 c1）；手势（左亮度右音量、锁定）、键盘（空格、R、↑↓、Esc、F、媒体键）；返回链；小窗的入口和 3.x 的大小规则（A07.8 c1）；附录 A 的 18 条里和直播间有关的 12 条（见“3.x 基线”的表）。
-- 确认过的改动（2026-10-01～02，用户确认或按 D-003 用建议 A）：竖屏顶栏和信息行重排、直播间详情、紧凑弹幕行（A07.1）；面板内容和控制层只排在露出的画面里、竖屏全屏两行、画面模式小菜单（A07.2）；竖屏全屏上下滑换台（A07.3，设置默认关）；全屏加录制和菜单、时间电量统一在左、清晰度线路两个按钮（A07.4）；840 起分栏、收起聊天栏（A07.5）；所有弹窗“弹法照 v3、只修具体问题”的五版设计（A07.6）；18 种画面状态一个组件、节目单进面板（A07.7）；三种小窗一套按钮（A07.8）；暂停时控制层常显、▶ 有底、单击立即响应（A07.10、A07.11，D-012）；直播间里不再有居中对话框（A07.12，D-021）；切换直播间面板网格和列表、原地换台（A07.13，D-022）。
-- 还缺的：A07.14（双击飞行弹幕时面板一闪）、A07.15（手势避开系统底部手势区）、A07.16（京东模糊背景）没开始；A07.10～A07.13 代码已合并、待真机；“完成”的 A07.2、A07.3、A07.5、A07.7 和 A07.8 的大部分没有在真机上逐项看过（见“已知问题”）。
+- 确认过的改动（2026-10-01～02，用户确认或按 D-003 用建议 A）：竖屏顶栏和信息行重排、直播间详情、紧凑弹幕行（A07.1）；面板内容和控制层只排在露出的画面里、竖屏全屏两行、画面模式小菜单（A07.2）；竖屏全屏上下滑换台（A07.3，设置默认关）；全屏加录制和菜单、时间电量统一在左、清晰度线路两个按钮（A07.4）；840 起分栏、收起聊天栏（A07.5）；所有弹窗“弹法照 v3、只修具体问题”的五版设计（A07.6）；18 种画面状态一个组件（A07.7）；三种小窗一套按钮（A07.8）；暂停时控制层常显、▶ 有底、单击立即响应（A07.10、A07.11，D-012）；直播间里不再有居中对话框（A07.12，D-021）；切换直播间面板网格和列表、原地换台（A07.13，D-022）。
+- 还缺的：A07.14（双击飞行弹幕时面板一闪）、A07.15（手势避开系统底部手势区）、没开始；A07.10～A07.13 代码已合并、待真机；“完成”的 A07.2、A07.3、A07.5、A07.7 和 A07.8 的大部分没有在真机上逐项看过（见“已知问题”）。
 
 ## 代码地图
 
@@ -94,7 +93,7 @@ RoomPlayer（player/player_view.dart:67）——同一个组件，三种排法�
 | `player/player_controls.dart` | 上栏 `PlayerTopBar`（`:260`）、下栏 `PlayerBottomBar`（`:557`）、三种排法共用的动作 `PlayerBarActions`（`:117`）、平台 `RoomPlatform`（`:55`）、上栏槽位 `topBarSlots`（`:96`）、宽屏的下栏动作 `WideBarActions`（`:103`）、放不下时横向滚动的 `_InlineRow`（`:803`）；尺寸：栏高 52（`:37`）、竖屏全屏一行 48（`:40`）、渐变延伸 28（`:34`）、输入框收起的宽度 640（`:49`） |
 | `player/bar_parts.dart` | 时间 `PlayerClock`（`:22`）、电量 `PlayerBattery`（`:78`）、音量条 `VolumeSlider`（`:150`）、画面比例按钮 `VideoFitButton`（`:229`）、竖屏全屏画面模式按钮和小菜单 `PortraitModeButton`（`:267`）、锁定 `LockButton`（`:314`）、竖屏全屏进入提示 `PortraitEntryHint`（`:344`） |
 | `player/player_gestures.dart` | `PlayerGestureLayer`（`:44`）：左亮度右音量（`:143-169`）、竖屏全屏底部上滑回面板、中间三分之一换台、滚轮音量、中间的音量亮度卡片 |
-| `player/player_status.dart` | 画面状态层 `RoomStatusLayer`（`:32`，加载较慢 8 秒、恢复画面的计时）、`PictureStateView`（`:158`，暂停 ▶ 和缓冲转圈 `:254`、`:264`）、纯音频封面 `AudioOnlyCover`（`:333`）、回看角标 `CatchupBadge`（`:388`）、暗封面 `_DimmedCover`（`:451`） |
+| `player/player_status.dart` | 画面状态层 `RoomStatusLayer`（`:32`，加载较慢 8 秒、恢复画面的计时）、`PictureStateView`（`:158`，暂停 ▶ 和缓冲转圈 `:254`、`:264`）、纯音频封面 `AudioOnlyCover`（`:333`）、暗封面 `_DimmedCover`（`:451`） |
 | `player/room_swipe.dart` | 竖屏全屏上下滑换台：`RoomSwipeController`（`:18`）、`RoomSwipeStage`（`:142`）、下一个直播间的预览 `RoomSwipePreview`（`:225`） |
 | `player/recording_badge.dart` | 画面上的“● 录制中 12:34”角标 `RoomRecordingBadge`（`:18`） |
 | `player/portrait_diagnostics.dart` | 设置“显示识别状态”开着时画面上的竖屏识别信息（`:14`，C02.1） |
@@ -105,7 +104,6 @@ RoomPlayer（player/player_view.dart:67）——同一个组件，三种排法�
 | `dialogs/player_dialogs.dart` | 画面比例小菜单 `showVideoFitMenu`（`:49`）、本直播间画面方向小菜单 `showRoomOrientationMenu`（`:83`） |
 | `dialogs/room_dialogs.dart` | 定时关闭面板 `RoomSleepTimerPanel`（`:43`）、房间音量面板 `RoomVolumePanel`（`:275`，手机上是系统媒体音量） |
 | `dialogs/stream_dialogs.dart` | 获取直链和投屏面板 `RoomStreamPanel`（`:50`，清晰度 → 线路 → 设备三页）、投屏设备 `CastDevices`（`:290`） |
-| `dialogs/iptv_guide.dart` | 网络电视节目单 `IptvGuideView`（`:78`），竖屏在画面下、宽屏右栏、全屏右侧面板 |
 | `danmaku/message_panel.dart` | 长按弹幕面板 `RoomMessagePanel`（`:50`）和第二页“屏蔽弹幕关键词”；入口 `showRoomMessageActions`（`:20`） |
 | `danmaku/chat_panel.dart`、`chat_list.dart`、`chat_feed.dart`、`super_chats.dart`、`danmaku_settings_panel.dart` | 四个标签、弹幕列表、醒目留言、弹幕设置面板（内容归 A08，位置和面板外框归这里） |
 | `record/record_panel.dart` | 录制面板 `RoomRecordPanel`（`:46`）、`RecordPanelBody`（`:145`）：九种状态卡、这次录制、开播自动录（A07.6） |
@@ -120,7 +118,7 @@ RoomPlayer（player/player_view.dart:67）——同一个组件，三种排法�
 | `logic/room_switch.dart` | 切换直播间的分组、列数（`roomSwitchColumns` `:60`）、卡高（`:70`）、分组列表（`:134`）、筛选（`:172`） |
 | `logic/mini_window.dart` | 小窗规则：应用内小窗大小（`:98-120`）、离底边（`:132`）、位置（`:142`）、什么时候转成小窗（`:163`）、自动画中画（`:178`）、小窗弹幕尺寸和帧率（`:195`、`:232`） |
 | `logic/room_runtime.dart` | `RoomRuntime`（`:19`，一个房间的全部部件）、`FloatingRoom`（`:90`，应用内小窗接手） |
-| `logic/room_controller.dart`、`background_playback.dart`、`predictive_back.dart`、`reconnect_watch.dart`、`room_orientation.dart`、`room_playlist.dart`、`room_refresh_rate.dart`、`player_standby.dart`、`device_battery.dart`、`iptv_guide_rows.dart`、`area_lookup.dart` | 房间逻辑（C 组）、后台和画中画通道（O03）、预测返回（C03.1）、重连计数（A07.10 c4）、本直播间方向、换台列表、刷新率（R02）、播放器待机（C02.1）、电量、节目单行、按名字找分区；界面只读它们 |
+| `logic/room_controller.dart`、`background_playback.dart`、`predictive_back.dart`、`reconnect_watch.dart`、`room_orientation.dart`、`room_playlist.dart`、`room_refresh_rate.dart`、`player_standby.dart`、`device_battery.dart`、`area_lookup.dart` | 房间逻辑（C 组）、后台和画中画通道（O03）、预测返回（C03.1）、重连计数（A07.10 c4）、本直播间方向、换台列表、刷新率（R02）、播放器待机（C02.1）、电量、按名字找分区；界面只读它们 |
 
 直播间用到的 `packages/live_ui` 组件：
 
@@ -144,7 +142,7 @@ RoomPlayer（player/player_view.dart:67）——同一个组件，三种排法�
 | `room_popups_test.dart`（12） | 定时关闭、房间音量、获取直链、投屏、长按弹幕在各布局的位置；房间音量 = 系统音量；画面比例小菜单；全屏提示条位置（A07.12） |
 | `room_switch_test.dart`（17） | 切换直播间的列数、卡片数不少于 v3、分组、筛选、刷新、原地换台、全屏菜单去重（A07.13） |
 | `room_swipe_test.dart`（9） | 上下滑换台的列表、分区、松手判定、同一个播放器、连续快滑（A07.3） |
-| `live_play_states_test.dart`（21） | 18 种画面状态、按钮顺序、节目单（A07.7）；纯音频暂停（A07.10）；锁定后能解锁（A07.10 c5） |
+| `live_play_states_test.dart`（21） | 18 种画面状态、按钮顺序（A07.7）；纯音频暂停（A07.10）；锁定后能解锁（A07.10 c5） |
 | `live_play_mini_window_test.dart`（23） | 应用内小窗、桌面小窗、Android 画中画（A07.8）；小窗暂停和弹幕（A07.10） |
 | `live_play_page_test.dart`（12） | 手机布局、详情、宽窗口、画中画回来、全屏、飞行弹幕点按（A08.4、A07.11 c1） |
 | `chat_list_follow_test.dart`、`live_play_tabs_test.dart`、`chat_feed_test.dart`、`chat_names_test.dart`、`chat_benchmark_test.dart` | 弹幕区（A08.1；`chat_list_follow_test` 里有进出全屏位置不变，A07.11 c4） |
@@ -161,7 +159,7 @@ RoomPlayer（player/player_view.dart:67）——同一个组件，三种排法�
 - 显示状态：`states/ui_state.dart:3` 的 `VideoMode { normal, widescreen, fullscreen, portraitFullscreen }`；进出全屏 `widgets/video_player/video_controller.dart:1311-1520`（`toggleFullScreenFromGesture` `:1355`、`enterLandscapeFullScreen` `:1398`、`enterPortraitFullScreen` `:1417`、`applyFullscreenOrientationPolicy`、`toggleWindowFullScreen` `:1496`）。
 - 控制层：`widgets/video_player/video_controller_panel.dart`（2213 行）：`:99` `VideoControllerPanel`；`:196-249` 单击（播放中隐藏，暂停时**继续播放**）、长按弹幕、双击全屏；`:299` 上栏 `TopActionBar`；`:817-1006` 亮度音量拖动（左右两半，没有避开系统手势区；竖屏全屏底部 96 上滑回面板 `:904-930`）；`:1009` 锁定；`:1048` 全屏清晰度线路合并按钮；`:1394` 下栏 `BottomActionBar`（宽度不到 760 去掉三个按钮 `:1439-1441`）。
 - 键盘和返回：`widgets/keyboard/video_keyboard.dart:8`（Esc、空格、R、↑↓、媒体键，`:55-80`），`:89-101` Esc 的退出顺序；`widgets/layout/live_play_back_scope.dart:14`（Android 返回）。
-- 弹窗：`dialogs/play_other.dart`（切换直播间）、`room_timer_dialog.dart`、`room_volume_dialog.dart`、`known_room_link_dialog.dart`、`live_dlna_dialog.dart`；`widgets/button/live_play_menu_button.dart`（菜单）、`record_action_button.dart`（录制五个动作）、`favorite_floating_button.dart`（关注）；`widgets/video_player/portrait_playback_picker_dialog.dart`（画面模式、方向）、`iptv_schedule_dialog.dart`（节目单）。
+- 弹窗：`dialogs/play_other.dart`（切换直播间）、`room_timer_dialog.dart`、`room_volume_dialog.dart`、`known_room_link_dialog.dart`、`live_dlna_dialog.dart`；`widgets/button/live_play_menu_button.dart`（菜单）、`record_action_button.dart`（录制五个动作）、`favorite_floating_button.dart`（关注）；`widgets/video_player/portrait_playback_picker_dialog.dart`（画面模式、方向）。
 - 状态：`widgets/placeholder/not_living_video_widget.dart`、`widgets/video_player/playback_failure_overlay.dart`、`video_loading.dart`；纯音频 `lib/player/core/player_manager.dart:3292-3477`。
 - 小窗：`lib/player/core/player_manager.dart:2808`（`enablePip`）、`:2970`（`showAppFloating`）、`:3219`（`buildPiPOverlay`）、`:4737`（`resolveAppFloatingSize`）；`lib/player/utils/window_helper.dart`（Windows 小窗）、`popup_route_tracker.dart`（有弹层时隐藏）；`widgets/danmaku/compact_danmaku_overlay.dart`。
 - 详细的样子和问题：[inventory/V3_UI.md](../../inventory/V3_UI.md) 第 5～7 节（竖屏、横屏全屏、宽屏），逐项界面：[inventory/UI.md](../../inventory/UI.md) 的 A07.1～A07.8；每个任务 README 的“3.x 的样子和问题”。
@@ -190,7 +188,6 @@ RoomPlayer（player/player_view.dart:67）——同一个组件，三种排法�
 |---|---|---|---|
 | 双击飞行弹幕：第一下立即打开弹幕面板，第二下撤销时关掉，面板一闪（3.x 双击弹幕直接全屏） | `player/player_view.dart:333-366`（`_onTap`）、`:389-398`（`_tapMessage`） | 想双击全屏时看到面板闪一下 | A07.14 |
 | 画面上下滑没避开系统底部手势区：从底边上滑回桌面时先调了亮度或音量 | `player/player_gestures.dart:143-169`（`_onDragStart` 不看系统手势区） | 每次手势回桌面都可能误调 | A07.15（参考上游 swipe_world `1cdcb7b2a`） |
-| 京东直播间背景只有渐变（没见过卡片时没有封面），平台给的模糊图 `JdLiveRoom.background` 没用上 | `player/player_view.dart:494-497`（`_cover`）、`player/player_status.dart:321`、`:351` | 京东的沉浸背景和纯音频封面不如 3.x | A07.16 |
 | 应用内小窗拖动时每次移动都整层重建（`setState` 让 `LayoutBuilder`、`StreamBuilder`、`MiniPlayerSurface` 和画面一起重建），松手没有惯性、不吸边 | `mini/floating_window.dart:191-194`（`onDragUpdate` 里 `setState`） | 拖动可能掉帧（没量过），手感生硬 | 无任务：建议在 R01 开一个“小窗拖动只改位置”的性能任务（或并进 A03.3 的手感），见报告 |
 | 全屏里还剩一个居中对话框：弹幕设置面板“小窗弹幕”一节的“弹幕颜色” | `danmaku/danmaku_settings_panel.dart:197`（`showDanmakuColorDialog`） | 全屏时压在画面中间（A07.11 待决定第 6 条） | 无任务（要做时在 A07 登记，改成行下展开色板） |
 | 取消关注两种确认：直播间是贴着按钮的小菜单，首页卡片长按是居中危险确认 | `buttons/follow_button.dart`；`shared/rooms/room_menu.dart` | 同一个动作两种样子（D-021 定的） | 维护者决定（A07.12 待决定）；目前按 D-021 |
@@ -225,7 +222,7 @@ RoomPlayer（player/player_view.dart:67）——同一个组件，三种排法�
 1. **A07.10～A07.13 的真机验证**（待真机）：照各自的 `verify.md` 在 K90 上一次看完（同一个构建，可以和 O05.2、A02.2、A02.3、A10.3、R02.2 一起），通过后登记表改“完成”。顺带补看“完成”但没真机结果的 A07.2、A07.3、A07.5（平板）、A07.7、A07.8 的应用内小窗。
 2. **A07.14**（第二档，小）：双击飞行弹幕不再一闪。要先请维护者在 README 的两个方案里选一个；改 `player/player_view.dart` 的 `_onTap`。
 3. **A07.15**（第二档，小）：上下滑避开系统底部手势区，用系统给的 `MediaQuery.systemGestureInsets`。改 `player/player_gestures.dart`。和 A07.14 改的是相邻的文件，依次做。
-4. **A07.16**（第三档，小）：先出图评审，再让沉浸背景和暗封面优先用 `JdLiveRoom.background`。
+4. ****（第三档，小）：先出图评审，再让沉浸背景和暗封面优先用 。
 5. 和别的组一起的：A03.3（拖动手感，暂停中，改 `layout/portrait_panel.dart`、`player/room_swipe.dart`）、A04.1（尺寸和字号适配，暂停中）、R01.2（K90 基准）；小窗拖动的性能（建议新任务）；V01.5（小窗拖角改尺寸、尺寸设置，提议）。新想法先进 V01。
 
 <!-- docs:生成开始（下面由 tools/docs/docs.py 根据 docs/tasks.toml 生成，不要手改） -->
@@ -235,7 +232,7 @@ RoomPlayer（player/player_view.dart:67）——同一个组件，三种排法�
 属于 [A 界面设计](../README.md)。
 
 - 代码：`features/live_play/`
-- 进度：`███████████████████░` 94%
+- 进度：`███████████████████░` 93%
 
 
 | 编号 | 任务 | 类型 | 状态 | 日期 | 提交 | 资料 |
@@ -246,7 +243,7 @@ RoomPlayer（player/player_view.dart:67）——同一个组件，三种排法�
 | A07.4 | 横屏全屏 | 界面 | 完成 | 2026-10-01 | 121280824 | [设计或说明](A07.4-横屏全屏/README.md)、[记录](A07.4-横屏全屏/record.md)、[评审页](A07.4-横屏全屏/page/01-说明.jpg) |
 | A07.5 | 宽屏左右分栏 | 界面 | 完成 | 2026-10-01 | 121280824 | [设计或说明](A07.5-宽屏左右分栏/README.md)、[记录](A07.5-宽屏左右分栏/record.md)、[评审页](A07.5-宽屏左右分栏/page/01-说明.jpg) |
 | A07.6 | 直播间弹窗：清晰度、线路、录制、弹幕设置、右上角菜单、长按弹幕 | 界面 | 完成 | 2026-10-01 | a6609f0c3 | [设计或说明](A07.6-直播间弹窗/README.md)、[记录](A07.6-直播间弹窗/record.md)、[评审页](A07.6-直播间弹窗/page/01-对比.jpg) |
-| A07.7 | 直播间的状态：加载、未开播、失败和重连、受限、纯音频；节目单和回看 | 界面 | 完成 | 2026-10-01 | 05793a4c8 | [设计或说明](A07.7-直播间的状态/README.md)、[记录](A07.7-直播间的状态/record.md)、[评审页](A07.7-直播间的状态/page/01-说明.jpg) |
+| A07.7 | 直播间的状态：加载、未开播、失败和重连、受限、纯音频 | 界面 | 完成 | 2026-10-01 | 05793a4c8 | [设计或说明](A07.7-直播间的状态/README.md)、[记录](A07.7-直播间的状态/record.md)、[评审页](A07.7-直播间的状态/page/01-说明.jpg) |
 | A07.8 | 小窗：应用内小窗和系统画中画 | 界面 | 完成 | 2026-10-01 | 62e8b34dd | [设计或说明](A07.8-小窗/README.md)、[记录](A07.8-小窗/record.md)、[评审页](A07.8-小窗/page/01-说明.jpg) |
 | A07.9 | 已合并界面任务的收尾（横屏、宽屏、多画面、账号、平台名） | 界面 | 完成 | 2026-10-02 | 085fb71a3 | [设计或说明](A07.9-已合并界面任务的收尾/README.md)、[记录](A07.9-已合并界面任务的收尾/record.md) |
 | A07.10 | 暂停状态：中间 ▶、控制层常显、“暂停时的弹幕”设置、重连误报、锁定后能解锁 | 功能 | 完成 | 2026-10-02 | 7cd3a0463 | [设计或说明](A07.10-暂停状态/README.md)、[任务书](A07.10-暂停状态/brief.md)、[记录](A07.10-暂停状态/record.md)、[真机验证](A07.10-暂停状态/verify.md) |
@@ -255,12 +252,11 @@ RoomPlayer（player/player_view.dart:67）——同一个组件，三种排法�
 | A07.13 | 切换直播间面板：各布局同一个面板、3.x 小卡片网格、原地换台、去掉重复入口（issue #37） | 界面 | 完成 | 2026-10-08 | 4a09a48bc | [设计或说明](A07.13-切换直播间面板/README.md)、[任务书](A07.13-切换直播间面板/brief.md)、[记录](A07.13-切换直播间面板/record.md)、[真机验证](A07.13-切换直播间面板/verify.md)、[评审页](A07.13-切换直播间面板/page/01-说明.jpg) |
 | A07.14 | 双击飞行弹幕时弹幕面板会一闪再关上 | 界面 | 完成 | 2026-10-08 | — | [设计或说明](A07.14-双击飞行弹幕面板一闪/README.md)、[任务书](A07.14-双击飞行弹幕面板一闪/brief.md)、[记录](A07.14-双击飞行弹幕面板一闪/record.md) |
 | A07.15 | 画面上下滑避开系统底部手势区：上滑回桌面时不再误调亮度或音量 | 功能 | 完成 | 2026-10-08 | — | [设计或说明](A07.15-画面上下滑避开系统手势区/README.md)、[任务书](A07.15-画面上下滑避开系统手势区/brief.md)、[记录](A07.15-画面上下滑避开系统手势区/record.md) |
-| A07.16 | 京东直播间用模糊封面作背景（UPGRADES 28-3，先改直播间设计） | 界面 | 完成 | 2026-10-08 | — | [设计或说明](A07.16-京东直播间模糊背景/README.md)、[任务书](A07.16-京东直播间模糊背景/brief.md)、[记录](A07.16-京东直播间模糊背景/record.md) |
 | A07.17 | 直播间真机对照修正：信息行折行、手机横屏分栏太挤、竖屏流弹幕只露两行和画面上方黑边、竖屏控制层没有暗角、详情数字截断 | 界面 | 完成 | 2026-10-08 | dc87bcac4 | [设计或说明](A07.17-直播间真机对照修正/README.md)、[任务书](A07.17-直播间真机对照修正/brief.md)、[记录](A07.17-直播间真机对照修正/record.md) |
 | A07.18 | 切换直播间面板里筛选主播时，键盘盖住结果和“没有名字包含……”的提示 | 界面 | 完成 | 2026-10-08 | — | [设计或说明](A07.18-切换面板筛选时键盘盖住结果/README.md)、[任务书](A07.18-切换面板筛选时键盘盖住结果/brief.md)、[记录](A07.18-切换面板筛选时键盘盖住结果/record.md) |
 | A07.19 | 直播间里键盘弹起时，返回先收键盘（现在会连面板一起关，或直接退出直播间） | 界面 | 完成 | 2026-10-08 | — | [设计或说明](A07.19-键盘弹起时返回先收键盘/README.md)、[记录](A07.19-键盘弹起时返回先收键盘/record.md) |
-| A07.20 | 语音直播（猫耳FM、克拉克拉）画面换成房间封面：不再把 16×16 的占位画面或纯色背景拉满 | 界面 | 完成 | 2026-10-08 | — | [设计或说明](A07.20-语音直播显示房间封面/README.md)、[记录](A07.20-语音直播显示房间封面/record.md) |
-| A07.21 | 直播间顶栏和详情不显示平台的占位分区名（京东直播间写成“京东直播 · JD Live”） | 界面 | 完成 | 2026-10-08 | — | [设计或说明](A07.21-顶栏不显示平台的占位分区名/README.md)、[记录](A07.21-顶栏不显示平台的占位分区名/record.md) |
+| A07.20 | 语音直播（猫耳FM）画面换成房间封面：不再把 16×16 的占位画面或纯色背景拉满 | 界面 | 完成 | 2026-10-08 | — | [设计或说明](A07.20-语音直播显示房间封面/README.md)、[记录](A07.20-语音直播显示房间封面/record.md) |
+| A07.21 | 直播间顶栏和详情不显示平台的占位分区名 | 界面 | 完成 | 2026-10-08 | — | [设计或说明](A07.21-顶栏不显示平台的占位分区名/README.md)、[记录](A07.21-顶栏不显示平台的占位分区名/record.md) |
 | A07.22 | 应用内小窗拖角改大小、两指缩放，设置里加“小窗大小”（接 V01.5） | 界面 | 完成 | 2026-10-09 | — | [设计或说明](A07.22-小窗改大小和尺寸设置/README.md)、[任务书](A07.22-小窗改大小和尺寸设置/brief.md)、[记录](A07.22-小窗改大小和尺寸设置/record.md)、[真机验证](A07.22-小窗改大小和尺寸设置/verify.md) |
 | A07.23 | 横屏右上角菜单的样子升级，以及同类老样子的菜单和弹出层 | 界面 | 完成 | 2026-10-09 | — | [设计或说明](A07.23-横屏右上角菜单升级/README.md)、[任务书](A07.23-横屏右上角菜单升级/brief.md)、[记录](A07.23-横屏右上角菜单升级/record.md)、[真机验证](A07.23-横屏右上角菜单升级/verify.md) |
 | A07.24 | 小窗重构和增强：拖到和手机一样宽的无级缩放、拖动顺滑、吸边和收边、单击显示双击回直播间、静音和弹幕开关、切到画中画；画中画从画面长出、跟随比例、标题和静音 | 界面 | 完成 | 2026-10-14 | — | [设计或说明](A07.24-小窗重构和增强/README.md)、[任务书](A07.24-小窗重构和增强/brief.md)、[记录](A07.24-小窗重构和增强/record.md)、[真机验证](A07.24-小窗重构和增强/verify.md) |
@@ -312,7 +308,7 @@ RoomPlayer（player/player_view.dart:67）——同一个组件，三种排法�
 - **A07.48 长按画面切房及醒目留言**（开发中，第一档，规模 中）
   - 接着做：同源门禁及各端正式包验证
   - 分支：ai/V02.92-complete-open-scope
-  - 说明：画面长按开关默认关，开启后复用原切房面板，弹幕长按优先，锁屏、小窗与回放不截获。虎牙倒计时字段显式为零表示过期，不能回退到总时长；补原始协议字段回归。
+  - 说明：画面长按开关默认关，开启后复用原切房面板，弹幕长按优先，锁屏、小窗与回放不截获。
   - 来源：GitHub #207
 
 <!-- docs:生成结束 -->

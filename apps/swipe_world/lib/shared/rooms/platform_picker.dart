@@ -183,7 +183,7 @@ class _PlatformTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                // A long Latin name (SHOWROOM, YouTube Live) narrows a
+                // A long Latin name (YouTube Live) narrows a
                 // little rather than losing its end to an ellipsis.
                 FittedBox(
                   fit: BoxFit.scaleDown,

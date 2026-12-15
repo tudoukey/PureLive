@@ -639,7 +639,7 @@ class MultiviewController extends ChangeNotifier {
   /// Sets the volume of cell [index]; [save] keeps it for the room (the
   /// live room opens with it too). While a slider moves ([save] false) the
   /// page is not told: the slider shows its own value, so the cells and the
-  /// picker do not rebuild on every step (docs/A-界面设计/A13-网络电视和多画面界面/A13.2-多画面 性能要点).
+  /// picker do not rebuild on every step (docs/A-界面设计/A13-多画面界面/A13.2-多画面 性能要点).
   Future<void> setVolume(int index, double volume, {bool save = false}) => _setVolume(index, volume, save: save);
 
   /// Turns the small-cell saver on or off (focus layout); playing small

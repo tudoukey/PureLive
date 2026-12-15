@@ -67,7 +67,6 @@
 | 位置 | 现在写的 | 应该指向 |
 |---|---|---|
 | `apps/swipe_world/lib/platform/display_mode.dart:140` | `docs/README.md/` + `research-smoothness-2026-10-02.md` | V03.2 流畅度、刷新率、分辨率调研 |
-| `apps/swipe_world/lib/features/iptv/iptv_import.dart:268` | `docs/TASKS.md/` + `U.9 c10` | A13.1 |
 | `apps/swipe_world/lib/features/account/account_widgets.dart:17` | `docs/README.md/` + `compare/U.10b c2` | A12.2 |
 | `apps/swipe_world/lib/features/account/bilibili_qr_login.dart:180` | `docs/TASKS.md/` + `U.10b c11-c13` | A12.2 |
 | `apps/swipe_world/lib/features/account/account_state.dart:178` | `docs/TASKS.md/` + `U.10b c2` | A12.2 |
@@ -81,7 +80,6 @@
 | `packages/live_ui/lib/src/widgets/status_banner.dart:22` | `docs/TASKS.md/` + `U.1c c8` | A02.1 |
 | `packages/live_ui/lib/src/widgets/dialog_buttons_theme.dart:3` | `docs/README.md/` + `UI_PLAN.md §7` | `docs/specs/UI.md` 第 7 节 |
 | `packages/live_ui/test/popups_test.dart:9` | `docs/README.md/` + `tasks/U02.md` | A02.2（同一行前面已经写了 A02.2 的路径，删掉后半截即可） |
-| `packages/live_danmaku/lib/src/sites/jdlive.dart:47` | `docs/TASKS.md/` + `M5.24-jdlive.md` | D01.25 |
 
 ## 相关决定和规范
 

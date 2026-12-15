@@ -36,7 +36,7 @@ class CheckTest(unittest.TestCase):
 
     def test_client_header_fails(self):
         with tempfile.TemporaryDirectory() as directory:
-            meta = self._meta(directory, {'x-ksclient-ip': '8.8.4.4', 'xhs-real-ip': '9.9.9.9'})
+            meta = self._meta(directory, {'x-client-ip': '8.8.4.4', 'x-real-ip': '9.9.9.9'})
             self.assertEqual(len(check_fixtures.check([meta])), 2)
 
     def test_body_fields_with_underscores_fail(self):
@@ -64,7 +64,7 @@ class CheckTest(unittest.TestCase):
 class FramesTest(unittest.TestCase):
     """Danmaku frames (`*.jsonl`) and addresses written as integers."""
 
-    # 8.8.4.4 as a little-endian uint32 (BIGO's clientIp) and big-endian.
+    # 8.8.4.4 as a little-endian uint32 (a clientIp field) and big-endian.
     LITTLE = int.from_bytes(bytes([8, 8, 4, 4]), 'little')
     BIG = int.from_bytes(bytes([8, 8, 4, 4]), 'big')
 

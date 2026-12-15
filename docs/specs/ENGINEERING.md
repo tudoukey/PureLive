@@ -39,7 +39,7 @@
 | 状态和路由 | Riverpod 3（手写 provider）、go_router；页面跳转用 `AppNavigator`（对应 3.x 的同名接口） |
 | 多语言 | 应用自带的翻译：`apps/swipe_world/assets/translations/zh.json`、`en.json`（中文、英文），键名排序、4 空格缩进 |
 | 存储 | drift + sqlite3；3.x 的 Hive 数据在首次启动时自动迁移；Cookie 和密码加密存储 |
-| 网络 | 纯 Dart 的 `dart:io` HTTP 客户端，按平台分配代理；Twitch 按平台使用原生或 WebView 通道；Kick 在 Android、Windows 使用现有 HTTP/2 客户端并沿用应用代理 |
+| 网络 | 纯 Dart 的 `dart:io` HTTP 客户端，按平台分配代理；Twitch 按平台使用原生或 WebView 通道； 在 Android、Windows 使用现有 HTTP/2 客户端并沿用应用代理 |
 
 包的划分（依赖只能从上往下）：
 
@@ -48,7 +48,7 @@ apps/swipe_world
   ├─ live_ui（主题、通用组件）
   ├─ live_player（media_kit 绑定） → live_media（取流管线、中继、恢复）
   ├─ live_record → live_media
-  ├─ live_danmaku、live_iptv、live_cast、live_vod
+  ├─ live_danmaku、live_cast、live_vod
   ├─ live_store（存储、设置、迁移）
   └─ live_core（模型、平台接口、平台适配器） → live_net（HTTP、WebSocket、代理）
 tools/live_cli → live_danmaku、live_core、live_net
@@ -64,7 +64,7 @@ tools/check_latest、tools/gate、tools/docs、tools/ui、tools/ffmpeg_kit
 | 仓库 | 许可证 | 用途 |
 |---|---|---|
 | [liuchuancong/swipe_world](https://github.com/liuchuancong/swipe_world) | AGPL-3.0 | 3.x 的上游，在 v3.2.11 上接着开发：平台、录制、播放的修复（主仓库的远程 `upstream`，不拉标签） |
-| [liuchuancong/SwipeWorld_TV](https://github.com/liuchuancong/SwipeWorld_TV) | AGPL-3.0 | 电视端的代码基础（X）；平台层的新修复（E、D），例如 Kick |
+| [liuchuancong/SwipeWorld_TV](https://github.com/liuchuancong/SwipeWorld_TV) | AGPL-3.0 | 电视端的代码基础（X）；平台层的新修复（E、D），例如 |
 | [liuchuancong/flame_barrage](https://github.com/liuchuancong/flame_barrage) | MIT | 弹幕渲染和交互（A08） |
 | [liuchuancong/media_core](https://github.com/liuchuancong/media_core) | AGPL-3.0 | 播放器会话、恢复、池化、系统媒体控制（G、N） |
 | [liuchuancong/flv_lzc](https://github.com/liuchuancong/flv_lzc) | MIT | FLV 和 H.265 的低延迟经验（G） |

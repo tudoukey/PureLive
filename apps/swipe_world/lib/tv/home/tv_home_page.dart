@@ -19,7 +19,6 @@ import 'package:swipe_world/tv/pages/tv_areas_pane.dart';
 import 'package:swipe_world/tv/pages/tv_favorites_pane.dart';
 import 'package:swipe_world/tv/pages/tv_followed_areas_pane.dart';
 import 'package:swipe_world/tv/pages/tv_history_pane.dart';
-import 'package:swipe_world/tv/pages/tv_iptv_pane.dart';
 import 'package:swipe_world/tv/pages/tv_link_pane.dart';
 import 'package:swipe_world/tv/pages/tv_popular_pane.dart';
 import 'package:swipe_world/tv/pages/tv_search_page.dart';
@@ -36,7 +35,7 @@ import 'package:swipe_world/tv/widgets/tv_nav_item.dart';
 /// switches.
 enum TvMode {
   /// Live rooms.
-  live('tv_mode_live', TvIcons.menuIptv),
+  live('tv_mode_live', TvIcons.menuLive),
 
   /// Bilibili videos (A17.6).
   video('tv_mode_video', TvIcons.menuVideo),
@@ -79,9 +78,6 @@ enum TvPane {
 
   /// Watch history.
   history('tv_menu_history', TvIcons.menuHistory),
-
-  /// IPTV playlists and channels.
-  iptv('tv_menu_iptv', TvIcons.menuIptv),
 
   /// A bounded two-stream viewing pane.
   multiview('multiview_title', AppIcons.multiview),
@@ -522,7 +518,6 @@ class _TvHomePageState extends ConsumerState<TvHomePage> with WidgetsBindingObse
     TvPane.history => const TvHistoryPane(),
     TvPane.search => const TvSearchPane(),
     TvPane.link => const TvLinkPane(),
-    TvPane.iptv => const TvIptvPane(),
     TvPane.multiview => const TvDualViewPane(),
     TvPane.settings => const TvSettingsCatalog(),
     TvPane.videoSearch => const TvVideoGate(child: TvVideoSearchPane()),

@@ -164,21 +164,21 @@ void main() {
     (const Size(1280, 800), 1.3, 0.0),
   ]) {
     testWidgets('334 ordinary chooser snapshot, same and cancel preserve settings ${spec.$1}', (tester) async {
-      final sites = [_Site(SiteIds.huya), _Site(SiteIds.bilibili), _Site(SiteIds.yy)];
+      final sites = [_Site(SiteIds.missevan), _Site(SiteIds.bilibili), _Site(SiteIds.youtube)];
       final services = await _mount(
         tester,
         sites,
-        enabled: [SiteIds.huya, SiteIds.bilibili],
-        excluded: {SiteIds.huya},
+        enabled: [SiteIds.missevan, SiteIds.bilibili],
+        excluded: {SiteIds.missevan},
         size: spec.$1,
         textScale: spec.$2,
         keyboard: spec.$3,
       );
       await _tap(tester, _picker(false));
       expect(_choice(false, SiteIds.all), findsOneWidget);
-      expect(_choice(false, SiteIds.huya), findsOneWidget);
+      expect(_choice(false, SiteIds.missevan), findsOneWidget);
       expect(_choice(false, SiteIds.bilibili), findsOneWidget);
-      expect(_choice(false, SiteIds.yy), findsNothing);
+      expect(_choice(false, SiteIds.youtube), findsNothing);
       expect(find.byKey(const ValueKey('search-platform-settings')), findsNothing);
       await captureQaFrame(tester, 'issue334-search-picker-${spec.$1.width.toInt()}');
       await _tap(tester, _choice(false, SiteIds.all));
@@ -186,9 +186,9 @@ void main() {
       await _tap(tester, find.byTooltip(i18n('close')).last);
       expect(find.byKey(const ValueKey('search-platform-picker')), findsNothing);
       expect(sites.expand((site) => site.calls), isEmpty);
-      expect(services.store.settings.get(Settings.hotAreasList), [SiteIds.huya, SiteIds.bilibili]);
+      expect(services.store.settings.get(Settings.hotAreasList), [SiteIds.missevan, SiteIds.bilibili]);
       final saved = await tester.runAsync(() => SearchScopeStore(services.store.meta).load());
-      expect(saved, {SiteIds.huya});
+      expect(saved, {SiteIds.missevan});
       expect(tester.takeException(), isNull);
     });
   }
@@ -198,31 +198,39 @@ void main() {
   ) async {
     final gate = Completer<List<LiveRoom>>();
     final bili = _Site(SiteIds.bilibili, gate: gate);
-    final huya = _Site(SiteIds.huya);
+    final missevan = _Site(SiteIds.missevan);
     final opened = <LiveRoom>[];
-    final services = await _mount(tester, [bili, huya], initial: 'old', excluded: {SiteIds.huya}, opened: opened);
+    final services = await _mount(
+      tester,
+      [bili, missevan],
+      initial: 'old',
+      excluded: {SiteIds.missevan},
+      opened: opened,
+    );
     expect(bili.calls, [('old', 1)]);
-    expect(huya.calls, isEmpty);
+    expect(missevan.calls, isEmpty);
     await tester.enterText(find.byKey(const ValueKey('search-field')), 'new draft');
     await _tap(tester, _picker(false));
-    await _tap(tester, _choice(false, SiteIds.huya));
-    expect(huya.calls, [('new draft', 1)]);
+    await _tap(tester, _choice(false, SiteIds.missevan));
+    expect(missevan.calls, [('new draft', 1)]);
     expect(tester.widget<TextField>(find.byKey(const ValueKey('search-field'))).controller!.text, 'new draft');
     gate.complete(bili.rooms);
     await _turn(tester);
     expect(
-      tester.widgetList<RoomGridCard>(find.byType(RoomGridCard)).every((card) => card.room.platform == SiteIds.huya),
+      tester
+          .widgetList<RoomGridCard>(find.byType(RoomGridCard))
+          .every((card) => card.room.platform == SiteIds.missevan),
       isTrue,
     );
-    final count = huya.calls.length;
+    final count = missevan.calls.length;
     await _tap(tester, _picker(false));
-    await _tap(tester, _choice(false, SiteIds.huya));
-    expect(huya.calls.length, count);
+    await _tap(tester, _choice(false, SiteIds.missevan));
+    expect(missevan.calls.length, count);
     await _tap(tester, _picker(false));
     await _tap(tester, _choice(false, SiteIds.all));
     expect(bili.calls.last, ('new draft', 1));
-    expect(huya.calls.length, count, reason: 'All keeps the separately saved excluded scope');
-    expect(await tester.runAsync(() => SearchScopeStore(services.store.meta).load()), {SiteIds.huya});
+    expect(missevan.calls.length, count, reason: 'All keeps the separately saved excluded scope');
+    expect(await tester.runAsync(() => SearchScopeStore(services.store.meta).load()), {SiteIds.missevan});
     expect(opened, isEmpty);
     expect(tester.takeException(), isNull);
   });
@@ -231,9 +239,9 @@ void main() {
     tester,
   ) async {
     final bili = _Site(SiteIds.bilibili);
-    final huya = _Site(SiteIds.huya);
-    final services = await _mount(tester, [bili, huya], tv: true, initial: 'words', size: const Size(960, 540));
-    final last = find.byKey(const ValueKey('tv-tab-huya'));
+    final missevan = _Site(SiteIds.missevan);
+    final services = await _mount(tester, [bili, missevan], tv: true, initial: 'words', size: const Size(960, 540));
+    final last = find.byKey(const ValueKey('tv-tab-missevan'));
     tester.widget<TvFocusable>(last).focusNode!.requestFocus();
     await tester.pump();
     expect(tester.widget<TvFocusable>(last).focusNode!.hasFocus, isTrue);
@@ -246,21 +254,21 @@ void main() {
     await _key(tester, LogicalKeyboardKey.escape);
     expect(find.byKey(const ValueKey('tv-search-platform-panel')), findsNothing);
     expect(tester.widget<TvButton>(_picker(true)).focusNode!.hasFocus, isTrue);
-    final before = [bili.calls.length, huya.calls.length];
+    final before = [bili.calls.length, missevan.calls.length];
     await _key(tester, LogicalKeyboardKey.enter);
     await _tap(tester, _choice(true, SiteIds.all));
-    expect([bili.calls.length, huya.calls.length], before);
+    expect([bili.calls.length, missevan.calls.length], before);
     expect(tester.widget<TvButton>(_picker(true)).focusNode!.hasFocus, isTrue);
     await _key(tester, LogicalKeyboardKey.enter);
-    await _tap(tester, _choice(true, SiteIds.huya));
-    expect(huya.calls.last, ('words', 1));
-    expect(huya.calls.length, before[1] + 1);
+    await _tap(tester, _choice(true, SiteIds.missevan));
+    expect(missevan.calls.last, ('words', 1));
+    expect(missevan.calls.length, before[1] + 1);
     expect(tester.widget<TvButton>(_picker(true)).focusNode!.hasFocus, isTrue);
     await _key(tester, LogicalKeyboardKey.arrowLeft);
     expect(tester.widget<TvFocusable>(last).focusNode!.hasFocus, isTrue);
     await _key(tester, LogicalKeyboardKey.arrowDown);
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'cell 0');
-    expect(services.store.settings.get(Settings.hotAreasList), [SiteIds.bilibili, SiteIds.huya]);
+    expect(services.store.settings.get(Settings.hotAreasList), [SiteIds.bilibili, SiteIds.missevan]);
     expect(tester.takeException(), isNull);
   });
 

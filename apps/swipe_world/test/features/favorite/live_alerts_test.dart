@@ -8,7 +8,7 @@ import 'package:swipe_world/features/favorite/live_alerts.dart';
 import '../../support.dart';
 
 LiveRoom _room(String id, LiveStatus? status, {DateTime? startedAt, String nick = ''}) =>
-    LiveRoom(platform: 'douyu', roomId: id, nick: nick, liveStatus: status, startedAt: startedAt);
+    LiveRoom(platform: 'douyin', roomId: id, nick: nick, liveStatus: status, startedAt: startedAt);
 
 List<String> _ids(List<LiveRoom> rooms) => [for (final room in rooms) room.roomId];
 
@@ -47,7 +47,7 @@ void main() {
       }
       see([_room('p', LiveStatus.offline)]);
       final paid = LiveRoom(
-        platform: 'douyu',
+        platform: 'douyin',
         roomId: 'p',
         liveStatus: LiveStatus.live,
         restriction: LiveRestriction.paid,
@@ -103,8 +103,8 @@ void main() {
     final follows = [_room('1', null), _room('2', null), _room('3', null)];
     const tags = [StoreTag(id: 'a', name: 'A'), StoreTag(id: 'b', name: 'B')];
     final assignments = {
-      'douyu:1': ['a'],
-      'douyu:2': ['b'],
+      'douyin:1': ['a'],
+      'douyin:2': ['b'],
     };
 
     test('no tag chosen: every follow; chosen tags: their follows; deleted tags do not count', () {
@@ -120,10 +120,10 @@ void main() {
     test('follows with their own switch (A09.13) join the chosen tags; unfollowed keys do not count', () {
       List<String> covered(List<String> chosen, List<String> rooms) =>
           _ids(liveAlertRooms(follows, chosen: chosen, tags: tags, assignments: assignments, rooms: rooms));
-      expect(covered([], ['douyu:3']), ['3']);
-      expect(covered(['a'], ['douyu:3']), ['1', '3']);
-      expect(covered(['a'], ['douyu:1']), ['1'], reason: 'once');
-      expect(covered([], ['douyu:9']), ['1', '2', '3'], reason: 'not followed: as if none were given');
+      expect(covered([], ['douyin:3']), ['3']);
+      expect(covered(['a'], ['douyin:3']), ['1', '3']);
+      expect(covered(['a'], ['douyin:1']), ['1'], reason: 'once');
+      expect(covered([], ['douyin:9']), ['1', '2', '3'], reason: 'not followed: as if none were given');
     });
   });
 
@@ -140,12 +140,12 @@ void main() {
 
     test('off: nothing is posted or remembered', () async {
       alerts
-        ..observe([_room('1', LiveStatus.offline)], covered: {'douyu:1'})
-        ..observe([_room('1', LiveStatus.live)], covered: {'douyu:1'});
+        ..observe([_room('1', LiveStatus.offline)], covered: {'douyin:1'})
+        ..observe([_room('1', LiveStatus.live)], covered: {'douyin:1'});
       await pumpEventQueue();
       expect(posted, isEmpty);
       await store.settings.set(Settings.liveAlertEnabled, true);
-      alerts.observe([_room('1', LiveStatus.live)], covered: {'douyu:1'});
+      alerts.observe([_room('1', LiveStatus.live)], covered: {'douyin:1'});
       await pumpEventQueue();
       expect(posted, isEmpty, reason: 'turned on while live: the first state seen');
     });
@@ -153,14 +153,14 @@ void main() {
     test('on: only covered follows are posted; a failing post is only logged', () async {
       await store.settings.set(Settings.liveAlertEnabled, true);
       alerts
-        ..observe([_room('1', LiveStatus.offline), _room('2', LiveStatus.offline)], covered: {'douyu:1'})
-        ..observe([_room('1', LiveStatus.live), _room('2', LiveStatus.live)], covered: {'douyu:1'});
+        ..observe([_room('1', LiveStatus.offline), _room('2', LiveStatus.offline)], covered: {'douyin:1'})
+        ..observe([_room('1', LiveStatus.live), _room('2', LiveStatus.live)], covered: {'douyin:1'});
       await pumpEventQueue();
       expect(posted, ['1']);
 
       LiveAlerts(settings: store.settings, post: (_) async => throw StateError('no channel'))
-        ..observe([_room('1', LiveStatus.offline)], covered: {'douyu:1'})
-        ..observe([_room('1', LiveStatus.live)], covered: {'douyu:1'});
+        ..observe([_room('1', LiveStatus.offline)], covered: {'douyin:1'})
+        ..observe([_room('1', LiveStatus.live)], covered: {'douyin:1'});
       await pumpEventQueue();
     });
 
@@ -175,7 +175,7 @@ void main() {
       final rooms = alerts.recorderChecks([task]);
       expect(
         [for (final room in rooms) (room.identityKey, room.nick, room.title, room.liveStatus)],
-        [('douyu:9', 'N', 'T', LiveStatus.live)],
+        [('douyin:9', 'N', 'T', LiveStatus.live)],
       );
       expect(alerts.recorderChecks([task]), isEmpty, reason: 'the same check again');
       final later = at.add(const Duration(minutes: 1));

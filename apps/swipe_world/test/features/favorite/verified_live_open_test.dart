@@ -69,7 +69,7 @@ void main() {
   setUpAll(loadStrings);
   test('verified batch rooms arrive while an independent slow platform is still resolving', () async {
     final fast = _Batch();
-    final slow = _Site(SiteIds.huya)..gateFirst = true;
+    final slow = _Site(SiteIds.missevan)..gateFirst = true;
     final refresher = FollowRefresher(sites: SiteRegistry({fast.id: () => fast, slow.id: () => slow}));
     final observed = <String>[];
     final checking = refresher.refresh(

@@ -1,5 +1,5 @@
 // The room's small features of F.1b-F.1d (docs/README.md): the
-// portrait layout before the first frame, the Kuaishou app link, the room
+// portrait layout before the first frame, the platform app link, the room
 // switcher's refresh, Android's back held by the room, the player kept for
 // the next room, the mini windows' portrait ratio, the portrait
 // diagnostics, the memory pressure and the media keys.
@@ -232,25 +232,21 @@ void main() {
   });
 
   group('F.1c', () {
-    test('c1: Kuaishou opens its app by the broadcast id, from the detail or the danmaku arguments', () {
-      const link =
-          'kwai://liveaggregatesquare?liveStreamId=s%2B1&recoStreamId=s%2B1&recoLiveStreamId=s%2B1'
-          '&liveSquareSource=28&path=/rest/n/live/feed/sharePage/slide/more&mt_product=H5_OUTSIDE_CLIENT_SHARE';
-      LiveRoom room({Object? data, Object? danmaku}) => LiveRoom(
-        platform: SiteIds.kuaishou,
-        roomId: 'abc',
-        link: 'https://live.kuaishou.com/u/abc',
-        data: data,
-        danmakuData: danmaku,
-      );
-      final fromDetail = externalRoomTarget(room(data: const KuaishouRoomData(liveStreamId: 's+1')))!;
-      expect(fromDetail.native.toString(), link);
-      expect(fromDetail.web.toString(), 'https://live.kuaishou.com/u/abc');
-      expect(
-        externalRoomTarget(room(danmaku: const KuaishouDanmakuArgs(liveStreamId: ' s+1 ')))!.native.toString(),
-        link,
-      );
-      expect(externalRoomTarget(room(data: const KuaishouRoomData()))!.native, isNull, reason: 'off air: the web');
+    test('c1: Douyin opens its app by the broadcast id; Bilibili by the room id', () {
+      LiveRoom room({Object? danmaku}) =>
+          LiveRoom(platform: SiteIds.douyin, roomId: 'abc', link: 'https://live.douyin.com/abc', danmakuData: danmaku);
+      final fromArgs = externalRoomTarget(
+        room(
+          danmaku: const DouyinDanmakuArgs(webRid: 'abc', roomId: ' s+1 ', userId: '1', cookie: ''),
+        ),
+      )!;
+      expect(fromArgs.native.toString(), 'snssdk1128://webcast_room?room_id=s%2B1');
+      expect(fromArgs.web.toString(), 'https://live.douyin.com/abc');
+      expect(externalRoomTarget(room())!.native, isNull, reason: 'no broadcast id: the web');
+      final bilibili = externalRoomTarget(
+        LiveRoom(platform: SiteIds.bilibili, roomId: '6', link: 'https://live.bilibili.com/6'),
+      )!;
+      expect(bilibili.native.toString(), 'bilibili://live/6');
     });
 
     testWidgets("c2: the app links the switcher's refresh to the follows", (tester) async {

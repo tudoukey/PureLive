@@ -5,13 +5,18 @@ import 'package:live_net/live_net.dart';
 import 'package:live_vod/live_vod.dart';
 import 'package:swipe_world/shared/video_catalog/video_catalog_feed.dart';
 
-const a = VideoCatalogCategory(site: 'douyu', id: '1', name: 'One');
-const b = VideoCatalogCategory(site: 'douyu', id: '2', name: 'Two');
-CatalogVideo video(String id) => CatalogVideo.douyu(DouyuVodVideo(id: id, title: id));
+const a = VideoCatalogCategory(site: 'youtube', id: '1', name: 'One');
+const b = VideoCatalogCategory(site: 'youtube', id: '2', name: 'Two');
+CatalogVideo video(String id) => CatalogVideo(
+  site: 'youtube',
+  id: id,
+  title: id,
+  video: PublicWebVideo(site: 'youtube', id: id, title: id),
+);
 
 class _Source implements VideoCatalogSource {
   @override
-  String get site => 'douyu';
+  String get site => 'youtube';
   final requests = <({String id, int page, String? cursor, CancelToken? cancel})>[];
   late Future<VideoCatalogPage> Function(VideoCatalogCategory c, int page) answer;
   bool failCategories = false;

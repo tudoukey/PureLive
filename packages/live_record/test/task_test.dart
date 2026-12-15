@@ -4,9 +4,9 @@ import 'package:test/test.dart';
 
 void main() {
   RecordTask task() => RecordTask(
-    taskId: 'douyu_1',
+    taskId: 'bilibili_1',
     roomId: '1',
-    platform: 'douyu',
+    platform: 'bilibili',
     title: 't',
     nick: 'n',
     avatar: '',
@@ -17,7 +17,7 @@ void main() {
   test('3.x JSON prefers enum names, tolerates numeric drift and resets the timestamp sentinel', () {
     final restored = RecordTask.fromJson({
       'roomId': 1,
-      'platform': 'DOUYU',
+      'platform': 'BILIBILI',
       'status': 0,
       'statusName': 'running',
       'liveStatus': '1',
@@ -26,7 +26,7 @@ void main() {
       'autoReconnect': 'false',
       'selectedLineIndex': 2.0,
     });
-    expect(restored.taskId, 'douyu_1');
+    expect(restored.taskId, 'bilibili_1');
     expect(restored.status, RecordStatus.running);
     expect(restored.liveStatus, LiveStatus.offline);
     expect(restored.recordedSeconds, 0);
@@ -123,7 +123,7 @@ void main() {
       ..recordingStartedAt = DateTime(2026, 10, 2);
     final stoppedOld = RecordTask.fromJson({...task().toJson(), 'taskId': 'c', 'status': 8});
     final grouped = RecordTask.forDisplay([stoppedOld, running, stoppedNew], groupByStatus: true);
-    expect(grouped.map((task) => task.taskId), ['douyu_1', 'b', 'c']);
+    expect(grouped.map((task) => task.taskId), ['bilibili_1', 'b', 'c']);
   });
 
   test('settings clamp out-of-range values like 3.x', () {
@@ -138,6 +138,6 @@ void main() {
     expect(safePathComponent(r'a/b\c:d*?"<>|'), 'a_b_c_d_');
     expect(safePathComponent('con'), '_con');
     expect(safePathComponent('...'), 'unknown');
-    expect(safePinyinComponent('斗鱼'), 'douyu');
+    expect(safePinyinComponent('抖音'), 'douyin');
   });
 }

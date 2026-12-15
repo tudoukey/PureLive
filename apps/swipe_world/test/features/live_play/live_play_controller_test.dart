@@ -176,7 +176,7 @@ void main() {
 
   test('finite direct media ends without live recovery and restarts on the original native owner', () async {
     final controller = controllerFor(
-      FakeSite(liveRoom(platform: SiteIds.iptv, status: LiveStatus.replay)),
+      FakeSite(liveRoom(platform: SiteIds.youtube, status: LiveStatus.replay)),
       danmakuSupported: false,
     );
     addTearDown(controller.dispose);
@@ -199,7 +199,8 @@ void main() {
       LivePlayQuality(quality: '超清', id: 2000),
       LivePlayQuality(quality: '流畅', id: 500),
     ];
-    const all = [...ordinary, HuyaApi.trueOriginal];
+    const trueOriginal = LivePlayQuality(quality: '真原画', id: -1, manualOnly: true);
+    const all = [...ordinary, trueOriginal];
     for (final name in ['原画', '蓝光8M', '蓝光4M', '超清', '流畅']) {
       expect(
         all[defaultQualityIndex(all, name)].selectionId,
@@ -207,8 +208,8 @@ void main() {
       );
     }
     expect(all[defaultQualityIndex(all, '真原画')].selectionId, -1);
-    expect(HuyaApi.trueOriginal.withGateway().manualOnly, isTrue);
-    expect(HuyaApi.trueOriginal.withPlaybackUnconfirmed(unconfirmed: true).manualOnly, isTrue);
+    expect(trueOriginal.withGateway().manualOnly, isTrue);
+    expect(trueOriginal.withPlaybackUnconfirmed(unconfirmed: true).manualOnly, isTrue);
   });
 
   test(
@@ -231,50 +232,52 @@ void main() {
     },
   );
 
-  test('D01.34: the VIP count is an audience figure labelled 贵宾, not a chat line; a human chat is retained', () async {
-    final controller = controllerFor(FakeSite(liveRoom(platform: SiteIds.douyu)));
-    await controller.start();
-    await settle();
-    final notices = DouyuDanmakuProtocol.decode(
-      DouyuDanmakuProtocol.packet('type@=oni/vn@=17000/rid@=1/', type: DouyuDanmakuProtocol.serverPacketType),
-      roomId: '1',
-    );
-    final vip = notices.single;
-    danmaku.emit(DanmakuReceived(vip));
-    await settle();
-    expect(controller.chat.lines.where((line) => line.text == '17000'), isEmpty);
-    expect(
-      audienceFigures(
-        controller.room,
-        vipCount: controller.vipCount,
-      ).map((figure) => (figure.type, figure.value, figure.label)),
-      contains((AudienceMetricType.unknown, '17000', '贵宾')),
-    );
-    danmaku.emit(
-      const DanmakuReceived(
-        LiveMessage(type: LiveMessageType.chat, userName: '贵宾', message: 'human', color: LiveMessageColor.white),
-      ),
-    );
-    await settle();
-    expect(controller.chat.lines.map((line) => line.text), contains('human'));
-    controller.dispose();
-  });
+  test(
+    'D01.34: a VIP count packet is ignored, not a chat line or an audience figure; a human chat is retained',
+    () async {
+      final controller = controllerFor(FakeSite(liveRoom(platform: SiteIds.douyin)));
+      await controller.start();
+      await settle();
+      const vip = LiveMessage(
+        type: LiveMessageType.online,
+        userName: '',
+        message: '17000',
+        color: LiveMessageColor.white,
+        data: LiveVipCount(value: 17000),
+      );
+      danmaku.emit(const DanmakuReceived(vip));
+      await settle();
+      expect(controller.chat.lines.where((line) => line.text == '17000'), isEmpty);
+      expect(audienceFigures(controller.room).map((figure) => figure.value), isNot(contains('17000')));
+      expect(audienceFigures(controller.room).map((figure) => figure.label), isNot(contains('贵宾')));
+      danmaku.emit(
+        const DanmakuReceived(
+          LiveMessage(type: LiveMessageType.chat, userName: '贵宾', message: 'human', color: LiveMessageColor.white),
+        ),
+      );
+      await settle();
+      expect(controller.chat.lines.map((line) => line.text), contains('human'));
+      controller.dispose();
+    },
+  );
 
   for (final heat in ['', '0', '12345']) {
-    test('PR94: VIP count never becomes real online viewers or a card rank ($heat)', () async {
-      final detail = liveRoom(platform: SiteIds.douyu).copyWith(popularity: heat, watching: heat);
-      final site = FakeSite(detail)..siteId = SiteIds.douyu;
+    test('PR94: a VIP count packet never becomes real online viewers or a card rank ($heat)', () async {
+      final detail = liveRoom(platform: SiteIds.douyin).copyWith(popularity: heat, watching: heat);
+      final site = FakeSite(detail)..siteId = SiteIds.douyin;
       final controller = controllerFor(site, room: detail);
       await controller.start();
       await settle();
       final before = controller.room.audienceRankKey(preferRealOnline: false, platformEnabled: false);
-      final message = DouyuDanmakuProtocol.decode(
-        DouyuDanmakuProtocol.packet('type@=oni/vn@=17000/rid@=6/', type: DouyuDanmakuProtocol.serverPacketType),
-        roomId: '6',
-      ).single;
-      danmaku.emit(DanmakuReceived(message));
+      const message = LiveMessage(
+        type: LiveMessageType.online,
+        userName: '',
+        message: '17000',
+        color: LiveMessageColor.white,
+        data: LiveVipCount(value: 17000),
+      );
+      danmaku.emit(const DanmakuReceived(message));
       await settle();
-      expect(controller.vipCount, 17000);
       expect(controller.room.onlineViewers, isEmpty);
       expect(controller.room.hasRealOnlineCount, isFalse);
       expect(controller.room.effectivePopularity, detail.effectivePopularity);
@@ -293,12 +296,11 @@ void main() {
         ),
       );
       await settle();
-      expect(controller.vipCount, 0);
-      expect(audienceFigures(controller.room, vipCount: controller.vipCount).first.value, '0');
+      expect(audienceFigures(controller.room).map((figure) => figure.value), isNot(contains('17000')));
       expect(controller.room.hasRealOnlineCount, isFalse);
       site.room = detail.copyWith(liveStatus: LiveStatus.offline);
       await controller.refreshDetail();
-      expect(controller.vipCount, isNull, reason: 'An ended broadcast must not retain the old VIP figure.');
+      expect(controller.room.onlineViewers, isEmpty, reason: 'An ended broadcast shows no VIP figure.');
       danmaku.emit(
         const DanmakuReceived(
           LiveMessage(
@@ -311,13 +313,13 @@ void main() {
         ),
       );
       await settle();
-      expect(controller.vipCount, isNull, reason: 'A late packet must not revive an ended broadcast VIP count.');
+      expect(controller.chat.lines.where((line) => line.text == '17000'), isEmpty);
       controller.dispose();
       final next = controllerFor(
-        FakeSite(LiveRoom(platform: SiteIds.douyu, roomId: '7'))..siteId = SiteIds.douyu,
-        room: LiveRoom(platform: SiteIds.douyu, roomId: '7'),
+        FakeSite(LiveRoom(platform: SiteIds.douyin, roomId: '7'))..siteId = SiteIds.douyin,
+        room: LiveRoom(platform: SiteIds.douyin, roomId: '7'),
       );
-      expect(next.vipCount, isNull, reason: 'A different room starts without a VIP figure.');
+      expect(audienceFigures(next.room).map((figure) => figure.value), isNot(contains('222')));
       next.dispose();
     });
   }
@@ -680,8 +682,7 @@ void main() {
   });
 
   group('C01.6 danmaku of a new broadcast', () {
-    /// The light refresh's answer: no danmaku arguments (SHOWROOM, Kilakila,
-    /// TwitCasting, Baidu).
+    /// The light refresh's answer: no danmaku arguments.
     LiveRoom refreshAnswer({LiveStatus status = LiveStatus.live, DateTime? startedAt, Object? danmakuData}) => LiveRoom(
       platform: SiteIds.bilibili,
       roomId: '6',
@@ -813,7 +814,7 @@ void main() {
       await settle();
       final entries = site.detailCalls;
 
-      // Baidu's signatures ran out: the room entry has new ones.
+      // The signatures ran out: the room entry has new ones.
       site.room = liveRoom().copyWith(danmakuData: 'args-7');
       danmaku.emit(const DanmakuClosed(DanmakuCloseReason.credentialsUnavailable));
       await controller.refreshDetail();
@@ -903,15 +904,15 @@ void main() {
       _PhaseFailureSite(
         'qualities',
         failure: const ApiChanged.withCode(
-          SiteIds.douyu,
-          ApiFailureCode.douyuDescriptorExpiry,
+          SiteIds.douyin,
+          ApiFailureCode.publicBrowserRuntimeUnavailable,
           'private-response-fixture Cookie: fixture-session',
         ),
       ),
     );
     await controller.start();
     final failure = AppLog.instance.entries.where((entry) => entry.message.startsWith('playback-failure')).last;
-    expect(failure.message, contains('phase=qualities kind=ApiChanged code=douyuDescriptorExpiry'));
+    expect(failure.message, contains('phase=qualities kind=ApiChanged code=publicBrowserRuntimeUnavailable'));
     expect(failure.message, isNot(contains('private-response-fixture')));
     expect(failure.message, isNot(contains('fixture-session')));
     controller.dispose();
@@ -922,15 +923,15 @@ void main() {
       _PhaseFailureSite(
         'qualities',
         failure: const StreamUnavailable.withCode(
-          SiteIds.douyu,
-          ApiFailureCode.douyuPlayUnavailable,
+          SiteIds.douyin,
+          ApiFailureCode.publicBrowserRuntimeUnavailable,
           'private-response-fixture Cookie: fixture-session',
         ),
       ),
     );
     await controller.start();
     final failure = AppLog.instance.entries.where((entry) => entry.message.startsWith('playback-failure')).last;
-    expect(failure.message, contains('phase=qualities kind=StreamUnavailable code=douyuPlayUnavailable'));
+    expect(failure.message, contains('phase=qualities kind=StreamUnavailable code=publicBrowserRuntimeUnavailable'));
     expect(failure.message, isNot(contains('private-response-fixture')));
     expect(failure.message, isNot(contains('fixture-session')));
     controller.dispose();
@@ -961,7 +962,7 @@ void main() {
     controller.dispose();
   });
 
-  test('E05.4 c3: a live room without danmaku arguments does not connect (AcFun paid show)', () async {
+  test('E05.4 c3: a live room without danmaku arguments does not connect (paid show)', () async {
     final site = FakeSite(liveRoom(restriction: LiveRestriction.paid, danmakuData: null))..qualities = const [];
     final controller = controllerFor(site);
     await controller.start();
@@ -1044,36 +1045,6 @@ void main() {
     await settle();
     site.refusals.add(null);
     expect(toasts.skip(before), hasLength(1), reason: 'the subscription ended with the room');
-    expect(site.refusals.hasListener, isFalse);
-  });
-
-  test('issue125 cookie refusal explains guest playback without claiming expiry', () async {
-    final site = _RefusingSite(liveRoom())..siteId = SiteIds.kuaishou;
-    final controller = controllerFor(site);
-    await controller.start();
-    await settle();
-    final before = toasts.length;
-    site.refusals.add(null);
-    expect(toasts.skip(before), ['快手拒绝了 Cookie 请求，已改为游客播放公开直播；保存的 Cookie 保持不变。']);
-    controller.dispose();
-    await settle();
-    site.refusals.add(null);
-    expect(toasts.skip(before), hasLength(1));
-    expect(site.refusals.hasListener, isFalse);
-  });
-
-  test('issue135 cookie refusal explains guest playback without claiming expiry', () async {
-    final site = _RefusingSite(liveRoom())..siteId = SiteIds.douyu;
-    final controller = controllerFor(site);
-    await controller.start();
-    await settle();
-    final before = toasts.length;
-    site.refusals.add(null);
-    expect(toasts.skip(before), ['斗鱼登录请求未取到直播流，已改用游客线路；保存的 Cookie 保持不变。']);
-    controller.dispose();
-    await settle();
-    site.refusals.add(null);
-    expect(toasts.skip(before), hasLength(1));
     expect(site.refusals.hasListener, isFalse);
   });
 
@@ -1170,7 +1141,7 @@ void main() {
 
     test('other platforms and other logins: no hint, no reconnect', () async {
       final room = LiveRoom(
-        platform: SiteIds.douyu,
+        platform: SiteIds.douyin,
         roomId: '6',
         nick: '主播',
         liveStatus: LiveStatus.live,
@@ -1181,7 +1152,7 @@ void main() {
       await settle();
       danmaku.emit(DanmakuReceived(chat('观***')));
       expect(controller.nameHint, ChatNameHint.none);
-      await store.secrets.setCookie(SiteIds.douyu, 'acf_uid=1');
+      await store.secrets.setCookie(SiteIds.douyin, 'sessionid=1');
       await store.secrets.setCookie(SiteIds.bilibili, 'SESSDATA=a');
       await settle();
       expect(danmaku.connects, ['args-6']);
@@ -1189,35 +1160,7 @@ void main() {
     });
   });
 
-  test("E06.3: a YY room plays stream-manager's FLV, two lines, at the quality 3.x's 原画 picks", () async {
-    final site = YySite(
-      ReplayHttp(
-        [
-          for (final name in ['S05-detail-live', 'S06-streams-g1', 'S06-streams-g2', 'S06-streams-g2-l10'])
-            ReplaySample.load('../../fixtures/yy/$name'),
-        ],
-        ignoredQuery: const {'seq', 'send_time', 'sequence', 'osversion', 'width', 'height'},
-      ),
-      flvFirst: true,
-      now: () => DateTime.utc(2026, 9, 27, 16, 56, 56),
-    );
-    final controller = controllerFor(
-      site,
-      room: LiveRoom(platform: SiteIds.yy, roomId: '22490906'),
-    );
-    await controller.start();
-    await settle();
-
-    expect(controller.stage, RoomStage.playing, reason: '${controller.failure}');
-    expect(controller.qualities.map((q) => q.quality), ['高清', '流畅']);
-    expect(controller.qualityIndex, 0);
-    expect(session.state.lineCount, 2);
-    expect(engine.opens.single.uri.path, endsWith('.flv'));
-    expect(toasts, isEmpty);
-    controller.dispose();
-  });
-
-  test("E06.3: YY's FLV names under 3.x's five preferences", () {
+  test("E06.3: FLV names under 3.x's five preferences", () {
     const two = [LivePlayQuality(quality: '高清', id: '2'), LivePlayQuality(quality: '流畅', id: '1')];
     const three = [
       LivePlayQuality(quality: '蓝光', id: '3'),
@@ -1282,7 +1225,7 @@ void main() {
     expect(defaultQualityIndex(hevcAtPosition, '超清', codec: VideoCodecs.h264), 1);
   });
 
-  group('G01.3: the starting quality of an Inke-like room', () {
+  group('G01.3: the starting quality of an FLV-first room', () {
     const flv = LivePlayQuality(quality: 'FLV', id: 'flv', codec: 'avc');
     const original = LivePlayQuality(quality: '原画', id: 'origin', sort: 1, codec: 'hevc');
 
@@ -1424,7 +1367,7 @@ void main() {
     expect(elapsedText(const Duration(seconds: 10)), '1 分钟');
     expect(elapsedText(const Duration(hours: 23, minutes: 59)), '23 小时 59 分');
     expect(elapsedText(const Duration(hours: 24)), '1 天 0 小时');
-    final live = LiveRoom(platform: 'douyu', roomId: '1', liveStatus: LiveStatus.live);
+    final live = LiveRoom(platform: 'douyin', roomId: '1', liveStatus: LiveStatus.live);
     expect(
       liveDuration(live.copyWith(startedAt: now.subtract(const Duration(hours: 51, minutes: 49))), now),
       '已播 2 天 3 小时',
@@ -1434,12 +1377,12 @@ void main() {
   });
 }
 
-/// Picarto after the streamer changed the profile (UPGRADES 11-1): the
+/// A platform after the streamer changed the profile (UPGRADES 11-1): the
 /// room opens at 720p60; a recovery's playlist has 1080p60 only, which it
 /// plays and names ([LivePlayUrlResolution.appliedQuality]).
 class _ProfileChangedSite extends FakeSite implements LivePlayRecoveryResolver {
   new(super.room) {
-    siteId = SiteIds.picarto;
+    siteId = SiteIds.twitch;
     qualities = const [LivePlayQuality(quality: '720p60', id: '720p60'), LivePlayQuality(quality: '360p', id: '360p')];
   }
 

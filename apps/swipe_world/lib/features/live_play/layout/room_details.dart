@@ -170,7 +170,7 @@ class _RoomDetailsPanelState extends State<RoomDetailsPanel> with SingleTickerPr
     return Object.hash(
       Object.hash(room.nick, room.avatar, room.area, room.title, room.notice, room.introduction, room.link),
       Object.hash(room.effectiveLiveStatus, room.effectiveRestriction, room.startedAt, room.roomId),
-      Object.hashAll(audienceFigures(room, vipCount: _controller.vipCount)),
+      Object.hashAll(audienceFigures(room)),
       room.broadcastInfo,
     );
   }
@@ -252,7 +252,6 @@ class _Content extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = controller.room;
     final theme = Theme.of(context);
-    final iptv = room.platform == SiteIds.iptv;
     final title = room.title.trim();
     final notice = room.notice?.trim() ?? '';
     final introduction = room.introduction?.trim() ?? '';
@@ -295,30 +294,28 @@ class _Content extends StatelessWidget {
         _CopyRow(label: i18n('live_play_info_room_id'), value: room.roomId, keyName: 'room-id'),
         if (link.isNotEmpty)
           _CopyRow(label: i18n('live_play_details_link'), value: link, shown: linkWithoutScheme(link), keyName: 'link'),
-        if (!iptv) ...[
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 12,
-            runSpacing: 8,
-            children: [
-              Builder(
-                builder: (button) => OutlinedButton.icon(
-                  key: const ValueKey('live-play-details-share'),
-                  onPressed: () => unawaited(shareRoom(room, origin: shareOrigin(button))),
-                  icon: const Icon(AppIcons.share, size: 18),
-                  label: Text(i18n('share')),
-                ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          children: [
+            Builder(
+              builder: (button) => OutlinedButton.icon(
+                key: const ValueKey('live-play-details-share'),
+                onPressed: () => unawaited(shareRoom(room, origin: shareOrigin(button))),
+                icon: const Icon(AppIcons.share, size: 18),
+                label: Text(i18n('share')),
               ),
-              if (external != null)
-                OutlinedButton.icon(
-                  key: const ValueKey('live-play-details-open'),
-                  onPressed: () => unawaited(openRoomExternally(room)),
-                  icon: const Icon(AppIcons.openExternal, size: 18),
-                  label: Text(i18n('live_play_open_in', args: {'platform': platformName(room.platform)})),
-                ),
-            ],
-          ),
-        ],
+            ),
+            if (external != null)
+              OutlinedButton.icon(
+                key: const ValueKey('live-play-details-open'),
+                onPressed: () => unawaited(openRoomExternally(room)),
+                icon: const Icon(AppIcons.openExternal, size: 18),
+                label: Text(i18n('live_play_open_in', args: {'platform': platformName(room.platform)})),
+              ),
+          ],
+        ),
         SizedBox(height: MediaQuery.paddingOf(context).bottom),
       ],
     );
@@ -413,7 +410,7 @@ class _StreamerState extends State<_Streamer> {
                       child: InkWell(
                         key: const ValueKey('live-play-details-area'),
                         borderRadius: BorderRadius.circular(6),
-                        onTap: room.platform == SiteIds.iptv ? null : () => unawaited(_openArea(room)),
+                        onTap: () => unawaited(_openArea(room)),
                         // One text with its mark, cut short as a whole in a
                         // narrow column (a phone held sideways, A07.17 c2).
                         child: Text.rich(
@@ -434,7 +431,7 @@ class _StreamerState extends State<_Streamer> {
                                     ),
                                   ),
                                 )
-                              else if (room.platform != SiteIds.iptv)
+                              else
                                 WidgetSpan(
                                   alignment: PlaceholderAlignment.middle,
                                   child: Icon(AppIcons.forward, size: 16, color: scheme.onSurfaceVariant),
@@ -554,8 +551,8 @@ class _Figures extends StatelessWidget {
     final room = controller.room;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final shown = (room.isLiveNow || room.isRecord) && room.platform != SiteIds.iptv;
-    final figures = shown ? audienceFigures(room, vipCount: controller.vipCount) : const <AudienceFigure>[];
+    final shown = room.isLiveNow || room.isRecord;
+    final figures = shown ? audienceFigures(room) : const <AudienceFigure>[];
     final startedAt = room.isLiveNow ? room.startedAt : null;
     if (figures.isEmpty && startedAt == null) return const SizedBox(height: 4);
     final value = theme.textTheme.titleLarge?.emphasis.tabular;

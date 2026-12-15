@@ -9,7 +9,6 @@ export 'src/errors.dart';
 export 'src/fallback.dart';
 export 'src/fence.dart';
 export 'src/input.dart';
-export 'src/inputs/recipes.dart';
 export 'src/proxy.dart';
 export 'src/relay/flv.dart';
 export 'src/relay/flv_splicer.dart';

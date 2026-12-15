@@ -25,7 +25,7 @@ import '../../support.dart';
 /// "Now" of every test: 2026-10-01 20:00 local time.
 final DateTime _now = DateTime(2026, 10, 1, 20);
 
-LiveRoom _room(String id, {String platform = 'douyu', String title = '', String nick = '', LiveStatus? status}) =>
+LiveRoom _room(String id, {String platform = 'douyin', String title = '', String nick = '', LiveStatus? status}) =>
     LiveRoom(
       platform: platform,
       roomId: id,
@@ -154,8 +154,8 @@ void main() {
     );
     await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
     await _settle(tester);
-    final first = tester.getTopLeft(find.byKey(const ValueKey('history-card-douyu:a')));
-    final second = tester.getTopLeft(find.byKey(const ValueKey('history-card-douyu:z')));
+    final first = tester.getTopLeft(find.byKey(const ValueKey('history-card-douyin:a')));
+    final second = tester.getTopLeft(find.byKey(const ValueKey('history-card-douyin:z')));
     expect(
       first.dy < second.dy || (first.dy - second.dy).abs() < .5 && first.dx < second.dx,
       isTrue,
@@ -184,8 +184,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(findWords('选择本页房间'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('follow-batch-source-pick-douyu:1')), findsOneWidget);
-    expect(find.byKey(const ValueKey('follow-batch-source-pick-douyu:2')), findsNothing);
+    expect(find.byKey(const ValueKey('follow-batch-source-pick-douyin:1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('follow-batch-source-pick-douyin:2')), findsNothing);
     await captureQaFrame(tester, 'issue321-history-batch-preview');
     expect(await tester.runAsync(h.services.store.follows.all), isEmpty);
     expect(h.loaded, isEmpty, reason: 'preview must not refresh details or start playback');
@@ -387,7 +387,7 @@ void main() {
     await tester.pump();
     await _settle(tester);
     Finder markOf(String id) => find.descendant(
-      of: find.byKey(ValueKey('history-card-${_room(id, platform: id == '1' ? 'bilibili' : 'douyu').identityKey}')),
+      of: find.byKey(ValueKey('history-card-${_room(id, platform: id == '1' ? 'bilibili' : 'douyin').identityKey}')),
       matching: find.byKey(const ValueKey('room-card-restriction')),
     );
     expect(find.descendant(of: markOf('1'), matching: find.text('轮播')), findsOneWidget);
@@ -725,7 +725,7 @@ void main() {
   test('card data: audience settings, restriction, platform name for a missing streamer', () async {
     await loadStrings();
     final room = LiveRoom(
-      platform: 'jdlive',
+      platform: 'douyin',
       roomId: '1',
       watching: '',
       cover: '//img.example.com/a.jpg',
@@ -736,11 +736,11 @@ void main() {
     );
     final data = const AudiencePolicy(preferRealOnline: false, realOnlinePlatforms: {}).cardOf(room);
     expect(data.title, '未命名直播间');
-    expect(data.anchorName, '京东直播');
+    expect(data.anchorName, '抖音');
     expect(data.coverUrl, 'https://img.example.com/a.jpg');
     expect(data.audience, const RoomAudience(kind: RoomAudienceKind.popularity, value: '1500'));
     expect(data.restrictionLabel, '付费');
-    final real = const AudiencePolicy(preferRealOnline: true, realOnlinePlatforms: {'jdlive'}).cardOf(room);
+    final real = const AudiencePolicy(preferRealOnline: true, realOnlinePlatforms: {'douyin'}).cardOf(room);
     expect(real.audience?.kind, RoomAudienceKind.onlineViewers);
     expect(readableAudience('15000'), '1.5万');
     expect(normalizeImageUrl('"null"'), '');
@@ -751,7 +751,7 @@ void main() {
     final result = await refreshHistoryRooms(
       [stored, _room('2')],
       maxConcurrent: 2,
-      load: siteHistoryLoader(SiteRegistry({'douyu': _Site.new})),
+      load: siteHistoryLoader(SiteRegistry({'douyin': _Site.new})),
     );
     expect(result.failed, 0);
     expect(result.skipped, 1);
@@ -794,12 +794,12 @@ void main() {
 /// A platform whose detail answers the room asked for.
 final class _Site extends LiveSite {
   @override
-  String get id => 'douyu';
+  String get id => 'douyin';
 
   @override
-  String get name => '斗鱼';
+  String get name => '抖音';
 
   @override
   Future<LiveRoom> getRoomDetail({required String roomId}) async =>
-      LiveRoom(platform: 'douyu', roomId: roomId, liveStatus: LiveStatus.offline);
+      LiveRoom(platform: 'douyin', roomId: roomId, liveStatus: LiveStatus.offline);
 }

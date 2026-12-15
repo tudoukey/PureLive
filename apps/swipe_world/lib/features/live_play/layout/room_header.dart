@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:live_core/live_core.dart';
 import 'package:live_record/live_record.dart';
 import 'package:live_ui/live_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -83,10 +82,9 @@ class _RoomHeaderState extends ConsumerState<RoomHeader> {
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller;
-    final iptv = controller.site.id == SiteIds.iptv;
     final recording = ref.watch(recordingProvider);
-    final task = iptv || recording == null || !recording.available ? null : recording.taskFor(controller.room);
-    final recordable = !iptv && (recording?.available ?? false);
+    final task = recording == null || !recording.available ? null : recording.taskFor(controller.room);
+    final recordable = recording?.available ?? false;
     return ListenableSelector<(bool, bool)>(
       listenable: controller,
       selector: () => (controller.isArchive, controller.archiveSelection?.room != null),
@@ -107,7 +105,7 @@ class _RoomHeaderState extends ConsumerState<RoomHeader> {
                 child: RoomTitle(
                   controller: controller,
                   onTap: widget.onDetails,
-                  showLiveTitle: widget.compactPortrait && !iptv,
+                  showLiveTitle: widget.compactPortrait,
                 ),
               ),
               // Rebuilt when the room changes identity, not for every chat
@@ -122,7 +120,7 @@ class _RoomHeaderState extends ConsumerState<RoomHeader> {
                     compact: compact,
                   ),
                 ),
-              if (!iptv && !widget.compactPortrait)
+              if (!widget.compactPortrait)
                 ListenableSelector<String>(
                   listenable: controller,
                   selector: () => controller.room.identityKey,

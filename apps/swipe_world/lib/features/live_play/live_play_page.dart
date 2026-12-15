@@ -26,7 +26,6 @@ import 'package:swipe_world/features/live_play/danmaku/chat_panel.dart';
 import 'package:swipe_world/features/live_play/danmaku/danmaku_settings_panel.dart';
 import 'package:swipe_world/features/live_play/danmaku/message_panel.dart';
 import 'package:swipe_world/features/live_play/danmaku/super_chat_panel.dart';
-import 'package:swipe_world/features/live_play/dialogs/iptv_guide.dart';
 import 'package:swipe_world/features/live_play/dialogs/playback_info_panel.dart';
 import 'package:swipe_world/features/live_play/dialogs/room_dialogs.dart';
 import 'package:swipe_world/features/live_play/dialogs/stream_dialogs.dart';
@@ -200,13 +199,6 @@ class _LivePlayPageState extends ConsumerState<LivePlayPage> with SingleTickerPr
   final RoomPanelController _panels = RoomPanelController();
   final FocusNode _roomKeys = FocusNode(debugLabel: 'room playback keys');
   final ReplayRemoteBinding _replayRemote = ReplayRemoteBinding();
-
-  /// Ticks when the IPTV guide should show the programme being watched
-  /// (U.2g c16: the picture's guide button, the replay mark).
-  final ValueNotifier<int> _guideReveal = ValueNotifier(0);
-
-  /// The IPTV guide's column is folded away (wide windows, U.2g c16).
-  bool _guideFolded = false;
 
   /// The local interaction in this room (U.2k).
   LocalRoomSession? _local;
@@ -499,7 +491,6 @@ class _LivePlayPageState extends ConsumerState<LivePlayPage> with SingleTickerPr
     _swipe.dispose();
     _switchGroup.dispose();
     _detectedPortrait.dispose();
-    _guideReveal.dispose();
     _local?.dispose();
     _local = null;
     _panels
@@ -604,15 +595,12 @@ class _LivePlayPageState extends ConsumerState<LivePlayPage> with SingleTickerPr
         session: _local!,
         child: RoomPanelScope(
           notifier: _panels,
-          child: IptvGuideScope(
-            reveal: _revealGuide,
-            // A room swiped to (U.2b2) builds its parts afresh.
-            child: KeyedSubtree(
-              key: ValueKey(_roomEpoch),
-              child: ListenableBuilder(
-                listenable: Listenable.merge([_orientation, _detectedPortrait]),
-                builder: (context, _) => _page(context, controller, settings),
-              ),
+          // A room swiped to (U.2b2) builds its parts afresh.
+          child: KeyedSubtree(
+            key: ValueKey(_roomEpoch),
+            child: ListenableBuilder(
+              listenable: Listenable.merge([_orientation, _detectedPortrait]),
+              builder: (context, _) => _page(context, controller, settings),
             ),
           ),
         ),

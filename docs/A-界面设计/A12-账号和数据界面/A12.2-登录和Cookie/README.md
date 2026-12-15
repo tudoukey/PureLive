@@ -27,7 +27,6 @@
 
 **各平台的差别**只在输入提示和说明（`*_cookie_page.dart:11-12`），见下表。
 
-**斗鱼**（`douyu_cookie_page.dart`、`douyu_cookie_controller.dart`）：说明换成三段（第 1 步、第 2 步、7 天时效）加一个下划线链接 `https://passport.douyu.com/`（`:71-126`）；Cookie 框下面多“LTP0（用于自动续期）”“dy_did（登录所属设备）”两个单行框（带标签和提示）和描边按钮“立即续期”（`Icons.refresh`）（`:29-62`）。粘贴含 LTP0 / dy_did 的 Cookie 自动填进两个框（`controller:31-50`）；保存时 passport Cookie 不覆盖已有的登录（`:84-115`），再弹一条会话说明（有效到几时、能不能自动续期，`:120-162`），和编辑器的 SnackBar 同时出现。
 
 **哔哩哔哩扫码**（`qr_login_page.dart`）：标题“哔哩哔哩账号登录”；说明横幅“请使用哔哩哔哩手机客户端扫描二维码登录”→ 28 → 居中最宽 440：分组卡片里白底二维码（宽 = 可用宽 − 64，限制在 140～180，内边距 12、圆角 12，`:72-90`、`bilibili_login_qr_code.dart`）→ 20 → 状态行（`qr_code_line`“请使用 哔哩哔哩 手机客户端扫码登录”，已扫描时主色底 `checkbox_circle_line`“已扫描，请在手机上确认登录”）。加载和核验是转圈 + 文字；失效、失败把二维码整个换成 `error_warning_line` 40 + 文字 +“刷新二维码 / 重试”（`:36-70`、`:183-215`）。3 秒轮询一次，连续失败退避，3 次后停（`qr_login_controller.dart:240-260`）。确认后先把 Cookie 存进设置再核验（`:286-290`），成功返回。
 
@@ -38,7 +37,6 @@
 | 平台 | v3 输入提示 | v3 说明 | 新设计 | 状态怎么判断（新） |
 |---|---|---|---|---|
 | 哔哩哔哩 | 没有 Cookie 页 | 扫码页说明“请使用哔哩哔哩手机客户端扫描二维码登录” | 没登录 → 扫码页；已登录点进 → 账号页（状态卡“已登录：名字”、重新核验、换 Cookie、退出）；Cookie 提示“粘贴哔哩哔哩 Cookie（需含 SESSDATA）”，保存前先核验 | 问平台 |
-| 斗鱼 | 粘贴斗鱼完整 Cookie（含 dy_auth） | 三段 + passport 链接 | 说明两段 + “打开 passport.douyu.com”；“续期”一组：LTP0、dy_did、立即续期、登录后强制续期（新） | 本机算会话、到期和能否续期 |
 | 虎牙 | 输入虎牙直播cookie | 登陆后,进入直播间,浏览器F12,复制…点击设置按钮即可设置虎牙直播cookie | 通用说明 +“打开虎牙网页” | 本机找账号 ID（yyuid） |
 | 抖音 | 输入抖音直播cookie | 同虎牙的旧说明 | 通用说明；保存前先核验 | 问平台（昵称） |
 | 快手 | 输入快手直播cookie | 同虎牙的旧说明 | 通用说明 | 只看是否保存 |
@@ -78,7 +76,6 @@
 | 图 | 内容 |
 |---|---|
 | [v3-cookie.jpg](v3-cookie.jpg)、[v4-cookie.jpg](v4-cookie.jpg)、[v4-cookie-n.jpg](v4-cookie-n.jpg) | Cookie 页（虎牙）：v3 / 新设计 / 按钮编号 |
-| [v3-douyu.jpg](v3-douyu.jpg)、[v4-douyu.jpg](v4-douyu.jpg)、[v4-douyu-n.jpg](v4-douyu-n.jpg) | 斗鱼 |
 | [v3-qr.jpg](v3-qr.jpg)、[v4-qr.jpg](v4-qr.jpg)、[v4-qr-n.jpg](v4-qr-n.jpg) | 哔哩哔哩扫码 |
 | [v3-web.jpg](v3-web.jpg) | 哔哩哔哩网页登录（新设计同 v3） |
 | [v3-sheet.jpg](v3-sheet.jpg)、[v4-sheet.jpg](v4-sheet.jpg) | 舍弃确认、保存提示、扫码各状态；新设计另有状态卡各种样子、输入出错、保存中、页内退出 |
@@ -107,7 +104,7 @@
 
 ## 按钮的作用和用法
 
-见对比页（编号 1～13，图 [v4-cookie-n.jpg](v4-cookie-n.jpg)、[v4-douyu-n.jpg](v4-douyu-n.jpg)、[v4-qr-n.jpg](v4-qr-n.jpg)）。
+见对比页（编号 1～13，图 [v4-cookie-n.jpg](v4-cookie-n.jpg)、[v4-qr-n.jpg](v4-qr-n.jpg)）。
 
 ## 各客户端
 
@@ -139,13 +136,10 @@
 | c1 | ✅ | 标题 `account_editor_title`“{name}账号”（`cookie_editor.dart:404`；3.x 都是“设置cookie”） |
 | c2 | ✅ | 状态卡 `AccountStatusCard`（`account_widgets.dart:20`，图标 32），文字和列表同一个 `accountStatus`（`platform_cookie_view.dart:137`）；没存时“未设置：粘贴登录后的 Cookie”；哔哩哔哩、抖音卡片右边“重新核验”（`platform_cookie_view.dart:149-152`，核验中不显示） |
 | c3 | ✅ | 通用说明 `cookie_tip`、提示 `cookie_hint`（`account_platforms.dart:76-79`）；哔哩哔哩、斗鱼、Twitch、SOOP 用各自的键（`:92-93`、`:100`、`:128-129`、`:137-138`）；“仅保存在本机”挪到页底说明 |
-| c4 | ✅ | 说明横幅 `AccountTipBanner`（`account_widgets.dart:99`）里“打开 xx 网页”，系统浏览器打开（`openAccountWebsite` `:166`）；斗鱼是“打开 passport.douyu.com”（`douyu_cookie_view.dart:19`） |
 | c5 | ✅ | “粘贴”“清空”两个描边小按钮（`cookie_editor.dart:334-338`）；去掉“Cookie:”前缀（`account_state.dart:255`）；不像 Cookie 时框变红、说明、不能保存（`cookie_editor.dart:229-230`，`looksLikeCookie` `account_state.dart:258`） |
 | c6 | ✅ | 没改动时保存变灰（`cookie_editor.dart:346`）；先核验再存（`platform_cookie_view.dart:95-124`，保存中“正在核验并保存…” `cookie_editor.dart:307`）；核验请求本身失败照存并提示“已保存，暂时无法核验账号”；一次一条提示 |
 | c7 | ✅（偏差 1） | 页内“退出登录”（`cookie_editor.dart:381`），确认用和列表同一个 `confirmSignOut`（`:244`）；清空后保存按退出处理（`:225-228`） |
 | c8 | ✅ | 说明横幅、“Cookie”分组、多行输入 3～7 行（`:83-84`）、48 高的保存按钮、舍弃确认“舍弃 Cookie 修改？”“继续编辑 / 舍弃”（`:274-283`，`PopScope` `:394`）；L1 A：已存的 Cookie 在框里照原文显示 |
-| c9 | ✅ | 斗鱼会话说明在状态卡（`account_state.dart:211`、`:224`）；“续期”一组：LTP0、dy_did 带标签的框、“立即续期”和一句说明（`douyu_cookie_view.dart:201-255`）；粘贴 passport Cookie 只取走 LTP0 / dy_did（`:72-79`），保存后框里是实际存下的登录 Cookie（`:93-115`） |
-| c10 | ✅ | “登录后强制续期”开关单独一张卡（`douyu_cookie_view.dart:257-261`，设置键 `douyuForceRenew`，`packages/live_store/lib/src/settings/settings.dart:117`，默认关） |
 | c11 | ✅ | 扫码页 `BilibiliQrLoginView`（`bilibili_qr_login.dart:183`）：没有重复的顶部说明；二维码 200，宽 ≥600 时 220（`:257-260`）；六种状态 `BilibiliQrPhase`（`:17`）盖在 `live_ui` 的 `QrCodeCard` 上（`_QrCard` `:309`），失效、失败的按钮在二维码中间；下面一行 `_QrMessage`（`:349`，已扫描时主色浅底） |
 | c12 | ✅ | “扫不了？”（`:274-300`）：网页登录只在 Android、iOS 且 `InAppWeb.available`（`:243-244`）；“填写 Cookie”进哔哩哔哩的 Cookie 页，返回回到扫码页（L2 A） |
 | c13 | ✅ | `_complete`（`:214-240`）：确认后先核验，平台说没登录不存；核验请求失败照存，提示“已保存，暂时无法核验账号” |
@@ -155,7 +149,6 @@
 - 根因（记录）：3.x 每个平台一个 `*_cookie_page.dart`、标题都写“设置cookie”，保存不核验、什么都不填也提示“已保存”，斗鱼的会话说明是一条和保存提示同时出现的提示条，扫码页的状态把二维码整个换掉导致位置跳动。
 - 偏差（记录“偏差和原因”，以现在的代码为准）：①页内退出确认当时照图写“退出虎牙？”，A07.9 收尾（`8f6a925b6`，2026-10-01）改成和列表同一个 `confirmSignOut`（3.x 文字），`confirmPageSignOut` 和 `account_sign_out_title`、`account_sign_out_message` 已删；②网页登录：设计写“v4 没有内置浏览器，先不显示”，实际 O03.1 已接入 `flutter_inappwebview`，所以手机上显示；没有内置浏览器时旧网页登录地址显示哔哩哔哩 Cookie 页加黄色提醒（`account_page.dart:39`、`platform_cookie_view.dart:140`）；③斗鱼到期时间沿用 `yyyy-MM-dd HH:mm`（设计图是示意的“10-08 21:30”）；④哔哩哔哩 Cookie 页去掉 v4 原来标题栏的“二维码登录”。
 - 后来的变化：`dc5abab12`（2026-10-01）二维码深色主题的定位点、提醒卡按钮靠左；`6d90f6649` 平台名统一成“SOOP”“网易CC”；`d2ec7bbfc` 网页登录存好 Cookie 后直接关闭（A09.8 修了共用浏览器的死循环后不再用 `maybePop`）；A02.1（`914784264`）二维码卡片挪到 `live_ui` 的 `QrCodeCard`、斗鱼和 Cookie 页改用共用设置行；A02.2（`fc5bcdd46`）确认框改用 `showAppConfirmDialog`。
-- 新文字：`account_status_none_hint`、`account_saving_verifying`、`account_qr_cannot_scan`、`account_qr_stopped`、`account_web_login_option`、`qr_scanned`、`qr_expired_hint`、`douyu_open_passport` 等（当时 10 条，其中 `account_sign_out_title`、`account_sign_out_message` 随收尾删掉）；改 16 条（`account_editor_title`、`account_saved_signed_in`“已保存，已登录：{name}”、`cookie_tip` 等，见记录）。没有新设置（`douyuForceRenew` 是 K01.1 的）。测试和截图只用假 Cookie（`SESSDATA=ok`、`yyuid=1234`）。
 
 **验证**
 

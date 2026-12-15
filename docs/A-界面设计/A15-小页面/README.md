@@ -10,7 +10,7 @@
 - 不包括（归哪里）：
   - 链接解析和取直链的逻辑在 [E04 链接解析和分享口令](../../E-直播平台/E04-链接解析和分享口令/README.md)；分享口令的识别在 O03.2；更新检查、下载、安装的逻辑和发布在 [Y02 更新通道](../../Y-发布和运营/Y02-更新通道/README.md)；页面的功能（模块重构时的入口、动作）在 [I08 小页面](../../I-浏览和发现/I08-小页面/README.md)。
   - 启动时的“发现新版本”对话框、下载进度对话框、选下载目录（`update_prompt.dart`、`update_download.dart`、`download_directory_dialog.dart`）在 [A06.3 全局弹窗](../A06-首页和全局/A06.3-全局弹窗/README.md)（这里的下载直接调用它）；首页里工具箱（`HomeAction.openLink`）、关于（更多菜单）的入口在 [A06](../A06-首页和全局/README.md)；页面标题居中还是靠左（D-011）在 A02.1。
-  - 电视的关于和检查更新在 [A17.9](../A17-电视界面/A17.9-电视设置/README.md)；电视的链接放映在 [A17.5](../A17-电视界面/A17.5-电视网络电视和影片/README.md)（要用这里的 `SupportedPlatformsCard` / `linkPlatforms`）。
+  - 电视的关于和检查更新在 [A17.9](../A17-电视界面/A17.9-电视设置/README.md)；电视的链接放映在 [A17.5](../A17-电视界面/A17.5-电视链接放映/README.md)（要用这里的 `SupportedPlatformsCard` / `linkPlatforms`）。
 
 ## 现状：做到哪、怎么工作的
 
@@ -20,7 +20,7 @@
   - **版本更新**：右上角刷新；检查中、失败（`AppStatusView` + “重试”）、结果三种；状态卡写“发现新版本 / 已是最新版本”、已安装和最新版本号、预发布标记；“下载文件 · Android”列出本平台的包，每行“ARM64 (64位) · 大小 [本机]”和右边“下载并安装”（先试最快的源，失败换下一个，用 A06.3 的下载对话框）；“选择下载源（N 个）”点开才显示各下载源按钮，点一个出对话框（“ARM64 (64位) · 下载源 3”、文件名、地址，“在应用内下载”“在浏览器中下载”“复制链接”）；没有本平台的包（iOS）时说明并给“打开发布页面”；下面是更新日志（Markdown）。
   - **版本历史**：列表是一张卡片，每行“版本 · 发布于 日期”和“最新”“当前”标签，懒加载；页面宽 ≥840 且字体放大不超过 1.5 倍时左右分栏（左 320），横屏手机 852 也是分栏；窄时点一行出详情对话框。详情头部一行（头像、版本、日期、打开发布页面、✕），日志和文件单独滚动；返回键、Esc、点外面关。文件卡片有“复制链接”和“下载”，下载先确认“是否下载“…apk”（38.6 MB）？下载完成后会打开安装。”，确认后在应用内下载（3.x 的做法）。
 - **内部怎么工作**：
-  - 工具箱：`ToolboxPage`（`apps/swipe_world/lib/features/toolbox/toolbox_page.dart:35`）持有 `ToolboxController`（`features/toolbox/toolbox_actions.dart:45`）；`jump`（`:99`）、`directLink`（`:108`）都走 `_run`（`:155`：一次只做一件、`CancelToken` 取消、错误按动作和原因给提示 `:175`），链接先经 `_resolve`（`:194`：先认分享口令 `:196`、下线平台的链接 `:201`、再用 `LinkParser`）；平台列表 `linkPlatforms`（`apps/swipe_world/lib/shared/links/supported_platforms.dart:12`）按已注册、实现了链接规则（`LiveSiteLinks`）的平台算，去掉网络电视（`:12-15`）。剪贴板经 `toolboxClipboardProvider`（`toolbox_page.dart:14`），测试里可替换。
+  - 工具箱：`ToolboxPage`（`apps/swipe_world/lib/features/toolbox/toolbox_page.dart:35`）持有 `ToolboxController`（`features/toolbox/toolbox_actions.dart:45`）；`jump`（`:99`）、`directLink`（`:108`）都走 `_run`（`:155`：一次只做一件、`CancelToken` 取消、错误按动作和原因给提示 `:175`），链接先经 `_resolve`（`:194`：先认分享口令 `:196`、下线平台的链接 `:201`、再用 `LinkParser`）；平台列表 `linkPlatforms`（`apps/swipe_world/lib/shared/links/supported_platforms.dart:12`）按已注册、实现了链接规则（`LiveSiteLinks`）的平台算（`:12-15`）。剪贴板经 `toolboxClipboardProvider`（`toolbox_page.dart:14`），测试里可替换。
   - 版本：`UpdateFeed`（`features/version/update_feed.dart:316`，`updateFeedProvider` `:369`）读仓库的 `assets/version.json` 和 GitHub 发布（3.x 已装的应用也读这份，格式不能改）；`UpdateInfo.isNewer`（`:88`）只比版本号（`isNewerVersion`，`features/version/app_version.dart:34`），构建号不参与（Y02.1）。启动检查和版本页检查都经 `noteCheckedUpdate`（`update_feed.dart:23`）记进 `foundUpdate`（`:20`），关于页用 `ValueListenableBuilder` 读它（`about_page.dart:138`）。本平台的包由 `platformPackages`（`version_page.dart:22`）挑、`nativePackageTitle`（`:49`，按 `Abi.current()`）标“本机”；下载源 `downloadSources`（`update_feed.dart:296`，GitHub 原址加镜像前缀 `:273`）。
   - 路由：`RoutePath.kAbout`、`kVersionHistory` 都由 `AboutPage`（`about_page.dart:18`）接，`kVersionHistory` 转给 `VersionPage`（`:27`）；`kVersionPage` 直接是 `VersionPage`（`routes/app_router.dart:77`），按路由分成 `UpdateView` 和 `ReleaseHistoryView`。版本历史放在 `features/version/`，因为它的下载要用 `showUpdateDownload`，放在 `about` 里就多一条跨功能引用（门禁不允许）。
 - **完成度**（和 3.x 对照）：

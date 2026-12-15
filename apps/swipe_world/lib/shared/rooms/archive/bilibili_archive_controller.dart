@@ -6,7 +6,7 @@ import 'package:live_media/live_media.dart';
 import 'package:live_net/live_net.dart';
 import 'package:live_player/live_player.dart';
 import 'package:live_vod/live_vod.dart';
-import 'package:swipe_world/shared/rooms/archive/huya_archive_controller.dart';
+import 'package:swipe_world/shared/rooms/archive/archive_progress.dart';
 import 'package:swipe_world/shared/rooms/archive_playback.dart';
 
 /// A single native Bilibili part; ids keep per-part local resume positions apart.
@@ -61,7 +61,7 @@ final class BilibiliArchiveController extends ArchivePlaybackController {
   final PlaybackSession session;
 
   /// Local ids and positions only.
-  final HuyaArchiveProgress progress;
+  final ArchiveProgress progress;
 
   /// Shared playback volume preference.
   final double initialVolume;

@@ -1,5 +1,3 @@
-import 'package:live_vod/src/douyu/models.dart';
-import 'package:live_vod/src/huya/replay.dart';
 import 'package:live_vod/src/models.dart';
 import 'package:meta/meta.dart';
 
@@ -48,30 +46,6 @@ final class CatalogVideo {
     video: v,
     cover: v.cover,
     author: v.owner.name,
-    duration: v.duration,
-    publishedAt: v.publishedAt,
-  );
-
-  /// A Huya ordinary video, using the same permitted rendition resolver.
-  factory huya(HuyaArchiveVideo v) => CatalogVideo(
-    site: 'huya',
-    id: v.id,
-    title: v.title,
-    video: v,
-    cover: v.cover,
-    author: v.authorName,
-    duration: v.duration,
-    publishedAt: DateTime.tryParse(v.date),
-  );
-
-  /// A Douyu ordinary video. Its hash id is retained exactly.
-  factory douyu(DouyuVodVideo v) => CatalogVideo(
-    site: 'douyu',
-    id: v.id,
-    title: v.title,
-    video: v,
-    cover: v.cover,
-    author: v.authorName,
     duration: v.duration,
     publishedAt: v.publishedAt,
   );

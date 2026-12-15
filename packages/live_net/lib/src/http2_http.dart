@@ -12,9 +12,9 @@ import 'package:live_net/src/response.dart';
 import 'package:live_net/src/streamed_response.dart';
 import 'package:live_net/src/transport_failure.dart';
 
-/// HTTP/2 over TLS for hosts that refuse HTTP/1.1 (Kick's API answers
-/// "Request blocked by security policy." to every HTTP/1.1 client since
-/// 2026-10, `dart:io` and Android's `HttpURLConnection` alike).
+/// HTTP/2 over TLS for hosts that refuse HTTP/1.1 (an API answering
+/// "Request blocked by security policy." to every HTTP/1.1 client,
+/// `dart:io` and Android's `HttpURLConnection` alike).
 ///
 /// One connection per request, through the request's [proxy] route (an
 /// HTTP proxy is asked for a `CONNECT` tunnel first). Bodies are read

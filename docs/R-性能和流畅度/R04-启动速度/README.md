@@ -18,7 +18,7 @@
 - 用户看得到的：点图标 → 系统启动画面（应用图标）→ 应用的启动页（图标和“欢迎使用”0.4 秒淡入放大、进度条，停 1 秒，`showSplashPage` 默认开）→ 首页（热门）→ 第一页房间。启动页可以点一下或按任意键跳过；设置里能关掉启动页（直接进首页）。
 - 启动路径（冷启动，按代码顺序）：
   1. `main`（`main.dart:22-28`）：装错误处理和应用日志；`_launch` → `launchOrExplain(_prepare)`（失败时显示原因、“重试”“导出日志”，不卡在启动画面）。
-  2. `AppBootstrap.start`（`bootstrap.dart:98-137`）：`WidgetsFlutterBinding.ensureInitialized`；按 `/proc/meminfo` 设图片缓存（`:100-103`，同步读一个小文件）；`await TvDevice.detect()`（`app/ui_mode.dart`，问一次原生“是不是电视”）；解析命令行、`resolveDataRoot`；`await LiveStore.open`（打开数据库，`packages/live_store/lib/src/live_store.dart:100`）；主窗口：`await legacyHiveFiles()` + `await LegacyMigration.importHiveFiles`（`legacy_import.dart:137`：按“路径 | 大小 | 修改时间”的指纹记账，导入过的只 `stat` 一下就跳过）、`await LegacyIptvMigration.importDatabases`；然后 `wire`（`:142-249`：HTTP 客户端、代理、Cookie、平台登记、弹幕登记、录制、`MediaOpener`；后台启动关注迁移、虎牙 UA、网络电视自动同步 3 秒后、录制）。
+  2. `AppBootstrap.start`（`bootstrap.dart:98-137`）：`WidgetsFlutterBinding.ensureInitialized`；按 `/proc/meminfo` 设图片缓存（`:100-103`，同步读一个小文件）；`await TvDevice.detect`（`app/ui_mode.dart`，问一次原生“是不是电视”）；解析命令行、`resolveDataRoot`；`await LiveStore.open`（打开数据库，`packages/live_store/lib/src/live_store.dart:100`）；主窗口：`await legacyHiveFiles` + `await LegacyMigration.importHiveFiles`（`legacy_import.dart:137`：按“路径 | 大小 | 修改时间”的指纹记账，导入过的只 `stat` 一下就跳过）；然后 `wire`（`:142-249`：HTTP 客户端、代理、Cookie、平台登记、弹幕登记、录制、`MediaOpener`；后台启动关注迁移 UA、录制）。
   3. `_finish`（`main.dart:83-114`）：`installPluginHooks`；`await AppLog.instance.attach`（打开日志文件）；`await AppStrings.load`（读语言 JSON）；`await fonts.restore`（注册用户选的应用字体和弹幕字体，可能从 3.x 的字体目录拿）；`await DesktopShell.start`（电脑上的窗口，手机上基本是空的）。
   4. `runApp(ProviderScope(SwipeWorldApp))`（`main.dart:42-51`）→ 第一帧 → `addPostFrameCallback` 里 `AppStartup.start`（`app.dart:96-97`、`startup.dart:69-91`）：自动退出计时、定时刷新封面、本地网络权限、刷新显示模式、打码昵称清理一次、**关注的第一次检查**（网络）、1 秒后检查哔哩哔哩登录和 3.x 迁移提示。
   5. 启动页（`splash_page.dart`）：停 1 秒（`:33`），离开前最多等关注的第一次检查 350 毫秒（`startup.dart:21`，`splash_page.dart:79`）；然后换成首页。
@@ -30,7 +30,7 @@
 | 文件 | 职责 |
 |---|---|
 | `apps/swipe_world/lib/main.dart`（114 行） | `main`（`:22`）、`_launch`（`:33`）、`_exportLog`（`:58`）、`_prepare`（`:69`）、`_finish`（`:83`，日志、语言、字体、桌面窗口） |
-| `apps/swipe_world/lib/app/bootstrap.dart`（273） | `AppBootstrap.start`（`:98`：图片缓存、电视检测、数据目录、打开数据库、3.x 导入）、`wire`（`:142`：建服务、后台任务）、`iptvSyncDelay` 3 秒（`:95`）、`_warmUp`（虎牙 UA） |
+| `apps/swipe_world/lib/app/bootstrap.dart`（273） | `AppBootstrap.start`（`:98`：图片缓存、电视检测、数据目录、打开数据库、3.x 导入）、`wire`（`:142`：建服务、后台任务）、`_warmUp` |
 | `apps/swipe_world/lib/app/launch_failure.dart` | `launchOrExplain`：第一帧前失败时显示原因、重试、导出日志 |
 | `apps/swipe_world/lib/app/app.dart`（302） | `SwipeWorldApp`；第一帧后 `AppStartup.start`（`:96-97`）；刷新率控制器（`:66`） |
 | `apps/swipe_world/lib/app/startup.dart`（131） | `splashFollowWait` 350 毫秒（`:21`）、`bilibiliCheckDelay` 1 秒（`:25`）、`AppStartup`（`:55`，`start` `:69`） |
@@ -52,7 +52,7 @@
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
 | 没有任何启动时间的数字（3.x、4.x 都没测） | — | specs/UI.md 9.4 的目标没判定 | R04.1 |
-| 第一帧前顺序 `await` 的步骤多：电视检测、数据库、3.x 导入的指纹检查、网络电视导入、日志文件、语言、字体 | `bootstrap.dart:98-137`、`main.dart:83-114` | 每一步都推迟第一帧（量级待测） | R04.1 阶段 1 打点后决定哪些能并行或挪到第一帧后 |
+| 第一帧前顺序 `await` 的步骤多：电视检测、数据库、3.x 导入的指纹检查、日志文件、语言、字体 | `bootstrap.dart:98-137`、`main.dart:83-114` | 每一步都推迟第一帧（量级待测） | R04.1 阶段 1 打点后决定哪些能并行或挪到第一帧后 |
 | 启动页固定停 1 秒（照 3.x），“首页可用”至少多 1 秒 | `splash_page.dart:33` | 默认开着启动页的用户每次多等 1 秒 | 3.x 行为，A06.4 确认过；要不要“首页准备好就离开”需要维护者或用户决定，不在 R04.1 里擅自改 |
 | 没有 `reportFullyDrawn`：系统不知道应用什么时候“可用”，`am start -W` 只给到第一帧（启动画面） | `MainActivity.kt` | 没法用系统工具量“首页可用” | R04.1 c1 |
 

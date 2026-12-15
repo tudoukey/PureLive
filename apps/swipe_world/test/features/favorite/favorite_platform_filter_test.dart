@@ -22,7 +22,7 @@ import 'package:swipe_world/tv/widgets/tv_tabs.dart';
 import '../../qa_capture.dart';
 import '../../support.dart';
 
-const _ids = ['douyu', 'huya', 'bilibili', 'twitch', 'youtube', 'kick'];
+const _ids = ['douyin', 'missevan', 'bilibili', 'twitch', 'youtube'];
 
 final class _Site extends LiveSite {
   new(this.id);
@@ -42,8 +42,8 @@ LiveRoom _room(String id) => LiveRoom(
   platform: id,
   roomId: id,
   nick: '主播 $id',
-  title: id == 'douyu' || id == 'youtube' ? 'keep' : 'other',
-  liveStatus: id == 'bilibili' || id == 'kick' ? LiveStatus.offline : LiveStatus.live,
+  title: id == 'douyin' || id == 'youtube' ? 'keep' : 'other',
+  liveStatus: id == 'bilibili' ? LiveStatus.offline : LiveStatus.live,
 );
 Future<void> _settle(WidgetTester tester) async {
   await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
@@ -84,7 +84,7 @@ Future<({AppServices services, FavoriteController controller, List<_Site> sites,
     }
     tag = (await services.store.tags.add('筛选标签'))!;
     if (!empty) {
-      for (final id in ['douyu', 'youtube']) {
+      for (final id in ['douyin', 'youtube']) {
         await services.store.tags.setTagsOf(_room(id), [tag.id]);
       }
     }
@@ -142,16 +142,16 @@ void main() {
     expect(f.controller.platforms, [allPlatforms, ..._ids]);
     await tester.runAsync(() => f.services.store.roomListPreferences.setHideEmptyFavoritePlatforms(true));
     await _settle(tester);
-    expect(f.controller.platforms, [allPlatforms, 'douyu', 'huya', 'twitch', 'youtube']);
+    expect(f.controller.platforms, [allPlatforms, 'douyin', 'missevan', 'twitch', 'youtube']);
     f.controller.selectTag(f.tag.id);
     await tester.pumpAndSettle();
-    expect(f.controller.platforms, [allPlatforms, 'douyu', 'youtube']);
+    expect(f.controller.platforms, [allPlatforms, 'douyin', 'youtube']);
     await tester.runAsync(() => f.services.store.roomListPreferences.setHideEmptyFavoritePlatforms(false));
     await _settle(tester);
     expect(f.controller.tagId, f.tag.id, reason: 'hiding never changes the existing tag selection');
     await tester.tap(find.byKey(const ValueKey('favorite-all-platforms')).hitTestable());
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('favorite-platform-huya')).hitTestable());
+    await tester.tap(find.byKey(const ValueKey('favorite-platform-missevan')).hitTestable());
     await tester.pumpAndSettle();
     expect(f.controller.tagId, allTags, reason: 'explicit platform choice retains the existing legacy reset');
     expect(f.controller.platforms, [allPlatforms, ..._ids]);
@@ -160,11 +160,11 @@ void main() {
     await tester.runAsync(() => f.services.store.roomListPreferences.setHideEmptyFavoritePlatforms(true));
     await _settle(tester);
     expect(f.controller.tagId, f.tag.id);
-    expect(f.controller.platform, 'huya');
-    expect(f.controller.platforms, [allPlatforms, 'douyu', 'huya', 'youtube']);
+    expect(f.controller.platform, 'missevan');
+    expect(f.controller.platforms, [allPlatforms, 'douyin', 'missevan', 'youtube']);
     f.controller.selectView('keep');
     await tester.pumpAndSettle();
-    expect(f.controller.platforms, [allPlatforms, 'douyu', 'huya', 'youtube']);
+    expect(f.controller.platforms, [allPlatforms, 'douyin', 'missevan', 'youtube']);
     expect(f.controller.viewId, 'keep');
     f.controller.selectPlatform(allPlatforms);
     f.controller.selectGroup(FollowGroup.replay);
@@ -191,7 +191,7 @@ void main() {
       await tester.tap(opener.hitTestable());
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('favorite-platform-settings')), findsNothing);
-      final target = find.byKey(const ValueKey('favorite-platform-kick'));
+      final target = find.byKey(const ValueKey('favorite-platform-bilibili'));
       await tester.scrollUntilVisible(
         target,
         100,
@@ -204,13 +204,13 @@ void main() {
       await captureQaFrame(tester, 'issue333-$name-picker');
       await tester.tap(target.hitTestable());
       await tester.pumpAndSettle();
-      expect(f.controller.platform, 'kick');
+      expect(f.controller.platform, 'bilibili');
       expect(f.controller.group, FollowGroup.live);
       expect(f.controller.viewId, 'keep');
       await tester.runAsync(() => f.services.store.roomListPreferences.setHideEmptyFavoritePlatforms(true));
       await _settle(tester);
-      expect(f.controller.platforms, [allPlatforms, 'douyu', 'youtube', 'kick']);
-      expect(f.controller.platform, 'kick');
+      expect(f.controller.platforms, [allPlatforms, 'douyin', 'bilibili', 'youtube']);
+      expect(f.controller.platform, 'bilibili');
       await captureQaFrame(tester, 'issue333-$name-current-zero');
       _noRequests(f.sites);
       expect(tester.takeException(), isNull);
@@ -234,19 +234,19 @@ void main() {
       await _press(tester, LogicalKeyboardKey.enter);
       await _press(tester, LogicalKeyboardKey.arrowDown);
       await _press(tester, LogicalKeyboardKey.arrowDown);
-      expect(_node(tester, find.byKey(const ValueKey('tv-platform-panel-kick'))).hasFocus, isTrue);
+      expect(_node(tester, find.byKey(const ValueKey('tv-platform-panel-youtube'))).hasFocus, isTrue);
       await captureQaFrame(tester, 'issue333-tv-picker-dpad-last');
       await _press(tester, LogicalKeyboardKey.enter);
       expect(_node(tester, opener).hasPrimaryFocus, isTrue);
       final platformTabs = tester
           .widgetList<TvTabBar>(find.byType(TvTabBar))
-          .where((bar) => bar.tabs.any((tab) => tab.id == 'kick'))
+          .where((bar) => bar.tabs.any((tab) => tab.id == 'youtube'))
           .single;
-      expect(platformTabs.tabs[platformTabs.selected].id, 'kick');
+      expect(platformTabs.tabs[platformTabs.selected].id, 'youtube');
       await tester.runAsync(() => f.services.store.roomListPreferences.setHideEmptyFavoritePlatforms(true));
       await _settle(tester);
       await _press(tester, LogicalKeyboardKey.enter);
-      expect(tester.widget<TvButton>(find.byKey(const ValueKey('tv-platform-panel-kick'))).selected, isTrue);
+      expect(tester.widget<TvButton>(find.byKey(const ValueKey('tv-platform-panel-youtube'))).selected, isTrue);
       expect(find.byKey(const ValueKey('tv-platform-panel-bilibili')), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -257,8 +257,8 @@ void main() {
       _node(tester, opener).requestFocus();
       await tester.pumpAndSettle();
       await _press(tester, LogicalKeyboardKey.enter);
-      expect(find.byKey(const ValueKey('tv-platform-panel-huya')), findsNothing);
-      expect(find.byKey(const ValueKey('tv-platform-panel-kick')), findsOneWidget);
+      expect(find.byKey(const ValueKey('tv-platform-panel-missevan')), findsNothing);
+      expect(find.byKey(const ValueKey('tv-platform-panel-youtube')), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       _node(tester, find.byKey(const ValueKey('tv-tab-replay'))).requestFocus();
@@ -268,9 +268,9 @@ void main() {
       await tester.pumpAndSettle();
       await _press(tester, LogicalKeyboardKey.enter);
       expect(find.byKey(const ValueKey('tv-platform-panel-all')), findsOneWidget);
-      expect(find.byKey(const ValueKey('tv-platform-panel-kick')), findsOneWidget);
-      expect(find.byKey(const ValueKey('tv-platform-panel-douyu')), findsNothing);
-      expect(tester.widget<TvButton>(find.byKey(const ValueKey('tv-platform-panel-kick'))).selected, isTrue);
+      expect(find.byKey(const ValueKey('tv-platform-panel-youtube')), findsOneWidget);
+      expect(find.byKey(const ValueKey('tv-platform-panel-douyin')), findsNothing);
+      expect(tester.widget<TvButton>(find.byKey(const ValueKey('tv-platform-panel-youtube'))).selected, isTrue);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tester.runAsync(() async {
@@ -323,11 +323,11 @@ void main() {
     await tester.runAsync(loadStrings);
     await tester.pumpWidget(
       const MaterialApp(
-        home: Scaffold(body: PlatformPicker(ids: ['douyu'], current: 0)),
+        home: Scaffold(body: PlatformPicker(ids: ['douyin'], current: 0)),
       ),
     );
     expect(find.byKey(const ValueKey('popular-platform-picker')), findsOneWidget);
     expect(find.byKey(const ValueKey('popular-platform-settings')), findsOneWidget);
-    expect(find.byKey(const ValueKey('popular-platform-douyu')), findsOneWidget);
+    expect(find.byKey(const ValueKey('popular-platform-douyin')), findsOneWidget);
   });
 }

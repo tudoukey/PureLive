@@ -7,8 +7,6 @@ import 'package:swipe_world/app/app_log.dart';
 import 'package:swipe_world/app/services.dart';
 import 'package:swipe_world/features/backup/backup_page.dart';
 import 'package:swipe_world/features/backup/log_page.dart';
-import 'package:swipe_world/features/iptv/iptv_data.dart';
-import 'package:swipe_world/features/iptv/iptv_page.dart';
 import 'package:swipe_world/features/live_play/local_interaction/local_interaction_settings_page.dart';
 import 'package:swipe_world/features/record_settings/record_settings_page.dart';
 import 'package:swipe_world/features/remote_receiver/playback_remote_page.dart';
@@ -32,7 +30,6 @@ Future<void> _open(WidgetTester tester, SettingsSection section) async {
 
 void main() {
   final destinations = [
-    (SettingsSection.iptv, IptvPage, RoutePath.kIptv),
     (SettingsSection.recording, RecordSettingsPage, RoutePath.kRecordSettings),
     (SettingsSection.localInteraction, LocalInteractionSettingsPage, RoutePath.kLocalInteraction),
     (SettingsSection.backup, BackupPage, RoutePath.kBackup),
@@ -52,7 +49,6 @@ void main() {
           height: 1400,
           overrides: [
             backupDefaultFolderProvider.overrideWithValue(() async => directory),
-            iptvImporterProvider.overrideWithValue(null),
             recordingProvider.overrideWithValue(null),
           ],
         );
@@ -73,7 +69,7 @@ void main() {
         );
         // Their unavailable-service shells are intentional here. The real
         // content geometry is covered by each page's backend fixture tests.
-        if (section == SettingsSection.iptv || section == SettingsSection.recording) return;
+        if (section == SettingsSection.recording) return;
         final Finder content;
         if (section == SettingsSection.localInteraction) {
           content = find

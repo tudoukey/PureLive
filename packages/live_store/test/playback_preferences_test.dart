@@ -47,7 +47,7 @@ void main() {
   test('concurrent cells serialize room and field updates, and independent reset preserves other choices', () async {
     final store = await memoryStore();
     addTearDown(store.close);
-    final other = LiveRoom(platform: 'huya', roomId: '2');
+    final other = LiveRoom(platform: 'youtube', roomId: '2');
     await Future.wait([
       store.playbackPreferences.rememberQuality(_room, _quality),
       store.playbackPreferences.rememberLine(_room, _line),
@@ -78,10 +78,10 @@ void main() {
     expect(store.settings.get(Settings.preferResolution), '原画');
   });
 
-  test('private IPTV identities, request data, URL and headers never persist as preference plaintext', () async {
+  test('private URL identities, request data, URL and headers never persist as preference plaintext', () async {
     final store = await memoryStore();
     addTearDown(store.close);
-    final room = LiveRoom(platform: 'iptv', roomId: 'https://private.example/watch?token=room-secret-marker');
+    final room = LiveRoom(platform: 'bilibili', roomId: 'https://private.example/watch?token=room-secret-marker');
     await store.playbackPreferences.rememberQuality(room, _quality);
     await store.playbackPreferences.rememberLine(room, _line);
     final raw = jsonEncode(
@@ -125,7 +125,7 @@ void main() {
         await second.close();
         folder.deleteSync(recursive: true);
       });
-      final other = LiveRoom(platform: 'huya', roomId: 'other');
+      final other = LiveRoom(platform: 'youtube', roomId: 'other');
       final firstToken = first.playbackPreferences.capture(_room, quality: true);
       await second.playbackPreferences.rememberQuality(other, _quality);
       await first.playbackPreferences.rememberQuality(_room, _quality, token: firstToken);

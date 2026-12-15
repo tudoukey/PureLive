@@ -357,10 +357,8 @@ void main() {
       await _close(tester, room);
     });
 
-    testWidgets('D07.2: CHZZK, YouTube and the other new ones have super chats; empty, they say "会显示在这里"', (
-      tester,
-    ) async {
-      for (final id in [SiteIds.chzzk, SiteIds.youtube, SiteIds.kick, SiteIds.sixRoom]) {
+    testWidgets('D07.2: Bilibili, Missevan and YouTube have super chats; empty, they say "会显示在这里"', (tester) async {
+      for (final id in [SiteIds.bilibili, SiteIds.missevan, SiteIds.youtube]) {
         final room = await _pump(tester, site: FakeSite(liveRoom())..siteId = id);
         await tester.tap(_in('live-play-tabs', find.text('醒目留言')));
         await tester.pumpAndSettle();

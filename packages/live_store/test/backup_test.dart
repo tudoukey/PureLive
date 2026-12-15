@@ -30,13 +30,13 @@ Map<String, Object?> v3Backup({bool sensitive = false}) => {
   'favorite': {
     'shieldList': ['剧透'],
     'blockedDanmakuUsers': <String>[],
-    'hotAreasList': ['douyu', 'bilibili'],
-    'preferPlatform': 'douyu',
-    'favoriteRooms': [v3Room('douyu', '5526219', nick: 'D'), v3Room('douyu', 'null')],
+    'hotAreasList': ['twitch', 'bilibili'],
+    'preferPlatform': 'twitch',
+    'favoriteRooms': [v3Room('twitch', '5526219', nick: 'D'), v3Room('twitch', 'null')],
     'favoriteAreas': <Object?>[],
   },
   'history': {
-    'historyRooms': [v3Room('huya', '1', lastWatchedAt: 10)],
+    'historyRooms': [v3Room('youtube', '1', lastWatchedAt: 10)],
     'historyLimit': 50,
   },
   'tags': {
@@ -44,10 +44,10 @@ Map<String, Object?> v3Backup({bool sensitive = false}) => {
       {'id': 't1', 'name': 'A', 'description': '', 'order': 0},
     ],
     'roomTagsMap': {
-      'douyu:5526219': ['t1'],
+      'twitch:5526219': ['t1'],
     },
   },
-  if (sensitive) 'cookie': {'douyuCookie': 'dy_auth=1', 'bilibiliCookie': '', 'bilibiliUid': 7},
+  if (sensitive) 'cookie': {'twitchCookie': 'auth-token=1', 'bilibiliCookie': '', 'bilibiliUid': 7},
   if (sensitive)
     'webdav': {
       'currentWebDavConfig': '',
@@ -80,13 +80,13 @@ void main() {
     expect(s.get(Settings.pageShowGotoButton), isFalse);
     expect(s.get(Settings.pageSizeOptions), '10,20');
     expect(s.get(Settings.windowsPipDisplayId), 'd1');
-    expect(s.get(Settings.hotAreasList), ['douyu', 'bilibili']);
-    expect(s.get(Settings.preferPlatform), 'douyu');
+    expect(s.get(Settings.hotAreasList), ['twitch', 'bilibili']);
+    expect(s.get(Settings.preferPlatform), 'twitch');
     expect([for (final r in await store.follows.all()) r.roomId], ['5526219']);
     expect([for (final r in await store.history.all()) r.lastWatchedAt], [10]);
-    expect(await store.tags.tagsOf(LiveRoom(platform: 'douyu', roomId: '5526219')), ['t1']);
+    expect(await store.tags.tagsOf(LiveRoom(platform: 'twitch', roomId: '5526219')), ['t1']);
     expect(await store.blockLists.list(BlockKind.keyword), ['剧透']);
-    expect(store.secrets.cookieFor('douyu'), 'dy_auth=1');
+    expect(store.secrets.cookieFor('twitch'), 'auth-token=1');
     expect(store.secrets.cookieFor('bilibili'), isNull);
     expect((await store.webdav.all()).single.password, 'pw');
   });
@@ -138,8 +138,8 @@ void main() {
     await BackupService(other).restoreAll(full);
     expect(other.settings.get(Settings.preferredVideoCodec), 'auto');
     expect(other.settings.get(Settings.themeMode), 'Dark');
-    expect(other.secrets.cookieFor('douyu'), 'dy_auth=1');
-    expect(await other.tags.tagsOf(LiveRoom(platform: 'douyu', roomId: '5526219')), ['t1']);
+    expect(other.secrets.cookieFor('twitch'), 'auth-token=1');
+    expect(await other.tags.tagsOf(LiveRoom(platform: 'twitch', roomId: '5526219')), ['t1']);
     await other.close();
   });
 
@@ -194,11 +194,11 @@ void main() {
   });
 
   test('follows-only files keep real follow dates without exporting preferences (3.x backup_roundtrip_test)', () async {
-    final room = LiveRoom(platform: 'douyu', roomId: '1');
+    final room = LiveRoom(platform: 'twitch', roomId: '1');
     await store.follows.add(room);
     await store.settings.set(Settings.hideDanmaku, true);
     await store.roomListPreferences.setOrder(RoomListSurface.favorites, RoomListOrder.nameAscending);
-    await store.secrets.setCookie('douyu', 'fixture-cookie');
+    await store.secrets.setCookie('twitch', 'fixture-cookie');
     final dates = await store.roomListPreferences.followedAt();
     final preferences = (await store.roomListPreferences.read()).toJson();
     expect(dates[room.identityKey], isPositive);
@@ -221,11 +221,11 @@ void main() {
     expect(await store.roomListPreferences.followedAt(), dates);
     expect((await store.roomListPreferences.read()).toJson(), preferences);
     expect(store.settings.get(Settings.hideDanmaku), isTrue);
-    expect(store.secrets.cookieFor('douyu'), 'fixture-cookie');
+    expect(store.secrets.cookieFor('twitch'), 'fixture-cookie');
     await backup.restoreFollows({
       'backupVersion': 3,
       'favorite': {
-        'favoriteRooms': [v3Room('douyu', '1')],
+        'favoriteRooms': [v3Room('twitch', '1')],
       },
     });
     expect(
@@ -235,7 +235,7 @@ void main() {
     );
     expect((await store.roomListPreferences.read()).toJson(), preferences);
     await backup.restoreFollows({
-      'favoriteRooms': [jsonEncode(v3Room('huya', '9'))],
+      'favoriteRooms': [jsonEncode(v3Room('youtube', '9'))],
     });
     expect([for (final r in await store.follows.all()) r.roomId], ['9']);
     expect(await store.roomListPreferences.followedAt(), isEmpty, reason: 'legacy imports never invent follow dates');

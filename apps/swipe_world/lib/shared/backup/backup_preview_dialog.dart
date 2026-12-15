@@ -93,8 +93,8 @@ Future<({Set<SyncPart> parts, RestoreMode mode})?> confirmRestore(
           'backup_preview_settings',
           args: {'count': '${preview.settingsInFile}', 'changed': '${preview.settingsChanged}'},
         ),
-        // A data-only file keeps this section for the search words, the
-        // IPTV playlists and the multi-view: name it plainly.
+        // A data-only file keeps this section for the search words and
+        // the multi-view: name it plainly.
         SyncPart.settings => i18n('remote_sync_part_settings'),
         SyncPart.accounts => i18n('backup_preview_accounts', args: {'count': '${preview.accounts}'}),
         final part => switch (preview.parts.where((line) => line.kind == part.kind).firstOrNull) {

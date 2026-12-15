@@ -39,24 +39,24 @@ void main() {
     const own = '主播公告：今晚八点';
     final site = FakeSite(
       LiveRoom(
-        platform: SiteIds.pandaLive,
+        platform: SiteIds.youtube,
         roomId: '6',
         nick: 'streamer',
         title: 'tonight',
-        area: PandaLiveApi.areaNames['talk'],
+        area: '舞蹈',
         liveStatus: LiveStatus.live,
-        notice: '${PandaLiveApi.adultNotice}\n$own',
+        notice: '${YouTubeApi.chatNotice}\n$own',
         danmakuData: 'args-6',
       ),
-    )..siteId = SiteIds.pandaLive;
+    )..siteId = SiteIds.youtube;
     final danmaku = FakeDanmaku();
     final engine = FakeEngine();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           appServicesProvider.overrideWithValue(services),
-          sitesProvider.overrideWithValue(SiteRegistry({SiteIds.pandaLive: () => site})),
-          danmakuProvider.overrideWithValue(DanmakuRegistry({SiteIds.pandaLive: () => danmaku})),
+          sitesProvider.overrideWithValue(SiteRegistry({SiteIds.youtube: () => site})),
+          danmakuProvider.overrideWithValue(DanmakuRegistry({SiteIds.youtube: () => danmaku})),
           playbackSessionFactoryProvider.overrideWithValue(({config}) => fakeSession(engine)),
         ],
         child: MaterialApp(
@@ -64,7 +64,7 @@ void main() {
           home: LivePlayPage(
             route: RouteArgs(
               RoutePath.kLivePlay,
-              arguments: LiveRoom(platform: SiteIds.pandaLive, roomId: '6', nick: 'streamer'),
+              arguments: LiveRoom(platform: SiteIds.youtube, roomId: '6', nick: 'streamer'),
             ),
           ),
         ),
@@ -86,26 +86,26 @@ void main() {
         LiveMessage(
           type: LiveMessageType.notice,
           userName: '',
-          message: KickDanmakuProtocol.streamEndedNotice,
+          message: BilibiliDanmakuProtocol.cutOffNotice,
           color: LiveMessageColor.white,
         ),
       ),
     );
     await _settle(tester);
-    expect(find.textContaining('${en['kick_stream_ended_notice']}'), findsOneWidget);
-    expect(find.textContaining(KickDanmakuProtocol.streamEndedNotice), findsNothing);
+    expect(find.textContaining('${en['bilibili_cut_off_notice']}'), findsOneWidget);
+    expect(find.textContaining(BilibiliDanmakuProtocol.cutOffNotice), findsNothing);
 
     // The details: the adapter's notice in English, the streamer's own line
     // as written; the area in English.
     await tester.tap(find.byKey(const ValueKey('live-play-info')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('${en['pandalive_adult_notice']}'), findsOneWidget);
+    expect(find.textContaining('${en['youtube_chat_notice']}'), findsOneWidget);
     expect(find.textContaining(own), findsOneWidget);
-    expect(find.textContaining(PandaLiveApi.adultNotice), findsNothing);
+    expect(find.textContaining(YouTubeApi.chatNotice), findsNothing);
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('live-play-details-area')),
-        matching: find.textContaining('${en['pandalive_category_talk']}', findRichText: true),
+        matching: find.textContaining('舞蹈', findRichText: true),
       ),
       findsOneWidget,
     );

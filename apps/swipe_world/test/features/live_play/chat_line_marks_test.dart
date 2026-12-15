@@ -1,10 +1,8 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:live_core/live_core.dart';
-import 'package:live_danmaku/live_danmaku.dart';
 import 'package:live_ui/live_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swipe_world/app/image_cache.dart';
@@ -17,33 +15,29 @@ import '../../support.dart';
 // E06.2 c2, c3 (UPGRADES B-14, B-16): the platform's name colour and
 // badges, and the PK partner's "对方", on the chat list's lines.
 
-const _fixtures = '../../fixtures';
+/// A comment as a platform with a name colour and badges sends it: a name
+/// colour and three badges.
+LiveMessage _badgedComment() => const LiveMessage(
+  type: LiveMessageType.chat,
+  userName: '观众4',
+  message: '你好',
+  color: LiveMessageColor.white,
+  nameColor: LiveMessageColor(0x9e, 0x7b, 0xff),
+  badges: [
+    LiveBadge(url: 'https://example.invalid/badge-1.png'),
+    LiveBadge(url: 'https://example.invalid/badge-2.png'),
+    LiveBadge(url: 'https://example.invalid/badge-3.png'),
+  ],
+);
 
-/// The first comment of 17LIVE's `S06-live` (观众4), read as the danmaku
-/// connection reads it: a name colour and three badges.
-LiveMessage _seventeenLiveComment() {
-  for (final line in File('$_fixtures/17live/danmaku/S06-live/frames.jsonl').readAsLinesSync()) {
-    final frame = jsonDecode(line) as Map<String, Object?>;
-    if (frame['dir'] != 'in' || frame['url'] != null) continue;
-    final text = frame['text'];
-    if (text is! String) continue;
-    if (jsonDecode(text) case {'action': 15, 'messages': final List<Object?> items}) {
-      for (final item in items.cast<Map<String, Object?>>()) {
-        final payload = SeventeenLiveDanmakuProtocol.payload(item['data']);
-        if (payload == null || payload['type'] != 3) continue;
-        return SeventeenLiveDanmakuProtocol.message({'type': 3, 'commentMsg': payload['commentMsg']}, id: '1')!;
-      }
-    }
-  }
-  throw StateError('no comment in S06-live');
-}
-
-/// The PK partner's chat of Kugou's `S09-pk-chat`, joined as room 1073619.
-LiveMessage _kugouPartnerChat() {
-  final line = File('$_fixtures/kugoulive/danmaku/S09-pk-chat/frames.jsonl').readAsLinesSync().first;
-  final frame = jsonDecode(line) as Map<String, Object?>;
-  return KugouLiveDanmakuProtocol.decode(base64Decode(frame['b64']! as String), roomId: '1073619').messages.single;
-}
+/// The PK partner's chat, joined from another room.
+LiveMessage _partnerChat() => const LiveMessage(
+  type: LiveMessageType.chat,
+  userName: '对方观众',
+  message: '你好',
+  color: LiveMessageColor.white,
+  sourceRoomId: '1073619',
+);
 
 LiveMessage _chat({LiveMessageColor color = LiveMessageColor.white, LiveMessageColor? nameColor}) =>
     LiveMessage(type: LiveMessageType.chat, userName: '观众', message: '你好', color: color, nameColor: nameColor);
@@ -116,8 +110,8 @@ void main() {
   setUpAll(loadStrings);
 
   group('B-14: the name colour', () {
-    testWidgets("17LIVE's name colour wins over the message colour, on both styles", (tester) async {
-      final comment = _seventeenLiveComment();
+    testWidgets("the platform's name colour wins over the message colour, on both styles", (tester) async {
+      final comment = _badgedComment();
       expect(comment.nameColor, const LiveMessageColor(0x9e, 0x7b, 0xff));
       final theme = const LiveTheme().light;
       await _pumpLine(tester, comment);
@@ -163,7 +157,7 @@ void main() {
     }
 
     testWidgets('in order before the name, 16 high; one that fails takes no room', (tester) async {
-      final comment = _seventeenLiveComment();
+      final comment = _badgedComment();
       expect(comment.badges, hasLength(3));
       final png = File('assets/emo/images/bilibili/dog.png').readAsBytesSync();
       AppImageCache.manager = CacheManager(
@@ -203,8 +197,8 @@ void main() {
   });
 
   group('B-16: the PK partner', () {
-    testWidgets('a Kugou PK partner\'s chat says "对方" before the name, on both styles', (tester) async {
-      final partner = _kugouPartnerChat();
+    testWidgets('a PK partner\'s chat says "对方" before the name, on both styles', (tester) async {
+      final partner = _partnerChat();
       expect(partner.isFromOtherRoom, isTrue);
       for (final style in ChatListStyle.values) {
         await _pumpLine(tester, partner, style: style);

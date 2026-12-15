@@ -8,7 +8,7 @@ import 'package:swipe_world/shared/backup/sync_parts.dart';
 
 import '../support.dart';
 
-LiveRoom _room(String id) => LiveRoom(platform: 'douyu', roomId: id, title: 't$id', nick: 'n$id');
+LiveRoom _room(String id) => LiveRoom(platform: 'douyin', roomId: id, title: 't$id', nick: 'n$id');
 
 /// A store with one of everything device sync carries.
 Future<LiveStore> _filled({String room = '1', String word = 'spoiler', bool splash = false}) async {
@@ -61,7 +61,7 @@ void main() {
     await source.follows.add(_room('2'));
     await source.roomListPreferences.setOrder(RoomListSurface.favorites, RoomListOrder.nameAscending);
     await target.roomListPreferences.setOrder(RoomListSurface.history, RoomListOrder.nameDescending);
-    await target.secrets.setCookie('douyu', 'target-fixture-cookie');
+    await target.secrets.setCookie('douyin', 'target-fixture-cookie');
     final dates = await source.roomListPreferences.followedAt();
     final targetPreferences = (await target.roomListPreferences.read()).toJson();
     expect(dates[_room('2').identityKey], isPositive);
@@ -88,7 +88,7 @@ void main() {
     expect(await target.blockLists.list(BlockKind.keyword), ['spoiler'], reason: 'keywords not picked');
     expect([for (final room in await target.history.all()) room.roomId], ['h1'], reason: 'history not picked');
     expect(target.settings.get(Settings.showSplashPage), isFalse, reason: 'settings not picked');
-    expect(target.secrets.cookieFor('douyu'), 'target-fixture-cookie', reason: 'accounts and secrets not picked');
+    expect(target.secrets.cookieFor('douyin'), 'target-fixture-cookie', reason: 'accounts and secrets not picked');
     await BackupService(target).restoreAll({'backupVersion': 3, 'favorite': picked['favorite']});
     expect(
       await target.roomListPreferences.followedAt(),
@@ -175,7 +175,13 @@ void main() {
   test('D08.1 c4: the local history is its own part, offered unticked; picked or left out on its own', () async {
     final source = await _filled(room: '2');
     await source.localEvents.add(
-      LocalEvent(at: DateTime(2026, 10, 9, 20), kind: LocalEventKind.chat, platform: 'douyu', roomId: '2', text: '晚上好'),
+      LocalEvent(
+        at: DateTime(2026, 10, 9, 20),
+        kind: LocalEventKind.chat,
+        platform: 'douyin',
+        roomId: '2',
+        text: '晚上好',
+      ),
     );
     final target = await _filled();
     await target.localEvents.add(LocalEvent(at: DateTime(2026, 10, 9, 21), kind: LocalEventKind.recharge, coins: 500));

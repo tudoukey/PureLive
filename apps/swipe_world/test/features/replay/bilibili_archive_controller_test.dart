@@ -2,11 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:live_player/live_player.dart';
+import 'package:swipe_world/shared/rooms/archive/archive_progress.dart';
 import 'package:swipe_world/shared/rooms/archive/bilibili_archive_controller.dart';
-import 'package:swipe_world/shared/rooms/archive/huya_archive_controller.dart';
 
 import '../live_play/live_play_support.dart';
-
 import 'replay_test_support.dart';
 
 void main() {
@@ -15,7 +14,7 @@ void main() {
     var stored = '{}';
     final engine = FakeEngine();
     final source = FakeBiliReplay();
-    final progress = HuyaArchiveProgress(
+    final progress = ArchiveProgress(
       read: () async => stored,
       write: (v) async => stored = v,
       idPattern: r'^BV[0-9A-Za-z]{10}:[1-9][0-9]{0,18}$',
@@ -65,7 +64,7 @@ void main() {
       final c = BilibiliArchiveController(
         source: FakeBiliReplay(),
         session: fakeSession(engine),
-        progress: HuyaArchiveProgress(read: () async => '{}', write: (_) async {}),
+        progress: ArchiveProgress(read: () async => '{}', write: (_) async {}),
       );
       await c.open(archive.bvid);
       await c.seek(const Duration(seconds: 900));
@@ -84,7 +83,7 @@ void main() {
     final c = BilibiliArchiveController(
       source: source,
       session: fakeSession(engine),
-      progress: HuyaArchiveProgress(read: () async => '{}', write: (_) async {}),
+      progress: ArchiveProgress(read: () async => '{}', write: (_) async {}),
     );
     final opening = c.open(archive.bvid);
     await pumpEventQueue();

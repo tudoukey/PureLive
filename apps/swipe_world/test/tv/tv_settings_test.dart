@@ -136,7 +136,7 @@ void main() {
           alignment: Alignment.topCenter,
           child: RepaintBoundary(
             key: boundary,
-            child: TvOptionRow(label: '斗鱼', current: true, autofocus: true, onTap: () {}),
+            child: TvOptionRow(label: '抖音', current: true, autofocus: true, onTap: () {}),
           ),
         ),
         size: size,

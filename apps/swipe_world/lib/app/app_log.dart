@@ -51,8 +51,7 @@ final class LogEntry {
 
 /// Names whose values are secret wherever they appear: cookies, tokens,
 /// passwords and signatures of the platforms (Bilibili `SESSDATA`,
-/// `bili_jct`, Douyu `acf_auth`/`dy_auth`, `LTP0`, Huya `udb_biztoken`,
-/// Twitch `auth-token`, OAuth `access_token`...).
+/// `bili_jct`, Twitch `auth-token`, OAuth `access_token`...).
 const List<String> _secretNames = [
   'cookie',
   'set-cookie',
@@ -72,13 +71,6 @@ const List<String> _secretNames = [
   'sessdata',
   'bili_jct',
   'dedeuserid__ckmd5',
-  'acf_auth',
-  'acf_stk',
-  'dy_auth',
-  'ltp0',
-  'udb_biztoken',
-  'udb_passport',
-  'yyuid',
   'sessionid',
   'sessionid_ss',
   'sid_tt',
@@ -86,8 +78,6 @@ const List<String> _secretNames = [
   'uid_tt',
   'passport_csrf_token',
   'odin_tt',
-  'kuaishou.server.web_st',
-  'kuaishou.server.web_ph',
   'userid',
   'pairing',
   'x-purelive-pairing',

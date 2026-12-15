@@ -38,7 +38,7 @@ void main() {
   test('sender marks are scoped to platform and real id, never guessed from nicknames', () {
     final index = {marked.key: marked};
     expect(markedChatUser(index, 'bilibili', _message())?.userId, '123');
-    expect(markedChatUser(index, 'huya', _message()), isNull);
+    expect(markedChatUser(index, 'missevan', _message()), isNull);
     expect(markedChatUser(index, 'bilibili', _message(id: '999', name: 'Original')), isNull);
     expect(markedChatUser(index, 'bilibili', _message(id: '0')), isNull);
     expect(markedChatUser(index, 'bilibili', _message(local: true)), isNull);

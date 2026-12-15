@@ -66,16 +66,16 @@ abstract final class StoreTables {
   /// device; the bridge is anonymous). Schema 6.
   static const hongguoLocalMarks = 'hongguo_local_marks';
 
-  /// Local TikTok/YouTube marks (collect / watch-later kept on device;
+  /// Local YouTube marks (collect / watch-later kept on device;
   /// both clients are anonymous). Schema 7.
   static const overseasLocalMarks = 'overseas_local_marks';
 
-  /// Local film marks (Renren/TVBox/Dongpian follow / collect / progress
-  /// and the TVBox subscription source, kept on device). Schema 8.
+  /// Local film marks (TVBox follow / collect / progress and the TVBox
+  /// subscription source, kept on device). Schema 8.
   static const filmLocalMarks = 'film_local_marks';
 
-  /// Fanqie bookshelf (book metadata plus reading progress, kept on
-  /// device). Schema 9.
+  /// Bookshelf (book metadata plus reading progress, kept on device).
+  /// Schema 9. The table name is retained for stored data.
   static const fanqieShelf = 'fanqie_shelf';
 
   /// Offline downloads (queue rows for downloaded video/text, kept on
@@ -159,7 +159,7 @@ const List<String> _filmLocalMarksSchema = [
   'CREATE INDEX film_local_marks_kind ON film_local_marks (kind, platform, at)',
 ];
 
-/// Schema 9: the Fanqie bookshelf. `payload` carries the book's display
+/// Schema 9: the bookshelf. `payload` carries the book's display
 /// metadata as JSON; the progress columns keep the last chapter read and
 /// the scroll offset inside it, so reopening a book resumes in place.
 /// `chapter_index` is -1 before the first chapter is opened. A row with
@@ -216,7 +216,7 @@ final class StoreDatabase extends GeneratedDatabase {
 
   /// 1: 4.0.0; 2: local events; 3: room annotations; 4: opt-in watch journal;
   /// 5: local Douyin marks; 6: local Hongguo marks; 7: local overseas marks;
-  /// 8: local film marks; 9: Fanqie bookshelf; 10: offline downloads;
+  /// 8: local film marks; 9: bookshelf; 10: offline downloads;
   /// 11: local Bilibili marks.
   @override
   int get schemaVersion => 11;

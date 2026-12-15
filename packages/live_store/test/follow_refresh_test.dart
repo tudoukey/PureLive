@@ -22,7 +22,7 @@ void main() {
       await restored.close();
     });
     final at = DateTime.utc(2026, 12, 4);
-    await source.follows.add(LiveRoom(platform: SiteIds.douyu, roomId: 'local_follow', title: 'Local follow'));
+    await source.follows.add(LiveRoom(platform: SiteIds.bilibili, roomId: 'local_follow', title: 'Local follow'));
     final view = await source.followRefresh.saveView(
       FollowRefreshView(id: 'local_view', name: 'Local view', query: 'Local'),
     );

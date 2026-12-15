@@ -19,7 +19,7 @@
 | 仓库 | 许可证（本机 `LICENSE` 核对） | 本机位置 | 当前（2026-10-07） | 用途 |
 |---|---|---|---|---|
 | [liuchuancong/swipe_world](https://github.com/liuchuancong/swipe_world)（手机和桌面版） | AGPL-3.0 | 主仓库远程 `upstream`（`git@github.com:liuchuancong/swipe_world.git`，`tagopt = --no-tags`） | `upstream/master` = `20817480d`（2026-10-03），`v3.2.11` 之后 271 个提交 | 3.x 的上游，在 `v3.2.11` 上接着开发：平台、录制、播放的修复 |
-| [liuchuancong/SwipeWorld_TV](https://github.com/liuchuancong/SwipeWorld_TV)（电视版） | AGPL-3.0 | `~/ref/SwipeWorld_TV`（`main`） | `37660afc`，最后拉取 2026-10-03 00:21 | 电视端的代码基础（X03、A17）；平台层的新修复（E、D），例如 Kick、哔哩哔哩多账号 |
+| [liuchuancong/SwipeWorld_TV](https://github.com/liuchuancong/SwipeWorld_TV)（电视版） | AGPL-3.0 | `~/ref/SwipeWorld_TV`（`main`） | `37660afc`，最后拉取 2026-10-03 00:21 | 电视端的代码基础（X03、A17）；平台层的新修复（E、D），例如 哔哩哔哩多账号 |
 | [liuchuancong/media_core](https://github.com/liuchuancong/media_core)（播放核心） | AGPL-3.0 | `~/ref/media_core`（`main`） | `69af860`，同上 | 播放器会话、恢复、池化、系统媒体控制、画中画（G、N、C02） |
 | [liuchuancong/flame_barrage](https://github.com/liuchuancong/flame_barrage)（弹幕引擎） | MIT（Copyright (c) 2026 bobobo） | `~/ref/flame_barrage`（`main`） | `3eddae8`，同上 | 弹幕渲染和交互（D03、A08） |
 | [liuchuancong/flv_lzc](https://github.com/liuchuancong/flv_lzc) | MIT（Copyright (c) 2019 Befovy） | `~/ref/flv_lzc`（`main`） | `162030d`，同上 | FLV 和 H.265 的低延迟经验（G） |

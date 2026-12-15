@@ -60,7 +60,7 @@ void main() {
     });
 
     test('G02.3: words inside a URL say nothing about the failure', () {
-      // Huya's lines carry `codec=264`; mpv names the URL it failed to open.
+      // Some lines carry `codec=264`; mpv names the URL it failed to open.
       final open = NativeDiagnostic.classify(
         'Failed to open https://cdn.example/live/decoder-7.flv?codec=264&ratio=4000',
         nativePrefix: 'cplayer',
@@ -91,7 +91,7 @@ void main() {
       expect(isNetworkFailure(const TransportFailure('bilibili', TransportReason.connect)), isTrue);
       expect(isNetworkFailure(const TransportFailure('bilibili', TransportReason.timeout)), isTrue);
       expect(isNetworkFailure(const TransportFailure('bilibili', TransportReason.tls)), isTrue);
-      expect(isNetworkFailure(const NetworkFailure('douyu', 'reset')), isTrue);
+      expect(isNetworkFailure(const NetworkFailure('bilibili', 'reset')), isTrue);
       expect(isNetworkFailure(TimeoutException('refresh')), isTrue);
       expect(isNetworkFailure(const SocketException('Network is unreachable')), isTrue);
       expect(isNetworkFailure(const PlayerException(message: 'x', type: PlayerErrorType.network)), isTrue);
@@ -105,12 +105,12 @@ void main() {
 
   group('classifySourceFailure', () {
     test('stream and account refusals are terminal, transport trouble is transient', () {
-      expect(classifySourceFailure(const StreamUnavailable('douyu', 'offline')), SourceFailureKind.terminal);
+      expect(classifySourceFailure(const StreamUnavailable('bilibili', 'offline')), SourceFailureKind.terminal);
       expect(classifySourceFailure(const NeedsLogin('bilibili')), SourceFailureKind.terminal);
-      expect(classifySourceFailure(const NetworkFailure('douyu', 'reset')), SourceFailureKind.transient);
+      expect(classifySourceFailure(const NetworkFailure('bilibili', 'reset')), SourceFailureKind.transient);
       expect(classifySourceFailure(const FormatException('bad')), SourceFailureKind.transient);
       expect(
-        classifySourceFailure(const TransportFailure('douyu', TransportReason.cancelled)),
+        classifySourceFailure(const TransportFailure('bilibili', TransportReason.cancelled)),
         SourceFailureKind.cancelled,
       );
     });

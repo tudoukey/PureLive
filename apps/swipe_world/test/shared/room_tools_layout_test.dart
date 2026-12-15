@@ -28,7 +28,7 @@ final class _Site extends LiveSite {
   new(this.rooms);
   final List<LiveRoom> rooms;
   @override
-  String get id => 'douyu';
+  String get id => 'douyin';
   @override
   String get name => 'Test';
   @override
@@ -43,13 +43,13 @@ void main() {
       await tester.runAsync(services.close);
     });
     await tester.runAsync(loadStrings);
-    final room = LiveRoom(platform: 'douyu', roomId: '1', liveStatus: LiveStatus.live);
+    final room = LiveRoom(platform: 'douyin', roomId: '1', liveStatus: LiveStatus.live);
     await tester.runAsync(() async {
       await services.store.follows.add(room);
       await services.store.settings.set(Settings.savedMenuIds, ['favorites', 'popular']);
     });
     final sites = SiteRegistry({
-      'douyu': () => _Site([room]),
+      'douyin': () => _Site([room]),
     });
     final controller = FavoriteController(
       store: services.store,
@@ -97,7 +97,7 @@ void main() {
       await tester.runAsync(services.close);
     });
     await tester.runAsync(loadStrings);
-    final room = LiveRoom(platform: 'soop', roomId: 'streamer', nick: '很长的主播昵称' * 12);
+    final room = LiveRoom(platform: 'twitch', roomId: 'streamer', nick: '很长的主播昵称' * 12);
     await tester.runAsync(() => services.store.roomTools.setNote(room, '长备注内容。' * 120));
     final theme = const LiveTheme(primaryColor: LiveTheme.brandBlue).dark;
     await tester.pumpWidget(
@@ -163,7 +163,7 @@ void main() {
       });
       final rooms = [
         for (var i = 1; i <= 2; i++)
-          LiveRoom(platform: 'douyu', roomId: '$i', nick: '主播 $i', title: '比赛直播间 $i', liveStatus: LiveStatus.live),
+          LiveRoom(platform: 'douyin', roomId: '$i', nick: '主播 $i', title: '比赛直播间 $i', liveStatus: LiveStatus.live),
       ];
       await tester.runAsync(() async {
         for (final room in rooms) {
@@ -178,7 +178,7 @@ void main() {
       final strings = (await tester.runAsync(
         () => loadStrings(width == 740 && !dark ? AppLanguage.en : AppLanguage.zh),
       ))!;
-      final sites = SiteRegistry({'douyu': () => _Site(rooms)});
+      final sites = SiteRegistry({'douyin': () => _Site(rooms)});
       final controller = FavoriteController(
         store: services.store,
         refresher: FollowRefresher(sites: sites),

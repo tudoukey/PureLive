@@ -32,7 +32,7 @@ void main() {
     addTearDown(() => tester.runAsync(services.close));
     await tester.runAsync(loadStrings);
     await tester.runAsync(() async {
-      await services.store.settings.set(Settings.hotAreasList, ['bilibili', 'douyu']);
+      await services.store.settings.set(Settings.hotAreasList, ['bilibili', 'douyin']);
       await services.store.settings.set(Settings.preferPlatform, 'bilibili');
     });
     final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF2196F3), brightness: Brightness.dark);
@@ -74,7 +74,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
     await tester.pumpAndSettle();
-    expect(services.store.settings.get(Settings.preferPlatform), 'douyu');
+    expect(services.store.settings.get(Settings.preferPlatform), 'douyin');
     await tester.tap(row);
     await tester.pumpAndSettle();
     expect(_focused, 'tv-choice-1', reason: 'the saved current platform receives focus on reopening');
@@ -82,7 +82,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(services.store.settings.get(Settings.preferPlatform), 'douyu');
+    expect(services.store.settings.get(Settings.preferPlatform), 'douyin');
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   });

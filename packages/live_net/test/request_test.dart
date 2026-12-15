@@ -7,8 +7,8 @@ void main() {
   group('query', () {
     test('parameters are appended and the existing query is kept byte for byte', () {
       final signed = Uri.parse('https://cdn.test/live.flv?wsSecret=a%2Bb&t=1');
-      final url = LiveRequest.withQuery(signed, const {'uid': 7, 'name': '斗鱼 直播'});
-      expect(url.query, 'wsSecret=a%2Bb&t=1&uid=7&name=%E6%96%97%E9%B1%BC+%E7%9B%B4%E6%92%AD');
+      final url = LiveRequest.withQuery(signed, const {'uid': 7, 'name': '哔哩 直播'});
+      expect(url.query, 'wsSecret=a%2Bb&t=1&uid=7&name=%E5%93%94%E5%93%A9+%E7%9B%B4%E6%92%AD');
     });
 
     test('null values are left out, iterables repeat, an empty query changes nothing', () {
@@ -26,16 +26,16 @@ void main() {
     test('GET carries query, headers, timeout and cancellation', () {
       final cancel = CancelToken();
       final request = LiveRequest.get(
-        site: 'huya',
+        site: 'twitch',
         url: Uri.parse('https://api.test/room'),
         query: const {'roomId': '11342412'},
-        headers: const {'referer': 'https://www.huya.com/'},
+        headers: const {'referer': 'https://www.twitch.tv/'},
         timeout: const Duration(seconds: 3),
         cancel: cancel,
       );
       expect(request.method, 'GET');
       expect(request.url.query, 'roomId=11342412');
-      expect(request.headers['referer'], 'https://www.huya.com/');
+      expect(request.headers['referer'], 'https://www.twitch.tv/');
       expect(request.timeout, const Duration(seconds: 3));
       expect(request.cancel, same(cancel));
     });
@@ -47,8 +47,8 @@ void main() {
 
   test('form bodies are percent-encoded and typed', () {
     final request = LiveRequest.form(
-      site: 'douyu',
-      url: Uri.parse('https://www.douyu.com/lapi/live/getH5Play/1'),
+      site: 'bilibili',
+      url: Uri.parse('https://api.live.bilibili.com/room/v1/Room/playUrl'),
       fields: const {'enc_data': 'a+b/c=', 'rate': '-1'},
     );
     expect(request.method, 'POST');

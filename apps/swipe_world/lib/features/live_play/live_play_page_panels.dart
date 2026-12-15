@@ -48,15 +48,6 @@ extension _LivePlayPagePanels on _LivePlayPageState {
       onClose: _panels.close,
       dragToClose: portrait,
     ),
-    RoomPanelKind.guide => Material(
-      key: const ValueKey('panel-guide'),
-      elevation: 2,
-      child: SafeArea(
-        top: false,
-        left: false,
-        child: IptvGuideView(controller: controller, onClose: _panels.close, reveal: _guideReveal),
-      ),
-    ),
     // U.2k: the local interaction and its style page; the style by itself
     // from a composer's star.
     RoomPanelKind.localInteraction => LocalInteractionPanel(

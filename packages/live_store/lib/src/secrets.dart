@@ -22,12 +22,6 @@ abstract final class SecretRefs {
   /// The cookie of platform [site] (3.x `<site>Cookie`).
   static String cookie(String site) => 'cookie/${site.trim().toLowerCase()}';
 
-  /// Douyu's long-term passport key (3.x `douyuLtp0`).
-  static const douyuLtp0 = 'cookie/douyu.ltp0';
-
-  /// Douyu's passport device id (3.x `douyuDid`).
-  static const douyuDid = 'cookie/douyu.did';
-
   /// The remembered sign-in [uid] of platform [site] (V01.2,
   /// `AccountRoster`).
   static String account(String site, int uid) => '${accountsOf(site)}$uid';

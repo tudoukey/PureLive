@@ -13,7 +13,7 @@
   - 门禁脚本本身（`tools/gate/gate.sh`、`check_*.py`、`ui_baseline.json`）归 [Z02 门禁](../Z-工程文档和维护/Z02-门禁/README.md)；本组只用它的结果。
   - 某个功能自己的测试由那个功能任务写（修 bug 先写改前会失败的测试），S01 只管测试整体的稳定和缺口。
   - 基准测试的工具和数字（`apps/swipe_world/integration_test/perf_test.dart`）归 [R01 基准和测量](../R-性能和流畅度/R01-基准和测量/README.md)；S02.5、S03.1 只跑它、引用结果。
-  - 3.x 数据迁移的代码（`packages/live_store/lib/src/legacy/`、`apps/swipe_world/lib/app/iptv_legacy.dart`）和数据内容的逐项核对归 [J06](../J-设置和数据/J06-3.x数据迁移/README.md)（J06.1）；S04.1 只管安装这一层，两者是同一次覆盖安装。
+  - 3.x 数据迁移的代码（`packages/live_store/lib/src/legacy/`）和数据内容的逐项核对归 [J06](../J-设置和数据/J06-3.x数据迁移/README.md)（J06.1）；S04.1 只管安装这一层，两者是同一次覆盖安装。
   - 单个任务的 `verify.md` 由那个任务自己写；S02.5 只是把 4.0.0 构建号 5001 里的 18 个任务排成一次走完的顺序。
   - 其他组自己的验证任务（O02.1 画中画、O04.1 本地网络权限、O06.1 ColorOS 返回、K02.1 加密存储、H01.4 录制、R01.2 基准、J06.1 迁移）在各自的组；可以和 S02 同一次上机。
   - 发现的问题在哪一组修就开到哪一组（例如录制清晰度标签在 H01.3 修），本组只记现象、根因线索和去向。

@@ -13,20 +13,20 @@
   - 设置共用的对话框：选项对话框（主色 + 勾）、确认、时长和数字、颜色（`settings_dialogs.dart`）。
 - 不包括（归哪里）：
   - 设置项本身（键名、默认值、迁移、存储、生效位置）→ [J01 设置](../../J-设置和数据/J01-设置/README.md)，键名和含义不变（D-018）；逐条核对 → J01.2。
-  - 总览“弹幕”行打开的弹幕页 `features/settings/danmaku_page.dart`（直播间同一个 `DanmakuSettingsContent`）和弹幕屏蔽页 → [A08](../A08-弹幕界面/README.md)（A08.3、A08.5、A08.6）；本地用户与互动页 → A08.2；录制设置页 → [A10.2](../A10-录制界面/A10.2-录制设置/README.md)；备份、WebDAV、设备同步、账号、日志页 → [A12](../A12-账号和数据界面/README.md)；网络电视管理 → [A13.1](../A13-网络电视和多画面界面/A13.1-网络电视管理/README.md)。这些页的入口行在总览里，属于 A11.1。
+  - 总览“弹幕”行打开的弹幕页 `features/settings/danmaku_page.dart`（直播间同一个 `DanmakuSettingsContent`）和弹幕屏蔽页 → [A08](../A08-弹幕界面/README.md)（A08.3、A08.5、A08.6）；本地用户与互动页 → A08.2；录制设置页 → [A10.2](../A10-录制界面/A10.2-录制设置/README.md)；备份、WebDAV、设备同步、账号、日志页 → [A12](../A12-账号和数据界面/README.md)。这些页的入口行在总览里，属于 A11.1。
   - 刷新率策略本身 → [R02](../../R-性能和流畅度/R02-刷新率/README.md)；后台播放、助眠的权限申请 → O03.2；关窗口时的询问对话框和窗口最小尺寸 → [A16.1](../A16-桌面界面/A16.1-桌面窗口/README.md)；电视的设置面板（`tv/pages/tv_settings_pane.dart`，复用 `settings_catalog.dart` 的选项表）→ [A17.9](../A17-电视界面/A17.9-电视设置/README.md)；iOS、macOS 的差异 → A18.1、A18.2。
   - 颜色角色、字体、动效等设计系统本身 → A01；`AppDialog`、提示条等弹窗组件 → A02.2；小菜单 → A02.3。
 
 ## 现状：做到哪、怎么工作的
 
 - 用户看得到的（A11.1～A11.5 都登记为完成，2026-10-01～02 合并）：
-  - **总览**：首页 ≡ 菜单“设置”（路由 `RoutePath.kSettings`）打开。五组卡片：界面（外观、导航栏显示控制）、直播来源（平台显示与授权、刷新设置、网络电视）、播放（视频、弹幕、小窗弹幕、播放内核、录制）、通用和网络（通用、网络与代理设置、本地互动体验）、数据（缓存与数据管理、备份与恢复、本地配置预览、日志管理）；每行图标、标题、最多两行说明（“弹幕”行用 3.x 的弹幕设置图片 `DanmakuIcon`）。宽 <840 一栏（600～839 最宽 720 居中）；宽 840 起左边总览 360、右边打开的页最宽 720 靠左，右栏里再打开的页也在右栏、带返回，跨过 840 时保留打开的页。顶上搜索框：输入停 150 毫秒后过滤，每个词都要在标题或说明里出现，结果就是设置行本身（开关、滑块、选项可以直接改），按“页面 › 分组”分组并标出关键词；会打开别的页的行进到那一页并把它高亮 1.5 秒。窗口高 <480（横屏手机）时所有设置页顶栏 48 高。
+  - **总览**：首页 ≡ 菜单“设置”（路由 `RoutePath.kSettings`）打开。五组卡片：界面（外观、导航栏显示控制）、直播来源（平台显示与授权、刷新设置）、播放（视频、弹幕、小窗弹幕、播放内核、录制）、通用和网络（通用、网络与代理设置、本地互动体验）、数据（缓存与数据管理、备份与恢复、本地配置预览、日志管理）；每行图标、标题、最多两行说明（“弹幕”行用 3.x 的弹幕设置图片 `DanmakuIcon`）。宽 <840 一栏（600～839 最宽 720 居中）；宽 840 起左边总览 360、右边打开的页最宽 720 靠左，右栏里再打开的页也在右栏、带返回，跨过 840 时保留打开的页。顶上搜索框：输入停 150 毫秒后过滤，每个词都要在标题或说明里出现，结果就是设置行本身（开关、滑块、选项可以直接改），按“页面 › 分组”分组并标出关键词；会打开别的页的行进到那一页并把它高亮 1.5 秒。窗口高 <480（横屏手机）时所有设置页顶栏 48 高。
   - **外观**：主题（主题模式、纯黑背景、主题颜色、动态取色、加载动画）→ 房间卡片和列表（房间卡片设置、列间距、行间距、一键置顶按钮、分页设置〔只在电脑上〕）→ 语言和界面（切换语言、界面模式）→ 字体和字号（字体、文字大小、精细化字号）。默认主题色是品牌蓝 #2E6FE0（fidelity 配色，3.x 默认蓝迁移一次）；纯黑背景默认关、浅色时变灰；文字大小 50%～200% 叠在系统字号上。
   - **播放**：视频页六组（音频、画质、播放行为、后台与助眠〔手机；后台播放 Android 和 iOS，助眠只在 Android〕、小窗、弹幕）；竖屏直播适配和观看数据是视频页的子页；播放内核四组（内核固定 mpv、解码、网络、MPV 高级设置）；MPV 驱动选项是整页单选；小窗弹幕页预览在上（宽 ≥840 或横屏时左右两栏）；依赖项变灰不消失并写“打开……后生效”；各页“恢复默认”是最后一行红字、先确认。
   - **通用和网络**：界面刷新率（档位写在右边）、开机启动和开机窗口尺寸（Windows）、启动动画、自动检查更新、关闭窗口时三选一（Windows）、定时退出、剪贴板口令；平台页三组（平台、账号和标签、发现与列表）；刷新页三组（关注列表、直播缩略图、观看记录上限）；网络页两组代理，地址和端口关着时变灰，宽 ≥420 并排。
   - **数据**：缓存（当前大小“点一下重新计算”、刷新缩略图、清空〔红字、确认写现在多大〕）、下载（目录写实际路径和“默认 / 自定义”、恢复默认目录一直显示）；本地配置预览：概况四格、说明“备份格式 v4；这里不显示账号 Cookie 和 WebDAV 设置”、JSON 树和页面一起滚动，顶栏“备份与恢复”。
 - 内部怎么工作：
-  - 目录驱动：`SettingsArea`（五组，`settings_model.dart:10`）→ `SettingsSection`（17 个入口，`:35`，有的带 `route:`，例如网络电视、录制设置、本地互动、备份、日志）→ `SettingsSubpage`（分页设置、竖屏、观看数据三个子页，`:145`）；每一页有哪些行由 `settingsCatalog`（`settings_catalog.dart:321`，`_build()` 一个大表）给出，行是 `SettingsEntry`（`settings_model.dart:212`：标题、说明、图标、搜索词、平台条件 `when`、依赖、怎么画）。平台条件来自 `SettingsEnv`（`:170`：平台、高刷屏）。
+  - 目录驱动：`SettingsArea`（五组，`settings_model.dart:10`）→ `SettingsSection`（17 个入口，`:35`，有的带 `route:`，例如录制设置、本地互动、备份、日志）→ `SettingsSubpage`（分页设置、竖屏、观看数据三个子页，`:145`）；每一页有哪些行由 `settingsCatalog`（`settings_catalog.dart:321`，`_build()` 一个大表）给出，行是 `SettingsEntry`（`settings_model.dart:212`：标题、说明、图标、搜索词、平台条件 `when`、依赖、怎么画）。平台条件来自 `SettingsEnv`（`:170`：平台、高刷屏）。
   - 行组件：`live_ui` 的 `SettingsRow` 一族（`settings_row.dart:261` 起）只管样子；应用侧 `settings_tiles.dart` 把它们绑到 `live_store` 的设置上（`writeSetting` `:16`、开关 `:75`、滑块 `:132`〔拖动时只改显示，松手才写〕、选项 `:260`、数字 `:352`、计数 `:442`、跳转 `:517`、动作 `:585`），用 `watchSetting` 只重建用到的行。依赖项用 `SettingRequirement`（`needsOn` / `needsOff`，`:22-45`）变灰并写原因。
   - 两栏和搜索：`SettingsPage`（`settings_page.dart:31`）用 `LayoutBuilder` 按自己的宽度判断（分界 `settingsTwoPaneBreakpoint` 840 `:19`、左栏 `settingsOverviewWidth` 360 `:22`），右栏是嵌套导航器（`_contentNavigator` `:132`）；搜索 `searchSettings`（`settings_model.dart:291`）；跳转高亮 `SettingsReveal` / `openOrReveal`（`settings_tiles.dart:49`、`:64`）和 `_Flash`（`settings_section_view.dart:85`，1.5 秒）。
   - 返回后的位置（A11.6）：手机一栏打开的页在原地换掉总览（不是新页面），总览和搜索结果包着 `KeepScrollPosition`（`live_ui`），返回、跨 840 后回到原来的位置；分页里的子页是嵌套导航器 `push`，下面的页一直在。
@@ -88,7 +88,7 @@
 
 文件都在 `git show v3.2.11:lib/` 下（本机副本 `~/ref/v3ref/lib/`）：
 
-- 总览 `modules/settings/settings_page.dart`（184 行）：一个列表，按 `buildGroupTitle` 分组：主题 `:56`、IPTV `:67`、刷新 `:77`、视频 `:87`、内核 `:104`、网络 `:114`、本地互动 `:125`、通用 `:136`、数据 `:159`、备份 `:170`，每组一两行；行组件 `common/widgets/widget_extensions.dart`（455 行）的 `buildGroupTitle`（`:21`）、`buildModernCard`（`:38`）、`buildSwitchTile`（`:114`）、`buildTile`（`:154`）、`buildMenuTile`（`:260`）、`buildSliderTile`（`:352`）。
+- 总览 `modules/settings/settings_page.dart`（184 行）：一个列表，按 `buildGroupTitle` 分组：主题 `:56`、刷新 `:77`、视频 `:87`、内核 `:104`、网络 `:114`、本地互动 `:125`、通用 `:136`、数据 `:159`、备份 `:170`，每组一两行；行组件 `common/widgets/widget_extensions.dart`（455 行）的 `buildGroupTitle`（`:21`）、`buildModernCard`（`:38`）、`buildSwitchTile`（`:114`）、`buildTile`（`:154`）、`buildMenuTile`（`:260`）、`buildSliderTile`（`:352`）。
 - 分页（`modules/settings/pages/`）：外观 `theme_settings_page.dart`（524 行）、颜色 `modules/settings/widgets/app_color_picker_dialog.dart`、加载动画 `loading_style_settings_page.dart`（549）、房间卡片 `room_card_settings_page.dart`（310）、分页 `page_settings.dart`（228）、导航栏 `navigation_settings_page.dart`（207）、字体 `font_family_manager_page.dart`（779）、字号 `font_settings_page.dart`（171）；视频 `video_settings_page.dart`（720）、竖屏 `portrait_live_settings_page.dart`（247）、观看数据 `audience_metric_settings_page.dart`（168）、内核 `player_kernel_settings_page.dart`（442）、MPV 选项 `mpv_option_page.dart`（58）、小窗弹幕 `pip_danmaku_settings_page.dart`（744）；通用 `general_settings_page.dart`（585）、平台 `platform_settings_page.dart`（173）、刷新 `refresh_settings.dart`（216）、网络 `network_proxy_settings_page.dart`（191）；缓存 `cache_data_settings_page.dart`（242）、配置预览 `local_config_preveiw.dart`（297，3.x 的文件名拼写）。加载动画名 `common/consts/app_consts.dart:80` 的 `allStyles`（85 种）。
 - 3.x 的已知问题（各任务 README 的“v3 的问题”）：页码跳转开关存了不读、全局字体缩放替换系统字号、默认色块和界面颜色不一致、分页设置按整屏宽度判断、多画面开关只有 Windows（A11.2 修）；内核页的警告压在行里、代理在两处改、依赖项关着时消失（A11.3 修）；“退出不再询问”说不清记住了什么、刷新率和动态刷新率两行（A11.4 修）；清空不说多大、预览原始内容单独一个框滚动（A11.5 修）。
 - 必须保留：所有设置键名和含义（D-018）；返回链“先关子页再回总览”（[specs/UI.md](../../specs/UI.md) 附录 A 第 7 条）；首页 ≡ 菜单进设置。

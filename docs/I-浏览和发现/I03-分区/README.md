@@ -12,16 +12,16 @@
   - 平台显示：`features/hot_areas/hot_areas_page.dart` 的 `toggleHotArea`、`reorderHotAreas`、`preferredAfter`、恢复默认（设置 `hotAreasList`、`preferPlatform`）。
 - 不包括（归哪里）：
   - 分区页、分区卡片、分区房间页、关注分区页、平台显示页**长什么样** → [A09.4 分区](../../A-界面设计/A09-浏览界面/A09.4-分区/README.md)、[A09.5 分区房间](../../A-界面设计/A09-浏览界面/A09.5-分区房间/README.md)、[A09.6 热门分区、关注的分区](../../A-界面设计/A09-浏览界面/A09.6-热门分区、关注的分区/README.md)；`area_card.dart` 的 `AreaCard`、`AreaGrid`、`AreaGridSkeleton` 是界面，归 A09。
-  - 各平台的分区接口（`getCategories`、`getCategoryRooms`、目录翻页、CC 官方入口、网络电视频道）→ [E 直播平台](../../E-直播平台/README.md)；点分区后的跳转 `AppNavigator.toCategoryDetail`（CC 官方入口用浏览器、网络电视频道直接播放）→ [I01](../I01-首页外壳和全局/README.md)。
+  - 各平台的分区接口（`getCategories`、`getCategoryRooms`、目录翻页）→ [E 直播平台](../../E-直播平台/README.md)；点分区后的跳转 `AppNavigator.toCategoryDetail`→ [I01](../I01-首页外壳和全局/README.md)。
   - 关注分区的存储格式和备份 → J02、J03；电视的分区 → X03。
 
 ## 现状：做到哪、怎么工作的
 
 - 用户看得到的：
   - **分区页**（首页“分区”或 `/areas`）：标题位置是平台标签（同热门，来自“平台显示”，第一次停在首选平台），平台之间只能点标签切换（3.x 为了不和分类的左右滑抢手势）；每个平台的分类是第二排标签，可左右滑；只有一个分类的平台不显示分类标签。第一次显示骨架。加载完 800 毫秒后预取下一个平台。下拉刷新；刷新失败保留已显示的分区，上方横幅可重试。电脑上每个分类的分区按页显示（本地切片，页码栏和 ← →）。后台 15 秒以上回来、当前是分区时刷新当前平台。
-  - **分区卡片**：图（自己的，没有就借：同名不分大小写 → 别名表 → 名字互相包含；猫耳两态图标只显示彩色一半、也不借出去）、名字（空时“未命名分区”）。点：网络电视频道直接播放、CC 官方入口用浏览器、其他进分区房间。长按或右键：卡片对话框里关注 / 取消关注（取消先确认）；已关注的卡片右上角心形。
+  - **分区卡片**：图（自己的，没有就借：同名不分大小写 → 别名表 → 名字互相包含；猫耳两态图标只显示彩色一半、也不借出去）、名字（空时“未命名分区”）。点：进分区房间。长按或右键：卡片对话框里关注 / 取消关注（取消先确认）；已关注的卡片右上角心形。
   - **关注分区**（右下“关注分区”按钮，或 `/favoriteAreas`）：“全部”加有关注分区的平台各一个标签（只为有关注的平台建标签）；平台列表变了按 id 留在原标签；没有关注时说明并给“去分区”。
-  - **分区房间**（`/area_rooms`，参数 `[LiveSite, LiveArea]`）：一页接一页（原生目录看平台说的“还有没有”、游标不前进就停；其他按页号，某页没有新房间就到底），每页 30 个（SOOP、TwitCasting 60），按房间身份去重，房间的分区名改成当前分区，最多留 5000 个。不能播放的默认隐藏，顶上“已隐藏 N 个……”点“显示”只在本页显示。手机下拉刷新、离底自动加载；电脑页码栏（A09.5 改回 3.x 的页码）。标题栏右边“关注分区”胶囊（`FollowPill`，不带数量，A09.5 c3）。平台有目录说明时显示原文（`*_directory_scope`）。
+  - **分区房间**（`/area_rooms`，参数 `[LiveSite, LiveArea]`）：一页接一页（原生目录看平台说的“还有没有”、游标不前进就停；其他按页号，某页没有新房间就到底），每页 30 个，按房间身份去重，房间的分区名改成当前分区，最多留 5000 个。不能播放的默认隐藏，顶上“已隐藏 N 个……”点“显示”只在本页显示。手机下拉刷新、离底自动加载；电脑页码栏（A09.5 改回 3.x 的页码）。标题栏右边“关注分区”胶囊（`FollowPill`，不带数量，A09.5 c3）。平台有目录说明时显示原文（`*_directory_scope`）。
   - **平台显示**（设置或“全部平台”面板里的入口）：开关显示哪些平台、拖动排序（只排显示的）、至少留一个（“至少保留一个平台”）、首选平台被隐藏时改成第一个显示的、“恢复默认”先确认。
 - 内部怎么工作：
 
@@ -42,7 +42,7 @@ toggleAreaFollow（areas_common.dart:107）→ store.followAreas 增删；follow
 
 - 完成度（和 3.x 对照）：
   - 一致的：平台标签和首选平台、平台只能点击切换、分类左右滑、`getCategories(1, 1000)` 一次取全、800 毫秒预取、后台回来刷新、点分区的三种去向、借图（同名、别名、包含）、两态图标、关注分区的“全部”和按 id 保留、分区房间的去重和改分区名、电脑页码和 ← →、平台显示的开关排序和至少一个、首选平台跟着改。
-  - 确认过的改动：斗鱼每页 120 个只显示 40 个（升级 A-1）、SOOP 缺房间（A-4）、快手只取第一页（A-2）都改成整页逐页显示；没有路由参数时不崩（I01.1 问题 6）；“需要登录”按错误类型判断；刷新失败保留内容；隐藏不能播放的直播；抖音按分类分标签（C-12 之后“游戏”下约 156 个分区）；关注状态看得见（心形）；平台显示分两组和恢复默认（A09.6）；分区卡片长按改成卡片对话框（A09.4 X3）；去掉 I03.1 加的分区筛选和刷新按钮（A09.4 照 3.x，`filterAreas` 还在但没有入口）；分区房间电脑改回页码（A09.5）；“关注分区”按钮不再带数量（A09.4、A09.6）。
+  - 确认过的改动：每页 120 个只显示 40 个（升级 A-1） 缺房间（A-4）只取第一页（A-2）都改成整页逐页显示；没有路由参数时不崩（I01.1 问题 6）；“需要登录”按错误类型判断；刷新失败保留内容；隐藏不能播放的直播；抖音按分类分标签（C-12 之后“游戏”下约 156 个分区）；关注状态看得见（心形）；平台显示分两组和恢复默认（A09.6）；分区卡片长按改成卡片对话框（A09.4 X3）；去掉 I03.1 加的分区筛选和刷新按钮（A09.4 照 3.x，`filterAreas` 还在但没有入口）；分区房间电脑改回页码（A09.5）；“关注分区”按钮不再带数量（A09.4、A09.6）。
   - 有意差异：借图不做相似度匹配（3.x 用 `string_similarity` 兜底，容易借到不相干的图）；分区房间最多 5000 个（3.x 20000）；学到的图存在 meta `areas.pictures`，不读 3.x 的 `cached_area_pics`。
   - 还缺：见“已知问题”。
 
@@ -60,18 +60,18 @@ toggleAreaFollow（areas_common.dart:107）→ store.followAreas 增删；follow
 | `features/area_rooms/area_rooms_page.dart`（142） | `AreaRoomsPage`（`:20`，没有参数时说明）、`AreaRoomsView`（`:46`：`initState` `:68` 建 `RoomFeed`、读一次隐藏设置 `:71`、`maxRooms: 5000` `:79`；`_showHidden` `:83`；`_notice` `:94`） |
 | `features/area_rooms/follow_area_button.dart`（55） | `FollowAreaButton`（`:14`，调 `toggleAreaFollow`，忙时不能再点） |
 | `features/hot_areas/hot_areas_page.dart`（252） | `toggleHotArea`（`:13`，不能关最后一个）、`reorderHotAreas`（`:25`）、`preferredAfter`（`:35`）、`HotAreasPage`（`:55`：`_save`、`_toggle`、`_reset` `:79`，最宽 720） |
-| `apps/swipe_world/lib/shared/rooms/room_feed.dart` | 分区用的 `areaRoomPageSize`（`:163`）、`areaRoomLoader`（`:179`：原生目录 / CC 的分类目录 / 游标目录（游标不前进就停 `:193-196`）/ 按页号）、`AreaRoomSource`（`:215`，给房间改分区名） |
+| `apps/swipe_world/lib/shared/rooms/room_feed.dart` | 分区用的 `areaRoomPageSize`（`:163`）、`areaRoomLoader`（`:179`：原生目录 的分类目录 / 游标目录（游标不前进就停 `:193-196`）/ 按页号）、`AreaRoomSource`（`:215`，给房间改分区名） |
 
 测试：
 
 | 测试文件 | 覆盖什么 |
 |---|---|
-| `apps/swipe_world/test/features/areas/areas_test.dart`（14） | 分区：筛选函数；借图（同名、别名、包含、两态图标不外借）；刷新按 id 保留分类、失败保留分区；整页（首选平台、分类标签、卡片对话框、关注和心形、关注分区页）；关注分区标签按 id 保留。分区房间：整页显示、无新房间到底、隐藏不能播放；SOOP 和 TwitCasting 60 个、游标不前进时停；刷新失败保留、重试；进分区、显示隐藏的、关注分区。平台显示：开关（不能关最后一个、首选平台跟着）、纯函数。抖音按分类分标签。没有关注时的说明（U.4f c5）。平台显示页最宽 720、拖动把手、两组（U.4f c7、c9、c10） |
+| `apps/swipe_world/test/features/areas/areas_test.dart`（14） | 分区：筛选函数；借图（同名、别名、包含、两态图标不外借）；刷新按 id 保留分类、失败保留分区；整页（首选平台、分类标签、卡片对话框、关注和心形、关注分区页）；关注分区标签按 id 保留。分区房间：整页显示、无新房间到底、隐藏不能播放； 60 个、游标不前进时停；刷新失败保留、重试；进分区、显示隐藏的、关注分区。平台显示：开关（不能关最后一个、首选平台跟着）、纯函数。抖音按分类分标签。没有关注时的说明（U.4f c5）。平台显示页最宽 720、拖动把手、两组（U.4f c7、c9、c10） |
 
 ## 3.x 基线
 
 - `~/ref/v3ref/lib/modules/areas/`（`git show v3.2.11:lib/modules/areas/...`）：`areas_controller.dart`（171 行：每个平台 `Get.lazyPut(() => AreasListController(site), fenix: true)` `:57`，首选平台 `:92-97`）、`areas_list_controller.dart`（205：`getCategories(1, 1000)`）、`areas_page.dart`（88：平台只能点标签 `:34-40`）、`areas_grid_view.dart`（289）、`widgets/area_card.dart`（149）、`favorite_areas_page.dart`（143）；`AreasController` 在 `lib/common/global/initial_services.dart:36` 注册（`lazyPut`，`fenix: true`）；首页回来刷新 `lib/modules/home/home_page.dart:161-162`。
-- `lib/modules/area_rooms/`：`area_rooms_binding.dart`（44：`Get.arguments[0]` `:9-10`；斗鱼切片 `:30-31`、SOOP `:35`）、`area_rooms_controller.dart`（95：“需要登录”靠 `-352`、`NoSuchMethodError` 字符串 `:22-26`）、`area_rooms_page.dart`（288）。
+- `lib/modules/area_rooms/`：`area_rooms_binding.dart`（44：`Get.arguments[0]:9-10`；切片 `:30-31:35`）、`area_rooms_controller.dart`（95：“需要登录”靠 `-352`、`NoSuchMethodError` 字符串 `:22-26`）、`area_rooms_page.dart`（288）。
 - `lib/modules/hot_areas/`：`hot_areas_controller.dart`（87）、`hot_areas_page.dart`（132）。
 - `lib/plugins/area_pic_mapper.dart`（212，借图和相似度）、`lib/common/utils/category_artwork.dart`（两态图标）。
 - 必须保留的操作习惯（[specs/UI.md](../../specs/UI.md) 附录 A）：第 14 条（卡片长按或右键 = 操作菜单，分区卡片也是）；另照 3.x：平台标签只能点击切换、电脑 ← → 翻页。

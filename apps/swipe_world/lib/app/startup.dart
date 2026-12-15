@@ -165,7 +165,7 @@ Future<void> verifyBilibiliLogin({required AccountActions actions, required Acco
 /// * `tvDetect`: `TvDevice.detect` (one native call);
 /// * `dataRoot`: the command line, the data folder and the cipher;
 /// * `store`: `LiveStore.open`;
-/// * `legacy`: the 3.x settings and IPTV import (main window; a `stat` once
+/// * `legacy`: the 3.x settings import (main window; a `stat` once
 ///   imported);
 /// * `wire`: `AppBootstrap.wire`;
 /// * `log`: the plugin hooks and the log file;

@@ -791,14 +791,14 @@ void main() {
     final to = p.join(temp.path, 'external', 'Records');
     void write(String root, String path, [String text = 'x']) =>
         (File(p.join(root, path))..createSync(recursive: true)).writeAsStringSync(text);
-    write(from, 'douyu/晚风/20260901_210000.mp4', 'video');
-    write(from, 'douyu/晚风/20260901_210000.xml', 'chat');
+    write(from, 'douyin/晚风/20260901_210000.mp4', 'video');
+    write(from, 'douyin/晚风/20260901_210000.xml', 'chat');
     // An attempt the import's task may still finish: its parts stay.
-    write(from, 'huya/星河/20260902_010000_000001.clock-v1.ts');
-    write(from, 'huya/星河/20260902_010000.clock-v1.csv');
-    write(from, 'huya/星河/20260902_010000.xml');
-    write(from, 'huya/星河/.20260902_010000.ffconcat');
-    write(from, 'huya/星河/20260902_000000.mp4.partial');
+    write(from, 'missevan/星河/20260902_010000_000001.clock-v1.ts');
+    write(from, 'missevan/星河/20260902_010000.clock-v1.csv');
+    write(from, 'missevan/星河/20260902_010000.xml');
+    write(from, 'missevan/星河/.20260902_010000.ffconcat');
+    write(from, 'missevan/星河/20260902_000000.mp4.partial');
     write(from, '.swipe_world_recording_root');
     write(from, 'old.mp4', 'from 3.x');
     write(to, 'old.mp4', 'already here');
@@ -810,23 +810,23 @@ void main() {
 
     final result = await moveLegacyRecordings(meta: store.meta, from: from, to: to);
     expect(result, (moved: 3, failed: 1));
-    expect(File(p.join(to, 'douyu/晚风/20260901_210000.mp4')).readAsStringSync(), 'video');
-    expect(File(p.join(to, 'douyu/晚风/20260901_210000.xml')).existsSync(), isTrue);
+    expect(File(p.join(to, 'douyin/晚风/20260901_210000.mp4')).readAsStringSync(), 'video');
+    expect(File(p.join(to, 'douyin/晚风/20260901_210000.xml')).existsSync(), isTrue);
     expect(File(p.join(to, 'old.mp4')).readAsStringSync(), 'already here');
     expect(File(p.join(to, 'old-1.mp4')).readAsStringSync(), 'from 3.x');
-    expect(File(p.join(from, 'douyu/晚风/20260901_210000.mp4')).existsSync(), isFalse);
+    expect(File(p.join(from, 'douyin/晚风/20260901_210000.mp4')).existsSync(), isFalse);
     expect(File(p.join(from, 'blocked/a.mp4')).existsSync(), isTrue, reason: 'left in place');
     for (final kept in [
-      'huya/星河/20260902_010000_000001.clock-v1.ts',
-      'huya/星河/20260902_010000.clock-v1.csv',
-      'huya/星河/20260902_010000.xml',
-      'huya/星河/.20260902_010000.ffconcat',
-      'huya/星河/20260902_000000.mp4.partial',
+      'missevan/星河/20260902_010000_000001.clock-v1.ts',
+      'missevan/星河/20260902_010000.clock-v1.csv',
+      'missevan/星河/20260902_010000.xml',
+      'missevan/星河/.20260902_010000.ffconcat',
+      'missevan/星河/20260902_000000.mp4.partial',
       '.swipe_world_recording_root',
     ]) {
       expect(File(p.join(from, kept)).existsSync(), isTrue, reason: kept);
     }
-    expect(Directory(p.join(to, 'huya')).existsSync(), isFalse);
+    expect(Directory(p.join(to, 'missevan')).existsSync(), isFalse);
 
     write(from, 'later.mp4');
     expect(

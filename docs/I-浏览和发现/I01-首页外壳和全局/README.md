@@ -14,7 +14,7 @@
   - 应用级服务（I01.3 加的）：`lib/app/fonts.dart`（字体下载和注册）、`lib/app/app_log.dart`（日志和脱敏）、`lib/app/downloads.dart`（断点续传的下载器、下载目录）。
 - 不包括（归哪里）：
   - 首页、启动页、全局弹窗**长什么样**（底栏、侧栏、顶栏按钮、菜单、启动页画面、更新对话框的样子）→ [A06 首页和全局](../../A-界面设计/A06-首页和全局/README.md)；小页面的样子 → [A15](../../A-界面设计/A15-小页面/README.md)。
-  - `lib/app/` 里别的组的文件：`desktop/`（窗口、标题栏、托盘、关闭对话框）→ [A16](../../A-界面设计/A16-桌面界面/README.md)、[X01](../../X-多端客户端/X01-Windows/README.md)；`intake/`（分享、快捷方式、剪贴板口令）→ [O03](../../O-Android系统集成/O03-分享接收和快捷方式/README.md)；`iptv_legacy.dart`、`iptv_library.dart` → [L01](../../L-网络电视和点播/L01-网络电视/README.md)；`recording.dart`、`recording_notice.dart` → [H02](../../H-录制/H02-录制中心/README.md)、[H03](../../H-录制/H03-录制设置和存储/README.md)、[H05](../../H-录制/H05-录制通知/README.md)；`network.dart`（网络类型）→ [Q04](../../Q-网络和代理/Q04-网络状态和权限/README.md)、代理策略（`platforms.dart` 的 `SettingsProxyPolicy`、`PlaybackProxyPolicy`）→ [Q02](../../Q-网络和代理/Q02-代理和镜像/README.md)；`platforms.dart` 的平台登记本身是这里的接线，平台适配器在 [E](../../E-直播平台/README.md)。
+  - `lib/app/` 里别的组的文件：`desktop/`（窗口、标题栏、托盘、关闭对话框）→ [A16](../../A-界面设计/A16-桌面界面/README.md)、[X01](../../X-多端客户端/X01-Windows/README.md)；`intake/`（分享、快捷方式、剪贴板口令）→ [O03](../../O-Android系统集成/O03-分享接收和快捷方式/README.md)；`recording.dart`、`recording_notice.dart` → [H02](../../H-录制/H02-录制中心/README.md)、[H03](../../H-录制/H03-录制设置和存储/README.md)、[H05](../../H-录制/H05-录制通知/README.md)；`network.dart`（网络类型）→ [Q04](../../Q-网络和代理/Q04-网络状态和权限/README.md)、代理策略（`platforms.dart` 的 `SettingsProxyPolicy`、`PlaybackProxyPolicy`）→ [Q02](../../Q-网络和代理/Q02-代理和镜像/README.md)；`platforms.dart` 的平台登记本身是这里的接线，平台适配器在 [E](../../E-直播平台/README.md)。
   - `lib/platform/`（原生通道的 Dart 侧）：`display_mode.dart` → O05、R02；`screen_orientation.dart` → O05；`system_access.dart`、`system_permissions.dart` → O04、Q04；`native_http.dart`、`twitch_webview_http.dart` → Q03；`share_channel.dart` → O03；`recording_platform.dart` → H02；`secret_cipher.dart` → J02；`plugins.dart`、`platform_services.dart`（插件接入）→ O03.1。
   - 启动速度 → [R04](../../R-性能和流畅度/R04-启动速度/README.md)；图片解码缓存的预算（`bootstrap.dart` 的 `configureDecodedImageCache`）→ [R03](../../R-性能和流畅度/R03-内存和图片/README.md)；翻译文件本身的整理 → [Z05](../../Z-工程文档和维护/Z05-多语言/README.md)；版本检查和更新下载的规则 → [Y02](../../Y-发布和运营/Y02-更新通道/README.md)；3.x 数据导入的规则 → [J06](../../J-设置和数据/J06-3.x数据迁移/README.md)。
 
@@ -33,9 +33,9 @@ main（main.dart:22）
   AppLog.install → launchOrExplain(_prepare)
   _prepare → AppBootstrap.start（bootstrap.dart:98）
       LaunchArgs.parse → resolveDataRoot（data_root.dart:21）
-      → 平台密钥 → LiveStore.open → 主窗口：3.x Hive 和网络电视数据库导入（只读，记账本）
+      → 平台密钥 → LiveStore.open → 主窗口：3.x Hive 导入（只读，记账本）
       → wire（:142）：HTTP（LoggingHttp + IoLiveHttp + 设置的代理）、Cookie 库、
-           buildSiteRegistry（33 个平台 + 网络电视）、buildDanmakuRegistry、媒体中继、
+           buildSiteRegistry（5 个平台）、buildDanmakuRegistry、媒体中继、
            录制（platformAppRecording）、followsReady（身份迁移，关注刷新要先等它）
   → _finish：插件钩子、字体恢复（首帧前注册已选字体）、语言 → AppServices
   runApp(ProviderScope(appServicesProvider 覆盖…, SwipeWorldApp))；SystemIntake.start
@@ -46,7 +46,7 @@ SwipeWorldApp.initState（app.dart:74）
 
 - 页面怎么取服务（I01.1 定下、现在仍是这样）：`ref.read(storeProvider)`、`watchSetting(ref, Settings.xxx)`、`ref.read(sitesProvider).of(id)`、`ref.read(danmakuProvider)`、`ref.read(playbackSessionFactoryProvider)`、`ref.read(recordingProvider)`；路由参数是页面构造参数 `RouteArgs route`；跳转和提示 `AppNavigator.*`。
 - 完成度（和 3.x 对照）：
-  - 一致的：路由路径（含拼错的 `/record_mannager` 和旧别名 `/douyu_cookie`）、首页菜单 id 和默认顺序、再点刷新、后台 15 秒刷新、命令行房间、返回键退到后台、启动页等关注核验、启动后检查更新、哔哩哔哩登录核验和文字、翻译文件和 `i18n()` 用法、图片解码缓存上限、图片请求头（哔哩哔哩 Referer、桌面浏览器 UA，`app.dart:183`）。
+  - 一致的：路由路径（含拼错的 `/record_mannager` 和旧别名 ）、首页菜单 id 和默认顺序、再点刷新、后台 15 秒刷新、命令行房间、返回键退到后台、启动页等关注核验、启动后检查更新、哔哩哔哩登录核验和文字、翻译文件和 `i18n` 用法、图片解码缓存上限、图片请求头（哔哩哔哩 Referer、桌面浏览器 UA，`app.dart:183`）。
   - 确认过的改动：GetX 换成 Riverpod + go_router，服务是一个 `AppServices`（I01.1 问题 4）；打开直播间的防重复只挡 0.5 秒（3.x 直播间开着时别处打不开房间）；语言只有一个来源；新窗口和主窗口共用数据目录（A16.1 c14，3.x 每个窗口一份拷贝、关窗就丢）；侧栏从 600 宽开始（A06.2）；启动失败有说明页；日志在应用内看并脱敏（I01.3）；更新包应用内断点续传（I01.3、Y02）。
   - 还缺：无功能缺口。Windows 上的启动、单实例、注册表导入、字体目录、日志目录没在主机上跑过（X01）。
 
@@ -55,7 +55,7 @@ SwipeWorldApp.initState（app.dart:74）
 | 文件 | 职责 |
 |---|---|
 | `apps/swipe_world/lib/main.dart`（114 行） | `main`（`:22`，框架错误完整打印、装日志）、`_launch`（`:33`，`launchOrExplain` 包住启动）、`_exportLog`（`:58`）、`_prepare`/`_finish`（`:69`、`:83`：插件钩子、字体、语言） |
-| `lib/app/bootstrap.dart`（273） | `configureDecodedImageCache`（`:34`，桌面 240 张 / 72 MB、手机 160 张 / 48 MB，按内存调，R03）、`readTotalMemoryBytes`（`:65`）、`AppBootstrap.start`（`:98`：参数、数据目录、存储、3.x 导入）、`wire`（`:142`：HTTP、平台、弹幕、网络电视导入器、录制、`followsReady`） |
+| `lib/app/bootstrap.dart`（273） | `configureDecodedImageCache`（`:34`，桌面 240 张 / 72 MB、手机 160 张 / 48 MB，按内存调，R03）、`readTotalMemoryBytes`（`:65`）、`AppBootstrap.start`（`:98`：参数、数据目录、存储、3.x 导入）、`wire`（`:142`：HTTP、平台、弹幕、录制、`followsReady`） |
 | `lib/app/services.dart`（146） | `AppServices`（`:21`：`store`、`sites`、`danmaku`、`http`、`proxy`、`cookies`、`launch`、`dataRoot`、`recording`……，`newPlaybackSession` `:78`，`close` `:95`）；`appServicesProvider`（`:104`）、`storeProvider`、`sitesProvider`、`danmakuProvider`、`playbackSessionFactoryProvider`、`recorderProvider`、`recordingProvider`、`settingProvider`/`watchSetting` |
 | `lib/app/startup.dart`（131） | `splashFollowWait` 350 毫秒（`:21`）、`bilibiliCheckDelay` 1 秒（`:25`）、`LegacyReloginNotice`（`:30`）、`AppStartup.start`（`:70`：定时关闭、定时刷新封面、本地网络守卫、显示模式、打码昵称清理、首轮关注核验 `:84`、1 秒后登录核验 `:85-91`）、`appStartupProvider`（`:106`）、`verifyBilibiliLogin`（`:116`） |
 | `lib/app/app.dart`（302） | `SwipeWorldApp`（`:41`）：`initState`（`:74`，导航、提示、“看其他”的关注刷新 `:86-93`、首帧后启动工作 `:95-97`）、内存紧张时释放图片（`:116`）、手机 / 电视路由切换（`:118-133`）、语言跟随（`:135`）、`build`（`:144`：主题、文字缩放、刷新率策略、`LiveUiConfig` 的图片请求头和缓存代数 `:179-185`） |
@@ -81,7 +81,7 @@ SwipeWorldApp.initState（app.dart:74）
 | `apps/swipe_world/test/features/home/home_test.dart`（15） | 3.x 的路由都在；菜单顺序和去重；手机底栏、再点关注刷新；顶栏按钮顺序；侧栏从 600 开始；横屏手机；大字体不溢出；跨过侧栏宽度不重建页面；打开直播间带房间、已下线平台被拒；启动页 → 首页、首帧后的启动工作和图片设置 |
 | `test/launch_args_test.dart`（4）、`test/launch_failure_test.dart`（1） | 命令行房间往返、实例 id 过滤；启动失败页 |
 | `test/i18n_test.dart`（6） | 翻译文件中英文键一致（只差固定的 4 个）、取词和参数、缺键回退、语言来源 |
-| `test/platforms_test.dart`（11） | 33 个平台和网络电视都登记；弹幕登记的平台；代理随设置；Cookie 来自密钥库；身份迁移；原生 HTTP 白名单 |
+| `test/platforms_test.dart`（11） | 5 个平台都登记；弹幕登记的平台；代理随设置；Cookie 来自密钥库；身份迁移；原生 HTTP 白名单 |
 | `test/services_test.dart`（13） | 日志脱敏、等级、写文件；下载续传和换源；字体清单、下载、注册、从 3.x 复制；显示模式；本地网络权限只问一次；设备同步的 mDNS |
 | `test/shared/shared_test.dart`（8） | 共用卡片、文字、卡片对话框；哔哩哔哩登录核验的三种结果 |
 | `test/image_cache_budget_test.dart`（3） | 图片解码缓存按内存调整（R03） |

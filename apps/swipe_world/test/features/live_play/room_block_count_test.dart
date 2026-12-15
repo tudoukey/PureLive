@@ -130,7 +130,7 @@ void main() {
     await store.settings.set(Settings.danmakuColoredOnly, true);
     await store.settings.set(Settings.danmakuMinUserLevel, 5);
     await store.settings.set(Settings.danmakuMinFansLevel, 3);
-    await store.settings.set(Settings.filterDouyuSuspectedAutomatedMessages, true);
+    await store.settings.set(Settings.filterSuspectedAutomatedMessages, true);
     await store.settings.set(Settings.collapseRepeatedDanmaku, true);
     await store.blockLists.add(BlockKind.keyword, '广告');
     await store.blockLists.add(BlockKind.user, 'blocked-viewer');

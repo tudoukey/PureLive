@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:swipe_world/app/services.dart';
 import 'package:swipe_world/i18n/i18n.dart';
 
-/// On-device TikTok/YouTube marks (collect / watch-later). Both clients
-/// are anonymous and have no account lists, so marks live in
+/// On-device YouTube marks (collect / watch-later). The client
+/// is anonymous and has no account lists, so marks live in
 /// `overseas_local_marks` (schema 7), keyed by platform + item id.
 abstract final class OverseasMarks {
   /// Whether [itemId] of [platform] carries mark [kind].
@@ -50,7 +50,7 @@ abstract final class OverseasMarks {
   static StoreDatabase _db(WidgetRef ref) => ref.read(storeProvider).database;
 }
 
-/// A count as TikTok/YouTube words it (1.2K / 3.4M).
+/// A count as YouTube words it (1.2K / 3.4M).
 String overseasCount(int count) {
   if (count >= 1000000) return '${(count / 1000000).toStringAsFixed(1)}M';
   if (count >= 1000) return '${(count / 1000).toStringAsFixed(1)}K';

@@ -5,7 +5,7 @@ void main() {
   group('LiveArea', () {
     test('3.x JSON round-trips; missing fields are empty', () {
       const json = {
-        'platform': 'douyu',
+        'platform': 'bilibili',
         'areaType': '1',
         'typeName': '网游竞技',
         'areaId': '1',
@@ -14,17 +14,17 @@ void main() {
         'shortName': 'LOL',
       };
       expect(LiveArea.fromJson(json).toJson(), json);
-      expect(LiveArea.fromJson(const {'platform': 'huya'}).areaId, '');
+      expect(LiveArea.fromJson(const {'platform': 'douyin'}).areaId, '');
     });
 
     test('identity is platform and id; Missevan adds its namespace', () {
-      const a = LiveArea(platform: 'Douyu', areaId: ' 1 ', areaType: 'x');
-      const b = LiveArea(platform: 'douyu', areaId: '1', areaType: 'y');
+      const a = LiveArea(platform: 'Bilibili', areaId: ' 1 ', areaType: 'x');
+      const b = LiveArea(platform: 'bilibili', areaId: '1', areaType: 'y');
       expect(a.hasSameIdentity(b), isTrue);
       const catalog = LiveArea(platform: 'missevan', areaId: '5', areaType: 'catalog');
       const tag = LiveArea(platform: 'missevan', areaId: '5', areaType: 'tag');
       expect(catalog.hasSameIdentity(tag), isFalse);
-      expect(const LiveArea(platform: 'douyu').identityKey, isNull);
+      expect(const LiveArea(platform: 'bilibili').identityKey, isNull);
       expect(const LiveArea().hasSameIdentity(const LiveArea()), isFalse);
     });
   });
@@ -202,9 +202,9 @@ void main() {
     });
 
     test('source labels are localized while resolutions stay precise', () {
-      expect(LiveQualityLabel.normalize(platform: 'soop', rawLabel: 'original', id: 'original'), '原画');
-      expect(LiveQualityLabel.normalize(platform: 'huya', rawLabel: 'source', id: 0), '原画');
-      expect(LiveQualityLabel.normalize(platform: 'iptv', rawLabel: 'default'), '默认');
+      expect(LiveQualityLabel.normalize(platform: 'unknown-platform', rawLabel: 'original', id: 'original'), '原画');
+      expect(LiveQualityLabel.normalize(platform: 'bilibili', rawLabel: 'source', id: 0), '原画');
+      expect(LiveQualityLabel.normalize(platform: 'unknown-platform', rawLabel: 'default'), '默认');
       expect(LiveQualityLabel.normalize(platform: 'twitch', rawLabel: '1080p60 (Source)'), '1080P60（原画）');
       expect(LiveQualityLabel.normalize(platform: 'twitch', rawLabel: '720p'), '720P');
     });
@@ -227,15 +227,15 @@ void main() {
 
   test('site errors are typed and say whether retrying can help', () {
     const errors = <SiteError>[
-      NotFound('douyu'),
+      NotFound('bilibili'),
       NeedsLogin('bilibili'),
-      RateLimited('kuaishou', retryAfter: Duration(seconds: 3)),
+      RateLimited('douyin', retryAfter: Duration(seconds: 3)),
       RiskControl('douyin', cookieSuspect: true),
       RegionBlocked('twitch'),
-      StreamUnavailable('huya'),
+      StreamUnavailable('twitch'),
       UnsupportedLink('x'),
-      ApiChanged('yy', 'no data.url'),
-      NetworkFailure('cc'),
+      ApiChanged('youtube', 'no data.url'),
+      NetworkFailure('twitch'),
     ];
     expect(
       [for (final error in errors) error.kind],
@@ -258,6 +258,6 @@ void main() {
       ],
       ['RateLimited', 'NetworkFailure'],
     );
-    expect(const ApiChanged('yy', 'no data.url').toString(), 'ApiChanged(yy: no data.url)');
+    expect(const ApiChanged('youtube', 'no data.url').toString(), 'ApiChanged(youtube: no data.url)');
   });
 }

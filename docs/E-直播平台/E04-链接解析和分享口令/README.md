@@ -1,6 +1,6 @@
 # E04 链接解析和分享口令
 
-用户粘贴或分享过来的直播间链接、短链、分享文字，认出是哪个平台的哪个房间：公共的提取和短链跟随（`links.dart`）、平台编号和“已下线”的判断（`sites.dart`），以及 34 个平台各自的链接规则（`LiveSiteLinks` 的四个方法，写在各平台适配器里）。
+用户粘贴或分享过来的直播间链接、短链、分享文字，认出是哪个平台的哪个房间：公共的提取和短链跟随（`links.dart`）、平台编号和“已下线”的判断（`sites.dart`），以及 6 个平台各自的链接规则（`LiveSiteLinks` 的四个方法，写在各平台适配器里）。
 
 ## 范围
 
@@ -22,14 +22,14 @@
   - 工具箱里粘贴链接取直链或投屏（`features/toolbox/toolbox_actions.dart:23-24`、`:201`）。
 - 内部怎么工作：
   1. `LinkParser.parse(text)`（`links.dart:273`）开一个 `ShortLinkSession`（最多 8 个不同地址、不自动跟随跳转、默认只读响应头），整体 12 秒超时，调用方可取消；
-  2. 先问每个平台 `roomIdsInShareText`（应用深链：小红书 `xhsdiscover://`、SOOP）；
-  3. 再用 `sharedHttpUrls`（`:227`）从文字里取 http(s) 链接：第一个中文标点处截断，去掉结尾标点（小红书、微博保留 `/.`、`/..`），跳过带用户信息、其他协议、转义解不开的；
+  2. 先问每个平台 `roomIdsInShareText`；
+  3. 再用 `sharedHttpUrls`（`:227`）从文字里取 http(s) 链接：第一个中文标点处截断，去掉结尾标点，跳过带用户信息、其他协议、转义解不开的；
   4. 对每个链接按平台显示顺序先试 `roomIdFromUrl`（不发请求），再试 `needsResolving` 为真的平台的 `resolveUrl`；结果是 `LinkRoom`（找到）或 `LinkRedirect`（跳到别的地址，整段再解析一遍，可能落到另一个平台）；
   5. 返回 `RoomLink(platform, roomId)`，调用方打开直播间。
 - 完成度（和 3.x 对照）：
   - 一致的：3.x 的链接提取、8 个地址的短链预算、12 秒超时、先深链后网页、先直链后短链、平台顺序；3.x 认得出的链接都认得出（各平台任务把 3.x `live_url_tool.dart` 的用例逐条移植）。
-  - 确认过的改动：中文后缀对所有平台截断（E04.1 问题 3）；新认得的链接：niconico `nico.ms` 和旧手机站（17-2）、微博 `t.cn`（18-9）、Steam 自定义地址（27-4）、酷狗任意路径上的 `roomId`（29-4）、YouTube `@handle`（23 系列）、Kick（X-1）。
-  - 还缺：SOOP 分享文本带 App 深链（UPGRADES 7-9 后半，未排）；酷狗 `fanxing2.kugou.com`（29-4 后半，受阻：没录到用它的分享链接）。
+  - 确认过的改动：中文后缀对所有平台截断（E04.1 问题 3）；新认得的链接： `nico.ms` 和旧手机站（17-2） `t.cn`（18-9） 自定义地址（27-4）任意路径上的 `roomId`（29-4）、YouTube `@handle`（23 系列）（X-1）。
+  - 还缺： 分享文本带 App 深链（UPGRADES 7-9 后半，未排）； （29-4 后半，受阻：没录到用它的分享链接）。
 
 ## 代码地图
 
@@ -45,22 +45,10 @@
 | 平台 | `roomIdFromUrl` | 要请求的链接（`needsResolving` / `resolveUrl`） | 深链 |
 |---|---|---|---|
 | 哔哩哔哩 | `:600` | `b23.tv` 短链（`:620` / `:625`） | — |
-| 斗鱼 | `:527` | 字母别名页 `www.douyu.com/lpl`（`:540` / `:555`） | — |
-| 虎牙 | `:813` | 字母别名页 `www.huya.com/lpl`（`:820` / `:829`） | — |
 | 抖音 | `:761` | `v.douyin.com` 分享链接、`webcast.amemv.com/…/reflow/{room_id}`（`:782` / `:804`） | — |
-| 快手 | `:433` | — | — |
-| 网易 CC、YY、AcFun、猫耳、映客、京东、酷狗、百度、六间房、LOOK、17LIVE | `cc :394`、`yy :511`、`acfun :621`、`missevan :292`、`inke :439`、`jdlive :426`、`kugoulive :371`、`baidulive :391`、`sixroom :496`、`looklive :376`、`seventeenlive :308` | — | — |
-| 克拉克拉 | `:394` | 直播页、加密分享链接（`:403` / `:410`） | — |
-| 小红书 | `:237` | `xhslink.com`（`:241` / `:246`） | `xhsdiscover://`（`:255`） |
-| 微博 | `:327` | `t.cn`（`:332` / `:339`） | — |
-| SOOP | `:367` | — | App 链接（`:383`） |
-| Twitch、Picarto、TwitCasting、CHZZK、BIGO、PandaTV、FC2、Kick | `twitch :602`、`picarto :321`、`twitcasting :331`、`chzzk :391`、`bigo :599`、`pandalive :400`、`fc2live :497`、`kick :277` | — | — |
-| niconico | `:474` | 节目链接 `lv…`、`nico.ms`、旧手机站，要读观看页换成主播（`:480` / `:487`） | — |
-| SHOWROOM | `:401` | 纯数字房间键 `/r/7779344804`（`:411` / `:419`） | — |
-| LiveMe | `:369` | 主播页 `/u/<uid>`、分享页 `/v/<vid>`（`:377` / `:387`） | — |
-| TikTok | `:316` | `share/live/<房间号>`、分享短链（`:324` / `:332`） | — |
+| 猫耳 | ` :394`、` :511`、`missevan :292`、 | — | — |
+| Twitch | `twitch :602`、 | — | — |
 | YouTube | `:682` | `@handle`、`c/…`、`user/…`（`:691` / `:701`） | — |
-| Steam 直播 | `:502` | 自定义地址 `steamcommunity.com/id/<名字>`（`:506` / `:511`） | — |
 
 应用里的调用：`features/search/search_view.dart:125`、`features/search/web_search_view.dart:116`、`features/toolbox/toolbox_actions.dart:23`、`app/intake/system_intake.dart:48`。
 
@@ -74,7 +62,7 @@
 
 ## 3.x 基线
 
-- `git show v3.2.11:lib/common/utils/live_url_tool.dart`（463 行）：`LiveUrlTool`（`:33`）、小红书深链（`:34`）、`sharedHttpUrls`（`:47`，中文标点只对小红书、微博截断）、`containsSupportedLink`（`:100`）、`parseLiveUrl`（`:155`）和 `_parseLiveUrl`（`:194`，一个函数里调约 20 个平台的规则）、抖音房间号（`_getRealDouyinRoomId` `:335`）、`getPlayUrlByRoomId`（`:388`）、`castPlayUrlByRoomId`（`:405`）。
+- `git show v3.2.11:lib/common/utils/live_url_tool.dart`（463 行）：`LiveUrlTool`（`:33`）深链（`:34`）、`sharedHttpUrls`、`containsSupportedLink`（`:100`）、`parseLiveUrl`（`:155`）和 `_parseLiveUrl`（`:194`，一个函数里调约 20 个平台的规则）、抖音房间号（`_getRealDouyinRoomId:335`）、`getPlayUrlByRoomId`（`:388`）、`castPlayUrlByRoomId`（`:405`）。
 - `lib/common/utils/live_short_link_session.dart`（73 行）：`maxRequests = 8`（`:16`），每次新建 dio。
 - `lib/modules/search/web_search_room_parser.dart`：网页搜索的房间路径规则。
 - 必须保留：3.x 能认的链接都能认；签名链接原样不重新编码；短链失败不影响后面的直链；超时 12 秒。
@@ -83,9 +71,6 @@
 
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
-| SOOP 分享文本不带 App 深链 | 分享在 `shared/rooms/share_code.dart:19`（3.x 格式的分享码） | 别人点分享链接不能直接拉起 SOOP App | UPGRADES 7-9 后半，未排（要先定分享格式） |
-| 酷狗 `fanxing2.kugou.com` 的分享链接没处理 | `kugoulive_site.dart:371` | 这类链接认不出 | UPGRADES 29-4 后半，受阻：没录到样本 |
-| E04.1 记录说 Kick“仍按已下线”，已过时 | [E04.1 记录](E04.1-平台框架与链接解析/record.md)“上游核对” | 读记录的人会误解 | E04.1 README 已注明；记录是当时写的，不改 |
 | 短链会话只按 3.x 的 8 个地址；一次解析整体 12 秒 | `links.dart:82`、`:273` | 弱网下长链路的短链可能超时 | 没有实测问题，不做 |
 | 平台改版后新的短链域名认不出 | 各平台 `needsResolving` | 分享进不了房 | 巡检（E01.6、E07.1）时用最新的分享链接试一次 |
 
@@ -101,8 +86,8 @@
 
 ## 路线
 
-1. 没有登记的任务：E04.1 已完成；新问题随平台巡检（[E01.6](../E01-国内五大平台/E01.6-国内五大平台巡检和修复/README.md)、[E07.1](../E07-平台巡检/E07.1-平台巡检工具/README.md)）发现后在这里登记。
-2. 以后：SOOP 分享深链（7-9）等分享格式定了再开任务；新想法写进 V01 提议，不直接加任务。
+1. 没有登记的任务：E04.1 已完成；新问题随平台巡检（[E01.6](../E01-国内平台/E01.6-国内平台巡检和修复/README.md)、[E07.1](../E07-平台巡检/E07.1-平台巡检工具/README.md)）发现后在这里登记。
+2. 以后： 分享深链（7-9）等分享格式定了再开任务；新想法写进 V01 提议，不直接加任务。
 
 <!-- docs:生成开始（下面由 tools/docs/docs.py 根据 docs/tasks.toml 生成，不要手改） -->
 
@@ -111,13 +96,12 @@
 属于 [E 直播平台](../README.md)。
 
 - 代码：`packages/live_core/lib/src/links.dart`
-- 进度：`████████████████████` 98%
+- 进度：`███████████████████░` 97%
 
 
 | 编号 | 任务 | 类型 | 状态 | 日期 | 提交 | 资料 |
 |---|---|---|---|---|---|---|
 | E04.1 | 平台框架与链接解析：站点注册、链接工具和短链 | 平台 | 完成 | 2026-09-28 | e49c4bdd3 | [设计或说明](E04.1-平台框架与链接解析/README.md)、[记录](E04.1-平台框架与链接解析/record.md) |
-| E04.2 | 小红书分享短链认 xhslink.com/o/ 前缀：整段分享文案粘贴后能打开直播间 | 平台 | 完成 | 2026-10-08 | — | [设计或说明](E04.2-小红书o前缀短链/README.md)、[记录](E04.2-小红书o前缀短链/record.md) |
 | E04.3 | 接 E04.2：抖音直播自定义字母房间链接解析 | 平台 | 待真机 | 2026-10-24 | 7a823612a836d04a774a575d1e6dee5ff16b18b1 | [设计或说明](E04.3-抖音字母房间链接/README.md)、[任务书](E04.3-抖音字母房间链接/brief.md)、[记录](E04.3-抖音字母房间链接/record.md)、[真机验证](E04.3-抖音字母房间链接/verify.md)、[合并审查](E04.3-抖音字母房间链接/review.md) |
 
 <!-- docs:生成结束 -->

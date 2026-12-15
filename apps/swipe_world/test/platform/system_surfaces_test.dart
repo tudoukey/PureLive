@@ -21,7 +21,7 @@ RecordTask _task(String id, String nick, {RecordStatus status = RecordStatus.run
     RecordTask(
         taskId: id,
         roomId: id,
-        platform: 'douyu',
+        platform: 'douyin',
         title: '深夜电台 · 点歌接龙到天亮',
         nick: nick,
         avatar: '',
@@ -325,7 +325,7 @@ void main() {
     test('"晚风 开播了" over the title; the platform for a streamer without a name; a tap hint without a title', () {
       final start = DateTime.utc(2026, 10, 8, 19, 30);
       final room = LiveRoom(
-        platform: 'douyu',
+        platform: 'douyin',
         roomId: '9',
         nick: '晚风',
         title: '深夜电台',
@@ -333,9 +333,9 @@ void main() {
         startedAt: start,
       );
       expect(liveAlertContent(room), (title: '晚风 开播了', text: '深夜电台'));
-      expect(liveAlertContent(LiveRoom(platform: 'douyu', roomId: '9')), (title: '斗鱼 开播了', text: '点按进入直播间'));
+      expect(liveAlertContent(LiveRoom(platform: 'douyin', roomId: '9')), (title: '抖音 开播了', text: '点按进入直播间'));
       expect(liveAlertArguments(room), {
-        'platform': 'douyu',
+        'platform': 'douyin',
         'roomId': '9',
         'nick': '晚风',
         'roomTitle': '深夜电台',
@@ -345,7 +345,7 @@ void main() {
         'channel': '开播提醒',
         'channelDescription': '关注的主播开播时提醒',
       });
-      expect(liveAlertArguments(LiveRoom(platform: 'douyu', roomId: '9'))['since'], isNull);
+      expect(liveAlertArguments(LiveRoom(platform: 'douyin', roomId: '9'))['since'], isNull);
     });
 
     test('posts on swipe_world/live_alerts; a build without the native side is fine', () async {
@@ -356,11 +356,11 @@ void main() {
         calls.add(call);
         return true;
       });
-      await const LiveAlertChannel().post(LiveRoom(platform: 'huya', roomId: '1', nick: 'A'));
+      await const LiveAlertChannel().post(LiveRoom(platform: 'missevan', roomId: '1', nick: 'A'));
       expect(calls.single.method, 'post');
       expect((calls.single.arguments as Map)['title'], 'A 开播了');
       messenger.setMockMethodCallHandler(channel, null);
-      await const LiveAlertChannel().post(LiveRoom(platform: 'huya', roomId: '1'));
+      await const LiveAlertChannel().post(LiveRoom(platform: 'missevan', roomId: '1'));
     });
 
     test('the native side opens the room like a shortcut, one notification per room, on its own channel', () {

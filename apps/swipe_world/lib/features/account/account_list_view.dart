@@ -70,11 +70,11 @@ class _AccountListViewState extends ConsumerState<AccountListView> {
   /// Checks [site]'s cookie online once per cookie value.
   Future<void> _check(String site, {bool again = false}) async {
     final platform = accountPlatformOf(site);
-    if (platform == null || (platform.check != AccountCheckKind.online && platform.check != AccountCheckKind.soop)) {
+    if (platform == null || platform.check != AccountCheckKind.online) {
       return;
     }
     final cookie = _actions.cookieOf(site);
-    if (cookie.isEmpty || (platform.check == AccountCheckKind.soop && !SoopApi.hasAuthTicket(cookie))) {
+    if (cookie.isEmpty) {
       _checkedCookies.remove(site);
       _checks.remove(site);
       return;
@@ -93,9 +93,6 @@ class _AccountListViewState extends ConsumerState<AccountListView> {
     if (!mounted || _checkedCookies[site] != cookie || _actions.cookieOf(site) != cookie) return;
     if (result case AccountVerified(:final uid?, :final name) when site == SiteIds.bilibili) {
       await _actions.rememberBilibili(uid, name: name);
-    }
-    if (result case AccountVerified(:final name) when site == SiteIds.xiaohongshu) {
-      await _actions.rememberXiaohongshu(name, verifiedCookie: cookie);
     }
     if (result is AccountRejected && site == SiteIds.bilibili) {
       // 3.x `BiliBiliAccountService`: an expired login is signed out.

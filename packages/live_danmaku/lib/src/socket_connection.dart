@@ -34,7 +34,7 @@ final class DanmakuSocketPolicy {
   final Duration? inactivityTimeout;
 
   /// How long the platform has to confirm the join after the socket opened
-  /// (Bilibili's auth reply 8 s, YY's handshake 15 s); then
+  /// (Bilibili's auth reply 8 s, another platform's handshake 15 s); then
   /// [DanmakuSocketConnection.onJoinTimeout] runs. Null: no limit.
   final Duration? joinTimeout;
 
@@ -96,13 +96,12 @@ final class DanmakuSocketTarget {
   /// Handshake headers.
   final Map<String, String> headers;
 
-  /// Subprotocols offered in the handshake (SOOP's `chat`).
+  /// Subprotocols offered in the handshake.
   final List<String>? protocols;
 }
 
 /// A danmaku connection over a reconnecting WebSocket ([LiveSocket]), the
-/// runtime shared by 3.x's socket platforms (Bilibili, Douyu, Huya, Douyin,
-/// SOOP, Twitch, YY).
+/// runtime shared by 3.x's socket platforms (Bilibili, Douyin, Twitch).
 ///
 /// A platform supplies the [target] of a room, what to send when the socket
 /// opens ([onOpen]), how to read a frame ([onData]) and its heartbeat frame
@@ -123,7 +122,7 @@ final class DanmakuSocketTarget {
 abstract base class DanmakuSocketConnection<A extends Object> extends DanmakuConnectionBase<A> {
   /// Creates the connection for platform [site] (it selects the [proxy]
   /// route); `connector` replaces `dart:io`'s handshake (the case-sensitive
-  /// one YY and SOOP need).
+  /// one some edges need).
   new({required this.site, required this.policy, this.proxy = const FixedProxyPolicy(), this._connector})
     : super(heartbeatInterval: policy.heartbeatInterval);
 
@@ -159,13 +158,13 @@ abstract base class DanmakuSocketConnection<A extends Object> extends DanmakuCon
   Object? heartbeatFrame(DanmakuSocketSession session) => null;
 
   /// The join was not confirmed within [DanmakuSocketPolicy.joinTimeout]:
-  /// reconnects without a notice of its own (Bilibili). YY reconnects with a
-  /// [DanmakuInterruption.handshakeTimeout] notice.
+  /// reconnects without a notice of its own (Bilibili); a platform may
+  /// reconnect with a [DanmakuInterruption.handshakeTimeout] notice.
   @protected
   void onJoinTimeout(DanmakuSocketSession session) => session.reconnect();
 
   /// Detail of the [DanmakuInterruption.disconnected] notice from the last
-  /// socket failure; empty, as 3.x showed it only for YY.
+  /// socket failure; empty unless a platform supplies one, as 3.x did.
   @protected
   String reconnectDetail(String lastFailure) => '';
 
@@ -312,7 +311,7 @@ final class DanmakuSocketSession {
   }
 
   /// Drops the socket and reconnects through the policy's backoff; with a
-  /// [notice], reports it first as [DanmakuReconnecting] (YY). The socket
+  /// [notice], reports it first as [DanmakuReconnecting]. The socket
   /// then reports its own [DanmakuInterruption.disconnected] when this is the
   /// first failure of a streak, as in 3.x.
   void reconnect({DanmakuInterruption? notice, String detail = ''}) {

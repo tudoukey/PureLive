@@ -7,7 +7,7 @@
 <p align="center"><a href="README.md">简体中文</a> · <b>English</b></p>
 
 <p align="center">
-  34 live-streaming platforms and IPTV in one cross-platform player.<br>
+  5 live-streaming platforms in one cross-platform player.<br>
   Danmaku, recording, multiview, floating windows and background play for Android, Android TV and Windows. Free, open source, no sign-up, no ads.
 </p>
 
@@ -38,7 +38,7 @@ Release signing is bring-your-own: place `key.properties` and your keystore in `
 
 ## About SwipeWorld & the v6.0 Progressive UI Overhaul
 
-SwipeWorld aggregates 34 domestic and international live-streaming platforms plus custom IPTV playlists into one native client powered by `mpv` and SQLite.
+SwipeWorld aggregates 5 domestic and international live-streaming platforms (Bilibili, Douyin and Missevan; Twitch and YouTube) into one native client powered by `mpv` and SQLite.
 
 **v6.0.0 (Pre-release)** preserves 100% of 5.x playback, danmaku, recording, backup and upgrade compatibility while delivering a 4-wave progressive UI redesign across **Phone, Tablet, Desktop, and Android TV**:
 
@@ -50,6 +50,8 @@ SwipeWorld aggregates 34 domestic and international live-streaming platforms plu
 
 <details>
 <summary>Version history archive (5.0 – 5.9)</summary>
+
+> The entries below are historical release notes; some platforms mentioned there (such as Douyu, Huya, Kuaishou, SOOP, TikTok and IPTV) have since been removed and are no longer supported.
 
 **5.0 was the first release for every platform.** Since 4.0 the network layer, platform adapters, danmaku, playback, recording, storage and every screen have been rewritten (features are based on 3.x, playback is mpv only). 5.0 ships **Android phones and tablets, Android TV, Windows and Linux** from one codebase and one design. You can install over 3.x and 4.x and keep your follows, settings and history.
 
@@ -140,15 +142,15 @@ SwipeWorld aggregates 34 domestic and international live-streaming platforms plu
 <table>
   <tr>
     <td width="33%" valign="top">
-      <b>34 Platforms + IPTV</b><br>
-      18 Chinese platforms, 16 international platforms, plus custom IPTV playlists and EPG schedules in one unified app.
+      <b>5 Platforms</b><br>
+      3 Chinese platforms and 2 international platforms in one unified app.
     </td>
     <td width="33%" valign="top">
       <b>v6.0 Forced-Dark Theater</b><br>
       5 tailored room layouts (Portrait, Portrait-FS, Landscape Split, True Landscape-FS, Desktop Wide), 100% Forced-Dark overlays, and merged Quality/Line pill.
     </td>
     <td width="33%" valign="top">
-      <b>Danmaku on 28 Platforms</b><br>
+      <b>Danmaku on 5 Platforms</b><br>
       Time-based velocity across 60–144Hz displays, emote pictures, SuperChat history, and a 3-tab appearance/regex-filter/starred-user drawer.
     </td>
   </tr>
@@ -213,8 +215,8 @@ SwipeWorld aggregates 34 domestic and international live-streaming platforms plu
 ## Features
 
 - **Watching & Room Controls**: 5 responsive layouts (Portrait, Portrait-FS, Landscape Split, True Landscape-FS, Desktop/iPad Wide), 100% Forced-Dark fullscreen panels, merged Quality/Line pill (optional Desktop split toggle), automatic reconnection, audio-only, sleep timer, per-room volume gain, DLNA casting, external player launch, and keyboard shortcuts.
-- **Danmaku & Local Interaction**: 28 danmaku platforms, 11 SuperChat platforms, emote pictures, 3-tab Appearance / Filter & Starred / Advanced drawer, safe top-bar clearance, and local-only interaction effects.
-- **Recording, Multiview, Mini Windows & IPTV**: Segmented FFmpeg MP4 + `.xml` danmaku recording, grid & circular-overlay multiview, 3-tier mobile floating windows, 1px-rimmed desktop mini window, native system PiP, and multi-playlist IPTV with EPG & catchup.
+- **Danmaku & Local Interaction**: 5 danmaku platforms, 3 SuperChat platforms, emote pictures, 3-tab Appearance / Filter & Starred / Advanced drawer, safe top-bar clearance, and local-only interaction effects.
+- **Recording, Multiview & Mini Windows**: Segmented FFmpeg MP4 + `.xml` danmaku recording, grid & circular-overlay multiview, 3-tier mobile floating windows, 1px-rimmed desktop mini window, and native system PiP.
 - **Settings, Accounts, Sync & TV**: 4-Group × 12-Entry Settings with 100% search coverage, official platform sign-in / Cookie storage, local backup + WebDAV + LAN sync + 3×3 LAN playback remote, and full 10-foot Android TV suite.
 
 ## Design and performance
@@ -223,64 +225,33 @@ Built on unified `packages/live_ui` v6.0 tokens (Light Paper / Dark Theater / OL
 
 ## Supported platforms
 
-**34 live-streaming platforms** plus **IPTV**. The “Search” column says what search can find:
+**5 live-streaming platforms** plus 5 VOD sources. The “Search” column says what search can find:
 
 - **Incl. offline**: live and offline rooms; **Live only**: only rooms that are live;
 - **Streamers**: can also search by streamer; **By room ID**, **By channel**: no keyword search, only a room ID or channel name; **Filter recommendations**: keyword filter over the platform's recommendations.
 
-### Chinese platforms (18)
+### Chinese platforms (3)
 
 | Platform | Play | Danmaku | Search | Categories | Sign-in |
 |---|:---:|:---:|---|:---:|---|
 | Bilibili 哔哩哔哩 | ✓ | ✓ | Incl. offline, streamers | ✓ | QR code, web, cookie |
-| Douyu 斗鱼 | ✓ | ✓ | Incl. offline, streamers | ✓ | Official, cookie (auto-renewed) |
-| Huya 虎牙 | ✓ | ✓ | Live only, streamers | ✓ | Official, cookie |
 | Douyin 抖音 | ✓ | ✓ | Live only | ✓ | Official, cookie |
-| Kuaishou 快手 | ✓ | ✓ | Incl. offline, streamers | ✓ | Official, cookie |
-| YY | ✓ | ✓ | Live only, streamers | ✓ | Official, cookie |
-| NetEase CC 网易CC | ✓ | — | Incl. offline, streamers | ✓ | Official, cookie |
-| AcFun Live | ✓ | ✓ | Incl. offline, streamers | ✓ | — |
 | Missevan 猫耳 FM | ✓ | ✓ | Incl. offline | ✓ | — |
-| Inke 映客 | ✓ | — | Filter recommendations | ✓ | — |
-| KilaKila 克拉克拉 | ✓ | ✓ | Incl. offline | ✓ | — |
-| Xiaohongshu 小红书 | ✓ | — | By room ID | — | — |
-| Weibo Live 微博直播 | ✓ | — | By room ID | ✓ | — |
-| JD Live 京东直播 | ✓ | ✓ | Incl. offline | ✓ | — |
-| Kugou Live 酷狗直播 | ✓ | ✓ | Incl. offline | ✓ | — |
-| Baidu Live 百度直播 | ✓ | ✓ | By room ID | ✓ | — |
-| 6.cn 六间房直播 | ✓ | ✓ | Incl. offline | ✓ | — |
-| LOOK Live LOOK 直播 | ✓ | ✓ | By room ID | ✓ | — |
 
-### International platforms (16)
+### International platforms (2)
 
 Accessing international platforms from mainland China usually needs a proxy, which can be set in Settings → Custom network proxy.
 
 | Platform | Play | Danmaku | Search | Categories | Sign-in |
 |---|:---:|:---:|---|:---:|---|
 | Twitch | ✓ | ✓ | Incl. offline | ✓ | Official, cookie |
-| SOOP | ✓ | ✓ | Live only | ✓ | Official, cookie |
 | YouTube Live | ✓ | ✓ | Live only | — | — |
-| TikTok LIVE | ✓ | — | By channel | — | — |
-| Kick | ✓ | ✓ | Incl. offline | ✓ | — |
-| niconico | ✓ | ✓ | Live only | ✓ | — |
-| SHOWROOM | ✓ | ✓ | Live only | ✓ | — |
-| TwitCasting | ✓ | ✓ | Live only | ✓ | — |
-| CHZZK | ✓ | ✓ | Incl. offline | ✓ | — |
-| PandaTV | ✓ | ✓ | Incl. offline | ✓ | — |
-| Picarto | ✓ | ✓ | Incl. offline | ✓ | — |
-| Bigo Live | ✓ | ✓ | Filter recommendations | ✓ | — |
-| LiveMe | ✓ | — | Incl. offline | — | — |
-| FC2 Live | ✓ | ✓ | Incl. offline | ✓ | — |
-| Steam Broadcasts | ✓ | ✓ | Incl. offline | ✓ | — |
-| 17LIVE | ✓ | ✓ | Live only | ✓ | — |
 
-### IPTV
+### VOD (5)
 
-| Source | Play | Danmaku | Search | Categories | Sign-in |
-|---|:---:|:---:|---|:---:|---|
-| IPTV | ✓ | — | Local channels | Playlist groups | — |
+Douyin short videos, Hongguo short dramas, Bilibili videos, YouTube and TVBox.
 
-Platforms without danmaku either have no public chat API or require sign-in or signatures; Xiaohongshu and Weibo Live can only follow a single broadcast, not a streamer. Platform APIs change often; if something stops working, please report it in [Issues](https://github.com/tudoukey/SwipeWorld/issues).
+The platform without danmaku has no public chat API or requires sign-in or signatures. Platform APIs change often; if something stops working, please report it in [Issues](https://github.com/tudoukey/SwipeWorld/issues).
 
 ## Download and install
 
@@ -294,7 +265,7 @@ Download packages from [Releases](https://github.com/tudoukey/SwipeWorld/release
 
 ### Upgrading from 3.x / 4.x / 5.x
 
-Install directly over your existing version without uninstalling to preserve all follows, settings, cookies, recording tasks, and IPTV sources. Creating a local backup under `Settings → Backup & Sync` before testing pre-releases is recommended.
+Install directly over your existing version without uninstalling to preserve all follows, settings, cookies, and recording tasks. Creating a local backup under `Settings → Backup & Sync` before testing pre-releases is recommended.
 
 ## Building from source
 
@@ -346,10 +317,9 @@ packages/live_player    Player binding on media_kit (mpv)
 packages/live_media     Stream pipeline, local relay, playback recovery
 packages/live_record    Recording: FFmpeg segments, merging, resume after disconnects, danmaku XML
 packages/live_danmaku   Danmaku connections, decoding and filtering per platform
-packages/live_iptv      IPTV: playlist and EPG parsing and sync
 packages/live_cast      DLNA casting
 packages/live_store     Storage (drift + SQLite), settings, backup, 3.x data migration
-packages/live_core      Models, platform interfaces and the 34 platform adapters
+packages/live_core      Models, platform interfaces and the 5 platform adapters
 packages/live_net       HTTP, WebSocket, proxy and Brotli decoding
 packages/live_vod       Bilibili VOD and music core (for the TV video and music modes)
 third_party/            Our media_kit fork and a Linux stand-in for flutter_inappwebview

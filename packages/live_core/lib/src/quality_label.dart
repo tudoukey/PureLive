@@ -19,10 +19,7 @@ abstract final class LiveQualityLabel {
     final mapped = switch (platformToken) {
       'bilibili' => _bilibili(token, id),
       'douyin' => _douyin(token),
-      'douyu' || 'huya' || 'kuaishou' || 'cc' || 'yy' => _generic(token),
-      'soop' => _soop(token),
       'twitch' => _twitch(raw, token),
-      'iptv' => token == 'default' ? '默认' : null,
       _ => _generic(token),
     };
     if (mapped != null) return mapped;
@@ -56,17 +53,6 @@ abstract final class LiveQualityLabel {
     'sd' || 'sd2' => '高清',
     'ld' || 'sd1' => '标清',
     'md' => '流畅',
-    'auto' => '自动',
-    _ => _generic(token),
-  };
-
-  static String? _soop(String token) => switch (token) {
-    'original' || 'origin' || 'source' => '原画',
-    'master' || 'uhd' => '蓝光',
-    'fullhd' || 'fhd' => '超清',
-    'hd' => '高清',
-    'sd' || 'normal' => '标清',
-    'low' || 'ld' => '流畅',
     'auto' => '自动',
     _ => _generic(token),
   };

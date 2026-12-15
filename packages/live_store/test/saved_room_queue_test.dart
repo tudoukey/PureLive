@@ -20,7 +20,7 @@ void main() {
         nick: 'Example',
         httpHeaders: const {'cookie': 'synthetic'},
       );
-      final two = LiveRoom(platform: SiteIds.douyu, roomId: '9999');
+      final two = LiveRoom(platform: SiteIds.twitch, roomId: '9999');
       try {
         expect(await first.savedRoomQueue.all(), isEmpty);
         expect(await first.savedRoomQueue.add(one), isTrue);
@@ -28,12 +28,12 @@ void main() {
         expect(await first.savedRoomQueue.add(one), isFalse);
         expect(await first.savedRoomQueue.move(two, 0), isTrue);
         expect(
-          await first.savedRoomQueue.add(LiveRoom(platform: SiteIds.douyu, roomId: 'https://example.test/a?key=demo')),
+          await first.savedRoomQueue.add(LiveRoom(platform: SiteIds.twitch, roomId: 'https://example.test/a?key=demo')),
           isFalse,
         );
         final raw = jsonDecode((await first.meta.get('rooms.saved-queue.v1'))!);
         expect(raw, [
-          {'platform': 'douyu', 'roomId': '9999', 'nick': ''},
+          {'platform': 'twitch', 'roomId': '9999', 'nick': ''},
           {'platform': 'bilibili', 'roomId': '224', 'nick': 'Example'},
         ]);
         expect(await first.follows.count(), 0);
@@ -42,7 +42,7 @@ void main() {
       }
       final second = await LiveStore.open(dir, cipher: const FakeCipher());
       try {
-        expect((await second.savedRoomQueue.all()).map((room) => room.identityKey), ['douyu:9999', 'bilibili:224']);
+        expect((await second.savedRoomQueue.all()).map((room) => room.identityKey), ['twitch:9999', 'bilibili:224']);
         expect(await second.savedRoomQueue.remove(two), isTrue);
         expect(await second.savedRoomQueue.remove(two), isFalse);
         expect((await second.savedRoomQueue.all()).single.identityKey, 'bilibili:224');

@@ -31,7 +31,7 @@ import '../../support.dart';
 
 final DateTime _now = DateTime(2026, 10, 1, 20);
 
-LiveRoom _room(String id, {String platform = 'douyu'}) =>
+LiveRoom _room(String id, {String platform = 'douyin'}) =>
     LiveRoom(platform: platform, roomId: id, title: 'Title $id', nick: 'Nick $id');
 
 /// A 3.x backup (`backupVersion: 3`) with [rooms] followed and [history].
@@ -212,7 +212,7 @@ void main() {
 
       final full = await BackupService(services.store).exportAll();
       final document = tvSyncDocument(full);
-      expect(document.keys, containsAll(['favoriteRooms', 'historyRooms', 'customIptvUserAgent']));
+      expect(document.keys, containsAll(['favoriteRooms', 'historyRooms']));
       expect(document.containsKey('backupVersion'), isFalse);
 
       expect(normalizeTvAddress('192.168.1.5:8888'), 'http://192.168.1.5:8888');
@@ -368,7 +368,7 @@ void main() {
       for (final label in ['仅应用', '应用与设置（不含敏感数据）', '应用与设置（含敏感数据）']) {
         expect(find.text(label), findsOneWidget, reason: label);
       }
-      expect(find.text('只导出关注、历史、分组、屏蔽词、搜索记录和网络电视列表，不含任何设置'), findsOneWidget);
+      expect(find.text('只导出关注、历史、分组、屏蔽词和搜索记录，不含任何设置'), findsOneWidget);
 
       // App only: no settings section, the name says so, the row shows it.
       await tester.tap(find.text('仅应用'));
@@ -400,7 +400,7 @@ void main() {
 
       // Settings with the accounts: the sensitive flag and the cookies.
       await tester.runAsync(() async {
-        await services.store.secrets.write(SecretRefs.cookie('douyu'), 'dy_auth=1');
+        await services.store.secrets.write(SecretRefs.cookie('douyin'), 'dy_auth=1');
       });
       await tester.tap(find.text('创建备份'));
       await _settle(tester);
@@ -410,7 +410,7 @@ void main() {
       final withAccounts = BackupService.decode(full.readAsBytesSync());
       expect(withAccounts['settingsIncluded'], isTrue);
       expect(withAccounts['sensitiveDataIncluded'], isTrue);
-      expect((withAccounts['cookie']! as Map)['douyuCookie'], 'dy_auth=1');
+      expect((withAccounts['cookie']! as Map)['douyinCookie'], 'dy_auth=1');
       expect(find.text('目录中的备份 · 2'), findsOneWidget);
       expect(services.store.settings.get(Settings.backupContents), 'sensitive');
     });

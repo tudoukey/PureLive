@@ -28,7 +28,7 @@ final class _Site extends LiveSite with LiveSiteLinks {
 
 void main() {
   setUpAll(loadStrings);
-  for (final kind in ['room', 'code', 'media', 'keyword']) {
+  for (final kind in ['room', 'code', 'keyword']) {
     testWidgets('TV unified input $kind preserves navigation and keyword history boundaries', (tester) async {
       tester.view
         ..physicalSize = const Size(1280, 800)
@@ -44,7 +44,6 @@ void main() {
       final text = switch (kind) {
         'room' => 'https://bilibili.test/99',
         'code' => encodeRoomShareCode(LiveRoom(platform: 'bilibili', roomId: '88')),
-        'media' => 'udp://239.1.2.3:1234',
         _ => 'ordinary words',
       };
       await tester.pumpWidget(
@@ -75,7 +74,7 @@ void main() {
         expect(site.calls, isEmpty);
         expect(history.words, isEmpty);
         expect(rooms, hasLength(1));
-        expect(rooms.single.platform, kind == 'media' ? 'iptv' : 'bilibili');
+        expect(rooms.single.platform, 'bilibili');
       }
       history.dispose();
       await tester.pumpWidget(const SizedBox.shrink());

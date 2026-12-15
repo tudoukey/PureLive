@@ -5,15 +5,12 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:live_core/live_core.dart';
-import 'package:live_iptv/live_iptv.dart';
 import 'package:live_media/live_media.dart';
 import 'package:live_net/live_net.dart';
 import 'package:live_player/live_player.dart';
 import 'package:live_store/live_store.dart';
 import 'package:swipe_world/app/app_log.dart';
 import 'package:swipe_world/app/data_root.dart';
-import 'package:swipe_world/app/iptv_legacy.dart';
-import 'package:swipe_world/app/iptv_library.dart';
 import 'package:swipe_world/app/launch_args.dart';
 import 'package:swipe_world/app/platforms.dart';
 import 'package:swipe_world/app/protocol_notices.dart';
@@ -24,13 +21,10 @@ import 'package:swipe_world/app/ui_mode.dart';
 import 'package:swipe_world/i18n/i18n.dart';
 import 'package:swipe_world/platform/native_http.dart';
 import 'package:swipe_world/platform/overlay_window.dart';
-import 'package:swipe_world/platform/platform_services.dart';
 import 'package:swipe_world/platform/recording_platform.dart';
 import 'package:swipe_world/platform/secret_cipher.dart';
 import 'package:swipe_world/platform/system_permissions.dart';
-import 'package:swipe_world/platform/tiktok_guest.dart';
 import 'package:swipe_world/platform/twitch_webview_http.dart';
-import 'package:swipe_world/platform/xiaohongshu_guest.dart';
 import 'package:swipe_world/shared/permission_prompts.dart';
 
 /// Keeps decoded covers and avatars bounded apart from the HTTP cache (3.x
@@ -97,9 +91,8 @@ const String legacyLastImportKey = 'legacy.lastImport';
 /// The app log's tag of the 3.x import.
 const String legacyLogTag = 'legacy';
 
-/// Imports 3.x's settings box and IPTV databases into [store] (main window
-/// only; read-only, recorded in ledgers), then clears 3.x's stand-in names
-/// once ([LegacyMigration.clearPlaceholdersOnce]).
+/// Imports 3.x's settings box into [store] (main window
+/// only; read-only, recorded in ledgers).
 ///
 /// What happened goes to [appLog] (tag [legacyLogTag]), so release builds
 /// show it on the log page: a run that read a source writes its report
@@ -109,11 +102,8 @@ const String legacyLogTag = 'legacy';
 /// ordinary start writes nothing. [importHive] is
 /// [LegacyMigration.importHiveFiles] (tests replace it).
 Future<void> importLegacyData(
-  LiveStore store,
-  IptvLibrary iptvLibrary, {
+  LiveStore store, {
   required Future<List<String>> Function() hiveFiles,
-  required Directory playlistDirectory,
-  List<String> Function(List<String> hiveFiles) iptvDatabases = legacyIptvDatabases,
   Future<LegacyImportReport> Function(LiveStore store, List<String> files) importHive = LegacyMigration.importHiveFiles,
   AppLog? appLog,
   DateTime Function() now = DateTime.now,
@@ -130,30 +120,11 @@ Future<void> importLegacyData(
     log('3.x import failed', name: 'AppBootstrap', error: error, stackTrace: stack);
     logs.warning(legacyLogTag, '3.x import failed', error);
   }
-  LegacyIptvReport? iptv;
-  try {
-    iptv = await LegacyIptvMigration.importDatabases(
-      store,
-      iptvLibrary,
-      iptvDatabases(files),
-      playlistDirectory: playlistDirectory,
-    );
-    log('3.x IPTV import: $iptv', name: 'AppBootstrap');
-  } on Object catch (error, stack) {
-    log('3.x IPTV import failed', name: 'AppBootstrap', error: error, stackTrace: stack);
-    logs.warning(legacyLogTag, '3.x IPTV import failed', error);
-  }
-
   final settingsRead = report != null && report.read;
-  final iptvRead = iptv != null && (iptv.importedSources > 0 || iptv.failedSources.isNotEmpty);
   if (settingsRead) {
     logs.add(report.hasProblems ? LogLevel.warning : LogLevel.info, legacyLogTag, '3.x import: ${report.summary()}');
   }
-  if (iptvRead) {
-    final problems = iptv.failedSources.isNotEmpty || iptv.skipped.isNotEmpty;
-    logs.add(problems ? LogLevel.warning : LogLevel.info, legacyLogTag, '3.x IPTV import: ${_iptvSummary(iptv)}');
-  }
-  if (settingsRead || iptvRead) {
+  if (settingsRead) {
     try {
       await store.meta.set(
         legacyLastImportKey,
@@ -169,40 +140,12 @@ Future<void> importLegacyData(
               'unreadable': report.skipped.length,
               'signInsNotStored': report.skippedSecrets.length,
             },
-          if (iptvRead)
-            'iptv': {
-              'sources': iptv.importedSources,
-              'before': iptv.alreadyImported,
-              'failed': iptv.failedSources.length,
-              'playlists': iptv.playlists,
-              'channels': iptv.channels,
-              'guides': iptv.guides,
-              'skipped': iptv.skipped.length,
-            },
         }),
       );
     } on Object catch (error) {
       logs.warning(legacyLogTag, '3.x import summary not stored', error);
     }
   }
-
-  try {
-    final cleared = await LegacyMigration.clearPlaceholdersOnce(store);
-    if (cleared != null && cleared > 0) {
-      logs.info(legacyLogTag, '3.x stand-in names (JD Live, Kugou Live, Baidu Live) cleared from $cleared rooms');
-    }
-  } on Object catch (error) {
-    // Tried again next start.
-    logs.warning(legacyLogTag, '3.x stand-in names not cleared', error);
-  }
-}
-
-String _iptvSummary(LegacyIptvReport report) {
-  final failed = report.failedSources;
-  return 'sources ${report.importedSources}, before ${report.alreadyImported}, '
-      'failed ${failed.isEmpty ? '0' : '${failed.length} (${failed.join(', ')})'}, '
-      'playlists ${report.playlists}, channels ${report.channels}, guides ${report.guides}, '
-      'skipped ${report.skipped.length}';
 }
 
 /// The first line of an exported log from the stored [summary]
@@ -229,8 +172,6 @@ String? legacyImportHeader(String? summary) {
           ('signInsNotStored', 'sign-ins not stored'),
           ('failed', 'failed'),
         ]),
-      if (json['iptv'] case final Map<Object?, Object?> iptv)
-        'IPTV: ${counts(iptv, const [('sources', 'sources'), ('playlists', 'playlists'), ('channels', 'channels'), ('guides', 'guides'), ('skipped', 'skipped'), ('failed', 'failed')])}',
     ];
     return '3.x import ($stamp): ${parts.join('; ')}';
   } on FormatException {
@@ -245,19 +186,15 @@ String? legacyImportHeader(String? summary) {
 /// 2. storage with the platform cipher, opened for sharing with the other
 ///    windows' processes;
 /// 3. the 3.x import (main window only; read-only, recorded in a ledger):
-///    the settings box (M9), then the IPTV database (M12.1);
-/// 4. the HTTP client, proxy rules, cookies, the platforms, IPTV and the
+///    the settings box (M9);
+/// 4. the HTTP client, proxy rules, cookies, the platforms and the
 ///    danmaku connections;
-/// 5. in the background: Huya's play User-Agent, and in the main window the
-///    move of per-broadcast follows ([AppServices.followsReady]) and the
-///    IPTV auto-sync 3 s later.
+/// 5. in the background, in the main window: the move of per-broadcast
+///    follows ([AppServices.followsReady]).
 ///
 /// Windows single-instance and the main-window mutex live in the runner
 /// (`windows/runner/main.cpp`), before any Flutter engine starts.
 abstract final class AppBootstrap {
-  /// Delay of the IPTV auto-sync after start (3.x `AutoSyncScheduler`).
-  static const Duration iptvSyncDelay = Duration(seconds: 3);
-
   /// Starts the services for [args].
   static Future<AppServices> start(List<String> args) async {
     // R04.1: each step's time (StartupTiming, `startupSteps`).
@@ -281,36 +218,27 @@ abstract final class AppBootstrap {
     // (a single process elsewhere, where it changes nothing).
     final store = await LiveStore.open(dataRoot, cipher: cipher, shared: true);
     timing?.step('store');
-    final iptvLibrary = StoreIptvLibrary(store);
-
     // Every window's exported log starts with the last 3.x import (J06.2).
     AppLog.instance.header = () async => legacyImportHeader(await store.meta.get(legacyLastImportKey));
     if (launch.isPrimary) {
-      await importLegacyData(
-        store,
-        iptvLibrary,
-        hiveFiles: legacyHiveFiles,
-        playlistDirectory: iptvPlaylistDirectory(dataRoot),
-      );
+      await importLegacyData(store, hiveFiles: legacyHiveFiles);
     }
     timing?.step('legacy');
     // A07.25: who had "离开应用时自动画中画" on keeps the picture-in-picture.
     await keepPictureInPicture(store.settings);
-    final services = wire(store: store, cipher: cipher, launch: launch, dataRoot: dataRoot, iptvLibrary: iptvLibrary);
+    final services = wire(store: store, cipher: cipher, launch: launch, dataRoot: dataRoot);
     timing?.step('wire');
     return services;
   }
 
   /// Builds the services over an open [store] and starts the background
-  /// work (tests pass their own [http]). IPTV data lives in [store]'s
-  /// database ([StoreIptvLibrary]) unless [iptvLibrary] is given.
+  /// work (tests pass their own [http]).
   static AppServices wire({
     required LiveStore store,
     required SecretCipher cipher,
     required LaunchArgs launch,
     required Directory dataRoot,
     LiveHttp? http,
-    IptvLibrary? iptvLibrary,
     bool background = true,
   }) {
     final proxy = SettingsProxyPolicy(store.settings);
@@ -320,17 +248,8 @@ abstract final class AppBootstrap {
         http ?? LoggingHttp(IoLiveHttp(proxy: proxy), onFailure: (summary) => AppLog.instance.warning('http', summary));
     final cookies = StoreCookieVault(store.secrets);
     final settings = store.settings;
-    final library = iptvLibrary ?? StoreIptvLibrary(store);
     // Android's system TLS: Twitch's GraphQL fallback.
     final native = AndroidNativeHttp.isAvailable ? AndroidNativeHttp(proxy: proxy) : null;
-    final importer = IptvImporter(
-      library: library,
-      http: client,
-      playlistDirectory: iptvPlaylistDirectory(dataRoot),
-      selectedGuideSourceId: () => settings.get(Settings.selectedSourceId),
-      autoSyncEnabled: () => settings.get(Settings.isAutoSyncEnabled),
-      legacyDecoder: platformGbkDecoder(),
-    );
     final deps = PlatformDeps(
       http: client,
       proxy: proxy,
@@ -341,20 +260,6 @@ abstract final class AppBootstrap {
         ?native,
         if (TwitchWebViewHttp.isAvailable) TwitchWebViewHttp(proxy: proxy),
       ],
-      xiaohongshuGuest: WebViewXiaohongshuGuest.isAvailable ? WebViewXiaohongshuGuest(proxy: proxy) : null,
-      xiaohongshuRoomApi: XiaohongshuRoomApi(native ?? client, loginCookies: cookies),
-      tiktokGuest: WebViewXiaohongshuGuest.isAvailable ? WebViewTikTokGuest(http: client, proxy: proxy) : null,
-      // Kick's API refuses HTTP/1.1 since 2026-10 (S02.4): HTTP/2 from Dart.
-      // Android and Windows share the same HTTP/2 implementation; it does
-      // not depend on Android's native HTTP channel.
-      kickApi: native != null || Platform.isWindows ? Http2LiveHttp(proxy: proxy) : null,
-      iptv: IptvSite(
-        library: library,
-        importer: importer,
-        selectedGuideSourceId: () => settings.get(Settings.selectedSourceId),
-        popularPlaylistId: () => settings.get(Settings.iptvPopularPlaylist),
-        hotRemoved: () => settings.get(Settings.iptvHotRemoved),
-      ),
     );
     final sites = buildSiteRegistry(deps);
     final danmaku = buildDanmakuRegistry(deps, sites);
@@ -388,8 +293,6 @@ abstract final class AppBootstrap {
           )
         : buildAppRecording(store: store, sites: sites, proxy: proxy, dataRoot: dataRoot, tasksKey: tasksKey);
     if (background) {
-      unawaited(_warmUp(sites));
-      if (launch.isPrimary) unawaited(_iptvAutoSync(store, importer));
       unawaited(
         recording.start().catchError((Object error, StackTrace stack) {
           log('Recording start failed', name: 'AppBootstrap', error: error, stackTrace: stack);
@@ -413,7 +316,6 @@ abstract final class AppBootstrap {
         engine: mpvEngineProfile(),
         recipes: recipeOpeners(sites),
       ),
-      iptvImporter: importer,
       recording: recording,
     );
   }
@@ -424,29 +326,6 @@ abstract final class AppBootstrap {
       if (moved > 0) log('Moved $moved follows to their streamer', name: 'AppBootstrap');
     } on Object catch (error, stack) {
       log('Identity migration failed', name: 'AppBootstrap', error: error, stackTrace: stack);
-    }
-  }
-
-  /// Huya's play User-Agent from its config (3.x `startup_controller.dart`;
-  /// playback never waits for it).
-  static Future<void> _warmUp(SiteRegistry sites) async {
-    try {
-      await (sites.of(SiteIds.huya) as HuyaSite).loadPlayUserAgent();
-    } on Object {
-      // The built-in HYSDK User-Agent stays.
-    }
-  }
-
-  static Future<void> _iptvAutoSync(LiveStore store, IptvImporter importer) async {
-    await Future<void>.delayed(iptvSyncDelay);
-    final settings = store.settings;
-    if (!settings.get(Settings.hotAreasList).contains(SiteIds.iptv) || !settings.get(Settings.isAutoSyncEnabled)) {
-      return;
-    }
-    try {
-      await importer.syncExpired(hours: settings.get(Settings.autoSyncHoursInterval));
-    } on Object catch (error, stack) {
-      log('IPTV auto-sync failed', name: 'AppBootstrap', error: error, stackTrace: stack);
     }
   }
 }

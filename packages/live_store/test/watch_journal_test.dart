@@ -20,7 +20,7 @@ void main() {
     addTearDown(store.close);
     await store.settings.set(Settings.watchJournalEnabled, true);
     final room = LiveRoom(
-      platform: SiteIds.iptv,
+      platform: SiteIds.bilibili,
       roomId: 'https://fixture.invalid/live?token=source-private-marker',
       nick: 'https://fixture.invalid/live?token=name-private-marker',
     );
@@ -49,7 +49,7 @@ void main() {
     ];
     for (var i = 0; i < labels.length; i++) {
       await store.watchJournal.record(
-        room: LiveRoom(platform: SiteIds.iptv, roomId: 'local-$i', nick: labels[i]),
+        room: LiveRoom(platform: SiteIds.bilibili, roomId: 'local-$i', nick: labels[i]),
         at: _at.add(Duration(seconds: i)),
         kind: WatchJournalKind.started,
         session: 'opaque',

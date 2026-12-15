@@ -25,10 +25,10 @@ void main() {
       router.dispose();
     });
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
-    navigateProjectionRoom(LiveRoom(platform: 'iptv', roomId: 'one'));
+    navigateProjectionRoom(LiveRoom(platform: 'bilibili', roomId: 'one'));
     await tester.pumpAndSettle();
     expect(find.text('one'), findsOneWidget);
-    navigateProjectionRoom(LiveRoom(platform: 'iptv', roomId: 'two'));
+    navigateProjectionRoom(LiveRoom(platform: 'bilibili', roomId: 'two'));
     await tester.pumpAndSettle();
     expect(find.text('two'), findsOneWidget);
     expect(opened, ['one', 'two'], reason: 'the native player state must be created for the new room');
@@ -36,7 +36,7 @@ void main() {
     router.pop();
     await tester.pumpAndSettle();
     expect(find.text('receiver home'), findsOneWidget);
-    navigateProjectionRoom(LiveRoom(platform: 'iptv', roomId: 'three'));
+    navigateProjectionRoom(LiveRoom(platform: 'bilibili', roomId: 'three'));
     await tester.pumpAndSettle();
     expect(find.text('three'), findsOneWidget);
     expect(opened, ['one', 'two', 'three']);

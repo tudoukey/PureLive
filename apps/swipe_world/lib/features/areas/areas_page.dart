@@ -17,7 +17,6 @@ import 'package:swipe_world/shared/areas/areas_common.dart';
 import 'package:swipe_world/shared/areas/douyin_area_manager.dart';
 import 'package:swipe_world/shared/navigation/home_menu.dart';
 import 'package:swipe_world/shared/navigation/home_menu_button.dart';
-import 'package:swipe_world/shared/rooms/iptv_room_feed.dart';
 import 'package:swipe_world/shared/rooms/paging.dart';
 import 'package:swipe_world/shared/rooms/platform_picker.dart';
 import 'package:swipe_world/shared/rooms/room_texts.dart';
@@ -119,7 +118,6 @@ class _AreasViewState extends ConsumerState<AreasView> with TickerProviderStateM
   void _loadCurrent() {
     final id = _currentId;
     if (id == null) return;
-    if (id == SiteIds.iptv) return;
     _warm?.cancel();
     final catalog = _catalog(id);
     catalog.ensureLoaded().then((_) {
@@ -132,14 +130,14 @@ class _AreasViewState extends ConsumerState<AreasView> with TickerProviderStateM
     if (!mounted || _currentId != id || _ids.length < 2) return;
     final index = _ids.indexOf(id);
     final next = index + 1 < _ids.length ? index + 1 : index - 1;
-    if (next >= 0 && _ids[next] != SiteIds.iptv) _catalog(_ids[next]).ensureLoaded().ignore();
+    if (next >= 0) _catalog(_ids[next]).ensureLoaded().ignore();
   }
 
   void _onResumed() {
     final signal = HomeSignals.resumedAfterBackground.value;
     if (!widget.route.inHome || signal?.$1 != HomeMenu.areas) return;
     final id = _currentId;
-    if (id != null && id != SiteIds.iptv) _catalog(id).refresh().ignore();
+    if (id != null) _catalog(id).refresh().ignore();
   }
 
   @override
@@ -211,13 +209,7 @@ class _AreasViewState extends ConsumerState<AreasView> with TickerProviderStateM
               // tabs switch by tap only, so two horizontal drags never fight
               // (3.x).
               physics: const NeverScrollableScrollPhysics(),
-              children: [
-                for (final id in ids)
-                  if (id == SiteIds.iptv)
-                    IptvRoomsView(key: ValueKey('areas-$id'))
-                  else
-                    PlatformAreasView(key: ValueKey('areas-$id'), catalog: _catalog(id)),
-              ],
+              children: [for (final id in ids) PlatformAreasView(key: ValueKey('areas-$id'), catalog: _catalog(id))],
             ),
       floatingActionButton: tabs == null
           ? null

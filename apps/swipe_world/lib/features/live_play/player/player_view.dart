@@ -101,7 +101,6 @@ class RoomPlayer extends ConsumerStatefulWidget {
     this.onSystemFullscreen,
     this.onSwipeUp,
     this.entryHint = false,
-    this.onOpenGuide,
     this.swipe,
     this.edge,
     this.onTitle,
@@ -134,7 +133,7 @@ class RoomPlayer extends ConsumerStatefulWidget {
   final Alignment alignment;
 
   /// On the middle of the right edge, shown and hidden with the controls:
-  /// the wide room's handle that folds the chat or guide column (B09 c5,
+  /// the wide room's handle that folds the chat column (B09 c5,
   /// audit B-19: always there, it took the volume drag and the danmaku
   /// taps on that edge).
   final Widget? edge;
@@ -142,9 +141,6 @@ class RoomPlayer extends ConsumerStatefulWidget {
   /// The portrait fullscreen's swipe between rooms (U.2b2): the middle third
   /// of the picture drags it; null without one.
   final RoomSwipeController? swipe;
-
-  /// Opens or reveals the IPTV guide (the replay mark, U.2g c18).
-  final VoidCallback? onOpenGuide;
 
   /// The room.
   final LiveRoomController controller;
@@ -1249,12 +1245,6 @@ class _RoomPlayerState extends ConsumerState<RoomPlayer> {
             // the picture, clear of the bars (D08.4).
             if (LocalRoomScope.maybeOf(context) case final local?)
               LocalGiftLayer(session: local, fullscreen: !_inline, clearance: _bannerClearance()),
-            // U.2g c18: the replay mark stays whether the controls show or not.
-            Positioned(
-              left: 10 + (_inline ? 0 : padding.left),
-              top: arrangement == ControlsArrangement.inline ? 52 : badgeTop,
-              child: CatchupBadge(controller: _room, onOpenGuide: widget.onOpenGuide),
-            ),
             // F.1d: "显示识别状态" (3.x: 12 from the left, 62 from the top).
             if (!_inline && !pip && !_locked && _controls)
               Positioned(
@@ -1303,7 +1293,7 @@ class _RoomPlayerState extends ConsumerState<RoomPlayer> {
                   onTap: () => RoomPanelScope.maybeOf(context)?.open(RoomPanelKind.record),
                   child: RoomRecordingBadge(
                     room: _room.room,
-                    showsRecording: arrangement != ControlsArrangement.landscape || _room.site.id == SiteIds.iptv,
+                    showsRecording: arrangement != ControlsArrangement.landscape,
                   ),
                 ),
               ),

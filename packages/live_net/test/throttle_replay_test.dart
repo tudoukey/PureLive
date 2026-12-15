@@ -31,7 +31,7 @@ void main() {
     final inner = _Recorder();
     final http = ThrottledHttp(
       inner,
-      minIntervals: const {'kuaishou': Duration(seconds: 5)},
+      minIntervals: const {'douyin': Duration(seconds: 5)},
       now: () => clock,
       sleep: (duration) async {
         waits.add(duration);
@@ -40,12 +40,12 @@ void main() {
     );
     LiveRequest request(String site, String path) => LiveRequest(site: site, url: Uri.parse('https://x.test/$path'));
     await Future.wait([
-      http.send(request('kuaishou', 'a')),
-      http.send(request('kuaishou', 'b')),
-      http.send(request('douyu', 'c')),
+      http.send(request('douyin', 'a')),
+      http.send(request('douyin', 'b')),
+      http.send(request('bilibili', 'c')),
     ]);
     clock = clock.add(const Duration(seconds: 2));
-    await http.send(request('kuaishou', 'd'));
+    await http.send(request('douyin', 'd'));
     expect(inner.sent.toSet(), {'/a', '/b', '/c', '/d'});
     expect(waits, [const Duration(seconds: 5), const Duration(seconds: 3)]);
   });
@@ -124,13 +124,13 @@ void main() {
     final changes = <String>[];
     final subscription = vault.changes.listen(changes.add);
     vault
-      ..set('douyu', 'dy_did=1')
-      ..set('douyu', 'dy_did=1')
-      ..set('douyu', null)
-      ..set('huya', null);
+      ..set('bilibili', 'bili_did=1')
+      ..set('bilibili', 'bili_did=1')
+      ..set('bilibili', null)
+      ..set('twitch', null);
     await Future<void>.delayed(Duration.zero);
-    expect(changes, ['douyu', 'douyu']);
-    expect(vault.cookieFor('douyu'), isNull);
+    expect(changes, ['bilibili', 'bilibili']);
+    expect(vault.cookieFor('bilibili'), isNull);
     await subscription.cancel();
     await vault.dispose();
   });

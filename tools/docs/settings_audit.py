@@ -531,7 +531,6 @@ SECTION_TITLES = {
     'roomCard': '直播间卡片（roomCard）',
     'page': '翻页（page）',
     'refresh': '刷新（refresh）',
-    'iptv': '网络电视（iptv）',
     'proxy': '代理（proxy）',
     'windowSize': '窗口（windowSize）',
     'exit': '退出（exit）',
@@ -569,7 +568,7 @@ def render(rows: list[dict]) -> str:
     w('存的值越界时夹紧、不在可选值里时用默认值；**设置页**是设置页这一行的滑块、加减或数字框的范围（空的是开关、选项或专门的页面）；')
     w('**读取**是设置页以外读它的代码（`apps/swipe_world/lib` 或 `packages/*/lib` 下）；**生效**：“立即”是界面监听着它，“读取时”是用到时读一次（例如进房、启动）；')
     w('**目录**是设置页目录 `settings_catalog.dart` 里登记它的那一行的 id（`SettingsEntry.settings`；现在设置页还没有用它显示“已修改”，'
-      '“恢复本页默认”用各页自己的列表），空的是没登记：本机记录、没有界面的、在自己的页面上设置的（网络电视、录制、本地互动、日志、电视界面、直播间里的状态）。\n')
+      '“恢复本页默认”用各页自己的列表），空的是没登记：本机记录、没有界面的、在自己的页面上设置的（录制、本地互动、日志、电视界面、直播间里的状态）。\n')
     sections: dict[str, list[dict]] = {}
     for r in rows:
         sections.setdefault(r['section'], []).append(r)

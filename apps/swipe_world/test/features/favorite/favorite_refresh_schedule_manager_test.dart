@@ -19,7 +19,7 @@ final class _Cipher implements SecretCipher {
 }
 
 LiveRoom _room(String id, {String? nick}) =>
-    LiveRoom(platform: SiteIds.douyu, roomId: id, nick: nick ?? 'Room $id', liveStatus: LiveStatus.live);
+    LiveRoom(platform: SiteIds.douyin, roomId: id, nick: nick ?? 'Room $id', liveStatus: LiveStatus.live);
 
 final class _Driver {
   int calls = 0;
@@ -124,7 +124,7 @@ void main() {
     DateTime now() => DateTime.now().toUtc().add(offset);
     final h = await _setup(now: now);
     h.driver.beforeStart = Completer<void>();
-    await h.plan('disposed-plan', FollowRefreshScope.keys(['douyu:1']));
+    await h.plan('disposed-plan', FollowRefreshScope.keys(['douyin:1']));
     h.manager
       ..start()
       ..setVisible(true);
@@ -198,7 +198,7 @@ void main() {
         return busyResult.future;
       },
     );
-    await h.plan('busy-visibility', FollowRefreshScope.keys(['douyu:1']));
+    await h.plan('busy-visibility', FollowRefreshScope.keys(['douyin:1']));
     h.manager
       ..start()
       ..setVisible(true);
@@ -223,7 +223,7 @@ void main() {
     }
     final controller = FavoriteController(
       store: store,
-      refresher: FollowRefresher(sites: SiteRegistry({SiteIds.douyu: () => site})),
+      refresher: FollowRefresher(sites: SiteRegistry({SiteIds.douyin: () => site})),
     )..start();
     await controller.firstCheck;
     site.requests.clear();
@@ -247,7 +247,7 @@ void main() {
       FollowRefreshJob(
         id: 'real-controller',
         name: 'real controller',
-        scope: FollowRefreshScope.keys(['douyu:1', 'douyu:2']),
+        scope: FollowRefreshScope.keys(['douyin:1', 'douyin:2']),
         enabled: true,
         nextAt: DateTime.now().toUtc().add(const Duration(seconds: 2)),
       ),
@@ -277,7 +277,7 @@ void main() {
     final first = await h.state('plan-one', (j) => j.state == 'completed');
     final second = await h.state('plan-two', (j) => j.state == 'completed');
     expect(h.driver.attempts, [
-      <String>{'douyu:1', 'douyu:2', 'douyu:3'},
+      <String>{'douyin:1', 'douyin:2', 'douyin:3'},
     ]);
     expect((first.lastAttempted, second.lastAttempted), (2, 2));
     expect((first.enabled, second.enabled), (false, false));
@@ -301,21 +301,21 @@ void main() {
 
   test('inactive visible desktop hosts still dispatch enabled plans', () async {
     final h = await _setup();
-    await h.plan('inactive-plan', FollowRefreshScope.keys(['douyu:2']));
+    await h.plan('inactive-plan', FollowRefreshScope.keys(['douyin:2']));
     h.manager
       ..start()
       ..setLifecycleState(AppLifecycleState.inactive);
     final job = await h.state('inactive-plan', (j) => j.state == 'completed');
     expect(job.lastAttempted, 1);
     expect(h.driver.attempts, [
-      <String>{'douyu:2'},
+      <String>{'douyin:2'},
     ]);
   });
 
   test('queue admission refusal keeps the occurrence waiting instead of consuming it', () async {
     final h = await _setup();
     h.driver.busyFirst = true;
-    await h.plan('busy-plan', FollowRefreshScope.keys(['douyu:1']));
+    await h.plan('busy-plan', FollowRefreshScope.keys(['douyin:1']));
     h.manager
       ..start()
       ..setVisible(true);
@@ -327,7 +327,7 @@ void main() {
     expect(done.lastAttempted, 1);
     expect(h.driver.calls, 2);
     expect(h.driver.attempts, [
-      <String>{'douyu:1'},
+      <String>{'douyin:1'},
     ]);
   });
 
@@ -336,7 +336,7 @@ void main() {
     DateTime now() => DateTime.now().toUtc().add(offset);
     final h = await _setup(now: now);
     h.driver.beforeStart = Completer<void>();
-    await h.plan('lease-plan', FollowRefreshScope.keys(['douyu:1']));
+    await h.plan('lease-plan', FollowRefreshScope.keys(['douyin:1']));
     h.manager
       ..start()
       ..setVisible(true);
@@ -385,7 +385,7 @@ void main() {
     final job = await h.state('growing-plan', (j) => j.state == 'completed');
     expect(job.lastAttempted, 2);
     expect(h.driver.attempts, [
-      <String>{'douyu:1', 'douyu:2'},
+      <String>{'douyin:1', 'douyin:2'},
     ]);
     expect(h.driver.calls, 2);
   });
@@ -396,7 +396,7 @@ void main() {
 CREATE TRIGGER block_completion BEFORE INSERT ON meta
       WHEN NEW.key LIKE 'favoriteRefresh.v1.job.%' AND instr(NEW.value, '"lastResult":"completed"') > 0
       BEGIN SELECT RAISE(FAIL, 'SYNTHETIC_COMPLETION_WRITE'); END''');
-    await h.plan('write-plan', FollowRefreshScope.keys(['douyu:3']));
+    await h.plan('write-plan', FollowRefreshScope.keys(['douyin:3']));
     h.manager
       ..start()
       ..setVisible(true);
@@ -413,7 +413,7 @@ CREATE TRIGGER block_completion BEFORE INSERT ON meta
 
 final class _Site extends LiveSite {
   @override
-  String get id => SiteIds.douyu;
+  String get id => SiteIds.douyin;
   @override
   String get name => 'Plan fixture';
   final List<String> requests = [];

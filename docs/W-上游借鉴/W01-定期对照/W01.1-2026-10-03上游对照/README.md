@@ -42,7 +42,7 @@
 
 ## 4.x 已经有的（不用做）
 
-- 斗鱼登录：Cookie 按 JWT 或网页 `dy_auth` 判断登录、LTP0 和 dy_did 续期、7 天自动刷新、续期凭据不进播放请求（swipe_world `2e2cb0d42`、`7d5187ca0`、`7b9174673`、`c29a3b85d`）——这几个提交来自你自己的分支，已在 [E01.2](../../../E-直播平台/E01-国内五大平台/README.md) 做进 4.x。
+- 斗鱼登录：Cookie 按 JWT 或网页 `dy_auth` 判断登录、LTP0 和 dy_did 续期、7 天自动刷新、续期凭据不进播放请求（swipe_world `2e2cb0d42`、`7d5187ca0`、`7b9174673`、`c29a3b85d`）——这几个提交来自你自己的分支，已在 [E01.2](../../../E-直播平台/E01-国内平台/README.md) 做进 4.x。
 - 硬件解码默认 `auto-safe`（swipe_world `8b135c0eb` 吸收 Kazumi 的做法）——4.x 的 `mpv_options.dart` 本来就是。
 - 刷新关注时空字段不覆盖已有的封面、昵称（`LiveRoom.mergeFrom`）。
 - 小窗和画中画挂弹幕（swipe_world `fa3d739e4`）——4.x 已接上（[A07.10](../../../A-界面设计/A07-直播间界面/README.md)）。

@@ -14,7 +14,7 @@ import 'package:live_ui/live_ui.dart';
 typedef BundledEmote = ({String asset, String url});
 
 /// The emoticon codes of one platform's bundled list (3.x `assets/emo`): the
-/// code a message writes (`[笑哭]`, Huya's `/{dx` too) → its picture.
+/// code a message writes (`[笑哭]`) → its picture.
 @immutable
 final class EmoteTable {
   const new _(this.codes, this._others, this._pattern);
@@ -50,10 +50,9 @@ final class EmoteTable {
   static final RegExp _bracket = RegExp(r'\[[^\[\]\n]{1,16}\]');
 }
 
-/// The bundled emoticon lists (3.x `assets/emo`, M13.16): Bilibili, Douyin,
-/// Douyu, Huya and Kuaishou, read from the app's assets the first time a
-/// room of the platform shows its chat. CC's list is not bundled: its chat
-/// is not supported.
+/// The bundled emoticon lists (3.x `assets/emo`, M13.16): Bilibili and
+/// Douyin, read from the app's assets the first time a room of the
+/// platform shows its chat.
 final class EmoteLibrary {
   /// A library reading [bundle] (the app's assets by default).
   new({AssetBundle? bundle}) : _bundle = bundle ?? rootBundle;
@@ -63,15 +62,7 @@ final class EmoteLibrary {
   final Map<String, Future<EmoteTable>> _loading = {};
 
   /// The platforms with a bundled list.
-  static const Set<String> platforms = {
-    SiteIds.bilibili,
-    SiteIds.douyin,
-    SiteIds.douyu,
-    SiteIds.huya,
-    SiteIds.kuaishou,
-    SiteIds.soop,
-    SiteIds.xiaohongshu,
-  };
+  static const Set<String> platforms = {SiteIds.bilibili, SiteIds.douyin};
 
   /// [platform]'s table once loaded, else empty.
   EmoteTable tableOf(String platform) => _tables[platform] ?? EmoteTable.empty;
@@ -169,8 +160,8 @@ class _EmoteTableBuilderState extends ConsumerState<EmoteTableBuilder> {
 final Expando<(EmoteTable, List<ChatSegment>)> _parsed = Expando('chat segments');
 
 /// The pieces of [message] for `EmoteText` (M13.16, UPGRADES B-12, B-13):
-/// the codes the message names ([LiveMessage.emotes]: CHZZK, YouTube,
-/// Bilibili, Kuaishou, Twitch) and the codes of the platform's bundled list
+/// the codes the message names ([LiveMessage.emotes]: YouTube,
+/// Bilibili, Twitch) and the codes of the platform's bundled list
 /// [table]
 /// become pictures, the bundled picture first and the address as its
 /// fallback; anything else stays text.

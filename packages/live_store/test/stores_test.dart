@@ -11,17 +11,17 @@ void main() {
 
   group('follows', () {
     test('add, find, remove; invalid and duplicate rooms are refused (3.x validity)', () async {
-      expect(await store.follows.add(LiveRoom(platform: 'Douyu', roomId: ' 5526219 ', nick: 'a')), isTrue);
-      expect(await store.follows.add(LiveRoom(platform: 'douyu', roomId: '5526219')), isFalse);
+      expect(await store.follows.add(LiveRoom(platform: 'Bilibili', roomId: ' 5526219 ', nick: 'a')), isTrue);
+      expect(await store.follows.add(LiveRoom(platform: 'bilibili', roomId: '5526219')), isFalse);
       for (final id in ['', '0', 'null', 'undefined', 'NaN', 'none']) {
         expect(
-          await store.follows.add(LiveRoom(platform: 'douyu', roomId: id)),
+          await store.follows.add(LiveRoom(platform: 'bilibili', roomId: id)),
           isFalse,
           reason: id,
         );
       }
-      expect((await store.follows.find('DOUYU', '5526219'))?.nick, 'a');
-      expect(await store.follows.remove(LiveRoom(platform: 'douyu', roomId: '5526219')), isTrue);
+      expect((await store.follows.find('BILIBILI', '5526219'))?.nick, 'a');
+      expect(await store.follows.remove(LiveRoom(platform: 'bilibili', roomId: '5526219')), isTrue);
       expect(await store.follows.count(), 0);
     });
 
@@ -33,10 +33,10 @@ void main() {
     });
 
     test('a refresh without a name keeps the stored one (X-2)', () async {
-      await store.follows.add(LiveRoom(platform: 'jdlive', roomId: '1', nick: 'Shop', title: 'Sale'));
+      await store.follows.add(LiveRoom(platform: 'unknown-platform', roomId: '1', nick: 'Shop', title: 'Sale'));
       final changed = await store.follows.update([
-        LiveRoom(platform: 'jdlive', roomId: '1', liveStatus: LiveStatus.live),
-        LiveRoom(platform: 'jdlive', roomId: 'not-followed', nick: 'x'),
+        LiveRoom(platform: 'unknown-platform', roomId: '1', liveStatus: LiveStatus.live),
+        LiveRoom(platform: 'unknown-platform', roomId: 'not-followed', nick: 'x'),
       ]);
       final room = (await store.follows.all()).single;
       expect(changed, 1);
@@ -77,19 +77,19 @@ void main() {
       await store.history.setLimit(2);
       final t = DateTime.utc(2026, 10);
       await store.history.record(
-        LiveRoom(platform: 'huya', roomId: '1'),
+        LiveRoom(platform: 'youtube', roomId: '1'),
         now: t,
       );
       await store.history.record(
-        LiveRoom(platform: 'huya', roomId: '2'),
+        LiveRoom(platform: 'youtube', roomId: '2'),
         now: t.add(const Duration(minutes: 1)),
       );
       await store.history.record(
-        LiveRoom(platform: 'huya', roomId: '1'),
+        LiveRoom(platform: 'youtube', roomId: '1'),
         now: t.add(const Duration(minutes: 2)),
       );
       await store.history.record(
-        LiveRoom(platform: 'huya', roomId: '3'),
+        LiveRoom(platform: 'youtube', roomId: '3'),
         now: t.add(const Duration(minutes: 3)),
       );
       final rooms = await store.history.all();
@@ -100,7 +100,7 @@ void main() {
     test('limit 0 keeps everything', () async {
       await store.history.setLimit(0);
       for (var i = 0; i < 60; i++) {
-        await store.history.record(LiveRoom(platform: 'huya', roomId: '${i + 1}'));
+        await store.history.record(LiveRoom(platform: 'youtube', roomId: '${i + 1}'));
       }
       expect(await store.history.all(), hasLength(60));
     });
@@ -108,16 +108,16 @@ void main() {
     test('clearing what was shown keeps a room watched again since', () async {
       final t = DateTime.utc(2026, 10);
       await store.history.record(
-        LiveRoom(platform: 'huya', roomId: '1'),
+        LiveRoom(platform: 'youtube', roomId: '1'),
         now: t,
       );
       await store.history.record(
-        LiveRoom(platform: 'huya', roomId: '2'),
+        LiveRoom(platform: 'youtube', roomId: '2'),
         now: t,
       );
       final shown = await store.history.all();
       await store.history.record(
-        LiveRoom(platform: 'huya', roomId: '1'),
+        LiveRoom(platform: 'youtube', roomId: '1'),
         now: t.add(const Duration(seconds: 5)),
       );
       await store.history.clear(shown);
@@ -161,7 +161,6 @@ void main() {
       expect(store.settings.get(Settings.youtubeShowAllChat), isFalse);
       expect(store.settings.get(Settings.showUnplayableInDiscover), isFalse);
       expect(store.settings.get(Settings.detectClipboardRooms), isTrue);
-      expect(store.settings.get(Settings.douyuForceRenew), isFalse);
       await store.settings.set(Settings.autoRefreshInterval, 1);
       await store.settings.set(Settings.themeMode, 'Purple');
       expect(store.settings.get(Settings.autoRefreshInterval), 5);
@@ -298,22 +297,22 @@ void main() {
     });
 
     test('a value sealed on another device reads as signed out', () async {
-      await store.secrets.setCookie('douyu', 'a=1');
+      await store.secrets.setCookie('bilibili', 'a=1');
       final other = await SecretStore.load(store.database, const FakeCipher.foreign());
-      expect(other.cookieFor('douyu'), isNull);
-      expect(other.unreadable, {SecretRefs.cookie('douyu')});
+      expect(other.cookieFor('bilibili'), isNull);
+      expect(other.unreadable, {SecretRefs.cookie('bilibili')});
     });
 
     test('signing out of a cookie this device cannot read tells the listeners (its notice goes)', () async {
-      await store.secrets.setCookie('douyu', 'a=1');
+      await store.secrets.setCookie('bilibili', 'a=1');
       final other = await SecretStore.load(store.database, const FakeCipher.foreign());
       final changes = <String>[];
       final sub = other.changes.listen(changes.add);
-      await other.setCookie('douyu', '');
+      await other.setCookie('bilibili', '');
       await Future<void>.delayed(Duration.zero);
       await sub.cancel();
       expect(other.unreadable, isEmpty);
-      expect(changes, [SecretRefs.cookie('douyu')]);
+      expect(changes, [SecretRefs.cookie('bilibili')]);
     });
   });
 

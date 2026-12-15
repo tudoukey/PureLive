@@ -69,8 +69,8 @@ HttpClient? webSocketClientFor(ProxyRoute route, {bool plainUserAgent = false}) 
 /// [SocketConnector] on `dart:io`. With [pingInterval] the socket sends a
 /// WebSocket ping at that interval and closes itself when a pong does not
 /// come back before the next one (`WebSocket.pingInterval`), for servers
-/// that keep a session only while its socket is provably alive (FC2's media
-/// control socket, which 3.x pinged every 15 s). [plainUserAgent]: see
+/// that keep a session only while its socket is provably alive (a media
+/// control socket 3.x pinged every 15 s). [plainUserAgent]: see
 /// [webSocketClientFor].
 Future<SocketChannel> connectIoSocket(
   Uri endpoint, {

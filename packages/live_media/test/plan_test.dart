@@ -102,10 +102,10 @@ void main() {
     });
 
     test('a recipe resolution plans one recipe source without a URL', () {
-      final plan = PlaybackPlan.of(LivePlayUrlResolution.owned(input: BigoInputRecipe('12345678')));
+      final plan = PlaybackPlan.of(const LivePlayUrlResolution.owned(input: _Recipe('12345678')));
       expect(plan.sources.single, isA<RecipeSource>());
       expect(plan.sources.single.url, isNull);
-      expect(plan.sources.single.identity, 'bigo:12345678:live');
+      expect(plan.sources.single.identity, 'recipe:12345678:live');
     });
   });
 
@@ -122,18 +122,18 @@ void main() {
     });
 
     test('FLV with a lease that cuts the connection is spliced only when it can be renewed', () {
-      final douyu = _flv('https://hw.test/live.flv?expire=300', cuts: true);
-      expect(MediaRoute.of(douyu, engine: engine, canRenew: true), MediaRoute.flvSplice);
-      expect(MediaRoute.of(douyu, engine: engine, canRenew: false), MediaRoute.direct);
+      final leased = _flv('https://hw.test/live.flv?expire=300', cuts: true);
+      expect(MediaRoute.of(leased, engine: engine, canRenew: true), MediaRoute.flvSplice);
+      expect(MediaRoute.of(leased, engine: engine, canRenew: false), MediaRoute.direct);
     });
 
     test('codec-12 HEVC FLV is rewritten only for an engine that cannot read it', () {
-      final kuaishou = _flv('https://ks.test/live.flv', codec: 'hevc');
-      final seventeen = _flv('https://pull.17app.co/live.flv');
-      expect(MediaRoute.of(kuaishou, engine: engine, canRenew: false), MediaRoute.direct);
-      const old = EngineProfile(rewriteLegacyHevcFlv: true);
-      expect(MediaRoute.of(kuaishou, engine: old, canRenew: false), MediaRoute.flvRewrite);
-      expect(MediaRoute.of(seventeen, engine: old, canRenew: false), MediaRoute.flvRewrite);
+      final hevc = _flv('https://cdn.test/live.flv', codec: 'hevc');
+      final legacyHost = _flv('https://pull.legacy.example.co/live.flv');
+      expect(MediaRoute.of(hevc, engine: engine, canRenew: false), MediaRoute.direct);
+      const old = EngineProfile(rewriteLegacyHevcFlv: true, legacyHevcHosts: {'.legacy.example.co'});
+      expect(MediaRoute.of(hevc, engine: old, canRenew: false), MediaRoute.flvRewrite);
+      expect(MediaRoute.of(legacyHost, engine: old, canRenew: false), MediaRoute.flvRewrite);
       expect(MediaRoute.of(_flv('https://x.test/live.flv'), engine: old, canRenew: false), MediaRoute.direct);
     });
 
@@ -151,15 +151,10 @@ void main() {
     test('G01.4: HLS with a variant selector is relayed (its master is rewritten), FLV is not', () {
       final selector = _Selector();
       expect(
-        MediaRoute.of(
-          _hls('https://steam.test/master.m3u8'),
-          engine: engine,
-          canRenew: false,
-          variantSelector: selector,
-        ),
+        MediaRoute.of(_hls('https://cdn.test/master.m3u8'), engine: engine, canRenew: false, variantSelector: selector),
         MediaRoute.hlsRelay,
       );
-      expect(MediaRoute.of(_hls('https://steam.test/master.m3u8'), engine: engine, canRenew: false), MediaRoute.direct);
+      expect(MediaRoute.of(_hls('https://cdn.test/master.m3u8'), engine: engine, canRenew: false), MediaRoute.direct);
       expect(
         MediaRoute.of(_flv('https://x.test/live.flv'), engine: engine, canRenew: false, variantSelector: selector),
         MediaRoute.direct,
@@ -170,7 +165,7 @@ void main() {
   group('PlaybackPlan variant selectors (G01.4)', () {
     test("a line's selector comes from the resolution; other lines and recipes have none", () {
       final selector = _Selector();
-      const master = 'https://steam.test/master.m3u8';
+      const master = 'https://cdn.test/master.m3u8';
       final plan = PlaybackPlan.of(
         LivePlayUrlResolution.lines(
           const [
@@ -183,8 +178,8 @@ void main() {
       expect(plan.variantSelectorFor(plan.sources.first), same(selector));
       expect(plan.variantSelectorFor(plan.sources.last), isNull);
       expect(
-        PlaybackPlan.of(LivePlayUrlResolution.owned(input: BigoInputRecipe('12345678')))
-            .variantSelectorFor(RecipeSource(BigoInputRecipe('12345678'))),
+        PlaybackPlan.of(const LivePlayUrlResolution.owned(input: _Recipe('12345678')))
+            .variantSelectorFor(const RecipeSource(_Recipe('12345678'))),
         isNull,
       );
     });
@@ -208,9 +203,9 @@ void main() {
 
     test('engineProxyUrl brackets IPv6 and never proxies a loopback input', () {
       const policy = FixedProxyPolicy(global: HttpProxyRoute('::1', 7897));
-      expect(engineProxyUrl(policy, 'douyu', Uri.parse('https://x.test')), 'http://[::1]:7897');
-      expect(engineProxyUrl(policy, 'douyu', Uri.parse('https://x.test'), private: true), '');
-      expect(engineProxyUrl(const FixedProxyPolicy(), 'douyu', Uri.parse('https://x.test')), '');
+      expect(engineProxyUrl(policy, 'bilibili', Uri.parse('https://x.test')), 'http://[::1]:7897');
+      expect(engineProxyUrl(policy, 'bilibili', Uri.parse('https://x.test'), private: true), '');
+      expect(engineProxyUrl(const FixedProxyPolicy(), 'bilibili', Uri.parse('https://x.test')), '');
     });
 
     test('controller-owned HTTP loopback lines bypass the site proxy and stay private', () async {
@@ -219,11 +214,11 @@ void main() {
       addTearDown(opener.close);
       for (final host in ['127.0.0.1', '127.2.3.4', '[::1]', 'localhost']) {
         final uri = Uri.parse('http://$host:43210/private-entry/master.m3u8');
-        final input = await opener.open(LineSource(LivePlayLine(uri.toString())), site: 'huya', onDemand: true);
+        final input = await opener.open(LineSource(LivePlayLine(uri.toString())), site: 'bilibili', onDemand: true);
         expect(input.uri, uri);
         expect(input.proxyUrl, isEmpty, reason: '$host must reach the device relay');
         expect(input.private, isTrue, reason: 'local capability URLs must not be logged');
-        expect(engineProxyUrl(policy, 'huya', uri), isEmpty);
+        expect(engineProxyUrl(policy, 'bilibili', uri), isEmpty);
         await input.close();
       }
       for (final url in [
@@ -231,7 +226,7 @@ void main() {
         'https://localhost.example.test/a.m3u8',
         'https://127.0.0.1@cdn.test/a.m3u8',
       ]) {
-        final input = await opener.open(LineSource(LivePlayLine(url)), site: 'huya');
+        final input = await opener.open(LineSource(LivePlayLine(url)), site: 'bilibili');
         expect(input.proxyUrl, 'http://proxy.test:7897');
         expect(input.private, isFalse);
         await input.close();
@@ -241,7 +236,7 @@ void main() {
     test('a recipe without an opener is unsupported', () async {
       final opener = MediaOpener(relay: () => throw StateError('no relay needed'));
       await expectLater(
-        opener.open(RecipeSource(BigoInputRecipe('12345678')), site: 'bigo'),
+        opener.open(const RecipeSource(_Recipe('12345678')), site: 'bilibili'),
         throwsA(isA<UnsupportedError>()),
       );
     });
@@ -252,4 +247,12 @@ void main() {
 final class _Selector implements HlsVariantSelector {
   @override
   HlsMasterSelection selectIn(String text, {required Uri source}) => throw const FormatException('unused');
+}
+
+/// A recipe with no plain URL.
+final class _Recipe implements LiveInputRecipe {
+  const new(this.roomId);
+  final String roomId;
+  @override
+  String get identity => 'recipe:$roomId:live';
 }

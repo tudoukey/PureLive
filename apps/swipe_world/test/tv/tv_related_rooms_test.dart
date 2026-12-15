@@ -15,7 +15,7 @@ import 'package:swipe_world/tv/widgets/tv_related_rooms.dart';
 import '../support.dart';
 
 final anchor = LiveRoom(platform: 'bilibili', roomId: '1', nick: 'Anchor');
-final target = LiveRoom(platform: 'huya', roomId: '2', nick: 'Target');
+final target = LiveRoom(platform: 'missevan', roomId: '2', nick: 'Target');
 Future<void> _settle(WidgetTester tester) async {
   await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
   await tester.pumpAndSettle();
@@ -75,7 +75,7 @@ void main() {
     await _settle(tester);
     expect(find.byKey(const ValueKey('tv-stored-room-picker')), findsOneWidget);
     expect(find.byKey(const ValueKey('tv-room-row-bilibili:1')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('tv-room-row-huya:2')));
+    await tester.tap(find.byKey(const ValueKey('tv-room-row-missevan:2')));
     await _settle(tester);
     expect(find.text('关联这个直播间？'), findsOneWidget);
     expect(await tester.runAsync(() => services.store.roomTools.relatedTo(anchor)), isEmpty);
@@ -86,7 +86,7 @@ void main() {
       (await tester.runAsync(() => services.store.roomTools.relatedTo(target)))!.single.identityKey,
       anchor.identityKey,
     );
-    await tester.tap(find.byKey(const ValueKey('tv-related-huya:2')));
+    await tester.tap(find.byKey(const ValueKey('tv-related-missevan:2')));
     await tester.pumpAndSettle();
     expect(picked?.room.identityKey, target.identityKey);
     expect(picked?.group.map((r) => r.identityKey), [anchor.identityKey, target.identityKey]);
@@ -105,7 +105,7 @@ void main() {
       numeric = false,
       suffix,
       maxLength,
-    }) async => 'https://www.huya.com/2';
+    }) async => 'https://fm.missevan.com/live/2';
     final later = Completer<LiveRoom?>();
     CancelToken? token;
     final services = await _mount(

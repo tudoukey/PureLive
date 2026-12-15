@@ -20,7 +20,7 @@ scope = "各平台的弹幕协议、过滤和屏蔽、飞行弹幕引擎、数�
 [[group]]
 id = "E"
 title = "直播平台"
-scope = "35 个来源（33 个 v3 平台、Kick、网络电视）的播放地址、搜索、分区、关注刷新、链接解析和平台框架。"
+scope = "5 个来源（国内 3 个：哔哩哔哩、抖音、猫耳 FM；海外 2 个：Twitch、YouTube）的播放地址、搜索、分区、关注刷新、链接解析和平台框架。"
 
 [[group]]
 id = "G"
@@ -49,8 +49,8 @@ scope = "各平台账号和登录方式、登录状态、第三方认证。界�
 
 [[group]]
 id = "L"
-title = "网络电视和点播"
-scope = "网络电视（订阅源、导入、管理）、节目单和回看、点播和音乐。界面在 A13、A17。"
+title = "点播和音乐"
+scope = "点播和音乐。界面在 A17。"
 
 [[group]]
 id = "N"
@@ -176,9 +176,9 @@ code = "`features/account/`、`auth/`、`backup/`、`web_dav/`、`remote_receive
 
 [[sub]]
 id = "A13"
-title = "网络电视和多画面界面"
-scope = "网络电视管理、多画面。"
-code = "`features/iptv/`、`multiview/`"
+title = "多画面界面"
+scope = "多画面。"
+code = "`multiview/`"
 
 [[sub]]
 id = "A14"
@@ -201,7 +201,7 @@ code = "`app/desktop/`"
 [[sub]]
 id = "A17"
 title = "电视界面"
-scope = "电视设计系统和通用组件、外壳、直播浏览、直播间、网络电视和影片、点播、音乐、壁纸、设置。"
+scope = "电视设计系统和通用组件、外壳、直播浏览、直播间、链接放映、点播、音乐、壁纸、设置。"
 code = "电视模式代码"
 
 [[sub]]
@@ -231,7 +231,7 @@ code = "`features/live_play/buttons/`、`dialogs/`"
 [[sub]]
 id = "D01"
 title = "平台弹幕协议"
-scope = "30 个平台的弹幕连接和解析，昵称、粉丝牌、头像等数据。"
+scope = "5 个平台（哔哩哔哩、抖音、猫耳 FM、Twitch、YouTube）的弹幕连接和解析，昵称、粉丝牌、头像等数据。"
 code = "`packages/live_danmaku/lib/src/sites/`"
 
 [[sub]]
@@ -278,20 +278,20 @@ code = "`features/live_play/local_interaction/logic/`"
 
 [[sub]]
 id = "E01"
-title = "国内五大平台"
-scope = "哔哩哔哩、斗鱼、虎牙、抖音、快手。"
+title = "国内平台"
+scope = "哔哩哔哩、抖音。"
 code = "`packages/live_core/lib/src/sites/`"
 
 [[sub]]
 id = "E02"
 title = "其他国内平台"
-scope = "YY、网易 CC、AcFun、猫耳 FM、映客、克拉克拉、小红书、微博、京东、酷狗、百度、六间房、LOOK。"
+scope = "猫耳 FM。"
 code = "`packages/live_core/lib/src/sites/`"
 
 [[sub]]
 id = "E03"
 title = "海外平台"
-scope = "SOOP、Twitch、Picarto、TwitCasting、niconico、SHOWROOM、CHZZK、LiveMe、TikTok、YouTube、BIGO、PandaTV、FC2、Steam、17LIVE、Kick。"
+scope = "Twitch、YouTube。"
 code = "`packages/live_core/lib/src/sites/`"
 
 [[sub]]
@@ -481,18 +481,6 @@ scope = "第三方认证和云账号。"
 code = "`features/auth/`"
 
 [[sub]]
-id = "L01"
-title = "网络电视"
-scope = "订阅源管理、导入、播放。"
-code = "`packages/live_iptv`、`features/iptv/`"
-
-[[sub]]
-id = "L02"
-title = "节目单和回看"
-scope = "节目单、回看。"
-code = "`packages/live_iptv`"
-
-[[sub]]
 id = "L03"
 title = "点播和音乐"
 scope = "哔哩哔哩点播和音乐（电视端主要使用）。"
@@ -561,7 +549,7 @@ code = "`packages/live_net`、`app/network.dart`"
 [[sub]]
 id = "Q03"
 title = "原生HTTP和WebSocket"
-scope = "系统 TLS 的原生 HTTP（Twitch、Kick）、WebSocket。"
+scope = "系统 TLS 的原生 HTTP（Twitch）、WebSocket。"
 code = "`platform/native_http.dart`、`packages/live_net`"
 
 [[sub]]
@@ -1095,7 +1083,7 @@ old = ["U.2f", "T05g.1"]
 
 [[task]]
 id = "A07.7"
-title = "直播间的状态：加载、未开播、失败和重连、受限、纯音频；节目单和回看"
+title = "直播间的状态：加载、未开播、失败和重连、受限、纯音频"
 type = "界面"
 status = "完成"
 date = "2026-10-01"
@@ -1181,20 +1169,6 @@ note = "参考上游 swipe_world 1cdcb7b2a；用系统给的手势区高度"
 from = "上游 swipe_world 1cdcb7b2a（W01.1 对照）"
 
 [[task]]
-id = "A07.16"
-title = "京东直播间用模糊封面作背景（UPGRADES 28-3，先改直播间设计）"
-type = "界面"
-status = "完成"
-date = "2026-10-08"
-size = "小"
-tier = 3
-stages = ["出图和评审", "沉浸背景和暗封面用 JdLiveRoom.background"]
-done = 2
-note = "设计按 D-003 定稿（X1、X2 选 A，不出图）；roomBackdropOf：京东模糊图 → 封面 → 头像，沉浸背景、纯音频、恢复中等暗封面都用它；其他平台不变"
-from = "UPGRADES 28-3（V03.3 核对）"
-
-
-[[task]]
 id = "A07.17"
 title = "直播间真机对照修正：信息行折行、手机横屏分栏太挤、竖屏流弹幕只露两行和画面上方黑边、竖屏控制层没有暗角、详情数字截断"
 type = "界面"
@@ -1230,7 +1204,7 @@ from = "K90 复查 A07.18（2026-10-08）"
 date = "2026-10-08"
 [[task]]
 id = "A07.20"
-title = "语音直播（猫耳FM、克拉克拉）画面换成房间封面：不再把 16×16 的占位画面或纯色背景拉满"
+title = "语音直播（猫耳FM）画面换成房间封面：不再把 16×16 的占位画面或纯色背景拉满"
 type = "界面"
 status = "完成"
 date = "2026-10-08"
@@ -1242,7 +1216,7 @@ note = "封面层已有（纯音频模式的 AudioOnlyCover），只是只在纯
 
 [[task]]
 id = "A07.21"
-title = "直播间顶栏和详情不显示平台的占位分区名（京东直播间写成“京东直播 · JD Live”）"
+title = "直播间顶栏和详情不显示平台的占位分区名"
 type = "界面"
 status = "完成"
 size = "小"
@@ -1463,18 +1437,6 @@ from = "V03.6 第 4 节 E4、第 5.2 节；用户 2026-10-09（D-040）"
 note = "依赖 A08.10（行样式和 ChatText）；新设置 danmakuListFontSize（默认 0 = 主题正文字号，12～22）、danmakuListLineSpacing（默认 standard）默认和以前像素一致（D-040）；设计选择（D-003，维护者定）S1～S10 写在任务 README；真机步骤见 verify.md；2026-10-15 收尾：没有在真机上逐项走（用户定“快速测试就行”），靠自动测试和相关项的真机结果"
 
 [[task]]
-id = "A08.16"
-title = "斗鱼等级和粉丝牌配色与可读性（接 A08.10）"
-type = "界面"
-status = "待真机"
-size = "小"
-tier = 1
-from = "GitHub PR #28；用户要求合并并发布"
-note = "代码与完整门禁通过，随 5.4.10 发布；已完成的定向/K90/Windows 实测见 verify 和 Y01.21。原反馈设备、真实事件或长期场景仍待补齐，不据发布而宣称全覆盖。"
-date = "2026-10-24"
-commit = "7a823612a836d04a774a575d1e6dee5ff16b18b1"
-
-[[task]]
 id = "A09.1"
 title = "房间卡片"
 type = "界面"
@@ -1563,20 +1525,6 @@ status = "完成"
 date = "2026-10-01"
 commit = "3b00b519f"
 old = ["U.12c", "T07h.2"]
-
-[[task]]
-id = "A09.11"
-title = "Picarto 搜索卡片显示频道简介（UPGRADES 11-5，先改卡片设计）"
-type = "界面"
-status = "完成"
-date = "2026-10-08"
-size = "小"
-tier = 3
-stages = ["列出受影响的来源，出图和评审", "卡片第二行显示简介"]
-done = 2
-note = "设计按 D-003 定稿（X1、X2 选 A，不出图）；通用规则：标题等于主播名且有简介时卡片第二行是简介第一行（RoomCardData.introLine）。受影响：Picarto 搜索、CHZZK 频道、快手主播搜索、SHOWROOM 详情，以及百度、PandaTV、TikTok 标题退到主播名时"
-from = "UPGRADES 11-5（V03.3 核对；E06.1 第 3 条 c2 没做）"
-
 
 [[task]]
 id = "A09.12"
@@ -1758,15 +1706,6 @@ next = "逐项核对手机竖横屏、Apple和电视的自动备份对话框；�
 note = "已发布5.4.15；设置与相关服务55项回归及完整all/14通过，最终正式Windows包实际核对默认关闭、24小时、swipeworld目录、保留7份、不含账号并取消未保存；手机、Apple及电视各布局仍待逐项对照。"
 
 [[task]]
-id = "A13.1"
-title = "网络电视管理"
-type = "界面"
-status = "完成"
-date = "2026-10-01"
-commit = "7c6d685cb"
-old = ["U.9", "T11a.4"]
-
-[[task]]
 id = "A13.2"
 title = "多画面"
 type = "界面"
@@ -1872,7 +1811,7 @@ note = "2026-10-15 做了 c3（左键左侧切换直播间，右键、菜单键�
 
 [[task]]
 id = "A17.5"
-title = "电视网络电视和链接放映"
+title = "电视链接放映"
 type = "界面"
 status = "完成"
 date = "2026-10-15"
@@ -2041,24 +1980,13 @@ old = ["F.1d", "T05j.2"]
 
 [[task]]
 id = "C03.1"
-title = "直播间小项：快手 App 跳转、切换直播间的刷新按钮、预测返回手势"
+title = "直播间小项：切换直播间的刷新按钮、预测返回手势"
 type = "功能"
 status = "完成"
 date = "2026-10-02"
 commit = "7b37e6f5f"
 old = ["F.1c", "T05g.3"]
 
-
-[[task]]
-id = "C03.2"
-title = "HyperOS 拦截“在快手打开”：跳转失败时说清楚怎么放行"
-type = "原生"
-status = "完成"
-date = "2026-10-15"
-size = "小"
-tier = 3
-from = "K90 S02.6 第 11 步（2026-10-08）"
-note = "2026-10-15 代码在 5.0.0（openRoomExternally 在小米手机上应用和网页都打不开时弹对话框，说去哪里打开“打开其他应用”，按钮打开应用信息页；测试 open_externally_test.dart）；K90 HyperOS 这次弹出系统自己的“启动应用”确认框，跳转正常，对话框是系统直接拦住时的兜底"
 
 [[task]]
 id = "D01.1"
@@ -2079,24 +2007,6 @@ commit = "95adcea10"
 old = ["M5.1", "T06a.2"]
 
 [[task]]
-id = "D01.3"
-title = "斗鱼 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-29"
-commit = "04717fcf9"
-old = ["M5.2", "T06a.3"]
-
-[[task]]
-id = "D01.4"
-title = "虎牙 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-29"
-commit = "5051893e3"
-old = ["M5.3", "T06a.4"]
-
-[[task]]
 id = "D01.5"
 title = "抖音 弹幕"
 type = "平台"
@@ -2104,33 +2014,6 @@ status = "完成"
 date = "2026-09-29"
 commit = "a4959ea90"
 old = ["M5.4", "T06a.5"]
-
-[[task]]
-id = "D01.6"
-title = "快手 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-29"
-commit = "60e8e0278"
-old = ["M5.5", "T06a.6"]
-
-[[task]]
-id = "D01.7"
-title = "YY 直播 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-29"
-commit = "8122b9713"
-old = ["M5.6", "T06a.7"]
-
-[[task]]
-id = "D01.8"
-title = "SOOP 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-29"
-commit = "e97d20574"
-old = ["M5.7", "T06a.8"]
 
 [[task]]
 id = "D01.9"
@@ -2142,33 +2025,6 @@ commit = "9f1f3de1f"
 old = ["M5.8", "T06a.9"]
 
 [[task]]
-id = "D01.10"
-title = "AcFun 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-29"
-commit = "36285b104"
-old = ["M5.9", "T06a.10"]
-
-[[task]]
-id = "D01.11"
-title = "Picarto 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-29"
-commit = "863bbf99c"
-old = ["M5.10", "T06a.11"]
-
-[[task]]
-id = "D01.12"
-title = "TwitCasting 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-29"
-commit = "a4cb9a72e"
-old = ["M5.11", "T06a.12"]
-
-[[task]]
 id = "D01.13"
 title = "猫耳 FM 弹幕"
 type = "平台"
@@ -2176,62 +2032,6 @@ status = "完成"
 date = "2026-09-29"
 commit = "700066213"
 old = ["M5.12", "T06a.13"]
-
-[[task]]
-id = "D01.14"
-title = "克拉克拉 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-29"
-commit = "644d18e6b"
-old = ["M5.13", "T06a.14"]
-
-[[task]]
-id = "D01.15"
-title = "niconico 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-29"
-commit = "67dba6d24"
-old = ["M5.14", "T06a.15"]
-
-[[task]]
-id = "D01.16"
-title = "SHOWROOM 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-29"
-commit = "a30d7aedd"
-old = ["M5.15", "T06a.16"]
-
-[[task]]
-id = "D01.17"
-title = "CHZZK 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-29"
-commit = "00da1b768"
-old = ["M5.16", "T06a.17"]
-
-[[task]]
-id = "D01.18"
-title = "LiveMe 弹幕"
-type = "平台"
-status = "不做"
-date = "2026-09-29"
-commit = "2d1994160"
-old = ["M5.17", "T06a.18"]
-note = "要登录才能连弹幕，调查完成；2026-10-15 收尾：LiveMe 弹幕要登录态的私有长连接，没有可用样本，3.x 也没有"
-
-[[task]]
-id = "D01.19"
-title = "TikTok 弹幕"
-type = "平台"
-status = "不做"
-date = "2026-09-29"
-commit = "d1db5734e"
-old = ["M5.18", "T06a.19"]
-note = "要签名才能连弹幕，调查完成；2026-10-15 收尾：TikTok 网页直播间弹幕要签名的 WebSocket（X-Bogus 等），国内网络和风控下不稳定，3.x 也没有"
 
 [[task]]
 id = "D01.20"
@@ -2243,105 +2043,6 @@ commit = "da62d0146"
 old = ["M5.19", "T06a.20"]
 
 [[task]]
-id = "D01.21"
-title = "BIGO LIVE 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-30"
-commit = "51ca7deda"
-old = ["M5.20", "T06a.21"]
-
-[[task]]
-id = "D01.22"
-title = "PandaTV 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-29"
-commit = "2a6b552b2"
-old = ["M5.21", "T06a.22"]
-
-[[task]]
-id = "D01.23"
-title = "FC2 LIVE 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-30"
-commit = "ecfea58fb"
-old = ["M5.22", "T06a.23"]
-
-[[task]]
-id = "D01.24"
-title = "Steam 直播 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-30"
-commit = "3a9914ad8"
-old = ["M5.23", "T06a.24"]
-
-[[task]]
-id = "D01.25"
-title = "京东直播 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-30"
-commit = "20deb4695"
-old = ["M5.24", "T06a.25"]
-
-[[task]]
-id = "D01.26"
-title = "酷狗直播 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-30"
-commit = "8fe5c32bb"
-old = ["M5.25", "T06a.26"]
-
-[[task]]
-id = "D01.27"
-title = "百度直播 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-30"
-commit = "cdb9504e3"
-old = ["M5.26", "T06a.27"]
-
-[[task]]
-id = "D01.28"
-title = "六间房 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-30"
-commit = "3a6825c91"
-old = ["M5.27", "T06a.28"]
-
-[[task]]
-id = "D01.29"
-title = "LOOK 直播 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-30"
-commit = "3da78f071"
-old = ["M5.28", "T06a.29"]
-
-[[task]]
-id = "D01.30"
-title = "17LIVE 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-09-30"
-commit = "447e34074"
-old = ["M5.29", "T06a.30"]
-
-[[task]]
-id = "D01.31"
-title = "Kick 弹幕"
-type = "平台"
-status = "完成"
-date = "2026-10-01"
-commit = "96e032864"
-old = ["M5.34", "T06a.31"]
-
-[[task]]
 id = "D01.32"
 title = "哔哩哔哩访客昵称提示和登录引导、粉丝牌和头像"
 type = "功能"
@@ -2350,32 +2051,6 @@ date = "2026-10-02"
 commit = "2eea8022a"
 old = ["B06", "T06d.2"]
 note = "2026-10-15 收尾：没有在真机上逐项走（用户定“快速测试就行”），靠自动测试和相关项的真机结果"
-
-[[task]]
-id = "D01.33"
-title = "斗鱼聊天等级、粉丝牌和通知（接 D01.3）"
-type = "平台"
-status = "待真机"
-size = "小"
-tier = 1
-from = "GitHub PR #28；用户要求合并并发布"
-note = "代码与完整门禁通过，随 5.4.10 发布；已完成的定向/K90/Windows 实测见 verify 和 Y01.21。原反馈设备、真实事件或长期场景仍待补齐，不据发布而宣称全覆盖。"
-date = "2026-10-24"
-commit = "7a823612a836d04a774a575d1e6dee5ff16b18b1"
-
-[[task]]
-id = "D01.34"
-title = "斗鱼贵宾数独立显示（接 D01.3）"
-type = "平台"
-status = "待真机"
-size = "小"
-tier = 1
-from = "用户 2026-10-28：贵宾数不再显示在弹幕，改到热度、已开播那一栏；数据从弹幕 ws 取"
-note = "5.4.21已发布；源码、同源包、原生范围及公开下载分别记录。#33/#47/#49继续开放，#96拒绝。"
-branch = "ai/Y01.32-closeout"
-next = "继续原电视/手机硬件复验；发布证据与限制见Y01.32/verify.md。"
-date = "2026-10-29"
-commit = "440daaa143f8e85e4afa0d962a0c4a6d4147033d"
 
 [[task]]
 id = "D02.1"
@@ -2453,12 +2128,12 @@ note = "2026-10-15 收尾：没有在真机上逐项走（用户定“快速测�
 
 [[task]]
 id = "D04.2"
-title = "弹幕高峰滚动卡顿：大帧解码移出界面线程（B站/斗鱼/抖音/虎牙）"
+title = "弹幕高峰滚动卡顿：大帧解码移出界面线程（B站/抖音）"
 type = "性能"
 status = "开发中"
 size = "中"
 tier = 2
-stages = ["共享帧卸载机制和 B 站接入", "斗鱼、抖音、虎牙接入", "竖屏堆叠层缓存和表情正则缓存", "真机 profile 验证"]
+stages = ["共享帧卸载机制和 B 站接入", "抖音接入", "竖屏堆叠层缓存和表情正则缓存", "真机 profile 验证"]
 done = 0
 branch = "ai/D04.2"
 next = "阶段 1～3 已推送且 CI 全绿（run 42753511666）；下一步按 verify.md 上 K90 做真机验证，再做第 8 节合并审查"
@@ -2509,7 +2184,7 @@ note = "依赖 E05.5（comboKey、免费标记）；哔哩哔哩“连击只报�
 
 [[task]]
 id = "D07.2"
-title = "醒目留言的平台表和价格单位；舰长、会员进醒目留言；六间房飞屏"
+title = "醒目留言的平台表和价格单位；舰长、会员进醒目留言"
 type = "功能"
 status = "完成"
 date = "2026-10-09"
@@ -2519,19 +2194,6 @@ stages = ["superChatPlatforms 补 7 个平台、价格按平台单位", "上舰�
 done = 2
 from = "V03.5 第 6.5、6.6 节（F-6、F-7）；用户 2026-10-09（D-040）"
 note = "依赖 E05.5（kind、unit）；“上舰和开会员进醒目留言”默认开，是任务书写明的例外（D-040）；平台表 superChatUnits 11 个（加了六间房）；卡片只进醒目留言页，列表照旧一行；YouTube 收到的会员礼物是新的 giftedSubscription 通知（Twitch 社区礼包由 D07.6 并成一条）；六间房 108 没录到样本（网页脚本为据）；设计选择（D-003）在 README“定稿”；2026-10-15 K90 快速测试：哔哩哔哩直播间“醒目留言”标签有 1 条"
-
-[[task]]
-id = "D07.3"
-title = "斗鱼礼物目录（betard）和礼物字段"
-type = "平台"
-status = "完成"
-date = "2026-10-09"
-size = "中"
-tier = 2
-stages = ["读 betard 的 room_gift（单价、图标、动画），dgb 留等级、粉丝牌、背包标记", "核实完整的礼物接口，补表里没有的礼物"]
-done = 2
-from = "V03.5 第 2、3 节斗鱼、第 7 节；用户 2026-10-09（D-040）"
-note = "依赖 E05.5；礼物目录三处合并：betard 的 room_gift、房间礼物列表 gift.douyucdn.cn/api/gift/v3/web/list（154 个）、平台道具表 prop_gift_config.json（1585 个，荧光棒在里面），后两个连弹幕时后台取、在 DouyuSite 里缓存，取不到照旧；样本 S17-gift-list、S18-prop-config（匿名、无 Cookie、删减）；设计选择（D-003）写在 record.md；2026-10-15 收尾：没有在真机上逐项走（用户定“快速测试就行”），靠自动测试和相关项的真机结果"
 
 [[task]]
 id = "D07.4"
@@ -2561,30 +2223,16 @@ note = "受阻：匿名网页端收不到 WebcastGiftMessage（E01.4 实测约 2
 
 [[task]]
 id = "D07.6"
-title = "已有样本的平台补礼物：AcFun 目录、17LIVE、BIGO、连击键、Twitch Bits、CHZZK 订阅、YouTube 贴纸"
+title = "已有样本的平台补礼物：连击键、Twitch Bits、YouTube 贴纸"
 type = "平台"
 status = "完成"
 date = "2026-10-09"
 size = "大"
 tier = 2
-stages = ["连击键：虎牙 lComboSeqId、猫耳 combo、克拉克拉 no", "AcFun 礼物表 gift/list、礼物和香蕉", "17LIVE 礼物 13、BIGO 760969", "Twitch Bits 和送订阅合并、CHZZK 订阅、YouTube 贴纸"]
-done = 4
+stages = ["连击键：猫耳 combo", "Twitch Bits 和送订阅合并、YouTube 贴纸"]
+done = 2
 from = "V03.5 第 2、3 节、第 7 节；用户 2026-10-09（D-040）"
 note = "依赖 E05.5；四个阶段都做了：虎牙、猫耳、克拉克拉的连击键（克拉克拉的连击中间帧也报）；AcFun 礼物表在 AcfunSite 里缓存、连弹幕时后台取，新单位 AC 币、香蕉；17LIVE 礼物 13 没有礼物表，显示“礼物 {编号}”；BIGO 760969 等后面的礼物行拿名字；Twitch Bits 是打赏、送订阅只出一条；CHZZK 订阅是通知；YouTube 贴纸是醒目留言、卡片带图（LiveSuperChatMessage.image）。AcFun 礼物信号、Twitch Bits 和送订阅合并没有真实样本，用按公开协议合成的帧测；设计选择（D-003）写在 record.md；2026-10-15 收尾：没有在真机上逐项走（用户定“快速测试就行”），靠自动测试和相关项的真机结果"
-
-[[task]]
-id = "D07.7"
-title = "要先录样本的平台补礼物：SOOP、SHOWROOM、TwitCasting、PandaTV、FC2、酷狗、六间房、LOOK、Kick"
-type = "平台"
-status = "完成"
-date = "2026-10-15"
-size = "大"
-tier = 3
-stages = ["国内：酷狗 601、六间房 201、LOOK 102", "韩国：SOOP 星气球和订阅、PandaTV 후원", "日本：SHOWROOM 礼物、TwitCasting gift=1", "其他：FC2 打赏和礼物、Kick Kicks"]
-done = 4
-branch = "worktree-agent-aa187e4b8b348505a"
-from = "V03.5 第 2、3 节、第 7 节；用户 2026-10-09（D-040）"
-note = "依赖 E05.5；前三个阶段都录到样本并解了：酷狗 601（星币，新单位 starCoin）、六间房 201 和跟风飞屏 324（醒目留言，飞屏的购买不再报礼物）、LOOK 102（音符 note）、SOOP 18/33/87/105 打赏和 91/93 订阅通知、PandaTV SponCoin（心 heart）、SHOWROOM t 2 和礼物表（AcfunSite 式缓存）、TwitCasting gift=1；Kick 的 Kicks 以前订错频道收不到，已修，没录到样本；FC2 没做。设计选择（D-003）和字段表写在 record.md；2026-10-15 收尾：酷狗、六间房、LOOK、SOOP、PandaTV、SHOWROOM、TwitCasting 已合并并在 4.1.0 发布；Kick 的 Kicks 和 FC2 没有真实样本，写在发布说明“已知问题”，有样本时再补"
 
 [[task]]
 id = "D08.1"
@@ -2659,7 +2307,7 @@ status = "完成"
 date = "2026-10-09"
 size = "中"
 tier = 1
-stages = ["每个平台一个资源包（补 Kick）、各处徽章换成平台图标、颜色一张表", "各平台自己的币、等级、徽章和礼物（新礼物的档位、座驾、emoji 字体）"]
+stages = ["每个平台一个资源包、各处徽章换成平台图标、颜色一张表", "各平台自己的币、等级、徽章和礼物（新礼物的档位、座驾、emoji 字体）"]
 done = 2
 from = "用户 2026-10-09：“3.设置-本地用户与互动 平台资源体验包，没有同步更新图标和资源”（4.1.0 等这个修复）"
 note = "根因：资源包是 3.x 的表（34 个、emoji 或两个字母当徽章、8 个平台有自己的币和礼物），4.x 加 Kick、平台图标和平台礼物（D07、V03.5）时没跟着改；3.x 的主题色有 8 个和应用里的平台图标不是一个颜色（哔哩哔哩蓝色、图标粉色等），平台颜色就是这张表（gift_line 也读它）。现在：每个 SiteIds 一个包（35 个，补 Kick）；设置页的选择片和预览、互动面板的身份卡、列表里本地弹幕和礼物的徽章、礼物横幅、记录都画平台图标（LocalPackBadge，emoji 只给没有平台的旧消息和 3.x 的记录句子）；平台颜色只有 live_ui 的 PlatformLogos.colors 一张表（和图标同色）；27 个平台有自己的礼物（8 个 3.x 的不变，19 个按 V03.5 第 2 节加），币名照平台单位（AC币、钻石、红豆、点、Kudos、金币、积分、奶酪、Kicks、宝宝币、爱心、星币、六币、音符）；3.x 的 28 个礼物 id 和价格不变；新的大礼物都指定了座驾；emoji 子集字体从 40 个加到 74 个；2026-10-15 K90 快速测试：资源包卡片是平台图标和颜色（虎牙、17LIVE）"
@@ -2674,24 +2322,6 @@ commit = "d5ed42a5d"
 old = ["M4.01", "M4.U.1", "T02a.1"]
 
 [[task]]
-id = "E01.2"
-title = "斗鱼"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "dc09e6d8e"
-old = ["M4.02", "M4.U.2", "T02a.2"]
-
-[[task]]
-id = "E01.3"
-title = "虎牙"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "c1a82891f"
-old = ["M4.03", "M4.U.3", "T02a.3"]
-
-[[task]]
 id = "E01.4"
 title = "抖音"
 type = "平台"
@@ -2701,17 +2331,8 @@ commit = "6b4a3d35b"
 old = ["M4.04", "M4.U.4", "T02a.4"]
 
 [[task]]
-id = "E01.5"
-title = "快手"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "944c67f40"
-old = ["M4.05", "M4.U.5", "T02a.5"]
-
-[[task]]
 id = "E01.6"
-title = "国内五大平台巡检和修复（持续）"
+title = "国内平台巡检和修复（持续）"
 type = "平台"
 status = "开发中"
 size = "中"
@@ -2719,61 +2340,8 @@ tier = 1
 old = ["T02a.6"]
 stages = ["写巡检清单", "逐个平台跑一遍", "修复失效的"]
 done = 0
-next = "第 3 轮 2026-11 上旬：patrol bilibili douyu huya douyin kuaishou --danmaku 60"
+next = "第 3 轮 2026-11 上旬：patrol bilibili douyin --danmaku 60"
 note = "持续任务：第 1 轮 2026-10-08、第 2 轮 2026-10-15（5.1.0 发布前）都无失效，见 record.md"
-
-[[task]]
-id = "E01.7"
-title = "斗鱼在播但没有流：streamStatus 为 0 时报“没有画面”，不再交给播放器 404 地址"
-type = "平台"
-status = "完成"
-size = "小"
-tier = 2
-date = "2026-10-08"
-from = "E01.6 第 1 轮巡检（2026-10-08）"
-note = "getH5PlayV1 元数据 streamStatus 0 是 StreamUnavailable（douyu_api.dart qualities）；当天 14 个 0 全 404、约 60 个 1 全 200；只看元数据，单档回答不判（S09-24422-r2）。巡检 P9 把没有流的房间记跳过。K90 进一个这样的房间看提示；2026-10-15 收尾：没有在真机上逐项走（用户定“快速测试就行”），靠自动测试和相关项的真机结果"
-
-
-[[task]]
-id = "E01.8"
-title = "虎牙播放 UA 跟到 7100004（远端配置比内置旧时用内置）；斗鱼 5 分钟有效的 ws 线路加 expire=0"
-type = "平台"
-status = "完成"
-size = "小"
-tier = 2
-date = "2026-10-08"
-commit = "007721efe"
-stages = ["虎牙 UA", "斗鱼 expire=0（先在真实接口上确认 CDN 认）"]
-done = 2
-from = "上游 swipe_world a858550bb（W01.3 对照；上游照 simple_live 改）"
-note = "虎牙 UA 改成 7100004，远端配置是更旧的 HYSDK 版本时用内置的；斗鱼拿不到 ws 线路（直连和代理都是 hw、hs），hw 线路追加 expire=0 照样 300 秒断、替换则 403，按 c2 只记录不改"
-
-[[task]]
-id = "E02.1"
-title = "YY 直播"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "df90a0156"
-old = ["M4.06", "M4.U.6", "T02b.1"]
-
-[[task]]
-id = "E02.2"
-title = "网易 CC"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "480454577"
-old = ["M4.09", "M4.U.9", "T02b.2"]
-
-[[task]]
-id = "E02.3"
-title = "AcFun 直播"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "fc70af736"
-old = ["M4.10", "M4.U.10", "T02b.3"]
 
 [[task]]
 id = "E02.4"
@@ -2785,118 +2353,6 @@ commit = "8674cb62f"
 old = ["M4.13", "M4.U.13", "T02b.4"]
 
 [[task]]
-id = "E02.5"
-title = "映客"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "656194b3f"
-old = ["M4.14", "M4.U.14", "T02b.5"]
-
-[[task]]
-id = "E02.6"
-title = "克拉克拉"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "c50732382"
-old = ["M4.15", "M4.U.15", "T02b.6"]
-
-[[task]]
-id = "E02.7"
-title = "小红书"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "3982eaa0e"
-old = ["M4.16", "M4.U.16", "T02b.7"]
-
-[[task]]
-id = "E02.8"
-title = "微博直播"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "d104f69e9"
-old = ["M4.18", "M4.U.18", "T02b.8"]
-
-[[task]]
-id = "E02.9"
-title = "京东直播"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "9d36d0852"
-old = ["M4.28", "M4.U.28", "T02b.9"]
-
-[[task]]
-id = "E02.10"
-title = "酷狗直播"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "f80083fe2"
-old = ["M4.29", "M4.U.29", "T02b.10"]
-
-[[task]]
-id = "E02.11"
-title = "百度直播"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "4971f23cc"
-old = ["M4.30", "M4.U.30", "T02b.11"]
-
-[[task]]
-id = "E02.12"
-title = "六间房"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "98c644829"
-old = ["M4.31", "M4.U.31", "T02b.12"]
-
-[[task]]
-id = "E02.13"
-title = "LOOK 直播"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "7761b780a"
-old = ["M4.32", "M4.U.32", "T02b.13"]
-
-[[task]]
-id = "E02.14"
-title = "接 E07.1：小红书推荐对游客为空"
-type = "平台"
-status = "完成"
-size = "小"
-tier = 2
-date = "2026-10-08"
-from = "E07.1 第一轮巡检（2026-10-08）：P1 两次都是第 1 页为空，没有报错；P4、P6～P12 因此没测到"
-note = "不是失效：xiaohongshu_site.dart:91-100 照 3.x 没有目录、不发请求（E02.7）；改的是巡检对象表（P1 不支持、P4 按固定房间号、P12 固定链接），在播取流 probe 手工查正常"
-
-[[task]]
-id = "E02.15"
-title = "接 E07.1：映客网宿线路读不到数据"
-type = "平台"
-status = "完成"
-size = "小"
-tier = 2
-date = "2026-10-08"
-from = "E07.1 第一轮巡检（2026-10-08）：P10 三轮里每次 3 个房间有 2 个的 live-pull-ws 线路 10 秒内没有数据（超时），另一个正常"
-note = "只是本机网络：本机（宁夏电信）的网宿节点上没人看的流第一次要 9～15 秒才出数据，第二次 0.1 秒，巡检只等 10 秒；K90 当天播放、录制正常。不改代码"
-
-[[task]]
-id = "E03.1"
-title = "SOOP"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "71fbb1982"
-old = ["M4.07", "M4.U.7", "T02c.1"]
-
-[[task]]
 id = "E03.2"
 title = "Twitch"
 type = "平台"
@@ -2906,69 +2362,6 @@ commit = "a312c7267"
 old = ["M4.08", "M4.U.8", "T02c.2"]
 
 [[task]]
-id = "E03.3"
-title = "Picarto"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "b8bcd1eb3"
-old = ["M4.11", "M4.U.11", "T02c.3"]
-
-[[task]]
-id = "E03.4"
-title = "TwitCasting"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "2badf4756"
-old = ["M4.12", "M4.U.12", "T02c.4"]
-
-[[task]]
-id = "E03.5"
-title = "niconico"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "5442c7303"
-old = ["M4.17", "M4.U.17", "T02c.5"]
-
-[[task]]
-id = "E03.6"
-title = "SHOWROOM"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "eaca04cc0"
-old = ["M4.19", "M4.U.19", "T02c.6"]
-
-[[task]]
-id = "E03.7"
-title = "CHZZK"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "be431b915"
-old = ["M4.20", "M4.U.20", "T02c.7"]
-
-[[task]]
-id = "E03.8"
-title = "LiveMe"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "6fe261aa8"
-old = ["M4.21", "M4.U.21", "T02c.8"]
-
-[[task]]
-id = "E03.9"
-title = "TikTok"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "1ea332247"
-old = ["M4.22", "M4.U.22", "T02c.9"]
-
-[[task]]
 id = "E03.10"
 title = "YouTube"
 type = "平台"
@@ -2976,60 +2369,6 @@ status = "完成"
 date = "2026-09-28"
 commit = "af6e14961"
 old = ["M4.23", "M4.U.23", "T02c.10"]
-
-[[task]]
-id = "E03.11"
-title = "BIGO LIVE"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "b336f2d27"
-old = ["M4.24", "M4.U.24", "T02c.11"]
-
-[[task]]
-id = "E03.12"
-title = "PandaTV"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "c33ee7611"
-old = ["M4.25", "M4.U.25", "T02c.12"]
-
-[[task]]
-id = "E03.13"
-title = "FC2 LIVE"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "eb7cd2497"
-old = ["M4.26", "M4.U.26", "T02c.13"]
-
-[[task]]
-id = "E03.14"
-title = "Steam 直播"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "9965e3c7f"
-old = ["M4.27", "M4.U.27", "T02c.14"]
-
-[[task]]
-id = "E03.15"
-title = "17LIVE"
-type = "平台"
-status = "完成"
-date = "2026-09-28"
-commit = "0141660c6"
-old = ["M4.33", "M4.U.33", "T02c.15"]
-
-[[task]]
-id = "E03.16"
-title = "Kick（恢复，仅 Android）"
-type = "平台"
-status = "完成"
-date = "2026-10-01"
-commit = "6c68f0010"
-old = ["M4.34", "T02c.16"]
 
 [[task]]
 id = "E03.17"
@@ -3043,40 +2382,6 @@ from = "E07.1 第一轮巡检（2026-10-08，经代理）：P1 推荐 ApiChanged
 note = "twitch_api.dart:157 的 $languages 改成 [Language!]，巡检 P1 恢复正常（分区用持久化查询，本来不受影响）；K90 经代理看热门里的 Twitch 和语言筛选"
 
 [[task]]
-id = "E03.20"
-title = "Kick 改用 HTTP/2 和新的聊天密钥（API 不再接受 HTTP/1.1，Pusher 应用换了）"
-type = "平台"
-status = "完成"
-size = "小"
-tier = 1
-date = "2026-10-15"
-from = "S02.4 K90 验证（2026-10-15，经代理）：Kick 热门“需要登录账号 / 风控隐藏”，直播间聊天一直重连"
-note = "API：live_net 新加 Http2LiveHttp（http2 3.1.0），Kick 的 API 改走 HTTP/2；聊天：Pusher 密钥换成 34bf7a0ff419a2a775b9；K90 经代理复测热门、播放、聊天正常；见 record.md"
-
-[[task]]
-id = "E03.18"
-title = "接 E07.1：17LIVE 线路全部不通、第 2 页只给重复的一个"
-type = "平台"
-status = "完成"
-size = "小"
-tier = 2
-date = "2026-10-08"
-from = "E07.1 第一轮巡检（2026-10-08，经代理）：P10 每个房间 tencent 线路 404、wansu 线路超时；P1、P3 第 2 页只有 1 个且和第 1 页重复"
-note = "不是地区限制：平台把多数房间换到网宿，网宿不出 H.264 转码，默认的 H.264 档播不了；网宿排第一时不再给 H.264 档（seventeenlive_api.dart untranscodedCdns）。第 2 页重复是平台数据（应用已去重），改巡检判定。巡检 11 正常 0 失败；K90 经代理看默认档有画面"
-
-
-[[task]]
-id = "E03.19"
-title = "BIGO 请求头换成完整浏览器形态：只带 Mozilla/5.0 会被平台防火墙降级（接口 418、详情回 needLogin 空壳）"
-type = "平台"
-status = "完成"
-size = "小"
-tier = 3
-date = "2026-10-08"
-from = "上游 swipe_world 2e84d68d3、3a960050b、21e981da5（W01.3 对照）"
-note = "先用 E07 的巡检工具确认 4.x 现在拿不拿得到流；换请求头后仍要登录才加账号 Cookie（另开任务，K 组）"
-
-[[task]]
 id = "E04.1"
 title = "平台框架与链接解析：站点注册、链接工具和短链"
 type = "平台"
@@ -3085,17 +2390,6 @@ date = "2026-09-28"
 commit = "e49c4bdd3"
 old = ["M3", "T02d.1"]
 
-
-[[task]]
-id = "E04.2"
-title = "小红书分享短链认 xhslink.com/o/ 前缀：整段分享文案粘贴后能打开直播间"
-type = "平台"
-status = "完成"
-size = "小"
-tier = 3
-date = "2026-10-08"
-from = "上游 swipe_world 6229284a8（W01.3 对照）"
-note = "从分享文案里抽链接 4.x 已有（links.dart sharedHttpUrls），缺的是 /o/ 前缀（xiaohongshu_api.dart _shortPath 只认 /m/）"
 
 [[task]]
 id = "E05.1"
@@ -3128,20 +2422,6 @@ note = "上游 swipe_world fa67c637f、SwipeWorld_TV 5bc53016 修了同一个问
 from = "上游 swipe_world fa67c637f、SwipeWorld_TV 5bc53016（W01.1 对照）"
 
 [[task]]
-id = "E05.4"
-title = "平台层小问题合集：克拉克拉列表提前到底、LOOK 搜索能力、AcFun 付费直播仍连弹幕、百度签名过期后重连用旧地址、多画面里六间房没有弹幕、京东酷狗百度的 3.x 占位名、getDanmaku 死代码、斗鱼设置键注释"
-type = "平台"
-status = "完成"
-date = "2026-10-08"
-commit = "78d7fa94e"
-size = "中"
-tier = 2
-stages = ["列表和搜索：克拉克拉空页、LOOK 搜索说明", "弹幕参数：AcFun 付费直播、百度刷新带参数、录制详情带弹幕参数", "清理：3.x 占位名常量、getDanmaku 死代码、斗鱼注释"]
-done = 3
-from = "docs v2 E 组核对（E02、E02.6 说明）和 D 组核对（D01.27、D01.28），H、I 组更正（六间房影响的是多画面）"
-note = "占位名的清理在 J06.2 做，本任务只给常量；百度那条和 C01.6 互补。阶段提交 c0e306288、469081c60、78d7fa94e；录制详情另补 CHZZK、Kick、猫耳、Picarto、SOOP、Steam；多画面里 B 站仍没有弹幕（要多一个请求），见 record.md；2026-10-15 收尾：没有在真机上逐项走（用户定“快速测试就行”），靠自动测试和相关项的真机结果"
-
-[[task]]
 id = "E05.5"
 title = "统一礼物模型 LiveGift 和统一礼物文字"
 type = "平台"
@@ -3149,7 +2429,7 @@ status = "完成"
 date = "2026-10-09"
 size = "中"
 tier = 2
-stages = ["LiveGift 模型，9 个平台的礼物类填它", "礼物文字统一成“名称 ×数量”：克拉克拉、niconico、Kick 不再拼名字和整句"]
+stages = ["LiveGift 模型，9 个平台的礼物类填它", "礼物文字统一成“名称 ×数量”：不再拼名字和整句"]
 done = 2
 from = "V03.5 第 6.1 节、第 7 节（结论第 1 条）；用户 2026-10-09（D-040）"
 note = "无依赖；是 D07.1～D07.7、A08.11、A08.12、H01.8 的前提，先做；界面没改，真机核对并进 A08.11；2026-10-15 收尾：没有在真机上逐项走（用户定“快速测试就行”），靠自动测试和相关项的真机结果"
@@ -3166,29 +2446,17 @@ note = "第 2、4 条的代码在 4f1a8b4a8、8d7da2dfc（合并 46e978094）；
 
 [[task]]
 id = "E06.2"
-title = "平台层新数据接到界面：哔哩哔哩轮播、17LIVE 名字颜色和徽章、酷狗 PK 标签、Twitch Cookie 提示和编码、恢复后的实际清晰度、FC2 接手"
+title = "平台层新数据接到界面：哔哩哔哩轮播、Twitch Cookie 提示和编码、恢复后的实际清晰度"
 type = "功能"
 status = "完成"
 size = "中"
 tier = 2
 date = "2026-10-08"
 old = ["F01", "T02f.2"]
-stages = ["哔哩哔哩轮播", "名字颜色和徽章", "酷狗 PK", "Twitch", "实际清晰度", "FC2"]
-done = 6
+stages = ["哔哩哔哩轮播", "Twitch", "实际清晰度"]
+done = 3
 branch = "worktree-agent-af018d13b17ed503a（6 个阶段做完，未合并）"
 note = "UPGRADES 1-1、8-8、11-1、B-7、B-14、B-16 和 26-2 的界面余项都在这里（V03.3 核对）；“实际清晰度”阶段和 C01.4 改同一处（room_controller.dart 的取流和刷新），最好一起做；2026-10-15 收尾：没有在真机上逐项走（用户定“快速测试就行”），靠自动测试和相关项的真机结果"
-
-[[task]]
-id = "E06.3"
-title = "YY 优先用 FLV：应用打开 YySite.flvFirst，换算存下的画质 id（UPGRADES 6-1）"
-type = "平台"
-status = "完成"
-size = "小"
-tier = 2
-stages = ["打开 flvFirst，核对默认档", "录制任务旧画质 id 换算"]
-done = 2
-date = "2026-10-08"
-from = "UPGRADES 6-1（V03.3 核对）"
 
 [[task]]
 id = "E07.1"
@@ -3203,19 +2471,6 @@ stages = ["定检查项", "写工具", "跑一遍并记录"]
 done = 3
 note = "不需要真机（工具在电脑上跑）；CHECKS.md 等维护者看过；巡检频率（每两周、发布前）PROCESS 第 12 节已有"
 
-
-[[task]]
-id = "E07.2"
-title = "用巡检复查上游 2026-10-06 报的两处取流问题：FC2 分片要带 l_ortkn 会话 Cookie、微博媒体要带 Referer 和 UA"
-type = "平台"
-status = "完成"
-size = "小"
-tier = 3
-date = "2026-10-08"
-stages = ["巡检确认", "确认有问题的修掉"]
-done = 2
-from = "上游 swipe_world 14d965326、960bcf7e3（W01.3 对照）"
-note = "4.x 和 3.x 一样：FC2 媒体请求只带 UA、Origin、Referer（fc2live_api.dart mediaHeaders），微博媒体不带请求头（weibo_api.dart mediaHeaders，2026-09-28 实测不需要）"
 
 [[task]]
 id = "G01.1"
@@ -3238,32 +2493,6 @@ stages = ["K90 上逐平台测 HEVC 硬解", "定默认值并写进 DECISIONS"]
 done = 2
 from = "UPGRADES 统一原则“默认编码”、22-3（V03.3 核对：S02.3 没有做这一项）"
 note = "2026-10-15 收尾：保持“优先 H.264”默认开（UPGRADES 22-3），K90 上 4.x 各版本播放正常，不改默认"
-
-[[task]]
-id = "G01.3"
-title = "映客默认播 HEVC：按名字选“原画”绕过了“优先 H.264”"
-type = "功能"
-status = "完成"
-size = "小"
-tier = 2
-date = "2026-10-08"
-commit = "3217162ce"
-from = "docs v2 G 组核对（G01 说明“已知问题”）和 E 组核对（E02 说明）"
-note = "和 G01.2（HEVC 硬解评估）无先后：不管默认值定成什么，名字匹配都要听“优先 H.264”。这次只填了映客的编码提示（同时有人在改国内平台）；17LIVE、百度、快手各差一行，见 record.md；录制选档有同样问题，建议另开 H 组任务"
-stages = ["c1～c3 编码提示和选档（映客）"]
-done = 1
-next = "K90 上按 record.md“真机上要看的”看；之后补 17LIVE、百度、快手的编码提示"
-
-[[task]]
-id = "G01.4"
-title = "Steam 选清晰度实际仍是自适应：用档位限定 HLS 变体"
-type = "平台"
-status = "完成"
-size = "小"
-tier = 3
-date = "2026-10-08"
-from = "docs v2 G 组核对和 E 组核对：UPGRADES 27-7 只做了列表（SteamBroadcastVariant.selectIn 没人调用）"
-note = "2026-10-15 收尾：没有在真机上逐项走（用户定“快速测试就行”），靠自动测试和相关项的真机结果"
 
 [[task]]
 id = "G01.5"
@@ -3429,21 +2658,12 @@ from = "上游 swipe_world 2b9ffc7a3（W01.1 对照）；正常下播不合并�
 
 [[task]]
 id = "H01.6"
-title = "YY 等 HLS 直播每两秒报一次音频“Packet corrupt”，录制被当成损坏、一直拿不到 MP4"
+title = "HLS 直播每两秒报一次音频“Packet corrupt”，录制被当成损坏、一直拿不到 MP4"
 type = "功能"
 status = "完成"
 size = "小"
 tier = 1
 from = "S02.5 K90 复测 H01.5（2026-10-08）"
-date = "2026-10-08"
-[[task]]
-id = "H01.7"
-title = "录映客默认录的是 HEVC 的“原画”，不看“优先 H.264”"
-type = "功能"
-status = "完成"
-size = "小"
-tier = 2
-from = "G01.3 记录“录制选档”（2026-10-08）"
 date = "2026-10-08"
 [[task]]
 id = "H01.8"
@@ -3710,7 +2930,7 @@ note = "阶段 1、2 在模拟器上用 3.x 真实数据做完；2026-10-15 用�
 
 [[task]]
 id = "J06.2"
-title = "3.x 迁移报告在正式版里看得到，清掉京东、酷狗、百度的占位名"
+title = "3.x 迁移报告在正式版里看得到，清掉已删平台的占位名"
 type = "功能"
 status = "完成"
 date = "2026-10-08"
@@ -3743,7 +2963,7 @@ note = "核验过的登录记进名册（最多 5 个，每个一条加密秘密
 
 [[task]]
 id = "K01.3"
-title = "各平台官方登录：在应用里打开斗鱼、虎牙、抖音、快手、YY、网易CC、Twitch、SOOP 自己的登录页，登录后自动保存"
+title = "各平台官方登录：在应用里打开抖音、Twitch 自己的登录页，登录后自动保存"
 type = "功能"
 status = "待真机"
 date = "2026-10-16"
@@ -3775,33 +2995,6 @@ size = "小"
 tier = 2
 from = "docs v2 J、K、L、N 组核对"
 note = "2026-10-15 收尾：没有在真机上逐项走（用户定“快速测试就行”），靠自动测试和相关项的真机结果"
-
-[[task]]
-id = "L01.1"
-title = "网络电视内核"
-type = "功能"
-status = "完成"
-date = "2026-10-01"
-commit = "414fe49a6"
-old = ["M6", "T11a.1"]
-
-[[task]]
-id = "L01.2"
-title = "网络电视列表持久化"
-type = "功能"
-status = "完成"
-date = "2026-10-01"
-commit = "27385a999"
-old = ["M12.1", "T11a.2"]
-
-[[task]]
-id = "L01.3"
-title = "网络电视页面"
-type = "功能"
-status = "完成"
-date = "2026-10-01"
-commit = "abf627e86"
-old = ["M13.11", "T11a.3"]
 
 [[task]]
 id = "L03.1"
@@ -4159,7 +3352,7 @@ old = ["F.9", "F.9a", "F.9b", "F.9c", "T15b.3"]
 
 [[task]]
 id = "S02.4"
-title = "K90 验证：备份恢复、WebDAV、设备同步、扫码、应用内更新、字体、播放代理、Twitch 和 Kick"
+title = "K90 验证：备份恢复、WebDAV、设备同步、扫码、应用内更新、字体、播放代理、Twitch"
 type = "验证"
 status = "完成"
 date = "2026-10-15"
@@ -4192,7 +3385,7 @@ status = "完成"
 date = "2026-10-15"
 size = "大"
 tier = 1
-stages = ["直播间：常亮、预测返回、断网重连、投屏", "多画面和网络电视", "账号和搜索：网页登录、登录后画质、网页搜索、剪贴板口令和文件分享", "弹幕", "录制界面和系统界面"]
+stages = ["直播间：常亮、预测返回、断网重连、投屏", "多画面", "账号和搜索：网页登录、登录后画质、网页搜索、剪贴板口令和文件分享", "弹幕", "录制界面和系统界面"]
 done = 5
 from = "V03.3 功能清点：S02.3 记录“没测的”和“没验证”的功能点"
 note = "2026-10-15 收尾：A07.19 键盘弹起时返回先收键盘在 K90 上通过（本地弹幕框、切换直播间的筛选框）；投屏到真实电视（没有 DLNA 设备）、移动数据提示（要关 Wi-Fi，需维护者手持）留给维护者；其余项目已在之前的轮次和当天的测试里覆盖；见 verify.md"
@@ -4206,7 +3399,7 @@ date = "2026-10-15"
 size = "大"
 tier = 2
 old = ["U.16", "T15c.1"]
-stages = ["首页、浏览、小页面", "直播间和弹幕", "录制、设置、账号和数据", "网络电视、多画面、系统界面", "汇总和基准"]
+stages = ["首页、浏览、小页面", "直播间和弹幕", "录制、设置、账号和数据", "多画面、系统界面", "汇总和基准"]
 done = 5
 note = "2026-10-15 收尾：用户要求快速轻量测试，不再单独逐页走一遍；所有界面和流程由当天各验证任务覆盖（汇总见 README），基准见 R01.2"
 
@@ -4415,17 +3608,6 @@ from = "https://github.com/tudoukey/SwipeWorld/issues/5"
 note = "根因：ScreenOrientation.restore 在自动旋转关着（或读不到）时一律先转竖屏再放开（O05.3 为手机做的），横着拿的平板被转成竖屏、锁定方向随之变竖。改成进全屏时记下窗口是横是竖（直播间、多画面），退出时转回原来的方向（横的用跟随传感器的横屏，稳定 3 秒后放开）；手机竖着进的照旧。测试：screen_orientation_test 两条、live_play_layouts_test 平板横拿一条（撤掉修复时失败）。K90 用 cmd window user-rotation lock 1 模拟横拿、自动旋转关：退出全屏 5 秒后仍是横屏 ROTATION_90，界面正常；测完恢复自动旋转和方向"
 
 [[task]]
-id = "V02.9"
-title = "issue #6：导入网络电视播放列表后热门里切换不过去，删掉的内置列表又回来"
-type = "界面"
-status = "完成"
-date = "2026-10-21"
-size = "小"
-tier = 1
-from = "https://github.com/tudoukey/SwipeWorld/issues/6"
-note = "根因（3.x 起就这样）：热门 → 网络只显示内置热门列表，导入的列表只在分区 → 网络里，热门页没有地方切换；内置列表删掉后，热门 → 网络一刷新发现没频道就重新下载（IptvSite.getRecommendRooms），所以删不掉。改法：新设置 iptvPopularPlaylist（热门 → 网络显示哪个列表，空是内置的）、iptvHotRemoved（内置列表删过就不再自动导入）；规则在 live_iptv 的 shownIptvPlaylist（选的列表不在了回到内置的，内置删了用网络优先、按名字排第一个导入的）。热门 → 网络顶上一排标签切换（两个以上列表才出现）；网络电视设置加“热门里显示”和“恢复内置热门频道”，热门在显示的列表卡片标“热门显示中”；电视的网络电视页改读 hotRooms（删掉就不显示）。测试：live_iptv 两条、iptv_page_test 一条、popular_test 一条；应用全部测试 1724 条通过。K90：导入 hk 后热门 → 网络出现切换条，切到 hk 立刻换频道；删内置列表后下拉刷新、强制关闭重开，内置列表都没回来；恢复后重新下载 149 个频道；测完删掉 hk"
-
-[[task]]
 id = "V02.10"
 title = "issue #8：电视上通用对话框遥控器选不到按钮（设备同步“发送配置”等）；issue #7：iPadOS 14 打不开"
 type = "界面"
@@ -4542,16 +3724,6 @@ date = "2026-10-23"
 commit = "479f2c62d70acefc590b538ab601152e7ff4b5ce"
 
 [[task]]
-id = "V02.20"
-title = "issue #15：斗鱼官方登录后无法播放的跨账号差异：真机核验并收集失败阶段"
-type = "验证"
-status = "开发中"
-size = "中"
-tier = 1
-from = "https://github.com/tudoukey/SwipeWorld/issues/15"
-note = "2026-10-23 接手：尚未确认。两位反馈者分别在 Android 和 Windows 登录后失败；退出登录可以播放。不能仅凭“无法复现”认定反馈无效，也不能直接套用上游旧版 UA 问题。 按用户单独授权，仅操作红米 v4dev 测试包完成官方短信登录。游客状态实际视频为蓝光4M；登录成功后冷启动同一房间为原画1080P60，另一个房间同样原画正常，账号页显示登录有效。此账号未复现失败，不改未经证实的鉴权逻辑；继续收集受影响用户的脱敏日志和错误阶段。 测试包版本 5.4.7+5111；普通 profile，正式包和数据未操作。验证码仅在内存中读取和使用；手机号、验证码、Cookie、设备地址均不进源码、样本或报告。测试后关闭本次直播并退出测试登录，恢复未设置状态，旋转仍为 0；临时登录截图已删除。"
-
-[[task]]
 id = "V03.1"
 title = "全面审查（2026-10-02）：直播间、弹幕、录制等界面和功能问题"
 type = "验证"
@@ -4573,7 +3745,7 @@ status = "完成"
 size = "中"
 date = "2026-10-03"
 from = "docs v2：重做维护者本地做过但没推送的那次核对"
-to = ["S02.6", "E06.3", "A06.5", "Z05.2", "G01.2", "Q03.1", "A09.11", "A07.16", "N01.2", "C01.4", "H05.3"]
+to = ["S02.6", "A06.5", "Z05.2", "G01.2", "Q03.1", "N01.2", "C01.4", "H05.3"]
 
 
 [[task]]
@@ -4599,7 +3771,7 @@ size = "大"
 date = "2026-10-09"
 from = "用户 2026-10-09：“分析所有平台的礼物系统，还原、增强、优化这些功能；所有平台的礼物都要有自己的显示设计，并且可以打开和关闭”"
 note = "只读调研（代码、样本、3.x、上游）；报告第 2 节是 34 个平台的一览表，第 6 节是礼物显示的设计建议（推荐方案 A），第 7 节是建议登记的 11 个实现任务。2026-10-09 按 D-040 全部登记（方案 A）：E05.x → E05.5，D07.1～D07.7 照建议编号（新子分类 D07 礼物和付费消息），A08.11、A08.12 照建议编号，H0x.x → H01.8"
-to = ["E05.5", "D07.1", "D07.2", "D07.3", "D07.4", "D07.5", "D07.6", "D07.7", "A08.11", "A08.12", "H01.8"]
+to = ["E05.5", "D07.1", "D07.2", "D07.4", "D07.5", "D07.6", "A08.11", "A08.12", "H01.8"]
 
 [[task]]
 id = "V03.6"
@@ -5011,7 +4183,7 @@ commit = "37a5f703901022cd7fcb88c0907cd3c84cd4ea68"
 
 [[task]]
 id = "Y01.21"
-title = "5.4.10 全平台发布（构建号 5114）：横屏侧栏、电视焦点、抖音链接、Windows KICK 与斗鱼聊天"
+title = "5.4.10 全平台发布（构建号 5114）：横屏侧栏、电视焦点、抖音链接"
 type = "发布"
 status = "完成"
 size = "中"
@@ -5427,28 +4599,11 @@ status = "受阻"
 size = "中"
 tier = 1
 from = "https://github.com/tudoukey/SwipeWorld/issues/15"
-to = ["E01.9"]
 note = "身份缓存隔离和固定诊断码随 5.4.10 发布；受影响账号主因未完全确认，#15 保持开放，不用匿名巡检代替账号验证。"
 
 stages = ["现场阶段和证据", "身份隔离和安全诊断", "反馈账号验证"]
 done = 2
 next = "等待受影响账号的首次失败时间与 phase/kind/code 行，继续定位；不索取凭据。"
-date = "2026-10-24"
-commit = "7a823612a836d04a774a575d1e6dee5ff16b18b1"
-
-[[task]]
-id = "V02.30"
-title = "issue #26：复用 HTTP2 通道验证 Windows Kick"
-type = "平台"
-status = "待真机"
-size = "中"
-tier = 1
-from = "https://github.com/tudoukey/SwipeWorld/issues/26"
-to = ["E03.21"]
-note = "代码与完整门禁通过，随 5.4.10 发布；已完成的定向/K90/Windows 实测见 verify 和 Y01.21。原反馈设备、真实事件或长期场景仍待补齐，不据发布而宣称全覆盖。"
-
-stages = ["HTTP2和代理能力", "Windows原生画面和聊天", "合并后反馈验收"]
-done = 2
 date = "2026-10-24"
 commit = "7a823612a836d04a774a575d1e6dee5ff16b18b1"
 
@@ -5492,37 +4647,6 @@ date = "2026-10-24"
 commit = "7a823612a836d04a774a575d1e6dee5ff16b18b1"
 
 [[task]]
-id = "E01.9"
-title = "接 E01.2：斗鱼清晰度阶段的登录取流失败定位"
-type = "平台"
-status = "待真机"
-size = "中"
-tier = 1
-from = "https://github.com/tudoukey/SwipeWorld/issues/15"
-note = "身份缓存隔离和固定诊断码随 5.4.10 发布；受影响账号主因未完全确认，#15 保持开放，不用匿名巡检代替账号验证。"
-
-stages = ["现场阶段和证据", "身份隔离和安全诊断", "反馈账号验证"]
-done = 2
-next = "等待受影响账号的首次失败时间与 phase/kind/code 行，继续定位；不索取凭据。"
-date = "2026-10-24"
-commit = "7a823612a836d04a774a575d1e6dee5ff16b18b1"
-
-[[task]]
-id = "E03.21"
-title = "接 E03.20：Windows 复用 Kick HTTP2 通道与桌面验收"
-type = "平台"
-status = "待真机"
-size = "中"
-tier = 1
-from = "https://github.com/tudoukey/SwipeWorld/issues/26"
-note = "代码与完整门禁通过，随 5.4.10 发布；已完成的定向/K90/Windows 实测见 verify 和 Y01.21。原反馈设备、真实事件或长期场景仍待补齐，不据发布而宣称全覆盖。"
-
-stages = ["HTTP2和代理能力", "Windows原生画面和聊天", "合并后反馈验收"]
-done = 2
-date = "2026-10-24"
-commit = "7a823612a836d04a774a575d1e6dee5ff16b18b1"
-
-[[task]]
 id = "V02.31"
 title = "issue #32：竖屏显示器的多画面纵向排列"
 type = "界面"
@@ -5546,7 +4670,7 @@ from = "https://github.com/tudoukey/SwipeWorld/issues/33"
 to = ["G02.5"]
 date = "2026-10-24"
 commit = "528bcd023ec4d2dbfeb5d668df404f1a1e84530a"
-note = "5.4.12 原设备首次斗鱼房间已成功出首帧，换房后仍缓冲超时；重点转向换房媒体、复用与输出，尚无确定根因，#33 保持开放。"
+note = "原设备换房后仍缓冲超时；重点转向换房媒体、复用与输出，尚无确定根因，#33 保持开放。"
 
 [[task]]
 id = "A13.4"
@@ -5710,44 +4834,6 @@ commit = "83ab860fd914cc16ea38552c6fc0b6a76669a532"
 note = "5.4.13 已发布；定向回归、完整门禁、同源十包、K90 v4dev 与各端启动分别核验；原 Sony 电视/遥控器及部分硬件场景仍待现场验收。"
 
 [[task]]
-id = "Z02.4"
-title = "Showroom 心跳回归使用受控时间"
-type = "工程"
-status = "完成"
-size = "小"
-tier = 1
-from = "5.4.13 完整门禁中暴露的真实计时不稳定"
-
-date = "2026-10-24"
-commit = "83ab860fd914cc16ea38552c6fc0b6a76669a532"
-note = "受控时钟覆盖 ACK 保活、静默超时与完整退避，完整门禁通过，默认系统时钟行为保持。"
-
-[[task]]
-id = "V02.37"
-title = "斗鱼登录后签名轮数原因码反馈"
-type = "功能"
-status = "完成"
-size = "小"
-tier = 1
-from = "https://github.com/tudoukey/SwipeWorld/issues/15#issuecomment-6382456250"
-to = ["E01.10"]
-date = "2026-10-25"
-commit = "83ab860fd914cc16ea38552c6fc0b6a76669a532"
-note = "5.4.13 签名轮数兼容修正及独立向量/缓存/113项检查后，原受影响用户确认 Win11 与 Android 登录、重启及离开等待后返回正常，另有小米13恢复反馈，#15已回复关闭；精确等待时间未提供，未扩大为全账号长期验收。"
-
-[[task]]
-id = "E01.10"
-title = "斗鱼签名解析支持有界的较高迭代次数"
-type = "功能"
-status = "完成"
-size = "小"
-tier = 1
-from = "https://github.com/tudoukey/SwipeWorld/issues/15#issuecomment-6382456250"
-date = "2026-10-25"
-commit = "83ab860fd914cc16ea38552c6fc0b6a76669a532"
-note = "5.4.13 签名轮数兼容修正及独立向量/缓存/113项检查后，原受影响用户确认 Win11 与 Android 登录、重启及离开等待后返回正常，另有小米13恢复反馈，#15已回复关闭；精确等待时间未提供，未扩大为全账号长期验收。"
-
-[[task]]
 id = "V02.38"
 title = "iPhone 全屏亮度和音量手势无效反馈"
 type = "功能"
@@ -5882,19 +4968,6 @@ from = "https://github.com/tudoukey/SwipeWorld/issues/47"
 note = "原 Win10/GTX760/475.14 整窗白屏包含标题按钮，但按钮仍可盲点；拖动、托盘隐藏恢复、最小化恢复无效，最大化后画面出现，再还原正常。已看原图并回复；日志首帧与首页完成、尺寸变化恢复仅为线索，未确认根因。隔离候选三次正常不代替原机修复验收。"
 
 [[task]]
-id = "V02.43"
-title = "IPTV节目单首次刷新与RTP导入反馈"
-type = "功能"
-status = "完成"
-size = "小"
-tier = 1
-from = "https://github.com/tudoukey/SwipeWorld/issues/48"
-to = ["A13.6", "G02.6"]
-date = "2026-10-25"
-commit = "7974b0338dcb408949c73d7920d0c3a3934f6114"
-note = "#48节目单刷新与RTP协议识别已修复发布并回复关闭；Windows首次节目单与Linux回环收流通过，原运营商组播网络仍有现场边界。"
-
-[[task]]
 id = "A17.16"
 title = "接 A17.2：菜单边缘焦点完整绘制"
 type = "功能"
@@ -5905,29 +4978,6 @@ from = "https://github.com/tudoukey/SwipeWorld/issues/46"
 date = "2026-10-25"
 commit = "7974b0338dcb408949c73d7920d0c3a3934f6114"
 note = "电视菜单首末项与放大开关像素回归及K90电视模式焦点已验证，5.4.15发布；原Sony仍欢迎复测，不外推所有电视。"
-
-[[task]]
-id = "A13.6"
-title = "接 A13.1：节目单首次刷新与RTP导入"
-type = "功能"
-status = "待真机"
-size = "小"
-tier = 1
-from = "https://github.com/tudoukey/SwipeWorld/issues/48"
-date = "2026-10-25"
-commit = "7974b0338dcb408949c73d7920d0c3a3934f6114"
-note = "节目单与RTP导入回归、Windows首次节目单、Linux本地HTTP/RTP实际接收通过，5.4.15已发布；原运营商组播网络和其他端场景仍待现场验证。"
-
-[[task]]
-id = "V02.44"
-title = "快手TV端无音视频反馈"
-type = "功能"
-status = "受阻"
-size = "小"
-tier = 1
-from = "https://github.com/tudoukey/SwipeWorld/issues/49"
-branch = "ai/A17.16"
-note = "同网络手机与Windows正常、Sony Android9无音视频，尚缺媒体连接与解码诊断，先分段取证，不假定与#33相同。"
 
 [[task]]
 id = "Y01.26"
@@ -6520,35 +5570,6 @@ date = "2026-10-27"
 commit = "c2626085805d9e8a8c6a2c75235e46e280298369"
 
 [[task]]
-id = "L01.4"
-title = "内置列表初始化统一"
-type = "功能"
-status = "待真机"
-size = "中"
-tier = 2
-from = "https://github.com/tudoukey/SwipeWorld/issues/72"
-stages = ["共享初始化与删除隔离回归", "管理页直接进入与全仓门禁"]
-done = 2
-next = "发布后核对手机、电视、Windows 原入口；原机验收完成前不关闭 #72。"
-note = "PR #77 已合并；新增 19 条回归、live_iptv 52 条、相关应用 93 条及完整 14 成员门禁通过，保留 #6 主动删除语义；未发布，原机入口与真实下载仍待验收。"
-date = "2026-10-27"
-commit = "c2626085805d9e8a8c6a2c75235e46e280298369"
-
-[[task]]
-id = "V02.57"
-title = "新装直接进入网络电视设置缺少默认列表"
-type = "功能"
-status = "待真机"
-size = "小"
-tier = 2
-from = "https://github.com/tudoukey/SwipeWorld/issues/72"
-to = ["L01.4"]
-next = "发布后完成 L01.4 原入口原机验收，再核对反馈关闭条件。"
-note = "L01.4 随 PR #77 合并，完整 14 成员门禁通过；尚未发布与原机验收，issue #72 保持开放。"
-date = "2026-10-27"
-commit = "c2626085805d9e8a8c6a2c75235e46e280298369"
-
-[[task]]
 id = "Y02.2"
 title = "更新源一致性与防降级"
 type = "功能"
@@ -6739,7 +5760,7 @@ note = "5.4.20交付#87/#88/#90/#91；其余设备问题未宣称解决，原生
 
 [[task]]
 id = "Y01.31"
-title = "发布5.4.20多路声音与微博画质"
+title = "发布5.4.20多路声音"
 type = "发布"
 status = "完成"
 size = "中"
@@ -7110,22 +6131,6 @@ commit = "f053ffc90e9d0a8ad4e69d72fe153c28d6f809cc"
 note = "九项统一发布；完整门禁、同源十包、原生证据、匿名下载及旧客户端兼容独立记录。"
 
 [[task]]
-id = "V01.18"
-title = "斗鱼官方回看点播"
-type = "功能"
-status = "暂停"
-size = "大"
-tier = 3
-from = "https://github.com/tudoukey/SwipeWorld/issues/109"
-branch = "ai/G02.12"
-stages = ["来源与行为设计", "实现与边界测试", "各端验收"]
-done = 2
-date = "2026-10-31"
-commit = "f053ffc90e9d0a8ad4e69d72fe153c28d6f809cc"
-note = "九项统一发布；完整门禁、同源十包、原生证据、匿名下载及旧客户端兼容独立记录。"
-next = "按D-088暂停功能开发；历史已完成部分保留，不能按旧计划继续扩展；恢复须维护者明确决定。"
-
-[[task]]
 id = "V01.19"
 title = "Android外部音频共播"
 type = "功能"
@@ -7309,20 +6314,6 @@ note = "本轮已交付范围、同源十包及匿名摘要完成；126、128评
 id = "A17.25"
 title = "单清晰度遥控焦点连续"
 type = "功能"
-status = "待真机"
-size = "中"
-tier = 1
-from = "用户授权处理全部新反馈与已关闭issue新回复，并开发验证后发布、合并及收尾；既有自主维护委托继续有效。"
-stages = ["根因与实现", "回归和发布验证"]
-done = 2
-date = "2026-10-31"
-commit = "51638db8942f1ba1d33e2d796f1c0bc7ca5257cd"
-note = "代码、完整门禁与受控原生验证通过，原用户Cookie或实体电视复验未覆盖。"
-
-[[task]]
-id = "E01.11"
-title = "快手受限登录请求的公开恢复"
-type = "平台"
 status = "待真机"
 size = "中"
 tier = 1
@@ -7591,35 +6582,6 @@ commit = "b81cc8dbfe0cfb41d04dbb62ff1f397231883015"
 note = "本轮范围已交付；同源包、受控证据与摘要完成，原设备和账号边界另行记录。"
 
 [[task]]
-id = "V02.74"
-title = "斗鱼登录取流失败的游客恢复"
-type = "功能"
-status = "待真机"
-size = "中"
-tier = 1
-stages = ["复核与根因", "实现和回归", "同源验证和发布"]
-done = 3
-from = "https://github.com/tudoukey/SwipeWorld/issues/135"
-to = ["E01.12"]
-date = "2026-11-01"
-commit = "b81cc8dbfe0cfb41d04dbb62ff1f397231883015"
-note = "代码、完整门禁与受控验证通过；原Sony模式切换或斗鱼私有登录场景复验未覆盖，issue保留开放。"
-
-[[task]]
-id = "E01.12"
-title = "斗鱼公开房间的登录失败恢复"
-type = "平台"
-status = "待真机"
-size = "中"
-tier = 1
-stages = ["复核与根因", "实现和回归", "同源验证和发布"]
-done = 3
-from = "https://github.com/tudoukey/SwipeWorld/issues/135"
-date = "2026-11-01"
-commit = "b81cc8dbfe0cfb41d04dbb62ff1f397231883015"
-note = "代码、完整门禁与受控验证通过；原Sony模式切换或斗鱼私有登录场景复验未覆盖，issue保留开放。"
-
-[[task]]
 id = "V02.75"
 title = "卸载残留与进程关闭"
 type = "功能"
@@ -7749,34 +6711,6 @@ commit = "7cf3ec6f56f97a86004ca7d686545b35c2fd67df"
 note = "5.6.0暂停后由5.6.1整合交付；旧标签附件保留，未同步5.6.0更新JSON。"
 
 [[task]]
-id = "V02.79"
-title = "斗鱼重复醒目留言复核"
-type = "平台"
-status = "待真机"
-size = "中"
-tier = 1
-from = "GitHub #145"
-stages = ["报文有效性反证", "校验与有效交易回归", "发布和原场景确认"]
-done = 3
-date = "2026-11-02"
-commit = "7cf3ec6f56f97a86004ca7d686545b35c2fd67df"
-note = "5.6.1交付同源包、完整门禁及分层证据；原设备、账号和报文场景另验，见verify.md。"
-
-[[task]]
-id = "D01.35"
-title = "斗鱼语音付费留言有效性"
-type = "平台"
-status = "待真机"
-size = "中"
-tier = 1
-from = "GitHub #145"
-stages = ["报文有效性反证", "校验与有效交易回归", "发布和原场景确认"]
-done = 3
-date = "2026-11-02"
-commit = "7cf3ec6f56f97a86004ca7d686545b35c2fd67df"
-note = "5.6.1交付同源包、完整门禁及分层证据；原设备、账号和报文场景另验，见verify.md。"
-
-[[task]]
 id = "N02.3"
 title = "局域网遥控请求关闭与拒绝响应"
 type = "工程"
@@ -7806,7 +6740,7 @@ note = "5.6.1交付同源包、完整门禁及分层证据；原设备、账号�
 
 [[task]]
 id = "D01.36"
-title = "虎牙粉丝牌与B站原生徽章颜色"
+title = "B站原生徽章颜色"
 type = "平台"
 status = "待真机"
 size = "大"
@@ -7855,35 +6789,6 @@ size = "大"
 tier = 1
 from = "#126新增回复"
 stages = ["根因和方案", "实现与反证回归", "原生验证与统一发布"]
-done = 3
-date = "2026-11-02"
-commit = "7cf3ec6f56f97a86004ca7d686545b35c2fd67df"
-note = "5.6.1交付同源包、完整门禁及分层证据；原设备、账号和报文场景另验，见verify.md。"
-
-[[task]]
-id = "C03.3"
-title = "虎牙历史直播回放"
-type = "功能"
-status = "暂停"
-size = "大"
-tier = 1
-from = "#148"
-stages = ["根因和方案", "实现与反证回归", "原生验证与统一发布"]
-done = 3
-date = "2026-11-02"
-commit = "7cf3ec6f56f97a86004ca7d686545b35c2fd67df"
-note = "5.6.1交付同源包、完整门禁及分层证据；原设备、账号和报文场景另验，见verify.md。"
-next = "按D-088暂停功能开发；历史已完成部分保留，不能按旧计划继续扩展；恢复须维护者明确决定。"
-
-[[task]]
-id = "V02.81"
-title = "快手搜索和官方短链"
-type = "平台"
-status = "待真机"
-size = "中"
-tier = 1
-from = "新issue #150；官方匿名浏览器与同域HTTP对照"
-stages = ["官方链路与匿名搜索复现", "短链和登录状态修复", "回归与统一发布"]
 done = 3
 date = "2026-11-02"
 commit = "7cf3ec6f56f97a86004ca7d686545b35c2fd67df"
@@ -8045,18 +6950,6 @@ commit = "39afec48cc9818480b9e847be43cc78321e474cb"
 note = "5.6.2+5141正式交付；同源包、完整门禁及分层原生证据已核对；原设备与Apple真机边界见verify.md。"
 
 [[task]]
-id = "V02.83"
-title = "小红书游客分类和弹幕重新评估"
-type = "平台"
-status = "待真机"
-size = "大"
-tier = 1
-from = "GitHub issue #177"
-date = "2026-11-04"
-commit = "fad1ef5b214563e209d6331019f126f1c4b2f4af"
-note = "5.6.3+5142正式交付；完整门禁、同源包/匿名下载及分层原生验证通过；原设备边界见Y01.43验证。"
-
-[[task]]
 id = "A13.7"
 title = "多画面主画面头部与操作栏同步显隐"
 type = "界面"
@@ -8069,94 +6962,6 @@ done = 2
 date = "2026-11-04"
 commit = "39afec48cc9818480b9e847be43cc78321e474cb"
 note = "5.6.2+5141正式交付；同源包、完整门禁及分层原生证据已核对；原设备与Apple真机边界见verify.md。"
-
-[[task]]
-id = "E02.16"
-title = "小红书游客目录和会话"
-type = "平台"
-status = "待真机"
-size = "大"
-tier = 1
-from = "用户要求开始开发增强优化小红书；GitHub #177"
-stages = ["游客目录与会话", "原生弹幕及房间统计", "回归与平台验证"]
-done = 3
-date = "2026-11-04"
-commit = "fad1ef5b214563e209d6331019f126f1c4b2f4af"
-note = "5.6.3+5142正式交付；完整门禁、同源包/匿名下载及分层原生验证通过；原设备边界见Y01.43验证。"
-
-[[task]]
-id = "E02.20"
-title = "小红书平台账号"
-type = "平台"
-status = "待真机"
-size = "小"
-tier = 1
-stages = ["账号入口", "Cookie 注入签名请求", "回归"]
-from = "用户要求：平台账号增加小红书；小红书 HTTP API 有 Cookie 可以带 Cookie"
-done = 3
-date = "2026-12-03"
-commit = "68c75ff05cfef7ecbed5c1bde98971a46682fcb3"
-note = "实现随5.8.0构建5152交付；新包与原生验收按本轮源码记录，未变场景继承单列原实跑源码，原设备与账号边界保留待真机。"
-next = "按verify.md在获授权的原设备复验；不以其他机器或游客状态代替原硬件和账号验收。"
-
-[[task]]
-id = "E02.19"
-title = "小红书表情解析"
-type = "平台"
-status = "待真机"
-size = "小"
-tier = 1
-stages = ["代码表与素材", "sharp 压缩", "内置列表接入"]
-from = "用户要求：小红书支持 emoji 解析；通过官方 redmoji/detail 获取表情，PNG/JPG 用 sharp 转 WebP 不改名，GIF 帧数必须一致，否则保留原始 GIF"
-done = 3
-date = "2026-12-03"
-commit = "68c75ff05cfef7ecbed5c1bde98971a46682fcb3"
-note = "实现随5.8.0构建5152交付；新包与原生验收按本轮源码记录，未变场景继承单列原实跑源码，原设备与账号边界保留待真机。"
-next = "按verify.md在获授权的原设备复验；不以其他机器或游客状态代替原硬件和账号验收。"
-
-[[task]]
-id = "E02.18"
-title = "小红书关键词搜索"
-type = "平台"
-status = "待真机"
-size = "小"
-tier = 1
-stages = ["调查搜索接口", "广场快照筛选", "能力与测试"]
-from = "用户要求：搜索接口不可用，修复"
-done = 3
-date = "2026-12-03"
-commit = "68c75ff05cfef7ecbed5c1bde98971a46682fcb3"
-note = "实现随5.8.0构建5152交付；新包与原生验收按本轮源码记录，未变场景继承单列原实跑源码，原设备与账号边界保留待真机。"
-next = "按verify.md在获授权的原设备复验；不以其他机器或游客状态代替原硬件和账号验收。"
-
-[[task]]
-id = "E02.17"
-title = "小红书 Catbus 签名对齐"
-type = "平台"
-status = "待真机"
-size = "中"
-tier = 1
-stages = ["签名和游客激活移植", "直播请求与 RWP 对齐", "真实网络验证"]
-from = "用户要求：小红书除播放地址、多码率、FLV 外完全参照 Catbus"
-done = 3
-date = "2026-12-03"
-commit = "68c75ff05cfef7ecbed5c1bde98971a46682fcb3"
-note = "实现随5.8.0构建5152交付；新包与原生验收按本轮源码记录，未变场景继承单列原实跑源码，原设备与账号边界保留待真机。"
-next = "按verify.md在获授权的原设备复验；不以其他机器或游客状态代替原硬件和账号验收。"
-
-[[task]]
-id = "D01.38"
-title = "小红书游客弹幕"
-type = "平台"
-status = "待真机"
-size = "大"
-tier = 1
-from = "E02.16；GitHub #177"
-stages = ["公开协议与连接生命周期", "批次容错和统计回归", "原生运行验证"]
-done = 3
-date = "2026-11-04"
-commit = "fad1ef5b214563e209d6331019f126f1c4b2f4af"
-note = "5.6.3+5142正式交付；完整门禁、同源包/匿名下载及分层原生验证通过；原设备边界见Y01.43验证。"
 
 [[task]]
 id = "A07.40"
@@ -8172,7 +6977,7 @@ note = "5.6.3+5142正式交付；完整门禁、同源包/匿名下载及分层�
 
 [[task]]
 id = "Y01.43"
-title = "5.6.3小红书与界面过滤优化发布"
+title = "5.6.3界面过滤优化发布"
 type = "发布"
 status = "待真机"
 size = "大"
@@ -8256,7 +7061,7 @@ note = "5.6.4正式交付；源门禁、同源包/公开下载及分层原生验
 
 [[task]]
 id = "D07.9"
-title = "抖音快手礼物接入"
+title = "抖音礼物接入"
 type = "平台"
 status = "受阻"
 size = "大"
@@ -8268,7 +7073,7 @@ note = "5.6.4部分协议已交付；实际礼物投递/完整目录继续跟进
 
 [[task]]
 id = "V02.85"
-title = "抖音快手礼物反馈"
+title = "抖音礼物反馈"
 type = "平台"
 status = "受阻"
 size = "中"
@@ -8322,54 +7127,6 @@ status = "待真机"
 size = "中"
 tier = 1
 from = "本轮用户追加回放下滑连续加载、关键词搜索和更多日期范围"
-date = "2026-11-05"
-commit = "e10e50f4f7c6be46fbc9e475235e91acbef62c7e"
-note = "5.6.4正式交付；源门禁、同源包/公开下载及分层原生验证通过，原设备边界保留。"
-
-[[task]]
-id = "E03.22"
-title = "SOOP多CDN播放线路"
-type = "平台"
-status = "待真机"
-size = "大"
-tier = 1
-from = "GitHub #195及本轮用户要求新旧issue新回复一起处理"
-date = "2026-11-05"
-commit = "e10e50f4f7c6be46fbc9e475235e91acbef62c7e"
-note = "5.6.4正式交付；源门禁、同源包/公开下载及分层原生验证通过，原设备边界保留。"
-
-[[task]]
-id = "E03.23"
-title = "SOOP公开直播回放"
-type = "平台"
-status = "待真机"
-size = "大"
-tier = 1
-from = "GitHub #196及本轮用户要求新旧issue新回复一起处理"
-date = "2026-11-05"
-commit = "e10e50f4f7c6be46fbc9e475235e91acbef62c7e"
-note = "5.6.4正式交付；源门禁、同源包/公开下载及分层原生验证通过，原设备边界保留。"
-
-[[task]]
-id = "D01.39"
-title = "网易CC原生弹幕与礼物"
-type = "平台"
-status = "受阻"
-size = "大"
-tier = 1
-from = "GitHub #198及本轮用户要求新旧issue新回复一起处理"
-date = "2026-11-05"
-commit = "e10e50f4f7c6be46fbc9e475235e91acbef62c7e"
-note = "5.6.4部分协议已交付；实际礼物投递/完整目录继续跟进，issue保持开放。"
-
-[[task]]
-id = "E06.4"
-title = "小红书弹幕延迟与电视播放复核"
-type = "平台"
-status = "待真机"
-size = "大"
-tier = 1
-from = "GitHub #177及本轮用户要求新旧issue新回复一起处理"
 date = "2026-11-05"
 commit = "e10e50f4f7c6be46fbc9e475235e91acbef62c7e"
 note = "5.6.4正式交付；源门禁、同源包/公开下载及分层原生验证通过，原设备边界保留。"
@@ -8509,18 +7266,6 @@ commit = "ed0e4e2daad3ee69b81576bf9a19af414fa3c8de"
 note = "5.6.5 正式交付；发布与组件验证已记录，继续保留原设备或其他未解决范围。"
 
 [[task]]
-id = "E03.24"
-title = "CHZZK公开回放播放验证"
-type = "平台"
-status = "开发中"
-size = "中"
-tier = 1
-from = "GitHub #208"
-branch = "ai/V02.92-complete-open-scope"
-next = "验收公开视频长播、切换和真实 CDN 失败恢复"
-note = "公开 HLS 与单文件复用播放器回放；可播放变体由已验证的清单或 muxed 媒体字段决定。切换失败时限一次重新签发此前档位，从原位置恢复。原 DASH 探索保留为调查。三种界面布局有公开接口形状的离线回归，真实平台的长播与故障恢复待验。"
-
-[[task]]
 id = "V02.90"
 title = "5.6.5新反馈与旧帖复核"
 type = "验证"
@@ -8542,19 +7287,7 @@ tier = 1
 from = "#221、#224、#222"
 branch = "ai/Y01.46-stable-566"
 next = "完整门禁与同源包验证"
-note = "B站推荐、分区、搜索和详情解析保留主播UID，旧关注通过详情刷新补齐并持久化。后台提醒V1快照兼容缺UID，工作器仅给仍在列表且未有有效身份的房间补写。斗鱼按精确数字房号批量确认普通未开播；实测9804176批量标开播而详情videoLoop=1，故开播、录播、外部直播、重复、缺项和未知条目逐房确认。B站直播关键帧按接口字段优先，缺失/无效回退，非直播保留原封面。"
-
-[[task]]
-id = "V02.91"
-title = "小红书盒子故障分层追踪"
-type = "验证"
-status = "开发中"
-size = "中"
-tier = 1
-from = "#177"
-branch = "ai/Y01.46-stable-566"
-next = "完整门禁与同源包验证"
-note = "5.6.5报告三台盒子的目录可用性不一，直链和浏览器对照说明目录、取流和弹幕首连需分别核对，同一线路重复切换仍有差异。Android原生29秒再最多4秒清理，原Dart30秒会盖掉阶段；保留专用配置清理并让原生回执优先，输出固定阶段、受限功能和错误码，不泄露地址、账号或签名。未改变播放线路与解码默认，原盒子慢动作/目录保持开放。"
+note = "B站推荐、分区、搜索和详情解析保留主播UID，旧关注通过详情刷新补齐并持久化。后台提醒V1快照兼容缺UID，工作器仅给仍在列表且未有有效身份的房间补写。B站直播关键帧按接口字段优先，缺失/无效回退，非直播保留原封面。"
 
 [[task]]
 id = "Y01.46"
@@ -8590,7 +7323,7 @@ tier = 1
 from = "GitHub #207"
 branch = "ai/V02.92-complete-open-scope"
 next = "同源门禁及各端正式包验证"
-note = "画面长按开关默认关，开启后复用原切房面板，弹幕长按优先，锁屏、小窗与回放不截获。虎牙倒计时字段显式为零表示过期，不能回退到总时长；补原始协议字段回归。"
+note = "画面长按开关默认关，开启后复用原切房面板，弹幕长按优先，锁屏、小窗与回放不截获。"
 
 [[task]]
 id = "A13.9"
@@ -8849,7 +7582,7 @@ next = "按verify.md在获授权的原设备复验；不以其他机器或游客
 
 [[task]]
 id = "D04.3"
-title = "抖音虎牙主线程解码"
+title = "抖音主线程解码"
 type = "性能"
 status = "待真机"
 size = "中"
@@ -9139,7 +7872,7 @@ from = "https://github.com/tudoukey/SwipeWorld/issues/312；官方海外站独�
 stages = ["官方真实目录媒体和同ID合同", "纯HTTP源及正常入口注册", "完整门禁与普通客户端"]
 done = 2
 branch = "Gemini-neon4"
-next = "按Native无Cookie正例实现独立Kwai视频源，不以国内快手或关键词live视频充作实时直播。"
+next = "按Native无Cookie正例实现独立Kwai视频源，不以国内版或关键词live视频充作实时直播。"
 
 [[task]]
 id = "E03.26"
@@ -9168,20 +7901,6 @@ stages = ["真实接口或现有行为分析", "共享实现和针对性回归",
 done = 2
 branch = "Gemini-neon4"
 next = "共享弹幕连接包装层，覆盖普通、TV、多画面；设置沿用现有弹幕面板。新增行为默认关闭，原协议自带重连不变。"
-
-[[task]]
-id = "D01.40"
-title = "TikTok游客聊天模块加载"
-type = "平台"
-status = "待真机"
-date = "2026-12-09"
-size = "中"
-tier = 1
-from = "https://github.com/tudoukey/SwipeWorld/issues/229；当前Windows真实访客同realm被动证据"
-stages = ["实际官网和原生边界复现", "语义加载合同和独立回归", "同源正常客户端文字消息"]
-done = 2
-branch = "Gemini-neon4"
-next = "当前运行时已证旧wlmu和tu失效；按官方同factory加载合同修复并区分真实块加载失败，保身份与拒绝门禁。"
 
 [[task]]
 id = "V02.104"
@@ -9364,7 +8083,7 @@ from = "https://github.com/tudoukey/SwipeWorld/pull/331"
 stages = ["行为与设计核对", "实现与回归", "正常成品与交付"]
 done = 2
 branch = "Gemini-neon4"
-next = "保留作者一行补丁意图；只显示真实非空等级，斗鱼原生颜色保留，其他平台用中性色；长名、窄屏和文字缩放回归。"
+next = "保留作者一行补丁意图；只显示真实非空等级，平台原生颜色保留，其他平台用中性色；长名、窄屏和文字缩放回归。"
 
 
 [[task]]

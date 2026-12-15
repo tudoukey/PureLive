@@ -23,7 +23,7 @@ void main() {
       await tester.runAsync(services.close);
     });
     final one = LiveRoom(platform: SiteIds.bilibili, roomId: '1', nick: 'One');
-    final two = LiveRoom(platform: SiteIds.douyu, roomId: '2', nick: 'Two');
+    final two = LiveRoom(platform: SiteIds.douyin, roomId: '2', nick: 'Two');
     var picks = 0;
     await tester.pumpWidget(
       ProviderScope(

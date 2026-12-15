@@ -11,7 +11,6 @@ import 'package:swipe_world/i18n/i18n.dart';
 import 'package:swipe_world/shared/areas/area_catalog.dart';
 import 'package:swipe_world/shared/areas/areas_common.dart';
 import 'package:swipe_world/shared/rooms/room_texts.dart';
-import 'package:swipe_world/tv/pages/tv_iptv_pane.dart';
 import 'package:swipe_world/tv/pages/tv_popular_pane.dart';
 import 'package:swipe_world/tv/tv_theme.dart';
 import 'package:swipe_world/tv/widgets/tv_area_card.dart';
@@ -25,9 +24,8 @@ import 'package:swipe_world/tv/widgets/tv_tabs.dart';
 /// The tab of the followed areas.
 /// Areas (SwipeWorld_TV `AreasPage` over v4's area catalogues, M13.5; A17.3
 /// c6, c7): one tab per platform, its categories in a secondary row (none
-/// for one category) and the areas in a grid. OK opens an area's rooms (an
-/// IPTV channel plays, CC's official entries open in the browser, as on the
-/// phone); a held OK opens the area dialog. The followed areas are their
+/// for one category) and the areas in a grid. OK opens an area's rooms;
+/// a held OK opens the area dialog. The followed areas are their
 /// own destination (`TvFollowedAreasPane`, c9).
 class TvAreasPane extends ConsumerStatefulWidget {
   /// Creates the pane.
@@ -38,7 +36,6 @@ class TvAreasPane extends ConsumerStatefulWidget {
 }
 
 class _TvAreasPaneState extends ConsumerState<TvAreasPane> {
-  final GlobalKey<TvIptvPaneState> _iptv = GlobalKey();
   final GlobalKey<TvTabBarState> _platformTabs = GlobalKey();
   final GlobalKey<TvTabBarState> _categoryTabs = GlobalKey();
   final Map<String, GlobalKey<TvGridState>> _grids = {};
@@ -64,7 +61,7 @@ class _TvAreasPaneState extends ConsumerState<TvAreasPane> {
 
   void _select(String tab) {
     setState(() => _current = tab);
-    if (tab != SiteIds.iptv) unawaited(_catalog(tab).ensureLoaded());
+    unawaited(_catalog(tab).ensureLoaded());
   }
 
   @override
@@ -79,13 +76,12 @@ class _TvAreasPaneState extends ConsumerState<TvAreasPane> {
       current = _current = platforms.contains(preferred) ? preferred : platforms.first;
       final first = current;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && first != SiteIds.iptv) unawaited(_catalog(first).ensureLoaded());
+        if (mounted) unawaited(_catalog(first).ensureLoaded());
       });
     }
     final tab = current;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     bool enterContent() {
-      if (tab == SiteIds.iptv) return _iptv.currentState?.enter() ?? false;
       final catalog = _catalog(tab);
       if (catalog.categories.length > 1) return _categoryTabs.currentState?.focusSelected() ?? false;
       final categories = catalog.categories;
@@ -111,13 +107,7 @@ class _TvAreasPaneState extends ConsumerState<TvAreasPane> {
                 ],
                 selected: tabs.indexOf(tab),
                 onSelect: (index) => _select(tabs[index]),
-                onRefresh: () {
-                  if (tab == SiteIds.iptv) {
-                    _iptv.currentState?.refresh();
-                  } else {
-                    unawaited(_catalog(tab).refresh());
-                  }
-                },
+                onRefresh: () => unawaited(_catalog(tab).refresh()),
                 onLeft: rtl
                     ? () {
                         _allPlatforms.requestFocus();
@@ -173,7 +163,7 @@ class _TvAreasPaneState extends ConsumerState<TvAreasPane> {
               onTap: () => unawaited(showTvCustomAreas(context)),
             ),
           ),
-        Expanded(child: tab == SiteIds.iptv ? TvIptvPane(key: _iptv) : _platformAreas(tab)),
+        Expanded(child: _platformAreas(tab)),
       ],
     );
   }

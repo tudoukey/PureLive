@@ -72,7 +72,7 @@
 ## 3.x 基线
 
 - 宽度：一个分界 680、读整屏：`lib/common/base/base_page_view.dart:57`（电脑翻页）、`lib/common/widgets/app_status_view.dart:389`（转圈大小 `Get.width > 680`）；网格固定断点 640 / 960 / 1280（`lib/modules/area_rooms/area_rooms_page.dart:52`：2～5 列；`lib/modules/areas/areas_grid_view.dart:263`：3～9 列；`lib/modules/favorite/room_grid_view.dart:38-40`），设置内容最宽 960（`lib/common/widgets/widget_extensions.dart:8`）。
-- 高度：没有分档，直播间各自判断（`lib/modules/live_play/widgets/content_first_panel_layout.dart:25` 宽 <720 或高 <520；`video_controller_panel.dart:2131` 横屏且高 <620；`iptv_schedule_dialog.dart:49` 高 ≤600 或字大于 1.5 倍）。
+- 高度：没有分档，直播间各自判断（`lib/modules/live_play/widgets/content_first_panel_layout.dart:25` 宽 <720 或高 <520；`video_controller_panel.dart:2131` 横屏且高 <620）。
 - 文字：`lib/main.dart:184` `TextScaler.linear(textScaleFactor)` 替换系统字号，范围 0.5～2（`lib/common/services/settings/font_settings_controller.dart:16-18`）；设置行 `stackTrailingOnNarrow` 宽 <360 或字大于 1.5 倍换行（`widget_extensions.dart:235-257`）。
 - 触控：计数两块 48×48；回到顶部 40（`lib/common/base/base_page_view_extension.dart:64-99`）。
 - 要保留：手机上 2 列卡片、平板和电脑的侧边导航、电脑翻页栏（宽 >680）、设置行窄屏换行；规范第 5.1 节第 5 条说 3.x 读整屏、拖窗口时有的页面不跟随是要修的问题。

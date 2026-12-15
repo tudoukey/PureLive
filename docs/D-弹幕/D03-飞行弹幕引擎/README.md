@@ -47,13 +47,13 @@ _DanmakuPainter（:984）：每条只 translate + drawPicture，不排版、不�
 
 | 文件 | 职责 |
 |---|---|
-| `apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`（1022 行） | `DanmakuLook`（`:14`，字号、字重、速度、透明度、区域、上下留白、描边、轨道高 `lane` `:70`、表情高 `emoteSize` `:73`、字体、纯文字）；`danmakuFrameDivisor`（`:130`）；`DanmakuOverlay`（`:151`，参数 `messages`、`retractions`、`look`、`visible`、`maxVisible` 默认 48、`fps`、`refreshRate`、`color`、`running`、`held`、`emotes`）；`DanmakuOverlayState`（`:211`：`maxPending` 120 `:213`、`maxPendingAge` 5 秒 `:216`、`perFrame` 4 `:220`、`laneGap` 40 `:223`、`rectOf` `:283`、`messageAt` `:292`、`_add` `:357`、`_segments` `:373`、`_tick` `:398`、`_enter` `:444`、`_place` `:463`、`_placeLocal` `:513`、`_render` `:567`、`_record` `:585`）；`_Ink`（`:700`，透明度进颜色 `:719`）；`_Rendered`（`:813`，引用计数）；`_Pictures`（`:835`，96 张）；`_EmoteImages`（`:861`，160 张，96 像素高）；`_Flying`（`:936`）；`_DanmakuPainter`（`:984`）；`retracts`（`:1017`） |
+| `apps/swipe_world/lib/shared/danmaku/danmaku_overlay.dart`（1022 行） | `DanmakuLook`（`:14`，字号、字重、速度、透明度、区域、上下留白、描边、轨道高 `lane:70`、表情高 `emoteSize:73`、字体、纯文字）；`danmakuFrameDivisor`（`:130`）；`DanmakuOverlay`（`:151`，参数 `messages`、`retractions`、`visible`、`maxVisible` 默认 48、`fps`、`refreshRate`、`color`、`running`、`held`、`emotes`）；`DanmakuOverlayState`（`:211`：`maxPending` 120 `:213`、`maxPendingAge` 5 秒 `:216`、`perFrame` 4 `:220`、`laneGap` 40 `:223`、`rectOf:283`、`messageAt:292`、`_add:357`、`_segments:373`、`_tick:398`、`_enter:444`、`_place:463`、`_placeLocal:513`、`_render:567`、`_record:585`）；`_Ink`（`:700`，透明度进颜色 `:719`）；`_Rendered`（`:813`，引用计数）；`_Pictures`（`:835`，96 张）；`_EmoteImages`（`:861`，160 张，96 像素高）；`_Flying`（`:936`）；`_DanmakuPainter`（`:984`）；`retracts`（`:1017`） |
 | `apps/swipe_world/lib/shared/danmaku/emotes.dart`（161） | `EmoteTable`（`:18`，预编正则 `:46`）、`EmoteLibrary`（`:56`，五个平台的自带表）、`chatSegments`（`:122`，每条消息解析一次） |
 | `apps/swipe_world/lib/features/live_play/player/player_view.dart` | 读表情表（`:229`）、`_danmaku`（`:457` 起：`fps` `:475`、`refreshRate` `:482`、`running` `:484`、`held`、`emotes`）、`held` 的来源（`_openMessage`，A08.4） |
 | `apps/swipe_world/lib/features/live_play/mini/compact_danmaku.dart`（220） | 小窗和画中画的弹幕层（`:190`）：自己的轨道高和速度（`CompactDanmakuMetrics`）、`maxVisible`、统一颜色、`compactDanmakuFps`、`running`；纯文字只去掉消息自带的表情代码（`:105`） |
 | `apps/swipe_world/lib/features/live_play/logic/mini_window.dart` | `compactDanmakuFps`（`:232`，和 `resolvedDanmakuFps(pip: true)` 同一规则）、`withoutEmoteCodes` |
-| `apps/swipe_world/lib/features/multiview/multiview_page.dart` | 多画面的弹幕层（`:878`）：只传 `look`、`running`，没有 `fps`、`emotes` |
-| `apps/swipe_world/lib/tv/room/tv_live_play_page.dart` | 电视直播间的弹幕层（`:464`）：只传 `look`、`visible` |
+| `apps/swipe_world/lib/features/multiview/multiview_page.dart` | 多画面的弹幕层（`:878`）：只传 、`running`，没有 `fps`、`emotes` |
+| `apps/swipe_world/lib/tv/room/tv_live_play_page.dart` | 电视直播间的弹幕层（`:464`）：只传 、`visible` |
 
 测试：
 
@@ -77,9 +77,8 @@ _DanmakuPainter（:984）：每条只 translate + drawPicture，不排版、不�
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
 | D03.1 设计要求的 K90 性能数字（每秒 200 条时界面线程 P90、光栅时间、速度和均匀度、PSS）一个都没测；登记表却是“完成” | [D03.1](D03.1-飞行弹幕渲染/README.md)“以后在 K90 上怎么测”“实现和验证” | Picture 缓存够不够快（H-B）没有依据 | 并入 [D04.1 的 verify.md](../D04-数据流和性能/D04.1-弹幕性能和可读性/verify.md)；写进本单元报告 |
-| 应用内小窗和画中画不画应用自带的表情图（没传 `emotes`），哔哩哔哩、斗鱼等的 `[笑哭]` 在小窗里是文字；小窗的“纯文字”也只去掉消息自带的表情代码，去不掉自带表的代码 | `features/live_play/mini/compact_danmaku.dart:190`（没有 `emotes:`）、`:105` | 和 3.x 不同（3.x 小窗用同一个表情图集，`compact_danmaku_overlay.dart:86`） | [D03.3](D03.3-小窗和画中画的弹幕/README.md)（2026-10-07 登记，连同弹幕字体、放大后变大） |
+| 应用内小窗和画中画不画应用自带的表情图（没传 `emotes`），哔哩哔哩等的 `[笑哭]` 在小窗里是文字；小窗的“纯文字”也只去掉消息自带的表情代码，去不掉自带表的代码 | `features/live_play/mini/compact_danmaku.dart:190`（没有 `emotes:`）、`:105` | 和 3.x 不同（3.x 小窗用同一个表情图集，`compact_danmaku_overlay.dart:86`） | [D03.3](D03.3-小窗和画中画的弹幕/README.md)（2026-10-07 登记，连同弹幕字体、放大后变大） |
 | 多画面的弹幕层不传 `fps`，每个刷新周期都画；也不传 `emotes` | `features/multiview/multiview_page.dart:878-883` | 不跟弹幕帧率设置（3.x 跟）；表情是文字 | 帧率：[N01.2](../../N-多画面和投屏/N01-多画面/N01.2-多画面弹幕跟随帧率设置/README.md)；表情：没有任务，建议 N01.2 一起做 |
-| 电视的弹幕层只传 `look`、`visible`：不跟帧率、不随暂停停、没有表情图 | `tv/room/tv_live_play_page.dart:464-469` | 电视（暂缓）上和手机不一致 | [A17.4](../../A-界面设计/A17-电视界面/A17.4-电视直播间/README.md) |
 | 表情图第一次出现要等解码，这一条比别的晚进场 | `danmaku_overlay.dart:451` | 弹幕多时略晚 | 不做；要改时进房预读常用表情 |
 | `compactDanmakuFps` 和 `resolvedDanmakuFps(pip: true)` 是两份同样的规则 | `features/live_play/logic/mini_window.dart:232`、`shared/danmaku/danmaku_templates.dart:210` | 以后改一处忘了另一处 | 没有任务；D05 下次改帧率规则时合成一个 |
 | 弹幕层注释和测试名里还用旧编号（`U.2h`、`F.2a`、`B08 c4`、`B02 c3`、`docs/TASKS.md/U.2h`） | `danmaku_overlay.dart:124-150`、`danmaku_overlay_test.dart` | 按注释找文档要先查 [MAPPING.md](../../MAPPING.md) | Z 组一次性替换 |

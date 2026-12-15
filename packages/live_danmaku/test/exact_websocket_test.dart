@@ -172,7 +172,7 @@ Future<(ExactWebSocket, String)> _open(
   return (await socket, head);
 }
 
-/// A local HTTP proxy for the tunnel tests (SOOP's B-6): reads each
+/// A local HTTP proxy for the tunnel tests (B-6): reads each
 /// client's request head, then leaves the client to [answer] (with the
 /// bytes that came after the head, and the client's later bytes).
 final class _Proxy {
@@ -243,18 +243,18 @@ final class _Proxy {
 
 void main() {
   group('handshake', () {
-    test("keeps the caller's headers and the upgrade fields as browsers spell them (3.x YY)", () {
+    test("keeps the caller's headers and the upgrade fields as browsers spell them (3.x)", () {
       final request = ExactWebSocket.handshake(
-        Uri.parse('wss://h5-sinchl.yy.com/websocket?appid=yymwebh5&version=3.2.10&uuid=u'),
+        Uri.parse('wss://chat.example.com/websocket?appid=webh5&version=3.2.10&uuid=u'),
         nonce: _nonce,
-        headers: const {'User-Agent': 'Mozilla/5.0', 'Origin': 'https://www.yy.com'},
+        headers: const {'User-Agent': 'Mozilla/5.0', 'Origin': 'https://www.example.com'},
       );
       expect(
         request,
-        'GET /websocket?appid=yymwebh5&version=3.2.10&uuid=u HTTP/1.1\r\n'
-        'Host: h5-sinchl.yy.com\r\n'
+        'GET /websocket?appid=webh5&version=3.2.10&uuid=u HTTP/1.1\r\n'
+        'Host: chat.example.com\r\n'
         'User-Agent: Mozilla/5.0\r\n'
-        'Origin: https://www.yy.com\r\n'
+        'Origin: https://www.example.com\r\n'
         'Connection: Upgrade\r\n'
         'Upgrade: websocket\r\n'
         'Cache-Control: no-cache\r\n'
@@ -264,13 +264,13 @@ void main() {
       );
     });
 
-    test('a port, a subprotocol and the fields it controls itself (3.x SOOP)', () {
+    test('a port, a subprotocol and the fields it controls itself (3.x)', () {
       final request = ExactWebSocket.handshake(
-        Uri.parse('wss://chat-dee9364c.sooplive.com:9001/Websocket/room'),
+        Uri.parse('wss://chat.example.com:9001/Websocket/room'),
         nonce: _nonce,
         protocols: const ['chat'],
         headers: const {
-          'Origin': 'https://play.sooplive.co.kr',
+          'Origin': 'https://play.example.com',
           'host': 'elsewhere',
           'connection': 'keep-alive',
           'sec-websocket-key': 'mine',
@@ -280,8 +280,8 @@ void main() {
       );
       expect(request.split('\r\n'), [
         'GET /Websocket/room HTTP/1.1',
-        'Host: chat-dee9364c.sooplive.com:9001',
-        'Origin: https://play.sooplive.co.kr',
+        'Host: chat.example.com:9001',
+        'Origin: https://play.example.com',
         'X-Custom: kept',
         'Connection: Upgrade',
         'Upgrade: websocket',
@@ -302,7 +302,7 @@ void main() {
       );
     });
 
-    test('a header name or value with a line break is refused (3.x SOOP guard)', () {
+    test('a header name or value with a line break is refused (3.x guard)', () {
       for (final headers in [
         {'Cookie': 'a\r\nX: y'},
         {'X-Test': 'a\nb'},
@@ -367,7 +367,7 @@ void main() {
     test('sends the request as written and reads frames sent with the answer', () async {
       final (socket, head) = await _open(
         server,
-        headers: const {'User-Agent': 'UA', 'Origin': 'https://www.yy.com'},
+        headers: const {'User-Agent': 'UA', 'Origin': 'https://www.example.com'},
         extra: _serverFrame(2, [1, 2, 3]),
       );
       final key = RegExp(r'^Sec-WebSocket-Key: (.+)$', multiLine: true).firstMatch(head)!.group(1)!;
@@ -376,7 +376,7 @@ void main() {
         ExactWebSocket.handshake(
           server.url,
           nonce: key,
-          headers: const {'User-Agent': 'UA', 'Origin': 'https://www.yy.com'},
+          headers: const {'User-Agent': 'UA', 'Origin': 'https://www.example.com'},
         ),
       );
       expect(base64Decode(key), hasLength(16));
@@ -581,13 +581,13 @@ void main() {
     addTearDown(() => server.close(force: true));
     final channel = await connectExactWebSocket(
       Uri.parse('ws://127.0.0.1:${server.port}/chat'),
-      headers: const {'Origin': 'https://play.sooplive.co.kr'},
+      headers: const {'Origin': 'https://play.example.com'},
       protocols: const ['binary', 'chat'],
       route: const HttpProxyRoute('203.0.113.1', 9),
       connectTimeout: const Duration(seconds: 2),
     );
     expect((channel as ExactWebSocket).protocol, 'chat');
-    expect(requests.single.value('origin'), 'https://play.sooplive.co.kr');
+    expect(requests.single.value('origin'), 'https://play.example.com');
     final echoes = channel.stream.take(2).toList();
     channel
       ..add('text')
@@ -600,11 +600,11 @@ void main() {
     expect(await closeCodes.future.timeout(const Duration(seconds: 2)), 1000);
   });
 
-  group('through an HTTP proxy (SOOP B-6)', () {
+  group('through an HTTP proxy (B-6)', () {
     test('the tunnel request names the host and port, default or not, IPv6 bracketed', () {
       expect(
-        ExactWebSocket.tunnelRequest(Uri.parse('wss://chat-6e0a4c63.sooplive.com:9001/Websocket/khm11903')),
-        'CONNECT chat-6e0a4c63.sooplive.com:9001 HTTP/1.1\r\nHost: chat-6e0a4c63.sooplive.com:9001\r\n\r\n',
+        ExactWebSocket.tunnelRequest(Uri.parse('wss://chat.example.com:9001/Websocket/room1')),
+        'CONNECT chat.example.com:9001 HTTP/1.1\r\nHost: chat.example.com:9001\r\n\r\n',
       );
       expect(ExactWebSocket.tunnelRequest(Uri.parse('wss://example.com/chat')), startsWith('CONNECT example.com:443 '));
       expect(ExactWebSocket.tunnelRequest(Uri.parse('ws://example.com/chat')), startsWith('CONNECT example.com:80 '));
@@ -627,14 +627,14 @@ void main() {
       final proxy = await _Proxy.start((proxy, client, head, later) => proxy.tunnel(client, later, server.port));
       final channel = await connectExactWebSocketViaRoute(
         Uri.parse('ws://127.0.0.1:${server.port}/chat'),
-        headers: const {'Origin': 'https://play.sooplive.co.kr'},
+        headers: const {'Origin': 'https://play.example.com'},
         protocols: const ['binary', 'chat'],
         route: proxy.route,
         connectTimeout: const Duration(seconds: 2),
       );
       expect(proxy.heads, ['CONNECT 127.0.0.1:${server.port} HTTP/1.1\r\nHost: 127.0.0.1:${server.port}']);
       expect((channel as ExactWebSocket).protocol, 'chat');
-      expect(requests.single.value('origin'), 'https://play.sooplive.co.kr');
+      expect(requests.single.value('origin'), 'https://play.example.com');
       final echoes = channel.stream.take(2).toList();
       channel
         ..add('text')
@@ -647,7 +647,7 @@ void main() {
       expect(await closeCodes.future.timeout(const Duration(seconds: 2)), 1000);
     });
 
-    test('the direct connector still ignores the route (YY, 3.x)', () async {
+    test('the direct connector still ignores the route (3.x)', () async {
       final proxy = await _Proxy.start((proxy, client, head, later) => fail('the proxy was used'));
       final server = await _RawServer.start();
       addTearDown(server.close);
@@ -728,11 +728,11 @@ void main() {
             }, onError: (Object _) {}),
           );
         },
-        url: 'wss://chat-6e0a4c63.sooplive.com:9001/Websocket/khm11903',
+        url: 'wss://chat.example.com:9001/Websocket/room1',
       );
       final bytes = await hello.future.timeout(const Duration(seconds: 5));
       expect(bytes.take(2), [0x16, 0x03], reason: 'a TLS handshake record');
-      expect(latin1.decode(bytes, allowInvalid: true), contains('chat-6e0a4c63.sooplive.com'), reason: 'SNI');
+      expect(latin1.decode(bytes, allowInvalid: true), contains('chat.example.com'), reason: 'SNI');
       await refused(
         isA<WebSocketException>().having((error) => error.message, 'message', 'Proxy sent data before TLS'),
         (proxy, client, head, later) => client.add(latin1.encode('HTTP/1.1 200 Connection established\r\n\r\nearly')),

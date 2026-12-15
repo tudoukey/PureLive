@@ -14,7 +14,7 @@ void main() {
     final services = await testServices();
     addTearDown(services.close);
     final anchor = _room('1');
-    final target = _room('2', platform: 'huya');
+    final target = _room('2', platform: 'missevan');
     final owner = RelatedRoomsController(
       room: anchor,
       tools: services.store.roomTools,

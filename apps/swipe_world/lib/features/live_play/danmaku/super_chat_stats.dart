@@ -396,7 +396,7 @@ _ParsedPrice? _parseCurrency(LiveSuperChatMessage card) {
 _ParsedPrice _priceFromUnit(LiveGiftUnit unit, double amount) => switch (unit) {
   LiveGiftUnit.yuan ||
   LiveGiftUnit.fen => _ParsedPrice(key: _cnyKey, label: '¥', amount: amount, isPrefix: true, spaceSeparated: false),
-  LiveGiftUnit.other || LiveGiftUnit.silverSeed || LiveGiftUnit.banana => _ParsedPrice(
+  LiveGiftUnit.other || LiveGiftUnit.silverSeed => _ParsedPrice(
     key: 'unit:${unit.name}',
     label: '',
     amount: amount,

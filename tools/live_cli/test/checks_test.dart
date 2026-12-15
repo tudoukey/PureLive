@@ -85,7 +85,7 @@ void main() {
       expect(result.note, contains('没有房间号'));
     });
 
-    test('a small last page that only repeats page 1 passes and says so (17LIVE, E03.18)', () async {
+    test('a small last page that only repeats page 1 passes and says so', () async {
       final site = FakePagerSite()
         ..pages = {
           1: LiveDirectoryPage(rooms: [for (var i = 1; i <= 8; i++) room('$i')], page: 1, hasMore: true),
@@ -131,7 +131,7 @@ void main() {
   });
 
   test('P4 fails when a live-only search answers offline rooms', () async {
-    const target = PatrolTarget(site: 'huya', name: '虎牙', keyword: 'lol', search: SearchKind.liveOnly);
+    const target = PatrolTarget(site: 'douyin', name: '抖音', keyword: 'lol', search: SearchKind.liveOnly);
     final result = resultOf(await patrolOf(_healthy(), target).run(), CheckId.p4);
     expect(result.outcome, Outcome.failed);
     expect(result.note, contains('1 个未开播'));
@@ -139,18 +139,18 @@ void main() {
 
   test('P4 of a room-lookup platform searches the first recommended room id', () async {
     final site = _healthy();
-    const target = PatrolTarget(site: 'weibo', name: '微博', search: SearchKind.roomLookup);
+    const target = PatrolTarget(site: 'x', name: 'x', search: SearchKind.roomLookup);
     await patrolOf(site, target).run();
     expect(site.keywords, ['1']);
   });
 
-  test('P4 of a room-lookup platform without recommendations looks up its first fixed room (E02.14)', () async {
+  test('P4 of a room-lookup platform without recommendations looks up its first fixed room', () async {
     final site = _healthy()
       ..details['100'] = room('100', status: LiveStatus.offline)
       ..rooms = [room('100', status: LiveStatus.offline)];
     const target = PatrolTarget(
-      site: 'xiaohongshu',
-      name: '小红书',
+      site: 'x',
+      name: 'x',
       search: SearchKind.roomLookup,
       fixedRooms: [FixedRoom('100', note: '已结束')],
       unsupported: {CheckId.p1: '没有公开目录', CheckId.p2: '没有分区', CheckId.p3: '没有分区'},
@@ -160,13 +160,6 @@ void main() {
     expect(site.keywords, ['100']);
     expect(resultOf(run, CheckId.p4).outcome, Outcome.ok);
     expect(resultOf(run, CheckId.p6).outcome, Outcome.notRun, reason: 'no live room reachable anonymously');
-  });
-
-  test("Xiaohongshu's object row: no public directory (P1), lookups by its ended room (E02.14)", () {
-    final row = patrolTargets.singleWhere((target) => target.site == SiteIds.xiaohongshu);
-    expect(row.unsupported.keys, containsAll([CheckId.p1, CheckId.p2, CheckId.p3]));
-    expect(row.search, SearchKind.roomLookup);
-    expect(row.fixedRooms, isNotEmpty);
   });
 
   test('P5 is unsupported without streamer search, and listed reasons win', () async {
@@ -187,7 +180,7 @@ void main() {
     expect(result.note, allOf(contains('1 已经offline'), contains('2 缺标题')));
   });
 
-  test('P6 takes a missing title from the card, as the room page does (Kuaishou, A-3)', () async {
+  test('P6 takes a missing title from the card, as the room page does', () async {
     final site = _healthy()
       ..recommend[1] = [room('1', title: '卡片标题'), room('2'), room('3')]
       ..details['1'] = room('1', title: '');
@@ -209,7 +202,7 @@ void main() {
   });
 
   test('a slow platform has its own limit per check', () async {
-    const target = PatrolTarget(site: 'kuaishou', name: '快手', checkTimeout: Duration(seconds: 1));
+    const target = PatrolTarget(site: 'douyin', name: '抖音', checkTimeout: Duration(seconds: 1));
     final site = _healthy()..hang = Completer<List<LiveRoom>>();
     final result = resultOf(await patrolOf(site, target).run(), CheckId.p1);
     expect(result.note, contains('超过 1 秒'));
@@ -287,7 +280,7 @@ void main() {
   });
 
   group('P9 qualities', () {
-    test('a live room the platform says has no stream is skipped, not failed (Douyu streamStatus 0, E01.7)', () async {
+    test('a live room the platform says has no stream is skipped, not failed', () async {
       final site = _healthy()..qualityErrors['2'] = const StreamUnavailable('bilibili', 'no stream pushed');
       final run = await patrolOf(site, _target).run();
       final p9 = resultOf(run, CheckId.p9);
@@ -398,31 +391,31 @@ void main() {
 
     test('the room page is also built from the card id, and ids without one are left out', () async {
       final target = PatrolTarget(
-        site: 'niconico',
-        name: 'niconico',
-        roomLink: (id) => id.startsWith('lv') ? 'https://nico.ms/$id' : null,
+        site: 'x',
+        name: 'x',
+        roomLink: (id) => id.startsWith('lv') ? 'https://example.com/$id' : null,
       );
       final site = _healthy()
         ..recommend[1] = [room('lv1'), room('lv2'), room('lv3')]
         ..details.addAll({
           for (final n in [1, 2, 3]) 'lv$n': room('user/$n'),
         });
-      final run = await patrolOf(site, target, links: {'https://nico.ms/lv1': 'user/1'}).run();
+      final run = await patrolOf(site, target, links: {'https://example.com/lv1': 'user/1'}).run();
       final result = resultOf(run, CheckId.p12);
       expect(result.outcome, Outcome.ok);
-      expect(result.note, contains('房间页（nico.ms）→ user/1'));
+      expect(result.note, contains('房间页（example.com）→ user/1'));
     });
 
     test('case is ignored on platforms whose ids ignore it', () async {
       const target = PatrolTarget(
-        site: 'kuaishou',
-        name: '快手',
-        links: [LinkCase('https://live.kuaishou.com/u/kpl704668133', expected: 'KPL704668133')],
+        site: 'twitch',
+        name: 'Twitch',
+        links: [LinkCase('https://www.twitch.tv/AbC123', expected: 'ABC123')],
       );
       final run = await patrolOf(
         _healthy(),
         target,
-        links: {'https://live.bilibili.com/1': '1', 'https://live.kuaishou.com/u/kpl704668133': 'kpl704668133'},
+        links: {'https://live.bilibili.com/1': '1', 'https://www.twitch.tv/AbC123': 'abc123'},
       ).run();
       expect(resultOf(run, CheckId.p12).outcome, Outcome.ok);
     });
@@ -487,15 +480,15 @@ void main() {
   });
 
   test('a skipped platform is not run at all', () async {
-    const target = PatrolTarget(site: 'kick', name: 'Kick', skip: '要 Android 原生通道');
-    final run = await patrolOf(FakeSite(id: 'kick'), target).run();
+    const target = PatrolTarget(site: 'x', name: 'x', skip: '要 Android 原生通道');
+    final run = await patrolOf(FakeSite(id: 'x'), target).run();
     expect(run.results.map((result) => result.outcome).toSet(), {Outcome.notRun});
     expect(run.results.first.note, '要 Android 原生通道');
   });
 
   test('describeError names the kind, the transport reason and the status', () {
-    expect(describeError(const NotFound('douyu', 'room')), 'NotFound：room');
-    expect(describeError(const TransportFailure('douyu', TransportReason.tls)), 'TransportFailure tls');
-    expect(describeError(const HttpStatusFailure('huya', 403)), 'HTTP 403');
+    expect(describeError(const NotFound('bilibili', 'room')), 'NotFound：room');
+    expect(describeError(const TransportFailure('bilibili', TransportReason.tls)), 'TransportFailure tls');
+    expect(describeError(const HttpStatusFailure('douyin', 403)), 'HTTP 403');
   });
 }

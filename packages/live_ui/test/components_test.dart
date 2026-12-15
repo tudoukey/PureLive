@@ -184,7 +184,7 @@ void main() {
         _app(
           Column(
             children: [
-              const StatusBanner(key: ValueKey('info'), kind: StatusBannerKind.info, text: 'CHZZK 只能看到正在直播的房间'),
+              const StatusBanner(key: ValueKey('info'), kind: StatusBannerKind.info, text: '只能看到正在直播的房间'),
               StatusBanner(
                 key: const ValueKey('warning'),
                 kind: StatusBannerKind.warning,

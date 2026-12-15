@@ -31,7 +31,7 @@ void main() {
             '#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-TARGETDURATION:4\n'
             '#EXTINF:4,\nhttps://video.example.test/first.ts?private=synthetic\n#EXT-X-ENDLIST\n',
       ),
-      site: SiteIds.chzzk,
+      site: SiteIds.youtube,
       onDemand: true,
       start: const Duration(seconds: 2),
     );

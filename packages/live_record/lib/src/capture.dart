@@ -244,7 +244,7 @@ final class RecordCapture {
     _noteStreams(message);
     final text = sanitizeFfmpegLog(message).trim();
     if (text.isEmpty) return;
-    // HLS live (YY's sslproxy playlists on the K90, H01.6) cuts an audio
+    // HLS live (sslproxy playlists on the K90, H01.6) cuts an audio
     // packet at every segment boundary; FFmpeg drops it (`discardcorrupt`)
     // and the recording loses a few milliseconds of sound, nothing a player
     // notices: not damage.

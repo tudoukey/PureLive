@@ -45,7 +45,7 @@ Color _readableOn(Color color, Color background) {
 
 /// The colour of [message]'s sender name on [background] (A08.10 G3, the
 /// same rule on every line that names a sender): the platform's name colour
-/// (B-14: 17LIVE), else the message's own colour (a coloured danmaku), each
+/// (B-14), else the message's own colour (a coloured danmaku), each
 /// made readable by [chatNameColor]; plain white or black ones take the
 /// name role's secondary ink.
 Color chatNameInk(LiveMessage message, Color background, ColorScheme scheme) =>
@@ -112,7 +112,7 @@ Color? parsePlatformColor(String text) {
 
 /// The price as shown (D07.2, `superChatPriceLabel`): the platform's text,
 /// else the number in the platform's unit in the app's words ("30 元",
-/// "1000 六币"; [giftUnitText]), else the bare number. 3.x wrote `￥price`
-/// for every platform, though only Bilibili, Douyu and Huya count yuan.
+/// "1000 抖币"; [giftUnitText]), else the bare number. 3.x wrote `￥price`
+/// for every platform, though only Bilibili counts yuan.
 String superChatPrice(LiveSuperChatMessage superChat) =>
     superChatPriceLabel(superChat.price, superChat.unit, superChat.priceText, unitText: giftUnitText);

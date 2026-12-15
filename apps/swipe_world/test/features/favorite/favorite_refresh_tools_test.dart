@@ -23,11 +23,11 @@ import '../../qa_capture.dart';
 import '../../support.dart';
 
 LiveRoom _room(String id, {String? nick}) =>
-    LiveRoom(platform: SiteIds.douyu, roomId: id, nick: nick ?? 'Room $id', liveStatus: LiveStatus.live);
+    LiveRoom(platform: SiteIds.douyin, roomId: id, nick: nick ?? 'Room $id', liveStatus: LiveStatus.live);
 
 final class _Site extends LiveSite {
   @override
-  String get id => SiteIds.douyu;
+  String get id => SiteIds.douyin;
   @override
   String get name => 'Fixture';
   final requests = <String>[];
@@ -81,7 +81,7 @@ Future<_Harness> _mount(
   Directory? dataRoot,
 }) async {
   final site = _Site();
-  final sites = SiteRegistry({SiteIds.douyu: () => site});
+  final sites = SiteRegistry({SiteIds.douyin: () => site});
   late FavoriteController controller;
   final scopes = <FollowRefreshScope>[];
   final services = (await tester.runAsync(() async {
@@ -257,7 +257,7 @@ void main() {
     await _message(tester, i18n('favorite_refresh_done', args: {'count': '1', 'failed': '0'}));
     expect(h.site.requests, ['2']);
     expect(h.scopes.last.kind, 'keys');
-    expect(h.scopes.last.keys, ['douyu:2']);
+    expect(h.scopes.last.keys, ['douyin:2']);
     await captureQaFrame(tester, 'issue323-tools-exact-success');
   });
 
@@ -277,12 +277,12 @@ void main() {
   testWidgets('search selection reuses all and invert, then refreshes only the checked actual follow', (tester) async {
     final h = await _mount(tester);
     await _tap(tester, find.byKey(const ValueKey('favorite-refresh-selection')));
-    final row = find.byKey(const ValueKey('favorite-refresh-pick-pick-douyu:2'));
+    final row = find.byKey(const ValueKey('favorite-refresh-pick-pick-douyin:2'));
     await _shown(tester, row);
     await tester.enterText(find.byKey(const ValueKey('favorite-refresh-pick-picker-search')), '2');
     await tester.pump();
     expect(find.byKey(const ValueKey('favorite-refresh-pick-picker-history')), findsNothing);
-    expect(find.byKey(const ValueKey('favorite-refresh-pick-pick-douyu:1')), findsNothing);
+    expect(find.byKey(const ValueKey('favorite-refresh-pick-pick-douyin:1')), findsNothing);
     await _tap(tester, find.byKey(const ValueKey('favorite-refresh-pick-select-all')));
     await _tap(tester, find.byKey(const ValueKey('favorite-refresh-pick-invert')));
     await _tap(tester, row);
@@ -349,7 +349,7 @@ void main() {
       expect(job.enabled, isFalse);
       expect(job.mode, 'interval');
       expect(job.intervalMinutes, 30);
-      expect(job.scope.keys, ['douyu:2']);
+      expect(job.scope.keys, ['douyin:2']);
       await _shown(tester, find.byKey(ValueKey('favorite-refresh-job-${job.id}')));
       await _tap(tester, find.byKey(ValueKey('favorite-refresh-job-${job.id}')));
       await _tap(tester, find.text(i18n('favorite_refresh_job_edit')).last);
@@ -637,7 +637,7 @@ void main() {
           FollowRefreshJob(
             id: 'actions',
             name: 'Actions plan',
-            scope: FollowRefreshScope.keys(['douyu:2']),
+            scope: FollowRefreshScope.keys(['douyin:2']),
             nextAt: DateTime.now().add(const Duration(hours: 1)),
           ),
         );

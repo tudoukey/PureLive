@@ -65,7 +65,7 @@ Future<void> main(List<String> arguments) async {
   try {
     await session.open(
       PlaybackRequest(
-        site: 'soop',
+        site: 'twitch',
         volume: 0,
         plan: PlaybackPlan(sources: const [LineSource(LivePlayLine(address, format: StreamFormat.hls))]),
       ),

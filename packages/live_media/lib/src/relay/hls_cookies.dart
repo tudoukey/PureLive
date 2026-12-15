@@ -5,8 +5,8 @@ import 'dart:io';
 ///
 /// Cookies are pinned to the issuing origin even when they name a parent
 /// domain: a playlist may point at any CDN host, and one host must not get
-/// another's session. TwitCasting's segments need the `lvhls_ssid_{movie}`
-/// cookie its media playlist sets (REG-TWITCASTING-002).
+/// another's session. Some segments need the cookie their media playlist
+/// sets.
 final class HlsSessionCookies {
   /// Creates an empty jar; [now] is injectable for tests.
   new({DateTime Function()? now}) : _now = now ?? DateTime.now;

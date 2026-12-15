@@ -165,7 +165,7 @@ final class LocalDanmakuPreset {
 
 /// The local interaction's data, as 3.x had it
 /// (`local_interaction_controller.dart:116-724`): templates, colours, fonts,
-/// places, titles, the platform packs (3.x's 34 and Kick, D08.6) and the
+/// places, titles, the platform packs (D08.6) and the
 /// gifts.
 abstract final class LocalCatalog {
   /// The templates, "清爽" (the default) first.
@@ -385,49 +385,14 @@ abstract final class LocalCatalog {
     badge: badge,
   );
 
-  /// A pack of every platform ([SiteIds.supported], in its order: 3.x's 34
-  /// and Kick, D08.6). The eight of 3.x with their own words keep them; the
-  /// others name the coin, level and badge the platform has where V03.5 §2
-  /// found them (AC币, 钻石, 红豆, 奶酪, Kicks, 星币, 六币, 音符…). A
-  /// platform without a gift system of its own (Steam, JD, IPTV) and one
-  /// whose gifts are not known (blocked: YY, LiveMe, CC's own are 3.x's)
-  /// keeps the generic words.
+  /// A pack of every kept platform (D08.6); one without its own keeps
+  /// the generic words ([packFor]).
   static final List<LocalPlatformPack> packs = List.unmodifiable([
     _pack(SiteIds.bilibili, 'site_bilibili', '📺', currency: 'bili', level: 'bili', badgeName: 'bilibili'),
-    _pack(SiteIds.douyu, 'site_douyu', '🐟', currency: 'douyu', level: 'douyu', badgeName: 'douyu'),
-    _pack(SiteIds.huya, 'site_huya', '🐯', currency: 'huya', level: 'huya', badgeName: 'huya'),
     _pack(SiteIds.douyin, 'site_douyin', '🎵', currency: 'douyin', level: 'douyin', badgeName: 'douyin'),
-    _pack(SiteIds.kuaishou, 'site_kuaishou', '🎬', currency: 'kuaishou', level: 'kuaishou', badgeName: 'kuaishou'),
-    _pack(SiteIds.cc, 'site_cc', '🎮', currency: 'cc', level: 'cc', badgeName: 'cc'),
     _pack(SiteIds.twitch, 'site_twitch', '💜', currency: 'twitch', level: 'twitch', badgeName: 'twitch'),
-    _pack(SiteIds.soop, 'site_soop', '🎈', currency: 'soop', level: 'soop', badgeName: 'soop'),
-    _pack(SiteIds.yy, 'site_yy', '🎤'),
-    _pack(SiteIds.acfun, 'site_acfun', '🅰️', currency: 'ac_coin', level: 'user', badgeName: 'guard'),
-    _pack(SiteIds.picarto, 'site_picarto', '🎨', currency: 'kudos', level: 'sub', badgeName: 'sub'),
-    _pack(SiteIds.twitcasting, 'site_twitcasting', '📡', currency: 'coin', level: 'user', badgeName: 'member'),
     _pack(SiteIds.missevan, 'site_missevan', '🎧', currency: 'diamond', level: 'noble', badgeName: 'medal'),
-    _pack(SiteIds.inke, 'site_inke', '✨'),
-    _pack(SiteIds.kilakila, 'site_kilakila', '💫', currency: 'red_bean', level: 'wealth', badgeName: 'fan_club'),
-    _pack(SiteIds.xiaohongshu, 'site_xiaohongshu', '📕'),
-    _pack(SiteIds.niconico, 'site_niconico', '📹', currency: 'point', level: 'user', badgeName: 'premium'),
-    _pack(SiteIds.weibo, 'site_weibo', '🟠'),
-    _pack(SiteIds.showroom, 'site_showroom', '🎟️', currency: 'points', level: 'fans', badgeName: 'fans'),
-    _pack(SiteIds.chzzk, 'site_chzzk', '🎮', currency: 'cheese', level: 'sub', badgeName: 'sub'),
-    _pack(SiteIds.kick, 'site_kick', '💚', currency: 'kicks', level: 'sub', badgeName: 'sub'),
-    _pack(SiteIds.liveMe, 'site_liveme', 'LM'),
-    _pack(SiteIds.tiktok, 'site_tiktok', 'TT', currency: 'coin', level: 'gifter', badgeName: 'fan_club'),
     _pack(SiteIds.youtube, 'site_youtube', 'YT', level: 'member', badgeName: 'member'),
-    _pack(SiteIds.bigo, 'site_bigo', 'BG', currency: 'diamond', level: 'user', badgeName: 'family'),
-    _pack(SiteIds.pandaLive, 'site_pandalive', 'PD', currency: 'heart', level: 'fans', badgeName: 'fans'),
-    _pack(SiteIds.fc2Live, 'site_fc2live', 'FC', currency: 'point', level: 'user', badgeName: 'member'),
-    _pack(SiteIds.steamBroadcast, 'site_steambroadcast', 'ST'),
-    _pack(SiteIds.jdLive, 'site_jdlive', 'JD'),
-    _pack(SiteIds.kugouLive, 'site_kugoulive', 'KG', currency: 'star_coin', level: 'wealth', badgeName: 'guard'),
-    _pack(SiteIds.baiduLive, 'site_baidulive', 'BD', level: 'user', badgeName: 'fans'),
-    _pack(SiteIds.sixRoom, 'site_sixroom', '6R', currency: 'six_coin', level: 'wealth', badgeName: 'guard'),
-    _pack(SiteIds.lookLive, 'site_looklive', 'LK', currency: 'note', level: 'noble', badgeName: 'guard'),
-    _pack(SiteIds.seventeenLive, 'site_17live', '17', currency: 'baby_coin', level: 'user', badgeName: 'guard'),
-    _pack(SiteIds.iptv, 'site_iptv', '🌐'),
   ]);
 
   /// The gifts of the platforms that have their own; each has one
@@ -435,17 +400,8 @@ abstract final class LocalCatalog {
   /// its own (`LocalGiftVehicle.named`).
   ///
   /// The ids are stored (a history entry's `gift_id`, D08.1) and never
-  /// change; the first eight platforms' are 3.x's. The others (D08.6) are
-  /// the platform's own gifts and paid messages where V03.5 §2 names them
-  /// (AcFun's bananas, Missevan's lucky bag and nobles, KilaKila's 豆咖,
-  /// niconico's ニコニ広告, Picarto's Kudos, CHZZK's cheese, video and
-  /// mission donations, Kick's Kicks and gifted subs, YouTube's Super
-  /// Sticker, Super Chat and gifted memberships, 17LIVE's paid barrage,
-  /// lucky bag and guard, BIGO's Flower, PandaTV's signature heart,
-  /// Six Rooms' fly-screen at its 1000 six coins, LOOK's song request,
-  /// Baidu's free 拍拍), else ones like them; each is a small one (< 100,
-  /// it flies over the top), a medium one (the banner) and the big one,
-  /// priced in the pack's local coin.
+  /// change; each is a small one (< 100, it flies over the top), a medium
+  /// one (the banner) and the big one, priced in the pack's local coin.
   static const _platformGifts = <String, List<LocalGift>>{
     SiteIds.bilibili: [
       LocalGift(
@@ -468,54 +424,6 @@ abstract final class LocalCatalog {
         emoji: '⚓',
         price: 1980,
         color: LiveMessageColor(255, 99, 146),
-        big: true,
-      ),
-    ],
-    SiteIds.douyu: [
-      LocalGift(
-        id: 'douyu_ball',
-        nameKey: 'local_gift_douyu_ball',
-        emoji: '🐟',
-        price: 10,
-        color: LiveMessageColor(255, 144, 0),
-      ),
-      LocalGift(
-        id: 'douyu_rocket',
-        nameKey: 'local_gift_douyu_rocket',
-        emoji: '🚀',
-        price: 500,
-        color: LiveMessageColor(255, 123, 0),
-      ),
-      LocalGift(
-        id: 'douyu_super_rocket',
-        nameKey: 'local_gift_douyu_super_rocket',
-        emoji: '🛰️',
-        price: 2000,
-        color: LiveMessageColor(255, 76, 0),
-        big: true,
-      ),
-    ],
-    SiteIds.huya: [
-      LocalGift(
-        id: 'huya_stick',
-        nameKey: 'local_gift_huya_stick',
-        emoji: '✨',
-        price: 10,
-        color: LiveMessageColor(255, 202, 40),
-      ),
-      LocalGift(
-        id: 'huya_sword',
-        nameKey: 'local_gift_huya_sword',
-        emoji: '⚔️',
-        price: 300,
-        color: LiveMessageColor(255, 174, 0),
-      ),
-      LocalGift(
-        id: 'huya_one',
-        nameKey: 'local_gift_huya_one',
-        emoji: '🐯',
-        price: 1000,
-        color: LiveMessageColor(255, 128, 0),
         big: true,
       ),
     ],
@@ -543,54 +451,6 @@ abstract final class LocalCatalog {
         big: true,
       ),
     ],
-    SiteIds.kuaishou: [
-      LocalGift(
-        id: 'ks_beer',
-        nameKey: 'local_gift_ks_beer',
-        emoji: '🍺',
-        price: 10,
-        color: LiveMessageColor(255, 98, 0),
-      ),
-      LocalGift(
-        id: 'ks_arrow',
-        nameKey: 'local_gift_ks_arrow',
-        emoji: '🏹',
-        price: 500,
-        color: LiveMessageColor(255, 74, 0),
-      ),
-      LocalGift(
-        id: 'ks_guard',
-        nameKey: 'local_gift_ks_guard',
-        emoji: '🛡️',
-        price: 1500,
-        color: LiveMessageColor(255, 58, 48),
-        big: true,
-      ),
-    ],
-    SiteIds.cc: [
-      LocalGift(
-        id: 'cc_flower',
-        nameKey: 'local_gift_cc_flower',
-        emoji: '🌺',
-        price: 10,
-        color: LiveMessageColor(255, 92, 155),
-      ),
-      LocalGift(
-        id: 'cc_car',
-        nameKey: 'local_gift_cc_car',
-        emoji: '🏎️',
-        price: 500,
-        color: LiveMessageColor(255, 66, 80),
-      ),
-      LocalGift(
-        id: 'cc_guard',
-        nameKey: 'local_gift_cc_guard',
-        emoji: '👑',
-        price: 1800,
-        color: LiveMessageColor(163, 89, 255),
-        big: true,
-      ),
-    ],
     SiteIds.twitch: [
       LocalGift(
         id: 'twitch_cheer',
@@ -615,103 +475,7 @@ abstract final class LocalCatalog {
         big: true,
       ),
     ],
-    SiteIds.soop: [
-      LocalGift(
-        id: 'soop_star_balloon',
-        nameKey: 'local_gift_soop_star_balloon',
-        emoji: '⭐',
-        price: 10,
-        color: LiveMessageColor(6, 117, 232),
-      ),
-      LocalGift(
-        id: 'soop_sticker',
-        nameKey: 'local_gift_soop_sticker',
-        emoji: '🎟️',
-        price: 300,
-        color: LiveMessageColor(52, 147, 245),
-      ),
-      LocalGift(
-        id: 'soop_signature_balloon',
-        nameKey: 'local_gift_soop_signature_balloon',
-        emoji: '🎈',
-        price: 2000,
-        color: LiveMessageColor(0, 88, 190),
-        big: true,
-      ),
-    ],
     // ---- D08.6 ----
-    SiteIds.acfun: [
-      LocalGift(
-        id: 'acfun_banana',
-        nameKey: 'local_gift_acfun_banana',
-        emoji: '🍌',
-        price: 10,
-        color: LiveMessageColor(255, 200, 0),
-      ),
-      LocalGift(
-        id: 'acfun_good_card',
-        nameKey: 'local_gift_acfun_good_card',
-        emoji: '🃏',
-        price: 100,
-        color: LiveMessageColor(253, 76, 93),
-      ),
-      LocalGift(
-        id: 'acfun_guard',
-        nameKey: 'local_gift_acfun_guard',
-        emoji: '🛡️',
-        price: 1200,
-        color: LiveMessageColor(222, 40, 60),
-        big: true,
-      ),
-    ],
-    SiteIds.picarto: [
-      LocalGift(
-        id: 'picarto_kudos',
-        nameKey: 'local_gift_picarto_kudos',
-        emoji: '🎨',
-        price: 10,
-        color: LiveMessageColor(52, 166, 116),
-      ),
-      LocalGift(
-        id: 'picarto_sub',
-        nameKey: 'local_gift_picarto_sub',
-        emoji: '⭐',
-        price: 500,
-        color: LiveMessageColor(36, 140, 96),
-      ),
-      LocalGift(
-        id: 'picarto_big_tip',
-        nameKey: 'local_gift_picarto_big_tip',
-        emoji: '💰',
-        price: 2000,
-        color: LiveMessageColor(20, 120, 80),
-        big: true,
-      ),
-    ],
-    SiteIds.twitcasting: [
-      LocalGift(
-        id: 'tc_tea',
-        nameKey: 'local_gift_tc_tea',
-        emoji: '🍵',
-        price: 10,
-        color: LiveMessageColor(96, 170, 70),
-      ),
-      LocalGift(
-        id: 'tc_cake',
-        nameKey: 'local_gift_tc_cake',
-        emoji: '🍰',
-        price: 100,
-        color: LiveMessageColor(30, 159, 234),
-      ),
-      LocalGift(
-        id: 'tc_fireworks',
-        nameKey: 'local_gift_tc_fireworks',
-        emoji: '🎇',
-        price: 1500,
-        color: LiveMessageColor(41, 77, 219),
-        big: true,
-      ),
-    ],
     SiteIds.missevan: [
       LocalGift(
         id: 'missevan_fish',
@@ -736,150 +500,6 @@ abstract final class LocalCatalog {
         big: true,
       ),
     ],
-    SiteIds.kilakila: [
-      LocalGift(
-        id: 'kila_douka',
-        nameKey: 'local_gift_kila_douka',
-        emoji: '☕',
-        price: 10,
-        color: LiveMessageColor(196, 120, 70),
-      ),
-      LocalGift(
-        id: 'kila_heartbeat',
-        nameKey: 'local_gift_kila_heartbeat',
-        emoji: '💓',
-        price: 200,
-        color: LiveMessageColor(254, 105, 106),
-      ),
-      LocalGift(
-        id: 'kila_castle',
-        nameKey: 'local_gift_kila_castle',
-        emoji: '🏰',
-        price: 1500,
-        color: LiveMessageColor(124, 92, 252),
-        big: true,
-      ),
-    ],
-    SiteIds.niconico: [
-      LocalGift(
-        id: 'nico_bouquet',
-        nameKey: 'local_gift_nico_bouquet',
-        emoji: '💐',
-        price: 10,
-        color: LiveMessageColor(255, 128, 171),
-      ),
-      LocalGift(
-        id: 'nico_ad',
-        nameKey: 'local_gift_nico_ad',
-        emoji: '📢',
-        price: 300,
-        color: LiveMessageColor(255, 160, 0),
-      ),
-      LocalGift(
-        id: 'nico_fireworks',
-        nameKey: 'local_gift_nico_fireworks',
-        emoji: '🎆',
-        price: 1500,
-        color: LiveMessageColor(90, 90, 230),
-        big: true,
-      ),
-    ],
-    SiteIds.showroom: [
-      LocalGift(
-        id: 'showroom_star',
-        nameKey: 'local_gift_showroom_star',
-        emoji: '⭐',
-        price: 10,
-        color: LiveMessageColor(255, 196, 0),
-      ),
-      LocalGift(
-        id: 'showroom_rainbow_star',
-        nameKey: 'local_gift_showroom_rainbow_star',
-        emoji: '🌈',
-        price: 100,
-        color: LiveMessageColor(255, 43, 103),
-      ),
-      LocalGift(
-        id: 'showroom_tower',
-        nameKey: 'local_gift_showroom_tower',
-        emoji: '🗼',
-        price: 2000,
-        color: LiveMessageColor(222, 52, 114),
-        big: true,
-      ),
-    ],
-    SiteIds.chzzk: [
-      LocalGift(
-        id: 'chzzk_cheese',
-        nameKey: 'local_gift_chzzk_cheese',
-        emoji: '🧀',
-        price: 10,
-        color: LiveMessageColor(255, 190, 40),
-      ),
-      LocalGift(
-        id: 'chzzk_video',
-        nameKey: 'local_gift_chzzk_video',
-        emoji: '📹',
-        price: 500,
-        color: LiveMessageColor(0, 200, 160),
-      ),
-      LocalGift(
-        id: 'chzzk_mission',
-        nameKey: 'local_gift_chzzk_mission',
-        emoji: '🎯',
-        price: 1000,
-        color: LiveMessageColor(0, 160, 128),
-        big: true,
-      ),
-    ],
-    SiteIds.kick: [
-      LocalGift(
-        id: 'kick_kicks',
-        nameKey: 'local_gift_kick_kicks',
-        emoji: '💚',
-        price: 10,
-        color: LiveMessageColor(83, 252, 24),
-      ),
-      LocalGift(
-        id: 'kick_sub',
-        nameKey: 'local_gift_kick_sub',
-        emoji: '⭐',
-        price: 500,
-        color: LiveMessageColor(60, 200, 20),
-      ),
-      LocalGift(
-        id: 'kick_gift_subs',
-        nameKey: 'local_gift_kick_gift_subs',
-        emoji: '🎁',
-        price: 2000,
-        color: LiveMessageColor(40, 170, 10),
-        big: true,
-      ),
-    ],
-    SiteIds.tiktok: [
-      LocalGift(
-        id: 'tiktok_rose',
-        nameKey: 'local_gift_tiktok_rose',
-        emoji: '🌹',
-        price: 10,
-        color: LiveMessageColor(254, 44, 85),
-      ),
-      LocalGift(
-        id: 'tiktok_doughnut',
-        nameKey: 'local_gift_tiktok_doughnut',
-        emoji: '🍩',
-        price: 300,
-        color: LiveMessageColor(255, 128, 171),
-      ),
-      LocalGift(
-        id: 'tiktok_lion',
-        nameKey: 'local_gift_tiktok_lion',
-        emoji: '🦁',
-        price: 3000,
-        color: LiveMessageColor(255, 170, 0),
-        big: true,
-      ),
-    ],
     SiteIds.youtube: [
       LocalGift(
         id: 'yt_super_sticker',
@@ -901,198 +521,6 @@ abstract final class LocalCatalog {
         emoji: '🎁',
         price: 2000,
         color: LiveMessageColor(15, 157, 88),
-        big: true,
-      ),
-    ],
-    SiteIds.bigo: [
-      LocalGift(
-        id: 'bigo_flower',
-        nameKey: 'local_gift_bigo_flower',
-        emoji: '🌷',
-        price: 10,
-        color: LiveMessageColor(255, 105, 180),
-      ),
-      LocalGift(
-        id: 'bigo_kiss',
-        nameKey: 'local_gift_bigo_kiss',
-        emoji: '💋',
-        price: 100,
-        color: LiveMessageColor(230, 30, 90),
-      ),
-      LocalGift(
-        id: 'bigo_supercar',
-        nameKey: 'local_gift_bigo_supercar',
-        emoji: '🏎️',
-        price: 2000,
-        color: LiveMessageColor(0, 160, 230),
-        big: true,
-      ),
-    ],
-    SiteIds.pandaLive: [
-      LocalGift(
-        id: 'panda_heart',
-        nameKey: 'local_gift_panda_heart',
-        emoji: '❤️',
-        price: 10,
-        color: LiveMessageColor(254, 77, 106),
-      ),
-      LocalGift(
-        id: 'panda_signature_heart',
-        nameKey: 'local_gift_panda_signature_heart',
-        emoji: '💝',
-        price: 500,
-        color: LiveMessageColor(240, 60, 120),
-      ),
-      LocalGift(
-        id: 'panda_big_spon',
-        nameKey: 'local_gift_panda_big_spon',
-        emoji: '💰',
-        price: 2000,
-        color: LiveMessageColor(210, 40, 80),
-        big: true,
-      ),
-    ],
-    SiteIds.fc2Live: [
-      LocalGift(
-        id: 'fc2_gift',
-        nameKey: 'local_gift_fc2_gift',
-        emoji: '🎁',
-        price: 10,
-        color: LiveMessageColor(254, 114, 0),
-      ),
-      LocalGift(
-        id: 'fc2_tip',
-        nameKey: 'local_gift_fc2_tip',
-        emoji: '💴',
-        price: 300,
-        color: LiveMessageColor(240, 100, 0),
-      ),
-      LocalGift(
-        id: 'fc2_big_tip',
-        nameKey: 'local_gift_fc2_big_tip',
-        emoji: '💰',
-        price: 2000,
-        color: LiveMessageColor(220, 80, 0),
-        big: true,
-      ),
-    ],
-    SiteIds.kugouLive: [
-      LocalGift(
-        id: 'kugou_flowers',
-        nameKey: 'local_gift_kugou_flowers',
-        emoji: '💐',
-        price: 10,
-        color: LiveMessageColor(255, 105, 180),
-      ),
-      LocalGift(
-        id: 'kugou_mic',
-        nameKey: 'local_gift_kugou_mic',
-        emoji: '🎤',
-        price: 300,
-        color: LiveMessageColor(0, 99, 254),
-      ),
-      LocalGift(
-        id: 'kugou_yacht',
-        nameKey: 'local_gift_kugou_yacht',
-        emoji: '🛥️',
-        price: 3000,
-        color: LiveMessageColor(0, 70, 200),
-        big: true,
-      ),
-    ],
-    SiteIds.baiduLive: [
-      LocalGift(
-        id: 'baidu_pat',
-        nameKey: 'local_gift_baidu_pat',
-        emoji: '👏',
-        price: 10,
-        color: LiveMessageColor(255, 180, 60),
-      ),
-      LocalGift(
-        id: 'baidu_paw',
-        nameKey: 'local_gift_baidu_paw',
-        emoji: '🐾',
-        price: 300,
-        color: LiveMessageColor(41, 50, 225),
-      ),
-      LocalGift(
-        id: 'baidu_rocket',
-        nameKey: 'local_gift_baidu_rocket',
-        emoji: '🚀',
-        price: 1000,
-        color: LiveMessageColor(30, 40, 200),
-        big: true,
-      ),
-    ],
-    SiteIds.sixRoom: [
-      LocalGift(
-        id: 'six_rose',
-        nameKey: 'local_gift_six_rose',
-        emoji: '🌹',
-        price: 10,
-        color: LiveMessageColor(254, 4, 105),
-      ),
-      LocalGift(
-        id: 'six_crown',
-        nameKey: 'local_gift_six_crown',
-        emoji: '👑',
-        price: 300,
-        color: LiveMessageColor(255, 170, 0),
-      ),
-      LocalGift(
-        id: 'six_fly_screen',
-        nameKey: 'local_gift_six_fly_screen',
-        emoji: '✈️',
-        price: 1000,
-        color: LiveMessageColor(230, 0, 90),
-        big: true,
-      ),
-    ],
-    SiteIds.lookLive: [
-      LocalGift(
-        id: 'look_note',
-        nameKey: 'local_gift_look_note',
-        emoji: '🎵',
-        price: 10,
-        color: LiveMessageColor(255, 44, 85),
-      ),
-      LocalGift(
-        id: 'look_song',
-        nameKey: 'local_gift_look_song',
-        emoji: '🎶',
-        price: 300,
-        color: LiveMessageColor(240, 30, 70),
-      ),
-      LocalGift(
-        id: 'look_star',
-        nameKey: 'local_gift_look_star',
-        emoji: '🌟',
-        price: 1500,
-        color: LiveMessageColor(255, 180, 0),
-        big: true,
-      ),
-    ],
-    SiteIds.seventeenLive: [
-      LocalGift(
-        id: 'live17_barrage',
-        nameKey: 'local_gift_live17_barrage',
-        emoji: '💬',
-        price: 80,
-        color: LiveMessageColor(255, 45, 85),
-      ),
-      LocalGift(
-        id: 'live17_lucky_bag',
-        nameKey: 'local_gift_live17_lucky_bag',
-        emoji: '🧧',
-        price: 300,
-        color: LiveMessageColor(230, 40, 60),
-      ),
-      LocalGift(
-        id: 'live17_guard',
-        nameKey: 'local_gift_live17_guard',
-        emoji: '🛡️',
-        price: 1500,
-        color: LiveMessageColor(200, 20, 60),
         big: true,
       ),
     ],

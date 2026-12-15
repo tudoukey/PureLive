@@ -7,7 +7,6 @@ import 'package:live_core/live_core.dart';
 import 'package:live_store/live_store.dart';
 import 'package:swipe_world/app/app_log.dart';
 import 'package:swipe_world/app/bootstrap.dart';
-import 'package:swipe_world/app/iptv_library.dart';
 import 'package:swipe_world/app/startup.dart';
 
 import 'support.dart';
@@ -33,9 +32,7 @@ void main() {
     Future<LegacyImportReport> Function(LiveStore store, List<String> files) import,
   ) => importLegacyData(
     store,
-    StoreIptvLibrary(store),
     hiveFiles: () async => files,
-    playlistDirectory: Directory('${temp.path}/playlists'),
     importHive: import,
     appLog: log,
     now: () => DateTime.utc(2026, 10, 8, 1, 30),
@@ -75,7 +72,6 @@ void main() {
       'unreadable': 1,
       'signInsNotStored': 1,
     });
-    expect(summary.containsKey('iptv'), isFalse);
 
     // Every later export starts with it.
     log
@@ -105,7 +101,7 @@ void main() {
   });
 
   test('a failed import is a warning, and the stand-in names are still cleared once', () async {
-    await store.follows.replaceAll([LiveRoom(platform: 'jdlive', roomId: '5', nick: 'JD Live')]);
+    await store.follows.replaceAll([LiveRoom(platform: 'huajiao', roomId: '5', nick: 'Huajiao')]);
     await run(['/data/app_settings.hive'], (store, files) async => throw const FileSystemException('locked'));
     expect([for (final entry in log.entries) entry.level], [LogLevel.warning, LogLevel.info]);
     expect(log.entries.first.message, startsWith('3.x import failed'));

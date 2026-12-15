@@ -3,7 +3,6 @@ import 'package:live_core/live_core.dart';
 import 'package:live_danmaku/live_danmaku.dart';
 import 'package:live_media/live_media.dart';
 import 'package:live_net/live_net.dart';
-import 'package:live_ui/live_ui.dart';
 import 'package:swipe_world/app/network.dart';
 import 'package:swipe_world/i18n/i18n.dart';
 
@@ -15,9 +14,6 @@ import 'package:swipe_world/i18n/i18n.dart';
 /// else the id.
 String platformName(String platform, {String? fallback}) {
   final site = platform.trim().toLowerCase();
-  // Video-only Kwai has a brand label without claiming a live-site adapter.
-  if (site == 'kwai') return i18n('video_catalog_site_kwai');
-  if (site == 'instagram') return i18n('video_catalog_site_instagram');
   return i18nOr('site_$site', fallback ?? platform);
 }
 
@@ -39,25 +35,17 @@ String readableAudience(String value) {
 String _short(double value) => value >= 100 ? value.toStringAsFixed(0) : value.toStringAsFixed(1);
 
 /// One audience figure of the room, labelled by what it means; `label`
-/// overrides [audienceLabel] when the platform's number is something else
-/// (Douyu's VIP count is a separate session figure, not online viewers).
+/// overrides [audienceLabel] when the platform's number is something else.
 typedef AudienceFigure = ({AudienceMetricType type, String value, String? label, IconData? icon});
 
 /// The room's audience figures, each with its own meaning (audience.dart):
 /// concurrent viewers first, then heat, then cumulative viewers. 3.x showed
 /// one number whose label depended on a setting, so Bilibili's heat and its
 /// new online count (C-1) could not be told apart.
-List<AudienceFigure> audienceFigures(LiveRoom room, {int? vipCount}) {
+List<AudienceFigure> audienceFigures(LiveRoom room) {
   AudienceFigure figure(AudienceMetricType type, String value) => (type: type, value: value, label: null, icon: null);
 
   return [
-    if (room.platform == SiteIds.douyu && vipCount != null && vipCount >= 0)
-      (
-        type: AudienceMetricType.unknown,
-        value: '$vipCount',
-        label: i18n('audience_nobles'),
-        icon: AppIcons.audienceOnline,
-      ),
     if (room.hasRealOnlineCount) figure(AudienceMetricType.onlineViewers, room.effectiveOnlineViewers),
     if (hasAudienceValue(room.effectivePopularity)) figure(AudienceMetricType.popularity, room.effectivePopularity),
     if (hasAudienceValue(room.effectiveTotalViewers))
@@ -176,9 +164,6 @@ String describeLoadError(Object? error) => switch (error) {
   RiskControl() => i18n('load_error_risk'),
   RegionBlocked() => i18n('load_error_region'),
   ApiChanged(code: ApiFailureCode.publicBrowserRuntimeUnavailable) => i18n('public_browser_runtime_unavailable'),
-  ApiChanged(code: ApiFailureCode.xiaohongshuVisitorIsolationUnavailable) => i18n(
-    'xiaohongshu_guest_isolation_unavailable',
-  ),
   ApiChanged() => i18n('load_error_changed'),
   NetworkFailure() || TransportFailure() || HttpStatusFailure() => i18n('load_error_network'),
   _ => i18n('load_error_unknown'),
@@ -196,9 +181,6 @@ String failureText(Object? error) => switch (error) {
   RegionBlocked() => i18n('live_play_error_region'),
   StreamUnavailable() => i18n('live_play_error_no_stream'),
   ApiChanged(code: ApiFailureCode.publicBrowserRuntimeUnavailable) => i18n('public_browser_runtime_unavailable'),
-  ApiChanged(code: ApiFailureCode.xiaohongshuVisitorIsolationUnavailable) => i18n(
-    'xiaohongshu_guest_isolation_unavailable',
-  ),
   ApiChanged() => i18n('live_play_error_api_changed'),
   NetworkFailure() || TransportFailure() => i18n('live_play_error_network'),
   // G02.3: the session plays again by itself once the network answers.

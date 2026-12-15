@@ -73,7 +73,7 @@ void main() {
     final second = await LiveStore.open(dir, cipher: const FakeCipher());
     addTearDown(first.close);
     addTearDown(second.close);
-    final room = LiveRoom(platform: SiteIds.douyu, roomId: '324');
+    final room = LiveRoom(platform: SiteIds.bilibili, roomId: '324');
     await first.roomSchedules.putMany([
       RoomOpenSchedule.daily(id: 'a', room: room, minute: 480),
       RoomOpenSchedule.daily(id: 'b', room: room, minute: 481),
@@ -133,7 +133,7 @@ void main() {
     final rules = store.roomLiveOpen;
     final now = DateTime.utc(2026, 12, 4, 8);
     final a = LiveRoom(platform: SiteIds.bilibili, roomId: '324', liveStatus: LiveStatus.live);
-    final b = LiveRoom(platform: SiteIds.douyu, roomId: '325', liveStatus: LiveStatus.live);
+    final b = LiveRoom(platform: SiteIds.bilibili, roomId: '325', liveStatus: LiveStatus.live);
     await rules.putMany([RoomLiveOpenRule.room(id: 'a', target: a), RoomLiveOpenRule.room(id: 'b', target: b)]);
     final original = await rules.all();
     final stale = await rules.ticketsFor(a);

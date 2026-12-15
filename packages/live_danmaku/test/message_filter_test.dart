@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:live_core/live_core.dart';
 import 'package:live_danmaku/live_danmaku.dart';
 import 'package:test/test.dart';
@@ -238,16 +235,8 @@ void main() {
       expect(filter.accepts(paid), isTrue);
     });
 
-    test("S13-live: Douyu's 125 recorded dgb all pass (each hit of a combo has the same text)", () {
-      final frames = [
-        for (final line in File('../../fixtures/douyu/danmaku/S13-live/frames.jsonl').readAsLinesSync())
-          if (jsonDecode(line) case {'dir': 'in', 'b64': final String b64}) base64Decode(b64),
-      ];
-      final gifts = [
-        for (final frame in frames)
-          ...DouyuDanmakuProtocol.decode(frame, roomId: '9999').where((m) => m.type == LiveMessageType.gift),
-      ];
-      expect(gifts, hasLength(125));
+    test('125 combo hits with the same text all pass (only the hits tell them apart)', () {
+      final gifts = [for (var hit = 1; hit <= 125; hit++) _gift('小心心', comboTotal: hit)];
       final filter = DanmakuMessageFilter(clock: () => DateTime(2026, 10, 9, 12));
       expect(
         gifts.where(filter.accepts),

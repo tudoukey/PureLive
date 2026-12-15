@@ -76,9 +76,8 @@
         <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
-      <!-- "Open with": playlists and guides (ShareIntakePlugin, F.0a). 3.x
-           listed only audio/x-mpegurl; the other playlist and guide types
-           are the ones the share filters below take. -->
+      <!-- "Open with": the app's own schemes and shared links
+           (ShareIntakePlugin, F.0a). -->
       <intent-filter>
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />
@@ -87,48 +86,15 @@
         <data android:scheme="swipeworld" />
         <!-- Pre-rename scheme, kept so old share links still open the app. -->
         <data android:scheme="purelive" />
-        <data android:scheme="file" />
-        <data android:scheme="content" />
-        <data android:mimeType="audio/x-mpegurl" />
-        <data android:mimeType="audio/mpegurl" />
-        <data android:mimeType="application/x-mpegurl" />
-        <data android:mimeType="application/vnd.apple.mpegurl" />
-        <data android:mimeType="application/xml" />
-        <data android:mimeType="text/xml" />
-        <data android:mimeType="application/gzip" />
-        <data android:mimeType="application/x-gzip" />
-        <data android:mimeType="application/json" />
       </intent-filter>
-      <!-- Shared links, share codes, playlists and guides (ShareIntakePlugin, F.0a). -->
+      <!-- Shared links and share codes (ShareIntakePlugin, F.0a). -->
       <intent-filter>
         <action android:name="android.intent.action.SEND" />
         <category android:name="android.intent.category.DEFAULT" />
         <data android:mimeType="text/plain" />
-        <data android:mimeType="application/x-mpegURL" />
-        <data android:mimeType="application/vnd.apple.mpegurl" />
-        <data android:mimeType="application/xml" />
-        <data android:mimeType="text/xml" />
-        <data android:mimeType="application/json" />
-        <data android:mimeType="application/gzip" />
-        <data android:mimeType="application/octet-stream" />
-      </intent-filter>
-      <intent-filter>
-        <action android:name="android.intent.action.SEND_MULTIPLE" />
-        <category android:name="android.intent.category.DEFAULT" />
-        <data android:mimeType="text/plain" />
-        <data android:mimeType="application/x-mpegURL" />
-        <data android:mimeType="application/vnd.apple.mpegurl" />
-        <data android:mimeType="application/xml" />
-        <data android:mimeType="text/xml" />
-        <data android:mimeType="application/json" />
-        <data android:mimeType="application/gzip" />
-        <data android:mimeType="application/octet-stream" />
       </intent-filter>
       <meta-data android:name="android.app.shortcuts" android:resource="@xml/share_targets" />
     </activity>
-    <!-- Finite anonymous jobs use a distinct process and independent WebView data. -->
-    <service android:name=".XiaohongshuVisitorService" android:exported="false"
-      android:process=":swipeworld_xhs_guest" android:stopWithTask="true" />
     <meta-data android:name="flutterEmbedding" android:value="2" />
     <!-- The live room's media notification (audio_service, 3.x; M13.14). -->
     <service android:name="com.ryanheise.audioservice.AudioService"

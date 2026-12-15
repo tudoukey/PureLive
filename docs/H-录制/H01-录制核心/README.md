@@ -9,7 +9,7 @@
 
 ## 现状：做到哪、怎么工作的
 
-- 用户看得到的：点录制后卡片“准备中” → 收到第一批数据变“录制中”（计时、大小、码率、第几段）→ 停止后“正在整理文件 42%”→“已保存”。CDN 断开（EOF）时静默变“重连中 · 第 N 次”，2 秒后用新地址开新的尝试；每次尝试是一个单独的目录和 MP4（`<根>/<平台>/<主播>/<yyyy-MM-dd>/<HH-mm-ss>/<yyyyMMdd_HHmmss_SSS>.mp4`），开了“同时录制弹幕”旁边有同名 `.xml`。会切断连接的租期（斗鱼 FLV、CHZZK、PandaTV 的 HLS）在中继里续签，不新开尝试。
+- 用户看得到的：点录制后卡片“准备中” → 收到第一批数据变“录制中”（计时、大小、码率、第几段）→ 停止后“正在整理文件 42%”→“已保存”。CDN 断开（EOF）时静默变“重连中 · 第 N 次”，2 秒后用新地址开新的尝试；每次尝试是一个单独的目录和 MP4（`<根>/<平台>/<主播>/<yyyy-MM-dd>/<HH-mm-ss>/<yyyyMMdd_HHmmss_SSS>.mp4`），开了“同时录制弹幕”旁边有同名 `.xml`。会切断连接的租期在中继里续签，不新开尝试。
 - 内部怎么走：
 
 ```text
@@ -32,7 +32,7 @@ Recorder.startTask → _start → RecordScheduler.enqueue → _run（recorder.da
 | `packages/live_record/lib/live_record.dart` | 导出下面 16 个文件 |
 | `lib/src/task.dart`（647 行） | `RecordStatus`（9 种，值顺序是 3.x 存的下标，`order` 是录制中心“全部”的排序）、`RecordTask`（3.x `LiveRecordTask`，可变；`beginNewRecording` 清会话、`beginNewAttempt` 只换尝试、`queuePendingAttempt`/`removePendingAttempt`、`markFailure`、`toJson` 不写签名地址）、`PendingRecordingAttempt`（目录 + 前缀 + 损坏标记）、`recordingPrefixOf` |
 | `lib/src/resolver.dart`（431） | `RecordStreamResolver.resolve`：严格的房间详情 → 清晰度按平台排序、把最接近“默认清晰度”的一档放最前 → 只解析需要的那一档；续签同线路，失败换线路再换清晰度；`servedQuality` 按平台实际返回的编号命名（H01.3）；`RecordStreamException` 九种类型（`notLive`、`restricted`……）和是否可重试 |
-| `lib/src/input.dart`（141） | `RecordInputOpener.open`：HTTP(S) 的 FLV、HLS 一律套 `live_media` 的 `LoopbackRelay`（HLS 打开 `HlsPrefetchOptions`），会切断连接的租期在中继里续签，配方（Bigo、FC2、niconico）每次录制各开各的授权，其他协议直连并带请求头和代理 |
+| `lib/src/input.dart`（141） | `RecordInputOpener.open`：HTTP(S) 的 FLV、HLS 一律套 `live_media` 的 `LoopbackRelay`（HLS 打开 `HlsPrefetchOptions`），会切断连接的租期在中继里续签，配方每次录制各开各的授权，其他协议直连并带请求头和代理 |
 | `lib/src/ffmpeg.dart`（370） | 注入接口 `FfmpegRunner`/`FfmpegExecution`/`FfmpegStatistics`；`FfmpegCommand.record`（`-f segment`、`-segment_list` CSV、`flush_packets=1:…:output_ts_offset=1.4`、只对网络错误和 5xx 重连）和 `merge`（`-xerror`、`+faststart`）；`classifyFfmpegFailure`（`FfmpegFailureKind` 13 种）；`FfmpegMediaIntegrity`；`normalizeLiveRecordedSeconds` |
 | `lib/src/capture.dart`（331） | `RecordCapture`：一次 FFmpeg 会话的密封事件；返回 0 或 EOF 当作 CDN 断开（`unexpectedEof`，静默、可重试）；`refreshesSignedStream`（:103-106）把 `leaseRefresh`、`unexpectedEof`、`httpAccess` 都算“换新地址能好”；停止先关输入、5 秒没排空再取消；日志留最后 120 行并脱敏；HLS 漏段标“有缺口” |
 | `lib/src/segments.dart`（184） | `SegmentClock`：clock-v1 日志校验（每段一行、名字按序、起点从 0 严格递增，任何不符都报错，:19-46）和 concat 清单；`legacyConcatManifest`（3.x 旧分段）；`selectAttemptSegments`（只选本次前缀）；`SegmentReservation`（同一前缀只允许一个写入者） |
@@ -71,7 +71,6 @@ Recorder.startTask → _start → RecordScheduler.enqueue → _run（recorder.da
 | 重试用完转“等待开播”时不合并已录的尝试 | `recorder.dart:906-914` | 下播后看不到 MP4，要等下一场结束或手动停止 | H01.5 阶段 1 |
 | 平台说“未开播”时转“等待开播”也不合并；下一场由检测开始时不清待合并，几场的尝试要等用户停止才一起合成 | `recorder.dart:495-501`；3.x `recorder_controller.dart:962-967` 同 | 开着开播自动录的任务一直拿不到 MP4 | H01.5 c3b（2026-10-07 写任务书时发现） |
 | `_doFinalize` 的同步前缀里调 `_endSession`（重试用完且下播就结束）时，`rt.finalizing` 先被它填上、又被 `??=` 覆盖、随即清空，合并期间录制器以为没在整理文件 | `recorder.dart:703-710`、`:726-732`、`:906-909` | 合并期间“开始录制”“停止”“检测”不会等合并结束 | H01.5 c3（统一由 `_doFinalize` 自己 `await` 合并） |
-| 六间房的录制详情不带弹幕参数 | `packages/live_core/lib/src/sites/sixroom/sixroom_site.dart:416` | 不影响录制弹幕（`recordChatConnector` 用进房详情，`apps/swipe_world/lib/app/recording.dart:51`）；影响多画面的六间房格子（N 组） | 本子分类不用改，见[组说明](../README.md)“风险和注意” |
 | 一个 0 字节分段让这次尝试合并失败；失败的尝试留在 `pendingAttempts`，之后每一场结束都再失败一次 | `merge.dart:88-90`、`:105-107`；`recorder.dart:864-879`；`task.dart:418-426`（新会话不清待合并） | 那一段录像不出 MP4，任务一直标“文件合并”失败 | H01.5 阶段 2 |
 | 合并失败的说明是英文 | `recorder.dart:887-894`（`'Joining the recording failed'`）、`features/recorder/recorder_texts.dart:72-90`（`merge` 阶段没有本地化说明） | 卡片写“最近失败（文件合并）：Joining the recording failed” | H01.5 阶段 2 |
 | 每次失败的尝试都留下一个目录（目录在开输入之前就建了） | `recorder.dart:418-428` | 重试多时录制目录里一堆空文件夹 | H01.5 阶段 2 |
@@ -113,8 +112,7 @@ Recorder.startTask → _start → RecordScheduler.enqueue → _run（recorder.da
 | H01.3 | 合并进度：录制中心和录制面板显示合成 MP4 的进度 | 功能 | 完成 | 2026-10-02 | d145aa930 | [设计或说明](H01.3-合并进度/README.md)、[记录](H01.3-合并进度/record.md) |
 | H01.4 | 录制的 4 项真机验证：划掉应用后继续录、所有文件访问权限、同时录弹幕 XML、HLS 预取 | 验证 | 完成 | 2026-10-15 | — | [设计或说明](H01.4-录制余项/README.md)、[任务书](H01.4-录制余项/brief.md)、[真机验证](H01.4-录制余项/verify.md) |
 | H01.5 | 主播下播后不再无限快速重试；正常下播后合并已录分段（开播自动录拿不到 MP4）；合并时跳过 0 字节分段，有一段有效就能合并 | 功能 | 完成 | 2026-10-08 | b2b62a1f7 | [设计或说明](H01.5-主播下播后不再无限快速重试/README.md)、[任务书](H01.5-主播下播后不再无限快速重试/brief.md)、[记录](H01.5-主播下播后不再无限快速重试/record.md) |
-| H01.6 | YY 等 HLS 直播每两秒报一次音频“Packet corrupt”，录制被当成损坏、一直拿不到 MP4 | 功能 | 完成 | 2026-10-08 | — | [设计或说明](H01.6-HLS音频丢包被当成录制损坏/README.md)、[任务书](H01.6-HLS音频丢包被当成录制损坏/brief.md)、[记录](H01.6-HLS音频丢包被当成录制损坏/record.md) |
-| H01.7 | 录映客默认录的是 HEVC 的“原画”，不看“优先 H.264” | 功能 | 完成 | 2026-10-08 | — | [设计或说明](H01.7-映客录制默认录HEVC/README.md)、[任务书](H01.7-映客录制默认录HEVC/brief.md)、[记录](H01.7-映客录制默认录HEVC/record.md) |
+| H01.6 | HLS 直播每两秒报一次音频“Packet corrupt”，录制被当成损坏、一直拿不到 MP4 | 功能 | 完成 | 2026-10-08 | — | [设计或说明](H01.6-HLS音频丢包被当成录制损坏/README.md)、[任务书](H01.6-HLS音频丢包被当成录制损坏/brief.md)、[记录](H01.6-HLS音频丢包被当成录制损坏/record.md) |
 | H01.8 | 录制的弹幕 XML 带礼物（新开关，默认关） | 功能 | 完成 | 2026-10-09 | — | [设计或说明](H01.8-弹幕XML带礼物/README.md)、[任务书](H01.8-弹幕XML带礼物/brief.md)、[记录](H01.8-弹幕XML带礼物/record.md)、[真机验证](H01.8-弹幕XML带礼物/verify.md) |
 | H01.9 | 录制存储失败停止重连 | 功能 | 待真机 | 2026-10-27 | bf25cffced2050d27bb3db85aa0d62c47fbfd7ee | [设计或说明](H01.9-录制存储失败停止重连/README.md)、[任务书](H01.9-录制存储失败停止重连/brief.md)、[记录](H01.9-录制存储失败停止重连/record.md)、[真机验证](H01.9-录制存储失败停止重连/verify.md)、[合并审查](H01.9-录制存储失败停止重连/review.md) |
 

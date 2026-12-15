@@ -960,18 +960,9 @@ void main() {
     expect(find.text('打开直播间'), findsNothing);
     // Windows adds "在新窗口打开" at the end of the second group; the local
     // interaction is the third group only while it is on (U.2k).
-    expect(roomMenuGroups(iptv: false, newWindow: true, cast: false)[1].last, RoomMenuEntry.newWindow);
-    expect(roomMenuGroups(iptv: false, newWindow: false, cast: true)[2], isEmpty);
-    expect(roomMenuGroups(iptv: false, newWindow: false, cast: true, local: true)[2], [RoomMenuEntry.localInteraction]);
-    expect(roomMenuGroups(iptv: true, newWindow: false, cast: true)[1], [
-      RoomMenuEntry.cast,
-      RoomMenuEntry.streamLink,
-      RoomMenuEntry.playbackInfo,
-    ]);
-    expect(roomMenuGroups(iptv: true, newWindow: false, cast: false)[1], [
-      RoomMenuEntry.streamLink,
-      RoomMenuEntry.playbackInfo,
-    ]);
+    expect(roomMenuGroups(newWindow: true, cast: false)[1].last, RoomMenuEntry.newWindow);
+    expect(roomMenuGroups(newWindow: false, cast: true)[2], isEmpty);
+    expect(roomMenuGroups(newWindow: false, cast: true, local: true)[2], [RoomMenuEntry.localInteraction]);
     await _close(tester, room);
   });
 
@@ -1146,12 +1137,12 @@ void main() {
         ['原画', '流畅'],
       );
       expect(recordDefaultQuality(const [], '超清'), '超清');
-      const inke = [
+      const flvFirst = [
         LivePlayQuality(quality: 'FLV', id: 'flv', codec: 'avc'),
         LivePlayQuality(quality: '原画', id: 'original', sort: 1, codec: 'hevc'),
       ];
-      expect(recordDefaultQuality(inke, '原画'), '原画');
-      expect(recordDefaultQuality(inke, '原画', codec: VideoCodecs.h264), 'FLV', reason: 'H01.7');
+      expect(recordDefaultQuality(flvFirst, '原画'), '原画');
+      expect(recordDefaultQuality(flvFirst, '原画', codec: VideoCodecs.h264), 'FLV', reason: 'H01.7');
       expect(recordSegmentNumber(754, 300), 3);
       expect(recordSegmentCount(754, 300), 3);
       expect(recordClockText(const Duration(minutes: 12, seconds: 34)), '00:12:34');

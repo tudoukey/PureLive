@@ -7,11 +7,8 @@ import 'package:meta/meta.dart';
 /// (3.x `UnifiedEmojiModel`): the text that stands for it in a message and
 /// its image.
 ///
-/// 3.x reads four platforms' lists: Bilibili, Douyin, Douyu and Huya.
-/// Kuaishou's list (keyed by the code like Bilibili's, with `url` and
-/// `local_file`) is read too since M13.16; 3.x bundled it without reading
-/// it. Xiaohongshu's R/H codes use the same shape. Other platforms (CC has a list file too, but no chat here) give
-/// emoticons without keys or files, so none of them is shown.
+/// 3.x reads two platforms' lists: Bilibili and Douyin. Other platforms
+/// give emoticons without keys or files, so none of them is shown.
 @immutable
 final class DanmakuEmoji {
   /// Creates an emoticon.
@@ -24,7 +21,7 @@ final class DanmakuEmoji {
   });
 
   /// One entry of [platform]'s list; [fallbackKey] is the entry's key when
-  /// the list is a JSON object (Bilibili, Douyu), empty for a JSON array.
+  /// the list is a JSON object (Bilibili), empty for a JSON array.
   factory fromPlatform(Map<String, dynamic> json, String platform, String fallbackKey) {
     String text(Object? value) => value is String ? value : '';
     switch (platform) {
@@ -42,40 +39,6 @@ final class DanmakuEmoji {
           primaryKey: key,
           text: key,
           url: urls.isEmpty ? '' : urls.first.toString(),
-          localFile: text(json['local_file']),
-        );
-      case SiteIds.kuaishou:
-      case SiteIds.xiaohongshu:
-        return DanmakuEmoji(
-          primaryKey: fallbackKey,
-          text: fallbackKey,
-          url: text(json['url']),
-          localFile: text(json['local_file']),
-        );
-      case SiteIds.douyu:
-        final key = fallbackKey.startsWith('[') && fallbackKey.endsWith(']') ? fallbackKey : '[$fallbackKey]';
-        return DanmakuEmoji(
-          primaryKey: key,
-          text: key,
-          url: text(json['img_url']),
-          localFile: text(json['local_file']),
-        );
-      case SiteIds.huya:
-        final key = text(json['sName']);
-        final escape = text(json['sEscape']);
-        final flexible = text(json['sFlexiUrl']);
-        return DanmakuEmoji(
-          primaryKey: key,
-          secondaryKey: escape.isEmpty ? null : escape,
-          text: key,
-          url: flexible.isNotEmpty ? flexible : text(json['sUrl']),
-          localFile: text(json['local_file']),
-        );
-      case SiteIds.soop:
-        return DanmakuEmoji(
-          primaryKey: fallbackKey,
-          text: fallbackKey,
-          url: text(json['url']),
           localFile: text(json['local_file']),
         );
       default:
@@ -101,7 +64,7 @@ final class DanmakuEmoji {
   /// The text that stands for the emoticon (`[dog]`, `[微笑]`).
   final String primaryKey;
 
-  /// Another text for it (Huya's escape code such as `/{66`), or null.
+  /// Another text for it (an escape code), or null.
   final String? secondaryKey;
 
   /// Display text; the same as [primaryKey].

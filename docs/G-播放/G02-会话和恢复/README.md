@@ -16,7 +16,7 @@
 
 ## 现状：做到哪、怎么工作的
 
-- 用户看得到的：进直播间先“正在连接直播流…”，出画面后是播放中；网络抖一下（缓冲）只转圈；流断了（出错、12 秒缓冲不结束、5 秒意外暂停不恢复、Windows 10 秒没画面）时画面上写“正在重连（第 N 次）”并自动恢复，恢复不了才出“播放已中断”和重试按钮；平台说下播、要登录、地区限制时立即说原因、不乱换线；用户暂停后不会被自动继续；回放（虎牙、微博、百度）播完是“已结束”可拖动，不当失败；关掉直播间 45 秒内进下一个房间不用重建播放器。
+- 用户看得到的：进直播间先“正在连接直播流…”，出画面后是播放中；网络抖一下（缓冲）只转圈；流断了（出错、12 秒缓冲不结束、5 秒意外暂停不恢复、Windows 10 秒没画面）时画面上写“正在重连（第 N 次）”并自动恢复，恢复不了才出“播放已中断”和重试按钮；平台说下播、要登录、地区限制时立即说原因、不乱换线；用户暂停后不会被自动继续；回放播完是“已结束”可拖动，不当失败；关掉直播间 45 秒内进下一个房间不用重建播放器。
 - 内部怎么工作：
   1. `open(PlaybackRequest(site:, plan:, refresh:, audioOnly:, volume:))`（`session.dart:195-231`）：开一代（`_begin` `:396`，取消上一代所有定时器）、重置线路和解码回退、发 `opening`，第一次打开时才建引擎（`_engineNow` `:406`）。
   2. `_openSource`（`:444-538`）：`SourceEventFence.begin` 开一代事件；经 `PlaybackTransport` 让 `MediaOpener` 开输入、`engine.open` 加载（整体 18 秒期限 `sourceOpen`，超时报 `source_open_timeout`）；成功后按引擎的标志定状态（`_settle` `:591`），安排租期预取（`_schedulePrefetch` `:795`）。打开期间的引擎错误先压住，出画面或进入播放就作废（`_openingError`，3.x 的打开诊断）。
@@ -28,7 +28,7 @@
 - 应用怎么用：直播间 `room_controller.dart:503-513` 打开，刷新回调是 `_refreshPlan`（`:546`，调平台的 `resolvePlayUrlsForRecovery`）；`ReconnectWatch`（`features/live_play/logic/reconnect_watch.dart:16`）只在 `state.recovering` 且缓冲或打开中时说“正在重连”（B02）；`PlayerStandby`（`player_standby.dart:15`）在关闭直播间时收下停好的会话，下一个房间引擎配置一样就接着用（C02.1）；多画面每格一个会话、共用一个 `MediaOpener`（`multiview_controller.dart`）；后台策略看不见画面时调 `setPresentationVisible(false)` 关掉画面看门狗（`session.dart:324`）。
 - 完成度（和 3.x 对照）：
   - 一致：恢复顺序、预算、各个时限、去重、排队；刷新回来同一地址也重开；不切断的租期只预取；用户暂停不被看门狗恢复；缓冲看门狗不被重复通知重置；音频解码错误不走软解；停止后 45 秒释放。
-  - 确认过的改动：会话不是全局单例、不管界面（G02.1 有意差异 6）；刷新回调返回 `PlaybackPlan`；删掉 Windows 虎牙热备切换；“首帧就绪”时限不移植（3.x 默认 0）；会话说出恢复次数（B02，`50143b27e`）；创建中被释放、重叠的停止不误释放（`47721f9f5`、`2f4aed12b`）。
+  - 确认过的改动：会话不是全局单例、不管界面（G02.1 有意差异 6）；刷新回调返回 `PlaybackPlan`；删掉 Windows 热备切换；“首帧就绪”时限不移植（3.x 默认 0）；会话说出恢复次数（B02，`50143b27e`）；创建中被释放、重叠的停止不误释放（`47721f9f5`、`2f4aed12b`）。
   - 还缺：缓冲状态不和画面、位置对账（G02.2）；Android 没有画面停住检测；恢复原因不进日志（G02.2 c4）。
 
 ## 代码地图
@@ -41,7 +41,7 @@
 | `packages/live_player/lib/src/mpv_engine.dart`（283） | 事件来源：`_bind`（`:106-154`）把 media_kit 的 `playing`、`buffering`、`completed`、`videoParams`、`position` 转成事件，Windows 的 `frameRevision` 转成 `EngineFrame`；`open` 末尾补发当前的缓冲和播放标志（`:186-191`） |
 | `packages/live_player/lib/src/video_view.dart`（141）、`screen_wake.dart`（45） | `LiveVideoView`（`:21`，没有引擎时黑底，`keepScreenOn` 只在播放或缓冲时）、`ScreenWake`（全应用一个常亮计数，O05.1） |
 | `third_party/media_kit/lib/src/player/native/player/real.dart` | `buffering` 标志的真正来源：`START_FILE` 置真（`:1374-1388`）、`core-idle`（`:1402-1420`，打开后第一个为真的通知被 `isBufferingStateChangeAllowed` 吞掉，`:240`）、`paused-for-cache`（`:1421-1427`）；打开时先清成假（`:270-285`） |
-| `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`（1064） | `_openQuality`（`:462-513`，`session.open`）、`_plan`（`:515`）、`_refreshPlan`（`:546`）、`_volume`（`:551`）、网络电视点播（`:693`） |
+| `apps/swipe_world/lib/features/live_play/logic/room_controller.dart`（1064） | `_openQuality`（`:462-513`，`session.open`）、`_plan`（`:515`）、`_refreshPlan`（`:546`）、`_volume`（`:551`） |
 | `apps/swipe_world/lib/features/live_play/logic/reconnect_watch.dart`（49） | `ReconnectWatch`（`:16`）：“正在重连（第 N 次）”只看 `state.recovering` |
 | `apps/swipe_world/lib/features/live_play/logic/player_standby.dart`（63） | `PlayerStandby`（`:15`）、`playerStandbyProvider`：关闭的直播间留下会话给下一个房间 |
 | `apps/swipe_world/lib/app/services.dart:78` | `newPlaybackSession({config})`：应用建会话（共用 `MediaOpener`） |
@@ -57,7 +57,7 @@
 
 ## 3.x 基线
 
-- `git show v3.2.11:lib/player/core/player_manager.dart`（5028 行，其中约 1800 行是会话和恢复）：时限 `:297-306`（打开 18 秒等）；缓冲看门狗 `_scheduleBufferingStallRecovery`（`:2610-2638`，“Playing/paused notifications do not prove media arrived”，一次缓冲一个期限）；画面停住 `video_frame_stall_timeout`（`:2538`）；恢复入口和错误代码到恢复类型的对照（`:2595-2596`、`:3847-3848`）；打开成功后按适配器真实状态补发（`:1920-1938`）；Windows 虎牙热备切换（`:216-226`、`:4170-4230`、`:4582-4597`，4.x 删除）。
+- `git show v3.2.11:lib/player/core/player_manager.dart`（5028 行，其中约 1800 行是会话和恢复）：时限 `:297-306`（打开 18 秒等）；缓冲看门狗 `_scheduleBufferingStallRecovery`（`:2610-2638`，“Playing/paused notifications do not prove media arrived”，一次缓冲一个期限）；画面停住 `video_frame_stall_timeout`（`:2538`）；恢复入口和错误代码到恢复类型的对照（`:2595-2596`、`:3847-3848`）；打开成功后按适配器真实状态补发（`:1920-1938`）；Windows 热备切换（`:216-226`、`:4170-4230`、`:4582-4597`，4.x 删除）。
 - `lib/player/global_player_service.dart:16`：全局单例（4.x 改成应用持有、每个播放器一个会话）。
 - 必须保留的行为（[specs/UI.md](../../specs/UI.md) 附录 A 和 G02.1 记录“保留的 v3 行为”）：用户暂停不被自动继续；直播的意外暂停先让引擎播放再算失败；刷新第一次同一线路、第二次换线；不切断的租期不替换正在播的连接。
 

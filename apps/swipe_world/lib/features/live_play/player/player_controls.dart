@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:live_core/live_core.dart';
 import 'package:live_player/live_player.dart';
 import 'package:live_store/live_store.dart';
 import 'package:live_ui/live_ui.dart';
@@ -13,7 +12,6 @@ import 'package:swipe_world/features/live_play/buttons/record_button.dart';
 import 'package:swipe_world/features/live_play/buttons/room_menu_button.dart';
 import 'package:swipe_world/features/live_play/buttons/stream_menu.dart';
 import 'package:swipe_world/features/live_play/danmaku/danmaku_settings_panel.dart';
-import 'package:swipe_world/features/live_play/dialogs/iptv_guide.dart';
 import 'package:swipe_world/features/live_play/dialogs/player_dialogs.dart';
 import 'package:swipe_world/features/live_play/dialogs/stream_dialogs.dart';
 import 'package:swipe_world/features/live_play/layout/room_info_bar.dart';
@@ -279,11 +277,10 @@ class VideoIconButton extends StatelessWidget {
 
 /// The bars along the top of the picture (3.x `TopActionBar`):
 ///
-/// - inline (U.2a change 2): the recording mark, the room's title (and the
-///   IPTV programme), the guide, then audio only, cast and
-///   picture-in-picture;
+/// - inline (U.2a change 2): the recording mark, the room's title, then
+///   audio only, cast and picture-in-picture;
 /// - landscape (U.2c): back, the clock and battery (every platform, change
-///   4), the title, the guide, switch room (no dark disc, change 5), audio,
+///   4), the title, switch room (no dark disc, change 5), audio,
 ///   cast, picture-in-picture, then record and the menu (change 2);
 /// - portrait fullscreen (U.2b change 6): back, the title, follow, record and
 ///   the menu; under them the clock and battery, switch room, audio, cast and
@@ -307,7 +304,6 @@ class PlayerTopBar extends ConsumerWidget {
         actions.platform.mobile &&
         MediaQuery.orientationOf(context) == Orientation.portrait &&
         MediaQuery.navigationModeOf(context) != NavigationMode.directional &&
-        actions.controller.site.id != SiteIds.iptv &&
         actions.onTitle == null;
     final Widget content = switch (arrangement) {
       ControlsArrangement.inline => SizedBox(
@@ -375,7 +371,7 @@ class PlayerTopBar extends ConsumerWidget {
             child: Row(
               children: [
                 _back(context),
-                Expanded(child: _VideoTitle(controller: actions.controller, programme: false)),
+                Expanded(child: _VideoTitle(controller: actions.controller)),
                 _follow(context),
                 ..._roomActions(
                   landscape: false,
@@ -442,10 +438,9 @@ class PlayerTopBar extends ConsumerWidget {
   /// (U.2m c12).
   List<Widget> _roomActions({required bool landscape, bool time = false, bool compact = false}) {
     final controller = actions.controller;
-    final iptv = controller.site.id == SiteIds.iptv;
     final onBars = menuEntriesOnBars(landscape: landscape, cast: castSupported(actions.platform.platform));
     return [
-      if (!iptv && !compact)
+      if (!compact)
         ListenableSelector<String>(
           listenable: controller,
           selector: () => controller.room.identityKey,
@@ -471,13 +466,6 @@ class PlayerTopBar extends ConsumerWidget {
   List<Widget> _trailing(BuildContext context, {required bool switchRoom}) {
     final controller = actions.controller;
     return [
-      if (controller.site.id == SiteIds.iptv)
-        VideoIconButton(
-          key: const ValueKey('live-play-guide'),
-          tooltip: i18n('view_schedule'),
-          onPressed: () => unawaited(showIptvGuide(context, controller)),
-          icon: const Icon(AppIcons.iptvGuide),
-        ),
       if (switchRoom)
         VideoIconButton(
           key: const ValueKey('live-play-switch-room'),
@@ -575,56 +563,31 @@ class _RecordingMark extends StatelessWidget {
   );
 }
 
-/// The room's title on the picture (16, semi-bold, white) and, unless
-/// [programme] is false, the IPTV programme under it.
+/// The room's title on the picture (16, semi-bold, white).
 class _VideoTitle extends StatelessWidget {
-  const new({required this.controller, this.programme = true});
+  const new({required this.controller});
 
   final LiveRoomController controller;
-  final bool programme;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ListenableSelector<(String, String)>(
+    return ListenableSelector<String>(
       listenable: controller,
-      selector: () {
-        final room = controller.room;
-        return (roomLabel(room), controller.catchup?.title ?? room.currentProgramme?.trim() ?? '');
-      },
-      builder: (context, value, _) {
-        final (title, now) = value;
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                key: const ValueKey('live-play-video-title'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium?.emphasis.copyWith(
-                  color: OnVideoColors.foreground,
-                  shadows: OnVideoColors.shadows,
-                ),
-              ),
-              if (programme && now.isNotEmpty)
-                Text(
-                  // U.2g c18: "正在回看: 节目名" while a programme is replayed.
-                  '${i18n(controller.catchup == null ? 'now_playing' : 'live_play_guide_replaying_now')}: $now',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: OnVideoColors.secondary,
-                    shadows: OnVideoColors.shadows,
-                  ),
-                ),
-            ],
+      selector: () => roomLabel(controller.room),
+      builder: (context, title, _) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Text(
+          title,
+          key: const ValueKey('live-play-video-title'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.titleMedium?.emphasis.copyWith(
+            color: OnVideoColors.foreground,
+            shadows: OnVideoColors.shadows,
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

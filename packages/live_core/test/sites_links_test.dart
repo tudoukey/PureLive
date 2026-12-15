@@ -67,32 +67,32 @@ final class _Bilibili extends LiveSite with LiveSiteLinks {
   }
 }
 
-/// Huya-like: `huya.com/<name>`.
-final class _Huya extends LiveSite with LiveSiteLinks {
+/// Twitch-like: `twitch.tv/<name>`.
+final class _Twitch extends LiveSite with LiveSiteLinks {
   @override
-  String get id => 'huya';
+  String get id => 'twitch';
 
   @override
-  String get name => '虎牙';
+  String get name => 'Twitch';
 
   @override
   String? roomIdFromUrl(String url) {
     final uri = Uri.parse(url);
-    return RoomPaths.hostIs(uri.host, 'huya.com') ? RoomPaths.firstSegment(uri, RegExp(r'^[a-zA-Z0-9_-]+$')) : null;
+    return RoomPaths.hostIs(uri.host, 'twitch.tv') ? RoomPaths.firstSegment(uri, RegExp(r'^[a-zA-Z0-9_-]+$')) : null;
   }
 }
 
-/// Xiaohongshu-like: rooms in app deep links of share texts.
-final class _Xiaohongshu extends LiveSite with LiveSiteLinks {
+/// Rooms in app deep links of share texts.
+final class _DeepLink extends LiveSite with LiveSiteLinks {
   @override
-  String get id => 'xiaohongshu';
+  String get id => 'youtube';
 
   @override
-  String get name => '小红书';
+  String get name => 'YouTube';
 
   @override
   Iterable<String> roomIdsInShareText(String text) sync* {
-    for (final match in RegExp(r'xhsdiscover://live_audience\?room_id=(\d+)').allMatches(text)) {
+    for (final match in RegExp(r'appdiscover://live_audience\?room_id=(\d+)').allMatches(text)) {
       yield match.group(1)!;
     }
   }
@@ -101,14 +101,14 @@ final class _Xiaohongshu extends LiveSite with LiveSiteLinks {
 /// A site without link abilities.
 final class _Plain extends LiveSite {
   @override
-  String get id => 'cc';
+  String get id => 'missevan';
 
   @override
-  String get name => '网易CC';
+  String get name => 'Missevan';
 }
 
 SiteRegistry _registry() =>
-    SiteRegistry({'bilibili': _Bilibili.new, 'huya': _Huya.new, 'xiaohongshu': _Xiaohongshu.new, 'cc': _Plain.new});
+    SiteRegistry({'bilibili': _Bilibili.new, 'twitch': _Twitch.new, 'youtube': _DeepLink.new, 'missevan': _Plain.new});
 
 void main() {
   test('issue246: literal Douyin room names keep terminal dots and signed spelling', () async {
@@ -127,23 +127,21 @@ void main() {
   });
 
   group('SiteIds', () {
-    test('35 supported platforms in 3.x order (Kick back after CHZZK), IPTV last; retired ones are separate', () {
-      expect(SiteIds.supported, hasLength(35));
-      expect(SiteIds.supported.take(5), ['bilibili', 'douyu', 'huya', 'douyin', 'kuaishou']);
-      expect(SiteIds.supported.last, 'iptv');
-      expect(SiteIds.supported.toSet(), hasLength(35));
-      expect(SiteIds.supported.skipWhile((id) => id != 'chzzk').take(2), ['chzzk', 'kick']);
+    test('the supported platforms in display order; retired ones are separate', () {
+      expect(SiteIds.supported, ['bilibili', 'douyin', 'twitch', 'missevan', 'youtube']);
       expect(SiteIds.supported.toSet().intersection(SiteIds.retired), isEmpty);
-      expect(SiteIds.isSupported(' Douyu '), isTrue);
-      expect(SiteIds.isSupported('kick'), isTrue);
+      expect(SiteIds.isSupported(' Bilibili '), isTrue);
       expect(SiteIds.isSupported('huajiao'), isFalse);
       expect(SiteIds.isRetired('HUAJIAO'), isTrue);
-      expect(SiteIds.isRetired('kick'), isFalse);
+      // An unknown stored platform id is neither supported nor retired.
+      expect(SiteIds.isSupported('unknown-platform'), isFalse);
+      expect(SiteIds.isRetired('unknown-platform'), isFalse);
+      expect(SiteIds.isRetiredLink('https://unknown-platform.example/1'), isFalse);
     });
 
     test('retired links are recognised by host and subdomain', () {
       expect(SiteIds.isRetiredLink('看这个 https://rumble.com/xqc 好看'), isTrue);
-      expect(SiteIds.isRetiredLink('https://kick.com/xqc'), isFalse);
+      expect(SiteIds.isRetiredLink('https://example.com/xqc'), isFalse);
       expect(SiteIds.isRetiredLink('https://www.huajiao.com/l/1'), isTrue);
       expect(SiteIds.isRetiredLink('https://notrumble.com/x'), isFalse);
       expect(SiteIds.isRetiredLink('https://live.bilibili.com/1'), isFalse);
@@ -154,26 +152,26 @@ void main() {
     test('one adapter per platform, created on first use and kept', () {
       var built = 0;
       final registry = SiteRegistry({
-        'huya': () {
+        'twitch': () {
           built++;
-          return _Huya();
+          return _Twitch();
         },
         'bilibili': _Bilibili.new,
       });
       expect(built, 0);
-      final first = registry.of(' HUYA ');
-      expect(identical(first, registry.of('huya')), isTrue);
+      final first = registry.of(' TWITCH ');
+      expect(identical(first, registry.of('twitch')), isTrue);
       expect(built, 1);
-      expect(registry.ids, ['bilibili', 'huya'], reason: 'display order, not map order');
-      expect(registry.maybeOf('douyu'), isNull);
-      expect(() => registry.of('douyu'), throwsArgumentError);
+      expect(registry.ids, ['bilibili', 'twitch'], reason: 'display order, not map order');
+      expect(registry.maybeOf('unknown-platform'), isNull);
+      expect(() => registry.of('unknown-platform'), throwsArgumentError);
     });
 
     test('the saved platform list keeps its order without duplicates or unknown ids', () {
-      expect(_registry().availableIds(['huya', ' Bilibili ', 'huya', 'huajiao', 'douyu', 'cc']), [
-        'huya',
+      expect(_registry().availableIds(['twitch', ' Bilibili ', 'twitch', 'huajiao', 'unknown-platform', 'missevan']), [
+        'twitch',
         'bilibili',
-        'cc',
+        'missevan',
       ]);
     });
   });
@@ -200,7 +198,7 @@ void main() {
         LinkParser.sharedHttpUrls('看看 live.bilibili.com/123?sign=a%2Fb。来吧').single,
         'https://live.bilibili.com/123?sign=a%2Fb',
       );
-      expect(LinkParser.sharedHttpUrls('huya.com/name').single, 'https://huya.com/name');
+      expect(LinkParser.sharedHttpUrls('twitch.tv/name').single, 'https://twitch.tv/name');
       expect(LinkParser.sharedHttpUrls('user@live.bilibili.com/123'), isEmpty);
       expect(LinkParser.sharedHttpUrls('ftp://live.bilibili.com/123'), isEmpty);
       expect(LinkParser.sharedHttpUrls('javascript:live.bilibili.com/123'), isEmpty);
@@ -211,7 +209,7 @@ void main() {
       final parser = LinkParser(_registry(), http);
       expect(parser.containsSupportedLink('live.bilibili.com/123'), isTrue);
       expect(await parser.parse('live.bilibili.com/123'), const RoomLink('bilibili', '123'));
-      expect(await parser.parse('huya.com/name'), const RoomLink('huya', 'name'));
+      expect(await parser.parse('twitch.tv/name'), const RoomLink('twitch', 'name'));
       expect(parser.containsSupportedLink('unsupported.example/123'), isFalse);
       expect(http.requests, isEmpty);
     });
@@ -222,42 +220,35 @@ void main() {
       expect(LinkParser.sharedHttpUrls('打开 https://live.bilibili.com/123。快来！').toList(), [
         'https://live.bilibili.com/123',
       ]);
-      expect(LinkParser.sharedHttpUrls('www.huya.com/abc,').toList(), ['https://www.huya.com/abc']);
+      expect(LinkParser.sharedHttpUrls('www.twitch.tv/abc,').toList(), ['https://www.twitch.tv/abc']);
       expect(LinkParser.sharedHttpUrls('https://cdn.test/a?sig=a%2Fb').toList(), ['https://cdn.test/a?sig=a%2Fb']);
     });
 
-    test('Xiaohongshu and Weibo shares lose the prose glued to the link', () {
-      expect(LinkParser.sharedHttpUrls('https://xhslink.com/a/Ab1复制本条信息，打开小红书').toList(), [
-        'https://xhslink.com/a/Ab1复制本条信息',
+    test('shares lose the prose glued to the link', () {
+      expect(LinkParser.sharedHttpUrls('https://example.com/a/Ab1复制本条信息，打开应用').toList(), [
+        'https://example.com/a/Ab1复制本条信息',
       ]);
-      expect(LinkParser.sharedHttpUrls('https://weibo.com/l/wblive/p/show/1022:23，快看...').toList(), [
-        'https://weibo.com/l/wblive/p/show/1022:23',
+      expect(LinkParser.sharedHttpUrls('https://example.com/l/show/1022:23，快看...').toList(), [
+        'https://example.com/l/show/1022:23',
       ]);
-      expect(LinkParser.sharedHttpUrls('https://xiaohongshu.com/a/..').toList(), ['https://xiaohongshu.com/a/..']);
     });
 
-    group('Weibo and Xiaohongshu shares (3.x cases)', () {
-      const watch = 'https://weibo.com/l/wblive/p/show/1022:2321325000000000000000';
+    group('share texts (3.x cases)', () {
+      const watch = 'https://example.com/l/show/1022:2321325000000000000000';
       test('prose is separated without cutting the id colon; escaped spelling is kept', () {
         expect(LinkParser.sharedHttpUrls('直播：$watch。打开应用观看').single, watch);
-        const escaped = '$watch?token=a%2Fb%3D%3d&next=%EF%BC%8C%3A#part';
+        const escaped = '$watch?token=abc123&next=%EF%BC%8C%3A#part';
         expect(LinkParser.sharedHttpUrls('分享 $escaped。打开应用观看').single, escaped);
-        expect(LinkParser.sharedHttpUrls('https://xhslink.com/m/abc123?q=%EF%BC%8C，复制').toList(), [
-          'https://xhslink.com/m/abc123?q=%EF%BC%8C',
+        expect(LinkParser.sharedHttpUrls('https://example.com/m/abc123?q=%EF%BC%8C，复制').toList(), [
+          'https://example.com/m/abc123?q=%EF%BC%8C',
         ]);
       });
 
-      for (final suffix in ['/.', '/..']) {
-        test('the structural suffix $suffix is kept', () {
-          expect(LinkParser.sharedHttpUrls('直播 $watch$suffix').single, '$watch$suffix');
-        });
-      }
-
       for (final url in [
         watch,
-        watch.replaceFirst('https://weibo.com', 'HTTPS://WWW.WEIBO.COM'),
-        watch.replaceFirst('https://weibo.com', 'http://weibo.com:80'),
-        'https://weibo.com/l/wblive/p/show/1042152:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+        watch.replaceFirst('https://example.com', 'HTTPS://WWW.EXAMPLE.COM'),
+        watch.replaceFirst('https://example.com', 'http://example.com:80'),
+        'https://example.com/l/show/1042152:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
       ]) {
         test('trailing prose and punctuation leave the exact link: $url', () {
           for (final punctuation in ['。打开应用观看', '，复制本条信息', ')', '.']) {
@@ -270,7 +261,7 @@ void main() {
     test('other schemes, user info and undecodable escapes are skipped', () {
       expect(
         LinkParser.sharedHttpUrls(
-          'ftp://www.huya.com/1 https://u:p@live.bilibili.com/1 https://x.test/%FF mailto:a@b.c',
+          'ftp://www.example.com/1 https://u:p@live.bilibili.com/1 https://x.test/%FF mailto:a@b.c',
         ).toList(),
         isEmpty,
       );
@@ -326,23 +317,29 @@ void main() {
 
     test('a failed short link does not hide a later direct room', () async {
       serve((_) async => throw const TransportFailure('links', TransportReason.connect));
-      expect(await parser.parse('https://b23.tv/fail https://www.huya.com/fixture'), const RoomLink('huya', 'fixture'));
+      expect(
+        await parser.parse('https://b23.tv/fail https://www.twitch.tv/fixture'),
+        const RoomLink('twitch', 'fixture'),
+      );
       serve((request) async => LiveResponse(status: 503, bytes: const [], url: request.url));
-      expect(await parser.parse('https://b23.tv/fail https://www.huya.com/fixture'), const RoomLink('huya', 'fixture'));
+      expect(
+        await parser.parse('https://b23.tv/fail https://www.twitch.tv/fixture'),
+        const RoomLink('twitch', 'fixture'),
+      );
     });
 
     test('direct links and deep links make no requests', () async {
       expect(await parser.parse('https://live.bilibili.com/123'), const RoomLink('bilibili', '123'));
       expect(
-        await parser.parse('xhsdiscover://live_audience?room_id=77 https://live.bilibili.com/1'),
-        const RoomLink('xiaohongshu', '77'),
+        await parser.parse('appdiscover://live_audience?room_id=77 https://live.bilibili.com/1'),
+        const RoomLink('youtube', '77'),
         reason: 'deep links come first',
       );
       expect(http.requests, isEmpty);
     });
 
     for (final location in [
-      'ftp://www.huya.com/123',
+      'ftp://www.example.com/123',
       'https://user@live.bilibili.com/123',
       'https://example.org/123',
       'https://[broken',
@@ -406,9 +403,9 @@ void main() {
     test('containsSupportedLink knows rooms and short links without requests', () {
       expect(parser.containsSupportedLink('看 https://live.bilibili.com/1'), isTrue);
       expect(parser.containsSupportedLink('https://b23.tv/x'), isTrue);
-      expect(parser.containsSupportedLink('xhsdiscover://live_audience?room_id=1'), isTrue);
-      expect(parser.containsSupportedLink('https://www.huya.com/search'), isFalse, reason: 'reserved page');
-      expect(parser.containsSupportedLink('https://cc.163.com/1'), isFalse, reason: 'no link ability');
+      expect(parser.containsSupportedLink('appdiscover://live_audience?room_id=1'), isTrue);
+      expect(parser.containsSupportedLink('https://www.twitch.tv/search'), isFalse, reason: 'reserved page');
+      expect(parser.containsSupportedLink('https://example.com/1'), isFalse, reason: 'no link ability');
       expect(http.requests, isEmpty);
     });
   });
@@ -433,17 +430,17 @@ void main() {
     final session = ShortLinkSession(http, timeout: const Duration(seconds: 3));
     final own = CancelToken();
     final post = LiveRequest.form(
-      site: 'liveme',
+      site: 'youtube',
       url: Uri.parse('https://x.test/api#frag'),
       fields: const {'videoid': '1'},
-      headers: const {'lm-s-sign': 'abc'},
+      headers: const {'x-sign': 'abc'},
       cancel: own,
     );
     expect((await session.send(post))!.json, {'a': 1}, reason: 'the body is read');
     final sent = http.requests.single;
     expect((sent.method, sent.url.toString(), sent.site), ('POST', 'https://x.test/api', 'links'));
     expect((sent.followRedirects, sent.timeout), (false, const Duration(seconds: 3)));
-    expect(sent.headers['lm-s-sign'], 'abc');
+    expect(sent.headers['x-sign'], 'abc');
     expect(utf8.decode(sent.body!), 'videoid=1');
     expect(identical(sent.cancel, own), isFalse, reason: "the session's cancellation");
     expect(await session.send(post), isNull, reason: 'the same method and URL once');

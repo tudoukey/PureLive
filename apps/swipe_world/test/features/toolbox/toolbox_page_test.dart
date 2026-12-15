@@ -16,15 +16,15 @@ import 'package:swipe_world/shared/rooms/share_code.dart';
 
 import '../../support.dart';
 
-/// A Douyu room with two qualities and two lines.
+/// A Douyin room with two qualities and two lines.
 final class _FakeSite extends LiveSite {
   int details = 0;
 
   @override
-  String get id => SiteIds.douyu;
+  String get id => SiteIds.douyin;
 
   @override
-  String get name => 'Douyu';
+  String get name => 'Douyin';
 
   @override
   Future<LiveRoom> getRoomDetail({required String roomId}) async {
@@ -99,7 +99,7 @@ Future<_Harness> _pump(WidgetTester tester, {String? clipboard, Size size = cons
       overrides: [
         appServicesProvider.overrideWithValue(services),
         toolboxClipboardProvider.overrideWithValue(() async => clipboard),
-        toolboxSiteProvider.overrideWithValue((platform) => platform == SiteIds.douyu ? site : null),
+        toolboxSiteProvider.overrideWithValue((platform) => platform == SiteIds.douyin ? site : null),
       ],
       child: LiveUiScope(
         config: LiveUiConfig(strings: strings.ui),
@@ -132,26 +132,26 @@ Future<void> _settle(WidgetTester tester) async {
 void main() {
   testWidgets('opens the room of a link', (tester) async {
     await _pump(tester);
-    await _enter(tester, '快来看 https://www.douyu.com/9999。');
+    await _enter(tester, '快来看 https://live.douyin.com/9999。');
     await tester.tap(find.byKey(const ValueKey('toolbox-jump')));
     await _settle(tester);
-    expect(find.text('room douyu 9999'), findsOneWidget);
+    expect(find.text('room douyin 9999'), findsOneWidget);
     // The navigator's double-tap guard.
     await tester.pump(AppNavigator.openGuard);
   });
 
   testWidgets('opens the room of a share code offline (F.0a)', (tester) async {
     await _pump(tester);
-    await _enter(tester, '口令 ${encodeRoomShareCode(LiveRoom(platform: SiteIds.douyu, roomId: '7777', nick: '主播'))}');
+    await _enter(tester, '口令 ${encodeRoomShareCode(LiveRoom(platform: SiteIds.douyin, roomId: '7777', nick: '主播'))}');
     await tester.tap(find.byKey(const ValueKey('toolbox-jump')));
     await _settle(tester);
-    expect(find.text('room douyu 7777'), findsOneWidget);
+    expect(find.text('room douyin 7777'), findsOneWidget);
     await tester.pump(AppNavigator.openGuard);
   });
 
   testWidgets('copies a stream address after choosing quality and line', (tester) async {
     final harness = await _pump(tester);
-    await _enter(tester, 'https://www.douyu.com/9999');
+    await _enter(tester, 'https://live.douyin.com/9999');
     await tester.tap(find.byKey(const ValueKey('toolbox-direct-link')));
     await _settle(tester);
     expect(find.text('选择清晰度'), findsOneWidget);
@@ -166,7 +166,7 @@ void main() {
 
   testWidgets('cancelling the choice ends the action quietly', (tester) async {
     final harness = await _pump(tester);
-    await _enter(tester, 'https://www.douyu.com/9999');
+    await _enter(tester, 'https://live.douyin.com/9999');
     await tester.tap(find.byKey(const ValueKey('toolbox-direct-link')));
     await _settle(tester);
     expect(find.byKey(const ValueKey('toolbox-cancel')), findsOneWidget);
@@ -194,7 +194,7 @@ void main() {
     await _settle(tester);
     expect(harness.toasts.last, contains('已下线'));
 
-    await _enter(tester, 'https://www.douyu.com/404');
+    await _enter(tester, 'https://live.douyin.com/404');
     await tester.tap(find.byKey(const ValueKey('toolbox-direct-link')));
     await _settle(tester);
     expect(harness.toasts.last, '主播未开播，没有直播流地址');
@@ -210,7 +210,6 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('toolbox-supported')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('toolbox-platform-bilibili')), findsOneWidget);
-    expect(find.byKey(const ValueKey('toolbox-platform-iptv')), findsNothing);
     // The app's platform names (F.5a c3: `platformName`).
     expect(
       find.descendant(of: find.byKey(const ValueKey('toolbox-platform-bilibili')), matching: find.text('哔哩哔哩')),
@@ -259,13 +258,13 @@ void main() {
     expect(supported.top, greaterThan(card.bottom));
     expect(find.text('支持解析列表'), findsOneWidget);
     expect(find.textContaining(RegExp(r'^共 \d+ 个平台$')), findsOneWidget);
-    expect(find.byKey(const ValueKey('toolbox-platform-douyu')), findsNothing);
+    expect(find.byKey(const ValueKey('toolbox-platform-douyin')), findsNothing);
     // 393 wide: the content fills the width less the gutters.
     expect(card.left, 16);
     expect(card.width, 420 - 32);
 
     // Typing turns "paste" into "clear", which empties the box.
-    await _enter(tester, 'https://www.douyu.com/9999');
+    await _enter(tester, 'https://live.douyin.com/9999');
     expect(find.byKey(const ValueKey('toolbox-paste')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('toolbox-clear')));
     await tester.pump();
@@ -274,7 +273,7 @@ void main() {
 
   testWidgets('while busy the buttons are off and a line says what is done, with cancel', (tester) async {
     final harness = await _pump(tester);
-    await _enter(tester, 'https://www.douyu.com/9999');
+    await _enter(tester, 'https://live.douyin.com/9999');
     await tester.tap(find.byKey(const ValueKey('toolbox-direct-link')));
     await _settle(tester);
     // The quality dialog is open; behind it the page says what it does.
@@ -327,8 +326,7 @@ void main() {
     final services = await testServices();
     addTearDown(services.close);
     final ids = [for (final site in linkPlatforms(services.sites)) site.id];
-    expect(ids, contains(SiteIds.douyu));
-    expect(ids, isNot(contains(SiteIds.iptv)));
+    expect(ids, contains(SiteIds.douyin));
     expect(ids, isNot(contains('huajiao')));
   });
 }

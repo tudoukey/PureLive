@@ -212,12 +212,12 @@ void main() {
       expect(room.giftLines.last.message!.gift!.count, 350);
     });
 
-    test('totalOf: running counts of gifts (Douyu), of sends (Huya), of the whole combo (Bilibili)', () {
+    test('totalOf: running counts of gifts, of sends, of the whole combo (Bilibili)', () {
       LiveGift gift(int count, int? total) => LiveGift(name: 'g', count: count, comboTotal: total);
-      expect(GiftCombiner.totalOf(10, gift(10, 20)), 20, reason: 'Douyu hits: gifts');
-      expect(GiftCombiner.totalOf(20, gift(10, 40)), 40, reason: 'Douyu: a missed hit');
-      expect(GiftCombiner.totalOf(4, gift(1, 5)), 5, reason: 'Huya iItemGroup: sends of one');
-      expect(GiftCombiner.totalOf(10, gift(10, 2)), 20, reason: 'Huya: sends of ten');
+      expect(GiftCombiner.totalOf(10, gift(10, 20)), 20, reason: 'hits: gifts');
+      expect(GiftCombiner.totalOf(20, gift(10, 40)), 40, reason: 'a missed hit');
+      expect(GiftCombiner.totalOf(4, gift(1, 5)), 5, reason: 'sends of one');
+      expect(GiftCombiner.totalOf(10, gift(10, 2)), 20, reason: 'sends of ten');
       expect(GiftCombiner.totalOf(3, gift(1, null)), 4, reason: 'Bilibili SEND_GIFT: no running count');
       expect(GiftCombiner.totalOf(4, gift(5, 5)), 5, reason: 'Bilibili COMBO_SEND: the whole combo');
       expect(GiftCombiner.totalOf(6, gift(5, 5)), 6, reason: 'a summary behind the sends adds nothing');
@@ -348,49 +348,6 @@ void main() {
   });
 
   group('platforms (recorded samples)', () {
-    test('Douyu S13-live at its recorded times: the combos are a few lines, each at its last hits', () {
-      final room = _Room();
-      final start = room.now;
-      var gifts = 0;
-      final lastHits = <String, int>{};
-      for (final frame in _frames('douyu/danmaku/S13-live')) {
-        room.now = start.add(Duration(milliseconds: frame.t));
-        for (final message in DouyuDanmakuProtocol.decode(frame.bytes, roomId: '9999')) {
-          if (message.type == LiveMessageType.chat) {
-            room.feed.add(ChatLine.chat(message));
-          } else if (message.type == LiveMessageType.gift) {
-            gifts++;
-            room.gifts.add(message);
-            if (message.data case DouyuGift(:final combo) when combo > 0) lastHits[message.userId] = combo;
-          }
-        }
-      }
-      expect(gifts, 125);
-      final lines = room.giftLines;
-      // The numbers go to the record (D07.1 record.md).
-      // ignore: avoid_print
-      print('Douyu S13-live: $gifts gifts, ${lines.length} lines, ${room.gifts.dropped} dropped');
-      expect(lines, hasLength(26), reason: 'was a line each');
-      expect(room.gifts.dropped, 0);
-      // The longest combo (61721176, 31 hits of 10) ends at its last hits.
-      final longest = lines.lastWhere((line) => line.message!.userId == '61721176');
-      expect(longest.message!.gift!.count, lastHits['61721176']);
-    });
-
-    test("Huya S18-gift: one viewer's 虎粮 combo is one line at 19; separate sends of 10 and 5 stay apart", () {
-      final room = _Room();
-      final start = room.now;
-      for (final frame in _frames('huya/danmaku/S18-gift')) {
-        room.now = start.add(Duration(milliseconds: frame.t));
-        HuyaDanmakuProtocol.decode(frame.bytes).messages.forEach(room.gifts.add);
-      }
-      final lines = room.giftLines.map((line) => '${line.message!.userId} ${line.text}').toList();
-      expect(lines, contains('7482778489185 虎粮 ×19'), reason: 'iItemGroup 1…17, 19 (18 missed)');
-      expect(lines.where((line) => line.startsWith('7482778489185 ')), hasLength(1));
-      expect(lines, containsAllInOrder(['9396536651700 虎粮 ×10', '9396536651700 虎粮 ×5']));
-      expect(room.giftLines, hasLength(27 - 18 + 1), reason: '27 gifts, 18 of them one combo');
-    });
-
     test(
       'Bilibili guests S13-guest-gifts (D07.4) at its recorded times: SEND_GIFT_V2 sends and COMBO_SEND are one line',
       () {

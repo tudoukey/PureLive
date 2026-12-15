@@ -21,7 +21,7 @@ void main() {
       expect(writer.length, 28);
     });
 
-    test("writes 3.x's Douyu packet header (little endian, 1-byte fields)", () {
+    test('writes a little-endian packet header with 1-byte fields', () {
       const body = 'type@=mrkl/';
       final writer = BinaryWriter()
         ..writeInt(4 + 4 + body.length + 1, 4, endian: Endian.little)
@@ -146,7 +146,7 @@ void main() {
       expect(ListUtil.splitList(<int>[], 12), isEmpty);
     });
 
-    test('splitList cuts a SOOP chat body at 0x0C like 3.x', () {
+    test('splitList cuts a chat body at 0x0C', () {
       final body = utf8.encode('\x0c안녕\x0cuser\x0c\x0c');
       final fields = ListUtil.splitList(body, 0x0c).map(utf8.decode).toList();
       expect(fields, ['', '안녕', 'user', '', '']);

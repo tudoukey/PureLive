@@ -107,7 +107,7 @@ void main() {
     await store.localEvents.addAll([
       for (var i = 0; i < 25; i++) _chat('c$i', minutes: i),
       _chat('other room', minutes: 3, roomId: '7'),
-      _chat('other site', minutes: 3, platform: 'douyu'),
+      _chat('other site', minutes: 3, platform: 'twitch'),
       LocalEvent(at: _at(4), kind: LocalEventKind.gift, platform: 'bilibili', roomId: '6', giftId: 'bili_snack'),
       _chat('too late', minutes: 40),
     ]);

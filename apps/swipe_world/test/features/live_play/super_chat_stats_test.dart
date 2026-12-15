@@ -72,7 +72,7 @@ void main() {
       final usd2 = _sc(id: 'usd-2', user: 'Alice', price: 10, unit: LiveGiftUnit.other, priceText: r'$10.50');
       final krw = _sc(id: 'krw-1', user: 'Min', price: 5000, unit: LiveGiftUnit.other, priceText: '₩5,000');
       final jpy = _sc(id: 'jpy-1', user: 'Ken', price: 500, unit: LiveGiftUnit.other, priceText: '¥500');
-      final cheese = _sc(id: 'chzzk-1', user: 'Min', price: 1820, unit: LiveGiftUnit.cheese, priceText: '1,820 치즈');
+      final cheese = _sc(id: 'diamond-1', user: 'Min', price: 1820, unit: LiveGiftUnit.diamond, priceText: '1,820 钻石');
       final gold = _sc(id: 'gold-1', user: '小李', price: 2000, unit: LiveGiftUnit.goldSeed);
       final unpricedSub = _sc(
         id: 'youtube:s1',

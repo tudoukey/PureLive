@@ -56,7 +56,7 @@ abstract final class SystemIntake {
       stamp: defaultTargetPlatform == TargetPlatform.iOS ? iosClipboardStamp : native.clipboardStamp,
       confirm: defaultTargetPlatform == TargetPlatform.iOS ? askToReadClipboard : null,
       supportsText: (text) => switch (detector.classify(text).kind) {
-        TextInputKind.liveLink || TextInputKind.media || TextInputKind.playlist || TextInputKind.guide => true,
+        TextInputKind.liveLink => true,
         _ => false,
       },
       promptText: (_) async =>
@@ -84,7 +84,6 @@ abstract final class SystemIntake {
     if (!native.available) return;
     final shares = ShareIntake(
       links: LinkParser(services.sites, services.http),
-      importer: services.iptvImporter,
       navigator: appNavigatorReady,
       openRoom: (room) => AppNavigator.toLiveRoomDetail(liveRoom: room),
       openRoute: openOutsidePage,

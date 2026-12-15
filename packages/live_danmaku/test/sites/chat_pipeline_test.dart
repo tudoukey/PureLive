@@ -62,17 +62,6 @@ _Fixture _douyin() {
   throw StateError('recorded Douyin chat not found');
 }
 
-_Fixture _huya() {
-  for (final bytes in _incoming('huya', 'S11-live')) {
-    final chats = HuyaDanmakuProtocol.decode(
-      bytes,
-      now: DateTime.utc(2026),
-    ).messages.where((message) => message.type == LiveMessageType.chat).length;
-    if (chats > 0) return _Fixture(bytes, chats);
-  }
-  throw StateError('recorded Huya chat not found');
-}
-
 Uint8List _compressed(_Fixture fixture, int copies) {
   final response = ProtoWriter();
   for (var i = 0; i < copies; i++) {
@@ -113,7 +102,7 @@ final class _Channel implements SocketChannel {
   String? get closeReason => null;
 }
 
-Future<DanmakuConnection> _connect(String site, _Fixture fixture, _Channel channel) async {
+Future<DanmakuConnection> _connect(_Fixture fixture, _Channel channel) async {
   Future<SocketChannel> connect(
     Uri endpoint, {
     required Map<String, String> headers,
@@ -121,15 +110,10 @@ Future<DanmakuConnection> _connect(String site, _Fixture fixture, _Channel chann
     required ProxyRoute route,
     required Duration connectTimeout,
   }) async => channel;
-  if (site == 'douyin') {
-    final connection = DouyinDanmakuConnection(connector: connect, random: Random(7));
-    await connection.connect(
-      DouyinDanmakuArgs(webRid: '1', roomId: fixture.room, userId: '0000000000000000001', cookie: ''),
-    );
-    return connection;
-  }
-  final connection = HuyaDanmakuConnection(connector: connect, now: () => DateTime.utc(2026));
-  await connection.connect(const HuyaDanmakuArgs(uid: 1, topSid: 0, subSid: 0));
+  final connection = DouyinDanmakuConnection(connector: connect, random: Random(7));
+  await connection.connect(
+    DouyinDanmakuArgs(webRid: '1', roomId: fixture.room, userId: '0000000000000000001', cookie: ''),
+  );
   return connection;
 }
 
@@ -149,7 +133,7 @@ void main() {
     var sendErrors = 0;
     await runZoned(
       () async {
-        final connection = await _connect('douyin', fixture, channel);
+        final connection = await _connect(fixture, channel);
         addTearDown(connection.close);
         channel.onSend = () => ackPositions.add(chats.length);
         event.listen((_) {
@@ -182,40 +166,36 @@ void main() {
     expect(sendErrors, 0, reason: 'the actual caller must not capture session/socket in its decoder');
   });
 
-  for (final site in ['douyin', 'huya']) {
-    test('D04.3: actual $site recorded large-frame caller has no silent sendability fallback', () async {
-      final fixture = site == 'douyin' ? _douyin() : _huya();
-      final padding = site == 'douyin'
-          ? (ProtoWriter()..bytes(127, List<int>.filled(9000, 0))).toBytes()
-          : (TarsWriter()..writeBytes(250, List<int>.filled(9000, 0))).toBytes();
-      final wire = Uint8List.fromList([...fixture.bytes, ...padding]);
-      final channel = _Channel();
-      final done = Completer<void>();
-      var chats = 0;
-      var sendErrors = 0;
-      await runZoned(
-        () async {
-          final connection = await _connect(site, fixture, channel);
-          addTearDown(connection.close);
-          connection.events.listen((event) {
-            if (event case DanmakuReceived(:final message) when message.type == LiveMessageType.chat) {
-              chats++;
-              if (chats == fixture.chats) done.complete();
-            }
-          });
-          channel.incoming.add(wire);
-          expect(chats, 0);
-          await done.future.timeout(const Duration(seconds: 5));
+  test('D04.3: actual douyin recorded large-frame caller has no silent sendability fallback', () async {
+    final fixture = _douyin();
+    final padding = (ProtoWriter()..bytes(127, List<int>.filled(9000, 0))).toBytes();
+    final wire = Uint8List.fromList([...fixture.bytes, ...padding]);
+    final channel = _Channel();
+    final done = Completer<void>();
+    var chats = 0;
+    var sendErrors = 0;
+    await runZoned(
+      () async {
+        final connection = await _connect(fixture, channel);
+        addTearDown(connection.close);
+        connection.events.listen((event) {
+          if (event case DanmakuReceived(:final message) when message.type == LiveMessageType.chat) {
+            chats++;
+            if (chats == fixture.chats) done.complete();
+          }
+        });
+        channel.incoming.add(wire);
+        expect(chats, 0);
+        await done.future.timeout(const Duration(seconds: 5));
+      },
+      zoneSpecification: ZoneSpecification(
+        errorCallback: (self, parent, zone, error, stack) {
+          if (error is ArgumentError && error.toString().contains('isolate message')) sendErrors++;
+          return null;
         },
-        zoneSpecification: ZoneSpecification(
-          errorCallback: (self, parent, zone, error, stack) {
-            if (error is ArgumentError && error.toString().contains('isolate message')) sendErrors++;
-            return null;
-          },
-        ),
-      );
-      expect(chats, fixture.chats);
-      expect(sendErrors, 0);
-    });
-  }
+      ),
+    );
+    expect(chats, fixture.chats);
+    expect(sendErrors, 0);
+  });
 }

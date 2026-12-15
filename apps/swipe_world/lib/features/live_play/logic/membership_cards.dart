@@ -22,8 +22,8 @@ bool isMembershipCard(LiveSuperChatMessage superChat) => superChat.messageId.sta
 ///   names what was bought ("舰长"); the text is the gift's sentence
 ///   ("开通 舰长 ×1 个月");
 /// - a [LiveNoticeKind.subscription] notice: YouTube's memberships and
-///   gifted memberships, Twitch's subscriptions and gifts, CHZZK's, Kick's
-///   and Picarto's subscriptions. It has no price, so the card names what
+///   gifted memberships, Twitch's subscriptions and gifts. It has no
+///   price, so the card names what
 ///   it is ("会员" on YouTube, else "订阅"); the text is the notice's
 ///   without the name before it. One viewer's share of a gift
 ///   ([LiveNoticeKind.giftedSubscription]) has none: the giver's notice

@@ -122,18 +122,6 @@ List<LiveMessage> _bilibiliGuests() => [
       if (item case BilibiliDanmakuMessage(:final message)) message,
 ];
 
-/// Douyu's recorded gifts (fixtures/douyu/danmaku/S15-gifts).
-List<LiveMessage> _douyu() {
-  final sample = jsonDecode(
-    File('../../fixtures/douyu/danmaku/S15-gifts/packets.json').readAsStringSync(),
-  ) as Map<String, Object?>;
-  final frame = [
-    for (final body in sample['packets']! as List<Object?>)
-      ...DouyuDanmakuProtocol.packet(body! as String, type: DouyuDanmakuProtocol.serverPacketType),
-  ];
-  return DouyuDanmakuProtocol.decode(frame, roomId: sample['roomId']! as String);
-}
-
 /// Missevan's recorded events (fixtures/missevan/danmaku/S09-events): 16 is
 /// a free 幻彩礼炮 with its picture, 18 a 书写星辰 of 28 diamonds.
 LiveMessage _missevan(int index) {
@@ -146,19 +134,6 @@ LiveMessage _missevan(int index) {
   final frame = frames[index];
   return MissevanDanmakuProtocol.decode(frame.data, roomId: frame.room, uuid: 'u').messages.single;
 }
-
-/// A Kick gift of [amount] Kicks without a message (Pusher's frame).
-LiveMessage _kick(int amount) => KickDanmakuProtocol.read(
-  jsonEncode({
-    'event': 'KicksGifted',
-    'data': jsonEncode({
-      'sender': {'id': 5, 'username': 'patron'},
-      'gift': {'name': 'Hype', 'amount': amount},
-    }),
-    'channel': 'chatrooms.3852600.v2',
-  }),
-  const KickDanmakuArgs(chatroomId: 3852600, channelId: 3862536, slug: 'lonche'),
-).messages.single;
 
 /// A gift message holding [gift] as an adapter reports it.
 LiveMessage _of(LiveGift gift, {String user = '观众', String fans = '', String level = ''}) => LiveMessage(
@@ -332,30 +307,6 @@ void main() {
       expect(find.byKey(const ValueKey('live-play-gift-tier-precious')), findsOneWidget);
     });
 
-    testWidgets('Douyu (S15-gifts): the combo count, the streamer not named as receiver', (tester) async {
-      final gifts = _douyu();
-      final first = gifts.first;
-      await _pumpLine(
-        tester,
-        first,
-        room: const GiftLineRoom(platform: SiteIds.douyu, streamer: '若若跑的贼快'),
-      );
-      expect(_span(tester, '送出 '), isNotNull);
-      expect(_span(tester, '精英宝典'), isNotNull);
-      expect(_value(tester), isNull, reason: 'Douyu gives no price');
-      // Another room's streamer: the receiver is named.
-      await _pumpLine(tester, first);
-      expect(_span(tester, '送给 若若跑的贼快 '), isNotNull);
-      // A combo hit shows the running count.
-      final combo = gifts.firstWhere((m) => (m.gift!.comboTotal ?? 0) > m.gift!.count);
-      await _pumpLine(
-        tester,
-        combo,
-        room: const GiftLineRoom(platform: SiteIds.douyu, streamer: '若若跑的贼快'),
-      );
-      expect(_piece(tester, 'live-play-gift-count').data, '×${combo.gift!.comboTotal}');
-    });
-
     testWidgets('Missevan (S09-events): diamonds, a free gift, the picture', (tester) async {
       await _pumpLine(tester, _missevan(18));
       expect(_value(tester), '28 钻石');
@@ -364,25 +315,13 @@ void main() {
       expect(_value(tester), isNull);
     });
 
-    testWidgets('Kick: the Kicks are the value again (E05.5 took them out of the text)', (tester) async {
-      await _pumpLine(tester, _kick(100));
-      expect(_said(tester), 'patron 送出 Hype ×1100 Kicks');
-      await _pumpLine(tester, _kick(0));
-      expect(_value(tester), isNull);
-    });
-
-    testWidgets('niconico, KilaKila, Huya, YouTube, Baidu: their classes', (tester) async {
-      // niconico: the points and the giver's rank (E05.5 took both out).
-      await _pumpLine(tester, _of(const NiconicoGift(itemId: 'x', name: 'ぶんぶんみゅーと', point: 100, contributionRank: 3)));
-      expect(_value(tester), '100 点 · 贡献第 3 名');
-      await _pumpLine(tester, _of(const NiconicoGift(itemId: 'x', name: 'タダ', point: 0)));
-      expect(_value(tester), isNull);
-      // KilaKila: a guest receives it; red beans.
-      await _pumpLine(tester, _of(const KilakilaGift(id: '1', name: '念念相守', count: 3, price: 30, receiverName: '豆咖')));
+    testWidgets('YouTube and the generic gift: picture, receiver, free, combo count without a value', (tester) async {
+      // A guest receives it.
+      await _pumpLine(tester, _of(const LiveGift(name: '念念相守', count: 3, receiverName: '豆咖')));
       expect(_span(tester, '送给 豆咖 '), isNotNull);
-      expect(_value(tester), '30 红豆');
-      // Huya: lPayTotal's unit is not known, so no value.
-      await _pumpLine(tester, _of(const HuyaGift(id: '4', name: '虎粮', count: 1, combo: 3, payTotal: 10)));
+      expect(_value(tester), isNull);
+      // A combo's running count, no known unit: no value.
+      await _pumpLine(tester, _of(const LiveGift(name: '小心心', comboTotal: 3)));
       expect(_piece(tester, 'live-play-gift-count').data, '×3');
       expect(_value(tester), isNull);
       // YouTube: the picture, no value.
@@ -391,8 +330,8 @@ void main() {
         _of(YouTubeGift(name: 'Donut', text: 'sent Donut', image: Uri.parse('https://example.invalid/donut.png'))),
       );
       expect(find.byKey(const ValueKey('live-play-gift-image')), findsOneWidget);
-      // Baidu: free.
-      await _pumpLine(tester, _of(const BaiduLiveGift(id: '1', name: '拍拍', count: 1, free: true)));
+      // Free.
+      await _pumpLine(tester, _of(const LiveGift(name: '拍拍', free: true)));
       expect(_value(tester), isNull);
     });
 
@@ -536,16 +475,7 @@ void main() {
         LiveGiftUnit.goldSeed: 1000,
         LiveGiftUnit.diamond: 10,
         LiveGiftUnit.douyinCoin: 10,
-        LiveGiftUnit.acCoin: 10,
-        // D07.7: Kugou's star coins, a hundred to a yuan.
-        LiveGiftUnit.starCoin: 100,
         LiveGiftUnit.bits: 14,
-        LiveGiftUnit.kicks: 14,
-        LiveGiftUnit.cheese: 190,
-        LiveGiftUnit.starBalloon: 1.7,
-        // D07.7: PandaTV's hearts, about 110 won like a star balloon.
-        LiveGiftUnit.heart: 1.7,
-        LiveGiftUnit.point: 21,
       });
       // A combo climbs: the shown count's value decides.
       // 30 hits of 5 yuan: 150 yuan shown.
@@ -561,12 +491,12 @@ void main() {
 
   group('c4: the combo', () {
     testWidgets('a new count changes only ×N, which grows to 1.2 and back in 200 ms', (tester) async {
-      const one = DouyuGift(id: '824', name: '粉丝荧光棒', count: 1, combo: 1, comboKey: 'u:824');
+      const one = LiveGift(id: '824', name: '粉丝荧光棒', comboTotal: 1, comboKey: 'u:824');
       await _pumpLine(tester, _of(one));
       expect(_pulses, findsNothing, reason: 'nothing moves until the count changes');
       final words = _span(tester, '粉丝荧光棒');
       // D07.1 hands the line (same id) a message with the new count.
-      await _pumpLine(tester, _of(const DouyuGift(id: '824', name: '粉丝荧光棒', count: 1, combo: 5, comboKey: 'u:824')));
+      await _pumpLine(tester, _of(const LiveGift(id: '824', name: '粉丝荧光棒', comboTotal: 5, comboKey: 'u:824')));
       expect(_piece(tester, 'live-play-gift-count').data, '×5');
       expect(_span(tester, '粉丝荧光棒')!.style, words!.style, reason: 'the rest stays');
       final scale = find.ancestor(
@@ -581,11 +511,11 @@ void main() {
     });
 
     testWidgets("D07.1's merged line (a new line, revision > 0) pulses ×N when first built", (tester) async {
-      const one = DouyuGift(id: '824', name: '粉丝荧光棒', count: 1, combo: 1, comboKey: 'u:824');
+      const one = LiveGift(id: '824', name: '粉丝荧光棒', comboTotal: 1, comboKey: 'u:824');
       await _pumpLine(tester, _of(one));
       expect(_pulses, findsNothing);
       // The merge replaces the line: a new id, so a new widget.
-      await _pumpLine(tester, _of(const DouyuGift(id: '824', name: '粉丝荧光棒', count: 1, combo: 2)), id: 2, revision: 1);
+      await _pumpLine(tester, _of(const LiveGift(id: '824', name: '粉丝荧光棒', comboTotal: 2)), id: 2, revision: 1);
       expect(_piece(tester, 'live-play-gift-count').data, '×2');
       expect(_pulses, findsOneWidget);
       await tester.pump(const Duration(milliseconds: 100));
@@ -595,9 +525,9 @@ void main() {
     });
 
     testWidgets('with the system asking for less motion nothing moves', (tester) async {
-      const one = DouyuGift(id: '824', name: '粉丝荧光棒', count: 1, combo: 1);
+      const one = LiveGift(id: '824', name: '粉丝荧光棒', comboTotal: 1);
       await _pumpLine(tester, _of(one), still: true);
-      await _pumpLine(tester, _of(const DouyuGift(id: '824', name: '粉丝荧光棒', count: 1, combo: 6)), still: true);
+      await _pumpLine(tester, _of(const LiveGift(id: '824', name: '粉丝荧光棒', comboTotal: 6)), still: true);
       expect(_piece(tester, 'live-play-gift-count').data, '×6');
       expect(_pulses, findsNothing);
     });

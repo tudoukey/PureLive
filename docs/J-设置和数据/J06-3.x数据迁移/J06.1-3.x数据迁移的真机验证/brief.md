@@ -38,7 +38,7 @@
 ## 先读
 
 1. `AGENTS.md`、`docs/PROCESS.md`（第 5 节、第 10 节真机验证、第 14 节）、`docs/DECISIONS.md` 的 D-006、D-018、D-019。
-2. 本文件夹的 `README.md`；`docs/J-设置和数据/J06-3.x数据迁移/README.md`（现状里的流程图）；`docs/J-设置和数据/J02-存储和加密/J02.1-存储和迁移/record.md`（“3.x 数据迁移”“保留的 v3 行为”）；`docs/L-网络电视和点播/L01-网络电视/L01.2-网络电视列表持久化/record.md`（“3.x 迁移”）。
+2. 本文件夹的 `README.md`；`docs/J-设置和数据/J06-3.x数据迁移/README.md`（现状里的流程图）；`docs/J-设置和数据/J02-存储和加密/J02.1-存储和迁移/record.md`（“3.x 数据迁移”“保留的 v3 行为”）；`docs/L-点播和音乐/L01-网络电视/L01.2-网络电视列表持久化/record.md`（“3.x 迁移”）。
 3. 代码：`packages/live_store/lib/src/legacy/` 四个文件；`apps/swipe_world/lib/app/bootstrap.dart`、`data_root.dart`、`iptv_legacy.dart`、`startup.dart`。
 4. `docs/S-质量和验证/S02-真机验证/CHECKLIST.md` 第 5 节第 9 条；S04.1 的 README（同一次做）。
 

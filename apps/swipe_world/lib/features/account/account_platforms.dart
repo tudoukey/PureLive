@@ -8,18 +8,8 @@ enum AccountCheckKind {
   /// Asks the platform who is signed in (Bilibili, Douyin).
   online,
 
-  /// Douyu's session token, its end and the renewal pair.
-  douyu,
-
   /// Twitch's chat login (`auth-token` and `login`).
   twitch,
-
-  /// Huya's account id (`yyuid`).
-  huya,
-
-  /// SOOP's login ticket (`AuthTicket`, `UserTicket`, `PdboxTicket`) and
-  /// online session check (`myapi.sooplive.com/api/favorite`).
-  soop,
 
   /// Nothing to check: the cookie is stored as it is.
   none,
@@ -36,8 +26,6 @@ final class AccountPlatform {
     this.overseas = false,
     this.hintKey,
     this.tipKey,
-    this.nameKey,
-    this.usedByRequests = true,
   });
 
   /// Platform id (`SiteIds`).
@@ -59,22 +47,11 @@ final class AccountPlatform {
   /// The platform's own instructions; null uses the generic ones.
   final String? tipKey;
 
-  /// The account pages' own name key (docs/A-界面设计/A12-账号和数据界面/A12.1-账号总览 c5: "SOOP",
-  /// "网易CC"); null uses the platform list's `site_<id>`. The words are the
-  /// same as the list's since both were unified on 3.x's and the platforms'
-  /// own spelling.
-  final String? nameKey;
-
   /// Where the user signs in on the web.
   final Uri website;
 
-  /// Whether the adapters send the cookie today (CC only stores it until
-  /// the signed-in danmaku join is verified, UPGRADES C-22).
-  final bool usedByRequests;
-
-  /// The platform's name: the account pages' own, else the app's
-  /// ([platformName]).
-  String get name => nameKey == null ? platformName(id) : i18n(nameKey!);
+  /// The platform's name ([platformName]).
+  String get name => platformName(id);
 
   /// The input hint.
   String get hint => hintKey == null ? i18n('cookie_hint', args: {'name': name}) : i18n(hintKey!);
@@ -85,9 +62,8 @@ final class AccountPlatform {
 
 /// The platforms with an account entry, in the page's order.
 ///
-/// The cookie is read by these adapters (M12 `buildSiteRegistry`); CC is
-/// listed so its cookie can be stored for UPGRADES C-22. Platforms whose
-/// adapters take no cookie (CHZZK, AcFun, ...) have no entry.
+/// The cookie is read by these adapters (M12 `buildSiteRegistry`). Platforms
+/// whose adapters take no cookie have no entry.
 final List<AccountPlatform> accountPlatforms = [
   AccountPlatform(
     id: SiteIds.bilibili,
@@ -98,36 +74,10 @@ final List<AccountPlatform> accountPlatforms = [
     website: Uri.https('passport.bilibili.com', '/login'),
   ),
   AccountPlatform(
-    id: SiteIds.douyu,
-    route: RoutePath.kDouyuAccountCookie,
-    check: AccountCheckKind.douyu,
-    hintKey: 'douyu_cookie_hint',
-    website: Uri.https('www.douyu.com', '/'),
-  ),
-  AccountPlatform(
-    id: SiteIds.huya,
-    route: RoutePath.kHuyaCookie,
-    check: AccountCheckKind.huya,
-    website: Uri.https('www.huya.com', '/'),
-  ),
-  AccountPlatform(
     id: SiteIds.douyin,
     route: RoutePath.kDouyinCookie,
     check: AccountCheckKind.online,
     website: Uri.https('live.douyin.com', '/'),
-  ),
-  AccountPlatform(id: SiteIds.kuaishou, route: RoutePath.kKuaishouCookie, website: Uri.https('live.kuaishou.com', '/')),
-  AccountPlatform(
-    id: SiteIds.xiaohongshu,
-    website: Uri.https('www.xiaohongshu.com', '/'),
-    check: AccountCheckKind.online,
-  ),
-  AccountPlatform(id: SiteIds.yy, route: RoutePath.kYyCookie, website: Uri.https('www.yy.com', '/')),
-  AccountPlatform(
-    id: SiteIds.cc,
-    nameKey: 'account_site_cc',
-    website: Uri.https('cc.163.com', '/'),
-    usedByRequests: false,
   ),
   AccountPlatform(
     id: SiteIds.twitch,
@@ -137,16 +87,6 @@ final List<AccountPlatform> accountPlatforms = [
     hintKey: 'twitch_cookie_hint',
     tipKey: 'twitch_cookie_tip',
     website: Uri.https('www.twitch.tv', '/'),
-  ),
-  AccountPlatform(
-    id: SiteIds.soop,
-    route: RoutePath.kSoop,
-    check: AccountCheckKind.soop,
-    nameKey: 'account_site_soop',
-    overseas: true,
-    hintKey: 'soop_cookie_hint',
-    tipKey: 'soop_cookie_tip',
-    website: Uri.https('www.sooplive.com', '/'),
   ),
 ];
 
@@ -159,10 +99,8 @@ AccountPlatform? accountPlatformOf(String id) {
   return null;
 }
 
-/// The platform whose cookie page [path] is. `RoutePath.kDouyuCookie` is
-/// 3.x's misnamed alias of the Douyin page and stays one.
+/// The platform whose cookie page [path] is.
 AccountPlatform? accountPlatformForRoute(String path) {
-  if (path == RoutePath.kDouyuCookie) return accountPlatformOf(SiteIds.douyin);
   for (final platform in accountPlatforms) {
     if (platform.route == path) return platform;
   }

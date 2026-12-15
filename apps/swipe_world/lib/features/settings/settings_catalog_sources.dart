@@ -57,14 +57,6 @@ void _addSourcesAndRefresh(_Catalog c) {
       settings: [Settings.twitchLanguages],
       keywords: ['Twitch', '语言', 'language'],
     )
-    ..toggle(
-      'douyu_renew',
-      'settings_douyu_renew',
-      Settings.douyuForceRenew,
-      AppIcons.settingsDouyuRenew,
-      desc: 'settings_douyu_renew_desc',
-      keywords: ['斗鱼', 'douyu', 'Cookie'],
-    )
     // ---- refresh (U.6d d10–d12) ----
     ..section = SettingsSection.refresh
     ..group = 'settings_group_follow_list'

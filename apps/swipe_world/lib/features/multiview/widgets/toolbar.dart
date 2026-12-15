@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:swipe_world/features/multiview/logic/multiview_controller.dart';
 import 'package:swipe_world/i18n/i18n.dart';
 
-/// The layouts (3.x's segmented button, docs/A-界面设计/A13-网络电视和多画面界面/A13.2-多画面 c10): the
+/// The layouts (3.x's segmented button, docs/A-界面设计/A13-多画面界面/A13.2-多画面 c10): the
 /// words alone on phones, with 3.x's icons on wide screens ([icons]).
 class LayoutSegments extends StatefulWidget {
   /// Creates the segments.
@@ -95,7 +95,7 @@ class _LayoutSegmentsState extends State<LayoutSegments> {
   }
 }
 
-/// The page's switches (docs/A-界面设计/A13-网络电视和多画面界面/A13.2-多画面 c10): danmaku on the audible
+/// The page's switches (docs/A-界面设计/A13-多画面界面/A13.2-多画面 c10): danmaku on the audible
 /// cell and the danmaku settings (the live room's two pictures), mute all,
 /// and in the 1+3 layout the small-cell saver. One that is on has a light
 /// background.
@@ -171,7 +171,7 @@ class ToolbarToggles extends StatelessWidget {
   );
 }
 
-/// The visible size of a toolbar switch (docs/A-界面设计/A13-网络电视和多画面界面/A13.2-多画面, `.tg`).
+/// The visible size of a toolbar switch (docs/A-界面设计/A13-多画面界面/A13.2-多画面, `.tg`).
 const double toolbarToggleSize = 38;
 
 /// How far a switch's 48-point tap target reaches past its circle on each

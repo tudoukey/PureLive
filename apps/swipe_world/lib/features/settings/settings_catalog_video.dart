@@ -30,14 +30,6 @@ void _addVideoSettings(_Catalog c) {
       when: _android,
     )
     ..link(
-      'tiktok_vod',
-      'tiktok_vod_title',
-      AppIcons.vodCatalog,
-      route: RoutePath.kTikTok,
-      keywords: ['TikTok', '短视频', 'tiktok', 'vod'],
-      when: _android,
-    )
-    ..link(
       'youtube_vod',
       'youtube_vod_title',
       AppIcons.vodCatalog,
@@ -517,7 +509,6 @@ void _addVideoSettings(_Catalog c) {
       // (the danmaku page's rows until F02) and the content blocks (D02.2);
       // the row carries them (J01.2).
       settings: [
-        Settings.filterDouyuSuspectedAutomatedMessages,
         Settings.enableDanmakuSimilarityFilter,
         Settings.danmakuSimilarityThreshold,
         Settings.danmakuSimilarityCacheDuration,
@@ -533,7 +524,6 @@ void _addVideoSettings(_Catalog c) {
         'block',
         '相似',
         '刷屏',
-        '斗鱼',
         '机器人',
         '正则',
         'regex',

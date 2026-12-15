@@ -6,7 +6,7 @@
 
 - 包括：
   - `tools/ui/inventory.py`：扫描 3.x（`~/ref/v3ref`，即 `v3.2.11`）和 SwipeWorld_TV（`~/ref/SwipeWorld_TV`）的 `lib/`，把界面文件按路径规则分到任务，生成 `docs/inventory/UI.md`（逐项界面）和 `UI_FILES.md`（每个任务的界面文件）。
-  - 全项目的归属清点（Z03.2）：4.x 的代码文件、功能点（`docs/inventory/FEATURES.md` 的 176 项）、设置项（218 个）、平台（35 个来源）、原生插件（Android 7 个 Kotlin 文件、14 个方法通道）都归到子分类，没归的报错。
+  - 全项目的归属清点（Z03.2）：4.x 的代码文件、功能点（`docs/inventory/FEATURES.md` 的 176 项）、设置项（218 个）、平台（7 个来源）、原生插件（Android 7 个 Kotlin 文件、14 个方法通道）都归到子分类，没归的报错。
   - `docs/inventory/README.md` 里对这些清单的说明。
 - 不包括（归哪里）：
   - `FEATURES.md`、`V3_UI.md` 的内容（手写的功能点和 3.x 界面清单）→ 维护它们的是审查任务（V03.3 核对过 FEATURES.md）；Z03 只管脚本和自动生成的部分。
@@ -21,7 +21,7 @@
   - 三种输出（`main` `:188`）：默认是每个任务的计数表；`--files` 生成 UI_FILES.md；`--items` 逐项列页面、对话框、底部面板、菜单、覆盖层，名称取附近第一个翻译键的中文（`title_near` `:113`），位置写“文件:行”。有没分到任务的文件时打印 `unassigned:` 并退出 1。
 - **编号还是旧的**：规则表里的任务写的是 `U.1a`～`U.15i` 这类界面重构时的旧编号（55 个），排序按旧编号（`order` `:183`）。`docs/inventory/UI.md`、`UI_FILES.md` 是 2026-10-01 生成后，在 docs v0（`c613b73f9`）、v1（`9dfbb424d`）时把编号替换成新编号的，所以文件里的任务顺序还是旧顺序（例如 A08.1 排在 A07.6 前面、R02.1 夹在 A 组中间）。`docs/inventory/README.md` 写明“脚本改好之前不要重新生成”。55 个旧编号在 `tasks.toml` 的 `old` 里都能一对一找到新编号（`U.2i` → R02.1，其余都在 A 组）。
 - 现在跑一遍（2026-10-07）：357 个界面文件、179 个页面、123 个对话框、9 个底部面板、12 个菜单，没有未分配的；但 UI_FILES.md 里只有 349 个文件——`~/ref/SwipeWorld_TV` 已经更新到 `37660afc`（X03.1 用的是 `b9d2f739`），多出 8 个电视版的视频页面文件。
-- 全项目的归属清点（Z03.2，2026-10-08）：归属表 `docs/inventory/OWNERS.toml`（路径规则 196 条，第一条匹配的生效；设置按 23 个分节给默认、69 个单独指定；35 个来源的播放和弹幕；14 个通道），`tools/docs/owners.py` 核对 667 个代码文件、219 个设置、35 个来源、14 个通道都有归属、FEATURES.md 里写的任务编号都存在，生成 `docs/inventory/OWNERS.md`；门禁的 `owners` 一步跑 `--check`。分法：界面归 A 组、逻辑和数据归功能子分类，先按目录、再按文件写例外。`tasks.toml` 的 `code` 字段还是文字，和归属表不一致的地方列在 [Z03.2 的记录](Z03.2-项目清点脚本/record.md)里，由维护者定。
+- 全项目的归属清点（Z03.2，2026-10-08）：归属表 `docs/inventory/OWNERS.toml`（路径规则 196 条，第一条匹配的生效；设置按 23 个分节给默认、69 个单独指定；7 个来源的播放和弹幕；14 个通道），`tools/docs/owners.py` 核对 667 个代码文件、219 个设置、35 个来源、14 个通道都有归属、FEATURES.md 里写的任务编号都存在，生成 `docs/inventory/OWNERS.md`；门禁的 `owners` 一步跑 `--check`。分法：界面归 A 组、逻辑和数据归功能子分类，先按目录、再按文件写例外。`tasks.toml` 的 `code` 字段还是文字，和归属表不一致的地方列在 [Z03.2 的记录](Z03.2-项目清点脚本/record.md)里，由维护者定。
 - 完成度：Z03.1 完成（2026-10-01，`2707a2869` 第一次加脚本和清单，`62606ef5d` 加 `--items` 逐项清单）；Z03.2 完成（2026-10-08）。
 
 ## 代码地图
@@ -32,7 +32,7 @@
 | `tools/ui/strings.py`（29 行） | 列出一个 3.x 文件里用到的翻译键和中文（设计时用，不属本子分类，列出备查） |
 | `docs/inventory/UI.md`（692 行，生成后改过编号） | 52 个任务的逐项界面表，编号 `A07.13-08` 这类就是这里的行号 |
 | `docs/inventory/UI_FILES.md`（518 行，同上） | 55 个任务各自的 3.x、电视版界面文件 |
-| `docs/inventory/FEATURES.md`（413 行，手写） | 176 个功能点、Windows 专属 14 项、35 个来源的平台能力表、218 个设置项核对 |
+| `docs/inventory/FEATURES.md`（413 行，手写） | 176 个功能点、Windows 专属 14 项、7 个来源的平台能力表、218 个设置项核对 |
 | `docs/inventory/V3_UI.md`（233 行，手写） | 3.x 的界面清单（按区域） |
 | `tools/docs/owners.py` | 归属清点：扫代码文件（`CODE`）、`parse_settings`、`parse_sites`、`find_channels`、`feature_ids`，`Owners.check` 逐条报问题，`markdown` 生成 OWNERS.md；`--check`、`--who`、`--files` |
 | `docs/inventory/OWNERS.toml`（手写） | 归属表：`path`、`site`、`channel`、`setting`、`[setting_sections]`，写法见文件开头 |

@@ -55,7 +55,7 @@ final class FakeCdn {
   SyntheticFlv flv;
   final int base;
 
-  /// Connections end this long after they start (Douyu `expire`).
+  /// Connections end this long after they start (an `expire` lease).
   final Duration? cutAfter;
 
   /// Added to every timestamp of connections opened after [shiftFrom].

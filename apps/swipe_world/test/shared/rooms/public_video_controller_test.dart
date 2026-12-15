@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:live_core/live_core.dart';
 import 'package:live_player/live_player.dart';
 import 'package:live_vod/live_vod.dart';
-import 'package:swipe_world/shared/rooms/archive/huya_archive_controller.dart';
+import 'package:swipe_world/shared/rooms/archive/archive_progress.dart';
 import 'package:swipe_world/shared/rooms/archive/part_archive_controller.dart';
 
 import '../../features/live_play/live_play_support.dart';
@@ -15,13 +15,13 @@ void main() {
     const id = 'public_ABC-123';
     String? saved;
     var revision = 0;
-    final progress = HuyaArchiveProgress(
+    final progress = ArchiveProgress(
       read: () async => saved,
       write: (v) async => saved = v,
       idPattern: r'^[A-Za-z0-9_-]{1,128}:[1-9][0-9]{0,5}$',
     );
     PartArchiveController<PublicVideoPart, PublicVideoQuality> create(FakeEngine engine) => PartArchiveController(
-      site: 'kuaishou',
+      site: 'youtube',
       recordingId: id,
       session: fakeSession(engine),
       progress: progress,

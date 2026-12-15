@@ -11,7 +11,7 @@ import 'package:swipe_world/shared/rooms/room_texts.dart';
 /// show the same list (docs/TASKS.md §7, U.15e → U.12a).
 List<LiveSite> linkPlatforms(SiteRegistry registry) => [
   for (final site in registry.sites)
-    if (site is LiveSiteLinks && site.id != SiteIds.iptv) site,
+    if (site is LiveSiteLinks) site,
 ];
 
 /// "支持解析列表 · 共 N 个平台" (docs/A-界面设计/A15-小页面/A15.1-工具箱 c4): a card of its

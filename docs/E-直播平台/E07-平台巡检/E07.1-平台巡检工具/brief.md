@@ -9,7 +9,7 @@
   3. 抖音游戏直播间详情没有分区（`douyin_api.dart` 的 `_detailArea`）。
   
   这说明一两周不看就可能有功能悄悄坏掉；而那次的程序没留下，下次又要重写。
-- 为什么现在做：第一档。4.0.0 已发布（2026-10-02），用户直接受影响；[E01.6](../../E01-国内五大平台/E01.6-国内五大平台巡检和修复/brief.md)（国内五大平台巡检和修复，也是第一档）要用这个工具。
+- 为什么现在做：第一档。4.0.0 已发布（2026-10-02），用户直接受影响；[E01.6](../../E01-国内平台/E01.6-国内平台巡检和修复/brief.md)（国内五大平台巡检和修复，也是第一档）要用这个工具。
 - 已经做过的：归档 v4 有一个能用的探针 `tools/live_cli`（标签 `v4-archive`），但接口是归档 v4 的，要按现在的 `live_core` 重写（见“现状”）。
 
 ## 目标和验收
@@ -39,7 +39,7 @@
 - 应用建适配器的参数（工具照它，但不依赖应用）：`apps/swipe_world/lib/app/platforms.dart:135-188`：哔哩哔哩 `storedUid`、斗鱼 `login`/`forceRenewal`、虎牙/快手/Twitch/映客/TikTok/酷狗/百度/17LIVE `preferH264`、Twitch `gqlFallbacks`/`languages`、niconico 和 FC2 `proxy`、Kick `apiHttp`。工具里：Cookie 用空的 `MemoryCookieVault`（`packages/live_net/lib/src/cookies.dart:15`），`preferH264` 用默认 `true`，Twitch 不给后备（电脑上没有 Android TLS），Kick 的 `apiHttp` 就是 `IoLiveHttp`（会被 Cloudflare 拒，见风险）。
 - 传输：`IoLiveHttp`（`packages/live_net/lib/src/io_http.dart:17`，`proxy`、`connectTimeout`）；`FixedProxyPolicy`（`proxy.dart:56`，`global` 和 `perSite`）、`HttpProxyRoute`（`:28`）、`DirectRoute`（`:13`）。
 - 弹幕（只在 `--danmaku` 时用）：连接类在 `packages/live_danmaku/lib/src/sites/<平台>.dart`，应用的表在 `platforms.dart:196-239`（`buildDanmakuRegistry`）；不提供弹幕的：网易 CC、映客、小红书、微博、LiveMe、TikTok、网络电视（`:190-195` 的注释）。
-- 上一轮的检查项和格式：[E01.1 记录](../../E01-国内五大平台/E01.1-哔哩哔哩/record.md)第 177 行起的“真实环境检查”表；其他平台 record.md 有同名的节。
+- 上一轮的检查项和格式：[E01.1 记录](../../E01-国内平台/E01.1-哔哩哔哩/record.md)第 177 行起的“真实环境检查”表；其他平台 record.md 有同名的节。
 
 ## 3.x 基线
 
@@ -51,7 +51,7 @@
 1. `AGENTS.md`、`docs/PROCESS.md`（第 5 节分阶段、第 8 节合并审查、第 12 节维护、第 14 节规则）。
 2. `docs/specs/ENGINEERING.md`（第 3 节工作区、目录图第 52 行、依赖方向）；`fixtures/README.md`（隐私规则：哪些字段算客户端地址）。
 3. 本文件夹的 `README.md`；`git show v4-archive:tools/live_cli/lib/src/probe/probe_command.dart`、`v4-archive:tools/live_cli/lib/src/probe/sites.dart`、`v4-archive:tools/live_cli/bin/live_cli.dart`、`v4-archive:tools/live_cli/pubspec.yaml`。
-4. 五大平台 record.md 的“真实环境检查”“修好的问题”两节（[E01.1](../../E01-国内五大平台/E01.1-哔哩哔哩/record.md)、[E01.2](../../E01-国内五大平台/E01.2-斗鱼/record.md)、[E01.3](../../E01-国内五大平台/E01.3-虎牙/record.md)、[E01.4](../../E01-国内五大平台/E01.4-抖音/record.md)、[E01.5](../../E01-国内五大平台/E01.5-快手/record.md)）；海外平台挑 Twitch、niconico、FC2 的同名节看代理和会话型取流怎么测的。
+4. 五大平台 record.md 的“真实环境检查”“修好的问题”两节（[E01.1](../../E01-国内平台/E01.1-哔哩哔哩/record.md)、E01.2、E01.3、[E01.4](../../E01-国内平台/E01.4-抖音/record.md)、E01.5）；海外平台挑 Twitch、niconico、FC2 的同名节看代理和会话型取流怎么测的。
 5. [docs/inventory/FEATURES.md](../../../inventory/FEATURES.md) 第 14 节（每个平台能做什么：搜索只搜直播中、只能按房间号查、没有分区……，决定哪些项是“不支持”）；`apps/swipe_world/lib/features/search/search_capability.dart:75-141`（每个平台的搜索能力）。
 
 ## 范围

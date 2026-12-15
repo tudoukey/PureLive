@@ -23,8 +23,8 @@ enum AreaCaption {
 }
 
 /// An area tile (3.x `AreaCard`): the square picture and the name; the line
-/// under it as [caption] says; CC's official entries say they open in the
-/// browser. A followed area carries a heart on its picture (display only);
+/// under it as [caption] says. A followed area carries a heart on its
+/// picture (display only);
 /// a long press or right click opens the area dialog (U.4d c6, X3).
 class AreaCard extends ConsumerStatefulWidget {
   /// Shows [area].
@@ -49,16 +49,13 @@ class _AreaCardState extends ConsumerState<AreaCard> {
     final area = widget.area;
     final pictures = ref.watch(areaPicturesProvider);
     final followed = ref.watch(followedAreaKeysProvider).value?.contains(area.identityKey) ?? false;
-    final official = CcApi.isOfficialEntry(area);
     final typeName = area.typeName.trim();
     final category = typeName.isEmpty ? i18n('no_data') : typeName;
-    final subtitle = official
-        ? i18n('open_in_system_browser')
-        : switch (widget.caption) {
-            AreaCaption.nameOnly => null,
-            AreaCaption.category => category,
-            AreaCaption.platformAndCategory => '${platformName(area.platform)} · $category',
-          };
+    final subtitle = switch (widget.caption) {
+      AreaCaption.nameOnly => null,
+      AreaCaption.category => category,
+      AreaCaption.platformAndCategory => '${platformName(area.platform)} · $category',
+    };
     final name = areaDisplayName(area);
     final styles = context.textStyles;
     return Semantics(
@@ -70,8 +67,8 @@ class _AreaCardState extends ConsumerState<AreaCard> {
         child: InkWell(
           borderRadius: BorderRadius.circular(15),
           onTap: () => openArea(ref, area),
-          onLongPress: official ? null : _menu,
-          onSecondaryTap: official ? null : _menu,
+          onLongPress: _menu,
+          onSecondaryTap: _menu,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -143,7 +140,6 @@ class _AreaCardState extends ConsumerState<AreaCard> {
                           ],
                         ),
                       ),
-                      if (official) const Icon(AppIcons.openExternal, size: 16),
                     ],
                   ),
                 ),
@@ -263,7 +259,7 @@ class AreaGrid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final spacing = gridSpacing(ref);
-    final twoLines = caption != AreaCaption.nameOnly || areas.any(CcApi.isOfficialEntry);
+    final twoLines = caption != AreaCaption.nameOnly;
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;

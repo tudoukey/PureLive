@@ -258,7 +258,7 @@ class TvRoomDialog extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (liveAlertsAvailable && room.platform != SiteIds.iptv && !SiteIds.isRetired(room.platform))
+                  if (liveAlertsAvailable && !SiteIds.isRetired(room.platform))
                     StreamBuilder<bool>(
                       stream: store.follows.watchContains(room),
                       builder: (context, followed) => followed.data != true

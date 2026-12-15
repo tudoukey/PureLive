@@ -27,11 +27,11 @@ void main() {
   });
 
   test('loaded anchor platforms preserve legacy and do not invent unsupported metrics', () {
-    final huya = anchor('h', 'H', platform: SiteIds.huya);
+    final missevan = anchor('h', 'H', platform: SiteIds.missevan);
     final unknown = anchor('u', 'U', platform: 'generated-unknown');
     final bili = anchor('b', 'B');
-    final source = [huya, unknown, bili];
-    expect(sortLoadedSearchAnchors(source, RoomListOrder.platform), [bili, huya, unknown]);
+    final source = [missevan, unknown, bili];
+    expect(sortLoadedSearchAnchors(source, RoomListOrder.platform), [bili, missevan, unknown]);
     for (final order in [RoomListOrder.legacy, RoomListOrder.watchedTime, RoomListOrder.followedAt]) {
       expect(sortLoadedSearchAnchors(source, order), source);
     }

@@ -100,7 +100,7 @@ void main() {
     final client = PlaybackRemoteClient(Uri.parse('http://127.0.0.1:${remote.port}/'));
     try {
       await client.pair(remote.code);
-      final sending = client.sendLink('https://www.douyu.com/1');
+      final sending = client.sendLink('https://live.douyin.com/1');
       await entered.future;
       remote.revoke();
       resolve.complete();

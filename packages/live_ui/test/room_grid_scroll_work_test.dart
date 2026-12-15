@@ -128,7 +128,7 @@ void main() {
                   child: LiveRoomCard(
                     key: ValueKey(index),
                     data: RoomCardData(
-                      platformId: 'douyu',
+                      platformId: 'bilibili',
                       title: 'Synthetic room $index',
                       anchorName: 'Synthetic anchor $index',
                       coverUrl: 'http://images.test/cover-$index',
@@ -208,7 +208,7 @@ void main() {
                 child: LiveRoomCard(
                   key: ValueKey(index),
                   data: RoomCardData(
-                    platformId: 'douyu',
+                    platformId: 'bilibili',
                     title: 'Synthetic room $index',
                     anchorName: 'Synthetic anchor $index',
                     isLive: true,
@@ -290,7 +290,7 @@ void main() {
                 key: ValueKey(index),
                 appearance: appearance,
                 data: RoomCardData(
-                  platformId: 'douyu',
+                  platformId: 'bilibili',
                   title: 'Room $index',
                   anchorName: 'Very long overflowing anchor name number $index that pans when idle',
                   coverUrl: 'http://images.test/5col-cover-$index',

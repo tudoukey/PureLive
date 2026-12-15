@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:live_net/live_net.dart';
 import 'package:live_vod/live_vod.dart';
+import 'package:swipe_world/shared/rooms/archive/archive_progress.dart';
 import 'package:swipe_world/shared/rooms/archive/bilibili_archive_controller.dart';
-import 'package:swipe_world/shared/rooms/archive/huya_archive_controller.dart';
 
 import '../live_play/live_play_support.dart';
 import 'replay_scrub_support.dart';
@@ -19,7 +19,7 @@ void main() {
     final owner = BilibiliArchiveController(
       source: source,
       session: session,
-      progress: HuyaArchiveProgress(read: () async => '{}', write: (value) async => writes.add(value)),
+      progress: ArchiveProgress(read: () async => '{}', write: (value) async => writes.add(value)),
     );
     try {
       await owner.open('BV1234567890:100');
@@ -47,7 +47,7 @@ void main() {
     final owner = BilibiliArchiveController(
       source: FakeBiliReplay(),
       session: session,
-      progress: HuyaArchiveProgress(read: () async => '{}', write: (_) async {}),
+      progress: ArchiveProgress(read: () async => '{}', write: (_) async {}),
     );
     try {
       await owner.open('BV1234567890:100');
@@ -66,7 +66,7 @@ void main() {
     final owner = BilibiliArchiveController(
       source: source,
       session: session,
-      progress: HuyaArchiveProgress(read: () async => '{}', write: (_) async {}),
+      progress: ArchiveProgress(read: () async => '{}', write: (_) async {}),
     );
     try {
       await owner.open('BV1234567890:100');

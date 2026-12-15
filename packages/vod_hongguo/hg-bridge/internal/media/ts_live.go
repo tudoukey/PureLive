@@ -10,7 +10,7 @@ import (
 	"net/http"
 )
 
-// A live MPEG-TS sent as one endless response, as IPTV panels serve their
+// A live MPEG-TS sent as one endless response, as some panels serve their
 // channels (often at an address with no extension), plays in neither Media
 // Foundation nor AVPlayer. Its frames go the way a live FLV's do (flv.go):
 // cut at keyframes into the segments of a live HLS.

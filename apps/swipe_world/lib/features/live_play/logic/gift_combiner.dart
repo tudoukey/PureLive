@@ -119,8 +119,8 @@ final class GiftCombiner {
 
   /// The count of a line that showed [shown] once [gift] counts on it: the
   /// platform's running count when it has one ([LiveGift.comboTotal];
-  /// Douyu's `hits` counts gifts, Huya's `iItemGroup` sends, Bilibili's
-  /// `COMBO_SEND` is the whole combo so far), else the sum of the counts.
+  /// Bilibili's `COMBO_SEND` is the whole combo so far), else the sum of
+  /// the counts.
   static int totalOf(int shown, LiveGift gift) => giftComboTotal(shown, gift);
 
   /// Puts [message], a platform gift, into the feed.

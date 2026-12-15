@@ -104,34 +104,17 @@ void main() {
     expect(site.catalogCalls, 0);
     expect(site.detailCalls, 0);
   });
-  test('CHZZK and Missevan scalar metadata resolve with their actual routing namespace', () {
-    final chzzk = knownRoomAreaReference(LiveRoom(platform: 'chzzk', roomId: 'creator', areaId: 'GAME,game-id'))!;
-    expect((chzzk.areaType, chzzk.areaId), ('GAME', 'game-id'));
+  test('Missevan scalar metadata resolves with its actual routing namespace', () {
     final missevan = knownRoomAreaReference(LiveRoom(platform: 'missevan', roomId: 'creator', areaId: '1'))!;
     expect((missevan.areaType, missevan.areaId), ('catalog_id', '1'));
+    // An unknown stored platform id resolves to nothing, never crashes.
+    expect(knownRoomAreaReference(LiveRoom(platform: 'unknown-platform', roomId: 'creator', areaId: '1')), isNull);
   });
-  test('JD and LOOK retain the official typed target instead of an untyped id', () async {
-    for (final pair in [(SiteIds.jdLive, JdLiveApi.area), (SiteIds.lookLive, LookLiveApi.audioArea)]) {
-      final (id, area) = pair;
-      final room = LiveRoom(platform: id, roomId: 'creator', areaId: area.areaId);
-      final site = _Site(
-        id,
-        room: room,
-        catalog: [
-          LiveCategory(id: 'official', name: 'Official', children: [area]),
-        ],
-      );
-      final target = await resolveRoomAreaReference(site: site, room: room);
-      expect(target!.areaType, 'official');
-      expect(target.areaId, area.areaId);
-      expect(site.detailCalls, 0);
-    }
-  });
-  test('a failed YY catalog is retryable and resolves a page rather than a module id', () async {
-    const page = LiveArea(platform: 'yy', areaType: 'actual-type', areaId: 'actual-page', areaName: 'Known name');
-    final room = LiveRoom(platform: 'yy', roomId: 'creator', areaId: 'module-key', area: 'Known name');
+  test('a failed catalog is retryable and resolves a page by name', () async {
+    const page = LiveArea(platform: 'bilibili', areaType: 'actual-type', areaId: 'actual-page', areaName: 'Known name');
+    final room = LiveRoom(platform: 'bilibili', roomId: 'creator', areaId: 'module-key', area: 'Known name');
     final site = _Site(
-      'yy',
+      'bilibili',
       room: room,
       catalog: [
         LiveCategory(id: 'group', name: 'Group', children: const [page]),
@@ -144,17 +127,17 @@ void main() {
     expect(site.catalogCalls, 2);
   });
   test('same-name different targets are unavailable instead of selecting the first', () async {
-    final room = LiveRoom(platform: 'yy', roomId: 'creator', area: 'Duplicate');
+    final room = LiveRoom(platform: 'bilibili', roomId: 'creator', area: 'Duplicate');
     final site = _Site(
-      'yy',
+      'bilibili',
       room: room,
       catalog: [
         LiveCategory(
           id: 'group',
           name: 'Group',
           children: const [
-            LiveArea(platform: 'yy', areaId: 'one', areaName: 'Duplicate'),
-            LiveArea(platform: 'yy', areaId: 'two', areaName: 'Duplicate'),
+            LiveArea(platform: 'bilibili', areaId: 'one', areaName: 'Duplicate'),
+            LiveArea(platform: 'bilibili', areaId: 'two', areaName: 'Duplicate'),
           ],
         ),
       ],

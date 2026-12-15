@@ -30,17 +30,6 @@ const Set<String> _legacyKeys = {
   'status',
   'notice',
   'introduction',
-  'epgId',
-  'currentProgramme',
-  'currentProgrammeDescription',
-  'catchUpUrl',
-  'isCatchUp',
-  'catchUpStart',
-  'catchUpEnd',
-  'catchUpMode',
-  'catchUpSource',
-  'catchUpDays',
-  'catchUpCorrectionHours',
   'httpHeaders',
   'lastWatchedAt',
 };
@@ -91,7 +80,7 @@ void main() {
 
     test('reading accepts epoch milliseconds and ISO texts; anything else is null', () {
       DateTime? read(Object? value) =>
-          LiveRoom.fromJson({'roomId': 'r', 'platform': 'douyu', 'startedAt': value}).startedAt;
+          LiveRoom.fromJson({'roomId': 'r', 'platform': 'bilibili', 'startedAt': value}).startedAt;
       final millis = start.millisecondsSinceEpoch;
       expect(read(millis), start);
       expect(read(millis.toDouble()), start);
@@ -146,12 +135,12 @@ void main() {
     });
 
     test('an unknown name reads as none; an absent one as not given', () {
-      LiveRoom read(Object? value) => LiveRoom.fromJson({'roomId': 'r', 'platform': 'tiktok', 'restriction': value});
+      LiveRoom read(Object? value) => LiveRoom.fromJson({'roomId': 'r', 'platform': 'bilibili', 'restriction': value});
       expect(read('ticketedLater').restriction, LiveRestriction.none);
       expect(read('PAID').restriction, LiveRestriction.none, reason: 'names are exact');
       expect(read(3).restriction, LiveRestriction.none);
       expect(read(null).restriction, isNull);
-      expect(LiveRoom.fromJson(const {'roomId': 'r', 'platform': 'tiktok'}).restriction, isNull);
+      expect(LiveRoom.fromJson(const {'roomId': 'r', 'platform': 'bilibili'}).restriction, isNull);
       expect(LiveRestriction.fromName('paid'), LiveRestriction.paid);
     });
 
@@ -231,18 +220,7 @@ void main() {
 
   group('identity', () {
     test('case is ignored only on the listed platforms', () {
-      expect(SiteIds.caseInsensitiveRoomIds, {
-        'twitch',
-        'soop',
-        'picarto',
-        'twitcasting',
-        'tiktok',
-        'pandalive',
-        'douyu',
-        'kuaishou',
-        'bigo',
-        'kick',
-      });
+      expect(SiteIds.caseInsensitiveRoomIds, {'twitch'});
       expect(SiteIds.supported.toSet().containsAll(SiteIds.caseInsensitiveRoomIds), isTrue);
       for (final platform in SiteIds.supported) {
         final upper = _room(platform: platform, roomId: 'TheBaker');
@@ -268,18 +246,17 @@ void main() {
     });
 
     test('the key folds the room id on case-insensitive platforms, whatever the platform spelling', () {
-      expect(LiveRoom.identityKeyFor(platform: ' Picarto ', roomId: ' TheBaker '), 'picarto:thebaker');
       expect(LiveRoom.identityKeyFor(platform: 'TWITCH', roomId: 'Shroud'), 'twitch:shroud');
-      expect(LiveRoom.identityKeyFor(platform: 'bigo', roomId: 'Qashia305'), 'bigo:qashia305');
-      expect(LiveRoom.identityKeyFor(platform: 'huya', roomId: 'Qashia305'), 'huya:Qashia305');
-      expect(SiteIds.ignoresRoomIdCase(' SOOP '), isTrue);
+      expect(LiveRoom.identityKeyFor(platform: 'bilibili', roomId: 'Qashia305'), 'bilibili:Qashia305');
+      expect(SiteIds.ignoresRoomIdCase(' TWITCH '), isTrue);
       expect(SiteIds.ignoresRoomIdCase('youtube'), isFalse);
-      expect(_room(platform: 'picarto', roomId: 'TheBaker').toString(), contains('picarto:TheBaker'));
+      expect(SiteIds.ignoresRoomIdCase('unknown-platform'), isFalse);
+      expect(_room(platform: 'twitch', roomId: 'TheBaker').toString(), contains('twitch:TheBaker'));
     });
 
     test('a refresh in another case merges into the follow; the follow keeps its spelling', () {
-      final stored = LiveRoom(platform: 'picarto', roomId: 'TheBaker', title: 'old', tagIds: const ['t']);
-      final merged = stored.mergeFrom(LiveRoom(platform: 'picarto', roomId: 'thebaker', title: 'new'));
+      final stored = LiveRoom(platform: 'twitch', roomId: 'TheBaker', title: 'old', tagIds: const ['t']);
+      final merged = stored.mergeFrom(LiveRoom(platform: 'twitch', roomId: 'thebaker', title: 'new'));
       expect(merged.title, 'new');
       expect(merged.roomId, 'TheBaker');
       expect(merged.tagIds, ['t']);
@@ -365,19 +342,19 @@ void main() {
 
   group('placeholders', () {
     test('an empty name, title or cover keeps what the follow stored', () {
-      final stored = LiveRoom(platform: 'jdlive', roomId: '9', nick: 'Shop', title: 'Sale', cover: 'https://c/1.jpg');
+      final stored = LiveRoom(platform: 'bilibili', roomId: '9', nick: 'Shop', title: 'Sale', cover: 'https://c/1.jpg');
       final merged = stored.mergeFrom(
-        LiveRoom(platform: 'jdlive', roomId: '9', nick: ' ', liveStatus: LiveStatus.live),
+        LiveRoom(platform: 'bilibili', roomId: '9', nick: ' ', liveStatus: LiveStatus.live),
       );
       expect((merged.nick, merged.title, merged.cover), ('Shop', 'Sale', 'https://c/1.jpg'));
     });
 
     test('the UI shows the platform name for an empty streamer name', () {
-      expect(LiveRoom(platform: 'jdlive').displayNick('京东直播'), '京东直播');
-      expect(LiveRoom(platform: 'jdlive', nick: '  ').displayNick('京东直播'), '京东直播');
-      expect(LiveRoom(platform: 'jdlive', nick: ' Shop ').displayNick('京东直播'), 'Shop');
-      expect(LiveRoom(platform: 'jdlive', nick: '  ').hasNick, isFalse);
-      expect(LiveRoom(platform: 'jdlive', nick: 'Shop').hasNick, isTrue);
+      expect(LiveRoom(platform: 'bilibili').displayNick('哔哩哔哩'), '哔哩哔哩');
+      expect(LiveRoom(platform: 'bilibili', nick: '  ').displayNick('哔哩哔哩'), '哔哩哔哩');
+      expect(LiveRoom(platform: 'bilibili', nick: ' Shop ').displayNick('哔哩哔哩'), 'Shop');
+      expect(LiveRoom(platform: 'bilibili', nick: '  ').hasNick, isFalse);
+      expect(LiveRoom(platform: 'bilibili', nick: 'Shop').hasNick, isTrue);
     });
   });
 
@@ -405,11 +382,9 @@ void main() {
     }
 
     test('cover every platform', () {
-      expect(rooms.length, greaterThan(1000));
+      expect(rooms.length, greaterThan(350));
       final platforms = {for (final (_, json) in rooms) '${json['platform']}'.toLowerCase()};
-      // Kick has no 3.x output: 3.2.11 retired it before the parsers were
-      // recorded (M4.34).
-      expect(platforms, containsAll(SiteIds.supported.where((id) => id != SiteIds.iptv && id != SiteIds.kick)));
+      expect(platforms, containsAll(SiteIds.supported));
     });
 
     test('read without the new fields and write the same keys and state as before', () {

@@ -41,7 +41,7 @@ final class FilmStream {
   final List<FilmStreamOption> options;
 }
 
-/// Film playback page shared by Renren/TVBox/Dongpian: resolves each
+/// Film playback page for TVBox: resolves each
 /// episode to a URL through [resolve] and hands only that URL to
 /// live_player, with previous/next episode and quality/line switching.
 class FilmPlayerPage extends ConsumerStatefulWidget {
@@ -61,7 +61,7 @@ class FilmPlayerPage extends ConsumerStatefulWidget {
   /// Work title.
   final String title;
 
-  /// Playback site id for the session (`renren` / `tvbox` / `dongpian`).
+  /// Playback site id for the session (`tvbox`).
   final String site;
 
   /// Number of episodes.

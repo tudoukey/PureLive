@@ -3,7 +3,7 @@ import 'package:live_store/live_store.dart';
 import 'package:live_vod/live_vod.dart';
 import 'package:swipe_world/features/video_catalog/video_catalog_order.dart';
 
-CatalogVideo entry(String id, String author, {String site = 'kwai'}) {
+CatalogVideo entry(String id, String author, {String site = 'youtube'}) {
   final video = PublicWebVideo(site: site, id: id, title: 'Generated $id', author: author);
   return CatalogVideo(site: site, id: id, title: video.title, author: author, video: video);
 }
@@ -27,11 +27,11 @@ void main() {
   });
 
   test('video-only platform labels sort without a fake LiveSite and legacy keeps source order', () {
-    final kwai = entry('generated-k', 'K');
-    final ig = entry('generated-i', 'I', site: 'instagram');
+    final youtube = entry('generated-y', 'Y');
+    final douyin = entry('generated-t', 'T', site: 'douyin');
     final unknown = entry('generated-u', 'U', site: '');
-    final source = [kwai, unknown, ig];
-    expect(sortLoadedCatalogVideos(source, RoomListOrder.platform), [ig, kwai, unknown]);
+    final source = [youtube, unknown, douyin];
+    expect(sortLoadedCatalogVideos(source, RoomListOrder.platform), [douyin, youtube, unknown]);
     expect(sortLoadedCatalogVideos(source, RoomListOrder.legacy), source);
     expect(
       sortLoadedCatalogVideos(source, RoomListOrder.watchedTime),

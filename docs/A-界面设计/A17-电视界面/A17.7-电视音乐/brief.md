@@ -44,7 +44,7 @@
 1. `AGENTS.md`、`docs/PROCESS.md`（第 5、8、14 节）。
 2. `docs/specs/ENGINEERING.md`（第 5 节 AGPL）；`docs/specs/UI.md` 第 5.5 节。
 3. 本文件夹 `README.md` 和 `page/`；`A17.6-电视点播/README.md` 和 `brief.md`（共用组件）；`A17.2-电视外壳/README.md`（模式按钮、切走停音乐）。
-4. `docs/L-网络电视和点播/L03-点播和音乐/L03.1-哔哩哔哩点播和音乐核心包/record.md`。
+4. `docs/L-点播和音乐/L03-点播和音乐/L03.1-哔哩哔哩点播和音乐核心包/record.md`。
 5. 旧分支 M14.4 的两个提交（只读）。
 
 ## 范围

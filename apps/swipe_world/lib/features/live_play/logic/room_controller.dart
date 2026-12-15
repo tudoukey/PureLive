@@ -5,7 +5,6 @@ import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart';
 import 'package:live_core/live_core.dart';
 import 'package:live_danmaku/live_danmaku.dart';
-import 'package:live_iptv/live_iptv.dart';
 import 'package:live_media/live_media.dart';
 import 'package:live_player/live_player.dart';
 import 'package:live_store/live_store.dart';
@@ -66,7 +65,7 @@ enum RoomStage {
 /// (docs/A-界面设计/A08-弹幕界面/A08.1-弹幕列表和弹幕设置页 c2: 3.x showed the same blank list whether it was
 /// connecting, connected with nobody talking, timed out or not offered).
 enum ChatConnection {
-  /// Not asked for (loading, offline, danmaku switched off, IPTV).
+  /// Not asked for (loading, offline, danmaku switched off).
   idle,
 
   /// Connecting.
@@ -82,7 +81,7 @@ enum ChatConnection {
   /// The connection failed or ended for good; it may be tried again.
   failed,
 
-  /// The platform has no danmaku (3.x `EmptyDanmaku`, NetEase CC).
+  /// The platform has no danmaku (3.x `EmptyDanmaku`).
   unsupported,
 }
 
@@ -254,7 +253,7 @@ class LiveRoomController extends ChangeNotifier {
     return start;
   }
 
-  /// How long the first danmaku attempt may take (Kuaishou's poll waits up
+  /// How long the first danmaku attempt may take (a poll waits up
   /// to 20 s before it tries its backup host, so 3.x's 20 s cut it off).
   final Duration danmakuStartTimeout;
 
@@ -355,7 +354,6 @@ class LiveRoomController extends ChangeNotifier {
   bool _sleepTimerFinished = false;
   int _sleepMinutes = 60;
   bool _sleepSession = false;
-  EpgProgramme? _catchup;
   ChatConnection _chatConnection = ChatConnection.idle;
   double? _volumeBeforeMute;
   bool _danmakuSuspended = false;
@@ -370,16 +368,10 @@ class LiveRoomController extends ChangeNotifier {
               ? _archiveSelection!.presenter.nick
               : switch (_archive?.video) {
                   final BilibiliArchivePart v => v.archive.owner.name,
-                  final DouyuVodVideo v => v.authorName,
-                  final HuyaArchiveVideo v => v.authorName,
                   _ => _archiveSelection?.recording.author ?? '',
                 },
           link: switch (_archiveSelection?.recording.platform) {
             'bilibili' => 'https://www.bilibili.com/video/${_archiveSelection!.recording.id}/',
-            'huya' => 'https://v.huya.com/play/${_archiveSelection!.recording.id}.html',
-            'douyu' => 'https://v.douyu.com/show/${_archiveSelection!.recording.id}',
-            'soop' => 'https://vod.sooplive.com/player/${_archiveSelection!.recording.id}',
-            'chzzk' => 'https://chzzk.naver.com/video/${_archiveSelection!.recording.id}',
             _ => _room.link,
           },
         )
@@ -426,11 +418,6 @@ class LiveRoomController extends ChangeNotifier {
 
   /// Whether an external playback owner may still restore this room.
   bool get isDisposed => _disposed;
-
-  int? _vipCount;
-
-  /// A VIP count received in this room session, separate from real viewers.
-  int? get vipCount => _vipCount;
 
   /// Where the page is.
   RoomStage get stage => _stage;
@@ -504,9 +491,6 @@ class LiveRoomController extends ChangeNotifier {
   /// A sleep session runs: it keeps playing in the background until its
   /// timer ends (`shouldContinueInBackground`).
   bool get sleepSessionActive => _sleepSession && _sleepDeadline != null;
-
-  /// The IPTV programme being replayed, or null for the live channel.
-  EpgProgramme? get catchup => _catchup;
 
   /// Where the danmaku connection is (the chat list's empty states).
   ChatConnection get chatConnection => _chatConnection;
@@ -634,13 +618,6 @@ class LiveRoomController extends ChangeNotifier {
   void setSleepTimer({required bool enabled, required int minutes}) =>
       _setSleepTimer(enabled: enabled, minutes: minutes);
 
-  /// Replays [programme] of this IPTV channel (3.x `playCatchup`); returns
-  /// the text key of the reason when it cannot, null when it plays.
-  Future<String?> playCatchup(EpgProgramme programme) => _playCatchup(programme);
-
-  /// Leaves the replay for the live channel (3.x `returnToLive`).
-  Future<void> backToLive() => _backToLive();
-
   /// Plays quality [index] (3.x `setResolution(changeQuality)`); the old
   /// stream keeps playing until the new one resolves.
   Future<void> selectQuality(int index) => _selectQuality(index);
@@ -718,23 +695,4 @@ List<LivePlayQuality> _normalizeQualities(List<LivePlayQuality> qualities) {
     for (final quality in qualities)
       if (quality.quality.trim().isNotEmpty && seen.add('${quality.selectionId}')) quality,
   ];
-}
-
-/// The headers of an IPTV stream: the user's agent ([userAgent], the
-/// `customIptvUserAgent` setting) under the channel's playlist headers
-/// ([room]) and the line's own ([line]); 3.x `PlaybackHeaderResolver`.
-Map<String, String> iptvPlayHeaders({
-  required String userAgent,
-  Map<String, String> room = const {},
-  Map<String, String> line = const {},
-}) {
-  final headers = <String, String>{};
-  final agent = userAgent.trim();
-  if (agent.isNotEmpty) headers['user-agent'] = agent;
-  for (final entry in [...room.entries, ...line.entries]) {
-    headers
-      ..removeWhere((key, _) => key.toLowerCase() == entry.key.toLowerCase())
-      ..[entry.key] = entry.value;
-  }
-  return headers;
 }

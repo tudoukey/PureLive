@@ -4,7 +4,6 @@ import 'package:live_store/live_store.dart';
 import 'package:live_ui/live_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swipe_world/features/backup/backup_page.dart';
-import 'package:swipe_world/features/iptv/iptv_page.dart';
 import 'package:swipe_world/features/record_settings/record_settings_page.dart';
 import 'package:swipe_world/features/settings/settings_catalog.dart';
 import 'package:swipe_world/features/settings/settings_editors.dart';
@@ -90,7 +89,6 @@ void main() {
         'navigation',
         'platforms',
         'refresh',
-        'iptv',
         'video',
         'danmaku',
         'pipDanmaku',
@@ -116,7 +114,6 @@ void main() {
       // The icons of 3.x's rows; danmaku is 3.x's picture.
       for (final (section, icon) in [
         (SettingsSection.appearance, AppIcons.settingsAppearance),
-        (SettingsSection.iptv, AppIcons.settingsIptv),
         (SettingsSection.video, AppIcons.settingsVideo),
         (SettingsSection.recording, AppIcons.settingsRecording),
         (SettingsSection.backup, AppIcons.settingsBackup),
@@ -162,7 +159,6 @@ void main() {
         }
       });
       for (final (section, pageType) in [
-        (SettingsSection.iptv, IptvPage),
         (SettingsSection.recording, RecordSettingsPage),
         (SettingsSection.backup, BackupPage),
       ]) {
@@ -674,8 +670,7 @@ void main() {
       for (final entry in settingsCatalog) ?entry.description: entry.descriptionText ?? '',
       for (final section in SettingsSection.values) section.descriptionKey: i18n(section.descriptionKey),
       // Rows drawn outside the catalogue.
-      for (final key in ['account_douyu_force_renew_desc', 'auto_start_boot_desc', 'record_danmaku_desc'])
-        key: i18n(key),
+      for (final key in ['auto_start_boot_desc', 'record_danmaku_desc']) key: i18n(key),
     };
     expect(explanations.length, greaterThan(100));
     for (final MapEntry(:key, :value) in explanations.entries) {
@@ -686,7 +681,6 @@ void main() {
   test('J01.2: the block page row carries the filters set on that page, as other rows that open a page', () {
     final block = settingsCatalog.firstWhere((entry) => entry.id == 'video_block_list');
     expect(block.settings, [
-      Settings.filterDouyuSuspectedAutomatedMessages,
       Settings.enableDanmakuSimilarityFilter,
       Settings.danmakuSimilarityThreshold,
       Settings.danmakuSimilarityCacheDuration,

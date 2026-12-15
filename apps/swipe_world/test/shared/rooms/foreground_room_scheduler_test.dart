@@ -10,7 +10,7 @@ void main() {
     final now = DateTime.utc(2026, 12, 1, 8);
     final task = RoomOpenSchedule.once(
       id: 'failed',
-      room: LiveRoom(platform: SiteIds.douyu, roomId: '2'),
+      room: LiveRoom(platform: SiteIds.douyin, roomId: '2'),
       at: now,
     );
     final tasks = StreamController<List<RoomOpenSchedule>>.broadcast(sync: true);

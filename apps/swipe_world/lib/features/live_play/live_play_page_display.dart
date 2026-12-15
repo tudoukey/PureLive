@@ -247,20 +247,6 @@ extension _LivePlayPageDisplay on _LivePlayPageState {
     }
   }
 
-  /// The guide button and the replay mark (U.2g 按钮 8, 11): in fullscreen
-  /// the guide opens on the right; on a wide window a folded column
-  /// unfolds; then the guide scrolls to the programme being watched.
-  void _revealGuide() {
-    if (_display != RoomDisplay.inline) {
-      _panels.open(RoomPanelKind.guide);
-    } else if (_guideFolded) {
-      _mutate(() => _guideFolded = false);
-    }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _guideReveal.value++;
-    });
-  }
-
   void _closeReplayPanel() {
     _panels.close();
     _roomKeys.requestFocus();

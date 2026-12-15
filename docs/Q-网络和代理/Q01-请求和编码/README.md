@@ -9,7 +9,7 @@
   - 应用里把它接起来的地方：`apps/swipe_world/lib/app/bootstrap.dart:150-160`（`LoggingHttp(IoLiveHttp(proxy:))`，失败写进应用日志）。
 - 不包括（归哪里）：
   - 代理选路、地址纠错、镜像和竞速 → [Q02](../Q02-代理和镜像/README.md)（`proxy.dart`、`race.dart`）；WebSocket 和原生通道 → [Q03](../Q03-原生HTTP和WebSocket/README.md)。
-  - 各平台的请求头、签名、Cookie 怎么拼 → E 组；平台用的 `BrowserUserAgent.clientHints`（快手）由平台调用。
+  - 各平台的请求头、签名、Cookie 怎么拼 → E 组；平台用的 `BrowserUserAgent.clientHints`由平台调用。
   - Cookie 的存储和加密（`StoreCookieVault`、`SecretStore`）→ J、K 组；网络错误在界面上怎么说 → A02.1 和各页面（`failureText`）。
   - 弹幕帧里的 Brotli 和 zlib 怎么拆帧 → D01（D01.2 哔哩哔哩、猫耳）。
 
@@ -19,7 +19,7 @@
 - 内部怎么工作：
   1. 平台、更新、字体等都拿到同一个 `LiveHttp`（`bootstrap.dart:155`：`LoggingHttp(IoLiveHttp(proxy: SettingsProxyPolicy), onFailure: AppLog.warning)`）；需要限速的平台再包一层 `ThrottledHttp`。
   2. `LiveRequest`（`request.dart:29`）带平台 `site`（选代理路线、限速、日志用）、方法、地址、请求头、请求体、超时（默认 20 秒，`:25`）、`CancelToken`（`:7`）；`LiveRequest.withQuery`（`:128`）把参数接在原查询串后面，原有部分逐字节保留（签名参数不被重新编码）。
-  3. `IoLiveHttp`（`io_http.dart:17`）每条代理路线一个 `HttpClient`（`:29-39`：连接超时 20 秒、空闲 30 秒、`autoUncompress` 处理 gzip 和 deflate、`findProxy` 固定为这条路线）；`send`（`:42`）读完整响应，`open`（`:62`）流式读（块之间也有超时）；取消时直接断开连接；`failureOf`（`:144`）把 `dart:io` 的异常归成 `TransportFailure`（连接、超时、取消、协议……）。没有设 User-Agent 的请求保留 `dart:io` 的默认值（虎牙搜索没有 UA 会 403）。
+  3. `IoLiveHttp`（`io_http.dart:17`）每条代理路线一个 `HttpClient`（`:29-39`：连接超时 20 秒、空闲 30 秒、`autoUncompress` 处理 gzip 和 deflate、`findProxy` 固定为这条路线）；`send`（`:42`）读完整响应，`open`（`:62`）流式读（块之间也有超时）；取消时直接断开连接；`failureOf`（`:144`）把 `dart:io` 的异常归成 `TransportFailure`（连接、超时、取消、协议……）。没有设 User-Agent 的请求保留 `dart:io` 的默认值。
   4. `calls.dart` 的扩展 `LiveHttpCalls`（`:13`）：`getText`、`getJson`（不管 Content-Type 都按 JSON 解析）、`postJson`（三种请求体）、`head`（任何状态码都返回）、`download`（先写 `.part`，200/206 读完才改名，失败删掉 `.part`）。非 2xx 抛 `HttpStatusFailure`（`transport_failure.dart:45`，带状态码、256 字符内容预览、响应头）。
   5. `HttpHeaderPolicy`（`headers.dart:9`）：别名（`http-user-agent`、`referrer`、`cookies`、前导 `!`）、去控制字符、按名字排序，`encode`/`decode` 给需要存请求头的地方（录制任务）。
   6. `BrowserUserAgent`（`user_agent.dart:14`）：Chrome 153～155、Edge 153～154、Safari 26.6/27.0，按 UA 精简写法（`<主版本>.0.0.0`），`clientHints` 和所选浏览器一致。
@@ -100,7 +100,7 @@
 
 1. 没有排着的任务；Q01 的代码稳定。
 2. 维护时：UA 表每半年按当前浏览器版本更新一次（`user_agent.dart:65-71`，Z 组的定期维护）；平台加 `accept-encoding` 时检查是否会回 Brotli。
-3. 以后：Windows 的 WinHTTP 通道（X01.2，Kick 在 Windows 上要它）走 `LiveHttp` 接口接入，不改本子分类。新想法写进 V01 提议。
+3. 以后：Windows 的 WinHTTP 通道走 `LiveHttp` 接口接入，不改本子分类。新想法写进 V01 提议。
 
 <!-- docs:生成开始（下面由 tools/docs/docs.py 根据 docs/tasks.toml 生成，不要手改） -->
 

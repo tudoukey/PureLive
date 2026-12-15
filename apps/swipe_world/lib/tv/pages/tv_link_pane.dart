@@ -137,14 +137,9 @@ class _TvLinkPaneState extends ConsumerState<TvLinkPane> {
             runSpacing: scale.px(12),
             children: [
               TvButton(
-                key: const ValueKey('tv-link-huya-archives'),
+                key: const ValueKey('tv-link-replay-archives'),
                 label: i18n('replay_title'),
                 onTap: () => unawaited(openReplayArchives(context)),
-              ),
-              TvButton(
-                key: const ValueKey('tv-link-douyu-vod'),
-                label: i18n('douyu_vod_title'),
-                onTap: () => unawaited(AppNavigator.toNamed<void>(RoutePath.kDouyuVod)),
               ),
               TvButton(
                 key: const ValueKey('tv-link-play'),

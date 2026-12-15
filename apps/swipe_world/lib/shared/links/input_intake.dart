@@ -19,15 +19,6 @@ enum TextInputKind {
   /// A removed platform, reported without searching its address.
   retired,
 
-  /// A directly playable media location.
-  media,
-
-  /// A channel-list location, with an explicit import action.
-  playlist,
-
-  /// A programme-guide location, with an explicit import action.
-  guide,
-
   /// An unknown web address whose action must be chosen explicitly.
   web,
 
@@ -37,14 +28,8 @@ enum TextInputKind {
 
 /// The result of the application-level resource action.
 enum TextResourceResult {
-  /// Dispatches media through the owning input's cancellation/error fence.
-  play,
-
   /// A destination was dispatched.
   opened,
-
-  /// Data was imported.
-  imported,
 
   /// The user chose ordinary text search explicitly.
   keyword,
@@ -96,14 +81,12 @@ final class TextInputIntake extends ChangeNotifier {
   /// Receives translation keys, never private pasted text.
   final ValueChanged<String> notify;
 
-  /// Application composition supplies imports and explicit unknown-link choices.
+  /// Application composition supplies explicit unknown-link choices.
   final Future<TextResourceResult> Function(TextInputIntent intent, CancelToken cancel)? resource;
 
   /// Maximum room-link resolution time.
   final Duration timeout;
 
-  static const _mediaSchemes = {'rtmp', 'rtmps', 'rtsp', 'rtsps', 'rtp', 'udp', 'srt'};
-  static const _mediaExtensions = {'.mp4', '.mkv', '.webm', '.flv', '.ts', '.mov', '.m4v', '.mp3', '.aac', '.m4a'};
   CancelToken? _cancel;
   String? _activeText;
   int _epoch = 0;
@@ -169,13 +152,7 @@ final class TextInputIntake extends ChangeNotifier {
           } else {
             dispatch(LiveRoom(platform: link.platform, roomId: link.roomId));
           }
-        case TextInputKind.media:
-          final location = intent.location!;
-          dispatch(
-            LiveRoom(platform: SiteIds.iptv, roomId: location, link: location, title: Uri.parse(location).host),
-            failure: 'input_link_failed',
-          );
-        case TextInputKind.playlist || TextInputKind.guide || TextInputKind.web:
+        case TextInputKind.web:
           final action = resource;
           if (action == null) {
             notify('input_link_unsupported');
@@ -186,14 +163,7 @@ final class TextInputIntake extends ChangeNotifier {
             cancel.whenCancelled.then((_) => TextResourceResult.cancelled),
           ]);
           if (!active()) return true;
-          if (intent.location case final location? when result == TextResourceResult.play) {
-            dispatch(
-              LiveRoom(platform: SiteIds.iptv, roomId: location, link: location, title: Uri.parse(location).host),
-              failure: 'input_link_failed',
-            );
-          }
           if (result == TextResourceResult.keyword) return false;
-          if (result == TextResourceResult.imported) notify('input_link_imported');
           if (result == TextResourceResult.failed) notify('input_link_failed');
         case TextInputKind.retired:
           notify('platform_retired');
@@ -249,27 +219,10 @@ TextInputIntent _classifyTextInput(LinkParser links, String text, int depth) {
   final urls = LinkParser.sharedHttpUrls(text);
   final location = urls.firstOrNull;
   if (location != null) {
-    final uri = Uri.tryParse(location)!;
-    final path = uri.path.toLowerCase();
-    if (['.m3u', '.m3u8', '.txt'].any(path.endsWith)) {
-      return TextInputIntent(TextInputKind.playlist, text, location: location);
-    }
-    if (['.xml', '.gz', '.json'].any(path.endsWith)) {
-      return TextInputIntent(TextInputKind.guide, text, location: location);
-    }
     if (links.containsSupportedLink(text)) return TextInputIntent(TextInputKind.liveLink, text);
-    if (TextInputIntake._mediaExtensions.any(path.endsWith)) {
-      return TextInputIntent(TextInputKind.media, text, location: location);
-    }
     return TextInputIntent(TextInputKind.web, text, location: location);
   }
   if (links.containsSupportedLink(text)) return TextInputIntent(TextInputKind.liveLink, text);
-  if (own != null &&
-      TextInputIntake._mediaSchemes.contains(own.scheme.toLowerCase()) &&
-      own.host.isNotEmpty &&
-      own.userInfo.isEmpty) {
-    return TextInputIntent(TextInputKind.media, text, location: text);
-  }
   if (RegExp('^[a-zA-Z][a-zA-Z0-9+.-]*:').hasMatch(text) || text.contains('://')) {
     return TextInputIntent(TextInputKind.unsupported, text);
   }

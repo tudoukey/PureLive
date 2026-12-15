@@ -3,11 +3,11 @@ import 'dart:io';
 
 import 'package:live_store/live_store.dart';
 
-/// The unified on-demand history ships on Android only, like the nine
-/// sources it aggregates; other platforms hide the entry.
+/// The unified on-demand history ships on Android only, like the sources
+/// it aggregates; other platforms hide the entry.
 bool get vodHistorySupported => Platform.isAndroid;
 
-/// One of the nine on-demand sources in the unified history. The live
+/// One of the on-demand sources in the unified history. The live
 /// watch history (`features/history`) is a separate page and stays so.
 enum VodHistorySource {
   /// Douyin short videos (`douyin_local_marks`, kind `history`).
@@ -19,23 +19,11 @@ enum VodHistorySource {
   /// Bilibili videos (`bilibili_local_marks`, kind `history`).
   bilibili('bilibili_vod_title'),
 
-  /// TikTok videos (`overseas_local_marks`, kind `history`).
-  tiktok('tiktok_vod_title'),
-
   /// YouTube videos (`overseas_local_marks`, kind `history`).
   youtube('youtube_vod_title'),
 
-  /// Renren dramas (`film_local_marks`, kind `progress`).
-  renren('renren_title'),
-
   /// TVBox subscription videos (`film_local_marks`, kind `progress`).
-  tvbox('tvbox_title'),
-
-  /// Dongpian works (`film_local_marks`, kind `progress`).
-  dongpian('dongpian_title'),
-
-  /// Fanqie novels (`fanqie_shelf` rows carrying reading progress).
-  fanqie('fanqie_title');
+  tvbox('tvbox_title');
 
   new(this.labelKey);
 
@@ -59,8 +47,6 @@ class VodHistoryEntry {
     this.episodeIndex,
     this.episodeLabel = '',
     this.totalCount = 0,
-    this.chapterTitle = '',
-    this.chapterIndex = -1,
     this.positionMs = 0,
     this.durationMs = 0,
   });
@@ -85,7 +71,7 @@ class VodHistoryEntry {
   final String author;
 
   /// The stored display payload, for rebuilding the source's own
-  /// detail page arguments (TVBox site, TikTok/YouTube video, ...).
+  /// detail page arguments (TVBox site, YouTube video, ...).
   final Map<String, Object?> payload;
 
   /// Last-watched episode index (Hongguo/film/Bilibili part), or null.
@@ -95,15 +81,8 @@ class VodHistoryEntry {
   /// title), empty when only the index is known.
   final String episodeLabel;
 
-  /// Total episodes/chapters when the payload carries it (Hongguo
-  /// episodes, Fanqie chapters), else 0.
+  /// Total episodes when the payload carries it (Hongguo), else 0.
   final int totalCount;
-
-  /// Last chapter read (Fanqie), empty for the video sources.
-  final String chapterTitle;
-
-  /// Index of [chapterTitle] in the directory, -1 when none.
-  final int chapterIndex;
 
   /// Playback position last recorded (Bilibili/YouTube), else 0.
   final int positionMs;
@@ -115,11 +94,11 @@ class VodHistoryEntry {
   double? get fraction => positionMs > 0 && durationMs > positionMs ? positionMs / durationMs : null;
 }
 
-/// Aggregates the nine sources' on-device history/progress tables into
+/// Aggregates the sources' on-device history/progress tables into
 /// one newest-first list. No table is reshaped: sources that already
-/// record progress (Hongguo, Renren, TVBox, Dongpian, Fanqie) are read
+/// record progress (Hongguo, TVBox) are read
 /// as they are; the ones that only had collect/watch-later marks
-/// (Douyin, TikTok, YouTube) gain `history` rows in their existing
+/// (Douyin, YouTube) gain `history` rows in their existing
 /// marks tables, and Bilibili, which had no local table at all, uses
 /// `bilibili_local_marks` (schema 11).
 abstract final class VodHistoryStore {
@@ -143,10 +122,8 @@ abstract final class VodHistoryStore {
     return entries;
   }
 
-  /// Deletes [entry]'s local record. Follows/collects and the Fanqie
-  /// shelf flag are separate records and stay; deleting a Fanqie entry
-  /// clears its reading progress (and drops the row when the book is
-  /// not shelved, where progress was all it carried).
+  /// Deletes [entry]'s local record. Follows/collects are separate
+  /// records and stay.
   static Future<void> delete(StoreDatabase db, VodHistoryEntry entry) async {
     await db.write(_tablesOf(entry.source), () async {
       switch (entry.source) {
@@ -156,30 +133,23 @@ abstract final class VodHistoryStore {
           await db.run("DELETE FROM hongguo_local_marks WHERE kind = 'progress' AND series_id = ?", [entry.itemId]);
         case VodHistorySource.bilibili:
           await db.run("DELETE FROM bilibili_local_marks WHERE kind = 'history' AND bvid = ?", [entry.itemId]);
-        case VodHistorySource.tiktok || VodHistorySource.youtube:
+        case VodHistorySource.youtube:
           await db.run("DELETE FROM overseas_local_marks WHERE kind = 'history' AND platform = ? AND item_id = ?", [
             entry.source.name,
             entry.itemId,
           ]);
-        case VodHistorySource.renren || VodHistorySource.tvbox || VodHistorySource.dongpian:
+        case VodHistorySource.tvbox:
           await db.run("DELETE FROM film_local_marks WHERE kind = 'progress' AND platform = ? AND item_id = ?", [
             entry.source.name,
             entry.itemId,
           ]);
-        case VodHistorySource.fanqie:
-          await db.run('DELETE FROM fanqie_shelf WHERE book_id = ? AND on_shelf = 0', [entry.itemId]);
-          await db.run(
-            "UPDATE fanqie_shelf SET chapter_id = '', chapter_index = -1, chapter_title = '', "
-            'scroll_offset = 0 WHERE book_id = ?',
-            [entry.itemId],
-          );
       }
     });
   }
 
   /// Clears one [source]'s history, or every source's when null. The
-  /// same records [delete] removes, in bulk; follows, collects, the
-  /// TVBox subscription config and shelved books stay.
+  /// same records [delete] removes, in bulk; follows, collects and the
+  /// TVBox subscription config stay.
   static Future<void> clear(StoreDatabase db, {VodHistorySource? source}) async {
     final sources = source == null ? VodHistorySource.values : [source];
     await db.write({for (final each in sources) ..._tablesOf(each)}, () async {
@@ -191,16 +161,10 @@ abstract final class VodHistoryStore {
             await db.run("DELETE FROM hongguo_local_marks WHERE kind = 'progress'");
           case VodHistorySource.bilibili:
             await db.run("DELETE FROM bilibili_local_marks WHERE kind = 'history'");
-          case VodHistorySource.tiktok || VodHistorySource.youtube:
+          case VodHistorySource.youtube:
             await db.run("DELETE FROM overseas_local_marks WHERE kind = 'history' AND platform = ?", [each.name]);
-          case VodHistorySource.renren || VodHistorySource.tvbox || VodHistorySource.dongpian:
+          case VodHistorySource.tvbox:
             await db.run("DELETE FROM film_local_marks WHERE kind = 'progress' AND platform = ?", [each.name]);
-          case VodHistorySource.fanqie:
-            await db.run('DELETE FROM fanqie_shelf WHERE on_shelf = 0 AND chapter_index >= 0');
-            await db.run(
-              "UPDATE fanqie_shelf SET chapter_id = '', chapter_index = -1, chapter_title = '', "
-              'scroll_offset = 0 WHERE chapter_index >= 0',
-            );
         }
       }
     });
@@ -224,26 +188,20 @@ abstract final class VodHistoryStore {
     });
   }
 
-  /// Records a TikTok/YouTube video as watched. [platform] is the
-  /// marks table's own platform word (`tiktok` / `youtube`).
-  static Future<void> recordOverseas(
-    StoreDatabase db,
-    String platform,
-    String itemId,
-    Map<String, Object?> payload, {
-    int? at,
-  }) async {
+  /// Records a YouTube video as watched in the marks table
+  /// (platform word `youtube`).
+  static Future<void> recordYouTube(StoreDatabase db, String itemId, Map<String, Object?> payload, {int? at}) async {
     await db.write({StoreTables.overseasLocalMarks}, () async {
       await db.run(
         'INSERT OR REPLACE INTO overseas_local_marks (kind, platform, item_id, payload, at) '
         'VALUES (?, ?, ?, ?, ?)',
-        ['history', platform, itemId, jsonEncode(payload), at ?? _now()],
+        ['history', 'youtube', itemId, jsonEncode(payload), at ?? _now()],
       );
       await db.run(
         "DELETE FROM overseas_local_marks WHERE kind = 'history' AND platform = ? AND item_id NOT IN "
         "(SELECT item_id FROM overseas_local_marks WHERE kind = 'history' AND platform = ? "
         'ORDER BY at DESC LIMIT ?)',
-        [platform, platform, feedLimit],
+        ['youtube', 'youtube', feedLimit],
       );
     });
   }
@@ -272,9 +230,8 @@ abstract final class VodHistoryStore {
     VodHistorySource.douyin => {StoreTables.douyinLocalMarks},
     VodHistorySource.hongguo => {StoreTables.hongguoLocalMarks},
     VodHistorySource.bilibili => {StoreTables.bilibiliLocalMarks},
-    VodHistorySource.tiktok || VodHistorySource.youtube => {StoreTables.overseasLocalMarks},
-    VodHistorySource.renren || VodHistorySource.tvbox || VodHistorySource.dongpian => {StoreTables.filmLocalMarks},
-    VodHistorySource.fanqie => {StoreTables.fanqieShelf},
+    VodHistorySource.youtube => {StoreTables.overseasLocalMarks},
+    VodHistorySource.tvbox => {StoreTables.filmLocalMarks},
   };
 
   static Future<List<VodHistoryEntry>> _listSource(StoreDatabase db, VodHistorySource source) async {
@@ -336,7 +293,7 @@ abstract final class VodHistoryStore {
                 durationMs: _int(payload['durationMs']),
               ),
         ];
-      case VodHistorySource.tiktok || VodHistorySource.youtube:
+      case VodHistorySource.youtube:
         final rows = await db.rows(
           'SELECT item_id, payload, at FROM overseas_local_marks '
           "WHERE kind = 'history' AND platform = ? ORDER BY at DESC",
@@ -350,14 +307,14 @@ abstract final class VodHistoryStore {
                 itemId: '${row.data['item_id']}',
                 title: _text(payload, 'title'),
                 coverUrl: _text(payload, 'cover'),
-                author: source == VodHistorySource.tiktok ? _text(payload, 'username') : _text(payload, 'author'),
+                author: _text(payload, 'author'),
                 payload: payload,
                 at: _int(row.data['at']),
                 positionMs: _int(payload['positionMs']),
                 durationMs: _int(payload['durationMs']),
               ),
         ];
-      case VodHistorySource.renren || VodHistorySource.tvbox || VodHistorySource.dongpian:
+      case VodHistorySource.tvbox:
         final rows = await db.rows(
           'SELECT item_id, payload, at FROM film_local_marks '
           "WHERE kind = 'progress' AND platform = ? ORDER BY at DESC",
@@ -370,38 +327,10 @@ abstract final class VodHistoryStore {
                 source: source,
                 itemId: '${row.data['item_id']}',
                 title: _text(payload, 'title'),
-                coverUrl: source == VodHistorySource.dongpian
-                    ? _text(payload, 'posterUrl')
-                    : _text(payload, 'coverUrl'),
+                coverUrl: _text(payload, 'coverUrl'),
                 payload: payload,
                 at: _int(row.data['at']),
                 episodeIndex: _intOrNull(payload['episodeIndex']),
-                episodeLabel: switch (source) {
-                  VodHistorySource.renren => '${payload['episodeNo'] ?? ''}',
-                  VodHistorySource.dongpian => '${payload['episodeNumber'] ?? ''}',
-                  _ => '',
-                },
-              ),
-        ];
-      case VodHistorySource.fanqie:
-        final rows = await db.rows(
-          'SELECT book_id, payload, chapter_index, chapter_title, updated_at FROM fanqie_shelf '
-          'WHERE chapter_index >= 0 ORDER BY updated_at DESC',
-        );
-        return [
-          for (final row in rows)
-            if (_payload(row.data['payload']) case final payload?)
-              VodHistoryEntry(
-                source: source,
-                itemId: '${row.data['book_id']}',
-                title: _text(payload, 'title'),
-                coverUrl: _text(payload, 'coverUrl'),
-                author: _text(payload, 'author'),
-                payload: payload,
-                at: _int(row.data['updated_at']),
-                totalCount: _int(payload['chapterCount']),
-                chapterTitle: '${row.data['chapter_title'] ?? ''}',
-                chapterIndex: _int(row.data['chapter_index'], -1),
               ),
         ];
     }

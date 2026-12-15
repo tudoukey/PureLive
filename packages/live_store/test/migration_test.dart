@@ -90,16 +90,16 @@ void main() {
             v3Room('bilibili', '1', nick: 'A'),
             v3Room('twitch', 'Shroud', nick: 'shroud'),
             v3Room('twitch', 'shroud', title: 'later spelling'),
-            v3Room('fc2live', '9', nick: 'F', notice: 'FC2 远端聊天尚待接入；媒体控制 WebSocket 由播放或录制独占，并保持到原生输入完整释放。'),
-            v3Room('douyu', '0'),
+            v3Room('unknown-platform', '9', nick: 'F', notice: '远端聊天尚待接入。'),
+            v3Room('bilibili', '0'),
             v3Room('huajiao', 'retired-but-kept'),
           ],
         }),
         // 2.0 layout: a list of JSON strings.
-        'historyRooms': [jsonEncode(v3Room('huya', '7', lastWatchedAt: 5)), jsonEncode(v3Room('huya', '8'))],
+        'historyRooms': [jsonEncode(v3Room('youtube', '7', lastWatchedAt: 5)), jsonEncode(v3Room('youtube', '8'))],
         'favoriteAreas': jsonEncode({
           'list': [
-            {'platform': 'cc', 'areaType': '1', 'typeName': '直播分类', 'areaId': '1001', 'areaName': 'X'},
+            {'platform': 'bilibili', 'areaType': '1', 'typeName': '直播分类', 'areaId': '1001', 'areaName': 'X'},
           ],
         }),
         'user_custom_tags_v5': [
@@ -113,7 +113,6 @@ void main() {
         'shieldList': [' 广告 ', '广告', 'AD', 'ad'],
         'blockedDanmakuUsers': ['bot'],
         'bilibiliCookie': 'SESSDATA=abc\n',
-        'douyuLtp0': 'ltp',
         'taobaoCookie': 'drop me',
         'webDavConfigs': jsonEncode({
           'list': [
@@ -130,10 +129,10 @@ void main() {
         'danmakuSpeed': 150.0,
         'autoRefreshInterval': 9999,
         'enableHighRefreshRate': true,
-        'hotAreasList': ['Bilibili', 'douyu', 'huajiao', 'douyu'],
-        'siteCatalogMigration': 36,
-        'preferPlatform': 'HUYA',
-        'audienceMetricMigration': 3,
+        'hotAreasList': ['Bilibili', 'unknown-platform', 'huajiao', 'bilibili'],
+        'siteCatalogMigration': 19,
+        'preferPlatform': 'UNKNOWN-PLATFORM',
+        'audienceMetricMigration': 0,
         'realOnlinePlatforms': ['douyin'],
         'historyLimit': 0,
         'recorder_tasks': jsonEncode([
@@ -155,7 +154,7 @@ void main() {
       final follows = await store.follows.all();
       expect(
         [for (final r in follows) r.identityKey],
-        ['bilibili:1', 'twitch:shroud', 'fc2live:9', 'huajiao:retired-but-kept'],
+        ['bilibili:1', 'twitch:shroud', 'unknown-platform:9', 'huajiao:retired-but-kept'],
       );
       expect(follows[1].roomId, 'Shroud');
       expect(follows[1].title, 'later spelling');
@@ -165,12 +164,11 @@ void main() {
 
       expect([for (final t in await store.tags.all()) t.name], ['Top', 'Games']);
       expect(await store.tags.tagsOf(LiveRoom(platform: 'twitch', roomId: 'SHROUD')), ['t1']);
-      expect(await store.tags.tagsOf(LiveRoom(platform: 'huya', roomId: '7')), ['t0']);
+      expect(await store.tags.tagsOf(LiveRoom(platform: 'youtube', roomId: '7')), ['t0']);
 
       expect(await store.blockLists.list(BlockKind.keyword), ['广告', 'AD']);
       expect(await store.blockLists.list(BlockKind.user), ['bot']);
       expect(store.secrets.cookieFor('bilibili'), 'SESSDATA=abc');
-      expect(store.secrets.read(SecretRefs.douyuLtp0), 'ltp');
       expect(store.secrets.cookieFor('taobao'), isNull);
       expect((await store.webdav.current())?.password, 'pw');
 
@@ -179,9 +177,9 @@ void main() {
       expect(s.get(Settings.danmakuSpeed), 150);
       expect(s.get(Settings.autoRefreshInterval), 360);
       expect(s.get(Settings.refreshRateMode), 'balanced');
-      expect(s.get(Settings.hotAreasList), ['bilibili', 'douyu', 'sixroom', 'looklive']);
+      expect(s.get(Settings.hotAreasList), ['bilibili', 'youtube']);
       expect(s.get(Settings.preferPlatform), 'bilibili');
-      expect(s.get(Settings.realOnlinePlatforms), ['douyin', 'picarto', 'twitcasting']);
+      expect(s.get(Settings.realOnlinePlatforms), ['douyin', 'twitch']);
       expect(s.get(Settings.enableDanmakuTapInteraction), isTrue);
       expect(s.get(Settings.historyLimit), 0);
       expect(s.get(Settings.downloadDirectoryPath), '/storage/emulated/0/Download/SwipeWorld');
@@ -208,7 +206,7 @@ void main() {
       final store = await LiveStore.memory(cipher: const _BrokenSealCipher());
       final report = await LegacyMigration.importHiveFiles(store, [box]);
       expect(report.importedSources, 1);
-      expect(report.skippedSecrets, ['cookie/bilibili', 'cookie/douyu.ltp0', 'webdav/nas']);
+      expect(report.skippedSecrets, ['cookie/bilibili', 'webdav/nas']);
       expect(await store.follows.count(), 4);
       expect([for (final r in await store.history.all()) r.roomId], ['7', '8']);
       expect((await store.followAreas.all()).single.areaId, '1001');
@@ -261,114 +259,36 @@ void main() {
   test('identity migration moves per-broadcast follows to the streamer', () async {
     final store = await memoryStore();
     await store.follows.replaceAll([
-      LiveRoom(platform: 'niconico', roomId: 'lv345', nick: 'Nico', notice: 'old'),
+      LiveRoom(platform: 'unknown-platform', roomId: '9', nick: 'U', notice: 'old'),
       LiveRoom(platform: 'douyin', roomId: '7400000000000000001', nick: 'D'),
       LiveRoom(platform: 'douyin', roomId: '123456', nick: 'already web_rid'),
       LiveRoom(platform: 'youtube', roomId: 'dQw4w9WgXcQ', nick: 'Y'),
     ]);
     final tag = await store.tags.add('x');
-    await store.tags.setTagsOf(LiveRoom(platform: 'niconico', roomId: 'lv345'), [tag!.id]);
+    await store.tags.setTagsOf(LiveRoom(platform: 'unknown-platform', roomId: '9'), [tag!.id]);
     final asked = <String>[];
     final moved = await IdentityMigration.run(store, (room) async {
       asked.add(room.identityKey);
       return switch (room.platform) {
-        'niconico' => LiveRoom(
-          platform: 'niconico',
-          roomId: 'user/42',
-          link: 'https://live.nicovideo.jp/watch/user/42',
-        ),
         'douyin' => LiveRoom(platform: 'douyin', roomId: '123456'),
+        'youtube' => LiveRoom(
+          platform: 'youtube',
+          roomId: 'UC1234567890123456789012',
+          link: 'https://www.youtube.com/channel/UC1234567890123456789012',
+        ),
         _ => null,
       };
     });
     expect(moved, 2);
-    expect(asked, ['niconico:lv345', 'douyin:7400000000000000001', 'youtube:dQw4w9WgXcQ']);
+    expect(asked, ['douyin:7400000000000000001', 'youtube:dQw4w9WgXcQ']);
     final follows = await store.follows.all();
-    expect([for (final r in follows) r.identityKey], ['niconico:user/42', 'douyin:123456', 'youtube:dQw4w9WgXcQ']);
-    expect(follows.first.nick, 'Nico');
-    expect(follows.first.notice, '');
+    expect(
+      [for (final r in follows) r.identityKey],
+      ['unknown-platform:9', 'douyin:123456', 'youtube:UC1234567890123456789012'],
+    );
+    expect(follows.first.nick, 'U', reason: 'an unknown platform is kept as it is');
     expect(follows[1].nick, 'D', reason: 'the first of two joined follows keeps its place and data');
     expect(await store.tags.tagsOf(follows.first), [tag.id]);
-    await store.close();
-  });
-
-  test('3.x stand-in names are cleared on import (JD Live, Kugou Live, Baidu Live)', () async {
-    const cover = 'https://img.example/blur.jpg';
-    final file = await writeV3Box(Directory(p.join(temp.path, 'stand_ins'))..createSync(), {
-      'favoriteRooms': jsonEncode({
-        'list': [
-          {
-            ...v3Room('jdlive', '501', nick: 'JD Live', title: 'JD Live'),
-            'userId': '501',
-            'avatar': cover,
-            'cover': cover,
-          },
-          {
-            ...v3Room('jdlive', '502', nick: 'Shop', title: 'Sale'),
-            'userId': 'shop-9',
-            'avatar': 'https://img.example/a.jpg',
-          },
-          v3Room('kugoulive', '601', nick: 'Kugou Live', title: 'Kugou Live'),
-          {
-            ...v3Room('kugoulive', '602', nick: 'Singer', title: 'Kugou Live'),
-            'userId': '602',
-            'avatar': cover,
-            'cover': cover,
-          },
-          v3Room('baidulive', '701', nick: 'Baidu Live', title: 'Baidu Live'),
-          // Another platform's streamer may really be called that.
-          {
-            ...v3Room('bilibili', '801', nick: 'JD Live', title: 'Baidu Live'),
-            'userId': '801',
-            'avatar': cover,
-            'cover': cover,
-          },
-        ],
-      }),
-      'historyRooms': [jsonEncode(v3Room('kugoulive', '603', nick: 'Kugou Live', lastWatchedAt: 5))],
-    });
-    final store = await memoryStore();
-    await LegacyMigration.importHiveFiles(store, [file]);
-    final follows = {for (final room in await store.follows.all()) room.identityKey: room};
-    final jd = follows['jdlive:501']!;
-    expect((jd.nick, jd.title, jd.userId, jd.avatar, jd.cover), ('', '', '', '', cover));
-    final shop = follows['jdlive:502']!;
-    expect((shop.nick, shop.title, shop.userId, shop.avatar), ('Shop', 'Sale', 'shop-9', 'https://img.example/a.jpg'));
-    final kugou = follows['kugoulive:601']!;
-    expect((kugou.nick, kugou.title), ('', ''));
-    // Only JD's id and avatar rules: Kugou keeps them.
-    final singer = follows['kugoulive:602']!;
-    expect((singer.nick, singer.title, singer.userId, singer.avatar), ('Singer', '', '602', cover));
-    final baidu = follows['baidulive:701']!;
-    expect((baidu.nick, baidu.title), ('', ''));
-    final bili = follows['bilibili:801']!;
-    expect((bili.nick, bili.title, bili.userId, bili.avatar), ('JD Live', 'Baidu Live', '801', cover));
-    expect((await store.history.all()).single.nick, '');
-    await store.close();
-  });
-
-  test('rooms imported before are cleared once', () async {
-    final store = await memoryStore();
-    final standIns = [
-      LiveRoom(platform: 'jdlive', roomId: '501', userId: '501', nick: 'JD Live', title: 'JD Live'),
-      LiveRoom(platform: 'bilibili', roomId: '1', nick: 'Kugou Live'),
-      LiveRoom(platform: 'baidulive', roomId: '701', nick: 'Real', title: 'Baidu Live'),
-    ];
-    await store.follows.replaceAll(standIns);
-    await store.history.replaceAll([LiveRoom(platform: 'kugoulive', roomId: '601', nick: 'Kugou Live')]);
-    expect(await LegacyMigration.clearPlaceholdersOnce(store), 3);
-    final follows = await store.follows.all();
-    expect([for (final room in follows) room.identityKey], ['jdlive:501', 'bilibili:1', 'baidulive:701']);
-    expect([for (final room in follows) room.nick], ['', 'Kugou Live', 'Real']);
-    expect([for (final room in follows) room.title], ['', '', '']);
-    expect(follows.first.userId, '');
-    expect((await store.history.all()).single.nick, '');
-    expect(await store.meta.get(LegacyMigration.placeholdersClearedKey), isNotNull);
-
-    // Once: stand-ins that come back later are left to the refresh.
-    await store.follows.replaceAll(standIns);
-    expect(await LegacyMigration.clearPlaceholdersOnce(store), isNull);
-    expect((await store.follows.all()).first.nick, 'JD Live');
     await store.close();
   });
 
@@ -392,9 +312,9 @@ void main() {
     expect(quiet.hasProblems, isFalse);
   });
 
-  test('quality ids map once per platform (CC, Missevan, others unchanged)', () {
+  test('quality ids map once per platform (Missevan, others unchanged)', () {
     expect(LegacyRules.qualityId('missevan', 'hls'), MissevanApi.qualityIdFromLegacy('hls'));
-    expect(LegacyRules.qualityId('cc', 'high'), CcApi.qualityIdFromLegacy('high'));
+    expect(LegacyRules.qualityId('unknown-platform', 'high'), 'high');
     expect(LegacyRules.qualityId('bilibili', '10000'), '10000');
   });
 }

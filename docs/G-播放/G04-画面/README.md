@@ -67,7 +67,6 @@
 | 问题 | 位置 | 影响 | 处理 |
 |---|---|---|---|
 | G04.1 登记“完成”但没有 K90 结果：合并（`7b37e6f5f`）在 S02.2、S02.3 用的构建 `288fec0ec` 之后，CHECKLIST 第 1 节第 8 条结果栏是空的 | [G04.1 记录](G04.1-竖屏流的画面比例预判/record.md)“要在 K90 上看的” | 不符合 PROCESS 3.2“完成必须有真机结果” | 建议并入 S02.6（第 1 节第 8 条）；看不过的改回“待真机” |
-| 只有抖音声明宽高（照 3.x）；TikTok 的 `sdk_params.resolution` 同样有，没接 | `DouyinApi.pictureSize`；TikTok 适配器 | TikTok 竖屏主播起播时跳一下 | G04.1 X1 选了 A；以后有用户反馈再开任务（要开代理在 K90 上验证） |
 | 平台声明错了时（声明竖屏、实际横屏），第一帧到时再换一次布局 | `state.dart:157` | 最多跳一次，和改之前一样 | 接受 |
 | 画面比例设置全局共用，不按房间记 | `player_dialogs.dart:35-58`、`settings.dart:264` | 和 3.x 一样 | 不做（3.x 行为） |
 | 3.x 的截图探测（识别画面里的黑边、真实活动区域）不搬 | `portrait_stream_support.dart` | 带黑边的“伪竖屏”流仍按解码尺寸当横屏 | 不做：截图探测会让高通、ColorOS 设备丢帧（G02.1 记录），3.x 也默认关 |
@@ -83,13 +82,13 @@
 
 ## 测试和验证
 
-- 自动测试：`cd packages/live_player && flutter test`（声明和解码的优先级、旋转）；`cd packages/live_core && dart test`（抖音样本）；`cd apps/swipe_world && flutter test test/features/live_play/room_extras_test.dart`（布局）。缺的：TikTok 等其他平台没有声明（功能本身没做）。
+- 自动测试：`cd packages/live_player && flutter test`（声明和解码的优先级、旋转）；`cd packages/live_core && dart test`（抖音样本）；`cd apps/swipe_world && flutter test test/features/live_play/room_extras_test.dart`（布局）。
 - 真机：[S02 的真机清单](../../S-质量和验证/S02-真机验证/CHECKLIST.md)第 1 节第 8 条（进抖音竖屏主播，起播时不跳；横屏主播、游戏直播仍是横屏）、第 15 条（改画面比例立即生效）。
 
 ## 路线
 
 1. 补 G04.1 的真机结果（CHECKLIST 第 1 节第 8 条，建议随 S02.6）。
-2. 没有排着的任务。以后：TikTok 的宽高声明（有反馈时，E03.9 和本子分类一起做）；电视直播间的画面比例在 A17。新想法写进 V01 提议。
+2. 没有排着的任务。以后：电视直播间的画面比例在 A17。新想法写进 V01 提议。
 
 <!-- docs:生成开始（下面由 tools/docs/docs.py 根据 docs/tasks.toml 生成，不要手改） -->
 

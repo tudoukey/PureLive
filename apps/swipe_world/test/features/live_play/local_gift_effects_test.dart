@@ -29,7 +29,7 @@ final List<LocalGift> _bili = LocalCatalog.giftsFor(SiteIds.bilibili);
 final LocalGift _snack = _bili[0];
 final LocalGift _tv = _bili[1];
 final LocalGift _voyage = _bili[2];
-final LocalGift _superRocket = LocalCatalog.giftsFor(SiteIds.douyu)[2];
+final LocalGift _carnival = LocalCatalog.giftsFor(SiteIds.douyin)[2];
 
 Finder _key(String key) => find.byKey(ValueKey(key));
 
@@ -156,10 +156,10 @@ void main() {
       expect(LocalGiftVehicle.duration.inMilliseconds, inInclusiveRange(2000, 3000), reason: 'c4: 2 to 3 s');
     });
 
-    test('the vehicles: rockets fly as rockets; each big gift always the same one', () {
-      expect(LocalGiftVehicle.of('douyu_super_rocket'), LocalGiftVehicle.rocket);
+    test('the vehicles: each big gift always the same one', () {
+      expect(LocalGiftVehicle.of('douyin_carnival'), LocalGiftVehicle.airplane);
       expect(LocalGiftVehicle.of('bili_voyage'), LocalGiftVehicle.airplane);
-      expect(LocalGiftVehicle.of('ks_guard'), LocalGiftVehicle.meteor);
+      expect(LocalGiftVehicle.of('missevan_noble'), LocalGiftVehicle.meteor);
       expect(LocalGiftVehicle.of('a_new_gift'), LocalGiftVehicle.of('a_new_gift'));
       final big = {
         for (final pack in LocalCatalog.packs)
@@ -395,7 +395,7 @@ void main() {
       final (room, session, clock) = await _room(tester);
       await _give(tester, session, clock, _snack);
       await _give(tester, session, clock, _tv);
-      await _give(tester, session, clock, _superRocket);
+      await _give(tester, session, clock, _carnival);
       expect([for (final show in session.giftEffect.waiting) show.tier], [LocalGiftTier.medium, LocalGiftTier.big]);
       expect(_shown(), (line: true, banner: false, vehicle: false));
       await tester.pump(const Duration(milliseconds: 3900));
@@ -442,7 +442,7 @@ void main() {
       session.interaction.giftEffectLevel = LocalGiftEffectLevel.off;
       await tester.pump(const Duration(seconds: 4));
       await tester.pump();
-      await _give(tester, session, clock, _superRocket);
+      await _give(tester, session, clock, _carnival);
       expect(session.giftEffect.value, isNull);
       expect(
         [

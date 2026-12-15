@@ -142,7 +142,7 @@ final class LegacySnapshot {
 
   static const Set<String> _knownSections = {
     'app', 'theme', 'roomCard', 'font', 'player', 'danmaku', 'volume', 'favorite', 'history', 'webdav', //
-    'iptv', 'cookie', 'proxy', 'windowSize', 'exit', 'startup', 'refresh', 'page', 'tags',
+    'cookie', 'proxy', 'windowSize', 'exit', 'startup', 'refresh', 'page', 'tags',
     RoomToolsStore.notesSection, RoomToolsStore.associationsSection, RoomToolsStore.usersSection,
     SavedRoomQueueStore.backupSection, RoomScheduleStore.backupSection, RoomLiveOpenStore.backupSection,
   };
@@ -190,7 +190,7 @@ final class LegacySnapshot {
   /// Name of the current WebDAV server.
   String? currentWebDav;
 
-  /// Cookies and Douyu passport values by [SecretRefs] name.
+  /// Cookies by [SecretRefs] name.
   Map<String, String>? secrets;
 
   /// The remembered sign-ins by platform (V01.2: `cookie` section,
@@ -300,8 +300,7 @@ final class LegacySnapshot {
     }
   }
 
-  LiveRoom _room(Map<String, Object?> json) =>
-      LegacyRules.clearPlaceholders(LegacyRules.clearStaleNotice(LiveRoom.fromJson(json)));
+  LiveRoom _room(Map<String, Object?> json) => LegacyRules.clearStaleNotice(LiveRoom.fromJson(json));
 
   /// 3.x keyed group assignments `platform:roomId` (lower-case platform,
   /// case kept) and, before that, by the room id alone. Keys become v4
@@ -388,25 +387,23 @@ final class LegacySnapshot {
     return result;
   }
 
-  /// 3.x's cookie keys: `<platform>Cookie` (Taobao's was deleted by 3.x),
-  /// Douyu's passport `douyuLtp0` and `douyuDid`.
+  /// 3.x's cookie keys: `<platform>Cookie` for supported platforms only;
+  /// a removed platform's cookie is not imported.
   void _readSecrets(Map<String, Object?> source) {
     final found = <String, String>{};
     final accounts = <String, List<SavedAccount>>{};
     for (final entry in source.entries) {
       final value = entry.value;
       if (_accountsKey.firstMatch(entry.key) case final match? when value is List) {
-        accounts[match.group(1)!] = [for (final item in value) ?SavedAccount.fromJson(item)];
+        if (SiteIds.isSupported(match.group(1)!)) {
+          accounts[match.group(1)!] = [for (final item in value) ?SavedAccount.fromJson(item)];
+        }
         continue;
       }
       if (value is! String) continue;
       final match = RegExp(r'^([a-z0-9]+)Cookie$').firstMatch(entry.key);
-      if (match != null && match.group(1) != 'taobao') {
+      if (match != null && SiteIds.isSupported(match.group(1)!)) {
         found[SecretRefs.cookie(match.group(1)!)] = normalizeCookie(value);
-      } else if (entry.key == 'douyuLtp0') {
-        found[SecretRefs.douyuLtp0] = normalizeCookie(value);
-      } else if (entry.key == 'douyuDid') {
-        found[SecretRefs.douyuDid] = normalizeCookie(value);
       }
     }
     if (accounts.isNotEmpty) {
@@ -462,7 +459,7 @@ final class LegacySnapshot {
 
   static const Set<String> _consumed = {
     'favoriteRooms', 'favoriteAreas', 'historyRooms', 'user_custom_tags_v5', 'room_to_tags_mapping_v1', //
-    'shieldList', 'blockedDanmakuUsers', 'webDavConfigs', 'currentWebDavConfig', 'douyuLtp0', 'douyuDid',
+    'shieldList', 'blockedDanmakuUsers', 'webDavConfigs', 'currentWebDavConfig',
     'siteCatalogMigration', 'audienceMetricMigration', 'danmakuInteractionMigration', 'enableHighRefreshRate',
     'settingsUpgradeSchema', 'settingsUpgradeImportedSources', 'legacy_settings_migrated_to_v2',
     'migration.room_scoped_audio_only.v231', 'audioOnly', 'cached_area_pics', 'taobaoCookie',

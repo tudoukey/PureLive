@@ -8,28 +8,18 @@ import 'package:live_net/live_net.dart';
 /// `swipe_world/native_http`).
 ///
 /// Some proxies reset dart:io's TLS connection after CONNECT (Twitch
-/// GraphQL, 3.x `android_native_http.dart`), and Cloudflare refuses
-/// dart:io's TLS fingerprint (Kick, UPGRADES X-1). The native side only
+/// GraphQL, 3.x `android_native_http.dart`). The native side only
 /// reaches [allowedHosts] over https and answers at most 8 MiB, so the
 /// channel cannot be turned into a general request tool. Twitch gets it as a
-/// GraphQL fallback; Kick sends all its API requests through it (M4.34);
-/// Xiaohongshu's API uses it too, because its gateway answers dart:io's TLS
-/// fingerprint on `login/activate` with 200 + `code:-1`.
+/// GraphQL fallback.
 final class AndroidNativeHttp implements LiveHttp {
   /// Creates the transport; [proxy] routes each request like the dart:io
   /// client does.
   new({required this.proxy, this.channel = const MethodChannel('swipe_world/native_http')});
 
   /// Hosts the native side serves (keep in step with `NativeHttpChannel.ALLOWED_HOSTS`):
-  /// Twitch GraphQL, Kick's API and Xiaohongshu's web API.
-  static const Set<String> allowedHosts = {
-    'gql.twitch.tv',
-    'kick.com',
-    'edith.xiaohongshu.com',
-    'as.xiaohongshu.com',
-    'live-room.xiaohongshu.com',
-    'www.xiaohongshu.com',
-  };
+  /// Twitch GraphQL.
+  static const Set<String> allowedHosts = {'gql.twitch.tv'};
 
   /// Whether this transport exists on the running platform.
   static bool get isAvailable => Platform.isAndroid;

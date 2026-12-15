@@ -33,17 +33,7 @@ import 'package:swipe_world/shared/rooms/room_texts.dart';
 final Uri webView2DownloadPage = Uri.parse('https://developer.microsoft.com/microsoft-edge/webview2/');
 
 /// Platforms whose in-app account cookies are sent on search requests.
-const Set<String> _searchLoginPlatforms = {
-  SiteIds.bilibili,
-  SiteIds.douyu,
-  SiteIds.huya,
-  SiteIds.douyin,
-  SiteIds.kuaishou,
-  SiteIds.xiaohongshu,
-  SiteIds.yy,
-  SiteIds.twitch,
-  SiteIds.soop,
-};
+const Set<String> _searchLoginPlatforms = {SiteIds.bilibili, SiteIds.douyin, SiteIds.twitch};
 
 /// The search page (3.x `SearchPage` with `SearchController`,
 /// docs/A-界面设计/A09-浏览界面/A09.7-搜索): a search field that also takes room links, the

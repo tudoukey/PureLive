@@ -7,8 +7,8 @@ import 'package:live_vod/src/catalog/public_media_probe.dart';
 import 'package:live_vod/src/catalog/public_video.dart';
 import 'package:live_vod/src/catalog/source.dart';
 
-/// Overseas Kwai's public PC video contract, separate from Chinese Kuaishou
-/// and from real-time live rooms. Requests use no account or visitor cookie.
+/// Overseas Kwai's public PC video contract, separate from real-time
+/// live rooms. Requests use no account or visitor cookie.
 final class KwaiVideoCatalog implements VideoCatalogSource, PublicVideoSource, RefreshableVideoCatalogSource {
   /// Uses the app-owned proxy/cancellation transport without a browser backend.
   new(this.http);

@@ -77,7 +77,7 @@ void main() {
     addTearDown(relay.close);
     final input = relay.openHls(
       const LivePlayLine('https://cdn.example/live/media.m3u8', format: StreamFormat.hls),
-      site: 'chzzk',
+      site: 'twitch',
     );
 
     // FFmpeg opens the playlist and starts at a segment.
@@ -118,7 +118,7 @@ void main() {
     addTearDown(relay.close);
     final input = relay.openHls(
       const LivePlayLine('https://cdn.example/live/media.m3u8', format: StreamFormat.hls),
-      site: 'chzzk',
+      site: 'twitch',
     );
     final playlist = utf8.decode((await _get(input.uri)).body);
     expect(playlist, contains('EXT-X-PART'));

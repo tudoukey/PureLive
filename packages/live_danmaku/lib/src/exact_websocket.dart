@@ -7,13 +7,11 @@ import 'dart:typed_data';
 import 'package:live_net/live_net.dart';
 
 /// [SocketConnector] for chat edges that only answer an opening handshake
-/// spelled the way browsers spell it (3.x `connectCaseSensitiveWebSocket`,
-/// shared by YY and SOOP; docs/D-弹幕/D01-平台弹幕协议/D01.7-YY直播弹幕/record.md).
+/// spelled the way browsers spell it (3.x `connectCaseSensitiveWebSocket`).
 ///
 /// `dart:io` lower-cases `Connection`, `Upgrade` and the `Sec-WebSocket-*`
-/// fields of its handshake; YY's and SOOP's edges then leave the upgrade
-/// pending until the connect timeout. [ExactWebSocket] writes the request
-/// itself.
+/// fields of its handshake; such edges then leave the upgrade pending until
+/// the connect timeout. [ExactWebSocket] writes the request itself.
 ///
 /// The connection is always direct and `route` is ignored, as in 3.x: its
 /// connector released the proxy client it was handed and dialled the edge.
@@ -29,7 +27,7 @@ Future<SocketChannel> connectExactWebSocket(
 /// [connectExactWebSocket] through the platform's proxy [route]: an
 /// [HttpProxyRoute] is asked for a `CONNECT` tunnel to the edge, and TLS
 /// (for `wss`) runs inside it, as `HttpClient` does; a [DirectRoute] dials
-/// the edge (SOOP since M5.F B-6, docs/D-弹幕/D01-平台弹幕协议/D01.8-SOOP弹幕/record.md).
+/// the edge.
 Future<SocketChannel> connectExactWebSocketViaRoute(
   Uri endpoint, {
   required Map<String, String> headers,
@@ -47,8 +45,7 @@ Future<SocketChannel> connectExactWebSocketViaRoute(
 /// A WebSocket client (RFC 6455) whose opening handshake is sent exactly as
 /// [handshake] writes it: the caller's headers in order and as spelled, then
 /// `Connection: Upgrade`, `Upgrade: websocket`, `Cache-Control: no-cache`,
-/// `Sec-WebSocket-Key`, `Sec-WebSocket-Version` and the subprotocols (3.x
-/// `YyWebSocketChannel`, legacy/lib/core/utils/yy/yy_web_socket_channel.dart).
+/// `Sec-WebSocket-Key`, `Sec-WebSocket-Version` and the subprotocols.
 ///
 /// Text frames arrive as `String`, binary frames as `List<int>`;
 /// fragmented messages are joined, pings answered, and a protocol violation

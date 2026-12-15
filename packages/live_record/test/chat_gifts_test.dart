@@ -149,7 +149,7 @@ void main() {
           receivedAt: _at(2600),
         )
         ..add(
-          _gift(const LiveGift(name: '虎粮', totalValue: 10), user: 'c'),
+          _gift(const LiveGift(name: 'coins', totalValue: 10), user: 'c'),
           receivedAt: _at(2700),
         )
         ..add(
@@ -181,7 +181,7 @@ void main() {
     expect(entries, [
       '<gift ts="2.500" user="fan" giftname="小心心" giftcount="3" price="300" value="300" unit="goldSeed" />',
       '<gift ts="2.600" user="b" giftname="辣条" giftcount="1" price="0" value="100" unit="silverSeed" />',
-      '<gift ts="2.700" user="c" giftname="虎粮" giftcount="1" value="10" unit="other" />',
+      '<gift ts="2.700" user="c" giftname="coins" giftcount="1" value="10" unit="other" />',
       '<gift ts="2.800" user="e" giftname="Bits" giftcount="100" value="100" unit="bits" />',
       '<gift ts="2.900" user="f" giftname="鱼丸" giftcount="1" price="100" value="10" unit="fen" />',
       '<gift ts="3.000" user="fan" giftname="无名" giftcount="1" />',
@@ -214,8 +214,8 @@ void main() {
   });
 
   test('a combo is one entry at its first gift with its count; a restart is a new one', () async {
-    final writer = await open(platform: 'douyu');
-    // Douyu: `hits` is the running count, the key is the sender and gift.
+    final writer = await open();
+    // `hits` is the running count, the key is the sender and gift.
     LiveGift hits(int total) => LiveGift(
       name: '荧光棒',
       id: '824',
@@ -355,7 +355,7 @@ void main() {
 
   test("super chats: <sc> with price in thousandths of a yuan where it is yuan, else the platform's number", () async {
     final bilibili = await open();
-    final huya = await open(platform: 'huya', name: 'b.xml');
+    final other = await open(platform: 'youtube', name: 'b.xml');
     await timed(() async {
       bilibili
         ..add(
@@ -367,21 +367,21 @@ void main() {
           receivedAt: _at(4300),
         )
         ..add(_superChat(price: 50, id: '2', replayed: true), receivedAt: _at(4400));
-      huya
-        ..add(_superChat(price: 1000, priceText: '1,000 虎粮'), receivedAt: _at(100))
+      other
+        ..add(_superChat(price: 1000, priceText: '1,000 coins'), receivedAt: _at(100))
         ..add(
           _superChat(price: 0, user: '乙', text: ''),
           receivedAt: _at(200),
         );
       await bilibili.close();
-      await huya.close();
+      await other.close();
     });
     expect(_entries(await bilibili.file.readAsString()), [
       '<sc ts="4.200" user="甲" price="30000" time="60">主播 &lt;加油&gt; &amp; &quot;好&quot;</sc>',
     ]);
     expect(bilibili.paidCount, 1);
-    expect(_entries(await huya.file.readAsString()), [
-      '<sc ts="0.100" user="甲" time="60" value="1000" pricetext="1,000\u00A0虎粮">加油</sc>',
+    expect(_entries(await other.file.readAsString()), [
+      '<sc ts="0.100" user="甲" time="60" value="1000" pricetext="1,000\u00A0coins">加油</sc>',
       '<sc ts="0.200" user="乙" time="60"></sc>',
     ]);
   });

@@ -151,7 +151,6 @@ Future<void> _pumpLine(
   ThemeData? theme,
   double width = 360,
   double textScale = 1,
-  String platform = '',
 }) async {
   await tester.pumpWidget(
     LiveUiScope(
@@ -169,8 +168,8 @@ Future<void> _pumpLine(
             child: SizedBox(
               width: width,
               child: sizing == null
-                  ? ChatLineView(line: line, style: style, platform: platform)
-                  : ChatLineView(line: line, style: style, sizing: sizing, platform: platform),
+                  ? ChatLineView(line: line, style: style)
+                  : ChatLineView(line: line, style: style, sizing: sizing),
             ),
           ),
         ),
@@ -295,7 +294,7 @@ void main() {
     }
   });
 
-  testWidgets('Huya levels receive distinct readable fallback colours and native colours take priority (#156)', (
+  testWidgets('fan medal levels receive distinct readable fallback colours and native colours take priority (#156)', (
     tester,
   ) async {
     for (final theme in _themes.values) {
@@ -311,7 +310,7 @@ void main() {
             fansLevel: '$level',
           ),
         );
-        await _pumpLine(tester, line, theme: theme, platform: SiteIds.huya, width: 280, textScale: 2);
+        await _pumpLine(tester, line, theme: theme, width: 280, textScale: 2);
         final chip = tester.widget<ChatChip>(find.byKey(const ValueKey('live-play-chat-fans')));
         backgrounds.add(chip.background);
         final background = Color.alphaBlend(chip.background, theme.colorScheme.surface);
@@ -334,7 +333,6 @@ void main() {
           ),
         ),
         theme: theme,
-        platform: SiteIds.huya,
       );
       expect(
         tester.widget<ChatChip>(find.byKey(const ValueKey('live-play-chat-fans'))).background,

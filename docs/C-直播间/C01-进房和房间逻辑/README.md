@@ -7,7 +7,7 @@
 ## 范围
 
 - 包括：
-  - `LiveRoomController`：详情、清晰度和线路、播放、弹幕事件、醒目留言、人数、定时刷新、重试、纯音频、定时关闭的计时、房间音量、网络电视的请求头和回看。
+  - `LiveRoomController`：详情、清晰度和线路、播放、弹幕事件、醒目留言、人数、定时刷新、重试、纯音频、定时关闭的计时、房间音量。
   - `RoomRuntime` 的建和交接：页面 → 应用内小窗 `FloatingRoom` → 再回到页面；离开时交给 `PlayerStandby`（“播放器强制销毁”关）；原地换台（竖屏全屏上下滑、切换直播间面板里选房间）。
   - 房间状态的判断（`logic/room_status.dart` 的 `pictureStateOf`：画面上该显示哪种状态）和断流监视（`ReconnectWatch`）。
   - 页面一级的组装：`live_play_page.dart` 建运行时、全屏和方向、返回链、键盘快捷键。
@@ -56,7 +56,7 @@ dispose（live_play_page.dart:450）：转小窗（shouldFloatOnLeave）/ 交给
 | 文件 | 职责 |
 |---|---|
 | `apps/swipe_world/lib/features/live_play/live_play_page.dart` | 页面：建和拆 `RoomRuntime`（`initState` :196、`_newRuntime` :266、`dispose` :450）、原地换台（`_pickRoom` :342、`_switchRoom` :360）、全屏和方向（`_enterFullscreen` :526、`_exitFullscreen` :576、`_restoreSystemUi` :595）、返回链（`_poppable` :639、`_nativeBack` :646、`_back` :662）、快捷键（`CallbackShortcuts` :736：Esc、F、空格、↑↓、R、媒体键）、播放器配置 `_engineConfig`（:399）和比较键 `engineConfigKey`（:412） |
-| `logic/room_controller.dart` | `LiveRoomController`（3.x `LivePlayController` + `PlayerController` + `DanmakuController`）：`start` :304、`load` :360、`_startStream` :413、`_openQuality` :462、`selectQuality` :715、`selectLine` :730、`retry` :744、`refreshDetail` :758、弹幕 `_syncDanmaku` :809 和 `_onMessage` :868、人数 `_applyAudience` :931、醒目留言 :959、屏蔽 `blockUser` :997 和 `blockKeyword` :1008、纯音频 `setAudioOnly` :591、定时关闭 `setSleepTimer` :614、房间音量 `setVolume` :575、回看 `playCatchup` :642 和 `backToLive` :705、网络电视请求头 `iptvPlayHeaders` :1050；`RoomStage`、`ChatConnection`、`ChatNameHint` |
+| `logic/room_controller.dart` | `LiveRoomController`（3.x `LivePlayController` + `PlayerController` + `DanmakuController`）：`start` :304、`load` :360、`_startStream` :413、`_openQuality` :462、`selectQuality` :715、`selectLine` :730、`retry` :744、`refreshDetail` :758、弹幕 `_syncDanmaku` :809 和 `_onMessage` :868、人数 `_applyAudience` :931、醒目留言 :959、屏蔽 `blockUser` :997 和 `blockKeyword` :1008、纯音频 `setAudioOnly` :591、定时关闭 `setSleepTimer` :614、房间音量 `setVolume` :575；`RoomStage`、`ChatConnection`、`ChatNameHint` |
 | `logic/room_runtime.dart` | `RoomRuntime`：一个房间拥有的五样东西，`dispose(keep:)` 停完再交出播放器（:63）；`FloatingRoom`：应用内小窗持有的那一个房间（`show` :131、`claim` :146、`close` :157，打开多画面时关） |
 | `logic/player_standby.dart` | `PlayerStandby` 和 `playerStandbyProvider`：离开直播间时留一个停下的会话，下一个房间的播放器配置相同就接着用，不同就释放（C02.1 c1） |
 | `logic/room_playlist.dart` | `RoomPlaylist`：竖屏全屏上下滑换台的列表，两头循环（A07.3） |
@@ -66,7 +66,6 @@ dispose（live_play_page.dart:450）：转小窗（shouldFloatOnLeave）/ 交给
 | `logic/room_layout.dart` | 布局判断：`RoomDisplay`、`roomPageLayout`、竖屏面板三档 `portraitPanelStops`、`FullscreenOrientation`、拖动和上下滑换台的阈值（A07.2、A07.3） |
 | `logic/room_orientation.dart` | `RoomOrientationChoice`：本直播间画面方向（自动、强制竖屏、强制横屏），开着“记住单个直播间方向”时存进 `portraitRoomOverrides` |
 | `logic/area_lookup.dart` | `findAreaByName`：直播间信息里点分区名，找到平台的那个分区 |
-| `logic/iptv_guide_rows.dart` | 节目单的行（按天分组、正在播、可回看）和时间文字（A07.7 c16～c19） |
 | `logic/device_battery.dart` | 全屏顶栏的电量（Android 走 `swipe_world/device_controls`，A07.4） |
 | `logic/room_refresh_rate.dart` | 播放时把视频帧率告诉显示（属 R02，R02.1） |
 | `logic/background_playback.dart`、`logic/mini_window.dart` | 见 [C02](../C02-小窗、画中画、后台播放/README.md) |
@@ -79,8 +78,8 @@ dispose（live_play_page.dart:450）：转小窗（shouldFloatOnLeave）/ 交给
 | `live_play_controller_test.dart`（13 个） | 进房选清晰度、开会话、记历史、连弹幕；屏蔽词、撤回、在线和热度分开、醒目留言、通知和重连状态行；未开播刷新后自动播放、弹幕结束后重连（B-24）；详情失败保留卡片、受限说明；画质降级提示；不支持弹幕的平台；移动数据清晰度 |
 | `live_play_page_test.dart`（12 个） | 手机和宽屏布局、关注和取消、房间信息、全屏和返回、从画中画回来控制条重新计时（M13.16） |
 | `live_play_room_test.dart`（14 个）、`live_play_states_test.dart`（21 个） | 各布局的房间、各种状态的画面和按钮 |
-| `live_play_more_test.dart`（8 个）、`live_play_more_page_test.dart`（4 个） | 礼物行、纯音频、自动助眠、房间音量的 3.x 键、网络电视请求头和回看、后台规则、局域网源先申请权限、投屏和获取直链 |
-| `room_extras_test.dart`（13 个） | 竖屏预判、快手 App、切换刷新、返回接管、播放器留给下一个房间、小窗比例、竖屏诊断、内存紧张、媒体键 |
+| `live_play_more_test.dart`（8 个）、`live_play_more_page_test.dart`（4 个） | 礼物行、纯音频、自动助眠、房间音量的 3.x 键、后台规则、局域网源先申请权限、投屏和获取直链 |
+| `room_extras_test.dart`（13 个） | 竖屏预判 App、切换刷新、返回接管、播放器留给下一个房间、小窗比例、竖屏诊断、内存紧张、媒体键 |
 | `room_swipe_test.dart`（9 个）、`room_switch_test.dart`（17 个） | 上下滑换台、切换直播间面板和原地换台 |
 
 ## 3.x 基线
@@ -97,7 +96,6 @@ dispose（live_play_page.dart:450）：转小窗（shouldFloatOnLeave）/ 交给
 |---|---|---|---|
 | 后台时未开播的房间开播会自动开始播放：定时刷新在后台照跑，不在播而现在能播就 `load()`；后台策略 `onHidden` 只在离开应用后 1.5 秒判断一次，那时会话是 `idle`/`stopped` 就直接返回、不记“我们暂停的”，之后才开始的播放没人管；后台时也不会补出媒体通知（`_syncNotification` 在 `_hidden` 时直接返回） | `logic/room_controller.dart:325-327`（定时器）、`:775-778`（`load()`）；`logic/background_playback.dart:472-490`（`onHidden`）、`:431-440`（通知） | 在未开播的直播间按 Home 或锁屏，主播开播后手机突然出声，通知栏也没有媒体通知可以停（读代码得出，未在真机确认；3.x 没有定时刷新，没有这个问题） | [C01.5](C01.5-后台时未开播的房间开播后/README.md)（2026-10-07 登记，第二档，小）：离开时没在播的房间后台不自动开播、回来再开始；后台播放中重新加载时保住媒体通知。原来归 C01.3 第 3 阶段（D-029 关掉）。2026-10-08 已改，待真机 |
 | 定时刷新在后台也每 60 秒请求一次详情 | `logic/room_controller.dart:325` | 后台多一点流量和电（3.x 没有定时刷新） | C01.5 定为“照常刷新、只不自动开播”（回来时状态是新的）；耗电由 R05.1 测，明显时再降频 |
-| 主播换场后弹幕参数变了，直播间不重连，弹幕停在旧的一场（TwitCasting、克拉克拉、SHOWROOM）：刷新只在弹幕连接已经结束时重连（`danmaku.status == DanmakuStatus.closed`），不比较参数；这几个平台换场后旧连接不会自己结束（SHOWROOM 只剩 `ACK`）。而且刷新用的轻量接口不带弹幕参数（SHOWROOM `_detail(entry: false)`、克拉克拉 `profileDetail`），`LiveRoom.mergeFrom` 保留旧的 `danmakuData`，所以就算重连也是旧参数。只有播放出错且平台说已下播时才会整个 `load()`、顺带用新参数连弹幕 | `logic/room_controller.dart:785`；`packages/live_core/lib/src/live_room.dart:619`；`packages/live_core/lib/src/sites/showroom/showroom_site.dart:290-310`、`:320`；`packages/live_core/lib/src/sites/kilakila/kilakila_site.dart:331`；`packages/live_core/lib/src/sites/twitcasting/twitcasting_site.dart:259` | 人留在直播间时主播下播又开播、播放会话自己恢复了（没走 `load()`），聊天列表不再有新弹幕，要重新进房。3.x 这三个平台没有弹幕 | [C01.6](C01.6-主播换场后弹幕参数变了要重连/README.md)（2026-10-07 登记，第二档，小）：刷新发现换场时按进房详情重取 `danmakuData` 并强制重连；连接结束后刷新没带参数时先取进房详情（百度签名过期同一处，平台层的刷新带参数在 [E05.4](../../E-直播平台/E05-平台框架和模型/E05.4-平台层小问题合集/README.md)） |
 | 改设置“YouTube 显示全部聊天”要重新进房才生效：这个设置只在建 YouTube 弹幕连接时读一次（`allChat:`），控制器只跟 `enableDanmakuDisplay`、`enablePipDanmaku` 两个设置重连 | `apps/swipe_world/lib/app/platforms.dart:227`；`logic/room_controller.dart:313-315` | 在直播间里改了这个开关，聊天还是原来的模式，用户以为没生效 | [C01.6](C01.6-主播换场后弹幕参数变了要重连/README.md) 第 2 阶段（2026-10-07 登记）：控制器对 YouTube 房间多跟这个设置，连接每次建连时读 |
 | 平台给的清晰度不在列表里时直播间显示“原画?”，同一路流录制显示“超清” | `logic/room_controller.dart:491-497`；`packages/live_record/lib/src/resolver.dart:334-350` | 同一路流两个说法 | [C01.4](C01.4-直播间清晰度显示实际档/README.md) |
 | 从画中画回来后控制条卡住（K90 第二轮出现过，S02.1 做了防御性修改） | `player/player_view.dart:241-268` | 未复验 | [O02.1](../../O-Android系统集成/O02-画中画/O02.1-画中画复验/README.md) |
@@ -110,12 +108,12 @@ dispose（live_play_page.dart:450）：转小窗（shouldFloatOnLeave）/ 交给
 ## 测试和验证
 
 - 自动测试：`cd apps/swipe_world && flutter test test/features/live_play/`。缺：后台时开播的行为；刷新发现换场后弹幕参数变了的行为；`refreshDetail` 和用户点“刷新”交错的竞态没有专门的用例；平台给列表外清晰度时的显示（C01.4 补）。
-- 真机：[CHECKLIST](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 1 节第 1～5、9、14、15 条。S02.2、S02.3 看过第 1 条（七个国内平台能播）和第 5 条（全屏和返回）；第 3 条断网重连归 [S02.6](../../S-质量和验证/S02-真机验证/S02.6-K90补验/README.md)。C02.1 的播放器留给下一个房间（F-ROOM-21）、C03.1 的快手跳转（F-RT-05）和切换直播间刷新（F-RT-07）按 D-029 判为完成（关键部分不靠原生），没有专门的真机任务，日常回归时照第 1 节第 12、14 条看。
+- 真机：[CHECKLIST](../../S-质量和验证/S02-真机验证/CHECKLIST.md) 第 1 节第 1～5、9、14、15 条。S02.2、S02.3 看过第 1 条（七个国内平台能播）和第 5 条（全屏和返回）；第 3 条断网重连归 [S02.6](../../S-质量和验证/S02-真机验证/S02.6-K90补验/README.md)。C02.1 的播放器留给下一个房间（F-ROOM-21）、C03.1 的跳转（F-RT-05）和切换直播间刷新（F-RT-07）按 D-029 判为完成（关键部分不靠原生），没有专门的真机任务，日常回归时照第 1 节第 12、14 条看。
 
 ## 路线
 
 1. **C01.4**（第二档，小，两个阶段）：清晰度按平台编号命名，和录制一致。和 E06.2 的“实际清晰度”阶段改同一段代码（`_openQuality`、`_refreshPlan`），最好一起做或紧接着做。
-2. **C01.5**、**C01.6**（2026-10-07 登记，第二档，小）：后台时开播不出声、后台播放补出媒体通知；换场后弹幕参数变了要重连（含百度签名过期）、“YouTube 显示全部聊天”立即生效。两个任务和 C01.4、E05.4 都改 `room_controller.dart`，先后做。
+2. **C01.5**、**C01.6**（2026-10-07 登记，第二档，小）：后台时开播不出声、后台播放补出媒体通知；换场后弹幕参数变了要重连、“YouTube 显示全部聊天”立即生效。两个任务和 C01.4、 都改 `room_controller.dart`，先后做。
 3. 以后：G02.2（缓冲状态对账）合并后复看“正在重连”有没有误报；R03.1、R05.1 测内存和耗电时把直播间长时间播放作为主场景，结果可能回到这里开任务。
 
 <!-- docs:生成开始（下面由 tools/docs/docs.py 根据 docs/tasks.toml 生成，不要手改） -->

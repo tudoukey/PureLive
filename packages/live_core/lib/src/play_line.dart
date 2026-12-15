@@ -9,7 +9,7 @@ enum StreamFormat {
   hls,
 
   /// One HTTP(S) response that is the whole stream, its container told by
-  /// its first bytes (IPTV MPEG-TS, udpxy, FLV without a `.flv` path).
+  /// its first bytes (MPEG-TS, udpxy, FLV without a `.flv` path).
   other,
 }
 
@@ -26,7 +26,7 @@ final class PlayLease {
   /// When the URL stops opening new connections, if known.
   final DateTime? expiresAt;
 
-  /// Whether expiry also ends an established connection (Douyu), so the
+  /// Whether expiry also ends an established connection, so the
   /// renewed stream must be spliced in; otherwise it is only prefetched.
   final bool cutsConnection;
 }

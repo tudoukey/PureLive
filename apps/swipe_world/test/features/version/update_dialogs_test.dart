@@ -50,7 +50,7 @@ UpdateInfo _info(String version, {int? build}) => UpdateInfo.fromJson({
   ..._versionJson(),
   'version': version,
   'build_number': build ?? appBuild + 1,
-  'version_desc': '- 斗鱼原画不再每 5 分钟断流\n- **更快**的播放',
+  'version_desc': '- 抖音原画不再每 5 分钟断流\n- **更快**的播放',
   'platforms': const <String, Object?>{},
 }, platform: 'android');
 

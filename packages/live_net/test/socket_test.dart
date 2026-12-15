@@ -100,7 +100,7 @@ void main() {
     final connector = _Connector();
     final socket = LiveSocket(
       endpoints: [_primary, _backup, _primary],
-      site: 'douyu',
+      site: 'bilibili',
       heartbeatInterval: const Duration(seconds: 1),
       inactivityTimeout: const Duration(seconds: 1),
       connector: connector.call,
@@ -132,7 +132,7 @@ void main() {
     var beats = 0;
     final socket = LiveSocket(
       endpoints: [_primary],
-      site: 'douyu',
+      site: 'bilibili',
       heartbeatInterval: const Duration(milliseconds: 10),
       // Traffic every 100 ms for 1.2 s outlives the 1 s timeout only if each
       // message resets it; the wide margin keeps the test stable under load.
@@ -220,7 +220,12 @@ void main() {
   test('remote close diagnostics include the close code and reason', () async {
     final failures = <String>[];
     final connector = _Connector(make: () => _FakeChannel(closeCode: 1008, closeReason: 'policy'));
-    final socket = LiveSocket(endpoints: [_primary], site: 'douyu', onFailure: failures.add, connector: connector.call);
+    final socket = LiveSocket(
+      endpoints: [_primary],
+      site: 'bilibili',
+      onFailure: failures.add,
+      connector: connector.call,
+    );
     await socket.connect();
     await connector.channels.single.incoming.close();
     await Future<void>.delayed(const Duration(milliseconds: 10));
@@ -233,7 +238,7 @@ void main() {
     var reconnecting = 0;
     final socket = LiveSocket(
       endpoints: [_primary, _backup],
-      site: 'douyu',
+      site: 'bilibili',
       maxReconnects: 3,
       reconnectBaseDelay: const Duration(milliseconds: 1),
       onReconnecting: () => reconnecting++,
@@ -252,7 +257,7 @@ void main() {
   test('close aborts a stalled handshake and a new connection can be made', () async {
     final stalled = Completer<void>();
     final connector = _Connector(handshake: (call) => call == 0 ? stalled.future : null);
-    final socket = LiveSocket(endpoints: [_primary], site: 'douyu', connector: connector.call);
+    final socket = LiveSocket(endpoints: [_primary], site: 'bilibili', connector: connector.call);
     addTearDown(() async {
       if (!stalled.isCompleted) stalled.complete();
       await socket.close();
@@ -277,7 +282,7 @@ void main() {
   test('duplicate connect callers join the pending handshake until it is closed', () async {
     final stalled = Completer<void>();
     final connector = _Connector(handshake: (_) => stalled.future);
-    final socket = LiveSocket(endpoints: [_primary], site: 'douyu', connector: connector.call);
+    final socket = LiveSocket(endpoints: [_primary], site: 'bilibili', connector: connector.call);
     addTearDown(() {
       if (!stalled.isCompleted) stalled.complete();
     });
@@ -305,7 +310,7 @@ void main() {
     });
     final socket = LiveSocket(
       endpoints: [Uri.parse('ws://${InternetAddress.loopbackIPv4.address}:${server.port}/stall')],
-      site: 'douyu',
+      site: 'bilibili',
     );
     addTearDown(() async {
       await socket.close();
@@ -331,7 +336,7 @@ void main() {
     final received = Completer<Object?>();
     final socket = LiveSocket(
       endpoints: [Uri.parse('ws://127.0.0.1:${server.port}/')],
-      site: 'douyu',
+      site: 'bilibili',
       onMessage: received.complete,
     );
     addTearDown(socket.close);
@@ -345,7 +350,7 @@ void main() {
     final connector = _Connector(make: () => _FakeChannel(closeGate: gate));
     final socket = LiveSocket(
       endpoints: [_primary],
-      site: 'douyu',
+      site: 'bilibili',
       shutdownTimeout: const Duration(milliseconds: 20),
       connector: connector.call,
     );

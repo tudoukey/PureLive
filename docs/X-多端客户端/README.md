@@ -19,7 +19,7 @@ Android 以外的客户端各自要做的“专属”工作：Windows、Linux、
 
 | 子分类 | 管什么 | 和其他子分类、其他组的关系 |
 |---|---|---|
-| [X01 Windows](X01-Windows/README.md) | Windows 运行器、桌面外壳、键鼠、专属功能、安装包和更新 | 界面在 A16.1（完成）；4.1 的主体；Kick 在 Windows 要 WinHTTP 通道（UPGRADES X-1 余项） |
+| [X01 Windows](X01-Windows/README.md) | Windows 运行器、桌面外壳、键鼠、专属功能、安装包和更新 | 界面在 A16.1（完成）；4.1 的主体； 在 Windows 要 WinHTTP 通道（UPGRADES X-1 余项） |
 | [X02 Linux](X02-Linux/README.md) | Linux 运行器、平台服务、打包 | 复用 X01 的桌面外壳；没合并的 M12.6 半成品是起点 |
 | [X03 电视](X03-电视/README.md) | 电视外壳、焦点导航、遥控器输入、电视模式的判断 | 界面在 A17（A17.1 完成，A17.2～A17.9 已确认）；点播音乐在 L03 |
 | [X04 iOS和iPadOS](X04-iOS和iPadOS/README.md) | 苹果移动端的运行器、构建、签名、平台差异 | 差异设计在 A18.1；需要 Mac |
@@ -39,7 +39,7 @@ Android 以外的客户端各自要做的“专属”工作：Windows、Linux、
 ## 当前重点和顺序
 
 1. 现在什么都不开（D-004：当前只做 Android）。可以提前做、不需要 Windows 的：X01.1 的第 1、2 阶段（读代码列清单、写测试、修直播间普通状态下 Esc 不离开的回归）。
-2. **4.1 Windows** 开工时的顺序：X01.3 第 1 阶段（在 Windows 上能构建运行）→ X01.1（键鼠核对）和 X01.2（14 项专属功能，含 Kick 的 WinHTTP）→ X01.3 其余阶段（安装包、自动更新、发布）。
+2. **4.1 Windows** 开工时的顺序：X01.3 第 1 阶段（在 Windows 上能构建运行）→ X01.1（键鼠核对）和 X01.2→ X01.3 其余阶段（安装包、自动更新、发布）。
 3. **4.2 电视**：A17.2～A17.9 的界面，加 X03 的真机验证（需要一台电视或盒子）。
 4. **4.3 Linux**：X02.1，先决定 M12.6 半成品怎么并入。
 5. **苹果平台**：X04.1，前提是有 Mac 和 Apple 开发者账号；macOS 是 X05.1（工程和构建）、X05.2（签名和分发）。
@@ -58,7 +58,7 @@ Android 以外的客户端各自要做的“专属”工作：Windows、Linux、
 
 - 规范：[specs/UI.md](../specs/UI.md) 第 5.4 节（输入方式：键鼠、遥控器）和附录 A（必须保留的操作习惯，第 13、14、16 条是键鼠）；[specs/ENGINEERING.md](../specs/ENGINEERING.md) 第 3 节（只在本机构建：Android 在 WSL，Windows 在主机）、第 6 节（Windows 测试版放在工作目录，不碰 `D:\Soft`）。
 - 决定：D-004（客户端顺序）、D-019（设备规则）、D-006（签名，Android）。
-- 其他组：A16、A17、A18（界面）；Y01、Y02（发布和更新通道）；L03（点播和音乐）；E03.16、Q（Kick 和原生 HTTP 通道）；inventory/FEATURES.md 第 13 节（Windows 专属 14 项）。
+- 其他组：A16、A17、A18（界面）；Y01、Y02（发布和更新通道）；L03（点播和音乐）；Q；inventory/FEATURES.md 第 13 节（Windows 专属 14 项）。
 
 <!-- docs:生成开始（下面由 tools/docs/docs.py 根据 docs/tasks.toml 生成，不要手改） -->
 

@@ -122,9 +122,9 @@ void main() {
 
     test('a stable id is kept 10 minutes, inclusive', () {
       final gate = DanmakuMessageGate();
-      final message = _message(messageId: ' douyu:1 ');
+      final message = _message(messageId: ' bilibili:1 ');
       expect(gate.accepts(message, now: now), isTrue);
-      expect(gate.accepts(_message(messageId: 'douyu:1'), now: now.add(const Duration(minutes: 10))), isFalse);
+      expect(gate.accepts(_message(messageId: 'bilibili:1'), now: now.add(const Duration(minutes: 10))), isFalse);
       expect(gate.accepts(message, now: now.add(const Duration(minutes: 10, seconds: 1))), isTrue);
     });
 
@@ -238,7 +238,7 @@ void main() {
     });
   });
 
-  // M5.F: messages the platform replays (B-26: 17LIVE's resume backlog; B-22:
+  // M5.F: messages the platform replays (B-26: a resume backlog; B-22:
   // YouTube's pinned Super Chats on joining) and super chats.
   group('replayed messages and super chats (M5.F)', () {
     test('a replayed message may be 135 s old, inclusive; one more millisecond is too old', () {

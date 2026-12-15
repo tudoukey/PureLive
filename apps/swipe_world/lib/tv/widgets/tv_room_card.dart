@@ -15,7 +15,7 @@ import 'package:swipe_world/tv/widgets/tv_focusable.dart';
 ///   the audience (equal-width figures) bottom right while live; a room off
 ///   air is dimmed with "未开播"; a cover loading or failed is one
 ///   placeholder (never the "offline" glyph);
-/// - below, the avatar (the channel number in an IPTV list), the title (16,
+/// - below, the avatar, the title (16,
 ///   600; it scrolls while focused) and the streamer (14, secondary colour);
 /// - focus is the shared ring and 5 % growth, the card a step lighter.
 ///
@@ -33,7 +33,6 @@ class TvRoomCard extends StatelessWidget {
     this.focusNode,
     this.followed = false,
     this.showPlatform = false,
-    this.channelNumber,
     this.detail,
     this.caption,
     this.captionExtent = 0,
@@ -65,9 +64,6 @@ class TvRoomCard extends StatelessWidget {
   /// search across platforms; U.15a c7).
   final bool showPlatform;
 
-  /// The channel number shown instead of the avatar (IPTV lists).
-  final int? channelNumber;
-
   /// A line after the streamer (history: when it was watched).
   final String? detail;
 
@@ -88,7 +84,6 @@ class TvRoomCard extends StatelessWidget {
     final offAir = !data.isLive && !data.isReplay;
     final audience = data.audience?.value ?? '';
     final mark = data.restrictionLabel ?? '';
-    final iptv = data.platformId == 'iptv';
     final radius = Radius.circular(scale.px(TvRadius.card));
     return TvFocusable(
       focusNode: focusNode,
@@ -109,7 +104,7 @@ class TvRoomCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  TvCover(url: data.coverUrl, fit: iptv ? BoxFit.contain : BoxFit.cover),
+                  TvCover(url: data.coverUrl),
                   if (offAir) ...[
                     const ColoredBox(color: OnVideoColors.scrim),
                     Center(
@@ -175,18 +170,11 @@ class TvRoomCard extends StatelessWidget {
                   SizedBox(
                     width: scale.pxText(28),
                     child: Center(
-                      child: channelNumber != null
-                          ? Text(
-                              '$channelNumber',
-                              key: const ValueKey('tv-card-channel'),
-                              maxLines: 1,
-                              style: scale.font(18, weight: FontWeight.w600, color: palette.text).tabular,
-                            )
-                          : CommonAvatar(
-                              avatarUrl: data.avatarUrl,
-                              fallbackName: data.anchorName,
-                              radius: scale.pxText(14),
-                            ),
+                      child: CommonAvatar(
+                        avatarUrl: data.avatarUrl,
+                        fallbackName: data.anchorName,
+                        radius: scale.pxText(14),
+                      ),
                     ),
                   ),
                   SizedBox(width: scale.px(8)),

@@ -256,7 +256,7 @@ extension _MultiviewControllerMedia on MultiviewController {
   /// Sets the volume of cell [index]; [save] keeps it for the room (the
   /// live room opens with it too). While a slider moves ([save] false) the
   /// page is not told: the slider shows its own value, so the cells and the
-  /// picker do not rebuild on every step (docs/A-界面设计/A13-网络电视和多画面界面/A13.2-多画面 性能要点).
+  /// picker do not rebuild on every step (docs/A-界面设计/A13-多画面界面/A13.2-多画面 性能要点).
   Future<void> _setVolume(int index, double volume, {bool save = false}) async {
     if (_disposed || index < 0 || index >= _cells.length) return;
     final cell = _cells[index].._volume = volume.isFinite ? volume.clamp(0, 1).toDouble() : 1;
@@ -337,11 +337,7 @@ extension _MultiviewControllerMedia on MultiviewController {
     }
     if (_danmakuScope == MultiviewDanmakuScope.selected && !identical(cell, _cells[selectedIndex])) return null;
     final room = cell.room;
-    if (!cell.playing ||
-        room == null ||
-        room.danmakuData == null ||
-        !danmakuSupports(room.platform) ||
-        room.platform == SiteIds.iptv) {
+    if (!cell.playing || room == null || room.danmakuData == null || !danmakuSupports(room.platform)) {
       return null;
     }
     return room;

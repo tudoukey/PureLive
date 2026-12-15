@@ -32,7 +32,7 @@ void _expectParity(
   String? reason,
 }) {
   for (final MapEntry(:key, :value) in legacy.entries) {
-    if (changed.contains(key) || key == 'danmakuData' || key == 'streamUrlKept') continue;
+    if (changed.contains(key) || key == 'danmakuData' || key == 'streamUrlKept' || key == 'isCatchUp') continue;
     expect(actual[key] ?? '', value ?? '', reason: '${reason ?? ''} $key');
   }
   for (final key in _v4Keys) {

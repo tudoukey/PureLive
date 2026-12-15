@@ -18,7 +18,7 @@ LiveMessage _chat(String text, [List<LiveEmote> emotes = const []]) => LiveMessa
 
 void main() {
   group('bundled lists (3.x assets/emo)', () {
-    test('seven platforms load; every code has its picture in the app; pubspec lists the folders', () async {
+    test('two platforms load; every code has its picture in the app; pubspec lists the folders', () async {
       final library = EmoteLibrary(bundle: FileAssetBundle());
       final pubspec = File('pubspec.yaml').readAsStringSync();
       final sizes = <String, int>{};
@@ -31,47 +31,31 @@ void main() {
         }
         expect(pubspec, contains('- assets/emo/images/$platform/'));
       }
-      // Huya's escapes (`/{dx`) are codes too.
-      expect(sizes, {
-        'bilibili': 127,
-        'douyin': 349,
-        'douyu': 364,
-        'huya': 606,
-        'kuaishou': 207,
-        'soop': 357,
-        'xiaohongshu': 166,
-      });
-      expect(library.tableOf(SiteIds.kuaishou).codes['[笑哭]'], (
-        asset: 'assets/emo/images/kuaishou/笑哭.png',
-        url: 'https://ali2.a.yximgs.com/bs2/emotion/1704771554781third_party_s1296699971.png',
-      ));
-      expect(library.tableOf(SiteIds.xiaohongshu).codes['[微笑R]'], (
-        asset: 'assets/emo/images/xiaohongshu/9366d16631e3e208689cbc95eefb7cfb0901001e.png',
-        url: 'https://picasso-static.xiaohongshu.com/fe-platform/9366d16631e3e208689cbc95eefb7cfb0901001e.png',
-      ));
-      expect((await library.load(SiteIds.cc)).codes, isEmpty, reason: 'no chat, no list');
-      expect((await library.load(SiteIds.chzzk)).codes, isEmpty);
+      expect(sizes, {'bilibili': 127, 'douyin': 349});
+      expect(library.tableOf(SiteIds.douyin).codes['[微笑]']?.asset, startsWith('assets/emo/images/douyin/'));
+      expect((await library.load(SiteIds.twitch)).codes, isEmpty, reason: 'no bundled list');
+      expect((await library.load(SiteIds.youtube)).codes, isEmpty);
     });
 
     test('an unreadable list is empty, not an error', () async {
       final library = EmoteLibrary(bundle: _Missing());
-      expect((await library.load(SiteIds.douyu)).codes, isEmpty);
+      expect((await library.load(SiteIds.bilibili)).codes, isEmpty);
     });
   });
 
   group('chatSegments', () {
     final table = EmoteTable.of(const {
-      '[笑哭]': (asset: 'assets/emo/images/kuaishou/笑哭.png', url: 'https://k/xk.png'),
-      '/{dx': (asset: 'assets/emo/images/huya/1.png', url: ''),
-      '/{dxx': (asset: 'assets/emo/images/huya/2.png', url: ''),
+      '[笑哭]': (asset: 'assets/emo/images/douyin/笑哭.png', url: 'https://k/xk.png'),
+      '/{dx': (asset: 'assets/emo/images/bilibili/1.png', url: ''),
+      '/{dxx': (asset: 'assets/emo/images/bilibili/2.png', url: ''),
     });
 
     test('bundled codes become pictures, the bundled one first; unknown codes stay text', () {
       expect(chatSegments(_chat('哈[笑哭][不存在]/{dxx!'), table), const [
         ChatTextSegment('哈'),
-        ChatEmoteSegment(url: 'https://k/xk.png', alt: '[笑哭]', asset: 'assets/emo/images/kuaishou/笑哭.png'),
+        ChatEmoteSegment(url: 'https://k/xk.png', alt: '[笑哭]', asset: 'assets/emo/images/douyin/笑哭.png'),
         ChatTextSegment('[不存在]'),
-        ChatEmoteSegment(url: '', alt: '/{dxx', asset: 'assets/emo/images/huya/2.png'),
+        ChatEmoteSegment(url: '', alt: '/{dxx', asset: 'assets/emo/images/bilibili/2.png'),
         ChatTextSegment('!'),
       ]);
       expect(chatSegments(_chat('plain'), table), const [ChatTextSegment('plain')]);
@@ -93,7 +77,7 @@ void main() {
       expect(chatSegments(_chat('哈[笑哭]'), table), first);
     });
 
-    test("the message's own pictures (CHZZK, YouTube, a Bilibili sticker); a bundled picture still comes first", () {
+    test("the message's own pictures (YouTube, a Bilibili sticker); a bundled picture still comes first", () {
       expect(
         chatSegments(
           _chat('{:d_55:}{:d_55:} 화이팅', const [
@@ -110,7 +94,7 @@ void main() {
         ChatEmoteSegment(url: 'https://i0.hdslb.com/s.png', alt: '流口水'),
       ]);
       expect(chatSegments(_chat('[笑哭]', const [LiveEmote(code: '[笑哭]', url: 'https://page/xk.png')]), table), const [
-        ChatEmoteSegment(url: 'https://page/xk.png', alt: '[笑哭]', asset: 'assets/emo/images/kuaishou/笑哭.png'),
+        ChatEmoteSegment(url: 'https://page/xk.png', alt: '[笑哭]', asset: 'assets/emo/images/douyin/笑哭.png'),
       ]);
     });
 

@@ -465,18 +465,15 @@ void main() {
       {
         RoutePath.kInitial, RoutePath.kSignIn, RoutePath.kMine, RoutePath.kUserManage, RoutePath.kFavorite, //
         RoutePath.kPopular, RoutePath.kAreas, RoutePath.kSettings, RoutePath.kHistory, RoutePath.kSearch,
-        RoutePath.kBackup, RoutePath.kIptv, RoutePath.kAbout, RoutePath.kAreaRooms, RoutePath.kLivePlay,
+        RoutePath.kBackup, RoutePath.kAbout, RoutePath.kAreaRooms, RoutePath.kLivePlay,
         RoutePath.kMultiview, RoutePath.kSettingsAccount, RoutePath.kBiliBiliWebLogin, RoutePath.kBiliBiliQRLogin,
         RoutePath.kSettingsDanmuShield, RoutePath.kSettingsHotAreas, RoutePath.kVersionHistory, RoutePath.kToolbox,
-        RoutePath.kFavoriteAreas, RoutePath.kHuyaCookie, RoutePath.kDouyuAccountCookie, RoutePath.kDouyinCookie,
-        RoutePath.kDouyuCookie, RoutePath.kTwitchCookie, RoutePath.kYyCookie, RoutePath.kSoop,
-        RoutePath.kKuaishouCookie, RoutePath.kWebDavPage, RoutePath.kSplash, RoutePath.kVersionPage,
+        RoutePath.kFavoriteAreas, RoutePath.kDouyinCookie,
+        RoutePath.kTwitchCookie, RoutePath.kWebDavPage, RoutePath.kSplash, RoutePath.kVersionPage,
         RoutePath.kRecordPage, RoutePath.kRecordSettings, RoutePath.kWebSearch, RoutePath.kSettingsTags,
         RoutePath.kRemoteSync,
         RoutePath.kPlaybackRemote,
         RoutePath.kScreenMirror,
-        RoutePath.kDouyuVod,
-        RoutePath.kHuyaArchives,
         RoutePath.kReplayArchives,
         RoutePath.kVideoCatalog,
         // U.2k: the local interaction settings (3.x pushed the page directly).
@@ -485,10 +482,10 @@ void main() {
         RoutePath.kLogs,
         // F02 c1: 设置 → 弹幕, the live room's danmaku settings on a page of their own.
         RoutePath.kDanmakuSettings,
-        // On-demand pages (Android only): Douyin/Hongguo/Bilibili/TikTok/
-        // YouTube, then Renren/TVBox/Dongpian.
-        RoutePath.kDouyinFeed, RoutePath.kHongguo, RoutePath.kBilibili, RoutePath.kTikTok, RoutePath.kYouTube,
-        RoutePath.kRenren, RoutePath.kTvBox, RoutePath.kDongpian,
+        // On-demand pages (Android only): Douyin/Hongguo/Bilibili/
+        // YouTube and TVBox.
+        RoutePath.kDouyinFeed, RoutePath.kHongguo, RoutePath.kBilibili, RoutePath.kYouTube,
+        RoutePath.kTvBox,
       },
     );
   });
@@ -1079,7 +1076,7 @@ void main() {
     );
     // A second tap while the room comes in is ignored (3.x).
     await AppNavigator.toLiveRoomDetail(
-      liveRoom: LiveRoom(platform: 'huya', roomId: '1'),
+      liveRoom: LiveRoom(platform: 'missevan', roomId: '1'),
     );
     await tester.pumpAndSettle();
     expect(find.byType(LivePlayPage), findsOneWidget);

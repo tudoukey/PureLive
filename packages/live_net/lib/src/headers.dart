@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-/// Canonical form of externally supplied HTTP headers (IPTV playlists, user
+/// Canonical form of externally supplied HTTP headers (playlists, user
 /// input) before they reach the player, the recorder or storage.
 ///
 /// Names are case-insensitive; the stored form is lower case and sorted, so

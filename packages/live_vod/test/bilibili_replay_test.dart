@@ -7,17 +7,6 @@ import 'package:test/test.dart';
 
 String envelope(Object data) => jsonEncode({'code': 0, 'data': data});
 void main() {
-  test('Douyu actual replay shape keeps start_time and falls through a zero numeric duration', () {
-    final video = DouyuVodVideo.fromJson(const {
-      'hash_id': 'Replay0000000001',
-      'title': '回放',
-      'start_time': 1793595515,
-      'video_duration': 0,
-      'video_str_duration': '120:01',
-    });
-    expect(video.duration, const Duration(hours: 2, seconds: 1));
-    expect(video.publishedAt?.millisecondsSinceEpoch, 1793595515000);
-  });
   test('only explicit replay collections owned by this creator enter the list; namespace ids stay distinct', () {
     Map<String, Object> row(int id, String name, {int mid = 7, int updated = 1, bool season = false}) => {
       'meta': {'mid': mid, season ? 'season_id' : 'series_id': id, 'name': name, 'mtime': updated},
@@ -52,10 +41,10 @@ void main() {
     expect(() => BilibiliReplayApi.parseCollections('{"code":-352}', mid: 7, page: 1), throwsA(isA<RiskControl>()));
   });
   test('room identities read distinct official envelopes; room numbers are never guessed as uids', () {
-    expect(ReplayIdentityApi.identity('{"data":{"profileInfo":{"uid":123}}}', platform: SiteIds.huya), '123');
+    // A platform without replay support is refused, never guessed.
     expect(
-      ReplayIdentityApi.identity('{"room":{"up_id":"Author001","owner_uid":123}}', platform: SiteIds.douyu),
-      'Author001',
+      () => ReplayIdentityApi.identity(envelope({'uid': 123}), platform: 'unknown-platform'),
+      throwsA(isA<ApiChanged>()),
     );
     expect(ReplayIdentityApi.identity(envelope({'uid': 456}), platform: SiteIds.bilibili), '456');
     expect(

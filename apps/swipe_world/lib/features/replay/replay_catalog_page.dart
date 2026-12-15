@@ -58,7 +58,7 @@ class ReplayCatalogPage extends ConsumerStatefulWidget {
 class _ReplayCatalogPageState extends ConsumerState<ReplayCatalogPage> {
   late final _input = TextEditingController(text: widget.room?.roomId ?? '');
   final _scroll = ScrollController();
-  late String _platform = widget.room?.platform ?? SiteIds.huya;
+  late String _platform = replayPlatforms.contains(widget.room?.platform) ? widget.room!.platform : SiteIds.bilibili;
   String _author = '';
   int _generation = 0;
   int _page = 0;
@@ -136,58 +136,6 @@ class _ReplayCatalogPageState extends ConsumerState<ReplayCatalogPage> {
         if (!{'http', 'https'}.contains(uri.scheme) || uri.userInfo.isNotEmpty || uri.hasPort) {
           throw const FormatException('Invalid replay URL');
         }
-        if (_platform == SiteIds.douyu && uri.host == 'v.douyu.com') {
-          final id = DouyuVodApi.idFromText(text);
-          if (id == null) throw const FormatException('Invalid replay video link');
-          final detail = await ref.read(douyuVodProvider).detail(id, cancel: cancel);
-          if (!mounted || g != _generation) return;
-          final video = detail.video;
-          _author = video.authorId;
-          _entries = [
-            ArchiveRecording(
-              video,
-              title: video.title,
-              cover: video.cover,
-              date: video.publishedAt?.toLocal(),
-              duration: video.duration,
-            ),
-          ];
-          await _readPositions(g);
-          return;
-        }
-        if (_platform == SiteIds.chzzk) {
-          final id = ChzzkArchiveApi.videoFromText(text);
-          if (id != null) {
-            final parts = await ref.read(chzzkArchiveProvider).detail(id, cancel: cancel);
-            if (!mounted || g != _generation) return;
-            final v = parts.first.recording;
-            _author = v.channelId;
-            _entries = [
-              ArchiveRecording(v, title: v.title, cover: v.cover, date: v.publishedAt?.toLocal(), duration: v.duration),
-            ];
-            await _readPositions(g);
-            return;
-          }
-          author = ChzzkArchiveApi.channelFromText(text);
-          if (author == null) throw const FormatException('Invalid CHZZK replay URL');
-        }
-        if (_platform == SiteIds.soop) {
-          final videoId = SoopArchiveApi.videoFromText(text);
-          if (videoId != null) {
-            final parts = await ref.read(soopArchiveProvider).detail(videoId, cancel: cancel);
-            if (!mounted || g != _generation) return;
-            final v = parts.first.recording;
-            _author = v.authorId;
-            _entries = [
-              ArchiveRecording(v, title: v.title, cover: v.cover, date: v.publishedAt?.toLocal(), duration: v.duration),
-            ];
-            await _readPositions(g);
-            return;
-          }
-          author = SoopArchiveApi.authorFromText(text);
-          if (author == null) throw const FormatException('Invalid SOOP archive URL');
-        }
-        if (_platform == SiteIds.huya) author = HuyaArchiveApi.uidFromText(text);
         if (_platform == SiteIds.bilibili && uri.host == 'space.bilibili.com') {
           final match = RegExp(r'^/([1-9][0-9]{0,18})/(?:lists|channel)(?:/([1-9][0-9]{0,18}))?/?$')
               .firstMatch(uri.path);
@@ -201,11 +149,7 @@ class _ReplayCatalogPageState extends ConsumerState<ReplayCatalogPage> {
           }
         }
         if (author == null) {
-          final host = switch (_platform) {
-            SiteIds.huya => 'huya.com',
-            SiteIds.douyu => 'douyu.com',
-            _ => 'live.bilibili.com',
-          };
+          const host = 'live.bilibili.com';
           if (uri.host != host && uri.host != 'www.$host') throw const FormatException('Wrong replay platform');
           final room = uri.pathSegments.where((s) => s.isNotEmpty).toList();
           if (room.length != 1) throw const FormatException('Invalid room URL');
@@ -213,12 +157,7 @@ class _ReplayCatalogPageState extends ConsumerState<ReplayCatalogPage> {
         }
       } else {
         if (!RegExp(r'^[A-Za-z0-9_-]{1,64}$').hasMatch(text)) throw const FormatException('Invalid room');
-        author = _platform == SiteIds.soop
-            ? SoopArchiveApi.authorFromText(text)
-            : _platform == SiteIds.chzzk
-            ? ChzzkArchiveApi.channelFromText(text)
-            : await ref.read(replayIdentityProvider).resolve(_platform, text, cancel: cancel);
-        if (author == null) throw const FormatException('Invalid SOOP author');
+        author = await ref.read(replayIdentityProvider).resolve(_platform, text, cancel: cancel);
       }
       if (!mounted || g != _generation) return;
       _author = author;
@@ -261,46 +200,14 @@ class _ReplayCatalogPageState extends ConsumerState<ReplayCatalogPage> {
       _error = null;
     });
     try {
-      List<ArchiveRecording> next;
-      bool more;
-      if (_platform == SiteIds.huya) {
-        final result = await ref.read(huyaArchiveProvider).list(_author, page: page, cancel: cancel);
-        next = [
-          for (final v in result.videos)
-            ArchiveRecording(v, title: v.title, cover: v.cover, date: DateTime.tryParse(v.date), duration: v.duration),
-        ];
-        more = result.hasMore;
-      } else if (_platform == SiteIds.chzzk) {
-        final result = await ref.read(chzzkArchiveProvider).list(_author, page: page, cancel: cancel);
-        next = [
-          for (final v in result.videos)
-            ArchiveRecording(v, title: v.title, cover: v.cover, date: v.publishedAt?.toLocal(), duration: v.duration),
-        ];
-        more = result.hasMore;
-      } else if (_platform == SiteIds.soop) {
-        final result = await ref.read(soopArchiveProvider).list(_author, page: page, cancel: cancel);
-        next = [
-          for (final v in result.videos)
-            ArchiveRecording(v, title: v.title, cover: v.cover, date: v.publishedAt?.toLocal(), duration: v.duration),
-        ];
-        more = result.hasMore;
-      } else if (_platform == SiteIds.douyu) {
-        final result = await ref.read(douyuVodProvider).author(_author, page: page, cancel: cancel);
-        next = [
-          for (final v in result.videos)
-            ArchiveRecording(v, title: v.title, cover: v.cover, date: v.publishedAt?.toLocal(), duration: v.duration),
-        ];
-        more = result.hasMore;
-      } else {
-        final result = await ref
-            .read(bilibiliReplayProvider)
-            .list(int.parse(_author), _collection!, page: page, cancel: cancel);
-        next = [
-          for (final v in result.items)
-            ArchiveRecording(v, title: v.title, cover: v.cover, date: v.publishedAt?.toLocal(), duration: v.duration),
-        ];
-        more = result.hasMore;
-      }
+      final result = await ref
+          .read(bilibiliReplayProvider)
+          .list(int.parse(_author), _collection!, page: page, cancel: cancel);
+      final next = [
+        for (final v in result.items)
+          ArchiveRecording(v, title: v.title, cover: v.cover, date: v.publishedAt?.toLocal(), duration: v.duration),
+      ];
+      final more = result.hasMore;
       if (!mounted || g != _generation) return;
       final seen = _entries.map((e) => e.id).toSet();
       final fresh = next.where((entry) => seen.add(entry.id)).toList();
@@ -324,30 +231,11 @@ class _ReplayCatalogPageState extends ConsumerState<ReplayCatalogPage> {
 
   Future<void> _readPositions(int g) async {
     final positions = <String, Duration>{};
-    if (_platform == SiteIds.douyu) {
-      for (final v in await ref.read(douyuVodProgressProvider).list()) {
-        positions[v.video.id] = v.position;
-      }
-    } else {
-      final progress = ref.read(
-        _platform == SiteIds.huya
-            ? huyaArchiveProgressProvider
-            : _platform == SiteIds.soop
-            ? soopArchiveProgressProvider
-            : _platform == SiteIds.chzzk
-            ? chzzkArchiveProgressProvider
-            : bilibiliReplayProgressProvider,
-      );
-      for (final entry in _entries) {
-        // Bilibili list rows can lack cid; detail resolves the correct per-part key.
-        if (entry.video is VodArchive) {
-          positions[entry.id] = (await progress.recent('${entry.id}:'))?.position ?? Duration.zero;
-        }
-        if (_platform == SiteIds.huya) positions[entry.id] = await progress.position(entry.id);
-        if (_platform == SiteIds.chzzk) positions[entry.id] = await progress.position('${entry.id}:1');
-        if (_platform == SiteIds.soop) {
-          positions[entry.id] = (await progress.recent('${entry.id}:'))?.position ?? Duration.zero;
-        }
+    final progress = ref.read(bilibiliReplayProgressProvider);
+    for (final entry in _entries) {
+      // Bilibili list rows can lack cid; detail resolves the correct per-part key.
+      if (entry.video is VodArchive) {
+        positions[entry.id] = (await progress.recent('${entry.id}:'))?.position ?? Duration.zero;
       }
     }
     if (mounted && g == _generation) setState(() => _positions = positions);
@@ -371,7 +259,6 @@ class _ReplayCatalogPageState extends ConsumerState<ReplayCatalogPage> {
         MaterialPageRoute(
           builder: (_) => ArchivePlayerPage(
             videoId: entry.id,
-            archiveVideo: entry.video is HuyaArchiveVideo ? entry.video as HuyaArchiveVideo : null,
             bilibiliVideo: entry.video is VodArchive ? entry.video as VodArchive : null,
             onRetire: (future) {
               _retirement = future;
@@ -739,7 +626,7 @@ class _ReplayCatalogPageState extends ConsumerState<ReplayCatalogPage> {
                       builder: (anchor) => TextButton.icon(
                         key: const ValueKey('replay-date-range'),
                         onPressed: () => unawaited(_pickDates(anchor)),
-                        icon: const Icon(AppIcons.guideTitle),
+                        icon: const Icon(AppIcons.liveDuration),
                         label: Text(_dateLabel),
                       ),
                     ),
@@ -812,7 +699,7 @@ class _ReplayCatalogPageState extends ConsumerState<ReplayCatalogPage> {
                     child: OutlinedButton(
                       key: const ValueKey('replay-more'),
                       onPressed: _busy ? null : () => unawaited(_load()),
-                      child: Text(i18n('douyu_vod_more')),
+                      child: Text(i18n('load_more')),
                     ),
                   ),
               ],

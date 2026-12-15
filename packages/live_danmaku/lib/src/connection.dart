@@ -32,10 +32,10 @@ enum DanmakuInterruption {
   /// The socket failed or went silent (3.x "与服务器断开连接，正在尝试重连").
   disconnected,
 
-  /// The platform did not confirm the join in time (3.x YY "YY 弹幕协议握手超时").
+  /// The platform did not confirm the join in time (3.x "弹幕协议握手超时").
   handshakeTimeout,
 
-  /// The platform answered with a protocol failure (3.x YY: the failure
+  /// The platform answered with a protocol failure (3.x: the failure
   /// text, then "正在尝试重连").
   protocolError,
 }
@@ -45,7 +45,7 @@ enum DanmakuCloseReason {
   /// Every reconnect failed (3.x "服务器连接失败重连超过最大次数，与服务器断开连接：…").
   reconnectsExhausted,
 
-  /// The connection could not start (3.x SOOP without chat data: "服务器连接失败").
+  /// The connection could not start ("服务器连接失败").
   connectionFailed,
 
   /// The platform's credentials could not be fetched (3.x Bilibili

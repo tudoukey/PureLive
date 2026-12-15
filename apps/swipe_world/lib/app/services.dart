@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:live_core/live_core.dart';
 import 'package:live_danmaku/live_danmaku.dart';
-import 'package:live_iptv/live_iptv.dart';
 import 'package:live_media/live_media.dart';
 import 'package:live_net/live_net.dart';
 import 'package:live_player/live_player.dart';
@@ -36,7 +35,6 @@ final class AppServices {
     required this.dataRoot,
     required this.followsReady,
     required this.mediaOpener,
-    this.iptvImporter,
     this.recording,
   });
 
@@ -92,9 +90,6 @@ final class AppServices {
     opener: mediaOpener,
   );
 
-  /// IPTV imports and syncs; null when IPTV is not set up.
-  final IptvImporter? iptvImporter;
-
   /// Recording (M8 and M13.15): settings, the managed directory and the
   /// recorder (`buildAppRecording` in `recording.dart`); null in tests that
   /// do not need it.
@@ -103,17 +98,13 @@ final class AppServices {
   /// The recorder (M8); null where this build has no FFmpeg.
   Recorder? get recorder => recording?.recorder;
 
-  /// Releases recording, the store and the HTTP client, and the FC2
-  /// controls still waiting for playback (E06.2 c6).
+  /// Releases recording, the store and the HTTP client.
   Future<void> close() async {
     await screenShare.close();
     await remoteControl.stop();
     remoteControl.onDisposeApplication?.call();
     await recording?.dispose();
     await mediaOpener.close();
-    if (sites.maybeOf(SiteIds.fc2Live) case final Fc2LiveSite fc2) {
-      await Fc2ControlPool.of(fc2).close();
-    }
     http.close();
     await store.close();
   }
@@ -154,12 +145,12 @@ final StreamProviderFamily<Object, Setting<Object>> settingProvider = StreamProv
   ref,
   setting,
 ) {
-  final settings = ref.watch(appServicesProvider).store.settings;
+  final settings = ref.watch(storeProvider).settings;
   return settings.watch(setting);
 });
 
 /// Reads `setting` in a widget and rebuilds when it changes.
 T watchSetting<T extends Object>(WidgetRef ref, Setting<T> setting) {
   final value = ref.watch(settingProvider(setting)).value;
-  return value is T ? value : ref.read(appServicesProvider).store.settings.get(setting);
+  return value is T ? value : ref.read(storeProvider).settings.get(setting);
 }

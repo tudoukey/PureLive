@@ -7,7 +7,7 @@ import 'package:swipe_world/i18n/i18n.dart';
 export 'package:swipe_world/shared/danmaku/setting_rows.dart' show PanelCard, PanelGroupTitle;
 
 // The panel the live room opens beside the picture (docs/A-界面设计/A07-直播间界面/A07.6-直播间弹窗,
-// 统一规则); the multi-view page (docs/A-界面设计/A13-网络电视和多画面界面/A13.2-多画面) opens the same one.
+// 统一规则); the multi-view page (docs/A-界面设计/A13-多画面界面/A13.2-多画面) opens the same one.
 
 /// The width of a panel on the right (landscape, tablets, desktops).
 const double roomSidePanelWidth = 360;

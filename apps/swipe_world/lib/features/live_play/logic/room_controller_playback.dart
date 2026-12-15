@@ -2,7 +2,7 @@ part of 'room_controller.dart';
 
 extension _RoomPlaybackOps on LiveRoomController {
   /// How far apart two starts of the same broadcast may be: some platforms
-  /// count back from the time on air (SOOP's `BTIME`, Kugou's list).
+  /// count back from the time on air.
   static const Duration _startJitter = Duration(minutes: 2);
 
   Future<void> _load({bool preservePause = false}) async {
@@ -32,11 +32,9 @@ extension _RoomPlaybackOps on LiveRoomController {
     _sawOffline = false;
     _carousel = false;
     _stage = RoomStage.loading;
-    _vipCount = null;
     _failure = null;
-    _catchup = null;
     _notify();
-    final requested = _room.catchUp.isActive ? _room.withoutCatchUp() : _room;
+    final requested = _room;
     final LiveRoom fetched;
     try {
       fetched = site is LiveSiteSelectedRoomResolver
@@ -81,7 +79,6 @@ extension _RoomPlaybackOps on LiveRoomController {
     // As a room entry: "正在进入直播间…" while the qualities and the video
     // are fetched.
     _stage = RoomStage.loading;
-    _vipCount = null;
     _failure = null;
     _notify();
     await _startStream(epoch);
@@ -142,7 +139,7 @@ extension _RoomPlaybackOps on LiveRoomController {
     _notify();
     final opened = await _openQuality(_qualityIndex, epoch, userChoice: false, preservePause: preservePause);
     if (!opened || !_current(epoch)) return;
-    if (!_historyRecorded && site.id != SiteIds.iptv) {
+    if (!_historyRecorded) {
       _historyRecorded = true;
       unawaited(_guard(() => store.history.record(_room, now: _now()), 'history'));
     }
@@ -203,7 +200,7 @@ extension _RoomPlaybackOps on LiveRoomController {
       _unplayable(error);
       return false;
     }
-    // A LAN source (a home IPTV server) needs Android 17's local-network
+    // A LAN source (a home server) needs Android 17's local-network
     // permission first; refused, the user is told and the open fails as usual.
     await ensureLocalNetworkFor(resolution.lines.map((line) => line.url), toast: toast);
     if (!_current(epoch)) return false;
@@ -272,36 +269,11 @@ extension _RoomPlaybackOps on LiveRoomController {
     store,
     _room,
     PlaybackPlan.of(
-      site.id == SiteIds.iptv ? _withIptvHeaders(resolution) : resolution,
+      resolution,
       codec: store.settings.get(Settings.preferredVideoCodec),
       onDemand: _room.isRecord,
       start: resolution.start,
     ),
-  );
-
-  /// IPTV lines with the user's agent (`customIptvUserAgent`) under the
-  /// playlist's own headers (3.x `PlaybackHeaderResolver`: the channel's
-  /// `http-user-agent` wins over the setting).
-  LivePlayUrlResolution _withIptvHeaders(LivePlayUrlResolution resolution) {
-    if (resolution.inputRecipe != null) return resolution;
-    return LivePlayUrlResolution.lines(
-      [for (final line in resolution.lines) _iptvLine(line.url, line: line)],
-      appliedQualityData: resolution.appliedQualityData,
-      qualityUnconfirmed: resolution.qualityUnconfirmed,
-    );
-  }
-
-  LivePlayLine _iptvLine(String url, {LivePlayLine? line}) => LivePlayLine(
-    url,
-    headers: iptvPlayHeaders(
-      userAgent: store.settings.get(Settings.customIptvUserAgent),
-      room: _room.httpHeaders,
-      line: line?.headers ?? const {},
-    ),
-    format: line?.format,
-    codec: line?.codec,
-    lineId: line?.lineId,
-    lease: line?.lease,
   );
 
   /// The plan of a recovery (or a lease renewal) of open [opened], which
@@ -317,7 +289,7 @@ extension _RoomPlaybackOps on LiveRoomController {
   }
 
   /// UPGRADES 11-1 (E06.2 c5): a recovery the platform answered with
-  /// another tier (Picarto's streamer changed the profile, 720p60 →
+  /// another tier (a streamer changed the profile, 720p60 →
   /// 1080p60) names the tier now played, by C01.4's rule
   /// ([resolveServedPlayQuality]: a tier outside the list takes the
   /// requested entry's place). No toast: C01.4 says it on entering and on
@@ -455,78 +427,6 @@ extension _RoomPlaybackOps on LiveRoomController {
     unawaited(session.pause());
     toast?.call(i18n('room_playback_timer_finished'));
     _notify();
-  }
-
-  // ---- IPTV catch-up ----
-
-  Future<String?> _playCatchup(EpgProgramme programme) async {
-    if (site.id != SiteIds.iptv || _stage != RoomStage.playing) return 'catchup_unavailable';
-    final now = _now();
-    final phase = classifyIptvProgramme(start: programme.start, stop: programme.stop, now: now);
-    if (phase == IptvProgrammePhase.scheduled) return 'program_scheduled_hint';
-    if (phase == IptvProgrammePhase.live) {
-      await backToLive();
-      return null;
-    }
-    final catchUp = _room.catchUp;
-    final availability = evaluateIptvCatchupAvailability(
-      programmeStop: programme.stop,
-      now: now,
-      mode: catchUp.mode,
-      source: catchUp.source,
-      days: catchUp.days,
-    );
-    if (availability != IptvCatchupAvailability.available) return 'catchup_unavailable';
-    final live = (_room.link ?? _room.data?.toString() ?? '').trim();
-    final String url;
-    try {
-      url = buildIptvCatchupUrl(
-        originalUrl: live,
-        start: programme.start,
-        stop: programme.stop,
-        type: CatchupUrlType.playseek,
-        now: now,
-        mode: catchUp.mode,
-        source: catchUp.source,
-        correctionHours: catchUp.correctionHours,
-      );
-    } on Object {
-      return 'invalid_play_url';
-    }
-    final epoch = _epoch;
-    _catchup = programme;
-    _room = _room.copyWith(
-      catchUp: CatchUp(
-        url: url,
-        active: true,
-        start: programme.start.millisecondsSinceEpoch,
-        end: programme.stop.millisecondsSinceEpoch,
-        mode: catchUp.mode,
-        source: catchUp.source,
-        days: catchUp.days,
-        correctionHours: catchUp.correctionHours,
-      ),
-    );
-    _notify();
-    await ensureLocalNetworkFor([url], toast: toast);
-    if (!_current(epoch)) return 'play_video_failed';
-    await session.open(
-      PlaybackRequest(
-        site: site.id,
-        plan: PlaybackPlan.of(LivePlayUrlResolution.lines([_iptvLine(url)]), onDemand: true),
-        audioOnly: _audioOnly,
-        volume: _volume(),
-      ),
-    );
-    return _current(epoch) ? null : 'play_video_failed';
-  }
-
-  Future<void> _backToLive() async {
-    if (_catchup == null) return;
-    _catchup = null;
-    _room = _room.withoutCatchUp();
-    _notify();
-    await _startStream(_epoch);
   }
 
   Future<void> _selectQuality(int index) async {
@@ -667,7 +567,7 @@ extension _RoomPlaybackOps on LiveRoomController {
     if (reload) _startWhenBack = true;
     // A new broadcast while the session went on (C01.6): its danmaku
     // arguments may have changed, and the old connection may not end
-    // (SHOWROOM, Kilakila, TwitCasting keep it open).
+    // (some platforms keep it open).
     final newBroadcast = playing && !reload && _isNewBroadcast(fetched);
     final argumentsRetired =
         playing &&
@@ -676,7 +576,6 @@ extension _RoomPlaybackOps on LiveRoomController {
         fetched.broadcastId != null &&
         fetched.broadcastId != _room.broadcastId &&
         fetched.danmakuData == null;
-    if (newBroadcast || !fetched.isLiveNow) _vipCount = null;
     if (playing && !reload) _sawOffline = !fetched.isPlayableNow;
     _room = _room.mergeFrom(fetched).withAudienceFallbackFrom(_room);
     _notify();

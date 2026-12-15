@@ -13,7 +13,7 @@ import 'package:swipe_world/routes/route_path.dart';
 import '../../support.dart';
 
 LiveRoom _room(String id) =>
-    LiveRoom(platform: 'douyu', roomId: id, title: 'Title $id', nick: 'Nick $id', watching: '');
+    LiveRoom(platform: 'douyin', roomId: id, title: 'Title $id', nick: 'Nick $id', watching: '');
 
 final class _Harness {
   new(this.services, this.toasts);

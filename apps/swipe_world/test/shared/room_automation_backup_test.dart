@@ -13,7 +13,7 @@ void main() {
     addTearDown(source.close);
     addTearDown(target.close);
     final one = LiveRoom(platform: SiteIds.bilibili, roomId: '1', nick: 'One');
-    final two = LiveRoom(platform: SiteIds.douyu, roomId: '2', nick: 'Two');
+    final two = LiveRoom(platform: SiteIds.douyin, roomId: '2', nick: 'Two');
     await source.store.savedRoomQueue.addMany([one, two]);
     await source.store.roomSchedules.put(RoomOpenSchedule.daily(id: 'remote', room: one, minute: 480));
     await target.store.savedRoomQueue.add(two);
@@ -53,7 +53,7 @@ void main() {
     await target.store.roomLiveOpen.put(
       RoomLiveOpenRule.room(
         id: 'local-live',
-        target: LiveRoom(platform: SiteIds.douyu, roomId: '2'),
+        target: LiveRoom(platform: SiteIds.douyin, roomId: '2'),
       ),
     );
     await target.store.follows.add(room);

@@ -17,7 +17,7 @@ import 'package:swipe_world/shared/rooms/share_code.dart';
 import '../support.dart';
 
 LiveRoom _room({
-  String platform = 'douyu',
+  String platform = 'douyin',
   String id = '1',
   LiveStatus status = LiveStatus.live,
   LiveRestriction? restriction,
@@ -28,7 +28,7 @@ LiveRoom _room({
   roomId: id,
   title: title,
   nick: 'anchor',
-  link: 'https://www.douyu.com/$id',
+  link: 'https://live.douyin.com/$id',
   introduction: 'about the room',
   liveStatus: status,
   restriction: restriction,
@@ -54,11 +54,11 @@ void main() {
       expect(readableAudience('123456'), '12.3万');
       expect(readableAudience('999'), '999');
       expect(readableAudience('LIVE'), 'LIVE');
-      expect(describeLoadError(const NeedsLogin('douyu')), i18n('load_error_login'));
-      expect(describeLoadError(const RiskControl('douyu', cookieSuspect: true)), i18n('load_error_cookie'));
-      expect(describeLoadError(const TransportFailure('douyu', TransportReason.timeout)), i18n('load_error_network'));
+      expect(describeLoadError(const NeedsLogin('douyin')), i18n('load_error_login'));
+      expect(describeLoadError(const RiskControl('douyin', cookieSuspect: true)), i18n('load_error_cookie'));
+      expect(describeLoadError(const TransportFailure('douyin', TransportReason.timeout)), i18n('load_error_network'));
       expect(describeLoadError(StateError('x')), i18n('load_error_unknown'));
-      expect(isLoginError(const RiskControl('douyu')), isTrue);
+      expect(isLoginError(const RiskControl('douyin')), isTrue);
       final english = await loadStrings(AppLanguage.en);
       expect(english.language, AppLanguage.en);
       expect(readableAudience('15000'), '15.0k');
@@ -191,7 +191,7 @@ void main() {
       expect(dialog, findsOneWidget);
       expect(tester.getCenter(dialog).dx, closeTo(393 / 2, 1));
       expect(find.text('anchor'), findsOneWidget);
-      expect(find.text('斗鱼 · 房间号 1'), findsOneWidget);
+      expect(find.text('抖音 · 房间号 1'), findsOneWidget);
       expect(find.text('title'), findsOneWidget);
       // Share and tags carry their words, share first; then close and the follow pill.
       final share = find.byKey(const ValueKey('room-menu-share'));
@@ -253,7 +253,7 @@ void main() {
       expect(toasts, contains('已关注 anchor'));
 
       // No tags: says which room, the form is open from the start.
-      expect(find.text('anchor · 斗鱼'), findsOneWidget);
+      expect(find.text('anchor · 抖音'), findsOneWidget);
       expect(find.text('还没有标签'), findsOneWidget);
       expect(find.byKey(const ValueKey('room-tags-form')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('room-tags-add')));

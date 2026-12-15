@@ -16,7 +16,7 @@
 ## 现状：做到哪、怎么工作的
 
 - **做过一次**：[W01.1](W01.1-2026-10-03上游对照/README.md)（2026-10-03，提交 `d54772d54`）：swipe_world `v3.2.11..20817480d` 271 个、SwipeWorld_TV `e1cca224..37660afc` 167 个、media_core `34b3cca..69af860` 66 个、flame_barrage 和 flv_lzc 没有新提交。结论：4.x 也有的问题 5 条（开成 H01.5、E05.3、A07.15、G02.2、O06.1，都“未开始”）；可借鉴的新功能 5 条（V01.2～V01.6）；已经有的 5 条；不适用的 4 类（含 Anime4K → V04.2）。
-- **第二次**：[W01.3](W01.3-2026-10-08上游对照/README.md)（2026-10-08）：swipe_world `20817480d..4bf28f0b6` 321 个（96 个是移植 4.x 的，45 个是录像播放页）、SwipeWorld_TV 24 个、media_core 44 个、flame_barrage 2 个，flv_lzc 没有新提交。结论：4.x 也有的问题 5 条（E01.8 第二档；A07.20、E03.19、E04.2、E07.2 第三档）；新功能提议 2 个（V01.7、V01.8），另有 3 条并进 V01.4、V01.5、V01.6。
+- **第二次**：[W01.3](W01.3-2026-10-08上游对照/README.md)（2026-10-08）：swipe_world `20817480d..4bf28f0b6` 321 个（96 个是移植 4.x 的，45 个是录像播放页）、SwipeWorld_TV 24 个、media_core 44 个、flame_barrage 2 个，flv_lzc 没有新提交。结论：4.x 也有的问题 5 条（ 第二档；A07.20、 第三档）；新功能提议 2 个（V01.7、V01.8），另有 3 条并进 V01.4、V01.5、V01.6。
 - **每周跟踪**：[W01.2](W01.2-上游跟踪/README.md) 完成（2026-10-08，第一次按新流程做的就是 W01.3）；以后每周一一次，各自登记成 W01.n。
 - **怎么做一次对照**（PROCESS 第 9 节）：
   1. 拉取：主仓库 `git fetch --no-tags upstream master`；`~/ref/SwipeWorld_TV`、`media_core`、`flame_barrage`、`flv_lzc` 各 `git pull`。

@@ -633,7 +633,6 @@ void main() {
       expect(menuEntriesOnBars(landscape: false, cast: true), {RoomMenuEntry.switchRoom, RoomMenuEntry.cast});
       expect(menuEntriesOnBars(landscape: true, cast: false), {RoomMenuEntry.switchRoom, RoomMenuEntry.videoFit});
       final landscape = roomMenuGroups(
-        iptv: false,
         newWindow: false,
         cast: true,
         onBars: menuEntriesOnBars(landscape: true, cast: true),
@@ -643,7 +642,7 @@ void main() {
         [RoomMenuEntry.streamLink, RoomMenuEntry.playbackInfo, RoomMenuEntry.share, RoomMenuEntry.external],
         <RoomMenuEntry>[],
       ]);
-      expect(roomMenuGroups(iptv: false, newWindow: false, cast: true).first.first, RoomMenuEntry.switchRoom);
+      expect(roomMenuGroups(newWindow: false, cast: true).first.first, RoomMenuEntry.switchRoom);
     });
   });
 

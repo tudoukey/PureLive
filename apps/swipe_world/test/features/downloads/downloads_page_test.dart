@@ -30,7 +30,7 @@ void main() {
     final now = DateTime.now().millisecondsSinceEpoch;
     store.rows['paused-1'] = DownloadTask(
       id: 'paused-1',
-      source: 'renren',
+      source: 'tvbox',
       kind: DownloadKind.hls,
       title: '某剧 · 第 3 集',
       createdAt: now,
@@ -45,7 +45,7 @@ void main() {
     addTearDown(engine.dispose);
     await engine.enqueue(
       id: 'chapter-1',
-      source: 'fanqie',
+      source: 'hongguo',
       kind: DownloadKind.text,
       title: '某书 · 第一章',
       text: '第一章\n\n正文内容在这里。',
@@ -85,7 +85,7 @@ void main() {
     expect(formatDownloadBytes(512), '512 B');
     expect(formatDownloadBytes(1536), '1.5 KB');
     expect(formatDownloadBytes(5 * 1024 * 1024), '5.0 MB');
-    expect(offlineDownloadId('renren', '剧|第1集'), offlineDownloadId('renren', '剧|第1集'));
-    expect(offlineDownloadId('renren', '剧|第1集'), isNot(offlineDownloadId('renren', '剧|第2集')));
+    expect(offlineDownloadId('tvbox', '剧|第1集'), offlineDownloadId('tvbox', '剧|第1集'));
+    expect(offlineDownloadId('tvbox', '剧|第1集'), isNot(offlineDownloadId('tvbox', '剧|第2集')));
   });
 }

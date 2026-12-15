@@ -167,22 +167,13 @@ final class ReplayIdentityApi {
   /// The existing encrypted local account store.
   final CookieVault? cookies;
 
-  /// A room number is never treated as a presenter uid.
+  /// A room number is never treated as a presenter uid. Only Bilibili
+  /// rooms resolve; any other platform id is rejected, not crashed on.
   Future<String> resolve(String platform, String room, {CancelToken? cancel}) async {
-    if (!{SiteIds.huya, SiteIds.douyu, SiteIds.bilibili}.contains(platform) ||
-        !RegExp(r'^[A-Za-z0-9_-]{1,64}$').hasMatch(room)) {
+    if (platform != SiteIds.bilibili || !RegExp(r'^[A-Za-z0-9_-]{1,64}$').hasMatch(room)) {
       throw const FormatException('Invalid replay room');
     }
-    final url = switch (platform) {
-      SiteIds.huya => Uri.https('mp.huya.com', '/cache.php', {
-        'm': 'Live',
-        'do': 'profileRoom',
-        'roomid': room,
-        'showSecret': '1',
-      }),
-      SiteIds.douyu => Uri.https('www.douyu.com', '/betard/$room'),
-      _ => Uri.https('api.live.bilibili.com', '/room/v1/Room/room_init', {'id': room}),
-    };
+    final url = Uri.https('api.live.bilibili.com', '/room/v1/Room/room_init', {'id': room});
     final cookie = cookies?.cookieFor(platform)?.replaceAll(RegExp(r'[\r\n]'), '') ?? '';
     final response = await http.send(
       LiveRequest(
@@ -191,11 +182,7 @@ final class ReplayIdentityApi {
         cancel: cancel,
         headers: {
           'user-agent': BilibiliApi.userAgent,
-          'referer': switch (platform) {
-            SiteIds.huya => 'https://www.huya.com/',
-            SiteIds.douyu => 'https://www.douyu.com/',
-            _ => 'https://live.bilibili.com/',
-          },
+          'referer': 'https://live.bilibili.com/',
           if (cookie.isNotEmpty) 'cookie': cookie,
         },
       ),
@@ -204,15 +191,13 @@ final class ReplayIdentityApi {
       throw RiskControl(platform, detail: 'Replay identity refused');
     }
     if (!response.isSuccess) throw NetworkFailure(platform, 'Replay identity HTTP ${response.status}');
-    final data = platform == SiteIds.bilibili
-        ? VodParse.object(VodParse.data(response.text, status: response.status, what: 'replay room'))
-        : null;
-    // Huya and Douyu are not Bilibili envelopes. Read the original object.
+    final data = VodParse.object(VodParse.data(response.text, status: response.status, what: 'replay room'));
     return identity(response.text, platform: platform, fallback: data);
   }
 
-  /// Reads independently recorded public identity envelopes.
+  /// Reads the public identity envelope.
   static String identity(String body, {required String platform, Map<String, dynamic>? fallback}) {
+    if (platform != SiteIds.bilibili) throw ApiChanged(platform, 'Replay identity response changed');
     Object? decoded;
     try {
       decoded = jsonDecode(body);
@@ -221,12 +206,7 @@ final class ReplayIdentityApi {
     }
     final root = VodParse.object(decoded);
     final data = VodParse.object(root?['data']) ?? fallback;
-    final value = switch (platform) {
-      SiteIds.huya => VodParse.object(data?['profileInfo'])?['uid'],
-      SiteIds.douyu => VodParse.object(root?['room'])?['up_id'],
-      _ => data?['uid'],
-    };
-    final id = value?.toString() ?? '';
+    final id = data?['uid']?.toString() ?? '';
     if (!RegExp(r'^[A-Za-z0-9_-]{1,64}$').hasMatch(id) || id == '0') {
       throw ApiChanged(platform, 'Replay presenter identity missing');
     }

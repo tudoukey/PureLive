@@ -43,7 +43,7 @@ void main() {
   });
 
   test('room payload carries the offline state', () {
-    final room = LiveRoom(roomId: 'ended', platform: 'huya', liveStatus: LiveStatus.offline);
+    final room = LiveRoom(roomId: 'ended', platform: 'missevan', liveStatus: LiveStatus.offline);
     final decoded = LaunchArgs.roomFromArgs([LaunchArgs.encodeRoomArgument(room)])!;
     expect(decoded.effectiveLiveStatus, LiveStatus.offline);
     expect(decoded.isLiveNow, isFalse);

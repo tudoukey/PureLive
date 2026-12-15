@@ -342,7 +342,7 @@ class _YouTubeDetailPageState extends ConsumerState<YouTubeDetailPage> {
       final video = _video;
       try {
         unawaited(
-          VodHistoryStore.recordOverseas(ref.read(storeProvider).database, 'youtube', video.id, {
+          VodHistoryStore.recordYouTube(ref.read(storeProvider).database, video.id, {
             'id': video.id,
             'title': video.title,
             'author': video.author,
@@ -401,7 +401,7 @@ class _YouTubeDetailPageState extends ConsumerState<YouTubeDetailPage> {
         _recorded = true;
         final video = _video;
         unawaited(
-          VodHistoryStore.recordOverseas(ref.read(storeProvider).database, 'youtube', video.id, {
+          VodHistoryStore.recordYouTube(ref.read(storeProvider).database, video.id, {
             'id': video.id,
             'title': video.title,
             'author': video.author,

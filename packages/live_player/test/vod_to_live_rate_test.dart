@@ -45,7 +45,7 @@ class _RateEngine implements PlayerEngine, PlaybackRate {
 }
 
 PlaybackRequest request({required bool vod}) => PlaybackRequest(
-  site: 'xiaohongshu',
+  site: 'youtube',
   plan: PlaybackPlan(
     sources: [
       LineSource(

@@ -258,7 +258,7 @@ final class AutoRoomSwitch {
     final room = _room;
     if (_disposed || _suspended || _held || _resolving || _exhausted || room == null) return false;
     if (!store.settings.get(Settings.autoSwitchLiveFollows) || !maySwitch()) return false;
-    if (_replay || room.catchUp.isActive || _playback.onDemand || room.effectiveLiveStatus == LiveStatus.replay) {
+    if (_replay || _playback.onDemand || room.effectiveLiveStatus == LiveStatus.replay) {
       return false;
     }
     if (_playback.status == PlaybackStatus.paused || _playback.recovering) return false;

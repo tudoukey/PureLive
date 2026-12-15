@@ -193,7 +193,6 @@ void main() {
       // are on the bars, so every 3.x entry is one tap away.
       expect(
         roomMenuGroups(
-          iptv: false,
           newWindow: false,
           cast: true,
           local: true,

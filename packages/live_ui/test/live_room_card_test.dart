@@ -5,8 +5,8 @@ import 'package:live_ui/live_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _live = RoomCardData(
-  platformId: 'douyu',
-  platformName: '斗鱼',
+  platformId: 'bilibili',
+  platformName: '哔哩哔哩',
   title: 'A rather long broadcast title that does not fit',
   anchorName: 'Streamer',
   isLive: true,
@@ -49,7 +49,7 @@ void main() {
       tester,
     ) async {
       const data = RoomCardData(
-        platformId: 'douyu',
+        platformId: 'bilibili',
         title: '这是一个需要完整标题行宽度的直播间标题',
         anchorName: 'A very long streamer name that occupies the entire row',
         durationLabel: '已播 12 小时 59 分',
@@ -80,7 +80,7 @@ void main() {
   }
   group('A09.15 independent card duration and overflow targets', () {
     const timed = RoomCardData(
-      platformId: 'douyu',
+      platformId: 'bilibili',
       title: '直播标题很长但不能随着名称或时长一起滚动',
       anchorName: '这是一个很长很长而且需要完整可用空间的主播名称',
       durationLabel: '已播 12 小时 59 分',
@@ -192,7 +192,7 @@ void main() {
     }
 
     testWidgets('short names do not scroll just because the duration overflows', (tester) async {
-      const short = RoomCardData(platformId: 'douyu', title: '直播', anchorName: '短名', durationLabel: '已播 12 小时 59 分');
+      const short = RoomCardData(platformId: 'bilibili', title: '直播', anchorName: '短名', durationLabel: '已播 12 小时 59 分');
       await tester.pumpWidget(
         _scaledCard(
           LiveRoomCard(
@@ -219,7 +219,7 @@ void main() {
     ]) {
       testWidgets('the actual name in the title scrolls instead of its introduction: $title', (tester) async {
         final data = RoomCardData(
-          platformId: 'picarto',
+          platformId: 'twitch',
           title: title,
           anchorName: 'A very long streamer name that needs scrolling',
           introLine: '简短的频道简介',
@@ -292,7 +292,7 @@ void main() {
 
     testWidgets('restricted cover prioritizes its badge; compact keeps its separate duration line', (tester) async {
       const restricted = RoomCardData(
-        platformId: 'douyu',
+        platformId: 'bilibili',
         title: '受限房间标题',
         anchorName: '需要保留完整剩余宽度的主播名称',
         durationLabel: '已播 12 小时 59 分',
@@ -380,7 +380,7 @@ void main() {
       await tester.pumpWidget(_host(const LiveRoomCard(data: _live, mixedPlatforms: true)));
       final badge = find.byKey(const ValueKey('room-card-platform-badge'));
       expect(badge, findsOneWidget);
-      expect(find.descendant(of: badge, matching: find.text('斗鱼')), findsOneWidget);
+      expect(find.descendant(of: badge, matching: find.text('哔哩哔哩')), findsOneWidget);
       expect(find.descendant(of: badge, matching: find.byType(PlatformLogo)), findsOneWidget);
       final cover = tester.getRect(find.byType(AspectRatio).first);
       expect(tester.getTopLeft(badge), cover.topLeft + const Offset(8, 8));
@@ -396,7 +396,7 @@ void main() {
     testWidgets('c3, c4, c7: replay in the primary colour; offline dimmed and marked; restrictions bottom left', (
       tester,
     ) async {
-      const replay = RoomCardData(platformId: 'huya', title: 't', anchorName: 'n', isReplay: true);
+      const replay = RoomCardData(platformId: 'youtube', title: 't', anchorName: 'n', isReplay: true);
       await tester.pumpWidget(_host(const LiveRoomCard(data: replay)));
       final chip = tester.widget<CoverChip>(find.byKey(const ValueKey('room-card-replay-badge')));
       final theme = Theme.of(tester.element(find.byType(LiveRoomCard)));
@@ -404,7 +404,7 @@ void main() {
       expect(find.text('录播'), findsOneWidget);
 
       const offline = RoomCardData(
-        platformId: 'huya',
+        platformId: 'youtube',
         title: 't',
         anchorName: 'n',
         isOffline: true,
@@ -564,7 +564,7 @@ void main() {
       tester,
     ) async {
       const channel = RoomCardData(
-        platformId: 'picarto',
+        platformId: 'twitch',
         title: 'Streamer',
         anchorName: 'Streamer',
         introLine: 'Home of the art stream',
@@ -583,7 +583,7 @@ void main() {
       await tester.pumpWidget(_host(const RoomRow(data: channel), width: 393));
       expect(find.text('Home of the art stream'), findsNothing);
       expect(find.text('Streamer'), findsNWidgets(2));
-      const plain = RoomCardData(platformId: 'picarto', title: 'Streamer', anchorName: 'Streamer');
+      const plain = RoomCardData(platformId: 'twitch', title: 'Streamer', anchorName: 'Streamer');
       expect(channel == plain, isFalse);
       expect(channel.hashCode == plain.hashCode, isFalse);
     });

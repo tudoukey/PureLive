@@ -105,7 +105,7 @@ final class PlaybackState {
   /// Duration of an on-demand source.
   final Duration duration;
 
-  /// The quality the platform applied (Picarto 11-1: after a refresh that
+  /// The quality the platform applied (11-1: after a refresh that
   /// lost the old tier, the interface shows what actually plays).
   final Object? appliedQualityData;
 

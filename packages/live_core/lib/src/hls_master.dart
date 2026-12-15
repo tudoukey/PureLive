@@ -39,7 +39,7 @@ final class HlsMasterSelection {
 
 /// Chooses one variant (and its audio) in each fresh copy of a line's HLS
 /// master, so a quality named after a variant plays only that variant
-/// (G01.4: Steam's `720p`). The choice must hold across copies whose hosts
+/// (G01.4). The choice must hold across copies whose hosts
 /// and paths change (a recovery's new master), so it is made from the
 /// variants' attributes, not their addresses.
 abstract interface class HlsVariantSelector {
@@ -284,10 +284,10 @@ Map<String, String> _attributes(String text) {
 }
 
 /// One `#EXT-X-STREAM-INF` of a master playlist read leniently: the
-/// reading YouTube and PandaTV share (M7.1 notes; each used to have its
+/// reading YouTube uses (M7.1 notes; each platform used to have its
 /// own). Unlike [HlsMasterPlaylist] nothing is validated here: the
 /// platform decides what a missing URI or odd attributes mean (YouTube
-/// refuses the whole master, PandaTV only loses that variant).
+/// refuses the whole master, another only loses that variant).
 @immutable
 final class HlsStreamInf {
   const new _(this.attributeText, this.uri);
@@ -336,7 +336,7 @@ final class HlsStreamInf {
   /// RFC grammar, as YouTube and [HlsMasterPlaylist] read it): one
   /// comma-separated `NAME=value` after another, each name once, a value
   /// quoted or a token without spaces; anything else is a
-  /// [FormatException]. Otherwise (PandaTV): every `NAME=value` found, a
+  /// [FormatException]. Otherwise: every `NAME=value` found, a
   /// repeated name keeping its last value, the rest ignored.
   static Map<String, String> attributesOf(String text, {bool strict = false}) {
     String unquote(String value) => value.length >= 2 && value.startsWith('"') && value.endsWith('"')

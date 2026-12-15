@@ -36,7 +36,7 @@ void main() {
 
   test('opens the first line with its headers and plays', () {
     fakeAsync((async) {
-      start(PlaybackRequest(site: 'douyu', plan: _plan([_a, _b])), async);
+      start(PlaybackRequest(site: 'bilibili', plan: _plan([_a, _b])), async);
       expect(engine.opens.single.uri.toString(), _a.url);
       expect(engine.opens.single.headers, _a.headers);
       expect(engine.opens.single.decoder, DecoderMode.hardware);
@@ -59,7 +59,7 @@ void main() {
       final plan = PlaybackPlan.of(
         LivePlayUrlResolution.lines(const [master], sourceVariantSelectors: {master.url: _Selector()}),
       );
-      unawaited(session.open(PlaybackRequest(site: 'steambroadcast', plan: plan)));
+      unawaited(session.open(PlaybackRequest(site: 'youtube', plan: plan)));
       async.flushMicrotasks();
       expect(engine.opens.single.uri.host, '127.0.0.1', reason: 'the relay, not the CDN master');
       expect(session.state.status, PlaybackStatus.playing);
@@ -68,7 +68,7 @@ void main() {
 
   test('a network failure without a refresher walks to the next line', () {
     fakeAsync((async) {
-      start(PlaybackRequest(site: 'douyu', plan: _plan([_a, _b])), async);
+      start(PlaybackRequest(site: 'bilibili', plan: _plan([_a, _b])), async);
       engine.emit(const EngineError(_network));
       async.flushMicrotasks();
       expect(engine.opens.map((media) => media.uri.host), ['a.example', 'b.example']);
@@ -92,7 +92,7 @@ void main() {
 
   test('A17.6: without an audio callback (live rooms) nothing changes', () {
     fakeAsync((async) {
-      start(PlaybackRequest(site: 'douyu', plan: _plan([_a])), async);
+      start(PlaybackRequest(site: 'bilibili', plan: _plan([_a])), async);
       expect(engine.opens.single.audio, isNull);
     });
   });
@@ -103,7 +103,7 @@ void main() {
       const renewed = LivePlayLine('https://a.example/live.flv?sign=2', lineId: 'a');
       start(
         PlaybackRequest(
-          site: 'huya',
+          site: 'twitch',
           plan: _plan([_a, _b]),
           refresh: () async {
             refreshes++;
@@ -137,7 +137,7 @@ void main() {
       );
       start(
         PlaybackRequest(
-          site: 'huya',
+          site: 'twitch',
           plan: _plan([leased]),
           refresh: () async {
             refreshes++;
@@ -160,7 +160,7 @@ void main() {
 
   test('a decoder failure retries the source with software decoding; an audio one does not', () {
     fakeAsync((async) {
-      start(PlaybackRequest(site: 'kuaishou', plan: _plan([_a])), async);
+      start(PlaybackRequest(site: 'douyin', plan: _plan([_a])), async);
       engine.emit(
         const EngineError(PlayerException(message: 'no decoder found', type: PlayerErrorType.codec, code: 'video_x')),
       );
@@ -168,7 +168,7 @@ void main() {
       expect(engine.opens.map((media) => media.decoder), [DecoderMode.hardware, DecoderMode.software]);
       expect(session.state.decoder, DecoderMode.software);
 
-      start(PlaybackRequest(site: 'kuaishou', plan: _plan([_a])), async);
+      start(PlaybackRequest(site: 'douyin', plan: _plan([_a])), async);
       engine.emit(
         const EngineError(PlayerException(message: 'ad failed', type: PlayerErrorType.codec, code: 'audio_decoder')),
       );
@@ -204,7 +204,7 @@ void main() {
         type: PlayerErrorType.source,
         code: 'source_open',
       );
-      start(PlaybackRequest(site: 'douyu', plan: _plan([_a])), async);
+      start(PlaybackRequest(site: 'bilibili', plan: _plan([_a])), async);
       engine
         ..onOpen = notFound
         ..emit(const EngineError(_network));
@@ -232,7 +232,7 @@ void main() {
       unawaited(
         session.open(
           PlaybackRequest(
-            site: 'douyu',
+            site: 'bilibili',
             plan: _plan([_a]),
             refresh: () async {
               refreshes++;
@@ -278,7 +278,7 @@ void main() {
       unawaited(
         session.open(
           PlaybackRequest(
-            site: 'douyu',
+            site: 'bilibili',
             plan: _plan([_a]),
             refresh: () async => ++oldRefreshes == 3 ? await oldRefresh.future : _plan([_a]),
           ),
@@ -301,7 +301,7 @@ void main() {
       unawaited(
         session.open(
           PlaybackRequest(
-            site: 'douyu',
+            site: 'bilibili',
             plan: _plan([_b]),
             refresh: () async => ++newRefreshes == 1 ? await newRefresh.future : _plan([_b]),
           ),
@@ -340,12 +340,12 @@ void main() {
           opener: MediaOpener(),
           timings: const SessionTimings(sourceOpen: Duration(seconds: 2)),
         );
-        unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan([_a]))));
+        unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_a]))));
         async
           ..flushMicrotasks()
           ..elapse(const Duration(seconds: 1));
         if (stopBetweenOpens) unawaited(session.stop());
-        unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan([_b]))));
+        unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_b]))));
         async.flushMicrotasks();
         expect(engine.opens, hasLength(2));
         async.elapse(const Duration(seconds: 1));
@@ -388,7 +388,7 @@ void main() {
       );
       async.flushMicrotasks();
       expect(input.closeStarted, isFalse);
-      unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan(const []))));
+      unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan(const []))));
       async.flushMicrotasks();
       expect(session.state.status, PlaybackStatus.error);
       final error = session.state.error;
@@ -425,7 +425,7 @@ void main() {
         onDemand: true,
         start: const Duration(seconds: 300),
       );
-      unawaited(session.open(PlaybackRequest(site: 'chzzk', plan: plan)));
+      unawaited(session.open(PlaybackRequest(site: 'twitch', plan: plan)));
       async.flushMicrotasks();
       engine.emit(const EngineBuffering(buffering: true));
       async.elapse(const Duration(seconds: 21));
@@ -443,7 +443,7 @@ void main() {
 
   test('buffering that never ends is recovered once its first deadline passes', () {
     fakeAsync((async) {
-      start(PlaybackRequest(site: 'douyu', plan: _plan([_a, _b])), async);
+      start(PlaybackRequest(site: 'bilibili', plan: _plan([_a, _b])), async);
       engine.emit(const EngineBuffering(buffering: true));
       async.elapse(const Duration(seconds: 8));
       // Repeated notifications keep the first deadline.
@@ -455,12 +455,12 @@ void main() {
 
   test('B02: the state says when the session recovers and which attempt; buffering, a resume and the user do not', () {
     fakeAsync((async) {
-      start(PlaybackRequest(site: 'yy', plan: _plan([_a, _b])), async);
+      start(PlaybackRequest(site: 'douyin', plan: _plan([_a, _b])), async);
       final seen = <(PlaybackStatus, int)>[];
       final subscription = session.states.listen((state) => seen.add((state.status, state.recovery)));
       addTearDown(subscription.cancel);
 
-      // A stream that waits for data (a YY room right after it starts) has
+      // A stream that waits for data (a room right after it starts) has
       // not failed: buffering, no recovery.
       engine.emit(const EngineBuffering(buffering: true));
       expect((session.state.status, session.state.recovering), (PlaybackStatus.buffering, false));
@@ -516,7 +516,7 @@ void main() {
         type: PlayerErrorType.source,
         code: 'source_open',
       );
-      start(PlaybackRequest(site: 'douyu', plan: _plan([_a])), async);
+      start(PlaybackRequest(site: 'bilibili', plan: _plan([_a])), async);
       engine
         ..onOpen = notFound
         ..emit(const EngineError(_network));
@@ -532,7 +532,7 @@ void main() {
 
   test('a user pause is kept; an unexpected live pause asks the engine to play', () {
     fakeAsync((async) {
-      start(PlaybackRequest(site: 'douyu', plan: _plan([_a])), async);
+      start(PlaybackRequest(site: 'bilibili', plan: _plan([_a])), async);
       unawaited(session.pause());
       async.flushMicrotasks();
       engine.emit(const EnginePlaying(playing: false));
@@ -553,7 +553,7 @@ void main() {
 
   test('a replay ends as completed, not as a failure, and seeks', () {
     fakeAsync((async) {
-      start(PlaybackRequest(site: 'huya', plan: _plan([_a], onDemand: true)), async);
+      start(PlaybackRequest(site: 'twitch', plan: _plan([_a], onDemand: true)), async);
       engine.emit(const EngineCompleted());
       async.flushMicrotasks();
       expect(session.state.status, PlaybackStatus.completed);
@@ -562,7 +562,7 @@ void main() {
       async.flushMicrotasks();
       expect(engine.calls, containsAllInOrder(['seek 30', 'play']));
 
-      start(PlaybackRequest(site: 'huya', plan: _plan([_a, _b])), async);
+      start(PlaybackRequest(site: 'twitch', plan: _plan([_a, _b])), async);
       engine.emit(const EngineCompleted());
       async.flushMicrotasks();
       expect(engine.opens.last.uri.host, 'b.example', reason: 'a live source ending is a failure');
@@ -578,7 +578,7 @@ void main() {
           ..emit(const EngineError(_network))
           ..playing();
       };
-      unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan([_a, _b]))));
+      unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_a, _b]))));
       async.flushMicrotasks();
       expect(engine.opens, hasLength(1));
       expect(session.state.status, PlaybackStatus.playing);
@@ -587,7 +587,7 @@ void main() {
 
   test('stop releases the input and keeps the engine until it idles', () {
     fakeAsync((async) {
-      start(PlaybackRequest(site: 'douyu', plan: _plan([_a])), async);
+      start(PlaybackRequest(site: 'bilibili', plan: _plan([_a])), async);
       final input = session.input!;
       unawaited(session.stop());
       async.flushMicrotasks();
@@ -605,11 +605,11 @@ void main() {
     // Release fixes, item 9: the first stop's idle timer was overwritten,
     // never cancelled, and released the engine 45 s into the next playback.
     fakeAsync((async) {
-      start(PlaybackRequest(site: 'douyu', plan: _plan([_a])), async);
+      start(PlaybackRequest(site: 'bilibili', plan: _plan([_a])), async);
       unawaited(session.stop());
       unawaited(session.stop());
       async.flushMicrotasks();
-      unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan([_a]))));
+      unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_a]))));
       async
         ..flushMicrotasks()
         ..elapse(const Duration(seconds: 46));
@@ -621,9 +621,9 @@ void main() {
 
   test('a stop still finishing when the next open starts arms no idle release', () {
     fakeAsync((async) {
-      start(PlaybackRequest(site: 'douyu', plan: _plan([_a])), async);
+      start(PlaybackRequest(site: 'bilibili', plan: _plan([_a])), async);
       unawaited(session.stop());
-      unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan([_b]))));
+      unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_b]))));
       async
         ..flushMicrotasks()
         ..elapse(const Duration(seconds: 46));
@@ -674,7 +674,7 @@ void main() {
         }
         async.flushMicrotasks();
         expect(input.closeStarted, isTrue, reason: 'the old grant is still being released');
-        unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan([_b]))));
+        unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_b]))));
         async.flushMicrotasks();
         expect(session.state.status, PlaybackStatus.playing);
         expect(session.input?.uri.host, 'b.example');
@@ -698,7 +698,7 @@ void main() {
       engine = FakeEngine();
       final creating = Completer<PlayerEngine>();
       session = PlaybackSession(engine: () => creating.future, opener: MediaOpener());
-      unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan([_a]))));
+      unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_a]))));
       async.flushMicrotasks();
       var done = false;
       unawaited(session.dispose().then((_) => done = true));
@@ -717,7 +717,7 @@ void main() {
     fakeAsync((async) {
       final creating = Completer<PlayerEngine>();
       session = PlaybackSession(engine: () => creating.future, opener: MediaOpener());
-      unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan([_a]))));
+      unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_a]))));
       async.flushMicrotasks();
       var done = false;
       unawaited(session.dispose().then((_) => done = true));
@@ -746,7 +746,7 @@ void main() {
         },
         opener: MediaOpener(),
       );
-      unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan([_a, _b]))));
+      unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_a, _b]))));
       async.elapse(const Duration(seconds: 19));
       expect(engine.opens.last.uri.host, 'b.example');
       expect(session.state.status, PlaybackStatus.playing);
@@ -759,7 +759,7 @@ void main() {
     fakeAsync((async) {
       engine = FakeEngine()..reportsFrames = true;
       session = PlaybackSession(engine: () async => engine, opener: MediaOpener());
-      unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan([_a, _b]))));
+      unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_a, _b]))));
       async.flushMicrotasks();
       session.setPresentationVisible(visible: false);
       expect(session.presentationVisible, isFalse);
@@ -1018,7 +1018,7 @@ void main() {
 
     test('positions advancing during a stuck buffering bring playing back; no reopen after 12 s', () {
       fakeAsync((async) {
-        start(PlaybackRequest(site: 'douyu', plan: _plan([_a, _b])), async);
+        start(PlaybackRequest(site: 'bilibili', plan: _plan([_a, _b])), async);
         stuck();
         expect(session.state.status, PlaybackStatus.buffering);
         final seen = <PlaybackStatus>[];
@@ -1036,7 +1036,7 @@ void main() {
 
     test('positions that stand still keep the buffering deadline', () {
       fakeAsync((async) {
-        start(PlaybackRequest(site: 'douyu', plan: _plan([_a, _b])), async);
+        start(PlaybackRequest(site: 'bilibili', plan: _plan([_a, _b])), async);
         final causes = <(int, String?)>[];
         final subscription = session.states.listen((state) => causes.add((state.recovery, state.recoveryCause)));
         addTearDown(subscription.cancel);
@@ -1056,7 +1056,7 @@ void main() {
 
     test('presented frames during buffering bring playing back (Windows)', () {
       fakeAsync((async) {
-        start(PlaybackRequest(site: 'douyu', plan: _plan([_a, _b])), async);
+        start(PlaybackRequest(site: 'bilibili', plan: _plan([_a, _b])), async);
         engine.reportsFrames = true;
         stuck();
         for (var frame = 0; frame < 5; frame++) {
@@ -1078,7 +1078,7 @@ void main() {
 
     test('frames of an audio-only player are no proof', () {
       fakeAsync((async) {
-        start(PlaybackRequest(site: 'douyu', plan: _plan([_a]), audioOnly: true), async);
+        start(PlaybackRequest(site: 'bilibili', plan: _plan([_a]), audioOnly: true), async);
         engine.reportsFrames = true;
         stuck();
         for (var frame = 0; frame < 12; frame++) {
@@ -1091,7 +1091,7 @@ void main() {
 
     test('a user pause is not undone by positions', () {
       fakeAsync((async) {
-        start(PlaybackRequest(site: 'douyu', plan: _plan([_a])), async);
+        start(PlaybackRequest(site: 'bilibili', plan: _plan([_a])), async);
         stuck();
         unawaited(session.pause());
         async.flushMicrotasks();
@@ -1106,7 +1106,7 @@ void main() {
 
     test('a seek jump is no progress', () {
       fakeAsync((async) {
-        start(PlaybackRequest(site: 'huya', plan: _plan([_a], onDemand: true)), async);
+        start(PlaybackRequest(site: 'twitch', plan: _plan([_a], onDemand: true)), async);
         stuck();
         engine.advance(Duration.zero);
         async.elapse(const Duration(seconds: 1));
@@ -1121,7 +1121,7 @@ void main() {
 
     test("a stale generation's positions are ignored", () {
       fakeAsync((async) {
-        start(PlaybackRequest(site: 'douyu', plan: _plan([_a, _b])), async);
+        start(PlaybackRequest(site: 'bilibili', plan: _plan([_a, _b])), async);
         stuck();
         engine.onOpen = (_) => Completer<void>().future;
         unawaited(session.selectLine(1));
@@ -1135,7 +1135,7 @@ void main() {
 
     test('recoveryCause clears once playing again', () {
       fakeAsync((async) {
-        start(PlaybackRequest(site: 'douyu', plan: _plan([_a, _b])), async);
+        start(PlaybackRequest(site: 'bilibili', plan: _plan([_a, _b])), async);
         engine
           ..onOpen = ((_) async {})
           ..emit(const EngineError(_network));
@@ -1170,7 +1170,7 @@ void main() {
         async.elapse(second);
         startup.markUrls();
         unawaited(
-          session.open(PlaybackRequest(site: 'douyu', plan: _plan([_a]), startup: startup, onTiming: timings.add)),
+          session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_a]), startup: startup, onTiming: timings.add)),
         );
         async.elapse(second);
         creating.complete(engine);
@@ -1193,7 +1193,7 @@ void main() {
         expect(
           timing.line(room: 'abc123'),
           [
-            'playback-timing site=douyu room=abc123 route=direct engine=new result=playing',
+            'playback-timing site=bilibili room=abc123 route=direct engine=new result=playing',
             'detail=1000 qualities=1000 urls=1000 engineReady=1000 input=0 load=1000 firstFrame=1000 playing=1000',
             'total=7000',
           ].join(' '),
@@ -1233,7 +1233,7 @@ void main() {
             ..markDetail()
             ..markQualities()
             ..markUrls();
-          start(PlaybackRequest(site: 'kilakila', plan: _plan([_a]), startup: startup, onTiming: timings.add), async);
+          start(PlaybackRequest(site: 'missevan', plan: _plan([_a]), startup: startup, onTiming: timings.add), async);
           async.elapse(const Duration(seconds: 1));
           setBack = const Duration(seconds: 3);
           engine.emit(const EngineVideoSize(1280, 720));
@@ -1250,7 +1250,7 @@ void main() {
     test('timing: an open without a room times from the session open', () {
       fakeAsync((async) {
         final timings = <PlaybackTiming>[];
-        start(PlaybackRequest(site: 'douyu', plan: _plan([_a]), onTiming: timings.add), async);
+        start(PlaybackRequest(site: 'bilibili', plan: _plan([_a]), onTiming: timings.add), async);
         expect(session.state.status, PlaybackStatus.playing);
         // mpv's "playing" right after loading is not the end: the picture is.
         expect(timings, isEmpty);
@@ -1258,7 +1258,7 @@ void main() {
         engine.emit(const EngineVideoSize(1280, 720));
         expect(
           timings.single.line(),
-          'playback-timing site=douyu room=- route=direct engine=new result=playing '
+          'playback-timing site=bilibili room=- route=direct engine=new result=playing '
           'detail=- qualities=- urls=- engineReady=0 input=0 load=0 firstFrame=1000 playing=0 total=1000',
         );
       });
@@ -1285,20 +1285,20 @@ void main() {
         final timings = <PlaybackTiming>[];
         engine = FakeEngine()..onOpen = (_) => Completer<void>().future;
         session = PlaybackSession(engine: () async => engine, opener: MediaOpener());
-        unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan([_a]), onTiming: timings.add)));
+        unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_a]), onTiming: timings.add)));
         async.elapse(const Duration(seconds: 1));
         expect(engine.opens, hasLength(1));
 
         engine.onOpen = null;
-        unawaited(session.open(PlaybackRequest(site: 'huya', plan: _plan([_b]), onTiming: timings.add)));
+        unawaited(session.open(PlaybackRequest(site: 'twitch', plan: _plan([_b]), onTiming: timings.add)));
         async.flushMicrotasks();
         expect(session.state.status, PlaybackStatus.playing);
         engine.emit(const EngineVideoSize(1280, 720));
-        expect(timings.map((timing) => timing.site), ['huya']);
+        expect(timings.map((timing) => timing.site), ['twitch']);
 
         // A stop while opening, and a line switch, drop the open's timing too.
         engine.onOpen = (_) => Completer<void>().future;
-        unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan([_a, _b]), onTiming: timings.add)));
+        unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_a, _b]), onTiming: timings.add)));
         async.flushMicrotasks();
         unawaited(session.selectLine(1));
         async.flushMicrotasks();
@@ -1311,12 +1311,12 @@ void main() {
     test('timing: a reused engine says reused', () {
       fakeAsync((async) {
         final timings = <PlaybackTiming>[];
-        start(PlaybackRequest(site: 'douyu', plan: _plan([_a]), onTiming: timings.add), async);
+        start(PlaybackRequest(site: 'bilibili', plan: _plan([_a]), onTiming: timings.add), async);
         engine.emit(const EngineVideoSize(1280, 720));
         unawaited(session.stop());
         async.elapse(const Duration(seconds: 10));
         expect(engine.disposed, isFalse);
-        unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan([_b]), onTiming: timings.add)));
+        unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_b]), onTiming: timings.add)));
         async.flushMicrotasks();
         engine.emit(const EngineVideoSize(1280, 720));
         expect(timings.map((timing) => timing.engineReused), [false, true]);
@@ -1327,11 +1327,11 @@ void main() {
     test('timing: an error reports its code', () {
       fakeAsync((async) {
         final timings = <PlaybackTiming>[];
-        start(PlaybackRequest(site: 'douyu', plan: _plan(const []), onTiming: timings.add), async);
+        start(PlaybackRequest(site: 'bilibili', plan: _plan(const []), onTiming: timings.add), async);
         expect(session.state.status, PlaybackStatus.error);
         expect(
           timings.single.line(),
-          'playback-timing site=douyu room=- route=- engine=- result=error:no_source '
+          'playback-timing site=bilibili room=- route=- engine=- result=error:no_source '
           'detail=- qualities=- urls=- engineReady=- input=- load=- firstFrame=- playing=- total=0',
         );
 
@@ -1344,7 +1344,7 @@ void main() {
           },
           opener: MediaOpener(),
         );
-        unawaited(session.open(PlaybackRequest(site: 'douyu', plan: _plan([_a]), onTiming: timings.add)));
+        unawaited(session.open(PlaybackRequest(site: 'bilibili', plan: _plan([_a]), onTiming: timings.add)));
         async.elapse(const Duration(minutes: 3));
         expect(session.state.status, PlaybackStatus.error);
         expect(creations, 2, reason: 'one engine replacement is allowed, not a fresh player on every retry');

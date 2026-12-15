@@ -19,7 +19,7 @@ import '../support.dart';
 
 final class _Site extends LiveSite {
   @override
-  String get id => SiteIds.douyu;
+  String get id => SiteIds.douyin;
   @override
   String get name => id;
   final requested = <String>[];
@@ -44,7 +44,7 @@ Future<({AppServices services, FavoriteController controller, _Site site})> _pum
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final site = _Site();
-  final sites = SiteRegistry({SiteIds.douyu: () => site});
+  final sites = SiteRegistry({SiteIds.douyin: () => site});
   late FavoriteController controller;
   final services = (await tester.runAsync(() async {
     final services = await testServices();
@@ -52,7 +52,7 @@ Future<({AppServices services, FavoriteController controller, _Site site})> _pum
     await services.store.settings.set(Settings.favoritePageSize, 2);
     for (var index = 1; index <= 5; index++) {
       final room = LiveRoom(
-        platform: SiteIds.douyu,
+        platform: SiteIds.douyin,
         roomId: '$index',
         nick: '主播$index',
         title: '标题$index',

@@ -1,6 +1,5 @@
 /// A small, tolerant reader of server-rendered HTML fragments, for the
-/// parsers that 3.x wrote with `package:html` selectors (AcFun's search
-/// page). It builds an element tree without adding a dependency; scripts
+/// parsers that 3.x wrote with `package:html` selectors. It builds an element tree without adding a dependency; scripts
 /// are kept as text and never run.
 library;
 

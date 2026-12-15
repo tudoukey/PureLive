@@ -1,15 +1,15 @@
 // AES-128 decryption, from the archived v4 packages/live_core/lib/src/aes.dart
 // (archive/v4, AGPL-3.0, this project). 3.x used PointyCastle for the one
-// caller, KilaKila's share links; this keeps live_core free of it.
+// caller; this keeps live_core free of it.
 //
 // AES encryption ([AesCbc]), from the archived v4
 // packages/live_core/lib/src/crypto/aes.dart (archive/v4, AGPL-3.0, this
-// project), for Bigo's web token request (3.x: PointyCastle).
+// project) (3.x: PointyCastle).
 import 'dart:typed_data';
 
 /// AES-128 decryption in CBC mode with PKCS#7 padding (FIPS 197,
 /// SP 800-38A), for platforms whose public share links are encrypted with
-/// published constants (KilaKila). Decryption only.
+/// published constants. Decryption only.
 abstract final class Aes128Cbc {
   static final Uint8List _sbox = _buildSbox();
   static final Uint8List _inverse = _buildInverse(_sbox);
@@ -161,7 +161,7 @@ abstract final class Aes128Cbc {
 
 /// AES encryption in CBC mode with PKCS#7 padding for 128-, 192- and 256-bit
 /// keys (FIPS 197, SP 800-38A), for request envelopes made with published
-/// constants: Bigo's web token is OpenSSL `enc -aes-256-cbc`. Encryption
+/// constants, as OpenSSL `enc -aes-256-cbc` makes them. Encryption
 /// only; decryption of AES-128 is [Aes128Cbc].
 abstract final class AesCbc {
   /// Encrypts [plain] after PKCS#7 padding with [key] (16, 24 or 32 bytes)

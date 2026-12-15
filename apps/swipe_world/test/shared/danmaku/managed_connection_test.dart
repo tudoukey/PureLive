@@ -100,7 +100,7 @@ void main() {
     final all = <_Protocol>[];
     final hub = DanmakuConnectionHub();
     final connection = ManagedDanmakuConnection(
-      platform: 'douyu',
+      platform: 'douyin',
       settings: services.store.settings,
       hub: hub,
       now: tester.binding.clock.now,
@@ -179,7 +179,7 @@ void main() {
     final all = <_Protocol>[];
     final gate = Completer<void>();
     final connection = ManagedDanmakuConnection(
-      platform: 'douyu',
+      platform: 'douyin',
       settings: services.store.settings,
       hub: DanmakuConnectionHub(),
       now: tester.binding.clock.now,
@@ -224,7 +224,7 @@ void main() {
     final gate = Completer<void>();
     final hub = DanmakuConnectionHub();
     final connection = ManagedDanmakuConnection(
-      platform: 'douyu',
+      platform: 'douyin',
       settings: services.store.settings,
       hub: hub,
       now: tester.binding.clock.now,
@@ -295,7 +295,7 @@ void main() {
     final services = (await tester.runAsync(testServices))!;
     final all = <_Protocol>[];
     final connection = ManagedDanmakuConnection(
-      platform: 'douyu',
+      platform: 'douyin',
       settings: services.store.settings,
       hub: DanmakuConnectionHub(),
       now: tester.binding.clock.now,
@@ -333,7 +333,7 @@ void main() {
     final services = (await tester.runAsync(testServices))!;
     final all = <_Protocol>[];
     final connection = ManagedDanmakuConnection(
-      platform: 'douyu',
+      platform: 'douyin',
       settings: services.store.settings,
       hub: DanmakuConnectionHub(),
       now: tester.binding.clock.now,
@@ -423,7 +423,7 @@ void main() {
     final all = <_Protocol>[];
     var now = DateTime(2026, 12, 4, 11, 59, 59);
     final connection = ManagedDanmakuConnection(
-      platform: 'douyu',
+      platform: 'douyin',
       settings: services.store.settings,
       hub: DanmakuConnectionHub(),
       now: () => now,
@@ -461,7 +461,7 @@ void main() {
     final all = <_Protocol>[];
     final gate = Completer<void>();
     final connection = ManagedDanmakuConnection(
-      platform: 'douyu',
+      platform: 'douyin',
       settings: services.store.settings,
       hub: DanmakuConnectionHub(),
       now: tester.binding.clock.now,
@@ -494,35 +494,35 @@ void main() {
     var built = 0;
     var decorated = 0;
     final raw = DanmakuRegistry({
-      'douyu': () {
+      'douyin': () {
         built++;
         return _Protocol();
       },
     });
-    expect(raw.connectionFor(' DOUYU '), isA<_Protocol>());
+    expect(raw.connectionFor(' DOUYIN '), isA<_Protocol>());
     expect(built, 1);
     final managed = DanmakuRegistry(
-      {'douyu': _Protocol.new},
+      {'douyin': _Protocol.new},
       decorate: (id, factory) {
-        expect(id, 'douyu');
+        expect(id, 'douyin');
         decorated++;
         return factory();
       },
     );
     expect(managed.connectionFor('unknown'), isA<EmptyDanmakuConnection>());
     expect(decorated, 0);
-    expect(managed.connectionFor('douyu'), isA<_Protocol>());
+    expect(managed.connectionFor('douyin'), isA<_Protocol>());
     expect(decorated, 1);
   });
   for (final refusal in [
-    const NeedsLogin('douyu', 'SYNTHETIC_REFUSAL'),
-    const RiskControl('douyu', detail: 'SYNTHETIC_REFUSAL'),
+    const NeedsLogin('douyin', 'SYNTHETIC_REFUSAL'),
+    const RiskControl('douyin', detail: 'SYNTHETIC_REFUSAL'),
   ]) {
     testWidgets('explicit ${refusal.runtimeType} refuses every automatic action', (tester) async {
       final services = (await tester.runAsync(testServices))!;
       final all = <_Protocol>[];
       final connection = ManagedDanmakuConnection(
-        platform: 'douyu',
+        platform: 'douyin',
         settings: services.store.settings,
         hub: DanmakuConnectionHub(),
         now: tester.binding.clock.now,
@@ -553,7 +553,7 @@ void main() {
     final all = <_Protocol>[];
     final hub = DanmakuConnectionHub();
     final connection = ManagedDanmakuConnection(
-      platform: 'douyu',
+      platform: 'douyin',
       settings: services.store.settings,
       hub: hub,
       now: tester.binding.clock.now,
@@ -599,7 +599,7 @@ void main() {
     final services = (await tester.runAsync(testServices))!;
     final all = <_Protocol>[];
     final connection = ManagedDanmakuConnection(
-      platform: 'douyu',
+      platform: 'douyin',
       settings: services.store.settings,
       hub: DanmakuConnectionHub(),
       now: tester.binding.clock.now,
@@ -678,16 +678,16 @@ void main() {
     final services = (await tester.runAsync(testServices))!;
     final protocols = <_Protocol>[];
     final connection = ManagedDanmakuConnection(
-      platform: 'douyu',
+      platform: 'douyin',
       settings: services.store.settings,
       hub: DanmakuConnectionHub(),
       now: tester.binding.clock.now,
       factory: () {
         final protocol = _Protocol()
           ..failure = protocols.isEmpty
-              ? const NeedsLogin('douyu', 'SYNTHETIC')
+              ? const NeedsLogin('douyin', 'SYNTHETIC')
               : protocols.length == 1
-              ? const NetworkFailure('douyu', 'SYNTHETIC')
+              ? const NetworkFailure('douyin', 'SYNTHETIC')
               : null;
         protocols.add(protocol);
         return protocol;

@@ -5,7 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:win32_registry/win32_registry.dart';
 
-/// Where the app keeps its data (database, IPTV files).
+/// Where the app keeps its data (database and files).
 ///
 /// - Windows: `UserData` beside the exe, so a portable copy carries its
 ///   data; the per-user application support folder when that cannot be

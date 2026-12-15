@@ -473,7 +473,7 @@ final class SearchModel extends ChangeNotifier {
     final timer = Timer(timeout, token.cancel);
     unawaited(cancel.whenCancelled.then((_) => token.cancel()));
     try {
-      final query = _queryFor(site.id, word);
+      final query = word;
       final work = mode == SearchMode.rooms
           ? site
                 .searchRoomsWithCancellation(query, page: page, pageSize: pageSize, cancel: token)
@@ -494,13 +494,6 @@ final class SearchModel extends ChangeNotifier {
       timer.cancel();
     }
   }
-
-  /// The words sent to [platform]. TwitCasting refuses a keyword over 100
-  /// characters (`ArgumentError`, as 3.x), which turned a pasted share text
-  /// into a "failed" platform; it gets the first 100 like the platforms
-  /// that cut themselves (UPGRADES 13-4, 15-5, 20-5, 33-5).
-  static String _queryFor(String platform, String word) =>
-      platform == SiteIds.twitcasting && word.length > 100 ? word.substring(0, 100) : word;
 
   static String _roomKey(LiveRoom room) {
     if (room.roomId.isNotEmpty) return room.identityKey;

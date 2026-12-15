@@ -35,7 +35,7 @@ final class IoLiveHttp implements LiveHttp {
       ..autoUncompress = true
       // dart:io's own User-Agent stays for requests that set none, as under
       // 3.x's Dio; a request's User-Agent replaces it (headers are `set`).
-      // Without any, Huya's search answers 403 (M4.D).
+      // Without any, some searches answer 403 (M4.D).
       ..findProxy = (_) => route.directive,
   );
 
@@ -170,7 +170,7 @@ final class _Exchange {
   /// Sends the request and waits for the response headers. A GET or HEAD
   /// whose connection closes before any response header came is sent once
   /// more: the pool may hand out a kept-alive connection the server has
-  /// already closed (seen on YY's HLS host, M4.D).
+  /// already closed (seen on an HLS host, M4.D).
   Future<HttpClientResponse> start() async {
     try {
       return await _start();

@@ -40,23 +40,26 @@ final class _StrictIdSite extends LiveSite with LiveSiteLinks {
 }
 
 LinkParser _links() => LinkParser(
-  SiteRegistry({SiteIds.bilibili: () => _ImportSite(SiteIds.bilibili), SiteIds.huya: () => _ImportSite(SiteIds.huya)}),
+  SiteRegistry({
+    SiteIds.bilibili: () => _ImportSite(SiteIds.bilibili),
+    SiteIds.missevan: () => _ImportSite(SiteIds.missevan),
+  }),
   NoNetworkHttp(),
 );
 
 void main() {
   test('issue321 bracketed non-JSON share prose extracts every supported candidate', () {
     final rows = parseFollowImport(
-      utf8.encode('[直播分享] https://www.huya.com/12345\n{推荐} https://live.bilibili.com/23456'),
+      utf8.encode('[直播分享] https://fm.missevan.com/live/12345\n{推荐} https://live.bilibili.com/23456'),
     );
-    expect(rows.map((r) => r.link), ['https://www.huya.com/12345', 'https://live.bilibili.com/23456']);
+    expect(rows.map((r) => r.link), ['https://fm.missevan.com/live/12345', 'https://live.bilibili.com/23456']);
   });
   test('issue321 parsed unknown JSON never scans accounts or settings for links', () {
     expect(
       () => parseFollowImport(
         utf8.encode(
           jsonEncode({
-            'accounts': {'url': 'https://www.huya.com/12345'},
+            'accounts': {'url': 'https://fm.missevan.com/live/12345'},
           }),
         ),
       ),
@@ -65,16 +68,16 @@ void main() {
   });
   test('issue321 credential guard retains ordinary IDs containing token as a word', () {
     final doc = exportFollowBatch([
-      for (final id in ['mytokenroom', 'token-room', 'token']) LiveRoom(platform: SiteIds.huya, roomId: id),
+      for (final id in ['mytokenroom', 'token-room', 'token']) LiveRoom(platform: SiteIds.missevan, roomId: id),
     ]);
     final favorite = doc['favorite']! as Map<String, Object?>;
     expect(favorite['favoriteRooms'], hasLength(3));
   });
   test('issue321 portable export rejects media URL or credential identities explicitly', () {
     for (final room in [
-      LiveRoom(platform: SiteIds.iptv, roomId: 'https://fixture.invalid/channel.m3u8?token=SYNTHETIC_ONLY'),
+      LiveRoom(platform: SiteIds.youtube, roomId: 'https://fixture.invalid/channel.m3u8?token=SYNTHETIC_ONLY'),
       LiveRoom(platform: SiteIds.bilibili, roomId: 'cookie=SYNTHETIC_ONLY'),
-      LiveRoom(platform: SiteIds.huya, roomId: 'token:SYNTHETIC_ONLY'),
+      LiveRoom(platform: SiteIds.missevan, roomId: 'token:SYNTHETIC_ONLY'),
     ]) {
       expect(() => exportFollowBatch([room]), throwsA(isA<FollowBatchException>()));
     }
@@ -91,7 +94,7 @@ void main() {
             'liveUrl': 'SYNTHETIC_STREAM',
             'cookie': 'SYNTHETIC_SECRET',
           },
-          {'id': 888, 'liveType': 1, 'livePage': 'https://fixture.invalid/huya/43'},
+          {'id': 888, 'liveType': 1, 'livePage': 'https://fixture.invalid/missevan/43'},
         ]),
       ),
     );
@@ -112,13 +115,13 @@ void main() {
           'schemaVersion': 1,
           'accounts': {'cookie': 'SYNTHETIC_SECRET'},
           'followUsers': [
-            {'siteId': 'huya', 'roomId': '2', 'userName': 'Name'},
+            {'siteId': 'missevan', 'roomId': '2', 'userName': 'Name'},
           ],
         }),
       ),
     );
     expect(flat.single.platform, 'bilibili');
-    expect(envelope.single.platform, 'huya');
+    expect(envelope.single.platform, 'missevan');
     expect(flat.single.nick, 'Name');
   });
   test('issue321 encoded and expanded bytes and entry budgets fail explicitly', () {
@@ -137,7 +140,7 @@ void main() {
   });
   test('issue321 native selected export roundtrips without areas or private request fields', () {
     final original = LiveRoom(
-      platform: SiteIds.huya,
+      platform: SiteIds.missevan,
       roomId: '7',
       nick: 'N',
       link: 'https://fixture.invalid/private?token=SYNTHETIC_ONLY',
@@ -151,7 +154,7 @@ void main() {
     expect(text, isNot(contains('favoriteAreas')));
     final rows = parseFollowImport(utf8.encode(text));
     expect(rows.single.roomId, '7');
-    expect(rows.single.platform, SiteIds.huya);
+    expect(rows.single.platform, SiteIds.missevan);
     expect(rows.single.link, isEmpty);
   });
 
@@ -168,7 +171,7 @@ void main() {
       final c = FollowImportController(
         store: store.follows,
         links: _links(),
-        platforms: {SiteIds.bilibili, SiteIds.huya},
+        platforms: {SiteIds.bilibili, SiteIds.missevan},
         limits: limits,
         resolve: resolve,
       );
@@ -177,11 +180,11 @@ void main() {
     }
 
     test('canonical cross-platform IDs merge and duplicates never replace existing metadata', () async {
-      await store.follows.add(LiveRoom(platform: SiteIds.huya, roomId: '1', nick: 'Kept'));
+      await store.follows.add(LiveRoom(platform: SiteIds.missevan, roomId: '1', nick: 'Kept'));
       final c = owner();
       await c.load(
         utf8.encode(
-          'https://fixture.invalid/bilibili/1\nhttps://fixture.invalid/bilibili/1\nhttps://fixture.invalid/huya/1',
+          'https://fixture.invalid/bilibili/1\nhttps://fixture.invalid/bilibili/1\nhttps://fixture.invalid/missevan/1',
         ),
       );
       expect(c.rows.map((r) => r.state), [
@@ -193,7 +196,7 @@ void main() {
       final result = await c.commit();
       expect(result?.added, 1);
       final rooms = await store.follows.all();
-      expect(rooms.map((r) => r.identityKey), ['huya:1', 'bilibili:1']);
+      expect(rooms.map((r) => r.identityKey), ['missevan:1', 'bilibili:1']);
       expect(rooms.first.nick, 'Kept');
     });
     test('unknown numeric platform needs explicit selection; ordinary id is retained exactly', () async {
@@ -207,9 +210,9 @@ void main() {
       );
       expect(c.rows.single.state, FollowImportState.needsPlatform);
       expect(c.selected, isEmpty);
-      c.confirmPlatform(0, SiteIds.huya);
+      c.confirmPlatform(0, SiteIds.missevan);
       expect(c.rows.single.room?.roomId, '001.abc');
-      expect(c.rows.single.room?.platform, SiteIds.huya);
+      expect(c.rows.single.room?.platform, SiteIds.missevan);
       expect((await c.commit())?.added, 1);
     });
     test('filtered all and invert preserve other selections', () async {
@@ -236,11 +239,11 @@ void main() {
       c.confirmPlatform(1, SiteIds.bilibili);
       expect(c.rows[1].state, FollowImportState.duplicate);
       expect(c.selected, {0});
-      c.confirmPlatform(2, SiteIds.huya);
+      c.confirmPlatform(2, SiteIds.missevan);
       expect(c.selected, {0, 2});
       c
         ..toggle(0)
-        ..confirmPlatform(1, SiteIds.huya);
+        ..confirmPlatform(1, SiteIds.missevan);
       expect(c.selected, {1, 2});
     });
     test('a failed item does not discard successful siblings', () async {
@@ -346,7 +349,7 @@ void main() {
     const limits = FollowBatchLimits();
     final rooms = List.generate(
       limits.maxItems + 1,
-      (index) => LiveRoom(platform: SiteIds.huya, roomId: '${index + 1}'),
+      (index) => LiveRoom(platform: SiteIds.missevan, roomId: '${index + 1}'),
     );
     expect(
       () => exportFollowBatch(rooms),

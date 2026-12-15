@@ -1,6 +1,10 @@
 import 'package:live_core/live_core.dart';
 import 'package:live_net/live_net.dart';
 
+const String _desktopUserAgent =
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
+    'Chrome/140.0.0.0 Safari/537.36';
+
 /// A bounded anonymous public-page read. Account cookies are never attached.
 Future<LiveResponse> catalogGet(
   LiveHttp http,
@@ -15,7 +19,7 @@ Future<LiveResponse> catalogGet(
       url: uri,
       cancel: cancel,
       timeout: const Duration(seconds: 15),
-      headers: {'referer': referer, 'user-agent': HuyaApi.desktopUserAgent},
+      headers: {'referer': referer, 'user-agent': _desktopUserAgent},
     ),
   );
   if ({403, 412, 429}.contains(r.status)) throw RiskControl(site, detail: 'Video catalog refused');

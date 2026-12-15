@@ -17,7 +17,6 @@ import 'package:swipe_world/app/image_cache.dart';
 import 'package:swipe_world/app/services.dart';
 import 'package:swipe_world/features/backup/backup_page.dart';
 import 'package:swipe_world/features/backup/log_page.dart';
-import 'package:swipe_world/features/iptv/iptv_import.dart';
 import 'package:swipe_world/features/live_play/dialogs/external_player_dialog.dart';
 import 'package:swipe_world/features/record_settings/record_settings_dialogs.dart';
 import 'package:swipe_world/features/recorder/recorder_page.dart';
@@ -64,14 +63,13 @@ void installPluginHooks(AppServices services) {
 }
 
 /// The page hooks that are providers (`ProviderScope.overrides` in `main`):
-/// the system pickers of the IPTV import, the backups, the record folder and
+/// the system pickers of the backups, the record folder and
 /// the download folder; sharing the log file on phones.
 List<Override> pluginOverrides() => [
   followBatchFilePickerProvider.overrideWithValue(pickFollowBatchFile),
   followBatchSaverProvider.overrideWithValue(saveFollowBatchWithPicker),
   localFontPickerProvider.overrideWithValue(pickLocalFont),
   localPlayerSelectorProvider.overrideWithValue(pickLocalPlayerExecutable),
-  iptvFilePickerProvider.overrideWithValue(pickIptvFile),
   customBackgroundPickerProvider.overrideWithValue(pickBackgroundImage),
   backupPickerProvider.overrideWithValue(pickBackupPath),
   recordDirectoryPickerProvider.overrideWithValue(pickRecordDirectory),
@@ -223,19 +221,6 @@ Future<LocalFontSelection?> pickLocalFont() async {
 Future<File?> pickBackgroundImage() async {
   final file = await FilePicker.pickFile(dialogTitle: i18n('custom_background_image'), type: FileType.image);
   return file?.path == null ? null : File(file!.path!);
-}
-
-/// The IPTV import's file (3.x `FilePicker.platform.pickFiles` with the
-/// kind's extensions). On Android the picker copies the chosen document into
-/// the app's cache, so no storage permission is needed.
-Future<File?> pickIptvFile(BuildContext context, IptvImportKind kind) async {
-  final file = await FilePicker.pickFile(
-    dialogTitle: importPickerTitle(kind),
-    type: _filterByExtension ? FileType.custom : FileType.any,
-    allowedExtensions: _filterByExtension ? importExtensions(kind) : null,
-  );
-  final path = file?.path;
-  return path == null ? null : File(path);
 }
 
 /// A backup file to restore, or the folder backups go to (the backup page's

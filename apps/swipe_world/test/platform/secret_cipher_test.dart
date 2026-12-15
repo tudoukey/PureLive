@@ -32,10 +32,10 @@ void main() {
 
   test('a sealed value cannot be moved to another name, nor survive a changed byte', () async {
     final cipher = KeyFileCipher(File('${folder.path}/${KeyFileCipher.fileName}'));
-    final sealed = await cipher.seal('cookie/douyu', 'acf_uid=1');
-    await expectLater(cipher.open('cookie/huya', sealed), throwsStateError);
+    final sealed = await cipher.seal('cookie/douyin', 'acf_uid=1');
+    await expectLater(cipher.open('cookie/twitch', sealed), throwsStateError);
     final tampered = Uint8List.fromList(sealed)..[sealed.length - 1] ^= 1;
-    await expectLater(cipher.open('cookie/douyu', tampered), throwsStateError);
+    await expectLater(cipher.open('cookie/douyin', tampered), throwsStateError);
   });
 
   test('without libcrypto the values are kept unencrypted (3.x) instead of the app not starting', () async {

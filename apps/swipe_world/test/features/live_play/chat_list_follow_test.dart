@@ -38,8 +38,8 @@ Future<_Room> _pump(WidgetTester tester) async {
   final previous = AppNavigator.toast;
   AppNavigator.toast = (_) {};
   addTearDown(() => AppNavigator.toast = previous);
-  // Douyu: no Bilibili names hint above the list.
-  final platform = _DouyuSite(liveRoom(startedAt: DateTime.now().subtract(const Duration(minutes: 30))));
+  // Douyin: no Bilibili names hint above the list.
+  final platform = _DouyinSite(liveRoom(startedAt: DateTime.now().subtract(const Duration(minutes: 30))));
   final danmaku = FakeDanmaku();
   await tester.runAsync(() async {
     await tester.pumpWidget(
@@ -69,11 +69,11 @@ Future<_Room> _pump(WidgetTester tester) async {
   return _Room(services, danmaku);
 }
 
-class _DouyuSite extends FakeSite {
+class _DouyinSite extends FakeSite {
   new(super.room);
 
   @override
-  String get id => SiteIds.douyu;
+  String get id => SiteIds.douyin;
 }
 
 Future<void> _close(WidgetTester tester, _Room room) async {

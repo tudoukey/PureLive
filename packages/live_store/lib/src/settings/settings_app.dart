@@ -156,16 +156,7 @@ abstract final class _AppSettings {
   static const realOnlinePlatforms = StringListSetting(
     'realOnlinePlatforms',
     section: 'app',
-    defaultValue: [
-      SiteIds.douyin,
-      SiteIds.kuaishou,
-      SiteIds.cc,
-      SiteIds.twitch,
-      SiteIds.soop,
-      SiteIds.acfun,
-      SiteIds.picarto,
-      SiteIds.twitcasting,
-    ],
+    defaultValue: [SiteIds.douyin, SiteIds.twitch],
   );
 
   /// Bottom-menu entries, in order.
@@ -193,9 +184,6 @@ abstract final class _AppSettings {
   /// code on the clipboard is offered as "enter the room" (3.x always
   /// looked and had no switch).
   static const detectClipboardRooms = BoolSetting('detectClipboardRooms', section: 'app', defaultValue: true);
-
-  /// New (UPGRADES 2-1): renew the Douyu cookie every 5 minutes after login.
-  static const douyuForceRenew = BoolSetting('douyuForceRenew', section: 'app', defaultValue: false);
 
   /// New (UPGRADES 8-3): Twitch directory languages; empty = no filter.
   /// [twitchLegacyLanguages] is 3.x's fixed filter, offered as a preset.
@@ -271,33 +259,6 @@ abstract final class _AppSettings {
     scope: SettingScope.internal,
   );
 
-  /// The nickname last verified for the stored Xiaohongshu cookie ('' when
-  /// unknown). Only read when [xiaohongshuCookieTag] matches the cookie, so
-  /// a newly pasted login never shows the previous account's name.
-  static const xiaohongshuAccountName = StringSetting(
-    'xiaohongshuAccountName',
-    section: 'cookie',
-    defaultValue: '',
-    scope: SettingScope.internal,
-  );
-
-  /// SHA-256 of the Xiaohongshu cookie that [xiaohongshuAccountName] belongs
-  /// to; no cookie is stored in settings.
-  static const xiaohongshuCookieTag = StringSetting(
-    'xiaohongshuCookieTag',
-    section: 'cookie',
-    defaultValue: '',
-    scope: SettingScope.internal,
-  );
-
-  /// When the Douyu cookie was saved (epoch seconds, 0 = unknown).
-  static const douyuCookieSavedAt = IntSetting(
-    'douyuCookieSavedAt',
-    section: 'cookie',
-    defaultValue: 0,
-    scope: SettingScope.internal,
-  );
-
   // ---- internal ----
 
   /// The LAN-sync device id 3.x generated (remote_sync_service.dart:134).
@@ -345,7 +306,6 @@ abstract final class _AppSettings {
     showMenuBarIcon,
     showUnplayableInDiscover,
     detectClipboardRooms,
-    douyuForceRenew,
     twitchLanguages,
     hotAreasList,
     preferPlatform,
@@ -355,13 +315,5 @@ abstract final class _AppSettings {
     watchJournalStops,
   ];
 
-  static const List<Setting<Object>> meta = [
-    enableLocalLog,
-    logLevel,
-    bilibiliUid,
-    xiaohongshuAccountName,
-    xiaohongshuCookieTag,
-    douyuCookieSavedAt,
-    remoteSyncDeviceId,
-  ];
+  static const List<Setting<Object>> meta = [enableLocalLog, logLevel, bilibiliUid, remoteSyncDeviceId];
 }

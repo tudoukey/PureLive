@@ -15,9 +15,9 @@ import 'package:swipe_world/features/live_play/replay/replay_seek_gestures.dart'
 import 'package:swipe_world/features/live_play/replay/replay_seek_preview.dart';
 import 'package:swipe_world/features/live_play/replay/room_replay_controls.dart';
 import 'package:swipe_world/shared/navigation/edge_swipe_back.dart';
+import 'package:swipe_world/shared/rooms/archive/archive_progress.dart';
 import 'package:swipe_world/shared/rooms/archive/archive_recording.dart';
 import 'package:swipe_world/shared/rooms/archive/bilibili_archive_controller.dart';
-import 'package:swipe_world/shared/rooms/archive/huya_archive_controller.dart';
 
 import '../../qa_capture.dart';
 import '../../support.dart';
@@ -195,7 +195,7 @@ void main() {
         archiveFactory: (_) => BilibiliArchiveController(
           source: source,
           session: session,
-          progress: HuyaArchiveProgress(read: () async => '{}', write: (_) async {}),
+          progress: ArchiveProgress(read: () async => '{}', write: (_) async {}),
           ownsSession: false,
         ),
       );

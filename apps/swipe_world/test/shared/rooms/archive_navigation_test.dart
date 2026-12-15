@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:live_core/live_core.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:swipe_world/features/huya_replay/huya_archive_page.dart';
+import 'package:swipe_world/features/replay/replay_catalog_page.dart';
 import 'package:swipe_world/routes/app_navigator.dart';
 import 'package:swipe_world/routes/app_router.dart';
 import 'package:swipe_world/routes/route_args.dart';
@@ -15,12 +15,13 @@ import '../../support.dart';
 
 void main() {
   test('registered route preserves presenter identity and local ownership callbacks', () {
-    final room = LiveRoom(platform: SiteIds.huya, roomId: '998', userId: '123');
+    final room = LiveRoom(platform: SiteIds.bilibili, roomId: '998', userId: '123');
     Future<void> before() async {}
     void retire(Future<void> _) {}
-    final args = HuyaArchiveArguments(room: room, beforePlay: before, onRetire: retire);
-    final page =
-        pageRoutes[RoutePath.kHuyaArchives]!(RouteArgs(RoutePath.kHuyaArchives, arguments: args)) as HuyaArchivePage;
+    final args = ReplayArchiveArguments(room: room, beforePlay: before, onRetire: retire);
+    final page = pageRoutes[RoutePath.kReplayArchives]!(
+      RouteArgs(RoutePath.kReplayArchives, arguments: args),
+    ) as ReplayCatalogPage;
     expect(page.room, same(room));
     expect(page.beforePlay, same(before));
     expect(page.onRetire, same(retire));
@@ -29,7 +30,7 @@ void main() {
   testWidgets('Back during archive entry waits for the live decoder stop before allowing resume', (tester) async {
     final stopping = Completer<void>();
     var completed = false;
-    HuyaArchiveArguments? passed;
+    ReplayArchiveArguments? passed;
     final router = GoRouter(
       routes: [
         GoRoute(
@@ -47,7 +48,7 @@ void main() {
         GoRoute(
           path: RoutePath.kReplayArchives,
           builder: (context, state) {
-            passed = state.extra! as HuyaArchiveArguments;
+            passed = state.extra! as ReplayArchiveArguments;
             return Scaffold(
               body: TextButton(
                 onPressed: () {
@@ -86,7 +87,7 @@ void main() {
       final pending = Completer<void>();
       var completed = false;
       bool? safeToResume;
-      HuyaArchiveArguments? passed;
+      ReplayArchiveArguments? passed;
       final messages = <String>[];
       final oldToast = AppNavigator.toast;
       AppNavigator.toast = messages.add;
@@ -97,7 +98,7 @@ void main() {
             builder: (context, _) => Scaffold(
               body: TextButton(
                 onPressed: () async {
-                  safeToResume = await openHuyaArchives(context);
+                  safeToResume = await openReplayArchives(context);
                   completed = true;
                 },
                 child: const Text('open'),
@@ -105,9 +106,9 @@ void main() {
             ),
           ),
           GoRoute(
-            path: RoutePath.kHuyaArchives,
+            path: RoutePath.kReplayArchives,
             builder: (context, state) {
-              passed = state.extra! as HuyaArchiveArguments;
+              passed = state.extra! as ReplayArchiveArguments;
               return Scaffold(
                 body: TextButton(
                   onPressed: () {

@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:live_core/live_core.dart';
 import 'package:live_danmaku/live_danmaku.dart';
-import 'package:live_net/live_net.dart';
 import 'package:live_player/live_player.dart';
 import 'package:live_store/live_store.dart';
 import 'package:live_vod/live_vod.dart';
@@ -26,7 +25,6 @@ import 'package:swipe_world/shared/rooms/archive/archive_recording.dart';
 
 import '../../qa_capture.dart';
 import '../../support.dart';
-import '../douyu_vod/vod_support.dart';
 import '../live_play/live_play_support.dart';
 import 'replay_test_support.dart' as replay;
 
@@ -502,7 +500,7 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
-  testWidgets('issue338 Douyu ArchivePlayerPage TV remote scrubs, focuses single-part episodes and rate panel', (
+  testWidgets('issue338 Bilibili ArchivePlayerPage TV remote scrubs, focuses single-part episodes and rate panel', (
     tester,
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
@@ -520,36 +518,29 @@ void main() {
     await tester.runAsync(() => services.store.settings.set(Settings.uiMode, 'tv'));
 
     final engine = FakeEngine();
-    final baseDouyu = FakeVodSource(testSigner());
-    const douyuPrimary = DouyuVodVideo(
-      id: 'Replay0000000001',
+    const primary = VodArchive(
+      bvid: 'BVReplay0000001',
       title: '第一场录像',
-      authorId: 'Author0001',
-      authorName: '测试主播',
+      owner: VodOwner(mid: 1, name: '测试主播'),
       duration: Duration(hours: 2),
+      parts: [VodPart(cid: 100, title: '第一场录像', duration: Duration(hours: 2))],
     );
-    const douyuSecondary = DouyuVodVideo(
-      id: 'Replay0000000002',
+    const secondary = VodArchive(
+      bvid: 'BVReplay0000002',
       title: '第二场录像',
-      authorId: 'Author0001',
-      authorName: '测试主播',
+      owner: VodOwner(mid: 1, name: '测试主播'),
       duration: Duration(hours: 1),
+      parts: [VodPart(cid: 200, title: '第二场录像', duration: Duration(hours: 1))],
     );
-    final douyu = _SinglePartDouyuSource(baseDouyu, douyuPrimary, douyuSecondary);
+    final source = _SinglePartBiliSource(primary, secondary);
     final recordings = [
+      ArchiveRecording(primary, title: primary.title, cover: '', date: primary.publishedAt, duration: primary.duration),
       ArchiveRecording(
-        douyuPrimary,
-        title: douyuPrimary.title,
+        secondary,
+        title: secondary.title,
         cover: '',
-        date: douyuPrimary.publishedAt,
-        duration: douyuPrimary.duration,
-      ),
-      ArchiveRecording(
-        douyuSecondary,
-        title: douyuSecondary.title,
-        cover: '',
-        date: douyuSecondary.publishedAt,
-        duration: douyuSecondary.duration,
+        date: secondary.publishedAt,
+        duration: secondary.duration,
       ),
     ];
     final previousToast = AppNavigator.toast;
@@ -560,11 +551,9 @@ void main() {
       ProviderScope(
         overrides: [
           appServicesProvider.overrideWithValue(services),
-          douyuVodProvider.overrideWithValue(douyu),
-          sitesProvider.overrideWithValue(
-            SiteRegistry({SiteIds.douyu: () => FakeSite(liveRoom(platform: SiteIds.douyu))}),
-          ),
-          danmakuProvider.overrideWithValue(DanmakuRegistry({SiteIds.douyu: FakeDanmaku.new})),
+          bilibiliReplayProvider.overrideWithValue(source),
+          sitesProvider.overrideWithValue(SiteRegistry({SiteIds.bilibili: () => FakeSite(liveRoom())})),
+          danmakuProvider.overrideWithValue(DanmakuRegistry({SiteIds.bilibili: FakeDanmaku.new})),
           playbackSessionFactoryProvider.overrideWithValue(({config}) => fakeSession(engine)),
         ],
         child: MaterialApp(
@@ -572,7 +561,7 @@ void main() {
             data: MediaQuery.of(context).copyWith(navigationMode: NavigationMode.directional),
             child: child!,
           ),
-          home: ArchivePlayerPage(videoId: douyuPrimary.id, recordings: recordings),
+          home: ArchivePlayerPage(videoId: primary.bvid, bilibiliVideo: primary, recordings: recordings),
         ),
       ),
     );
@@ -581,13 +570,13 @@ void main() {
     final controller = tester.widget<RoomPlayer>(find.byType(RoomPlayer)).controller;
     expect(controller.isArchive, isTrue);
     final archive = controller.archive!;
-    expect(archive.duration, douyuPrimary.duration);
+    expect(archive.duration, primary.duration);
 
     // High-speed seek clamps to video.duration even when engine reports zero duration.
     expect(await archive.setRate(2), isTrue);
     await archive.seek(const Duration(hours: 9));
     await settle(tester);
-    expect(engine.seeks.last, douyuPrimary.duration);
+    expect(engine.seeks.last, primary.duration);
 
     await archive.seek(const Duration(seconds: 60));
     await settle(tester);
@@ -605,7 +594,7 @@ void main() {
     expect(engine.seeks.length, seeksBefore + 1);
     expect(engine.seeks.last, greaterThan(const Duration(seconds: 100)));
 
-    // Opening episodes panel on a single-part Douyu recording focuses a tile and Back closes panel first.
+    // Opening episodes panel on a single-part recording focuses a tile and Back closes panel first.
     await tester.sendKeyEvent(LogicalKeyboardKey.contextMenu);
     await settle(tester);
     expect(find.byKey(const ValueKey('archive-catalog-panel')), findsOneWidget);
@@ -633,41 +622,12 @@ void main() {
   });
 }
 
-final class _SinglePartDouyuSource implements DouyuVodSource {
-  new(this._base, this._first, this._second);
+final class _SinglePartBiliSource extends replay.FakeBiliReplay {
+  new(this._first, this._second);
 
-  final FakeVodSource _base;
-  final DouyuVodVideo _first;
-  final DouyuVodVideo _second;
-
-  @override
-  Future<DouyuVodPage> home({CancelToken? cancel}) => _base.home(cancel: cancel);
+  final VodArchive _first;
+  final VodArchive _second;
 
   @override
-  Future<DouyuVodPage> search(
-    String keyword, {
-    bool replay = true,
-    int page = 1,
-    int limit = 20,
-    CancelToken? cancel,
-  }) => _base.search(keyword, replay: replay, page: page, limit: limit, cancel: cancel);
-
-  @override
-  Future<DouyuVodPage> author(String id, {bool replay = true, int page = 1, int limit = 10, CancelToken? cancel}) =>
-      _base.author(id, replay: replay, page: page, limit: limit, cancel: cancel);
-
-  @override
-  Future<DouyuVodDetail> detail(String id, {CancelToken? cancel}) async =>
-      DouyuVodDetail(video: id == _first.id ? _first : _second, signer: _base.signer);
-
-  @override
-  Future<List<DouyuVodVideo>> replaySegments(DouyuVodVideo video, {CancelToken? cancel}) async => [video];
-
-  @override
-  Future<List<DouyuVodQuality>> qualities(DouyuVodDetail detail, {CancelToken? cancel}) =>
-      _base.qualities(detail, cancel: cancel);
-
-  @override
-  Future<DouyuVodDanmakuChunk> danmaku(String id, Duration start, {CancelToken? cancel}) =>
-      _base.danmaku(id, start, cancel: cancel);
+  Future<VodArchive> detail(String bvid) async => bvid == _first.bvid ? _first : _second;
 }

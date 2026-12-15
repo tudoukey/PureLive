@@ -2,12 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:live_core/live_core.dart';
-import 'package:live_iptv/live_iptv.dart';
 import 'package:live_net/live_net.dart';
 import 'package:live_ui/live_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swipe_world/app/services.dart';
-import 'package:swipe_world/features/iptv/iptv_import.dart';
 import 'package:swipe_world/i18n/i18n.dart';
 import 'package:swipe_world/routes/app_navigator.dart';
 import 'package:swipe_world/shared/links/input_intake.dart';
@@ -46,8 +44,7 @@ TextInputIntake createTextInputIntake({
   links: LinkParser(sites ?? services.sites, services.http),
   openRoom: openRoom,
   notify: notify,
-  resource: (intent, cancel) =>
-      _resource(context, services.iptvImporter, intent, cancel, openExternal ?? AppNavigator.openExternal),
+  resource: (intent, cancel) => _resource(context, intent, cancel, openExternal ?? AppNavigator.openExternal),
 );
 
 /// Offers a recognized clipboard location without making a platform request.
@@ -70,47 +67,21 @@ Future<bool> offerClipboardLink(BuildContext context) async =>
     ) ??
     false;
 
-enum _Action { play, playlist, guide, browser, keyword }
+enum _Action { browser, keyword }
 
 Future<TextResourceResult> _resource(
   BuildContext context,
-  IptvImporter? importer,
   TextInputIntent intent,
   CancelToken cancel,
   Future<bool> Function(Uri uri) external,
 ) async {
   final location = intent.location!;
-  final actions = switch (intent.kind) {
-    TextInputKind.playlist => [
-      if (Uri.parse(location).path.toLowerCase().endsWith('.m3u8')) _Action.play,
-      _Action.playlist,
-    ],
-    TextInputKind.guide => [_Action.guide],
-    _ => _Action.values,
-  };
-  final action = await _choose(context, actions, cancel);
+  final action = await _choose(context, _Action.values, cancel);
   if (!context.mounted || cancel.isCancelled || action == null) return TextResourceResult.cancelled;
-  switch (action) {
-    case _Action.keyword:
-      return TextResourceResult.keyword;
-    case _Action.browser:
-      return await external(Uri.parse(location)) ? TextResourceResult.opened : TextResourceResult.failed;
-    case _Action.play:
-      return TextResourceResult.play;
-    case _Action.playlist || _Action.guide:
-      if (importer == null) return TextResourceResult.failed;
-      final guide = action == _Action.guide;
-      Future<bool> confirm(String name) async =>
-          context.mounted &&
-          !cancel.isCancelled &&
-          await confirmReplace(context, name, guide ? IptvImportKind.guide : IptvImportKind.playlist) &&
-          !cancel.isCancelled;
-      final result = guide
-          ? await importer.importGuideFromUrl(location, confirmReplace: confirm, cancel: cancel)
-          : await importer.importPlaylistFromUrl(location, confirmReplace: confirm, cancel: cancel);
-      if (cancel.isCancelled || result.status == IptvImportStatus.cancelled) return TextResourceResult.cancelled;
-      return result.isImported ? TextResourceResult.imported : TextResourceResult.failed;
-  }
+  return switch (action) {
+    _Action.keyword => TextResourceResult.keyword,
+    _Action.browser => await external(Uri.parse(location)) ? TextResourceResult.opened : TextResourceResult.failed,
+  };
 }
 
 Future<_Action?> _choose(BuildContext context, List<_Action> actions, CancelToken cancel) async {
@@ -129,9 +100,6 @@ Future<_Action?> _choose(BuildContext context, List<_Action> actions, CancelToke
               key: ValueKey('text-input-action-${action.name}'),
               title: Text(
                 i18n(switch (action) {
-                  _Action.play => 'input_link_play',
-                  _Action.playlist => 'input_link_playlist',
-                  _Action.guide => 'input_link_guide',
                   _Action.browser => 'input_link_browser',
                   _Action.keyword => 'input_link_search',
                 }),

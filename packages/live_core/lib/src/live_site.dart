@@ -20,10 +20,10 @@ import 'package:meta/meta.dart';
 /// Adapters report failures as `SiteError`s (or live_net's failures), not
 /// as offline-looking rooms.
 abstract class LiveSite {
-  /// Platform id, lower case (`douyu`).
+  /// Platform id, lower case (`bilibili`).
   String get id;
 
-  /// Display name (`斗鱼`).
+  /// Display name (`哔哩哔哩`).
   String get name;
 
   /// Categories with their areas.
@@ -71,35 +71,20 @@ abstract class LiveSite {
 /// The platforms whose danmaku reports super chats or paid messages like
 /// them, and the unit of their [LiveSuperChatMessage.price] (D07.2, the
 /// table of docs/V-需求和反馈/V03-审查和调研/V03.5-全平台礼物、醒目留言和弹幕/README.md §2):
-///
-/// - 3.x's three: Bilibili `SUPER_CHAT_MESSAGE` (and its polled list) and
-///   Douyu `comm_chatmsg`, `voice_trlt` in yuan; Huya's head-line board,
-///   whose unit nobody has checked (V03.5 §8), in yuan as 3.x showed it;
-/// - Missevan's paid questions in diamonds, KilaKila's in red beans;
-///   Picarto's Kudos tips, YouTube's Super Chats in the buyer's currency
-///   (only [LiveSuperChatMessage.priceText] says either); CHZZK's donations
-///   in cheese; 17LIVE's paid barrage in points (`coins`); Kick's Kicks with
-///   a message; Six Rooms' fly-screens (`108`) in six coins.
+/// Bilibili `SUPER_CHAT_MESSAGE` (and its polled list) in yuan, Missevan's
+/// paid questions in diamonds, and YouTube's Super Chats in the buyer's
+/// currency (only [LiveSuperChatMessage.priceText] says either).
 ///
 /// Every other adapter keeps `getSuperChatMessage`'s empty default and
 /// reports none; memberships become cards of their own in the app
 /// ("上舰和开会员进醒目留言") wherever they come from.
 const Map<String, LiveGiftUnit> superChatUnits = {
   'bilibili': LiveGiftUnit.yuan,
-  'douyu': LiveGiftUnit.yuan,
-  'huya': LiveGiftUnit.yuan,
   'missevan': LiveGiftUnit.diamond,
-  'kilakila': LiveGiftUnit.redBean,
-  'picarto': LiveGiftUnit.other,
-  'chzzk': LiveGiftUnit.cheese,
   'youtube': LiveGiftUnit.other,
-  '17live': LiveGiftUnit.point,
-  'kick': LiveGiftUnit.kicks,
-  'sixroom': LiveGiftUnit.sixCoin,
 };
 
-/// The platforms with super chats: the keys of [superChatUnits] (3.x had
-/// Bilibili, Huya and Douyu).
+/// The platforms with super chats: the keys of [superChatUnits].
 final Set<String> superChatPlatforms = Set.unmodifiable(superChatUnits.keys);
 
 /// The stream sources for one requested quality, and the quality the
@@ -259,7 +244,7 @@ final class LivePlayUrlResolution {
   final bool gateway;
 
   /// The quality the platform played instead of the requested one, when it
-  /// switched to one the caller may not know (11-1: Picarto's recovery after
+  /// switched to one the caller may not know (11-1: a recovery after
   /// the streamer changed the profile plays the new best quality): its name
   /// and [appliedQualityData] id, so the player can show it without asking
   /// for the qualities again. Null when the requested quality was played.
@@ -369,7 +354,7 @@ List<LivePlayLine> normalizePlayLines(Iterable<LivePlayLine> lines) {
 }
 
 /// [urls] trimmed, without blanks and duplicates, in the platform's order.
-/// Schemes are the adapter's business: IPTV sources may use other protocols.
+/// Schemes are the adapter's business: sources may use other protocols.
 List<String> normalizeResolvedPlayUrls(Iterable<String> urls) {
   final seen = <String>{};
   return List.unmodifiable([

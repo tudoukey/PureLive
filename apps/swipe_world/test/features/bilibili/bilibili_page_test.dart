@@ -128,12 +128,8 @@ void main() {
       HomeAction.douyinFeed,
       HomeAction.hongguo,
       HomeAction.bilibili,
-      HomeAction.tiktok,
       HomeAction.youtube,
-      HomeAction.renren,
       HomeAction.tvbox,
-      HomeAction.dongpian,
-      HomeAction.fanqie,
     ]);
     expect(homeActions(multiView: true, android: false), [
       HomeAction.search,

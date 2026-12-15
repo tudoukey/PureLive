@@ -115,8 +115,6 @@ void main() {
         (LiveGiftUnit.goldSeed, 1000),
         (LiveGiftUnit.diamond, 10),
         (LiveGiftUnit.douyinCoin, 10),
-        (LiveGiftUnit.acCoin, 10),
-        (LiveGiftUnit.starCoin, 100),
       ]) {
         expect(giftUnitsPerYuan[unit], perYuan, reason: unit.name);
         LiveGiftTier tierAt(double yuan) => giftTierOf(unit, (yuan * perYuan).round());
@@ -133,21 +131,16 @@ void main() {
       expect(giftTierOf(LiveGiftUnit.goldSeed, null), LiveGiftTier.normal);
       expect(giftTierOf(LiveGiftUnit.goldSeed, 0), LiveGiftTier.normal);
       expect(giftTierOf(LiveGiftUnit.goldSeed, -5), LiveGiftTier.normal);
-      for (final unit in [LiveGiftUnit.other, LiveGiftUnit.redBean, LiveGiftUnit.silverSeed, LiveGiftUnit.banana]) {
+      for (final unit in [LiveGiftUnit.other, LiveGiftUnit.silverSeed]) {
         expect(giftUnitsPerYuan.containsKey(unit), isFalse, reason: unit.name);
         expect(giftTierOf(unit, 1 << 40), LiveGiftTier.normal, reason: unit.name);
       }
     });
 
-    test('the overseas units have rough rates: about a US dollar, a won, a yen', () {
+    test('the overseas unit has a rough rate: about a US dollar', () {
       expect(giftTierOf(LiveGiftUnit.bits, 100), LiveGiftTier.normal, reason: 'about a dollar');
       expect(giftTierOf(LiveGiftUnit.bits, 1000), LiveGiftTier.valuable, reason: 'about 10 dollars, 70 yuan');
       expect(giftTierOf(LiveGiftUnit.bits, 10000), LiveGiftTier.precious, reason: 'about 100 dollars');
-      expect(giftTierOf(LiveGiftUnit.kicks, 500), LiveGiftTier.valuable, reason: '5 dollars');
-      expect(giftTierOf(LiveGiftUnit.cheese, 10000), LiveGiftTier.valuable, reason: '10,000 won');
-      expect(giftTierOf(LiveGiftUnit.starBalloon, 100), LiveGiftTier.valuable, reason: '100 balloons');
-      expect(giftTierOf(LiveGiftUnit.point, 500), LiveGiftTier.valuable, reason: '500 points, about 500 yen');
-      expect(giftTierOf(LiveGiftUnit.point, 5000), LiveGiftTier.precious);
     });
   });
 }

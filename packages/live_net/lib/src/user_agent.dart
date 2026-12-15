@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:meta/meta.dart';
 
 /// A desktop browser identity for platforms that reject obvious clients
-/// (3.x's `FakeUserAgent`, used by Kuaishou's room pages).
+/// (3.x's `FakeUserAgent`).
 ///
 /// Written the way current browsers send it (User-Agent reduction, Chrome
 /// 113 and later): the version is `<major>.0.0.0` and macOS is always

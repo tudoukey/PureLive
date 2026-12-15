@@ -354,14 +354,11 @@ const Set<LiveGiftUnit> recordYuanUnits = {
   LiveGiftUnit.goldSeed,
   LiveGiftUnit.diamond,
   LiveGiftUnit.douyinCoin,
-  LiveGiftUnit.acCoin,
-  LiveGiftUnit.starCoin,
 };
 
 /// The platforms whose `LiveSuperChatMessage.price` is in yuan: Bilibili's
-/// `price`, and Douyu's `cprice` in fen made yuan (H01.8). Elsewhere (Huya
-/// unchecked, CHZZK cheese, YouTube's text) the number is kept as it is.
-const Set<String> recordYuanSuperChats = {SiteIds.bilibili, SiteIds.douyu};
+/// `price` (H01.8). Elsewhere (YouTube's text) the number is kept as it is.
+const Set<String> recordYuanSuperChats = {SiteIds.bilibili};
 
 /// What [gift] worth [value] (in its unit) is in thousandths of a yuan, the
 /// recorded `price`: 0 when free, null when unknown or not in a unit fixed

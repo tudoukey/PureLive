@@ -8,7 +8,7 @@ import 'package:test/test.dart';
 
 import 'support/synthetic_flv.dart';
 
-/// A Douyu-like line: issued now, `expire=300`, refreshed 45 s early.
+/// A leased line: issued now, `expire=300`, refreshed 45 s early.
 LivePlayLine _line(int serial, {Duration refreshIn = const Duration(seconds: 255)}) {
   final issued = clock.now();
   return LivePlayLine(
@@ -102,7 +102,7 @@ void main() {
   test('ends the output when no successor can be opened after the old connection ends', () {
     fakeAsync((async) {
       final cdn = FakeCdn(flv: const SyntheticFlv(), cutAfter: const Duration(seconds: 300));
-      final run = _Run(cdn, renew: (current) async => throw const NetworkFailure('douyu', 'offline'));
+      final run = _Run(cdn, renew: (current) async => throw const NetworkFailure('bilibili', 'offline'));
       async.elapse(const Duration(seconds: 320));
 
       expect(run.finished, isTrue);

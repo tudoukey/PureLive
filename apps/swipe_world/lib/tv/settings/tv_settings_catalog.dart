@@ -27,8 +27,8 @@ const Set<SettingsSection> tvHiddenSettingsSections = {SettingsSection.pipDanmak
 /// growing the focused item, the side menu always open), then the phone's
 /// overview — its five groups and their pages in the phone's order, words
 /// and icons — and "关于" last. A page opens in its TV look
-/// ([TvSettingsSectionPage]); the pages that are a screen of their own (IPTV,
-/// recording, backup, the log, …) open that screen, which the TV router
+/// ([TvSettingsSectionPage]); the pages that are a screen of their own
+/// (recording, backup, the log, …) open that screen, which the TV router
 /// draws in the same look.
 class TvSettingsCatalog extends ConsumerStatefulWidget {
   /// Creates the catalogue.

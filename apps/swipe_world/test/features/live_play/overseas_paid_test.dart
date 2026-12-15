@@ -1,7 +1,7 @@
-// D07.6 stage 4 (docs/D-弹幕/D07-礼物和付费消息/D07.6-已有样本的平台补礼物): Twitch's Bits,
-// CHZZK's subscriptions and YouTube's Super Stickers through the real
-// parsers, as the app shows them. No cheer was recorded: the Twitch line is
-// synthesized after the public IRC tags; CHZZK and YouTube are recorded.
+// D07.6 stage 4 (docs/D-弹幕/D07-礼物和付费消息/D07.6-已有样本的平台补礼物): Twitch's Bits
+// and YouTube's Super Stickers through the real parsers, as the app shows
+// them. No cheer was recorded: the Twitch line is synthesized after the
+// public IRC tags; YouTube is recorded.
 
 import 'dart:convert';
 import 'dart:io';
@@ -55,19 +55,6 @@ void main() {
       ':cheerer!cheerer@cheerer.tmi.twitch.tv PRIVMSG #channel :Cheer100\r\n',
     ).messages.first;
     expect(combinedGiftLines([messages.first, other]), hasLength(2));
-  });
-
-  test('CHZZK S11-recent: the subscription is a notice with its tier and months, then its message', () {
-    final lines = [
-      for (final line in File('$_fixtures/chzzk/danmaku/S11-recent/frames.jsonl').readAsLinesSync())
-        if (jsonDecode(line) case {'dir': 'in', 'text': final String text})
-          ...ChzzkDanmakuProtocol.decode(text).messages,
-    ];
-    final index = lines.indexWhere((message) => message.message == '나이스한 아침이야');
-    final notice = lines[index - 1];
-    expect((notice.type, notice.data), (LiveMessageType.notice, LiveNoticeKind.subscription));
-    expect(notice.message, '观众132 订阅了「나나양 좋아」，已订阅 32 个月');
-    expect(lines[index].type, LiveMessageType.chat);
   });
 
   testWidgets('YouTube S10: a Super Sticker is a super chat card with the sticker, the amount and its description', (

@@ -63,7 +63,7 @@ class FakeSite extends LiveSite {
 }
 
 /// A platform whose periodic refresh asks a lighter endpoint than the room
-/// entry (SHOWROOM, Kilakila, TwitCasting, Baidu): [refreshRoom] answers it,
+/// entry: [refreshRoom] answers it,
 /// without danmaku arguments unless the test gives some.
 class RefreshingFakeSite extends FakeSite implements LiveSiteRoomRefresher {
   /// Creates the platform.

@@ -92,7 +92,7 @@ class _TvSettingsScaffoldState extends State<TvSettingsScaffold> {
         _focusedInitially &&
         primary is FocusScopeNode &&
         (_body.hasFocus || _body.ancestors.contains(primary))) {
-      // Loading can replace a previously focused row (IPTV inserts its
+      // Loading can replace a previously focused row (a page inserts its
       // overview above the settings). A scope is not a usable target.
       // Recover only after that target disappeared, never from another
       // control, a header action, or a dialog covering this route.

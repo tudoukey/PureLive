@@ -4,7 +4,11 @@ import 'package:swipe_world/features/replay/replay_query.dart';
 import 'package:swipe_world/shared/rooms/archive/archive_recording.dart';
 
 ArchiveRecording entry(String title, {DateTime? date, String author = 'Alice'}) => ArchiveRecording(
-  HuyaArchiveVideo(id: '123', title: title, authorId: '456', authorName: author),
+  VodArchive(
+    bvid: 'BV123',
+    title: title,
+    owner: VodOwner(mid: 456, name: author),
+  ),
   title: title,
   cover: '',
   date: date,

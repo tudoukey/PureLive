@@ -157,7 +157,7 @@ void main() {
     expect(settingsRow('danmaku_show_names'), findsOneWidget);
     expect(find.text('弹幕 › 弹幕列表'), findsOneWidget);
 
-    // The similarity and Douyu filters live on the block page (U.12d).
+    // The similarity filter lives on the block page (U.12d).
     await searchSettingsFor(tester, '相似');
     expect(settingsRow('video_block_list'), findsOneWidget);
   });

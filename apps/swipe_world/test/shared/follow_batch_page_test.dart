@@ -57,7 +57,7 @@ Future<AppServices> _previewHost(WidgetTester tester, {FollowBatchFilePicker? pi
         sitesProvider.overrideWithValue(
           SiteRegistry({
             SiteIds.bilibili: () => _PreviewSite(SiteIds.bilibili),
-            SiteIds.huya: () => _PreviewSite(SiteIds.huya),
+            SiteIds.missevan: () => _PreviewSite(SiteIds.missevan),
           }),
         ),
         if (picker != null) followBatchFilePickerProvider.overrideWithValue(picker),
@@ -84,8 +84,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final rooms = [
-      LiveRoom(platform: SiteIds.huya, roomId: '12345', nick: 'Synthetic room'),
-      LiveRoom(platform: SiteIds.iptv, roomId: 'https://fixture.invalid/live.m3u8?token=SYNTHETIC_ONLY'),
+      LiveRoom(platform: SiteIds.missevan, roomId: '12345', nick: 'Synthetic room'),
+      LiveRoom(platform: SiteIds.youtube, roomId: 'https://fixture.invalid/live.m3u8?token=SYNTHETIC_ONLY'),
     ];
     final services = (await tester.runAsync(() async {
       final services = await testServices();
@@ -161,7 +161,7 @@ void main() {
   testWidgets('issue321 public export reports a generic read failure without opening an empty exporter', (
     tester,
   ) async {
-    final room = LiveRoom(platform: SiteIds.huya, roomId: '12345');
+    final room = LiveRoom(platform: SiteIds.missevan, roomId: '12345');
     final services = (await tester.runAsync(() async {
       final services = await testServices();
       await services.store.follows.add(room);

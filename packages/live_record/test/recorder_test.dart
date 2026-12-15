@@ -22,14 +22,14 @@ void main() {
       expect(RecordStreamResolver.orderQualities(qualities, '流畅').map((q) => q.id), [1, 4, 2]);
     });
 
-    test('优先 H.264 passes over an HEVC quality picked by name or position (H01.7, Inke)', () {
-      // Inke: 原画 is Zego's HEVC only and ranks first; FLV is Wangsu's H.264.
-      const inke = [
+    test('优先 H.264 passes over an HEVC quality picked by name or position (H01.7)', () {
+      // 原画 is HEVC only and ranks first; FLV is H.264.
+      const qualities = [
         LivePlayQuality(quality: 'FLV', id: 'flv', codec: 'avc'),
         LivePlayQuality(quality: '原画', id: 'original', sort: 1, codec: 'hevc'),
       ];
-      expect(RecordStreamResolver.orderQualities(inke, '原画').map((q) => q.id), ['original', 'flv']);
-      expect(RecordStreamResolver.orderQualities(inke, '原画', codec: VideoCodecs.h264).map((q) => q.id), [
+      expect(RecordStreamResolver.orderQualities(qualities, '原画').map((q) => q.id), ['original', 'flv']);
+      expect(RecordStreamResolver.orderQualities(qualities, '原画', codec: VideoCodecs.h264).map((q) => q.id), [
         'flv',
         'original',
       ]);
@@ -533,7 +533,7 @@ void main() {
       expect(Directory(task.outputDir!).listSync().where((file) => file.path.endsWith('.ts')), hasLength(1));
     });
 
-    test('HLS audio drops at segment boundaries are not damage (H01.6, YY on the K90)', () async {
+    test('HLS audio drops at segment boundaries are not damage (H01.6, on the K90)', () async {
       final task = (await recorder.addTask(room()))!;
       await until(() => task.status == RecordStatus.running);
       // FFmpeg Kit hands over each av_log call: a stream line comes in parts.

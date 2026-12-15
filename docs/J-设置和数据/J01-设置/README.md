@@ -14,7 +14,7 @@
   - 启动时就要跟着设置跑的后台计时：定时退出 `AutoExitTimer`（`settings_editors.dart:767`）、定时刷新封面 `CoverRefreshTimer`（`data_tools.dart:87`），由 `app/startup.dart:74-75` 接上。
 - 不包括（归哪里）：
   - 设置页的布局、行组件、对话框、搜索框和宽屏两栏 → [A11](../../A-界面设计/A11-设置界面/README.md)；设置里的弹幕页 → A08.5、A08.6；录制设置页 → A10.2；电视设置面板（复用 `settings_catalog.dart` 的选项）→ A17.9。
-  - 设置生效后的行为：弹幕 → D05；播放、画质、硬解 → G；录制设置 → H03；刷新率 → R02；代理 → Q02；屏幕常亮、后台播放的权限 → O05、O04；网络电视 → L01。
+  - 设置生效后的行为：弹幕 → D05；播放、画质、硬解 → G；录制设置 → H03；刷新率 → R02；代理 → Q02；屏幕常亮、后台播放的权限 → O05、O04。
   - 存储引擎（SQLite、事务、多窗口同步）→ J02；设置随备份导出和恢复 → J03；3.x Hive 里的设置怎么导进来 → J06（代码在 J02 的 `legacy/`）。
 
 ## 现状：做到哪、怎么工作的
@@ -32,8 +32,8 @@ Settings.xxx（settings.dart，类型化常量：键 = 3.x 的 Hive 键，sectio
 ```
 
 - 设置的来源：218 个里 **198 个沿用 3.x 的键名和含义**（D-018），**20 个是 v4 新加的**（清点第 15 节逐个列了来自哪个任务，例如 `matchVideoFrameRate` R02.1、`danmakuPausedBehavior` A07.10、`roomSwitcherLayout` A07.13）；10 个是 `SettingScope.internal`（本机记录：迁移计数、`remote_sync_device_id`、`themeColorMigration` 等，不进备份、不被“恢复默认”）。3.x 有、v4 不作为设置的 24 个键（Cookie、关注、历史、屏蔽、WebDAV、录制任务、迁移标记）在 `legacy/legacy_snapshot.dart` 里导到各自的存储（J06）。
-- 生效位置（清点第 15 节“读取”，2026-10-03 重做）：210 个在设置页以外有读取的代码；4 个只在 `features/settings/` 里读，但读它的就是功能本身（`autoRefreshThumbnails`、`thumbnailRefreshInterval` → `CoverRefreshTimer`；`autoShutDownTime`、`enableAutoShutDownTime` → `AutoExitTimer`）；4 个没人读：`videoPlayerKey`（只为备份往返保留，播放内核切换不做）和 `autoRefreshTime`、`enableRotateScreen`、`m3uDirectory`（3.x 也不读）。上一版的 11 个“有设置不生效”都已由 O05.1、C02.1、O03.2、D05.1、A08.4 接上。
-- 设置页目录：`settingsCatalog`（`settings_catalog.dart:321`）一共 129 行（`..toggle` 47、`..add` 49、`..slider` 18、`..link` 11、`..number` 3、`..choice` 2），分在 11 个目录页（`appearance :326`、`navigation :518`、`platforms :537`、`refresh :600`、`video :672`、`pipDanmaku :1085`、`playerKernel :1238`、`general :1341`、`network :1463`、`cache :1483`、`danmaku :1526`）；网络电视、录制、本地互动、备份、日志是别的路由（`SettingsSection` 的 `route:`，`settings_model.dart:35` 起）。
+- 生效位置（清点第 15 节“读取”，2026-10-03 重做）：210 个在设置页以外有读取的代码；4 个只在 `features/settings/` 里读，但读它的就是功能本身（`autoRefreshThumbnails`、`thumbnailRefreshInterval` → `CoverRefreshTimer`；`autoShutDownTime`、`enableAutoShutDownTime` → `AutoExitTimer`）；3 个没人读：`videoPlayerKey`（只为备份往返保留，播放内核切换不做）和 `autoRefreshTime`、`enableRotateScreen`（3.x 也不读）。上一版的 11 个“有设置不生效”都已由 O05.1、C02.1、O03.2、D05.1、A08.4 接上。
+- 设置页目录：`settingsCatalog`（`settings_catalog.dart:321`）一共 129 行（`..toggle` 47、`..add` 49、`..slider` 18、`..link` 11、`..number` 3、`..choice` 2），分在 11 个目录页（`appearance :326`、`navigation :518`、`platforms :537`、`refresh :600`、`video :672`、`pipDanmaku :1085`、`playerKernel :1238`、`general :1341`、`network :1463`、`cache :1483`、`danmaku :1526`）；录制、本地互动、备份、日志是别的路由（`SettingsSection` 的 `route:`，`settings_model.dart:35` 起）。
 - 完成度：J01.1（2026-10-01，`9a90cbf6c`）把 3.x 的 23 个设置页全部迁进目录驱动的设置页，之后 A11.1～A11.5 按确认的设计重做了样子。确认过的改动：去掉播放内核切换（只有 mpv）；弹幕上下留白的范围 0～300 像素（照 3.x，J02.1 原来夹到 0～1）；文字缩放和五种字号加上 3.x 的范围；默认主题色从 3.x 的 `Colors.blue` 改成品牌蓝 `#2E6FE0`（A11.2 C-3，`LiveStore._upgradeThemeColor` 对 3.x 的默认蓝迁移一次，`live_store.dart:154-162`）。**默认值、范围没有逐条核对过**（J01.2）。
 
 ## 代码地图
@@ -77,8 +77,8 @@ Settings.xxx（settings.dart，类型化常量：键 = 3.x 的 Hive 键，sectio
 | 已逐条核对（J01.2，[对照表](J01.2-设置项逐条核对/settings.md)）：219 个里 198 个一样、3 个确认改动；14 个数值设置的范围比 3.x 宽，已改；4 个越界值的修法和 3.x 不同，J01.3 已改（回到默认值、弹幕粗细取整到整百） | `settings.dart` 全文；3.x `lib/common/services/settings/` | 无（J01.3 之后和 3.x 一样） | [J01.3](J01.3-越界设置值回到默认值/README.md)（完成） |
 | `refreshRateMode` 的默认值：3.x 没存时由旧开关 `enableHighRefreshRate` 推出（`_initialRefreshRateMode`），v4 注册表写 `'powerSaving'`，旧开关的换算放在迁移里（`legacy_snapshot.dart:409-411`） | `settings.dart:64` | 只有从 3.x 迁过来的才走换算 | J01.2 已核对：3.x 新装没有旧开关，同样是“省电” |
 | `page_default_size` 3.x 默认随屏幕宽度（宽于 960 为 20，否则 12），v4 默认 0 表示“由界面按宽度决定” | `settings.dart:718`；`appearance_pages.dart:1009` `recommendedPageSizes` | 纯 Dart 包拿不到屏幕宽度（J02.1 有意差异）；导出备份时写 0 | J01.2 已核对：3.x 读到 0 时取可选条数的第一个（12 或 20），结果一样 |
-| 4 个设置没人读：`videoPlayerKey`、`autoRefreshTime`、`enableRotateScreen`、`m3uDirectory` | `settings.dart` | 后三个 3.x 也不读；`videoPlayerKey` 只为备份往返 | 不做（清点第 15 节） |
-| `SettingsStore.resetAll` 没有调用方；`SettingsEntry.settings` 也没有使用方（没有“已修改”计数，“恢复本页默认”用各页自己的清单） | `settings_store.dart:120`；`settings_catalog.dart` | 没有 | J01.2 核对了登记：屏蔽页入口补登记 5 个过滤设置；其余没登记的是本机记录、没有界面的，或在自己的页面上设置（网络电视、录制、本地互动、日志、电视界面） |
+| 3 个设置没人读：`videoPlayerKey`、`autoRefreshTime`、`enableRotateScreen` | `settings.dart` | 后两个 3.x 也不读；`videoPlayerKey` 只为备份往返 | 不做（清点第 15 节） |
+| `SettingsStore.resetAll` 没有调用方；`SettingsEntry.settings` 也没有使用方（没有“已修改”计数，“恢复本页默认”用各页自己的清单） | `settings_store.dart:120`；`settings_catalog.dart` | 没有 | J01.2 核对了登记：屏蔽页入口补登记 5 个过滤设置；其余没登记的是本机记录、没有界面的，或在自己的页面上设置（录制、本地互动、日志、电视界面） |
 | 3.x 说明文字里还有偏技术的旧键（`audience_*_detail` 等）没删 | 翻译文件 | 不显示就没影响 | 不清理（D-024） |
 
 ## 相关决定和规范

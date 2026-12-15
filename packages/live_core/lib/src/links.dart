@@ -210,14 +210,6 @@ final class LinkParser {
     caseSensitive: false,
   );
   static final RegExp _chineseProse = RegExp('[，。！？、；：）》」』”’]');
-  static const Set<String> _proseHosts = {
-    'xhslink.com',
-    'www.xiaohongshu.com',
-    'xiaohongshu.com',
-    'weibo.com',
-    'www.weibo.com',
-  };
-
   static bool _literalDouyinRoom(String candidate) {
     final uri = Uri.tryParse(candidate);
     if (uri == null || uri.host.toLowerCase() != 'live.douyin.com') return false;
@@ -235,28 +227,18 @@ final class LinkParser {
   /// the remaining spelling (signed URLs must not be re-encoded).
   ///
   /// Share texts glue prose to links: everything from the first Chinese
-  /// punctuation mark is dropped (3.x did this for Xiaohongshu and Weibo
-  /// only, so `…/123。快来` failed for other platforms), then trailing ASCII
-  /// punctuation. Xiaohongshu and Weibo keep a trailing `/.` or `/..`, which
-  /// is route structure there. A link with user info, another scheme, or
-  /// undecodable percent escapes is skipped.
+  /// punctuation mark is dropped, then trailing ASCII punctuation. A link
+  /// with user info, another scheme, or undecodable percent escapes is
+  /// skipped.
   static Iterable<String> sharedHttpUrls(String text) sync* {
     for (final match in _urls.allMatches(text)) {
       var candidate = match.group(0)!;
       if (!candidate.contains('://')) candidate = 'https://$candidate';
       candidate = candidate.split(_chineseProse).first;
-      if (_proseHosts.contains(Uri.tryParse(candidate)?.host)) {
-        candidate = candidate.replaceFirst(RegExp(r'''[,!?;:)\]}"']+$'''), '');
-        // A trailing dot segment is URL structure, not prose punctuation.
-        if (!candidate.endsWith('/.') && !candidate.endsWith('/..')) {
-          candidate = candidate.replaceFirst(RegExp(r'\.+$'), '');
-        }
-      } else {
-        candidate = candidate.replaceFirst(RegExp(r'''[,!?;:)\]}。！？、，；：）》」』”’"']+$'''), '');
-        // A named Douyin web_rid can end in a literal dot. Numeric room
-        // links and other platforms keep the established prose cleanup.
-        if (!_literalDouyinRoom(candidate)) candidate = candidate.replaceFirst(RegExp(r'\.+$'), '');
-      }
+      candidate = candidate.replaceFirst(RegExp(r'''[,!?;:)\]}。！？、，；：）》」』”’"']+$'''), '');
+      // A named Douyin web_rid can end in a literal dot. Numeric room
+      // links and other platforms keep the established prose cleanup.
+      if (!_literalDouyinRoom(candidate)) candidate = candidate.replaceFirst(RegExp(r'\.+$'), '');
       final uri = Uri.tryParse(candidate);
       if (uri == null ||
           uri.userInfo.isNotEmpty ||

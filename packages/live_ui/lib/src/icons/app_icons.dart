@@ -19,9 +19,6 @@ abstract final class AppIcons {
   /// Douyin account sign-in.
   static const IconData account = Icons.account_circle_outlined;
 
-  /// Return to the video recommendations.
-  static const IconData vodHome = Icons.home_outlined;
-
   /// Seek ten seconds backwards in on-demand playback.
   static const IconData vodRewind = Icons.replay_10;
 
@@ -152,9 +149,6 @@ abstract final class AppIcons {
 
   /// Picture-in-picture (3.x `PIPButton`).
   static const IconData floatWindow = CustomIcons.float_window;
-
-  /// The IPTV guide.
-  static const IconData iptvGuide = Icons.assignment_outlined;
 
   /// Another followed or watched room (3.x's fullscreen room history).
   static const IconData switchRoom = Icons.swap_horiz_outlined;
@@ -402,21 +396,6 @@ abstract final class AppIcons {
   /// Sign in to the platform ("去登录"; U.2g, U.4e c6).
   static const IconData login = Icons.login_rounded;
 
-  /// The IPTV programme guide's title (3.x `IptvScheduleDialog`).
-  static const IconData guideTitle = Remix.calendar_todo_line;
-
-  /// An ended programme that can be replayed (3.x `IptvScheduleDialog`).
-  static const IconData catchup = Remix.history_line;
-
-  /// The programme on air, the way back to it (3.x `IptvScheduleDialog`).
-  static const IconData liveNow = Remix.live_line;
-
-  /// A guide with no programmes for the channel (3.x).
-  static const IconData guideEmpty = Remix.inbox_line;
-
-  /// The guide could not be read (3.x).
-  static const IconData guideFailed = Remix.error_warning_line;
-
   /// Add (a guide, a keyword, a new tag).
   static const IconData add = Remix.add_line;
 
@@ -643,7 +622,7 @@ abstract final class AppIcons {
   /// `Icons.arrow_drop_down_rounded`).
   static const IconData pageSize = Icons.arrow_drop_down_rounded;
 
-  // ---- multi-view (docs/A-界面设计/A13-网络电视和多画面界面/A13.2-多画面; 3.x lib/modules/multiview) ----
+  // ---- multi-view (docs/A-界面设计/A13-多画面界面/A13.2-多画面; 3.x lib/modules/multiview) ----
 
   /// Keep only the cells on screen (沉浸模式).
   static const IconData immersive = Remix.expand_diagonal_line;
@@ -720,65 +699,14 @@ abstract final class AppIcons {
   /// Fold the right column away.
   static const IconData foldRight = Icons.chevron_right_rounded;
 
-  // ---- IPTV settings (docs/A-界面设计/A13-网络电视和多画面界面/A13.1-网络电视管理; 3.x iptv_page.dart, iptv_manage.dart) ----
-
-  /// Sync every network playlist and guide (the title bar), and the
-  /// "sync at start" switch.
-  static const IconData syncAll = Remix.refresh_line;
-
-  /// "导入播放列表".
-  static const IconData importPlaylist = Remix.download_2_line;
-
-  /// "导入节目单".
-  static const IconData importGuide = Remix.file_add_line;
-
-  /// A playlist (its card, the import dialog's title, the empty state).
-  static const IconData playlist = Remix.play_list_2_line;
-
-  /// Adding a playlist: the import dialog's title and the empty state.
-  static const IconData playlistAdd = Remix.play_list_add_line;
-
-  /// A programme guide (its card, "当前使用的节目单", the default guide).
-  static const IconData guide = Icons.assignment_outlined;
-
-  /// A source read from a network address ("网络", "网络导入").
-  static const IconData networkSource = Remix.global_line;
-
-  /// A source read from a local file ("本地").
-  static const IconData localSource = Remix.folder_2_line;
-
-  /// Import a local playlist file.
-  static const IconData localPlaylistFile = Remix.folder_open_line;
-
-  /// Import a local guide file.
-  static const IconData localGuideFile = Remix.draft_line;
-
-  /// Import a guide from a network address.
-  static const IconData networkGuide = Remix.cloud_windy_line;
-
-  /// Paste text: the playlist import, a cookie.
+  /// Paste text: a cookie.
   static const IconData pasteText = Remix.clipboard_line;
-
-  /// Sync one source.
-  static const IconData syncOne = Remix.download_cloud_2_line;
-
-  /// A source's automatic sync.
-  static const IconData autoSync = Remix.repeat_line;
-
-  /// The automatic sync interval.
-  static const IconData syncInterval = Remix.time_line;
-
-  /// The IPTV request header (User-Agent).
-  static const IconData userAgent = Remix.tv_line;
 
   /// The chosen option of a list of choices.
   static const IconData choiceOn = Remix.checkbox_circle_fill;
 
   /// An option of a list of choices that is not chosen.
   static const IconData choiceOff = Remix.checkbox_blank_circle_line;
-
-  /// Empty a text field.
-  static const IconData clearText = Remix.close_circle_line;
 
   /// Something failed (a load error, an expired QR code).
   static const IconData failed = Remix.error_warning_line;
@@ -846,9 +774,6 @@ abstract final class AppIcons {
 
   /// Automatic refresh of follows and covers.
   static const IconData settingsRefresh = Remix.refresh_line;
-
-  /// IPTV sources.
-  static const IconData settingsIptv = Remix.tv_line;
 
   /// Video playback.
   static const IconData settingsVideo = Remix.film_line;
@@ -1361,9 +1286,6 @@ abstract final class AppIcons {
 
   /// Twitch's languages.
   static const IconData settingsTwitchLanguages = Remix.twitch_line;
-
-  /// Renew Douyu's cookie (a key: the login, not a refresh, A01.4 c4).
-  static const IconData settingsDouyuRenew = Remix.key_2_line;
 
   /// Refresh follows automatically.
   static const IconData settingsAutoRefresh = Remix.refresh_line;

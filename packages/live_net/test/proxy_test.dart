@@ -51,7 +51,7 @@ void main() {
       const route = HttpProxyRoute('127.0.0.1', 7897);
       const policy = FixedProxyPolicy(perSite: {'twitch': route});
       expect(policy.routeFor('twitch', Uri.parse('https://gql.twitch.tv')), route);
-      expect(policy.routeFor('douyu', Uri.parse('https://www.douyu.com')), const DirectRoute());
+      expect(policy.routeFor('bilibili', Uri.parse('https://live.bilibili.com')), const DirectRoute());
     });
   });
 

@@ -42,8 +42,8 @@ abstract interface class MediaInput {
   /// null for a recipe.
   LivePlayLine? get line;
 
-  /// False once the input closed or its grant ended (a niconico seat, an
-  /// FC2 control): recovery opens the source again instead of reopening
+  /// False once the input closed or its grant ended: recovery opens the
+  /// source again instead of reopening
   /// [uri] (3.x's `activeInputIsUsable`).
   bool get isUsable;
 
@@ -64,8 +64,7 @@ abstract interface class OwnedInput {
   Future<void> close();
 }
 
-/// Opens one kind of recipe for playback (3.x's `BigoPlaybackInput`,
-/// `Fc2PlaybackInput`, `NiconicoPlaybackInput`). Every call acquires its
+/// Opens one kind of recipe for playback. Every call acquires its
 /// own grant; nothing is shared with recording or other players.
 abstract interface class RecipeOpener {
   /// Whether this opener handles [recipe].
@@ -94,11 +93,11 @@ final class MediaOpener {
   /// Proxy routes, for the engine and the relay.
   final ProxyPolicy proxy;
 
-  /// Prefetch live SOOP, Twitch and YouTube HLS through the existing relay.
+  /// Prefetch live Twitch and YouTube HLS through the existing relay.
   /// Recording supplies its own window and disables this playback policy.
   final bool prefetchLiveHls;
 
-  static const _overseasLiveSites = {'soop', 'twitch', 'youtube'};
+  static const _overseasLiveSites = {'twitch', 'youtube'};
   static const _livePrefetch = HlsPrefetchOptions(
     maxSegments: 12,
     maxBytes: 24 << 20,

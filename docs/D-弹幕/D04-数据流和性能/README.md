@@ -49,7 +49,7 @@ ChatList（chat_list.dart）听 ChatFeed：
 | `apps/swipe_world/lib/features/live_play/danmaku/chat_feed.dart`（206） | `ChatLineKind`（`:8`）、`ChatLine`（`:26`，`segments` 缓存 `:69`、`removed`）、`scheduleChatFlushForNextFrame`（`:85`）、`ChatFeed`（`:101`：500 条、`added`、`removals`、`removalsSince` `:135`、`add` `:145`、`retract` `:154`、`removeWhere` `:170`、`flush` `:187`） |
 | `apps/swipe_world/lib/features/live_play/danmaku/chat_list.dart`（1001） | 数据部分：`chatNameContrast`（`:38`）、`contrastRatio`（`:41`）、`chatNameColor`（`:55`）；`_ChatListState`：`_bottomSlack` 24（`:118`）、`_views`（`:127`）、`_shown`、`_following`（`:133`）、换布局保留（`:148`、`:161`，`ChatListMemory`）、`_onLines`（`:231`）、`_hold`（`:318`）、`_follow`（`:326`）、`ListView`（`:434-448`）；`_RoomFacts`（`:499`） |
 | `apps/swipe_world/lib/features/live_play/danmaku/chat_panel.dart`（151） | “弹幕列表”标签的新弹幕数听 `ChatFeed.added`（`:55`、`:93`） |
-| `apps/swipe_world/lib/shared/danmaku/emotes.dart`（161） | `EmoteTable`（`:18`，正则预编一次 `:46`）、`EmoteLibrary`（`:56`，哔哩哔哩、抖音、斗鱼、虎牙、快手的自带表，按需读一次）、`emoteLibraryProvider`（`:108`）、`chatSegments`（`:122`，每条消息每张表只解析一次，`Expando` `:112`） |
+| `apps/swipe_world/lib/shared/danmaku/emotes.dart`（161） | `EmoteTable`（`:18`，正则预编一次 `:46`）、`EmoteLibrary`（`:56`，哔哩哔哩、抖音的自带表，按需读一次）、`emoteLibraryProvider`（`:108`）、`chatSegments`（`:122`，每条消息每张表只解析一次，`Expando:112`） |
 | `apps/swipe_world/lib/shared/record/saved_file.dart` | `SavedFileCheck`（`:12`）：录制面板和录制中心卡片后台查文件（D04.1 c3 起，A07.11 c6 挪到这里） |
 | `apps/swipe_world/test/features/live_play/chat_benchmark_test.dart` | 每秒 200 条的基准（默认 3 秒，`--dart-define=CHAT_BENCH_SECONDS=60` 跑完整 60 秒） |
 
@@ -113,13 +113,13 @@ ChatList（chat_list.dart）听 ChatFeed：
 | 编号 | 任务 | 类型 | 状态 | 日期 | 提交 | 资料 |
 |---|---|---|---|---|---|---|
 | D04.1 | 弹幕性能和可读性：每帧最多刷新一次、聊天列表反转、昵称对比度 | 性能 | 完成 | 2026-10-02 | 463115797 | [设计或说明](D04.1-弹幕性能和可读性/README.md)、[任务书](D04.1-弹幕性能和可读性/brief.md)、[记录](D04.1-弹幕性能和可读性/record.md)、[真机验证](D04.1-弹幕性能和可读性/verify.md) |
-| D04.2 | 弹幕高峰滚动卡顿：大帧解码移出界面线程（B站/斗鱼/抖音/虎牙） | 性能 | 开发中 | — | — | [设计或说明](D04.2-弹幕高峰滚动卡顿/README.md)、[任务书](D04.2-弹幕高峰滚动卡顿/brief.md)、[记录](D04.2-弹幕高峰滚动卡顿/record.md)、[真机验证](D04.2-弹幕高峰滚动卡顿/verify.md) |
-| D04.3 | 抖音虎牙主线程解码 | 性能 | 待真机 | 2026-12-03 | 68c75ff05cfef7ecbed5c1bde98971a46682fcb3 | [设计或说明](D04.3-抖音虎牙主线程解码/README.md)、[任务书](D04.3-抖音虎牙主线程解码/brief.md)、[记录](D04.3-抖音虎牙主线程解码/record.md)、[真机验证](D04.3-抖音虎牙主线程解码/verify.md)、[合并审查](D04.3-抖音虎牙主线程解码/review.md) |
+| D04.2 | 弹幕高峰滚动卡顿：大帧解码移出界面线程（B站/抖音） | 性能 | 开发中 | — | — | [设计或说明](D04.2-弹幕高峰滚动卡顿/README.md)、[任务书](D04.2-弹幕高峰滚动卡顿/brief.md)、[记录](D04.2-弹幕高峰滚动卡顿/record.md)、[真机验证](D04.2-弹幕高峰滚动卡顿/verify.md) |
+| D04.3 | 抖音主线程解码 | 性能 | 待真机 | 2026-12-03 | 68c75ff05cfef7ecbed5c1bde98971a46682fcb3 | [设计或说明](D04.3-抖音主线程解码/README.md)、[任务书](D04.3-抖音主线程解码/brief.md)、[记录](D04.3-抖音主线程解码/record.md)、[真机验证](D04.3-抖音主线程解码/verify.md)、[合并审查](D04.3-抖音主线程解码/review.md) |
 
 ## 还没完成的
 
-- **D04.2 弹幕高峰滚动卡顿：大帧解码移出界面线程（B站/斗鱼/抖音/虎牙）**（开发中，第二档，规模 中）
-  - 阶段：共享帧卸载机制和 B 站接入 → 斗鱼、抖音、虎牙接入 → 竖屏堆叠层缓存和表情正则缓存 → 真机 profile 验证
+- **D04.2 弹幕高峰滚动卡顿：大帧解码移出界面线程（B站/抖音）**（开发中，第二档，规模 中）
+  - 阶段：共享帧卸载机制和 B 站接入 → 抖音接入 → 竖屏堆叠层缓存和表情正则缓存 → 真机 profile 验证
   - 接着做：阶段 1～3 已推送且 CI 全绿（run 42753511666）；下一步按 verify.md 上 K90 做真机验证，再做第 8 节合并审查
   - 分支：ai/D04.2
   - 说明：渲染器不是瓶颈（R01.2 真机 jank 0）；根因是大帧在界面线程同步解码（B 站纯 Dart brotli、抖音 gzip+protobuf 批量）。机制一份放在 DanmakuSocketSession.decodeFrame，四个平台 onData 各包一层；行为不变，不加设置

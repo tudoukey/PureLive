@@ -10,7 +10,6 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:live_core/live_core.dart';
-import 'package:live_iptv/live_iptv.dart';
 import 'package:live_net/live_net.dart';
 import 'package:live_store/live_store.dart';
 import 'package:live_ui/live_ui.dart';
@@ -69,7 +68,7 @@ final class _FakeSite extends LiveSite {
   }
 }
 
-/// Scripted chunks, as a deduplicating adapter (Kilakila) answers them.
+/// Scripted chunks, as a deduplicating adapter answers them.
 final class _ScriptedSource implements RoomSource {
   new(this.chunks);
 
@@ -87,15 +86,15 @@ final class _ScriptedSource implements RoomSource {
 /// A native directory with cursors and a scope note.
 final class _FakeDirectory extends LiveSite implements LiveSiteCursorDirectoryPager, LiveDirectoryNotice {
   @override
-  String get id => SiteIds.bigo;
+  String get id => SiteIds.youtube;
 
   @override
-  String get name => 'Bigo';
+  String get name => 'YouTube';
 
   final List<String?> cursors = [];
 
   @override
-  String get directoryNoticeKey => 'bigo_directory_scope';
+  String get directoryNoticeKey => 'youtube_directory_scope';
 
   @override
   Future<LiveDirectoryPage> getDirectoryPage({int page = 1, LiveArea? category, CancelToken? cancel}) =>
@@ -110,7 +109,7 @@ final class _FakeDirectory extends LiveSite implements LiveSiteCursorDirectoryPa
   }) async {
     cursors.add(cursor);
     return LiveDirectoryPage(
-      rooms: [for (var i = 0; i < 3; i++) _room(SiteIds.bigo, page * 10 + i, heat: i)],
+      rooms: [for (var i = 0; i < 3; i++) _room(SiteIds.youtube, page * 10 + i, heat: i)],
       page: page,
       hasMore: page < 2,
       nextCursor: 'c$page',
@@ -209,19 +208,19 @@ Future<void> _waitForRealImage(WidgetTester tester, bool Function() condition, S
 void main() {
   testWidgets('issue321: popular batch preview snapshots only the active platform without following', (tester) async {
     final services = await _pump(tester, {
-      SiteIds.huya: _FakeSite(SiteIds.huya, [
-        [_room(SiteIds.huya, 21)],
+      SiteIds.missevan: _FakeSite(SiteIds.missevan, [
+        [_room(SiteIds.missevan, 21)],
       ]),
       SiteIds.bilibili: _FakeSite(SiteIds.bilibili, [
         [_room(SiteIds.bilibili, 11)],
       ]),
-    }, prefer: SiteIds.huya);
+    }, prefer: SiteIds.missevan);
     try {
       await tester.tap(find.byKey(const ValueKey('popular-batch-follows')));
       await tester.pumpAndSettle();
       await tester.tap(findWords('选择本页房间'));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('follow-batch-source-pick-huya:21')), findsOneWidget);
+      expect(find.byKey(const ValueKey('follow-batch-source-pick-missevan:21')), findsOneWidget);
       expect(find.byKey(const ValueKey('follow-batch-source-pick-bilibili:11')), findsNothing);
       expect(await tester.runAsync(services.store.follows.all), isEmpty);
       await tester.tap(find.byType(DialogCancelButton));
@@ -261,13 +260,13 @@ void main() {
 
     test('an empty page that says more may follow does not end the list; two in a row do', () async {
       final source = _ScriptedSource([
-        RoomChunk([_room('kilakila', 1), _room('kilakila', 2)], hasMore: true),
+        RoomChunk([_room('missevan', 1), _room('missevan', 2)], hasMore: true),
         // The timeline repeated itself: the adapter dropped every room.
         const RoomChunk([], hasMore: true),
-        RoomChunk([_room('kilakila', 3)], hasMore: true),
+        RoomChunk([_room('missevan', 3)], hasMore: true),
         const RoomChunk([], hasMore: true),
         const RoomChunk([], hasMore: true),
-        RoomChunk([_room('kilakila', 4)], hasMore: true),
+        RoomChunk([_room('missevan', 4)], hasMore: true),
       ]);
       final rooms = feed(source);
       await rooms.ensure(10);
@@ -276,12 +275,12 @@ void main() {
       expect(source.requests, 5);
     });
 
-    test("3.x's window sizes: a short window is the last one; one answer for IPTV and Kuaishou", () async {
-      expect(popularSourceFor(_FakeSite(SiteIds.huya, [])), isA<WindowSource>());
-      expect(popularSourceFor(_FakeSite(SiteIds.kuaishou, [])), isA<SingleSource>());
-      final site = _FakeSite(SiteIds.douyu, [
-        [for (var i = 0; i < 40; i++) _room('douyu', i)],
-        [_room('douyu', 99)],
+    test("3.x's window sizes: a short window is the last one", () async {
+      expect(popularSourceFor(_FakeSite(SiteIds.twitch, [])), isA<WindowSource>());
+      expect(popularSourceFor(_FakeSite(SiteIds.bilibili, [])), isA<PagedSource>());
+      final site = _FakeSite(SiteIds.douyin, [
+        [for (var i = 0; i < 40; i++) _room('douyin', i)],
+        [_room('douyin', 99)],
       ]);
       final rooms = feed(popularSourceFor(site));
       await rooms.ensure(50);
@@ -375,24 +374,24 @@ void main() {
   test('cards: audience as 3.x formats it, restriction marks, hidden when it cannot play here', () async {
     await loadStrings();
     const policy = AudiencePolicy(preferRealOnline: false, realOnlinePlatforms: {});
-    final card = policy.cardOf(_room('huya', 1, heat: 123456, restriction: LiveRestriction.paid));
+    final card = policy.cardOf(_room('missevan', 1, heat: 123456, restriction: LiveRestriction.paid));
     expect(card.audience, const RoomAudience(kind: RoomAudienceKind.popularity, value: '12.3万'));
     expect(card.restrictionLabel, '付费');
-    expect(cannotPlayHere(_room('huya', 1, restriction: LiveRestriction.paid), signedIn: true), isTrue);
-    expect(cannotPlayHere(_room('huya', 1, restriction: LiveRestriction.needsLogin), signedIn: true), isFalse);
-    expect(cannotPlayHere(_room('huya', 1, restriction: LiveRestriction.needsLogin), signedIn: false), isTrue);
+    expect(cannotPlayHere(_room('missevan', 1, restriction: LiveRestriction.paid), signedIn: true), isTrue);
+    expect(cannotPlayHere(_room('missevan', 1, restriction: LiveRestriction.needsLogin), signedIn: true), isFalse);
+    expect(cannotPlayHere(_room('missevan', 1, restriction: LiveRestriction.needsLogin), signedIn: false), isTrue);
     expect(cannotPlayHere(_room('bilibili', 1, status: LiveStatus.carousel), signedIn: false), isTrue);
-    expect(cannotPlayHere(_room('huya', 1), signedIn: false), isFalse);
+    expect(cannotPlayHere(_room('missevan', 1), signedIn: false), isFalse);
     expect(normalizeImageUrl('//i0.hdslb.com/a.jpg'), 'https://i0.hdslb.com/a.jpg');
   });
 
   test("the share code is 3.x's MessagePack map in URL-safe Base64", () {
-    final code = encodeRoomShareCode(LiveRoom(platform: 'douyu', roomId: '9999', title: '标题', nick: 'n'));
+    final code = encodeRoomShareCode(LiveRoom(platform: 'douyin', roomId: '9999', title: '标题', nick: 'n'));
     final bytes = base64Url.decode(base64Url.normalize(code));
     expect(bytes.first, 0x88);
     expect(utf8.decode(bytes, allowMalformed: true), allOf(contains('swipe_world'), contains('9999'), contains('标题')));
     expect(code, isNot(contains('=')));
-    expect(encodeRoomShareCode(LiveRoom(platform: 'douyu', roomId: ' ')), isEmpty);
+    expect(encodeRoomShareCode(LiveRoom(platform: 'douyin', roomId: ' ')), isEmpty);
   });
 
   testWidgets('issue304: rapid A to B to C paints C through the real isolated image transport before A is released', (
@@ -467,20 +466,20 @@ void main() {
       });
       expect(AppImageCache.imageRequestFactory, isNotNull);
       String url(String path) => 'http://127.0.0.1:${server!.port}$path';
-      final a = _FakeSite(SiteIds.huya, [
-        [_room(SiteIds.huya, 1).copyWith(cover: url('/a.png'))],
+      final a = _FakeSite(SiteIds.missevan, [
+        [_room(SiteIds.missevan, 1).copyWith(cover: url('/a.png'))],
       ]);
-      final b = _FakeSite(SiteIds.douyu, [
-        [_room(SiteIds.douyu, 1).copyWith(cover: url('/b.png'))],
+      final b = _FakeSite(SiteIds.twitch, [
+        [_room(SiteIds.twitch, 1).copyWith(cover: url('/b.png'))],
       ]);
       final c = _FakeSite(SiteIds.douyin, [
         [_room(SiteIds.douyin, 1).copyWith(cover: url('/c.png'))],
       ]);
       services = await _pump(
         tester,
-        {SiteIds.huya: a, SiteIds.douyu: b, SiteIds.douyin: c},
-        platforms: [SiteIds.huya, SiteIds.douyu, SiteIds.douyin],
-        prefer: SiteIds.huya,
+        {SiteIds.missevan: a, SiteIds.twitch: b, SiteIds.douyin: c},
+        platforms: [SiteIds.missevan, SiteIds.twitch, SiteIds.douyin],
+        prefer: SiteIds.missevan,
         width: 600,
       );
       await _waitForRealImage(
@@ -490,7 +489,7 @@ void main() {
       );
       final aRequests = requests['/a.png'];
       expect(aGate.isCompleted, isFalse);
-      await tester.runAsync(() => _fastSwitch(tester, '斗鱼', '抖音'));
+      await tester.runAsync(() => _fastSwitch(tester, 'Twitch', '抖音'));
       bool cPaints() {
         final card = find.byWidgetPredicate(
           (widget) =>
@@ -748,98 +747,31 @@ void main() {
     }
   });
 
-  testWidgets('V02.9 (issue #6): the IPTV tab switches between the built-in list and imported ones', (tester) async {
-    tester.view
-      ..physicalSize = const Size(400, 900)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final services = (await tester.runAsync(() async {
-      final services = await testServices();
-      final settings = services.store.settings;
-      await settings.set(Settings.savedMenuIds, ['popular']);
-      await settings.set(Settings.showSplashPage, false);
-      await settings.set(Settings.hotAreasList, [SiteIds.iptv]);
-      final importer = services.iptvImporter!;
-      await importer.importPlaylist(
-        bytes: utf8.encode('#EXTM3U\n#EXTINF:-1,Hot\nhttp://f/hot\n'),
-        format: IptvPlaylistFormat.m3u,
-        name: IptvImporter.hotName,
-        url: IptvImporter.hotPlaylistUrl,
-        isHot: true,
-        force: true,
-      );
-      await importer.importPlaylistText('#EXTM3U\n#EXTINF:-1,Mine\nhttp://f/mine\n', 'cn_all');
-      return services;
-    }))!;
-    final strings = (await tester.runAsync(loadStrings))!;
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [appServicesProvider.overrideWithValue(services)],
-        child: SwipeWorldApp(strings: strings, bundle: FileAssetBundle()),
-      ),
-    );
-    Future<void> settle() async {
-      for (var i = 0; i < 8; i++) {
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
-
-    List<String> titles() => [
-      for (final card in tester.widgetList<LiveRoomCard>(find.byType(LiveRoomCard))) card.data.title,
-    ];
-
-    await settle();
-    final mine = (await tester.runAsync(services.iptvImporter!.library.playlists))!.firstWhere((p) => !p.isHot);
-    expect(find.byKey(const ValueKey('popular-iptv-playlists')), findsOneWidget);
-    expect(find.byKey(const ValueKey('popular-iptv-playlist-${IptvPlaylist.hotId}')), findsOneWidget);
-    expect(find.byKey(ValueKey('popular-iptv-playlist-${mine.id}')), findsOneWidget);
-    expect(titles(), ['Hot'], reason: 'the built-in list by default, as 3.x');
-
-    await tester.tap(find.byKey(ValueKey('popular-iptv-playlist-${mine.id}')));
-    await settle();
-    expect(services.store.settings.get(Settings.iptvPopularPlaylist), mine.id);
-    expect(titles(), ['Mine']);
-    // (Test strings: the built-in chip's English label pushes the other one
-    // past the 400-point screen, so only its state is read.)
-    final hotChip = find.byKey(const ValueKey('popular-iptv-playlist-${IptvPlaylist.hotId}'));
-    expect(tester.widget<AppChip>(hotChip).selected, isFalse);
-
-    // The built-in list deleted on the IPTV page: one list, no chips, and
-    // nothing is downloaded again.
-    await tester.runAsync(() async {
-      final hot = (await services.iptvImporter!.library.playlists()).firstWhere((p) => p.isHot);
-      await services.iptvImporter!.deletePlaylist(hot);
-      await services.store.settings.setAll({Settings.iptvHotRemoved: true, Settings.iptvPopularPlaylist: ''});
-    });
-    await settle();
-    expect(find.byKey(const ValueKey('popular-iptv-playlists')), findsNothing);
-    expect(titles(), ['Mine']);
-    await tester.runAsync(services.close);
-  });
-
   testWidgets('phone: preferred platform first, ranked cards, hidden rooms on request, a card opens its room', (
     tester,
   ) async {
     final bilibili = _FakeSite(SiteIds.bilibili, [
       [_room('bilibili', 1)],
     ]);
-    final huya = _FakeSite(SiteIds.huya, [
+    final missevan = _FakeSite(SiteIds.missevan, [
       [
-        _room('huya', 1, heat: 10),
-        _room('huya', 2, heat: 30000),
-        _room('huya', 3, heat: 5, restriction: LiveRestriction.paid),
+        _room('missevan', 1, heat: 10),
+        _room('missevan', 2, heat: 30000),
+        _room('missevan', 3, heat: 5, restriction: LiveRestriction.paid),
       ],
     ]);
-    final services = await _pump(tester, {SiteIds.bilibili: bilibili, SiteIds.huya: huya}, prefer: SiteIds.huya);
+    final services = await _pump(tester, {
+      SiteIds.bilibili: bilibili,
+      SiteIds.missevan: missevan,
+    }, prefer: SiteIds.missevan);
     // U.4b c1: the platform tabs take the title's place (3.x).
     expect(
       find.descendant(of: find.byType(AppBar), matching: find.byKey(const ValueKey('popular-platform-tabs'))),
       findsOneWidget,
     );
     expect(find.text('哔哩哔哩'), findsOneWidget);
-    expect(find.text('虎牙'), findsOneWidget);
-    expect(huya.requested, [1]);
+    expect(find.text('猫耳 FM'), findsOneWidget);
+    expect(missevan.requested, [1]);
 
     final cards = tester.widgetList<LiveRoomCard>(find.byType(LiveRoomCard)).map((card) => card.data.title).toList();
     expect(cards, ['title 2', 'title 1']);
@@ -955,18 +887,18 @@ void main() {
     final bilibili = _FakeSite(SiteIds.bilibili, [
       [_room('bilibili', 1, heat: 3)],
     ]);
-    final huya = _FakeSite(SiteIds.huya, [
-      [_room('huya', 2, heat: 3)],
+    final missevan = _FakeSite(SiteIds.missevan, [
+      [_room('missevan', 2, heat: 3)],
     ]);
     final services = await _pump(
       tester,
-      {SiteIds.bilibili: bilibili, SiteIds.huya: huya},
-      prefer: SiteIds.huya,
+      {SiteIds.bilibili: bilibili, SiteIds.missevan: missevan},
+      prefer: SiteIds.missevan,
       width: 600,
     );
     // Where the finger goes: the tabs' resting places.
     final rest = {
-      for (final name in ['哔哩哔哩', '虎牙']) name: tester.getCenter(find.text(name)),
+      for (final name in ['哔哩哔哩', '猫耳 FM']) name: tester.getCenter(find.text(name)),
     };
     const delays = [
       Duration.zero,
@@ -976,11 +908,11 @@ void main() {
     ];
     final results = <String>[];
     for (final (index, delay) in delays.indexed) {
-      final target = index.isOdd ? '虎牙' : '哔哩哔哩';
-      final other = target == '虎牙' ? '哔哩哔哩' : '虎牙';
+      final target = index.isOdd ? '猫耳 FM' : '哔哩哔哩';
+      final other = target == '猫耳 FM' ? '哔哩哔哩' : '猫耳 FM';
       // On the other tab, open its room and close it again.
       await _openTab(tester, other);
-      await tester.tap(find.text(other == '虎牙' ? 'title 2' : 'title 1'));
+      await tester.tap(find.text(other == '猫耳 FM' ? 'title 2' : 'title 1'));
       await tester.pumpAndSettle();
       expect(find.byType(LivePlayPage), findsOneWidget);
       AppNavigator.back();
@@ -993,7 +925,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.pump(AppNavigator.openGuard);
       final tabs = tester.widget<TabBar>(find.byType(TabBar)).controller!;
-      results.add('${delay.inMilliseconds}ms ${tabs.index == (target == '虎牙' ? 1 : 0) ? 'switched' : 'missed'}');
+      results.add('${delay.inMilliseconds}ms ${tabs.index == (target == '猫耳 FM' ? 1 : 0) ? 'switched' : 'missed'}');
     }
     // Before the fix: [0ms missed, 60ms missed, 150ms switched, 300ms switched].
     expect(results, ['0ms switched', '60ms switched', '150ms switched', '300ms switched']);
@@ -1001,27 +933,27 @@ void main() {
   });
 
   testWidgets('phone: errors show their state; retry loads; the platform list change keeps the tab', (tester) async {
-    final huya = _FakeSite(SiteIds.huya, [
-      [_room('huya', 1)],
-    ])..error = const NeedsLogin(SiteIds.huya);
-    final douyu = _FakeSite(SiteIds.douyu, [
-      [_room('douyu', 1)],
-    ])..error = const NetworkFailure(SiteIds.douyu);
-    final services = await _pump(tester, {SiteIds.huya: huya, SiteIds.douyu: douyu}, prefer: SiteIds.douyu);
+    final missevan = _FakeSite(SiteIds.missevan, [
+      [_room('missevan', 1)],
+    ])..error = const NeedsLogin(SiteIds.missevan);
+    final douyin = _FakeSite(SiteIds.douyin, [
+      [_room('douyin', 1)],
+    ])..error = const NetworkFailure(SiteIds.douyin);
+    final services = await _pump(tester, {SiteIds.missevan: missevan, SiteIds.douyin: douyin}, prefer: SiteIds.douyin);
     // U.1c c4: "加载失败" with the reason; the raw error behind "详情".
     expect(find.text('加载失败'), findsOneWidget);
     expect(find.byKey(const ValueKey('status-details-button')), findsOneWidget);
-    douyu.error = null;
+    douyin.error = null;
     await tester.tap(find.text('重试'));
     await tester.pumpAndSettle();
     expect(find.text('title 1'), findsOneWidget);
 
-    await _openTab(tester, '虎牙');
+    await _openTab(tester, '猫耳 FM');
     expect(find.text('需要登录账号'), findsOneWidget);
 
-    // Douyu shown; the list loses Huya: Douyu stays.
-    await _openTab(tester, '斗鱼');
-    await tester.runAsync(() => services.store.settings.set(Settings.hotAreasList, [SiteIds.douyu]));
+    // Douyin shown; the list loses Missevan: Douyin stays.
+    await _openTab(tester, '抖音');
+    await tester.runAsync(() => services.store.settings.set(Settings.hotAreasList, [SiteIds.douyin]));
     await tester.pumpAndSettle();
     expect(find.text('title 1'), findsOneWidget);
 
@@ -1036,7 +968,7 @@ void main() {
       [for (var i = 0; i < 30; i++) _room('bilibili', i, heat: 100 - i)],
       [for (var i = 30; i < 40; i++) _room('bilibili', i, heat: 100 - i)],
     ]);
-    final services = await _pump(tester, {SiteIds.bilibili: bilibili, SiteIds.bigo: _FakeDirectory()});
+    final services = await _pump(tester, {SiteIds.bilibili: bilibili, SiteIds.youtube: _FakeDirectory()});
     expect(bilibili.requested, [1]);
     await tester.drag(find.byKey(const ValueKey('popular-grid')), const Offset(0, -20000));
     await tester.pumpAndSettle();
@@ -1051,8 +983,8 @@ void main() {
     expect(find.text('没有更多数据了'), findsOneWidget);
     expect(find.text('title 39'), findsOneWidget);
 
-    await _openTab(tester, 'Bigo Live');
-    expect(find.textContaining('Bigo Live 官网推荐的一部分直播'), findsOneWidget);
+    await _openTab(tester, 'YouTube Live');
+    expect(find.textContaining('支持热门直播、当前直播分区和关键词搜索'), findsOneWidget);
     await tester.runAsync(services.close);
   });
 
@@ -1254,32 +1186,32 @@ void main() {
   });
 
   testWidgets('the card menu: follow, then share copies the code', (tester) async {
-    final huya = _FakeSite(SiteIds.huya, [
-      [_room('huya', 7)],
+    final missevan = _FakeSite(SiteIds.missevan, [
+      [_room('missevan', 7)],
     ]);
     String? copied;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
       if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
       return null;
     });
-    final services = await _pump(tester, {SiteIds.huya: huya});
+    final services = await _pump(tester, {SiteIds.missevan: missevan});
     await tester.longPress(find.text('title 7'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('room-menu')), findsOneWidget);
-    expect(find.text('虎牙 · 房间号 7'), findsOneWidget);
+    expect(find.text('猫耳 FM · 房间号 7'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('room-menu-follow')));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();
-    expect(await tester.runAsync(() => services.store.follows.contains(_room('huya', 7))), isTrue);
+    expect(await tester.runAsync(() => services.store.follows.contains(_room('missevan', 7))), isTrue);
     expect(toasts, contains('已关注 anchor 7'));
 
     await tester.longPress(find.text('title 7'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('room-menu-share')));
     await tester.pumpAndSettle();
-    expect(copied, encodeRoomShareCode(_room('huya', 7)));
+    expect(copied, encodeRoomShareCode(_room('missevan', 7)));
     expect(toasts.last, '已复制到剪贴板');
     await tester.runAsync(services.close);
   });
@@ -1289,10 +1221,13 @@ void main() {
     final bilibili = _FakeSite(SiteIds.bilibili, [
       [_room('bilibili', 1)],
     ]);
-    final huya = _FakeSite(SiteIds.huya, [
-      [_room('huya', 2)],
+    final missevan = _FakeSite(SiteIds.missevan, [
+      [_room('missevan', 2)],
     ]);
-    final services = await _pump(tester, {SiteIds.bilibili: bilibili, SiteIds.huya: huya}, prefer: SiteIds.huya);
+    final services = await _pump(tester, {
+      SiteIds.bilibili: bilibili,
+      SiteIds.missevan: missevan,
+    }, prefer: SiteIds.missevan);
     // The ⌄ sits right of the platform tabs, in the app bar.
     final picker = find.byKey(const ValueKey('popular-all-platforms'));
     expect(find.descendant(of: find.byType(AppBar), matching: picker), findsOneWidget);
@@ -1309,7 +1244,7 @@ void main() {
     expect(find.byKey(const ValueKey('panel-docked')), findsNothing);
     final selected = find.byKey(const ValueKey('popular-platform-selected'));
     expect(
-      find.descendant(of: find.byKey(const ValueKey('popular-platform-huya')), matching: selected),
+      find.descendant(of: find.byKey(const ValueKey('popular-platform-missevan')), matching: selected),
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('popular-platform-settings')), findsOneWidget);
@@ -1362,32 +1297,7 @@ void main() {
   }
 
   group('A09.12 on a 393 phone', () {
-    const ids = [
-      SiteIds.bilibili,
-      SiteIds.douyu,
-      SiteIds.huya,
-      SiteIds.douyin,
-      SiteIds.kuaishou,
-      SiteIds.cc,
-      SiteIds.twitch,
-      SiteIds.soop,
-      SiteIds.yy,
-      SiteIds.acfun,
-      SiteIds.picarto,
-      SiteIds.twitcasting,
-      SiteIds.missevan,
-      SiteIds.inke,
-      SiteIds.kilakila,
-      SiteIds.xiaohongshu,
-      SiteIds.niconico,
-      SiteIds.weibo,
-      SiteIds.showroom,
-      SiteIds.chzzk,
-      SiteIds.kick,
-      SiteIds.liveMe,
-      SiteIds.tiktok,
-      SiteIds.youtube,
-    ];
+    const ids = SiteIds.supported;
     Map<String, LiveSite> sites() => {
       for (final id in ids)
         id: _FakeSite(id, [
@@ -1432,10 +1342,10 @@ void main() {
       expect(tester.getRect(sheet).top, closeTo(852 * (1 - platformPickerOpenHeight), 2));
       final hint = find.byKey(const ValueKey('popular-platform-hint'));
       expect(tester.getSize(hint).height, lessThan(13 * 2));
-      await tester.drag(find.byKey(const ValueKey('popular-platform-douyu')), const Offset(0, -500));
+      await tester.drag(find.byKey(const ValueKey('popular-platform-douyin')), const Offset(0, -500));
       await tester.pumpAndSettle();
       expect(tester.getRect(sheet).top, lessThan(852 * 0.1));
-      await tester.tap(find.byKey(const ValueKey('popular-platform-douyu')));
+      await tester.tap(find.byKey(const ValueKey('popular-platform-douyin')));
       await tester.pumpAndSettle();
       expect(find.byType(BottomSheet), findsNothing);
       await tester.runAsync(services.close);

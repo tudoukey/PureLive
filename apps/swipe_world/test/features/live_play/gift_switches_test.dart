@@ -130,14 +130,7 @@ void main() {
       expect(yuan(LiveGiftUnit.diamond, 28), '2.8 元');
       expect(yuan(LiveGiftUnit.douyinCoin, 100), '10 元');
       expect(yuan(LiveGiftUnit.fen, 1250), '12.5 元');
-      for (final (unit, value) in [
-        (LiveGiftUnit.kicks, 100),
-        (LiveGiftUnit.bits, 500),
-        (LiveGiftUnit.point, 100),
-        (LiveGiftUnit.cheese, 1000),
-        (LiveGiftUnit.starBalloon, 10),
-        (LiveGiftUnit.redBean, 30),
-      ]) {
+      for (final (unit, value) in [(LiveGiftUnit.bits, 500)]) {
         expect(yuan(unit, value), plain(unit, value), reason: '$unit stays');
       }
       expect(yuan(LiveGiftUnit.other, 100), isNull);

@@ -22,7 +22,7 @@ void main() {
             ..headers.add('set-cookie', 'a=1; Path=/')
             ..headers.add('set-cookie', 'b=2; Path=/')
             ..headers.contentType = ContentType('text', 'plain', charset: 'utf-8')
-            ..write('斗鱼 ${request.headers.value('x-probe')}');
+            ..write('直播 ${request.headers.value('x-probe')}');
         case '/form':
           response.write(await utf8.decoder.bind(request).join());
         case '/redirect':
@@ -62,21 +62,26 @@ void main() {
     bool follow = true,
     Duration timeout = const Duration(seconds: 5),
     CancelToken? cancel,
-  }) => LiveRequest(site: 'douyu', url: base.resolve(path), followRedirects: follow, timeout: timeout, cancel: cancel);
+  }) =>
+      LiveRequest(site: 'bilibili', url: base.resolve(path), followRedirects: follow, timeout: timeout, cancel: cancel);
 
   test('returns text, headers with every value, and sends request headers', () async {
     final response = await http.send(
-      LiveRequest(site: 'douyu', url: base.resolve('/text'), headers: const {'X-Probe': 'ok'}),
+      LiveRequest(site: 'bilibili', url: base.resolve('/text'), headers: const {'X-Probe': 'ok'}),
     );
     expect(response.status, 200);
-    expect(response.text, '斗鱼 ok');
+    expect(response.text, '直播 ok');
     expect(response.headers['set-cookie'], ['a=1; Path=/', 'b=2; Path=/']);
     expect(response.header('Content-Type'), startsWith('text/plain'));
   });
 
   test('form bodies are percent-encoded', () async {
     final response = await http.send(
-      LiveRequest.form(site: 'douyu', url: base.resolve('/form'), fields: const {'enc_data': 'a+b/c=', 'rate': '-1'}),
+      LiveRequest.form(
+        site: 'bilibili',
+        url: base.resolve('/form'),
+        fields: const {'enc_data': 'a+b/c=', 'rate': '-1'},
+      ),
     );
     expect(response.text, 'enc_data=a%2Bb%2Fc%3D&rate=-1');
   });
@@ -117,7 +122,7 @@ void main() {
     final port = closed.port;
     await closed.close();
     await expectLater(
-      http.send(LiveRequest(site: 'huya', url: Uri.parse('http://127.0.0.1:$port/'))),
+      http.send(LiveRequest(site: 'twitch', url: Uri.parse('http://127.0.0.1:$port/'))),
       throwsA(isA<TransportFailure>().having((f) => f.reason, 'reason', TransportReason.connect)),
     );
   });
@@ -188,13 +193,13 @@ void main() {
     final url = Uri.parse('http://127.0.0.1:${raw.port}/hls');
     final client = IoLiveHttp();
     addTearDown(client.close);
-    LiveRequest get() => LiveRequest(site: 'yy', url: url, timeout: const Duration(seconds: 5));
+    LiveRequest get() => LiveRequest(site: 'douyin', url: url, timeout: const Duration(seconds: 5));
     expect((await client.send(get())).text, 'ok');
     expect((await client.send(get())).text, 'ok', reason: 'the stale connection was dropped and the GET sent again');
     expect(connections, 2);
     await expectLater(
       client.send(
-        LiveRequest(site: 'yy', url: url, method: 'POST', body: const [1], timeout: const Duration(seconds: 5)),
+        LiveRequest(site: 'douyin', url: url, method: 'POST', body: const [1], timeout: const Duration(seconds: 5)),
       ),
       throwsA(isA<TransportFailure>()),
       reason: 'a POST may have reached the server: not repeated',
@@ -213,7 +218,7 @@ void main() {
     test('a gap between chunks longer than the timeout fails the body stream', () async {
       final url = await stallingServer();
       final response = await http.open(
-        LiveRequest(site: 'douyu', url: url, timeout: const Duration(milliseconds: 300)),
+        LiveRequest(site: 'bilibili', url: url, timeout: const Duration(milliseconds: 300)),
       );
       final received = <String>[];
       await expectLater(
@@ -226,7 +231,7 @@ void main() {
     test('cancelling during the body ends the stream with a cancelled failure', () async {
       final url = await stallingServer();
       final token = CancelToken();
-      final response = await http.open(LiveRequest(site: 'douyu', url: url, cancel: token));
+      final response = await http.open(LiveRequest(site: 'bilibili', url: url, cancel: token));
       final done = response.body.drain<void>();
       token.cancel();
       await expectLater(
@@ -243,8 +248,8 @@ void main() {
     });
 
     test('collect reads the rest; discard closes without reading', () async {
-      expect((await (await http.open(get('/text'))).collect()).text, startsWith('斗鱼'));
-      final stalled = await http.open(LiveRequest(site: 'douyu', url: await stallingServer()));
+      expect((await (await http.open(get('/text'))).collect()).text, startsWith('直播'));
+      final stalled = await http.open(LiveRequest(site: 'bilibili', url: await stallingServer()));
       await stalled.discard().timeout(const Duration(seconds: 1));
     });
   });

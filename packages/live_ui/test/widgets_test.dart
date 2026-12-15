@@ -54,9 +54,9 @@ void main() {
       for (final id in PlatformLogos.ids) {
         expect(File(PlatformLogos.assetFor(id)).existsSync(), isTrue, reason: id);
       }
-      expect(PlatformLogos.ids, hasLength(35));
-      expect(PlatformLogos.assetFor(' DouYu '), 'assets/platforms/douyu.png');
-      expect(PlatformLogos.assetFor('kick'), 'assets/platforms/kick.png');
+      expect(PlatformLogos.ids, hasLength(5));
+      expect(PlatformLogos.assetFor(' Bilibili '), 'assets/platforms/bilibili.png');
+      expect(PlatformLogos.assetFor('unknown-platform'), PlatformLogos.fallback);
       expect(PlatformLogos.assetFor('huajiao'), PlatformLogos.fallback);
       expect(File(PlatformLogos.fallback).existsSync(), isTrue);
     });
@@ -66,7 +66,7 @@ void main() {
       for (final MapEntry(key: id, value: argb) in PlatformLogos.colors.entries) {
         expect(argb >> 24, 0xFF, reason: id);
       }
-      expect(PlatformLogos.colorOf(' Kick '), 0xFF53FC18);
+      expect(PlatformLogos.colorOf('unknown-platform'), isNull);
       expect(PlatformLogos.colorOf('huajiao'), isNull);
     });
 
@@ -178,7 +178,7 @@ void main() {
   });
 
   testWidgets('EmoteText shows a bundled picture first; a missing one falls back to the code', (tester) async {
-    final bundled = ChatEmoteSegment(url: '', alt: '[x]', asset: PlatformLogos.assetFor('douyu'));
+    final bundled = ChatEmoteSegment(url: '', alt: '[x]', asset: PlatformLogos.assetFor('bilibili'));
     await tester.pumpWidget(_app(EmoteText([const ChatTextSegment('a'), bundled])));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pump();
@@ -192,7 +192,7 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pump();
     expect(find.text('[y]'), findsOneWidget);
-    expect(bundled, ChatEmoteSegment(url: '', alt: '[x]', asset: PlatformLogos.assetFor('douyu')));
+    expect(bundled, ChatEmoteSegment(url: '', alt: '[x]', asset: PlatformLogos.assetFor('bilibili')));
     expect(bundled, isNot(const ChatEmoteSegment(url: '', alt: '[x]')));
   });
 

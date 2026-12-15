@@ -39,7 +39,7 @@ extension _RoomDanmakuOps on LiveRoomController {
     final revision = ++_danmakuRenewRevision;
     final broadcast = _room.broadcastId;
     bool current() => _current(epoch) && revision == _danmakuRenewRevision && _room.broadcastId == broadcast;
-    if (danmakuSupported && site.id != SiteIds.iptv) {
+    if (danmakuSupported) {
       try {
         final fetched = site is LiveSiteSelectedRoomResolver
             ? await (site as LiveSiteSelectedRoomResolver).getSelectedRoomDetail(_room)
@@ -56,7 +56,6 @@ extension _RoomDanmakuOps on LiveRoomController {
   }
 
   /// Explains a platform-confirmed cookie refusal after guest recovery.
-  /// Kuaishou keeps the stored cookie; it does not prove the login expired.
   void _onCookieRefused() {
     if (!_disposed) {
       toast?.call(cookieRecoveryMessage(site.id));
@@ -115,7 +114,7 @@ extension _RoomDanmakuOps on LiveRoomController {
 
   /// The room has a stream, or is on air and only its stream is withheld
   /// (U.2g c11), and the platform gave danmaku arguments: its danmaku
-  /// connects. A room without arguments (an AcFun paid show) stays idle
+  /// connects. A room without arguments stays idle
   /// instead of failing the connection (E05.4), as multi-view does.
   bool get _danmakuStage =>
       (_stage == RoomStage.playing || (_stage == RoomStage.unplayable && _room.isLiveNow)) && _room.danmakuData != null;
@@ -127,7 +126,7 @@ extension _RoomDanmakuOps on LiveRoomController {
       _setChat(_archive?.supportsDanmaku == true ? ChatConnection.connected : ChatConnection.unsupported);
       return;
     }
-    if (!_danmakuStage || !_wantsDanmaku || site.id == SiteIds.iptv) {
+    if (!_danmakuStage || !_wantsDanmaku) {
       _setChat(ChatConnection.idle);
       await danmaku.close();
       return;
@@ -344,17 +343,7 @@ extension _RoomDanmakuOps on LiveRoomController {
 
   /// An audience figure from the danmaku (3.x `updateRuntimeAudience`).
   void _applyAudience(Object? data) {
-    if (data is LiveVipCount) {
-      if (_room.platform == SiteIds.douyu &&
-          _room.isLiveNow &&
-          _danmakuStage &&
-          data.value >= 0 &&
-          _vipCount != data.value) {
-        _vipCount = data.value;
-        _notify();
-      }
-      return;
-    }
+    if (data is LiveVipCount) return;
     final update = switch (data) {
       final LiveAudienceUpdate update => update,
       final num value => LiveAudienceUpdate(

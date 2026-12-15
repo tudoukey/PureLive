@@ -111,41 +111,16 @@ final class PagedSource implements RoomSource {
   RoomSource restart() => PagedSource(site, size: size);
 }
 
-/// One answer holds everything (3.x `PopularServerAllController` for
-/// Kuaishou, `PopularLocalReactiveController` for IPTV).
-final class SingleSource implements RoomSource {
-  /// Creates the source over [site].
-  new(this.site);
-
-  /// The platform.
-  final LiveSite site;
-
-  @override
-  Future<RoomChunk> next(CancelToken cancel) async =>
-      RoomChunk(await site.getRecommendRooms(pageSize: 1000), hasMore: false);
-
-  @override
-  RoomSource restart() => SingleSource(site);
-}
-
 /// The server window sizes 3.x tuned per platform (`PopularController`).
 const Map<String, int> popularWindowSizes = {
-  SiteIds.douyu: 40,
-  SiteIds.huya: 120,
-  SiteIds.soop: 60,
-  // One top window filtered before slicing: remote pages skip cards.
-  SiteIds.twitcasting: 60,
   // The first large page needs no browser integrity; later cursors can.
   SiteIds.twitch: 100,
-  // Heat ordered: a larger window lets real-online mode rank properly.
-  SiteIds.cc: 100,
   SiteIds.douyin: 20,
 };
 
 /// The source of [site]'s recommendations (3.x's choice per platform).
 RoomSource popularSourceFor(LiveSite site) {
   if (site is LiveSiteDirectoryPager) return DirectorySource(site as LiveSiteDirectoryPager);
-  if (site.id == SiteIds.iptv || site.id == SiteIds.kuaishou) return SingleSource(site);
   final window = popularWindowSizes[site.id];
   return window == null ? PagedSource(site) : WindowSource(site, window);
 }
@@ -157,25 +132,12 @@ typedef RoomBatch = ({List<LiveRoom> rooms, bool hasMore, String? nextCursor});
 /// Loads page [page] (from 1) after [cursor].
 typedef RoomPageLoader = Future<RoomBatch> Function(int page, String? cursor, CancelToken cancel);
 
-/// How many rooms to ask a page-numbered platform for: SOOP and TwitCasting
-/// take 60 (SOOP's maximum; TwitCasting's whole window), the rest the
-/// adapters' default 30 (platforms with a fixed page size ignore it).
-int areaRoomPageSize(String platform) => switch (platform) {
-  SiteIds.soop || SiteIds.twitcasting => 60,
-  _ => 30,
-};
-
 /// How [site] pages the rooms of [area] (3.x `AreaRoomsBinding.createController`,
 /// simplified to one rule per kind of platform):
-/// - platforms with native directory pages (including CC's category pager
-///   and cursor platforms such as AcFun, CHZZK, 17LIVE) page natively and
+/// - platforms with native directory pages page natively and
 ///   say whether there is more;
 /// - the others are asked page by page and end at a page with nothing new.
-///
-/// 3.x cut some platforms' pages into fixed slices, which hid rooms: Douyu
-/// returns 120 a page and 3.x showed 40 (upgrade A-1), SOOP asked 30 a
-/// page but sliced as if 60 (A-4), Kuaishou took page 1 only and paged it
-/// locally (A-2). Every page is now shown whole.
+/// Every page is shown whole.
 RoomPageLoader areaRoomLoader(LiveSite site, LiveArea area) {
   final directory = switch (site) {
     final LiveSiteDirectoryPager pager => pager,
@@ -202,9 +164,8 @@ RoomPageLoader areaRoomLoader(LiveSite site, LiveArea area) {
       return (rooms: answer.rooms, hasMore: answer.hasMore, nextCursor: answer.nextCursor);
     };
   }
-  final pageSize = areaRoomPageSize(site.id);
   return (page, cursor, cancel) async {
-    final rooms = await site.getCategoryRooms(area, page: page, pageSize: pageSize);
+    final rooms = await site.getCategoryRooms(area, page: page);
     return (rooms: rooms, hasMore: rooms.isNotEmpty, nextCursor: null);
   };
 }
@@ -469,7 +430,7 @@ final class RoomFeed extends ChangeNotifier {
   /// Fetches chunks from [source] into [into] until [count] rooms are
   /// visible; answers whether more may follow. Two chunks in a row without a
   /// new room end the list (3.x); an empty chunk that says more may follow
-  /// (Kilakila drops repeated timeline pages) counts as one of them, and the
+  /// counts as one of them, and the
   /// platform's own `hasMore: false` ends it at once.
   Future<bool> _collect(
     RoomSource source,

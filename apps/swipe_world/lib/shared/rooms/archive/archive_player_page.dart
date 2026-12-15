@@ -12,7 +12,6 @@ class ArchivePlayerPage extends StatelessWidget {
   /// Public metadata only; platform controllers resolve media independently.
   const new({
     required this.videoId,
-    this.archiveVideo,
     this.recording,
     this.bilibiliVideo,
     this.recordings = const [],
@@ -27,9 +26,6 @@ class ArchivePlayerPage extends StatelessWidget {
 
   /// Explicit selection for ordinary public-video types.
   final ArchiveRecording? recording;
-
-  /// Huya metadata, when selected.
-  final HuyaArchiveVideo? archiveVideo;
 
   /// Bilibili archive, when selected.
   final VodArchive? bilibiliVideo;
@@ -48,32 +44,15 @@ class ArchivePlayerPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final id = videoId.trim();
-    final video = bilibiliVideo ?? archiveVideo ?? DouyuVodVideo(id: id, title: i18n('replay_title'));
     final selected =
         recording ??
         recordings.where((r) => r.id == id).firstOrNull ??
         ArchiveRecording(
-          video,
-          title: video is VodArchive
-              ? video.title
-              : video is HuyaArchiveVideo
-              ? video.title
-              : (video as DouyuVodVideo).title,
-          cover: video is VodArchive
-              ? video.cover
-              : video is HuyaArchiveVideo
-              ? video.cover
-              : (video as DouyuVodVideo).cover,
-          date: video is VodArchive
-              ? video.publishedAt
-              : video is HuyaArchiveVideo
-              ? DateTime.tryParse(video.date)
-              : (video as DouyuVodVideo).publishedAt,
-          duration: video is VodArchive
-              ? video.duration
-              : video is HuyaArchiveVideo
-              ? video.duration
-              : (video as DouyuVodVideo).duration,
+          bilibiliVideo ?? id,
+          title: bilibiliVideo?.title ?? i18n('replay_title'),
+          cover: bilibiliVideo?.cover ?? '',
+          date: bilibiliVideo?.publishedAt,
+          duration: bilibiliVideo?.duration ?? Duration.zero,
         );
     return LivePlayPage(
       route: RouteArgs(

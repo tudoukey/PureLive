@@ -253,8 +253,7 @@ abstract final class LiveSemanticColors {
   static Color warningContainer(Brightness brightness) =>
       brightness == Brightness.dark ? warningContainerDark : warningContainerLight;
 
-  /// A warm container next to the theme's primary container (IPTV guides
-  /// beside playlists, docs/A-界面设计/A13-网络电视和多画面界面/A13.1-网络电视管理), light themes.
+  /// A warm container next to the theme's primary container, light themes.
   static const Color warmContainerLight = Color(0xFFFFDDB8);
 
   /// Text and icons on [warmContainerLight].

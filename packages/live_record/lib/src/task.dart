@@ -629,8 +629,8 @@ bool? _nullableBool(Object? value) => value == null ? null : _bool(value);
 DateTime? _date(Object? value) => DateTime.tryParse(value?.toString() ?? '');
 
 AudienceMetricType _defaultAudience(String platform) => switch (platform) {
-  'bilibili' || 'douyu' || 'huya' || 'cc' || 'yy' => AudienceMetricType.popularity,
-  'kuaishou' || 'twitch' || 'soop' => AudienceMetricType.onlineViewers,
+  'bilibili' || 'missevan' => AudienceMetricType.popularity,
+  'twitch' => AudienceMetricType.onlineViewers,
   'douyin' => AudienceMetricType.totalViewers,
   _ => AudienceMetricType.unknown,
 };

@@ -45,7 +45,7 @@
 | F-WIN-09 | 控制栏音量（悬停出滑块、一键静音） | `lib/features/live_play/player/bar_parts.dart:150` `VolumeSlider` | 同上 |
 | F-WIN-10 | Windows 动态刷新率信息 | `flutter_window.cpp:40-53` | 同上 |
 | F-WIN-11 | RTX 超分 | `settings_catalog.dart:1274`、`mpv_options.dart:154` | 同上 |
-| F-WIN-12 | Kick 的 WinHTTP 通道 | **没有**：`lib/app/bootstrap.dart:160` 只在 Android 建原生 HTTP 通道，Windows 上 Kick 不可用（E03.16“仅 Android”） | 缺 |
+| F-WIN-12 | 的 WinHTTP 通道 | **没有**：`lib/app/bootstrap.dart:160` 只在 Android 建原生 HTTP 通道，Windows 上 不可用（“仅 Android”） | 缺 |
 | F-WIN-13 | 悬停显示控制层、右键菜单 | `player_view.dart:799`、各处 `onSecondaryTap` | 有代码 |
 | F-WIN-14 | 退出前写盘（3.x `didRequestAppExit`） | 没有 `didRequestAppExit`；4.x 的存储是 SQLite，每次写入即提交，`exit()` 只存窗口几何、停录制 | 要核对进行中的写入 |
 
@@ -89,7 +89,6 @@
 |---|---|---|---|
 | 4.x 从没在 Windows 上构建、运行过 | — | 所有 Windows 代码都没验证；可能连编译都过不了（插件的 Windows 部分、FFmpeg 包、libmpv） | X01.3 第 1 阶段 |
 | 直播间普通状态下按 Esc 不离开（3.x 会离开） | `lib/features/live_play/live_play_page.dart:662-673` 的 `_back()` 没有这一支 | 和 3.x 不一致，疑似回归 | X01.1 |
-| Kick 在 Windows 上没有原生 HTTP 通道 | `lib/app/bootstrap.dart:160` | Windows 上 Kick 不可用（UPGRADES X-1 余项） | X01.2 |
 | 本地互动的礼物和徽章 emoji 用 COLRv1 字体，Windows 10 的 DirectWrite 可能画成空白 | `lib/features/live_play/local_interaction/local_interaction_scope.dart:58` | Windows 10 上礼物图案看不见 | A08 的已知问题，在 X01.2 里验证，不行就让 Windows 用系统 emoji |
 | 退出时没有等进行中的数据库写入（3.x 有 `didRequestAppExit` 写盘） | `lib/app/desktop/desktop_window.dart:406-419` | 极端情况下最后一次写入可能丢（SQLite 有事务，不会写坏） | X01.2（F-WIN-14） |
 | `Runner.rc` 的版权写 2025、公司写 `com.tudoukey` | `windows/runner/Runner.rc:92-98` | 文件属性里的信息不准 | X01.3（安装包的发布者信息一起定） |
@@ -109,7 +108,7 @@
 
 1. X01.3 第 1 阶段：在 Windows 上构建运行（4.1 的前提）。
 2. X01.1：键鼠逐项核对（第 1、2 阶段现在就能在 WSL 做：列清单、写测试、修 Esc）。
-3. X01.2：14 项专属功能逐项在 Windows 上验证、补缺（Kick 的 WinHTTP、退出写盘、Windows 10 的 emoji）。
+3. X01.2：14 项专属功能逐项在 Windows 上验证、补缺。
 4. X01.3 其余阶段：安装包（Inno Setup / MSIX / 便携 ZIP 选哪些）、应用内更新、签名、发布 4.1。
 
 <!-- docs:生成开始（下面由 tools/docs/docs.py 根据 docs/tasks.toml 生成，不要手改） -->

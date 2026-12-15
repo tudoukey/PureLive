@@ -19,7 +19,6 @@ ALLOWED = {
     'packages/live_net': set(),
     'packages/live_core': {'live_net'},
     'packages/live_danmaku': {'live_core', 'live_net'},
-    'packages/live_iptv': {'live_core', 'live_net'},
     'packages/live_media': {'live_core', 'live_net'},
     'packages/live_player': {'live_media', 'live_core', 'live_net'},
     'packages/live_record': {'live_media', 'live_core', 'live_net'},
@@ -35,14 +34,10 @@ ALLOWED = {
     'packages/vod_hongguo': set(),
     # Bilibili VOD gateway client (stage 3): standalone, no live_* deps.
     'packages/vod_bilibili': set(),
-    # Film VOD clients (stage 5): standalone, no live_* deps.
-    'packages/vod_renren': set(),
+    # TVBox VOD client (stage 5): standalone, no live_* deps.
     'packages/vod_tvbox': set(),
-    'packages/vod_dongpian': set(),
-    # Fanqie novel reader client (stage 6): standalone, no live_* deps.
-    'packages/read_fanqie': set(),
     'apps/swipe_world': {
-        'live_ui', 'live_media', 'live_player', 'live_record', 'live_danmaku', 'live_iptv', 'live_store', 'live_core',
+        'live_ui', 'live_media', 'live_player', 'live_record', 'live_danmaku', 'live_store', 'live_core',
         'live_net', 'live_cast', 'live_vod', 'live_download',
     },
     # Platform probe and patrol (E07.1): adapters, transport and danmaku only.
@@ -52,12 +47,10 @@ ALLOWED = {
 
 # Must run under plain `dart test` and be callable from live_cli.
 PURE_DART = {
-    'packages/live_net', 'packages/live_core', 'packages/live_danmaku', 'packages/live_iptv', 'packages/live_media',
+    'packages/live_net', 'packages/live_core', 'packages/live_danmaku', 'packages/live_media',
     'packages/live_record', 'packages/live_cast', 'packages/live_store', 'packages/live_vod', 'packages/live_download',
     'packages/vod_douyin',
-    'packages/vod_hongguo', 'packages/vod_bilibili', 'packages/vod_renren', 'packages/vod_tvbox',
-    'packages/vod_dongpian',
-    'packages/read_fanqie',
+    'packages/vod_hongguo', 'packages/vod_bilibili', 'packages/vod_tvbox',
     'tools/live_cli',
     'tools/check_latest',
 }

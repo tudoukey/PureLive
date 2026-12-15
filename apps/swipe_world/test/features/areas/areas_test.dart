@@ -74,10 +74,10 @@ final class _DirectorySite extends LiveSite implements LiveSiteCursorDirectoryPa
   final List<String?> cursors;
 
   @override
-  String get id => 'acfun';
+  String get id => 'missevan';
 
   @override
-  String get name => 'AcFun';
+  String get name => 'Missevan';
 
   @override
   Future<LiveDirectoryPage> getDirectoryPage({int page = 1, LiveArea? category, CancelToken? cancel}) =>
@@ -90,7 +90,7 @@ final class _DirectorySite extends LiveSite implements LiveSiteCursorDirectoryPa
     LiveArea? category,
     CancelToken? cancel,
   }) async =>
-      LiveDirectoryPage(rooms: [_room('acfun', 'c$page')], page: page, hasMore: true, nextCursor: cursors[page - 1]);
+      LiveDirectoryPage(rooms: [_room('missevan', 'c$page')], page: page, hasMore: true, nextCursor: cursors[page - 1]);
 }
 
 Future<AppServices> _services(Map<String, LiveSite> sites) async {
@@ -113,7 +113,7 @@ Future<AppServices> _services(Map<String, LiveSite> sites) async {
 Future<AppServices> _pumpApp(
   WidgetTester tester,
   Map<String, LiveSite> sites, {
-  String preferred = 'huya',
+  String preferred = 'missevan',
   List<String> menus = const ['areas'],
   NetworkProbe? probe,
   Size size = const Size(400, 900),
@@ -130,7 +130,7 @@ Future<AppServices> _pumpApp(
     final services = await _services(sites);
     await services.store.settings.set(Settings.savedMenuIds, menus);
     await services.store.settings.set(Settings.liquidGlass, glass);
-    await services.store.settings.set(Settings.hotAreasList, ['douyu', 'huya']);
+    await services.store.settings.set(Settings.hotAreasList, ['douyin', 'missevan']);
     await services.store.settings.set(Settings.preferPlatform, preferred);
     // The test device is English; the texts below are the Chinese ones.
     await services.store.settings.set(Settings.language, '简体中文');
@@ -163,12 +163,12 @@ void main() {
   for (final glass in [true, false]) {
     for (final size in [const Size(400, 900), const Size(540, 400)]) {
       testWidgets('issue 130: followed areas stays above navigation at $size (glass=$glass)', (tester) async {
-        final site = _FakeSite('huya', '虎牙', [
-          LiveCategory(id: 'all', name: '全部', children: [for (var i = 0; i < 60; i++) _area('huya', '$i', '分区$i')]),
+        final site = _FakeSite('missevan', '猫耳FM', [
+          LiveCategory(id: 'all', name: '全部', children: [for (var i = 0; i < 60; i++) _area('missevan', '$i', '分区$i')]),
         ]);
         final services = await _pumpApp(
           tester,
-          {'huya': site},
+          {'missevan': site},
           menus: ['areas', 'popular'],
           size: size,
           glass: glass,
@@ -191,33 +191,33 @@ void main() {
     }
   }
 
-  testWidgets('issue #73: areas opens IPTV channels and uses the shared platform picker', (tester) async {
+  testWidgets('issue #73: areas opens channels and uses the shared platform picker', (tester) async {
     final site = _FakeSite(
-      SiteIds.iptv,
-      '网络',
+      SiteIds.missevan,
+      '猫耳FM',
       [],
       pages: {
-        1: [_room(SiteIds.iptv, 'cctv')],
+        1: [_room(SiteIds.missevan, 'cctv')],
       },
     );
-    final services = await _pumpApp(tester, {SiteIds.iptv: site}, preferred: SiteIds.iptv);
-    await tester.runAsync(() => services.store.settings.set(Settings.hotAreasList, [SiteIds.iptv]));
+    final services = await _pumpApp(tester, {SiteIds.missevan: site});
+    await tester.runAsync(() => services.store.settings.set(Settings.hotAreasList, [SiteIds.missevan]));
     await _settle(tester);
     expect(find.text('标题cctv'), findsOneWidget);
     expect(find.byKey(const ValueKey('areas-all-platforms')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('areas-all-platforms')));
     await _settle(tester);
-    expect(find.byKey(const ValueKey('popular-platform-iptv')), findsOneWidget);
-    expect(site.categoryCalls, 0, reason: 'IPTV uses playlist rooms rather than an empty categories API');
+    expect(find.byKey(const ValueKey('popular-platform-missevan')), findsOneWidget);
+    expect(site.categoryCalls, 0, reason: 'the picker does not ask for categories again');
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.runAsync(services.close);
   });
 
   testWidgets('issue 63: platform tabs show the existing platform logo with their name', (tester) async {
-    final services = await _pumpApp(tester, {'huya': _FakeSite('huya', '虎牙', const [])});
+    final services = await _pumpApp(tester, {'missevan': _FakeSite('missevan', '猫耳FM', const [])});
     final tabs = find.byKey(const ValueKey('areas-platform-tabs'));
     expect(find.descendant(of: tabs, matching: find.byType(PlatformLogo)), findsOneWidget);
-    expect(find.descendant(of: tabs, matching: find.text('虎牙')), findsOneWidget);
+    expect(find.descendant(of: tabs, matching: find.text('猫耳FM')), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.runAsync(services.close);
   });
@@ -228,14 +228,14 @@ void main() {
   });
 
   group('I03.2 browsing lists', () {
-    _FakeSite huyaWithRooms() => _FakeSite(
-      'huya',
-      '虎牙直播',
+    _FakeSite missevanWithRooms() => _FakeSite(
+      'missevan',
+      '猫耳FM直播',
       [
-        LiveCategory(id: 'net', name: '网游', children: [_area('huya', '1', '英雄联盟')]),
+        LiveCategory(id: 'net', name: '网游', children: [_area('missevan', '1', '英雄联盟')]),
       ],
       pages: {
-        1: [_room('huya', '11'), _room('huya', '12', restriction: LiveRestriction.password)],
+        1: [_room('missevan', '11'), _room('missevan', '12', restriction: LiveRestriction.password)],
       },
     );
 
@@ -247,7 +247,7 @@ void main() {
 
     testWidgets("c1: an area's rooms check the network: offline says so, mobile data shows the notice", (tester) async {
       var kind = NetworkKind.mobile;
-      final services = await _pumpApp(tester, {'huya': huyaWithRooms()}, probe: () async => kind);
+      final services = await _pumpApp(tester, {'missevan': missevanWithRooms()}, probe: () async => kind);
       await tester.tap(find.text('英雄联盟'));
       await _settle(tester);
       expect(find.text('标题11'), findsOneWidget);
@@ -265,20 +265,20 @@ void main() {
     });
 
     testWidgets('c1: the areas say the network is down when offline', (tester) async {
-      final huya = huyaWithRooms();
-      final services = await _pumpApp(tester, {'huya': huya}, probe: () async => NetworkKind.none);
+      final missevan = missevanWithRooms();
+      final services = await _pumpApp(tester, {'missevan': missevan}, probe: () async => NetworkKind.none);
       expect(find.text('没有网络连接'), findsOneWidget);
-      expect(huya.categoryCalls, 0, reason: 'nothing asked offline');
+      expect(missevan.categoryCalls, 0, reason: 'nothing asked offline');
       await tester.runAsync(services.close);
     });
 
     testWidgets('c2: back on the areas tab the catalogues show at once, without asking again', (tester) async {
-      final huya = huyaWithRooms();
-      final services = await _pumpApp(tester, {'huya': huya}, menus: ['popular', 'areas']);
+      final missevan = missevanWithRooms();
+      final services = await _pumpApp(tester, {'missevan': missevan}, menus: ['popular', 'areas']);
       await tester.tap(find.byKey(const ValueKey('home-nav-areas')));
       await _settle(tester);
       expect(find.text('英雄联盟'), findsOneWidget);
-      final calls = huya.categoryCalls;
+      final calls = missevan.categoryCalls;
       expect(calls, greaterThan(0));
       await tester.tap(find.byKey(const ValueKey('home-nav-popular')));
       await _settle(tester);
@@ -287,7 +287,7 @@ void main() {
       await tester.pump();
       expect(find.text('英雄联盟'), findsOneWidget, reason: 'no skeleton on the way back');
       await _settle(tester);
-      expect(huya.categoryCalls, calls);
+      expect(missevan.categoryCalls, calls);
       await tester.runAsync(services.close);
     });
 
@@ -300,7 +300,7 @@ void main() {
         LiveCategory(
           id: 'c',
           name: 'c',
-          children: const [LiveArea(platform: 'douyu', areaId: '1', areaName: '英雄联盟', areaPic: 'https://a/lol.png')],
+          children: const [LiveArea(platform: 'douyin', areaId: '1', areaName: '英雄联盟', areaPic: 'https://a/lol.png')],
         ),
       ]);
       final saved = (await store.meta.get(AreaPictures.metaKey))!;
@@ -311,17 +311,17 @@ void main() {
     testWidgets('A11.6: back from an area and from a room, and back on the tab, each list is where it was', (
       tester,
     ) async {
-      final huya = _FakeSite(
-        'huya',
-        '虎牙直播',
+      final missevan = _FakeSite(
+        'missevan',
+        '猫耳FM直播',
         [
-          LiveCategory(id: 'net', name: '网游', children: [for (var i = 0; i < 60; i++) _area('huya', '$i', '分区$i')]),
+          LiveCategory(id: 'net', name: '网游', children: [for (var i = 0; i < 60; i++) _area('missevan', '$i', '分区$i')]),
         ],
         pages: {
-          1: [for (var i = 0; i < 40; i++) _room('huya', '${100 + i}')],
+          1: [for (var i = 0; i < 40; i++) _room('missevan', '${100 + i}')],
         },
       );
-      final services = await _pumpApp(tester, {'huya': huya}, menus: ['areas', 'popular']);
+      final services = await _pumpApp(tester, {'missevan': missevan}, menus: ['areas', 'popular']);
       final areas = find.byKey(const ValueKey('area-grid'));
       final before = await scrollDown(tester, areas, 400);
 
@@ -348,7 +348,7 @@ void main() {
     });
 
     testWidgets('c4: an open area page follows "显示不能播放的直播"', (tester) async {
-      final services = await _pumpApp(tester, {'huya': huyaWithRooms()});
+      final services = await _pumpApp(tester, {'missevan': missevanWithRooms()});
       await tester.tap(find.text('英雄联盟'));
       await _settle(tester);
       expect(find.text('标题12'), findsNothing);
@@ -365,7 +365,7 @@ void main() {
 
   group('areas', () {
     test('the filter matches every word in the name, short name or category', () {
-      final areas = [_area('huya', '1', '英雄联盟', typeName: '网游'), _area('huya', '2', '原神', typeName: '单机')];
+      final areas = [_area('missevan', '1', '英雄联盟', typeName: '网游'), _area('missevan', '2', '原神', typeName: '单机')];
       expect(filterAreas(areas, '英雄').single.areaId, '1');
       expect(filterAreas(areas, '单机 原').single.areaId, '2');
       expect(filterAreas(areas, '  '), hasLength(2));
@@ -379,8 +379,8 @@ void main() {
           id: 'c',
           name: 'c',
           children: const [
-            LiveArea(platform: 'douyu', areaId: '1', areaName: '英雄联盟', areaPic: 'https://a/lol.png'),
-            LiveArea(platform: 'douyu', areaId: '2', areaName: '原神', areaPic: 'https://a/ys.png'),
+            LiveArea(platform: 'douyin', areaId: '1', areaName: '英雄联盟', areaPic: 'https://a/lol.png'),
+            LiveArea(platform: 'douyin', areaId: '2', areaName: '原神', areaPic: 'https://a/ys.png'),
             LiveArea(
               platform: 'missevan',
               areaId: '3',
@@ -406,10 +406,10 @@ void main() {
     test('a refresh keeps the selected category by id and the old areas when it fails', () async {
       var fail = false;
       var categories = [
-        LiveCategory(id: 'a', name: 'A', children: [_area('huya', '1', 'one')]),
-        LiveCategory(id: 'b', name: 'B', children: [_area('huya', '2', 'two')]),
+        LiveCategory(id: 'a', name: 'A', children: [_area('missevan', '1', 'one')]),
+        LiveCategory(id: 'b', name: 'B', children: [_area('missevan', '2', 'two')]),
       ];
-      final site = _CallbackSite(() => fail ? throw const RateLimited('huya') : categories);
+      final site = _CallbackSite(() => fail ? throw const RateLimited('missevan') : categories);
       final catalog = AreaCatalog(site);
       await catalog.ensureLoaded();
       catalog.select(1);
@@ -425,19 +425,19 @@ void main() {
     testWidgets('platform tabs from the list, preferred first; category tabs, the area menu, followed areas', (
       tester,
     ) async {
-      final huya = _FakeSite('huya', '虎牙直播', [
-        LiveCategory(id: 'net', name: '网游', children: [_area('huya', '1', '英雄联盟'), _area('huya', '2', '原神')]),
-        LiveCategory(id: 'pc', name: '单机', children: [_area('huya', '3', '只狼')]),
+      final missevan = _FakeSite('missevan', '猫耳FM直播', [
+        LiveCategory(id: 'net', name: '网游', children: [_area('missevan', '1', '英雄联盟'), _area('missevan', '2', '原神')]),
+        LiveCategory(id: 'pc', name: '单机', children: [_area('missevan', '3', '只狼')]),
       ]);
-      final douyu = _FakeSite('douyu', '斗鱼直播', [
-        LiveCategory(id: 'x', name: '娱乐', children: [_area('douyu', '9', '颜值')]),
+      final douyin = _FakeSite('douyin', '抖音直播', [
+        LiveCategory(id: 'x', name: '娱乐', children: [_area('douyin', '9', '颜值')]),
       ]);
-      final services = await _pumpApp(tester, {'huya': huya, 'douyu': douyu});
+      final services = await _pumpApp(tester, {'missevan': missevan, 'douyin': douyin});
       final toasts = <String>[];
       AppNavigator.toast = toasts.add;
 
-      expect(find.text('斗鱼'), findsOneWidget);
-      expect(find.text('虎牙'), findsOneWidget);
+      expect(find.text('抖音'), findsOneWidget);
+      expect(find.text('猫耳FM'), findsOneWidget);
       expect(find.text('英雄联盟'), findsOneWidget);
       // P02: pull to refresh with 3.x's bounce and classic header.
       expect(find.byType(RefreshIndicator), findsNothing);
@@ -475,7 +475,7 @@ void main() {
       await _settle(tester);
       final dialog = find.byKey(const ValueKey('area-menu'));
       expect(find.descendant(of: dialog, matching: find.text('原神')), findsOneWidget);
-      expect(find.descendant(of: dialog, matching: find.text('虎牙 · 分类')), findsOneWidget);
+      expect(find.descendant(of: dialog, matching: find.text('猫耳FM · 分类')), findsOneWidget);
       expect(find.descendant(of: dialog, matching: find.text('关注分区')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('area-menu-follow')));
       await _settle(tester);
@@ -508,10 +508,10 @@ void main() {
         reason: 'followed platforms have the same logos as ordinary area tabs; All has none',
       );
       expect(find.descendant(of: tabs, matching: find.text('全部')), findsOneWidget);
-      expect(find.descendant(of: tabs, matching: find.text('虎牙')), findsOneWidget);
-      expect(find.descendant(of: tabs, matching: find.text('斗鱼')), findsNothing);
+      expect(find.descendant(of: tabs, matching: find.text('猫耳FM')), findsOneWidget);
+      expect(find.descendant(of: tabs, matching: find.text('抖音')), findsNothing);
       expect(find.text('原神'), findsOneWidget);
-      expect(find.text('虎牙 · 分类'), findsOneWidget);
+      expect(find.text('猫耳FM · 分类'), findsOneWidget);
       // P03: these pages turn like Android's ViewPager too.
       expect(
         tester
@@ -523,23 +523,23 @@ void main() {
     });
 
     test('the followed-areas tab survives a list change by id', () {
-      expect(resolveFavoriteAreaSiteIndex(siteIds: ['all', 'huya'], selectedSiteId: 'huya', fallback: 0), 1);
-      expect(resolveFavoriteAreaSiteIndex(siteIds: ['all'], selectedSiteId: 'huya', fallback: 3), 0);
+      expect(resolveFavoriteAreaSiteIndex(siteIds: ['all', 'missevan'], selectedSiteId: 'missevan', fallback: 0), 1);
+      expect(resolveFavoriteAreaSiteIndex(siteIds: ['all'], selectedSiteId: 'missevan', fallback: 3), 0);
     });
   });
 
   group('area rooms', () {
     test('pages are shown whole and end at a page with nothing new; unplayable rooms are hidden', () async {
       final pages = {
-        1: [_room('douyu', '1'), _room('douyu', '2', restriction: LiveRestriction.paid), _room('douyu', '3')],
-        2: [_room('douyu', '3'), _room('douyu', '4', restriction: LiveRestriction.needsLogin)],
-        3: [_room('douyu', '4')],
+        1: [_room('douyin', '1'), _room('douyin', '2', restriction: LiveRestriction.paid), _room('douyin', '3')],
+        2: [_room('douyin', '3'), _room('douyin', '4', restriction: LiveRestriction.needsLogin)],
+        3: [_room('douyin', '4')],
       };
-      final site = _FakeSite('douyu', '斗鱼', const [], pages: pages);
+      final site = _FakeSite('douyin', '抖音', const [], pages: pages);
       var show = false;
       final feed = RoomFeed(
-        platform: 'douyu',
-        source: AreaRoomSource(areaRoomLoader(site, _area('douyu', 'a', '英雄联盟')), areaName: '英雄联盟', areaId: 'a'),
+        platform: 'douyin',
+        source: AreaRoomSource(areaRoomLoader(site, _area('douyin', 'a', '英雄联盟')), areaName: '英雄联盟', areaId: 'a'),
         // Signed in: the login room plays here, the paid one does not.
         visible: (room) => show || !cannotPlayHere(room, signedIn: true),
       );
@@ -562,23 +562,15 @@ void main() {
       expect(cannotPlayHere(pages[2]![1], signedIn: false), isTrue);
     });
 
-    test('directory context cannot replace Twitch, CHZZK, Missevan or Picarto room routes', () async {
+    test('directory context cannot replace Twitch or Missevan room routes', () async {
       for (final pair in const [
         (
           LiveArea(platform: 'twitch', areaId: '509658', shortName: 'just-chatting', areaName: 'Actual'),
           LiveArea(platform: 'twitch', areaId: '33214', shortName: 'fortnite', areaName: 'Filter'),
         ),
         (
-          LiveArea(platform: 'chzzk', areaType: 'GAME', areaId: 'same-id', areaName: 'Actual'),
-          LiveArea(platform: 'chzzk', areaType: 'SPORTS', areaId: 'same-id', areaName: 'Filter'),
-        ),
-        (
           LiveArea(platform: 'missevan', areaType: 'catalog_id', areaId: '1', areaName: 'Actual'),
           LiveArea(platform: 'missevan', areaType: 'tag_id', areaId: '1', areaName: 'Filter'),
-        ),
-        (
-          LiveArea(platform: 'picarto', areaType: 'category', areaId: '123', areaName: 'Actual'),
-          LiveArea(platform: 'picarto', areaType: 'directory', areaId: 'live', areaName: 'Filter'),
         ),
       ]) {
         final (actual, filter) = pair;
@@ -608,19 +600,19 @@ void main() {
       }
     });
 
-    test('SOOP and TwitCasting ask 60 a page; cursor directories stop when the cursor stalls', () async {
-      final soop = _FakeSite(
-        'soop',
-        'SOOP',
+    test('a plain category site asks 30 a page; cursor directories stop when the cursor stalls', () async {
+      final twitch = _FakeSite(
+        'twitch',
+        'Twitch',
         const [],
         pages: {
-          1: [_room('soop', '1')],
+          1: [_room('twitch', '1')],
         },
       );
-      await areaRoomLoader(soop, _area('soop', 'a', 'a'))(1, null, CancelToken());
-      expect(soop.asked.single, (1, 60));
+      await areaRoomLoader(twitch, _area('twitch', 'a', 'a'))(1, null, CancelToken());
+      expect(twitch.asked.single, (1, 30));
 
-      final load = areaRoomLoader(_DirectorySite(['n1', 'n1']), _area('acfun', 'a', 'a'));
+      final load = areaRoomLoader(_DirectorySite(['n1', 'n1']), _area('missevan', 'a', 'a'));
       final first = await load(1, null, CancelToken());
       expect((first.hasMore, first.nextCursor), (true, 'n1'));
       final second = await load(2, 'n1', CancelToken());
@@ -630,11 +622,11 @@ void main() {
     test('a failed refresh keeps the rooms; retry refreshes again', () async {
       var fail = false;
       final feed = RoomFeed(
-        platform: 'douyu',
+        platform: 'douyin',
         source: AreaRoomSource(
           (page, cursor, cancel) async => fail
-              ? throw const TransportFailure('douyu', TransportReason.timeout)
-              : (rooms: [_room('douyu', '$page')], hasMore: true, nextCursor: null),
+              ? throw const TransportFailure('douyin', TransportReason.timeout)
+              : (rooms: [_room('douyin', '$page')], hasMore: true, nextCursor: null),
         ),
         visible: (room) => true,
       );
@@ -651,17 +643,17 @@ void main() {
     });
 
     testWidgets('an area opens its rooms: hidden rooms can be shown, the area followed', (tester) async {
-      final huya = _FakeSite(
-        'huya',
-        '虎牙直播',
+      final missevan = _FakeSite(
+        'missevan',
+        '猫耳FM直播',
         [
-          LiveCategory(id: 'net', name: '网游', children: [_area('huya', '1', '英雄联盟')]),
+          LiveCategory(id: 'net', name: '网游', children: [_area('missevan', '1', '英雄联盟')]),
         ],
         pages: {
-          1: [_room('huya', '11'), _room('huya', '12', restriction: LiveRestriction.password)],
+          1: [_room('missevan', '11'), _room('missevan', '12', restriction: LiveRestriction.password)],
         },
       );
-      final services = await _pumpApp(tester, {'huya': huya});
+      final services = await _pumpApp(tester, {'missevan': missevan});
       final toasts = <String>[];
       AppNavigator.toast = toasts.add;
 
@@ -673,7 +665,7 @@ void main() {
       expect(find.textContaining('已隐藏 1 个'), findsOneWidget);
       expect(find.text('没有更多数据了'), findsOneWidget);
       // U.4e c2: "platform · category" under the name.
-      expect(find.text('虎牙 · 分类'), findsOneWidget);
+      expect(find.text('猫耳FM · 分类'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('area-rooms-show-hidden')));
       await _settle(tester);
@@ -701,29 +693,29 @@ void main() {
   group('platform display', () {
     testWidgets('switches hide and show platforms, never the last; the preferred one follows', (tester) async {
       final services = await _pumpApp(tester, {
-        'huya': _FakeSite('huya', '虎牙直播', const []),
-        'douyu': _FakeSite('douyu', '斗鱼直播', const []),
-      }, preferred: 'douyu');
+        'missevan': _FakeSite('missevan', '猫耳FM直播', const []),
+        'douyin': _FakeSite('douyin', '抖音直播', const []),
+      }, preferred: 'douyin');
       final toasts = <String>[];
       AppNavigator.toast = toasts.add;
       AppNavigator.toNamed<void>(RoutePath.kSettingsHotAreas).ignore();
       await _settle(tester);
       expect(find.text('显示（2）'), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey('platform-switch-douyu')));
+      await tester.tap(find.byKey(const ValueKey('platform-switch-douyin')));
       await _settle(tester);
-      expect(services.store.settings.get(Settings.hotAreasList), ['huya']);
-      expect(services.store.settings.get(Settings.preferPlatform), 'huya');
+      expect(services.store.settings.get(Settings.hotAreasList), ['missevan']);
+      expect(services.store.settings.get(Settings.preferPlatform), 'missevan');
       expect(find.text('隐藏（1）'), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey('platform-switch-huya')));
+      await tester.tap(find.byKey(const ValueKey('platform-switch-missevan')));
       await _settle(tester);
-      expect(services.store.settings.get(Settings.hotAreasList), ['huya']);
+      expect(services.store.settings.get(Settings.hotAreasList), ['missevan']);
       expect(toasts.single, '请至少保留一个可见直播平台。');
 
-      await tester.tap(find.byKey(const ValueKey('platform-switch-douyu')));
+      await tester.tap(find.byKey(const ValueKey('platform-switch-douyin')));
       await _settle(tester);
-      expect(services.store.settings.get(Settings.hotAreasList), ['huya', 'douyu']);
+      expect(services.store.settings.get(Settings.hotAreasList), ['missevan', 'douyin']);
       await tester.runAsync(services.close);
     });
 
@@ -752,8 +744,8 @@ void main() {
           children: [_area('douyin', '2', '颜值', typeName: '娱乐')],
         ),
       ]);
-      final picarto = _FakeSite('picarto', 'Picarto', [
-        LiveCategory(id: 'all', name: '公开直播', children: [_area('picarto', '3', 'Art')]),
+      final twitch = _FakeSite('twitch', 'Twitch', [
+        LiveCategory(id: 'all', name: '公开直播', children: [_area('twitch', '3', 'Art')]),
       ]);
       final services = await (() async {
         tester.view
@@ -761,9 +753,9 @@ void main() {
           ..devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         final services = (await tester.runAsync(() async {
-          final services = await _services({'douyin': douyin, 'picarto': picarto});
+          final services = await _services({'douyin': douyin, 'twitch': twitch});
           await services.store.settings.set(Settings.savedMenuIds, ['areas']);
-          await services.store.settings.set(Settings.hotAreasList, ['douyin', 'picarto']);
+          await services.store.settings.set(Settings.hotAreasList, ['douyin', 'twitch']);
           await services.store.settings.set(Settings.preferPlatform, 'douyin');
           await services.store.settings.set(Settings.language, '简体中文');
           await services.store.settings.set(Settings.showSplashPage, false);
@@ -795,8 +787,8 @@ void main() {
       await _settle(tester);
       expect(find.text('颜值'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Picarto'));
-      await tester.tap(find.text('Picarto'));
+      await tester.ensureVisible(find.text('Twitch'));
+      await tester.tap(find.text('Twitch'));
       await _settle(tester);
       expect(find.text('Art'), findsOneWidget);
       expect(find.byKey(const ValueKey('area-category-tabs')), findsNothing);
@@ -805,7 +797,7 @@ void main() {
     });
 
     testWidgets('U.4f c5: with nothing followed the page says how and leads to the areas', (tester) async {
-      final services = await _pumpApp(tester, {'huya': _FakeSite('huya', '虎牙直播', const [])});
+      final services = await _pumpApp(tester, {'missevan': _FakeSite('missevan', '猫耳FM直播', const [])});
       await tester.tap(find.byKey(const ValueKey('areas-followed-button')));
       await _settle(tester);
       expect(find.byType(FavoriteAreasView), findsOneWidget);
@@ -822,22 +814,22 @@ void main() {
       tester,
     ) async {
       final services = await _pumpApp(tester, {
-        'huya': _FakeSite('huya', '虎牙直播', const []),
-        'douyu': _FakeSite('douyu', '斗鱼直播', const []),
+        'missevan': _FakeSite('missevan', '猫耳FM直播', const []),
+        'douyin': _FakeSite('douyin', '抖音直播', const []),
         'bilibili': _FakeSite('bilibili', '哔哩哔哩', const []),
       });
       tester.view.physicalSize = const Size(1280, 800);
-      await tester.runAsync(() => services.store.settings.set(Settings.hotAreasList, ['huya', 'douyu']));
+      await tester.runAsync(() => services.store.settings.set(Settings.hotAreasList, ['missevan', 'douyin']));
       AppNavigator.toNamed<void>(RoutePath.kSettingsHotAreas).ignore();
       await _settle(tester);
       expect(tester.getSize(find.byKey(const ValueKey('hot-areas-content'))).width, hotAreasMaxWidth);
       expect(find.text('显示（2）'), findsOneWidget);
       expect(find.text('隐藏（1）'), findsOneWidget);
-      expect(find.byKey(const ValueKey('platform-drag-huya')), findsOneWidget);
+      expect(find.byKey(const ValueKey('platform-drag-missevan')), findsOneWidget);
       expect(find.byKey(const ValueKey('platform-drag-bilibili')), findsNothing);
       expect(find.byIcon(AppIcons.dragHandle), findsNWidgets(2));
       // The switches line up: the hidden row keeps the handle's place.
-      final shown = tester.getCenter(find.byKey(const ValueKey('platform-switch-huya'))).dx;
+      final shown = tester.getCenter(find.byKey(const ValueKey('platform-switch-missevan'))).dx;
       final hidden = tester.getCenter(find.byKey(const ValueKey('platform-switch-bilibili'))).dx;
       expect(hidden, closeTo(shown, 0.5));
       expect(find.textContaining('这里的顺序和开关用于热门、分区、关注和搜索的平台标签'), findsOneWidget);
@@ -852,10 +844,10 @@ final class _CallbackSite extends LiveSite {
   final List<LiveCategory> Function() answer;
 
   @override
-  String get id => 'huya';
+  String get id => 'missevan';
 
   @override
-  String get name => '虎牙';
+  String get name => '猫耳FM';
 
   @override
   Future<List<LiveCategory>> getCategories(int page, int pageSize) async => answer();

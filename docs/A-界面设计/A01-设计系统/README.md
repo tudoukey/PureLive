@@ -23,7 +23,7 @@
   - 画面上（播放器、全屏、多画面、画中画、小窗）所有主题下都是黑底白字，控制条下 60% 黑渐变，白字在最亮的画面上也有 5.7:1（`OnVideoColors`）。“直播”红 `#D92D20` 配白字、录制红、成功绿、警告黄固定不随主题（`LiveSemanticColors`）。
   - 文字：五个字号设置（正文小 12、正文 13、正文大 14、标题中 15、标题大 20）派生全部文字样式；“文字大小”（0.5～2 倍）乘在系统字号上（A11.2 C-5，3.x 是替换系统字号）；Windows 默认微软雅黑，可以下载字体设为应用字体。人数、码率、时长用等宽数字。
   - 组件主题：去掉水波；标题栏无阴影、标题照 3.x 实际运行的样子靠左（录制中心、热门、分区、工具箱、观看记录、关注 6 页居中，D-011）；按钮、芯片、标签有键盘焦点框；卡片圆角 16、列表行 12（标题 15/400）、输入框 12、对话框 24（标题 20/600、正文 14）、底部面板顶角 16、提示条反色圆角 8；页面切换 `FadeForwards`（Android、Windows）。
-  - 图标：每个位置照 3.x 用的图标（Remix、Material、3.x 自带的 `CustomIcons`、弹幕开关三张 SVG），页面按用途取名；34 个平台标志加网络电视和应用标志，不认识的平台给应用标志。
+  - 图标：每个位置照 3.x 用的图标（Remix、Material、3.x 自带的 `CustomIcons`、弹幕开关三张 SVG），页面按用途取名；5 个平台标志加应用标志，不认识的平台给应用标志。
 - 内部怎么工作：
 
 ```text
@@ -58,7 +58,7 @@
 | `packages/live_ui/lib/src/icons/app_icons.dart` | `AppIcons`（`:12`）：485 个用途名、350 个字形，按区域分节（首页外壳 `:13`、直播间 `:84` 起、录制中心、桌面标题栏、切换直播间、`live_ui` 组件在最后）；每个名对应 3.x 在那个位置用的图标，每个名至少用一处（门禁第 4 条） |
 | `packages/live_ui/lib/src/icons/custom_icons.dart` | `CustomIcons`（`:10`）：3.x 自带图标字体的 13 个字形，`fontPackage: 'live_ui'` |
 | `packages/live_ui/lib/src/icons/danmaku_icon.dart` | `DanmakuIconKind`（`:5`，开、关、设置）、`DanmakuIcon`（`:24`）：3.x 的三张 SVG 像 `Icon` 一样画，带控制层的阴影 |
-| `packages/live_ui/lib/src/icons/platform_logo.dart` | `PlatformLogos`（`:6`，35 个平台 id 的标志路径，不认识的给 `app.png`）、`PlatformLogo`（`:34`） |
+| `packages/live_ui/lib/src/icons/platform_logo.dart` | `PlatformLogos`（`:6`，7 个平台 id 的标志路径，不认识的给 `app.png`）、`PlatformLogo`（`:34`） |
 | `packages/live_ui/lib/src/icons/tv_icons.dart` | `TvIcons`（`:9`）：电视外壳的 49 个用途名（A17.1） |
 | `packages/live_ui/lib/src/scope.dart` | `LiveUiStrings`（`:9`，组件用到的 35 条文字，`zh`、`en` 是 3.x 原文）；`ImageHeadersResolver`（`:213`）；`LiveUiConfig`（`:218`，文字、加载样式和颜色、图片缓存、请求头、缓存代数）；`LiveUiScope`（`:289`） |
 | `apps/swipe_world/lib/app/app.dart` | `:153-185` 读外观设置；`:187-222` 建主题和 `MaterialApp`；`:223-250` 根部的桥接、刷新率、桌面框、`LiveUiScope`、文字缩放；`parseThemeColor`（`:269`）；`AppScrollBehavior`（`:283`，归 A03） |
@@ -93,7 +93,7 @@
 |---|---|---|---|
 | 应用页面的圆角、时长还写数字；间距没有常量 | `BorderRadius.circular(n)` 应用 139 处（直播间另有 56 处）；`Duration(milliseconds: …)` 应用 36 处（直播间另有 23 处，含计时器） | 改圆角和时长要逐处找 | 常量已有（A01.2），改到哪个页面顺手换 |
 | 直播间和画面上的字号写死 | `features/live_play/` 的 `fontSize: <数字>` 54 处；`live_ui` 的 `video_state_view`、`record_glyph`、`pip_danmaku_preview` | 调五个字号设置时直播间的字不变 | 直播间任务定要不要跟（规范只说画面上随系统放大最多 1.3 倍）；其余页面 A01.2 已改，门禁第 5 条锁住 |
-| 同一字形几种意思（`tv_2_line` 4 种、`cloud_line` 3 种、`heart_3_line` 4 种） | `app_icons.dart`，建议见 A01.3 README“待选和决定” | 设置、网络电视、多画面里同一个图标表示不同的事 | 维护者按 D-003 定，定了只改 `app_icons.dart` |
+| 同一字形几种意思（`tv_2_line` 4 种、`cloud_line` 3 种、`heart_3_line` 4 种） | `app_icons.dart`，建议见 A01.3 README“待选和决定” | 设置、多画面里同一个图标表示不同的事 | 维护者按 D-003 定，定了只改 `app_icons.dart` |
 | 电视的焦点白有两份、值不同 | `live_colors.dart:417`（`LiveTvColors.focusFrame` `#F2F2F2`，`settings_row.dart:513` 用）和 `tv_colors.dart:10`（`TvColors.focusRing` `#F1F3F9`，电视外壳用） | 设置行在电视上的焦点框和其他电视控件差一点点 | 没有任务管，建议在 A17 登记一个小任务合成一个 |
 | 代码注释里还有旧编号和旧文件名（`U.1c`、`U.6b C-3`、`UI_PLAN §5.3`、`P02` 等） | `packages/live_ui/lib` 147 处，其中 `UI_PLAN` 在 `live_ui` 和应用共 52 处 | 按注释找文档时要先查 [MAPPING.md](../../MAPPING.md) | 没有任务管，建议在 Z 组登记一次性替换 |
 

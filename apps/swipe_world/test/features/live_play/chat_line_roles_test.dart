@@ -121,7 +121,6 @@ Future<void> _pumpLine(
   ChatLine line, {
   ChatListStyle style = ChatListStyle.compact,
   bool showName = true,
-  String platform = '',
   ThemeData? theme,
   double width = 360,
   double textScale = 1,
@@ -141,7 +140,7 @@ Future<void> _pumpLine(
             alignment: Alignment.topLeft,
             child: SizedBox(
               width: width,
-              child: ChatLineView(line: line, style: style, showName: showName, platform: platform),
+              child: ChatLineView(line: line, style: style, showName: showName),
             ),
           ),
         ),
@@ -219,14 +218,13 @@ void main() {
   });
   tearDown(() => AppImageCache.manager = images);
 
-  testWidgets('PR331: provided levels on non-Douyu platforms use neutral readable ink', (tester) async {
+  testWidgets('PR331: provided levels use neutral readable ink', (tester) async {
     for (final platform in [SiteIds.bilibili, SiteIds.douyin]) {
       for (final theme in _themes.values) {
         for (final style in ChatListStyle.values) {
           await _pumpLine(
             tester,
             ChatLine.chat(_chat(userLevel: '42')),
-            platform: platform,
             theme: theme,
             style: style,
           );
@@ -234,13 +232,12 @@ void main() {
           expect(span, isNotNull, reason: 'A provided $platform level must be visible');
           expect(span!.style!.color, theme.colorScheme.onSurfaceVariant);
           expect(contrastRatio(span.style!.color!, _ground(theme, style)), greaterThanOrEqualTo(chatNameContrast));
-          expect(span.style!.color, isNot(douyuUserLevelColor(42, dark: theme.brightness == Brightness.dark)));
         }
       }
     }
-    await _pumpLine(tester, ChatLine.chat(_chat()), platform: SiteIds.bilibili);
+    await _pumpLine(tester, ChatLine.chat(_chat()));
     expect(find.textContaining('Lv.', findRichText: true), findsNothing);
-    await _pumpLine(tester, ChatLine.chat(_chat(userLevel: '42')), platform: SiteIds.bilibili, showName: false);
+    await _pumpLine(tester, ChatLine.chat(_chat(userLevel: '42')), showName: false);
     expect(_span(tester, 'Lv.42 '), isNull);
   });
 
@@ -250,12 +247,7 @@ void main() {
     for (final invalid in ['0', '-1', '00', 'Lv.0', 'LV -3', 'Lv.', '   ']) {
       expect(chatUserLevel(_chat(userLevel: invalid)), isEmpty, reason: 'invalid level "$invalid"');
       for (final style in ChatListStyle.values) {
-        await _pumpLine(
-          tester,
-          ChatLine.chat(_chat(userLevel: invalid)),
-          platform: SiteIds.kilakila,
-          style: style,
-        );
+        await _pumpLine(tester, ChatLine.chat(_chat(userLevel: invalid)), style: style);
         expect(find.textContaining('Lv.', findRichText: true), findsNothing, reason: '$invalid ($style)');
       }
     }
@@ -266,14 +258,14 @@ void main() {
     expect(chatUserLevel(_chat(userLevel: 'LV 07')), '7');
 
     for (final input in ['Lv.42', 'LV 42', '42']) {
-      await _pumpLine(tester, ChatLine.chat(_chat(userLevel: input)), platform: SiteIds.bilibili);
+      await _pumpLine(tester, ChatLine.chat(_chat(userLevel: input)));
       final span = _span(tester, 'Lv.42 ');
       expect(span, isNotNull, reason: 'input "$input" should render once as Lv.42');
       expect(find.textContaining('Lv.Lv.', findRichText: true), findsNothing);
       expect(span!.semanticsLabel, '${i18n('danmaku_user_level', args: {'level': '42'})} ');
     }
 
-    await _pumpLine(tester, ChatLine.chat(_chat(userLevelValue: 18)), platform: SiteIds.bigo);
+    await _pumpLine(tester, ChatLine.chat(_chat(userLevelValue: 18)));
     final fallbackSpan = _span(tester, 'Lv.18 ');
     expect(fallbackSpan, isNotNull);
     expect(fallbackSpan!.semanticsLabel, '${i18n('danmaku_user_level', args: {'level': '18'})} ');
@@ -285,7 +277,6 @@ void main() {
       await _pumpLine(
         tester,
         ChatLine.chat(_chat(user: name, userLevel: '42', text: '正文保留')),
-        platform: SiteIds.bilibili,
         style: style,
         width: 280,
         textScale: 2,
@@ -392,114 +383,6 @@ void main() {
       expect(chatNameInk(_chat(), ground, theme.colorScheme), theme.colorScheme.onSurfaceVariant);
     });
 
-    testWidgets("Douyu: the fan medal and Lv.N take their levels' colours, darkened on light themes", (tester) async {
-      final message = _chat(fans: '小僵尸', level: '22', userLevel: '42');
-      final fan = douyuFanBadgeColor(22, dark: true);
-      final user = douyuUserLevelColor(42, dark: true);
-      expect(fan, const Color(0xFFFA4C1C), reason: 'fan level 22');
-      expect(user, const Color(0xFF3980F9), reason: 'user level 42');
-      for (final MapEntry(key: label, value: theme) in _themes.entries) {
-        final dark = theme.brightness == Brightness.dark;
-        for (final style in ChatListStyle.values) {
-          await _pumpLine(tester, ChatLine.chat(message), style: style, theme: theme, platform: SiteIds.douyu);
-          final reason = '$label, $style';
-          final chip = tester.widget<ChatChip>(find.byKey(const ValueKey('live-play-chat-fans')));
-          final fanInk = douyuFanBadgeColor(22, dark: dark);
-          expect(chip.background, fanInk.withValues(alpha: 0.16), reason: reason);
-          final ground = style == ChatListStyle.card
-              ? theme.colorScheme.surfaceContainerLowest
-              : theme.colorScheme.surface;
-          expect(
-            contrastRatio(chip.style!.color!, Color.alphaBlend(chip.background, ground)),
-            greaterThanOrEqualTo(chatNameContrast),
-            reason: reason,
-          );
-          final level = _span(tester, 'Lv.42 ')!.style!;
-          expect(contrastRatio(level.color!, ground), greaterThanOrEqualTo(chatNameContrast), reason: reason);
-          expect(level.fontWeight, FontWeight.w600, reason: reason);
-          expect(level.fontSize, 11, reason: reason);
-          if (!dark) {
-            expect(
-              HSLColor.fromColor(fanInk).lightness,
-              closeTo(0.4, 0.01),
-              reason: '$reason: the light theme darkens the palette',
-            );
-          }
-        }
-      }
-    });
-
-    testWidgets('PR 28: every Douyu tier keeps readable text on its actual surface', (tester) async {
-      for (final theme in _themes.values) {
-        for (final style in ChatListStyle.values) {
-          final ground = style == ChatListStyle.card
-              ? theme.colorScheme.surfaceContainerLowest
-              : theme.colorScheme.surface;
-          for (final tier in [1, 6, 11, 16, 21, 26, 31, 42, 75, 85, 95, 105]) {
-            await _pumpLine(
-              tester,
-              ChatLine.chat(_chat(fans: 'medal', level: '$tier', userLevel: '$tier')),
-              style: style,
-              theme: theme,
-              platform: SiteIds.douyu,
-            );
-            final chip = tester.widget<ChatChip>(find.byKey(const ValueKey('live-play-chat-fans')));
-            final chipGround = Color.alphaBlend(chip.background, ground);
-            expect(
-              contrastRatio(chip.style!.color!, chipGround),
-              greaterThanOrEqualTo(chatNameContrast),
-              reason: 'fan $tier, $style, ${theme.brightness}',
-            );
-            final ink = _span(tester, 'Lv.$tier ')!.style!.color!;
-            expect(
-              contrastRatio(ink, ground),
-              greaterThanOrEqualTo(chatNameContrast),
-              reason: 'user $tier, $style, ${theme.brightness}',
-            );
-          }
-        }
-      }
-    });
-
-    testWidgets('Xiaohongshu: the fan medal takes its own nine-band level colour in the Bilibili block', (
-      tester,
-    ) async {
-      final message = _chat(fans: '钟爱粉', level: '22');
-      for (final MapEntry(key: label, value: theme) in _themes.entries) {
-        for (final level in [1, 6, 11, 16, 21, 26, 31, 38, 41]) {
-          final fan = xiaohongshuFanBadgeColor(level, dark: theme.brightness == Brightness.dark);
-          await _pumpLine(
-            tester,
-            ChatLine.chat(_chat(fans: '钟爱粉', level: '$level')),
-            theme: theme,
-            platform: SiteIds.xiaohongshu,
-          );
-          final chip = tester.widget<ChatChip>(find.byKey(const ValueKey('live-play-chat-fans')));
-          final stops = (chip.gradient! as LinearGradient).colors;
-          expect(chip.background, stops.first, reason: '$label, level $level: the deep left stop');
-          expect(stops.first, isNot(fan), reason: '$label, level $level: a visible gradient');
-          expect(stops.last, fan, reason: '$label, level $level: the level colour at the light fill');
-          expect(chip.border, isNull, reason: '$label, level $level: the generic badge has no outline');
-          expect(
-            chip.style!.color,
-            level <= 40 ? const Color(0xFFFFFFFF) : const Color(0xFF000000),
-            reason: '$label, level $level: the band ink',
-          );
-          for (final stop in stops) {
-            expect(
-              contrastRatio(chip.style!.color!, stop),
-              greaterThanOrEqualTo(chatNameContrast),
-              reason: '$label, level $level: ${chip.style!.color} on $stop',
-            );
-          }
-        }
-      }
-      for (final style in ChatListStyle.values) {
-        await _pumpLine(tester, ChatLine.chat(message), style: style, platform: SiteIds.xiaohongshu);
-        expect(find.byKey(const ValueKey('live-play-chat-fans')), findsOneWidget, reason: '$style');
-      }
-    });
-
     testWidgets('other platforms take the shared nine-band by level, Bilibili blue without one, and a neutral Lv', (
       tester,
     ) async {
@@ -522,7 +405,7 @@ void main() {
         FanBadgeView.defaultGradientEnd,
       ]);
 
-      await _pumpLine(tester, ChatLine.chat(message), theme: theme, platform: SiteIds.douyu, showName: false);
+      await _pumpLine(tester, ChatLine.chat(message), theme: theme, showName: false);
       expect(find.byKey(const ValueKey('live-play-chat-fans')), findsNothing);
       expect(_span(tester, 'Lv.42 '), isNull);
     });

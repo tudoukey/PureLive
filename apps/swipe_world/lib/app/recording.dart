@@ -28,13 +28,9 @@ String recorderTasksKeyFor(String instanceId) =>
 /// or joining the file).
 int activeRecordings(Iterable<RecordTask> tasks) => tasks.where((task) => task.status.isActive).length;
 
-/// The input openers of the recipe platforms (FC2, Bigo, niconico): without
-/// them those rooms cannot be recorded (M8).
-List<RecipeOpener> recipeOpeners(SiteRegistry sites) => [
-  BigoRecipeOpener(sites.of(SiteIds.bigo) as BigoSite),
-  Fc2RecipeOpener(sites.of(SiteIds.fc2Live) as Fc2LiveSite),
-  NiconicoRecipeOpener(sites.of(SiteIds.niconico) as NiconicoSite),
-];
+/// The input openers of the recipe platforms: none of the remaining
+/// platforms needs one to be recorded (M8).
+List<RecipeOpener> recipeOpeners(SiteRegistry sites) => const [];
 
 /// Opens a room's chat for recording (M8.1, 3.x
 /// `RecorderController._connectRecordingDanmaku`) over live_danmaku: the
@@ -83,10 +79,7 @@ RecordChatConnector recordChatConnector({
   final events = connection.events.listen((event) {
     if (stopped || ended) return;
     switch (event) {
-      case DanmakuReceived(:final message)
-          when message.type == LiveMessageType.chat &&
-              !(message.suspectedAutomated && store.settings.get(Settings.filterDouyuSuspectedAutomatedMessages)) &&
-              filter.accepts(message):
+      case DanmakuReceived(:final message) when message.type == LiveMessageType.chat && filter.accepts(message):
         onMessage(message);
       case DanmakuReceived(:final message)
           when message.type == LiveMessageType.gift &&

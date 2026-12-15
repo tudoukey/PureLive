@@ -36,7 +36,7 @@ List<int> _str(String text) {
   return [0xa0 | bytes.length, ...bytes];
 }
 
-final LiveRoom _douyu = LiveRoom(platform: SiteIds.douyu, roomId: '8888', title: '深夜电台', nick: '主播');
+final LiveRoom _douyin = LiveRoom(platform: SiteIds.douyin, roomId: '8888', title: '深夜电台', nick: '主播');
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -57,7 +57,7 @@ void main() {
         (room.platform, room.roomId, room.title, room.cover, room.link),
         (long.platform, long.roomId, long.title, long.cover, long.link),
       );
-      final code = encodeRoomShareCode(_douyu);
+      final code = encodeRoomShareCode(_douyin);
       expect(decodeRoomShareCode('刷界口令：$code 复制后打开刷界')?.nick, '主播');
       // 3.x's decoder took the standard alphabet with padding; an integer id.
       final other = base64.encode([
@@ -65,7 +65,7 @@ void main() {
         ..._str('m'),
         ..._str('swipe_world'),
         ..._str('p'),
-        ..._str('huya'),
+        ..._str('missevan'),
         ..._str('r'),
         0xcd,
         0x30,
@@ -80,7 +80,7 @@ void main() {
         ..._str('m'),
         ..._str(magic),
         ..._str('p'),
-        ..._str('douyu'),
+        ..._str('douyin'),
         ..._str('r'),
         ..._str(roomId),
       ]);
@@ -103,7 +103,7 @@ void main() {
     tearDown(() => services.close());
 
     test('offers a share code once per run, skips own codes and links, opens on "进入房间"', () async {
-      var clipboard = encodeRoomShareCode(_douyu);
+      var clipboard = encodeRoomShareCode(_douyin);
       final prompts = <LiveRoom>[];
       final opened = <LiveRoom>[];
       final watcher = ClipboardRoomWatcher(
@@ -121,7 +121,7 @@ void main() {
       expect(prompts.map((room) => room.roomId), ['8888'], reason: 'the same text once (3.x)');
       expect(opened.single.nick, '主播');
 
-      clipboard = encodeRoomShareCode(LiveRoom(platform: SiteIds.huya, roomId: '1'));
+      clipboard = encodeRoomShareCode(LiveRoom(platform: SiteIds.missevan, roomId: '1'));
       OwnClipboardTexts.remember(clipboard);
       await watcher.check();
       clipboard = 'https://live.bilibili.com/6';
@@ -142,7 +142,7 @@ void main() {
         open: (_) async {},
         read: () async {
           reads++;
-          return encodeRoomShareCode(_douyu);
+          return encodeRoomShareCode(_douyin);
         },
         stamp: () async => stamp,
       );
@@ -176,7 +176,7 @@ void main() {
         open: (_) async {},
         read: () async {
           reads++;
-          return encodeRoomShareCode(_douyu);
+          return encodeRoomShareCode(_douyin);
         },
         stamp: () async => stamp,
         confirm: () async {
@@ -241,7 +241,6 @@ void main() {
       released = [];
       intake = ShareIntake(
         links: LinkParser(services.sites, NoNetworkHttp()),
-        importer: services.iptvImporter,
         navigator: () async => _Context(),
         openRoom: (room) async => opened.add(room),
         openRoute: (route, argument) async {
@@ -261,13 +260,13 @@ void main() {
     test('a shortcut or notification opens its page or room', () async {
       expect(await intake.ingest(const SharedPayload(route: '/record_mannager')), ShareOutcome.opened);
       expect(
-        await intake.ingest(const SharedPayload(room: {'platform': 'douyu', 'roomId': '8888', 'nick': '主播'})),
+        await intake.ingest(const SharedPayload(room: {'platform': 'douyin', 'roomId': '8888', 'nick': '主播'})),
         ShareOutcome.opened,
       );
       await pumpEventQueue();
       expect(routes, ['/record_mannager']);
       expect(arguments, [null]);
-      expect((opened.single.platform, opened.single.roomId, opened.single.nick), ('douyu', '8888', '主播'));
+      expect((opened.single.platform, opened.single.roomId, opened.single.nick), ('douyin', '8888', '主播'));
     });
 
     test('the "录制已停止" reminder opens the recording centre at its task (F02 c2)', () async {
@@ -295,7 +294,7 @@ void main() {
     });
 
     test('a shared code asks first (U.3d dialog, as 3.x)', () async {
-      expect(await intake.ingest(SharedPayload(text: '口令 ${encodeRoomShareCode(_douyu)}')), ShareOutcome.opened);
+      expect(await intake.ingest(SharedPayload(text: '口令 ${encodeRoomShareCode(_douyin)}')), ShareOutcome.opened);
       await pumpEventQueue();
       expect(prompts.single.$1.roomId, '8888');
       expect(opened.single.title, '深夜电台');
@@ -326,25 +325,14 @@ void main() {
       expect(notes.single, '不支持的文件格式，仅限 M3U 或 TXT');
       expect(released, [file.path], reason: 'the copy is let go');
     });
-
-    test('a shared playlist goes to IPTV (3.x)', () async {
-      final folder = Directory.systemTemp.createTempSync('share_intake_test');
-      addTearDown(() => folder.deleteSync(recursive: true));
-      final file = File(p.join(folder.path, 'f0a_shared.m3u'))
-        ..writeAsStringSync('#EXTM3U\n#EXTINF:-1,CCTV-1\nhttp://example.com/1.m3u8\n');
-      expect(await intake.ingest(SharedPayload(files: [file.path])), ShareOutcome.imported);
-      expect(notes.single, contains('f0a_shared'));
-      final playlists = await services.iptvImporter!.library.playlists();
-      expect(playlists.map((playlist) => playlist.name), contains('f0a_shared'));
-    });
   });
 
   test('the launcher gets the two newest rooms, only when they change (U.14 c15)', () async {
     final history = StreamController<List<LiveRoom>>();
     final sent = <List<RecentRoomShortcut>>[];
     final subscription = recentRoomShortcuts(history.stream).listen(sent.add);
-    final a = LiveRoom(platform: 'douyu', roomId: '1', nick: '甲');
-    final b = LiveRoom(platform: 'huya', roomId: '2', nick: '乙');
+    final a = LiveRoom(platform: 'douyin', roomId: '1', nick: '甲');
+    final b = LiveRoom(platform: 'missevan', roomId: '2', nick: '乙');
     history
       ..add([a, b, LiveRoom(platform: 'bilibili', roomId: '3')])
       ..add([a, b])
@@ -367,7 +355,7 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
     await ShareChannel(android: true).setRecentRooms(sent.last);
     expect(calls.single.method, 'setRecentRooms');
-    expect((calls.single.arguments as List).first, {'platform': 'huya', 'roomId': '2', 'title': '', 'nick': '乙'});
+    expect((calls.single.arguments as List).first, {'platform': 'missevan', 'roomId': '2', 'title': '', 'nick': '乙'});
   });
 
   testWidgets('a page opened from outside replaces the same page on top instead of stacking (F02 c2)', (tester) async {
@@ -428,7 +416,7 @@ void main() {
     expect(SharedPayload.fromChannel(const {'route': '/record_mannager', 'task': 6}).task, isNull);
     expect(
       SharedPayload.fromChannel(const {
-        'room': {'platform': 'douyu', 'roomId': '1'},
+        'room': {'platform': 'douyin', 'roomId': '1'},
       }).room?['roomId'],
       '1',
     );

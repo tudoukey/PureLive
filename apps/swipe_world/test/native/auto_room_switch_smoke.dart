@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:live_core/live_core.dart';
 import 'package:live_danmaku/live_danmaku.dart';
-import 'package:live_iptv/live_iptv.dart';
 import 'package:live_net/live_net.dart';
 import 'package:live_player/live_player.dart';
 import 'package:live_record/live_record.dart';
@@ -19,8 +18,6 @@ import 'package:swipe_world/app/launch_args.dart';
 import 'package:swipe_world/app/recording.dart';
 import 'package:swipe_world/app/services.dart';
 import 'package:swipe_world/features/areas/areas_page.dart';
-import 'package:swipe_world/features/iptv/iptv_data.dart';
-import 'package:swipe_world/features/iptv/iptv_page.dart';
 import 'package:swipe_world/features/live_play/live_play_page.dart';
 import 'package:swipe_world/features/multiview/logic/multiview_session.dart';
 import 'package:swipe_world/features/multiview/multiview_page.dart';
@@ -33,7 +30,6 @@ import 'package:swipe_world/routes/route_args.dart';
 import 'package:swipe_world/routes/route_path.dart';
 import 'package:swipe_world/tv/pages/tv_areas_pane.dart';
 import 'package:swipe_world/tv/room/tv_live_play_page.dart';
-import 'package:swipe_world/tv/settings/tv_settings_section_page.dart';
 import 'package:swipe_world/tv/tv_theme.dart';
 
 // Native acceptance fixture: real pages and mpv, generated loopback media,
@@ -98,19 +94,6 @@ final class _LocalSite extends LiveSite {
   ];
 }
 
-final class _LocalIptv extends LiveSite {
-  @override
-  String get id => SiteIds.iptv;
-  @override
-  String get name => '网络';
-  @override
-  Future<List<LiveRoom>> getRecommendRooms({int page = 1, int pageSize = 30}) async => [
-    LiveRoom(platform: id, roomId: 'local', title: '本地电视频道', nick: '本地列表', liveStatus: LiveStatus.live),
-  ];
-  @override
-  Future<List<LiveCategory>> getCategories(int page, int pageSize) async => [];
-}
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   currentStrings = await AppStrings.load(AppLanguage.zh, rootBundle);
@@ -154,7 +137,7 @@ Future<void> main() async {
   final cipher = _NoSecrets();
   final store = await LiveStore.memory(cipher: cipher);
   await store.settings.setAll({
-    Settings.hotAreasList: [SiteIds.bilibili, SiteIds.iptv],
+    Settings.hotAreasList: [SiteIds.bilibili],
     Settings.preferPlatform: SiteIds.bilibili,
     Settings.showSplashPage: false,
     Settings.enableAutoCheckUpdate: false,
@@ -164,7 +147,6 @@ Future<void> main() async {
     Settings.windowWidth: 1000.0,
     Settings.windowHeight: 760.0,
   });
-  await store.meta.set(defaultGuideMetaKey, '1');
   for (final id in ['a', 'b', 'busy', 'd']) {
     await store.follows.add(_room(id));
   }
@@ -184,7 +166,7 @@ Future<void> main() async {
   );
   await DesktopShell.start(store, primary: false, dataRoot: root, instanceId: 'issue68-native');
   final site = _LocalSite(server.port);
-  final localSites = SiteRegistry({SiteIds.bilibili: () => site, SiteIds.iptv: _LocalIptv.new});
+  final localSites = SiteRegistry({SiteIds.bilibili: () => site});
   final recordSettings = RecordSettingsStore(store);
   await recordSettings.load();
   final recordStorage = RecordStorage(
@@ -210,29 +192,6 @@ Future<void> main() async {
         appServicesProvider.overrideWithValue(services),
         sitesProvider.overrideWithValue(localSites),
         recordingProvider.overrideWithValue(recording),
-        iptvOverviewProvider.overrideWith(
-          (ref) => Stream.value(
-            const IptvOverview(
-              playlists: [
-                (
-                  playlist: IptvPlaylist(
-                    id: IptvPlaylist.hotId,
-                    name: '本地播放列表',
-                    source: 'https://example.invalid/local.m3u',
-                    format: IptvPlaylistFormat.m3u,
-                  ),
-                  channels: 150,
-                ),
-              ],
-              guides: [
-                (
-                  source: EpgSource(id: 'local', name: '本地节目单', source: 'https://example.invalid/local.xml'),
-                  channels: 150,
-                ),
-              ],
-            ),
-          ),
-        ),
         danmakuProvider.overrideWithValue(DanmakuRegistry({})),
         playbackSessionFactoryProvider.overrideWithValue(({config}) {
           late final PlaybackSession session;
@@ -329,7 +288,7 @@ class _ProbeState extends State<_Probe> {
         preferredSize: const Size.fromHeight(48),
         child: Row(
           children: [
-            for (final phase in ['设置', '单间', '电视', '多画面', 'IPTV', '分区', 'TV分区', '弹幕'])
+            for (final phase in ['设置', '单间', '电视', '多画面', '分区', 'TV分区', '弹幕'])
               Expanded(
                 child: TextButton(
                   onPressed: () => setState(() {
@@ -350,11 +309,6 @@ class _ProbeState extends State<_Probe> {
         '电视' => Theme(
           data: const LiveTheme().dark,
           child: TvLivePlayPage(route: RouteArgs(RoutePath.kLivePlay, arguments: _room('a'))),
-        ),
-        'IPTV' => const TvSettingsScaffold(
-          title: 'IPTV',
-          contentHasHeader: true,
-          child: IptvPage(route: RouteArgs(RoutePath.kIptv)),
         ),
         '分区' => const AreasView(route: RouteArgs(RoutePath.kAreas)),
         'TV分区' => TvTheme(palette: TvPalette.of(Theme.of(context).colorScheme), child: const TvAreasPane()),

@@ -104,16 +104,19 @@ void main() {
       '2': _room('bilibili', '2', LiveStatus.offline),
       '3': _room('bilibili', '3', LiveStatus.offline),
     };
-    final douyu = {'4': _room('douyu', '4', LiveStatus.live), '5': _room('douyu', '5', LiveStatus.offline)};
+    final douyin = {'4': _room('douyin', '4', LiveStatus.live), '5': _room('douyin', '5', LiveStatus.offline)};
     final services = (await tester.runAsync(() async {
       final services = await testServices();
-      for (final room in [...bilibili.values, ...douyu.values]) {
+      for (final room in [...bilibili.values, ...douyin.values]) {
         await services.store.follows.add(room);
       }
       return services;
     }))!;
     await tester.runAsync(loadStrings);
-    final sites = SiteRegistry({'bilibili': () => _Site('bilibili', bilibili), 'douyu': () => _Site('douyu', douyu)});
+    final sites = SiteRegistry({
+      'bilibili': () => _Site('bilibili', bilibili),
+      'douyin': () => _Site('douyin', douyin),
+    });
     final controller = FavoriteController(
       store: services.store,
       refresher: FollowRefresher(sites: sites),
@@ -145,12 +148,12 @@ void main() {
     expect(find.text('录播'), findsOneWidget);
     expect(find.text('未开播'), findsOneWidget);
     final live = tester.getCenter(find.byKey(const ValueKey('tv-tab-live')));
-    final douyuTab = tester.getCenter(find.byKey(const ValueKey('tv-tab-douyu')));
-    expect(live.dy, douyuTab.dy, reason: 'one line');
+    final douyinTab = tester.getCenter(find.byKey(const ValueKey('tv-tab-douyin')));
+    expect(live.dy, douyinTab.dy, reason: 'one line');
     expect(find.byKey(const ValueKey('tv-follow-divider')), findsOneWidget);
     final liveCount = tester.widget<Text>(find.byKey(const ValueKey('tv-tab-live-count'))).data;
     expect(liveCount, '2');
-    expect(tester.widget<Text>(find.byKey(const ValueKey('tv-tab-douyu-count'))).data, '1', reason: 'live in douyu');
+    expect(tester.widget<Text>(find.byKey(const ValueKey('tv-tab-douyin-count'))).data, '1', reason: 'live in douyin');
     expect(find.byType(TvRoomCard), findsNWidgets(2));
 
     for (final id in ['all', 'bilibili', 'live']) {
@@ -311,13 +314,13 @@ void main() {
         const LiveArea(platform: 'bilibili', areaId: '2', areaName: '原神', typeName: '手游'),
       );
       await services.store.followAreas.add(
-        const LiveArea(platform: 'douyu', areaId: '3', areaName: '王者荣耀', typeName: '手游'),
+        const LiveArea(platform: 'douyin', areaId: '3', areaName: '王者荣耀', typeName: '手游'),
       );
     });
     await settleBrowse(tester);
     expect(tester.widget<Text>(find.byKey(const ValueKey('tv-tab-all-count'))).data, '3');
     expect(tester.widget<Text>(find.byKey(const ValueKey('tv-tab-bilibili-count'))).data, '2');
-    expect(tester.widget<Text>(find.byKey(const ValueKey('tv-tab-douyu-count'))).data, '1');
+    expect(tester.widget<Text>(find.byKey(const ValueKey('tv-tab-douyin-count'))).data, '1');
     expect(find.byType(TvAreaCard), findsNWidgets(3));
     expect(find.text('哔哩哔哩 · 网游'), findsOneWidget, reason: 'in "全部" the platform and category');
     await closePlain(tester, services);
@@ -331,15 +334,15 @@ void main() {
     await tester.runAsync(() async {
       final history = services.store.history;
       await history.record(_room('bilibili', '1', LiveStatus.live), now: now);
-      await history.record(_room('douyu', '2', LiveStatus.live), now: now.subtract(const Duration(days: 1)));
-      await history.record(_room('douyu', '3', LiveStatus.live), now: now.subtract(const Duration(days: 30)));
+      await history.record(_room('douyin', '2', LiveStatus.live), now: now.subtract(const Duration(days: 1)));
+      await history.record(_room('douyin', '3', LiveStatus.live), now: now.subtract(const Duration(days: 30)));
     });
     await settleBrowse(tester);
     expect(find.text('观看记录 3 / 50 条'), findsOneWidget);
     expect(find.text('今天'), findsOneWidget);
     expect(find.text('昨天'), findsOneWidget);
     expect(find.text('更早'), findsOneWidget);
-    expect(tester.widget<Text>(find.byKey(const ValueKey('tv-tab-douyu-count'))).data, '2');
+    expect(tester.widget<Text>(find.byKey(const ValueKey('tv-tab-douyin-count'))).data, '2');
     expect(find.text('保留数量 50'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tv-history-limit')));

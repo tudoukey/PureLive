@@ -1,7 +1,6 @@
 // AesCbc (encryption) against the FIPS 197 vectors and SP 800-38A's CBC
 // vector, and against Aes128Cbc (decryption) for the padding round trip.
-// Bigo's token request (AES-256-CBC, OpenSSL's envelope) is checked with
-// 3.x's vectors in sites/bigo_api_test.dart.
+// AES-256-CBC (OpenSSL's envelope) is checked with 3.x's vectors.
 import 'dart:convert';
 
 import 'package:live_core/live_core.dart';

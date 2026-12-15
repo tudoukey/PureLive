@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 /// Appends fixed-width numbers and bytes to a list (3.x
-/// `core/common/binary_writer.dart`, used by the Bilibili and Douyu packet
+/// `core/common/binary_writer.dart`, used by the Bilibili packet
 /// headers).
 ///
 /// Widths other than the ones a method supports write that many zero bytes,
@@ -132,8 +132,7 @@ final class BinaryReader {
   }
 }
 
-/// List helpers of 3.x (`core/common/utils/list_util.dart`; SOOP splits its
-/// chat packets with [splitList]).
+/// List helpers of 3.x (`core/common/utils/list_util.dart`).
 abstract final class ListUtil {
   /// [list] cut into runs of [size] items; the last run may be shorter.
   /// A [size] below 1 throws (3.x looped forever).

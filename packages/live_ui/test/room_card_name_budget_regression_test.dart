@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 const _cardWidth = 188.0;
 const _data = RoomCardData(
-  platformId: 'douyu',
+  platformId: 'bilibili',
   title: '这是一个需要完整标题行宽度的直播间标题',
   anchorName: '这是一个很长很长不能被直播时长挤成几个字的主播名称',
   durationLabel: '已播 12 小时 59 分',

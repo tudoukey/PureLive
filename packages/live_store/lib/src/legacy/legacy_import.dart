@@ -192,32 +192,6 @@ abstract final class LegacyMigration {
     return report;
   }
 
-  /// `meta` key set once 3.x's stand-in names were cleared from the stored
-  /// rooms ([clearPlaceholdersOnce]).
-  static const placeholdersClearedKey = 'legacy.placeholdersCleared';
-
-  /// Clears 3.x's stand-in names ([LegacyRules.clearPlaceholders]) from the
-  /// follows and history once: rooms an earlier import (4.0.0) brought in
-  /// before the import cleared them itself. Only the rooms with a stand-in
-  /// change; the marker is written after both writes, so a failed write is
-  /// tried again next start. Returns the rooms changed, or null when it ran
-  /// before.
-  static Future<int?> clearPlaceholdersOnce(LiveStore store) async {
-    if (await store.meta.get(placeholdersClearedKey) != null) return null;
-    var changed = 0;
-    List<LiveRoom>? cleared(List<LiveRoom> rooms) {
-      final result = [for (final room in rooms) LegacyRules.clearPlaceholders(room)];
-      final count = [for (var i = 0; i < rooms.length; i++) !identical(rooms[i], result[i])].where((c) => c).length;
-      changed += count;
-      return count == 0 ? null : result;
-    }
-
-    if (cleared(await store.follows.all()) case final follows?) await store.follows.replaceAll(follows);
-    if (cleared(await store.history.all()) case final history?) await store.history.replaceAll(history);
-    await store.meta.set(placeholdersClearedKey, '1');
-    return changed;
-  }
-
   static List<String>? _decodeLedger(Object? raw) {
     if (raw is! String || raw.isEmpty) return null;
     try {
@@ -345,9 +319,8 @@ abstract final class LegacyMigration {
 /// it as it is (not found, needs login, offline: try again next time).
 ///
 /// The app (M12/M13) implements it with the platform adapters: Douyin
-/// `getRoomDetailForRefresh` (web_rid), niconico `NiconicoSite.resolveRoomId`
-/// with `NiconicoApi.watchUrl`, YouTube `YouTubeSite.resolveRoomId` with
-/// `YouTubeApi.roomLink`.
+/// `getRoomDetailForRefresh` (web_rid), YouTube `YouTubeSite.resolveRoomId`
+/// with `YouTubeApi.roomLink`.
 typedef RoomIdentityResolver = Future<LiveRoom?> Function(LiveRoom room);
 
 /// Moves 3.x's per-broadcast follows and history to the streamer

@@ -10,7 +10,7 @@ import 'package:live_media/src/relay/upstream.dart';
 import 'package:live_net/live_net.dart';
 import 'package:meta/meta.dart';
 
-/// Restores one segment's bytes (Bigo's descrambling).
+/// Restores one segment's bytes (descrambling).
 typedef SegmentRestore = Uint8List Function(Uint8List segment);
 
 /// What the HLS relay does for a line the engine cannot fetch by itself.
@@ -20,20 +20,20 @@ final class HlsRelayRecipe {
   const new({this.cookies, this.restore, this.queryPolicy, this.master, this.vodPlaylist});
 
   /// The `Cookie` header for a request to the URL, read at every request so
-  /// a renewed grant applies at once (niconico's per-path cookies); null
+  /// a renewed grant applies at once (per-path cookies); null
   /// keeps the line's own `cookie` header. Throwing fails that request.
   final String? Function(Uri url)? cookies;
 
   /// For the text of a media playlist, how its segments are restored, or
-  /// null when they pass as they are (Bigo).
+  /// null when they pass as they are.
   final SegmentRestore? Function(String playlist)? restore;
 
   /// Token propagation of the line's playlist to its children (3.x's
   /// `HlsSourceQueryPolicy`).
   final HlsSourceQueryPolicy? queryPolicy;
 
-  /// Rewrites the line's own master before it is served (niconico's exact
-  /// variant, `HlsMasterSelection.rewrite`).
+  /// Rewrites the line's own master before it is served (an exact variant,
+  /// `HlsMasterSelection.rewrite`).
   final String Function(Uri source, String text)? master;
 
   /// A validated finite playlist supplied by an on-demand adapter.
@@ -138,13 +138,13 @@ typedef HlsLineRenewer = Future<LivePlayLine> Function(LivePlayLine current);
 /// upstream and rewritten so that its playlists, segments, maps and keys
 /// point back here; each upstream request carries the line's headers, the
 /// recipe's cookies for that path and the session cookies upstream set
-/// (TwitCasting's `lvhls_ssid_{movie}`); segments of a media playlist go
+/// segments of a media playlist go
 /// through the recipe's restorer. Only addresses taken from the line's own
 /// playlists are served (no open proxy).
 ///
 /// From archive v4's `HlsRoute`, with 3.x's session cookies, token
 /// propagation and master selection added, and lease renewal: a line whose
-/// lease cuts the connection (CHZZK, PandaTV) is renewed at its
+/// lease cuts the connection is renewed at its
 /// `refreshAt`, and the playlists the engine already knows are pointed at
 /// the renewed URLs (children of a master by position).
 ///
