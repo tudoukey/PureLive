@@ -225,7 +225,7 @@ final class AppLog extends ChangeNotifier {
       final stamp = _now().toIso8601String().replaceAll(':', '-').split('.').first.replaceFirst('T', '_');
       final file = File(p.join(directory.path, '$stamp.log'));
       final sink = file.openWrite(mode: FileMode.append)
-        ..writeln('Pure Live log · ${Platform.operatingSystem} ${Platform.operatingSystemVersion}')
+        ..writeln('SwipeWorld log · ${Platform.operatingSystem} ${Platform.operatingSystemVersion}')
         ..writeln('Locale ${Platform.localeName}')
         ..writeln();
       for (final entry in _entries) {

@@ -1,8 +1,8 @@
 import UIKit
 import UniformTypeIdentifiers
 
-/// 纯粹直播 in other apps' share sheets (A18.1 c8): takes the shared link or
-/// text and opens the app with it (`purelive-share://share?text=…`, handled
+/// 刷界 in other apps' share sheets (A18.1 c8): takes the shared link or
+/// text and opens the app with it (`swipeworld-share://share?text=…`, handled
 /// by `ShareInbox` in `Runner/AppDelegate.swift` like Android's shares:
 /// a room link opens the room, a share code asks to import). Files are not
 /// taken: handing them over needs an app group, which unsigned builds lack.
@@ -21,10 +21,10 @@ final class ShareViewController: UIViewController {
     }
   }
 
-  /// `purelive-share://share?text=<text>`.
+  /// `swipeworld-share://share?text=<text>`.
   static func link(for text: String) -> URL? {
     var components = URLComponents()
-    components.scheme = "purelive-share"
+    components.scheme = "swipeworld-share"
     components.host = "share"
     components.queryItems = [URLQueryItem(name: "text", value: text)]
     return components.url

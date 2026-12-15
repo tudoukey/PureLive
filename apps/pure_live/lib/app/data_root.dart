@@ -67,7 +67,7 @@ Future<List<String>> legacyHiveFiles() async {
   return const [];
 }
 
-/// Install folders of Pure Live from the uninstall entries (current user and
+/// Install folders of SwipeWorld from the uninstall entries (current user and
 /// machine, both registry views), so a 3.x installed elsewhere is found
 /// (3.x `AppPathManager._readWindowsInstallLocations`).
 List<String> windowsInstallLocations() {

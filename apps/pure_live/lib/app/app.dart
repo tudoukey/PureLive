@@ -427,7 +427,7 @@ class _PureLiveAppState extends ConsumerState<PureLiveApp> with WidgetsBindingOb
                 pureBlack: pureBlack,
               );
         return MaterialApp.router(
-          title: 'PureLive',
+          title: 'SwipeWorld',
           onGenerateTitle: (_) => i18n('app_name'),
           debugShowCheckedModeBanner: false,
           scaffoldMessengerKey: _messenger,
@@ -520,7 +520,7 @@ Color? parseThemeColorOrNull(String hex) {
   return value == null ? null : Color(value);
 }
 
-/// The scroll behaviour of 3.x (`MyCustomScrollBehavior`): Pure Live's
+/// The scroll behaviour of 3.x (`MyCustomScrollBehavior`): SwipeWorld's
 /// physics, the keyboard closes on drag, and the mouse does not drag lists
 /// (it fights the bounce at the ends; the wheel still scrolls).
 class AppScrollBehavior extends MaterialScrollBehavior {

@@ -46,7 +46,7 @@ import UIKit
         }
     }
     // Shares from other apps (A18.1 c8): the share extension opens
-    // `purelive-share://share?text=…`, and the text goes to Dart as
+    // `swipeworld-share://share?text=…`, and the text goes to Dart as
     // Android's shares do (`pure_live/share_intake`, `ShareChannel`).
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PureLiveShareIntake") {
       ShareInbox.shared.attach(
@@ -123,15 +123,15 @@ import UIKit
   }
 }
 
-/// What other apps share with 纯粹直播 (A18.1 c8). The share extension
+/// What other apps share with 刷界 (A18.1 c8). The share extension
 /// (`ShareExtension/ShareViewController.swift`) cannot hand files or data
 /// to the app without an app group, so it opens
-/// `purelive-share://share?text=<the link or text>`; the text reaches Dart
+/// `swipeworld-share://share?text=<the link or text>`; the text reaches Dart
 /// through `pure_live/share_intake` like Android's shares: `listen` returns
 /// what came before Dart listened, then each one comes as `shared`.
 final class ShareInbox: NSObject, FlutterSceneLifeCycleDelegate {
   static let shared = ShareInbox()
-  static let scheme = "purelive-share"
+  static let scheme = "swipeworld-share"
 
   private var channel: FlutterMethodChannel?
   private var pending: [[String: Any]] = []
@@ -180,7 +180,7 @@ final class ShareInbox: NSObject, FlutterSceneLifeCycleDelegate {
     return handled
   }
 
-  /// `{text}` from a `purelive-share` link, or nil.
+  /// `{text}` from a `swipeworld-share` link, or nil.
   static func payload(_ url: URL) -> [String: Any]? {
     guard url.scheme == scheme,
       let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
