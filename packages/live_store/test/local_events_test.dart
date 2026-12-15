@@ -26,7 +26,7 @@ void main() {
   test('a new database has the table (schema 4); entries newest first, ids never reused', () async {
     final store = await memoryStore();
     addTearDown(store.close);
-    expect(store.database.schemaVersion, 4);
+    expect(store.database.schemaVersion, 6);
     final events = store.localEvents;
     expect(await events.all(), isEmpty);
     final first = await events.add(_chat('一', minutes: 1));
@@ -152,13 +152,13 @@ void main() {
     expect(await store.meta.get(LocalEventStore.legacyAdoptedKey), '3');
     await store.close();
 
-    // Opened again: still schema 3, the entries and the key still there.
+    // Opened again: still current schema, the entries and the key still there.
     final again = await LiveStore.open(temp, cipher: const FakeCipher());
     addTearDown(again.close);
     expect(await again.localEvents.all(), legacy);
     expect(again.settings.get(Settings.localInteractionHistory), lines);
     final version = await again.database.rows('PRAGMA user_version');
-    expect(version.single.read<int>('user_version'), 4);
+    expect(version.single.read<int>('user_version'), 6);
   });
 
   test('backup: the entries travel in "localEvents" and come back; no section without entries', () async {

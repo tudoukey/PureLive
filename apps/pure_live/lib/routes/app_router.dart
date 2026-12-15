@@ -13,6 +13,7 @@ import 'package:pure_live/features/douyu_vod/vod_page.dart';
 import 'package:pure_live/features/favorite/favorite_page.dart';
 import 'package:pure_live/features/history/history_page.dart';
 import 'package:pure_live/features/home/home_page.dart';
+import 'package:pure_live/features/hongguo/hongguo_page.dart';
 import 'package:pure_live/features/hot_areas/hot_areas_page.dart';
 import 'package:pure_live/features/huya_replay/huya_archive_page.dart';
 import 'package:pure_live/features/live_play/live_play_page.dart';
@@ -71,6 +72,7 @@ final Map<String, PageBuilder> pageRoutes = {
   RoutePath.kToolbox: (route) => ToolboxPage(route: route),
   RoutePath.kVideoCatalog: (_) => const PublicVideoCatalogPage(),
   RoutePath.kDouyinFeed: (_) => const DouyinFeedPage(),
+  RoutePath.kHongguo: (_) => const HongguoPage(),
   RoutePath.kReplayArchives: (route) {
     final args = route.arguments;
     return args is HuyaArchiveArguments

@@ -61,6 +61,10 @@ abstract final class StoreTables {
   /// Local Douyin marks (collect / watch-later kept on device; the gateway
   /// account lists are read-only). Schema 5.
   static const douyinLocalMarks = 'douyin_local_marks';
+
+  /// Local Hongguo marks (followed series / episode progress kept on
+  /// device; the bridge is anonymous). Schema 6.
+  static const hongguoLocalMarks = 'hongguo_local_marks';
 }
 
 const List<String> _schema = [
@@ -79,6 +83,7 @@ const List<String> _schema = [
   ..._roomToolsSchema,
   ..._watchJournalSchema,
   ..._douyinLocalMarksSchema,
+  ..._hongguoLocalMarksSchema,
 ];
 
 /// Schema 2 (D08.1): the local interaction's history. `id` never comes back
@@ -113,6 +118,11 @@ const List<String> _douyinLocalMarksSchema = [
   'CREATE INDEX douyin_local_marks_kind ON douyin_local_marks (kind, at)',
 ];
 
+const List<String> _hongguoLocalMarksSchema = [
+  'CREATE TABLE hongguo_local_marks (kind TEXT NOT NULL, series_id TEXT NOT NULL, payload TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (kind, series_id))',
+  'CREATE INDEX hongguo_local_marks_kind ON hongguo_local_marks (kind, at)',
+];
+
 /// The SQLite database behind `LiveStore`, written with drift's raw SQL API
 /// (no code generation): a handful of small tables, queries kept next to
 /// the store that owns them.
@@ -140,9 +150,9 @@ final class StoreDatabase extends GeneratedDatabase {
   static const Duration busyTimeout = Duration(seconds: 5);
 
   /// 1: 4.0.0; 2: local events; 3: room annotations; 4: opt-in watch journal;
-  /// 5: local Douyin marks.
+  /// 5: local Douyin marks; 6: local Hongguo marks.
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => const [];
@@ -301,7 +311,9 @@ Future<List<_SchemaObject>> _referenceSchema() async {
       final match = RegExp('^CREATE (TABLE|INDEX) ([a-z_]+)').firstMatch(statement)!;
       final name = match[2]!;
       final row = (await read('SELECT name,type,tbl_name,sql FROM sqlite_schema WHERE name=${_literal(name)}')).single;
-      final version = _douyinLocalMarksSchema.contains(statement)
+      final version = _hongguoLocalMarksSchema.contains(statement)
+          ? 6
+          : _douyinLocalMarksSchema.contains(statement)
           ? 5
           : _watchJournalSchema.contains(statement)
           ? 4

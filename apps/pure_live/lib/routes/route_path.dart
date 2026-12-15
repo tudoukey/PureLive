@@ -101,6 +101,9 @@ abstract final class RoutePath {
   /// Douyin short-video feed (local rust-core gateway).
   static const kDouyinFeed = '/douyin_feed';
 
+  /// Hongguo short dramas (local hg-bridge gateway, Android only).
+  static const kHongguo = '/hongguo';
+
   /// Official Douyu videos and replay sessions.
   static const kDouyuVod = '/douyu_vod';
 

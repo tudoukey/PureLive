@@ -1,0 +1,344 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:live_core/live_core.dart';
+import 'package:live_media/live_media.dart';
+import 'package:live_player/live_player.dart';
+import 'package:live_ui/live_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pure_live/app/hongguo_gateway.dart';
+import 'package:pure_live/app/services.dart';
+import 'package:pure_live/features/hongguo/hongguo_marks.dart';
+import 'package:pure_live/i18n/i18n.dart';
+import 'package:vod_hongguo/vod_hongguo.dart';
+
+/// Vertical short-drama playback. The bridge resolves each episode to a
+/// loopback proxy URL (CENC decrypted, DASH muxed inside the bridge); the
+/// player only ever sees that URL. Swipe or use the buttons to change
+/// episode; progress is kept on device.
+class HongguoPlayerPage extends ConsumerStatefulWidget {
+  /// Creates the player for [detail] starting at [startPosition] in its
+  /// episode list.
+  const new({required this.detail, required this.startPosition, super.key});
+
+  /// Series and episodes.
+  final HgSeriesDetail detail;
+
+  /// Index into `detail.episodes` to start from.
+  final int startPosition;
+
+  @override
+  ConsumerState<HongguoPlayerPage> createState() => _HongguoPlayerPageState();
+}
+
+class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
+  late final PageController _pages = PageController(initialPage: widget.startPosition);
+  late int _position = widget.startPosition;
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final episodes = widget.detail.episodes;
+    return Scaffold(
+      backgroundColor: OnVideoColors.ground,
+      body: Stack(
+        children: [
+          PageView.builder(
+            controller: _pages,
+            scrollDirection: Axis.vertical,
+            itemCount: episodes.length,
+            onPageChanged: (index) => setState(() => _position = index),
+            itemBuilder: (context, index) => _EpisodeView(
+              key: ValueKey(episodes[index].id),
+              detail: widget.detail,
+              position: index,
+              active: index == _position,
+            ),
+          ),
+          SafeArea(
+            child: Row(
+              children: [
+                IconButton(
+                  icon: const Icon(AppIcons.back, color: OnVideoColors.foreground),
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+                Expanded(
+                  child: Text(
+                    '${widget.detail.series.title} · ${episodes[_position].index}',
+                    style: const TextStyle(color: OnVideoColors.foreground),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(AppIcons.comment, color: OnVideoColors.foreground),
+                  tooltip: i18n('hongguo_comments'),
+                  onPressed: () => showModalBottomSheet<void>(
+                    context: context,
+                    builder: (_) =>
+                        _CommentsSheet(seriesId: widget.detail.series.id, episodeId: episodes[_position].id),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EpisodeView extends ConsumerStatefulWidget {
+  const new({required this.detail, required this.position, required this.active, super.key});
+
+  final HgSeriesDetail detail;
+  final int position;
+  final bool active;
+
+  @override
+  ConsumerState<_EpisodeView> createState() => _EpisodeViewState();
+}
+
+class _EpisodeViewState extends ConsumerState<_EpisodeView> {
+  PlaybackSession? _session;
+  HgPlayback? _playback;
+  String _quality = '';
+  String? _error;
+  bool _opening = false;
+
+  HgEpisode get _episode => widget.detail.episodes[widget.position];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.active) unawaited(_open());
+  }
+
+  @override
+  void didUpdateWidget(_EpisodeView old) {
+    super.didUpdateWidget(old);
+    if (widget.active && !old.active) {
+      unawaited(_open());
+    } else if (!widget.active && old.active) {
+      unawaited(_session?.pause());
+    }
+  }
+
+  Future<void> _open({String quality = ''}) async {
+    if (_opening) return;
+    _opening = true;
+    try {
+      final client = ref.read(hongguoGatewayProvider);
+      final previous = _playback;
+      final playback = await client.play(_episode.id, quality: quality);
+      if (!mounted) {
+        unawaited(client.releaseStream(playback.routeId).catchError((Object _) {}));
+        return;
+      }
+      final session = _session ??= ref.read(playbackSessionFactoryProvider)();
+      await session.open(
+        PlaybackRequest(
+          site: 'hongguo',
+          plan: PlaybackPlan.of(LivePlayUrlResolution.lines([LivePlayLine(playback.proxyUrl)]), onDemand: true),
+        ),
+      );
+      if (previous != null && previous.routeId != playback.routeId) {
+        unawaited(client.releaseStream(previous.routeId).catchError((Object _) {}));
+      }
+      if (!mounted) return;
+      setState(() {
+        _playback = playback;
+        _quality = playback.quality;
+        _error = null;
+      });
+      unawaited(HongguoMarks.saveProgress(ref, widget.detail.series, _episode.index));
+    } on Object catch (e) {
+      if (mounted) {
+        setState(() => _error = e is HongguoGatewayException ? e.message : '$e');
+      }
+    } finally {
+      _opening = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    final playback = _playback;
+    if (playback != null) {
+      unawaited(ref.read(hongguoGatewayProvider).releaseStream(playback.routeId).catchError((Object _) {}));
+    }
+    unawaited(_session?.dispose());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (_session case final session?)
+          LiveVideoView(session: session)
+        else
+          const Center(child: CircularProgressIndicator()),
+        if (_error case final error?)
+          Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  error,
+                  style: const TextStyle(color: OnVideoColors.foreground),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                FilledButton(onPressed: () => unawaited(_open()), child: Text(i18n('retry'))),
+              ],
+            ),
+          ),
+        Positioned(
+          left: 12,
+          right: 76,
+          bottom: 24,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                widget.detail.series.title,
+                style: const TextStyle(color: OnVideoColors.foreground, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                _episode.title.isEmpty
+                    ? i18n('hongguo_episode_n', args: {'episode': '${_episode.index}'})
+                    : _episode.title,
+                style: const TextStyle(color: OnVideoColors.foreground),
+              ),
+            ],
+          ),
+        ),
+        if (_playback case final playback? when playback.qualities.length > 1)
+          Positioned(
+            right: 8,
+            bottom: 24,
+            child: PopupMenuButton<String>(
+              initialValue: _quality,
+              onSelected: (quality) => unawaited(_open(quality: quality)),
+              itemBuilder: (_) => [
+                for (final quality in playback.qualities) PopupMenuItem(value: quality, child: Text(quality)),
+              ],
+              child: Chip(label: Text(_quality.isEmpty ? i18n('hongguo_quality') : _quality)),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Comments and danmaku for the current episode, in two tabs.
+class _CommentsSheet extends ConsumerStatefulWidget {
+  const new({required this.seriesId, required this.episodeId});
+
+  final String seriesId;
+  final String episodeId;
+
+  @override
+  ConsumerState<_CommentsSheet> createState() => _CommentsSheetState();
+}
+
+class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
+  List<HgComment> _comments = const [];
+  List<HgDanmaku> _danmaku = const [];
+  String? _commentCursor;
+  bool _commentHasMore = false;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load({bool moreComments = false}) async {
+    setState(() => _loading = true);
+    final client = ref.read(hongguoGatewayProvider);
+    try {
+      final comments = await client.comments(
+        widget.seriesId,
+        episodeId: widget.episodeId,
+        cursor: moreComments ? _commentCursor : null,
+      );
+      final danmaku = moreComments ? null : await client.danmaku(widget.seriesId, widget.episodeId);
+      if (!mounted) return;
+      setState(() {
+        _comments = moreComments ? [..._comments, ...comments.page.items] : comments.page.items;
+        _commentCursor = comments.page.cursor;
+        _commentHasMore = comments.page.hasMore;
+        if (danmaku != null) _danmaku = danmaku.page.items;
+        _loading = false;
+      });
+    } on Object {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 2,
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.65,
+        child: Column(
+          children: [
+            TabBar(
+              tabs: [
+                Tab(text: i18n('hongguo_comments')),
+                Tab(text: i18n('hongguo_danmaku')),
+              ],
+            ),
+            Expanded(
+              child: _loading && _comments.isEmpty && _danmaku.isEmpty
+                  ? const Center(child: CircularProgressIndicator())
+                  : TabBarView(
+                      children: [
+                        ListView.builder(
+                          itemCount: _comments.length + (_commentHasMore ? 1 : 0),
+                          itemBuilder: (context, index) {
+                            if (index == _comments.length) {
+                              return TextButton(
+                                onPressed: _loading ? null : () => unawaited(_load(moreComments: true)),
+                                child: Text(i18n('load_more')),
+                              );
+                            }
+                            final comment = _comments[index];
+                            return ListTile(
+                              title: Text(comment.author),
+                              subtitle: Text(comment.text),
+                              trailing: Text('${comment.likes}'),
+                            );
+                          },
+                        ),
+                        ListView.builder(
+                          itemCount: _danmaku.length,
+                          itemBuilder: (context, index) {
+                            final line = _danmaku[index];
+                            final seconds = line.atMs ~/ 1000;
+                            return ListTile(
+                              leading: Text('${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}'),
+                              title: Text(line.text),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
