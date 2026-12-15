@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:live_vod/live_vod.dart';
+import 'package:pure_live/app/douyin_gateway.dart';
 import 'package:pure_live/app/services.dart';
 import 'package:pure_live/platform/public_guest.dart';
 import 'package:pure_live/platform/xiaohongshu_guest.dart';
@@ -19,8 +20,9 @@ final Provider<Map<String, VideoCatalogSource>> videoCatalogSourcesProvider = Pr
     'kwai': KwaiVideoCatalog(http),
     if (ref.watch(publicGuestOperationProvider) case final guest?)
       'instagram': InstagramVideoCatalog(http: http, guest: guest),
-    if (ref.watch(publicGuestOperationProvider) case final guest?)
-      'douyin': DouyinVideoCatalog(guest: guest, http: http),
+    // Douyin runs on the local rust-core gateway (Android arm64, stage 1);
+    // platforms without the core do not register the source at all.
+    if (douyinFeedSupported) 'douyin': DouyinVideoCatalog(client: () => ref.read(douyinGatewayProvider)),
     if (ref.watch(publicGuestOperationProvider) case final guest?) 'xiaohongshu': XiaohongshuVideoCatalog(guest: guest),
   };
 });

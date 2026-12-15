@@ -129,7 +129,10 @@ enum HomeAction {
   openLink(AppIcons.openLink, 'toolbox_title'),
 
   /// Multi-view (when the setting is on).
-  multiview(AppIcons.multiview, 'multiview_title');
+  multiview(AppIcons.multiview, 'multiview_title'),
+
+  /// Douyin short-video feed.
+  douyinFeed(AppIcons.vodCatalog, 'douyin_feed_title');
 
   new(this.icon, this.labelKey);
 
@@ -145,6 +148,7 @@ enum HomeAction {
     HomeAction.history => AppNavigator.toNamed<void>(RoutePath.kHistory),
     HomeAction.openLink => AppNavigator.toNamed<void>(RoutePath.kToolbox),
     HomeAction.multiview => AppNavigator.toMultiview(),
+    HomeAction.douyinFeed => AppNavigator.toNamed<void>(RoutePath.kDouyinFeed),
   };
 }
 

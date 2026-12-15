@@ -103,6 +103,7 @@ dependencies:
   tray_manager: ^0.9.1
   # CC's official entries open in the browser (3.x AppNavigator.toCategoryDetail).
   url_launcher: ^6.3.3
+  vod_douyin: any
   # 3.x's install folders from the uninstall entries (the 3.x data import)
   # and the Windows start-up entry.
   win32_registry: ^3.0.3
@@ -136,6 +137,7 @@ flutter:
     # The interface languages, one file each (AppLanguage.code).
     - assets/translations/
     - assets/icons/icon.png
+    - assets/icons/tray.png
     - assets/icons/tray_template.png
     - assets/icons/tray_recording.png
     # Mozilla's CA bundle for FFmpeg's OpenSSL on Android and Linux (3.x).

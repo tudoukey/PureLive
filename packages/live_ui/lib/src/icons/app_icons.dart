@@ -13,6 +13,12 @@ abstract final class AppIcons {
   /// Public videos and replay catalog.
   static const IconData vodCatalog = Icons.video_library_outlined;
 
+  /// Douyin short-video comments.
+  static const IconData comment = Icons.mode_comment_outlined;
+
+  /// Douyin account sign-in.
+  static const IconData account = Icons.account_circle_outlined;
+
   /// Return to the video recommendations.
   static const IconData vodHome = Icons.home_outlined;
 

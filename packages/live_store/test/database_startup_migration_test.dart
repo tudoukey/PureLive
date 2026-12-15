@@ -123,13 +123,13 @@ void _edit(Directory dir, void Function(sql.Database) edit) {
 Future<void> _preserved(Directory dir) async {
   final store = await LiveStore.open(dir, cipher: const FakeCipher(), now: () => _at);
   try {
-    expect(store.database.schemaVersion, 4);
+    expect(store.database.schemaVersion, 5);
     expect((await store.roomTools.noteOf(_room))!.text, 'Keep generated note');
     expect((await store.roomTools.relatedTo(_room)).single.identityKey, _other.identityKey);
     expect((await store.roomTools.markedUsers()).single.name, 'Generated mark');
     expect((await store.follows.all()).single.identityKey, _room.identityKey);
     expect((await store.history.all()).single.identityKey, _room.identityKey);
-    expect((await store.database.rows('PRAGMA user_version')).single.read<int>('user_version'), 4);
+    expect((await store.database.rows('PRAGMA user_version')).single.read<int>('user_version'), 5);
   } finally {
     await store.close();
   }
@@ -251,7 +251,7 @@ void main() {
   });
   test('a newer schema is rejected instead of lowering its stamp', () async {
     final dir = await _fixture();
-    _edit(dir, (db) => db.userVersion = 5);
+    _edit(dir, (db) => db.userVersion = 6);
     final before = _state(dir);
     await expectLater(_open(dir), throwsA(_schemaRejection('newer than')));
     expect(_state(dir), before);

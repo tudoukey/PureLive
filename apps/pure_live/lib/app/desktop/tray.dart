@@ -81,7 +81,9 @@ final class DesktopTray {
   }) {
     final icon = TrayIcon.create() ?? (throw StateError('No tray icon'));
     Image asset(String path) => ImageAsset.fromAsset(path) ?? (throw StateError('No tray image'));
-    final image = asset(mac ? 'assets/icons/tray_template.png' : 'assets/icons/icon.png');
+    // Windows/Linux: a tray-sized crop of the app icon. The full icon's
+    // transparent margin left the glyph tiny in the 16 px tray slot (#359).
+    final image = asset(mac ? 'assets/icons/tray_template.png' : 'assets/icons/tray.png');
     final menu = Menu.create() ?? (throw StateError('No tray menu'));
     MenuItem item() => MenuItem.createWithLabelAndType('', MenuItemType.normal) ?? (throw StateError('No menu item'));
     final recordingItem = item()..isEnabled = false;

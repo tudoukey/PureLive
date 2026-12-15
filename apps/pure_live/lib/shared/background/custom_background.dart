@@ -182,20 +182,30 @@ class CustomBackgroundFrame extends ConsumerWidget {
             Positioned.fill(
               child: IgnorePointer(
                 child: ExcludeSemantics(
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      if (config.kind == 'color')
-                        ColoredBox(color: Color(config.color))
-                      else
-                        Image.file(
-                          file!,
-                          fit: BoxFit.values.asNameMap()[config.fit],
-                          gaplessPlayback: true,
-                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                        ),
-                      ColoredBox(color: theme.colorScheme.surface.withValues(alpha: config.mask)),
-                    ],
+                  // The picture never moves: its own layer, so a repainting
+                  // page above it (flying danmaku) does not redraw the
+                  // full-screen image every frame (#356).
+                  child: RepaintBoundary(
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (config.kind == 'color')
+                          ColoredBox(color: Color(config.color))
+                        else
+                          Image.file(
+                            file!,
+                            fit: BoxFit.values.asNameMap()[config.fit],
+                            gaplessPlayback: true,
+                            // Decode near the screen's size, not the stored
+                            // copy's (up to 2560 px), for a backdrop.
+                            cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context))
+                                .round()
+                                .clamp(1, 2560),
+                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                          ),
+                        ColoredBox(color: theme.colorScheme.surface.withValues(alpha: config.mask)),
+                      ],
+                    ),
                   ),
                 ),
               ),

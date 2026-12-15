@@ -43,7 +43,7 @@ path = [
   { glob = "apps/pure_live/android/**/PublicGuestTransport.kt", sub = "L03" },
   { glob = "apps/pure_live/lib/platform/tiktok_guest.dart", sub = "E03" },
   { glob = "apps/pure_live/tool/public_guest_probe.dart", sub = "L03" },
-  { glob = "apps/pure_live/android/app/src/main/kotlin/com/mystyle/purelive/PublicGuestPagePolicy.kt", sub = "L03" },
+  { glob = "apps/pure_live/android/app/src/main/kotlin/com/tudoukey/swipeworld/PublicGuestPagePolicy.kt", sub = "L03" },
   { glob = "apps/pure_live/lib/app/", sub = "I01" },
   { glob = "apps/pure_live/lib/main.dart", sub = "I01" },
   { glob = "apps/pure_live/lib/routes/tv_router.dart", sub = "A17" },
@@ -287,8 +287,10 @@ path = [
   { glob = "packages/live_ui/lib/src/widgets/refresh_rate.dart", sub = "R02" },
   { glob = "packages/live_ui/", sub = "A02" },
   { glob = "apps/pure_live/lib/features/video_catalog/", sub = "L03" },
+  { glob = "apps/pure_live/lib/features/douyin_feed/", sub = "L03" },
   { glob = "apps/pure_live/lib/shared/video_catalog/", sub = "L03" },
   { glob = "packages/live_vod/", sub = "L03" },
+  { glob = "packages/vod_douyin/", sub = "L03" },
 
   # ---- tools ----
   { glob = "tools/brotli/", sub = "Q01" },

@@ -8,6 +8,7 @@ import 'package:pure_live/features/account/account_page.dart';
 import 'package:pure_live/features/area_rooms/area_rooms_page.dart';
 import 'package:pure_live/features/areas/areas_page.dart';
 import 'package:pure_live/features/auth/auth_page.dart';
+import 'package:pure_live/features/douyin_feed/douyin_feed_page.dart';
 import 'package:pure_live/features/douyu_vod/vod_page.dart';
 import 'package:pure_live/features/favorite/favorite_page.dart';
 import 'package:pure_live/features/history/history_page.dart';
@@ -69,6 +70,7 @@ final Map<String, PageBuilder> pageRoutes = {
   RoutePath.kVersionHistory: (route) => AboutPage(route: route),
   RoutePath.kToolbox: (route) => ToolboxPage(route: route),
   RoutePath.kVideoCatalog: (_) => const PublicVideoCatalogPage(),
+  RoutePath.kDouyinFeed: (_) => const DouyinFeedPage(),
   RoutePath.kReplayArchives: (route) {
     final args = route.arguments;
     return args is HuyaArchiveArguments

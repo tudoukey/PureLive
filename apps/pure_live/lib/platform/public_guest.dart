@@ -48,7 +48,6 @@ bool publicGuestPageAllowed(String site, Uri page) {
   }
   final expected = switch (site) {
     SiteIds.tiktok => 'www.tiktok.com',
-    SiteIds.douyin => 'www.douyin.com',
     SiteIds.kuaishou => 'www.kuaishou.com',
     SiteIds.xiaohongshu => 'www.xiaohongshu.com',
     'instagram' => 'www.instagram.com',
@@ -71,7 +70,6 @@ bool publicGuestPageAllowed(String site, Uri page) {
           path == '/live' ||
           RegExp(r'^/live/category/[a-z0-9_-]{1,64}$').hasMatch(path) ||
           RegExp(r'^/@[A-Za-z0-9_.]{1,24}/live$').hasMatch(path),
-    SiteIds.douyin => const {'/discover', '/jingxuan'}.contains(path) || RegExp(r'^/video/[0-9]{1,20}$').hasMatch(path),
     SiteIds.kuaishou => path == '/brilliant' || RegExp(r'^/short-video/[A-Za-z0-9_-]{1,64}$').hasMatch(path),
     'instagram' => _instagramGuestPathAllowed(page),
     _ => false,

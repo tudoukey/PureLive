@@ -109,6 +109,15 @@ void main() {
       await tester.pump();
       expect(Theme.of(tester.element(find.byType(Scaffold))).scaffoldBackgroundColor, Colors.transparent);
       expect(find.byWidgetPredicate((w) => w is ColoredBox && w.color == const Color(0xff663399)), findsOneWidget);
+      // The static backdrop paints in its own layer, so a repainting page
+      // above it (flying danmaku) does not redraw it every frame (#356).
+      expect(
+        find.ancestor(
+          of: find.byWidgetPredicate((w) => w is ColoredBox && w.color == const Color(0xff663399)),
+          matching: find.byType(RepaintBoundary),
+        ),
+        findsWidgets,
+      );
       await tester.tap(find.text('button'));
       expect(taps, 1);
       await tester.runAsync(() => services.store.settings.set(Settings.customBackground, <String, Object?>{}));

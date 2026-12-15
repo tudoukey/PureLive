@@ -82,7 +82,6 @@ void main() {
         'https://www.tiktok.com/live/category/gaming',
         'https://www.tiktok.com/@creator/live',
       ],
-      'douyin': ['https://www.douyin.com/jingxuan', 'https://www.douyin.com/video/1234567890123456789'],
       'kuaishou': ['https://www.kuaishou.com/brilliant', 'https://www.kuaishou.com/short-video/public123'],
       'xiaohongshu': [
         'https://www.xiaohongshu.com/livelist',

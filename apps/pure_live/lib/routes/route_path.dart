@@ -98,6 +98,9 @@ abstract final class RoutePath {
   /// Anonymous ordinary-video discovery across supported platforms.
   static const kVideoCatalog = '/video_catalog';
 
+  /// Douyin short-video feed (local rust-core gateway).
+  static const kDouyinFeed = '/douyin_feed';
+
   /// Official Douyu videos and replay sessions.
   static const kDouyuVod = '/douyu_vod';
 

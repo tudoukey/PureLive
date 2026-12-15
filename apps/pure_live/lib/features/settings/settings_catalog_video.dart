@@ -6,6 +6,13 @@ void _addVideoSettings(_Catalog c) {
     ..section = SettingsSection.video
     ..group = 'playback_hud_title'
     ..link(
+      'douyin_feed',
+      'douyin_feed_title',
+      AppIcons.vodCatalog,
+      route: RoutePath.kDouyinFeed,
+      keywords: ['抖音', '短视频', 'douyin', 'shorts'],
+    )
+    ..link(
       'playback_hud',
       'playback_hud_title',
       AppIcons.settingsVideo,

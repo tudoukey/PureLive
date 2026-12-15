@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -724,6 +725,30 @@ void main() {
         expect(File(asset).existsSync(), isTrue, reason: asset);
         expect(File('pubspec.yaml').readAsStringSync(), contains('- $asset'));
       }
+    });
+
+    test('the Windows/Linux tray icon fills its slot (upstream #359)', () async {
+      // The full app icon is mostly transparent margin, so in the 16 px
+      // tray slot the glyph looked tiny; the tray crop must fill the frame.
+      const asset = 'assets/icons/tray.png';
+      expect(File('pubspec.yaml').readAsStringSync(), contains('- $asset'));
+      final codec = await ui.instantiateImageCodec(File(asset).readAsBytesSync());
+      final frame = await codec.getNextFrame();
+      final image = frame.image;
+      final pixels = await image.toByteData();
+      var minX = image.width;
+      var maxX = -1;
+      for (var y = 0; y < image.height; y++) {
+        for (var x = 0; x < image.width; x++) {
+          if (pixels!.getUint8((y * image.width + x) * 4 + 3) > 0) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+          }
+        }
+      }
+      expect((maxX - minX + 1) / image.width, greaterThan(0.9));
+      image.dispose();
+      codec.dispose();
     });
   });
 
