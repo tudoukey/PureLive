@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- Adaptive-icon background behind the full-bleed Q-cat artwork: sampled from its blue gradient. -->
+    <color name="ic_launcher_background">#52A6F0</color>
     <!-- The system splash screen (U.14 c9): the surface of the app's default
          theme (seed 2E6FE0, as the splash page of U.3c); dark in values-night. -->
     <color name="splash_background">#FAF8FF</color>
