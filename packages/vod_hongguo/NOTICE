@@ -1,0 +1,18 @@
+SwipeWorld vod_hongguo
+
+The hg-bridge/ directory is derived from 065021/MyDouyin-Android
+(https://github.com/065021/MyDouyin-Android), itself based on
+margbug01/MyDouyin, licensed under the Apache License, Version 2.0.
+Copyright 2026 margbug01 and contributors. A copy of the license is in
+LICENSE-APACHE-2.0. The bridge depends on
+github.com/margbug01/openhongguo (a fork of beilunyang/openhongguo) and
+golang.org/x/net, fetched as Go modules at build time; see hg-bridge/go.mod.
+
+Changes made for SwipeWorld: the JNI bridge (HgBridge.nativeStart/
+nativeStop) is replaced by a plain C ABI (hongguo_core_start/stop/
+free_string) so Dart FFI can start the gateway, mirroring the stage-1
+rust-core contract; go.mod/go.sum were tidied (golang.org/x/text added).
+No protocol, signing (hgsign) or CENC decryption logic was changed.
+
+Hongguo trademarks and content belong to their respective owners; this is
+an unofficial client.

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:live_store/live_store.dart';
@@ -131,8 +132,11 @@ enum HomeAction {
   /// Multi-view (when the setting is on).
   multiview(AppIcons.multiview, 'multiview_title'),
 
-  /// Douyin short-video feed.
-  douyinFeed(AppIcons.vodCatalog, 'douyin_feed_title');
+  /// Douyin short-video feed (Android only).
+  douyinFeed(AppIcons.vodCatalog, 'douyin_feed_title'),
+
+  /// Hongguo short dramas (Android only).
+  hongguo(AppIcons.vodCatalog, 'hongguo_title');
 
   new(this.icon, this.labelKey);
 
@@ -149,13 +153,18 @@ enum HomeAction {
     HomeAction.openLink => AppNavigator.toNamed<void>(RoutePath.kToolbox),
     HomeAction.multiview => AppNavigator.toMultiview(),
     HomeAction.douyinFeed => AppNavigator.toNamed<void>(RoutePath.kDouyinFeed),
+    HomeAction.hongguo => AppNavigator.toNamed<void>(RoutePath.kHongguo),
   };
 }
 
-/// The home actions shown with [multiView] on or off.
-List<HomeAction> homeActions({required bool multiView}) => [
+/// The home actions shown with [multiView] on or off. The Douyin and
+/// Hongguo gateways ship on Android only, so their entries hide elsewhere;
+/// [android] overrides the platform check in tests.
+List<HomeAction> homeActions({required bool multiView, bool? android}) => [
   for (final action in HomeAction.values)
-    if (action != HomeAction.multiview || multiView) action,
+    if ((action != HomeAction.multiview || multiView) &&
+        ((android ?? Platform.isAndroid) || (action != HomeAction.douyinFeed && action != HomeAction.hongguo)))
+      action,
 ];
 
 /// The buttons at the top right of the phone tabs: search in one tap and

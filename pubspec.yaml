@@ -21,6 +21,7 @@ workspace:
   - packages/live_ui
   - packages/live_vod
   - packages/vod_douyin
+  - packages/vod_hongguo
   - tools/check_latest
   - tools/live_cli
 
