@@ -8,6 +8,8 @@ import 'package:swipe_world/app/services.dart';
 import 'package:swipe_world/features/renren/renren_detail_page.dart';
 import 'package:swipe_world/features/renren/renren_widgets.dart';
 import 'package:swipe_world/i18n/i18n.dart';
+import 'package:swipe_world/shared/adaptive/adaptive_list_detail.dart';
+import 'package:swipe_world/shared/adaptive/glass_app_bar.dart';
 import 'package:swipe_world/shared/film_marks.dart';
 import 'package:vod_renren/vod_renren.dart';
 
@@ -48,6 +50,7 @@ class _RenrenPageState extends ConsumerState<RenrenPage> {
   bool _filterHasMore = false;
 
   List<RenrenDrama> _followed = const [];
+  String? _selectedId;
 
   RenrenClient get _client => ref.read(renrenClientProvider);
 
@@ -190,6 +193,10 @@ class _RenrenPageState extends ConsumerState<RenrenPage> {
   }
 
   void _openDrama(String id) {
+    if (adaptiveTwoPaneActive(context)) {
+      setState(() => _selectedId = id);
+      return;
+    }
     unawaited(
       Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => RenrenDetailPage(dramaId: id))).then((_) {
         if (_tab == _Tab.followed) unawaited(_loadFollowed());
@@ -197,10 +204,18 @@ class _RenrenPageState extends ConsumerState<RenrenPage> {
     );
   }
 
+  void _closeDetail() {
+    setState(() => _selectedId = null);
+    if (_tab == _Tab.followed) unawaited(_loadFollowed());
+  }
+
   @override
   Widget build(BuildContext context) {
+    final glass = vodGlassTopBarEnabled(ref);
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: glass,
+      appBar: GlassAppBar(
+        glass: glass,
         title: Text(i18n('renren_title')),
         actions: [
           IconButton(
@@ -217,52 +232,59 @@ class _RenrenPageState extends ConsumerState<RenrenPage> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: SegmentedButton<_Tab>(
-              segments: [
-                ButtonSegment(value: _Tab.discover, label: Text(i18n('renren_tab_discover'))),
-                ButtonSegment(value: _Tab.rank, label: Text(i18n('renren_tab_rank'))),
-                ButtonSegment(value: _Tab.filter, label: Text(i18n('renren_tab_filter'))),
-                ButtonSegment(value: _Tab.followed, label: Text(i18n('film_tab_followed'))),
-              ],
-              selected: {_tab},
-              onSelectionChanged: (selection) => _selectTab(selection.single),
-            ),
-          ),
-          if (_tab == _Tab.discover && _channels.isNotEmpty)
-            FilmChipRow(
-              labels: [for (final channel in _channels) channel.name],
-              selected: _channelIndex,
-              onSelected: (index) {
-                setState(() => _channelIndex = index);
-                unawaited(_loadDiscover(reset: true));
-              },
-            ),
-          if (_tab == _Tab.rank && _boards.isNotEmpty)
-            FilmChipRow(
-              labels: [for (final board in _boards) board.name],
-              selected: _boardIndex,
-              onSelected: (index) {
-                setState(() => _boardIndex = index);
-                unawaited(_loadRank(reset: true));
-              },
-            ),
-          if (_tab == _Tab.filter)
-            for (final row in _filterRows)
-              FilmChipRow(
-                labels: [for (final option in row.options) option.name],
-                selected: row.options.indexWhere((option) => option.value == (_filterValues[row.type] ?? '')),
-                onSelected: (index) {
-                  setState(() => _filterValues[row.type] = row.options[index].value);
-                  unawaited(_loadFilter(reset: true));
-                },
+      body: GlassAppBarInset(
+        glass: glass,
+        child: AdaptiveListDetail(
+          list: Column(
+            children: [
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: SegmentedButton<_Tab>(
+                  segments: [
+                    ButtonSegment(value: _Tab.discover, label: Text(i18n('renren_tab_discover'))),
+                    ButtonSegment(value: _Tab.rank, label: Text(i18n('renren_tab_rank'))),
+                    ButtonSegment(value: _Tab.filter, label: Text(i18n('renren_tab_filter'))),
+                    ButtonSegment(value: _Tab.followed, label: Text(i18n('film_tab_followed'))),
+                  ],
+                  selected: {_tab},
+                  onSelectionChanged: (selection) => _selectTab(selection.single),
+                ),
               ),
-          Expanded(child: _body()),
-        ],
+              if (_tab == _Tab.discover && _channels.isNotEmpty)
+                FilmChipRow(
+                  labels: [for (final channel in _channels) channel.name],
+                  selected: _channelIndex,
+                  onSelected: (index) {
+                    setState(() => _channelIndex = index);
+                    unawaited(_loadDiscover(reset: true));
+                  },
+                ),
+              if (_tab == _Tab.rank && _boards.isNotEmpty)
+                FilmChipRow(
+                  labels: [for (final board in _boards) board.name],
+                  selected: _boardIndex,
+                  onSelected: (index) {
+                    setState(() => _boardIndex = index);
+                    unawaited(_loadRank(reset: true));
+                  },
+                ),
+              if (_tab == _Tab.filter)
+                for (final row in _filterRows)
+                  FilmChipRow(
+                    labels: [for (final option in row.options) option.name],
+                    selected: row.options.indexWhere((option) => option.value == (_filterValues[row.type] ?? '')),
+                    onSelected: (index) {
+                      setState(() => _filterValues[row.type] = row.options[index].value);
+                      unawaited(_loadFilter(reset: true));
+                    },
+                  ),
+              Expanded(child: _body()),
+            ],
+          ),
+          detail: _selectedId == null ? null : RenrenDetailPage(key: ValueKey(_selectedId), dramaId: _selectedId!),
+          onCloseDetail: _closeDetail,
+        ),
       ),
     );
   }

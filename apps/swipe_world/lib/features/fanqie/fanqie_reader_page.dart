@@ -10,6 +10,7 @@ import 'package:swipe_world/features/fanqie/fanqie_reader_settings.dart';
 import 'package:swipe_world/features/fanqie/fanqie_shelf_store.dart';
 import 'package:swipe_world/features/fanqie/fanqie_widgets.dart';
 import 'package:swipe_world/i18n/i18n.dart';
+import 'package:swipe_world/shared/downloads/offline_downloads.dart';
 
 /// The chapter reader: justified paragraphs on a paper theme, tap to
 /// show/hide the chrome, a directory drawer, prev/next chapter, live
@@ -275,6 +276,22 @@ class _FanqieReaderPageState extends ConsumerState<FanqieReaderPage> {
               elevation: 0,
               title: Text(widget.bookTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
               actions: [
+                if (offlineDownloadsSupported)
+                  IconButton(
+                    icon: const Icon(AppIcons.download),
+                    tooltip: i18n('downloads_download_chapter'),
+                    onPressed: _content == null
+                        ? null
+                        : () => unawaited(
+                            enqueueOfflineText(
+                              ref,
+                              source: 'fanqie',
+                              itemKey: '${widget.bookId}|${fanqieText(_chapter.id)}',
+                              title: '${widget.bookTitle} · ${fanqieText(_chapter.title)}',
+                              text: [fanqieText(_chapter.title), '', ..._content!.paragraphs].join('\n\n'),
+                            ),
+                          ),
+                  ),
                 IconButton(
                   icon: const Icon(AppIcons.playlist),
                   tooltip: i18n('fanqie_directory_title'),

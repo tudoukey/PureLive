@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:swipe_world/app/film_gateway.dart';
 import 'package:swipe_world/features/dongpian/dongpian_widgets.dart';
 import 'package:swipe_world/i18n/i18n.dart';
+import 'package:swipe_world/shared/adaptive/adaptive_list_detail.dart';
+import 'package:swipe_world/shared/adaptive/glass_app_bar.dart';
 import 'package:swipe_world/shared/film_marks.dart';
 import 'package:swipe_world/shared/film_player_page.dart';
 import 'package:vod_dongpian/vod_dongpian.dart';
@@ -14,11 +16,16 @@ import 'package:vod_dongpian/vod_dongpian.dart';
 /// chips and the episode grid, resuming at the last-watched episode.
 /// Playback lines resolve through the client's line picker.
 class DongpianDetailPage extends ConsumerStatefulWidget {
-  /// Creates the page for variant [variantId].
-  const new({required this.variantId, super.key});
+  /// Creates the page for variant [variantId]; [autoResume] starts
+  /// playback at the last-watched episode once loaded (unified
+  /// history).
+  const new({required this.variantId, this.autoResume = false, super.key});
 
   /// Variant id (card id).
   final String variantId;
+
+  /// Whether to play the resume episode as soon as the detail loads.
+  final bool autoResume;
 
   @override
   ConsumerState<DongpianDetailPage> createState() => _DongpianDetailPageState();
@@ -28,6 +35,7 @@ class _DongpianDetailPageState extends ConsumerState<DongpianDetailPage> {
   DongpianWorkDetail? _detail;
   List<DongpianEpisode> _episodes = const [];
   bool _followed = false;
+  bool _autoResumed = false;
   int? _progressIndex;
   String? _error;
 
@@ -53,6 +61,10 @@ class _DongpianDetailPageState extends ConsumerState<DongpianDetailPage> {
         _progressIndex = (progress?['episodeIndex'] as num?)?.toInt();
         _error = null;
       });
+      if (widget.autoResume && !_autoResumed && episodes.isNotEmpty) {
+        _autoResumed = true;
+        _play((_progressIndex ?? 0).clamp(0, episodes.length - 1));
+      }
     } on Object catch (e) {
       if (mounted) setState(() => _error = '$e');
     }
@@ -112,13 +124,22 @@ class _DongpianDetailPageState extends ConsumerState<DongpianDetailPage> {
   @override
   Widget build(BuildContext context) {
     final detail = _detail;
+    final glass = vodGlassTopBarEnabled(ref);
     return Scaffold(
-      appBar: AppBar(title: Text(detail?.card.title ?? i18n('dongpian_title'))),
-      body: switch ((detail, _error)) {
-        (null, final String error) => FilmErrorView(message: error, onRetry: () => unawaited(_load())),
-        (null, null) => const Center(child: CircularProgressIndicator()),
-        (final DongpianWorkDetail detail, _) => _content(detail),
-      },
+      extendBodyBehindAppBar: glass,
+      appBar: GlassAppBar(
+        glass: glass,
+        leading: adaptiveDetailLeading(context),
+        title: Text(detail?.card.title ?? i18n('dongpian_title')),
+      ),
+      body: GlassAppBarInset(
+        glass: glass,
+        child: switch ((detail, _error)) {
+          (null, final String error) => FilmErrorView(message: error, onRetry: () => unawaited(_load())),
+          (null, null) => const Center(child: CircularProgressIndicator()),
+          (final DongpianWorkDetail detail, _) => _content(detail),
+        },
+      ),
     );
   }
 

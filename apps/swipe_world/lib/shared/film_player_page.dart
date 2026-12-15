@@ -8,6 +8,7 @@ import 'package:live_ui/live_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swipe_world/app/services.dart';
 import 'package:swipe_world/i18n/i18n.dart';
+import 'package:swipe_world/shared/downloads/offline_downloads.dart';
 
 /// One quality/line choice of a [FilmStream]; picking it resolves a
 /// replacement stream for the same episode.
@@ -53,6 +54,7 @@ class FilmPlayerPage extends ConsumerStatefulWidget {
     required this.episodeLabel,
     required this.resolve,
     this.onOpened,
+    this.downloadable = true,
     super.key,
   });
 
@@ -76,6 +78,10 @@ class FilmPlayerPage extends ConsumerStatefulWidget {
 
   /// Called after an episode opened (progress marks).
   final void Function(int index)? onOpened;
+
+  /// Whether the current episode can be queued for offline download
+  /// (Android only; false for local-file playback).
+  final bool downloadable;
 
   @override
   ConsumerState<FilmPlayerPage> createState() => _FilmPlayerPageState();
@@ -137,6 +143,23 @@ class _FilmPlayerPageState extends ConsumerState<FilmPlayerPage> {
     }
   }
 
+  Future<void> _downloadCurrent() async {
+    try {
+      final stream = _stream ?? await widget.resolve(_index);
+      if (!mounted) return;
+      await enqueueOfflineStream(
+        ref,
+        source: widget.site,
+        itemKey: '${widget.title}|${widget.episodeLabel(_index)}',
+        title: '${widget.title} · ${widget.episodeLabel(_index)}',
+        url: stream.url,
+        headers: stream.headers,
+      );
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = '$e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final options = _stream?.options ?? const <FilmStreamOption>[];
@@ -184,6 +207,12 @@ class _FilmPlayerPageState extends ConsumerState<FilmPlayerPage> {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                    if (widget.downloadable && offlineDownloadsSupported)
+                      IconButton(
+                        icon: const Icon(AppIcons.download, color: OnVideoColors.foreground),
+                        tooltip: i18n('downloads_download_episode'),
+                        onPressed: _opening ? null : () => unawaited(_downloadCurrent()),
+                      ),
                   ],
                 ),
                 const Spacer(),

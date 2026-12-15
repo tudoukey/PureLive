@@ -11,6 +11,8 @@ import 'package:swipe_world/features/fanqie/fanqie_search_page.dart';
 import 'package:swipe_world/features/fanqie/fanqie_shelf_page.dart';
 import 'package:swipe_world/features/fanqie/fanqie_widgets.dart';
 import 'package:swipe_world/i18n/i18n.dart';
+import 'package:swipe_world/shared/adaptive/adaptive_list_detail.dart';
+import 'package:swipe_world/shared/adaptive/glass_app_bar.dart';
 import 'package:swipe_world/shared/film_marks.dart';
 
 /// Fanqie novels (stage 6, Android only): the bookstore with recommend,
@@ -30,6 +32,7 @@ const int _pageSize = 20;
 
 class _FanqiePageState extends ConsumerState<FanqiePage> {
   _Tab _tab = _Tab.recommend;
+  FanqieBook? _selected;
 
   List<FanqieBook> _recommended = const [];
   int _recommendPage = 0;
@@ -61,6 +64,10 @@ class _FanqiePageState extends ConsumerState<FanqiePage> {
   }
 
   void _openBook(FanqieBook book) {
+    if (adaptiveTwoPaneActive(context)) {
+      setState(() => _selected = book);
+      return;
+    }
     Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => FanqieDetailPage(bookId: fanqieText(book.id), initialBook: book),
@@ -205,8 +212,12 @@ class _FanqiePageState extends ConsumerState<FanqiePage> {
 
   @override
   Widget build(BuildContext context) {
+    final glass = vodGlassTopBarEnabled(ref);
+    final selected = _selected;
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: glass,
+      appBar: GlassAppBar(
+        glass: glass,
         title: Text(i18n('fanqie_title')),
         actions: [
           IconButton(
@@ -229,43 +240,56 @@ class _FanqiePageState extends ConsumerState<FanqiePage> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: SegmentedButton<_Tab>(
-              segments: [
-                ButtonSegment(value: _Tab.recommend, label: Text(i18n('fanqie_tab_recommend'))),
-                ButtonSegment(value: _Tab.categories, label: Text(i18n('fanqie_tab_categories'))),
-                ButtonSegment(value: _Tab.ranking, label: Text(i18n('fanqie_tab_ranking'))),
-              ],
-              selected: {_tab},
-              onSelectionChanged: (selection) => _selectTab(selection.single),
-            ),
+      body: GlassAppBarInset(
+        glass: glass,
+        child: AdaptiveListDetail(
+          list: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: SegmentedButton<_Tab>(
+                  segments: [
+                    ButtonSegment(value: _Tab.recommend, label: Text(i18n('fanqie_tab_recommend'))),
+                    ButtonSegment(value: _Tab.categories, label: Text(i18n('fanqie_tab_categories'))),
+                    ButtonSegment(value: _Tab.ranking, label: Text(i18n('fanqie_tab_ranking'))),
+                  ],
+                  selected: {_tab},
+                  onSelectionChanged: (selection) => _selectTab(selection.single),
+                ),
+              ),
+              if (_tab == _Tab.categories && _genders.length > 1)
+                FilmChipRow(
+                  labels: [for (final gender in _genders) _genderLabel(gender)],
+                  selected: _genders.indexOf(_gender),
+                  onSelected: (index) {
+                    setState(() {
+                      _gender = _genders[index];
+                      _categoryIndex = 0;
+                    });
+                    unawaited(_loadCategories(reset: true));
+                  },
+                ),
+              if (_tab == _Tab.categories && _visibleCategories.isNotEmpty)
+                FilmChipRow(
+                  labels: [for (final category in _visibleCategories) fanqieText(category.name)],
+                  selected: _categoryIndex.clamp(0, _visibleCategories.length - 1),
+                  onSelected: (index) {
+                    setState(() => _categoryIndex = index);
+                    unawaited(_loadCategories(reset: true));
+                  },
+                ),
+              Expanded(child: _body()),
+            ],
           ),
-          if (_tab == _Tab.categories && _genders.length > 1)
-            FilmChipRow(
-              labels: [for (final gender in _genders) _genderLabel(gender)],
-              selected: _genders.indexOf(_gender),
-              onSelected: (index) {
-                setState(() {
-                  _gender = _genders[index];
-                  _categoryIndex = 0;
-                });
-                unawaited(_loadCategories(reset: true));
-              },
-            ),
-          if (_tab == _Tab.categories && _visibleCategories.isNotEmpty)
-            FilmChipRow(
-              labels: [for (final category in _visibleCategories) fanqieText(category.name)],
-              selected: _categoryIndex.clamp(0, _visibleCategories.length - 1),
-              onSelected: (index) {
-                setState(() => _categoryIndex = index);
-                unawaited(_loadCategories(reset: true));
-              },
-            ),
-          Expanded(child: _body()),
-        ],
+          detail: selected == null
+              ? null
+              : FanqieDetailPage(
+                  key: ValueKey(fanqieText(selected.id)),
+                  bookId: fanqieText(selected.id),
+                  initialBook: selected,
+                ),
+          onCloseDetail: () => setState(() => _selected = null),
+        ),
       ),
     );
   }

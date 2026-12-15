@@ -73,6 +73,15 @@ void _addAppearanceAndNavigation(_Catalog c) {
       keywords: ['Liquid Glass', 'glass', 'frost', '玻璃', '毛玻璃', '磨砂', '透明', '通透'],
     )
     ..toggle(
+      'vod_glass_top_bar',
+      'enable_vod_glass_top_bar',
+      Settings.vodGlassTopBar,
+      AppIcons.liquidGlass,
+      desc: 'enable_vod_glass_top_bar_subtitle',
+      keywords: ['Liquid Glass', 'glass', 'blur', 'top bar', 'app bar', '玻璃', '毛玻璃', '顶栏', '透明'],
+      when: _android,
+    )
+    ..toggle(
       'home_bottom_bar_wide',
       'enable_home_bottom_bar_wide',
       Settings.homeBottomBarOnWide,

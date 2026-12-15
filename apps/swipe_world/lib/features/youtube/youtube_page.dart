@@ -10,7 +10,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:swipe_world/app/overseas_gateway.dart';
 import 'package:swipe_world/app/services.dart';
 import 'package:swipe_world/i18n/i18n.dart';
+import 'package:swipe_world/shared/adaptive/adaptive_list_detail.dart';
+import 'package:swipe_world/shared/adaptive/glass_app_bar.dart';
+import 'package:swipe_world/shared/downloads/offline_downloads.dart';
 import 'package:swipe_world/shared/overseas_marks.dart';
+import 'package:swipe_world/shared/vod_history/vod_history.dart';
 
 /// YouTube on-demand (stage 4, Android only): home feed, search, watch
 /// detail with playback/related/comments, and channel pages. Anonymous
@@ -28,11 +32,20 @@ class _YouTubePageState extends ConsumerState<YouTubePage> {
   String? _continuation;
   bool _loading = false;
   String? _error;
+  YtVideo? _selected;
 
   @override
   void initState() {
     super.initState();
     unawaited(_load(reset: true));
+  }
+
+  void _openVideo(YtVideo video) {
+    if (adaptiveTwoPaneActive(context)) {
+      setState(() => _selected = video);
+      return;
+    }
+    Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => YouTubeDetailPage(video: video)));
   }
 
   Future<void> _load({bool reset = false}) async {
@@ -69,52 +82,67 @@ class _YouTubePageState extends ConsumerState<YouTubePage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(i18n('youtube_vod_title')),
-      actions: [
-        IconButton(
-          icon: const Icon(AppIcons.search),
-          tooltip: i18n('youtube_vod_search'),
-          onPressed: () =>
-              Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const YouTubeSearchPage())),
-        ),
-        IconButton(
-          icon: const Icon(AppIcons.account),
-          tooltip: i18n('youtube_vod_guest'),
-          onPressed: () => showDialog<void>(
-            context: context,
-            builder: (_) => AlertDialog(
-              title: Text(i18n('youtube_vod_guest')),
-              content: Text(i18n('youtube_vod_guest_desc')),
-              actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(i18n('confirm')))],
+  Widget build(BuildContext context) {
+    final glass = vodGlassTopBarEnabled(ref);
+    final selected = _selected;
+    return Scaffold(
+      extendBodyBehindAppBar: glass,
+      appBar: GlassAppBar(
+        glass: glass,
+        title: Text(i18n('youtube_vod_title')),
+        actions: [
+          IconButton(
+            icon: const Icon(AppIcons.search),
+            tooltip: i18n('youtube_vod_search'),
+            onPressed: () =>
+                Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const YouTubeSearchPage())),
+          ),
+          IconButton(
+            icon: const Icon(AppIcons.account),
+            tooltip: i18n('youtube_vod_guest'),
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => AlertDialog(
+                title: Text(i18n('youtube_vod_guest')),
+                content: Text(i18n('youtube_vod_guest_desc')),
+                actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(i18n('confirm')))],
+              ),
             ),
           ),
+        ],
+      ),
+      body: GlassAppBarInset(
+        glass: glass,
+        child: AdaptiveListDetail(
+          list: _loading && _items.isEmpty
+              ? const Center(child: CircularProgressIndicator())
+              : _error != null && _items.isEmpty
+              ? OverseasErrorView(message: _error!, onRetry: () => unawaited(_load(reset: true)))
+              : RefreshIndicator(
+                  onRefresh: () => _load(reset: true),
+                  child: _YtVideoList(
+                    items: _items,
+                    hasMore: _continuation != null,
+                    loading: _loading,
+                    onMore: () => unawaited(_load()),
+                    onTap: _openVideo,
+                  ),
+                ),
+          detail: selected == null ? null : YouTubeDetailPage(key: ValueKey(selected.id), video: selected),
+          onCloseDetail: () => setState(() => _selected = null),
         ),
-      ],
-    ),
-    body: _loading && _items.isEmpty
-        ? const Center(child: CircularProgressIndicator())
-        : _error != null && _items.isEmpty
-        ? OverseasErrorView(message: _error!, onRetry: () => unawaited(_load(reset: true)))
-        : RefreshIndicator(
-            onRefresh: () => _load(reset: true),
-            child: _YtVideoList(
-              items: _items,
-              hasMore: _continuation != null,
-              loading: _loading,
-              onMore: () => unawaited(_load()),
-            ),
-          ),
-  );
+      ),
+    );
+  }
 }
 
 class _YtVideoList extends StatelessWidget {
-  const new({required this.items, required this.hasMore, required this.loading, required this.onMore});
+  const new({required this.items, required this.hasMore, required this.loading, required this.onMore, this.onTap});
   final List<YtVideo> items;
   final bool hasMore;
   final bool loading;
   final VoidCallback onMore;
+  final ValueChanged<YtVideo>? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -125,15 +153,16 @@ class _YtVideoList extends StatelessWidget {
         if (index == items.length) {
           return TextButton(onPressed: loading ? null : onMore, child: Text(i18n('load_more')));
         }
-        return _YtVideoTile(video: items[index]);
+        return _YtVideoTile(video: items[index], onTap: onTap);
       },
     );
   }
 }
 
 class _YtVideoTile extends StatelessWidget {
-  const new({required this.video});
+  const new({required this.video, this.onTap});
   final YtVideo video;
+  final ValueChanged<YtVideo>? onTap;
 
   @override
   Widget build(BuildContext context) => ListTile(
@@ -172,7 +201,9 @@ class _YtVideoTile extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     ),
-    onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => YouTubeDetailPage(video: video))),
+    onTap: () => onTap != null
+        ? onTap!(video)
+        : Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => YouTubeDetailPage(video: video))),
   );
 }
 
@@ -263,11 +294,15 @@ class _YouTubeSearchPageState extends ConsumerState<YouTubeSearchPage> {
 /// YouTube watch page: player (quality switch), info, channel entry,
 /// related videos and comments.
 class YouTubeDetailPage extends ConsumerStatefulWidget {
-  /// Creates the watch page for [video].
-  const new({required this.video, super.key});
+  /// Creates the watch page for [video], resuming at [resumeMs] when
+  /// the unified history recorded a position.
+  const new({required this.video, this.resumeMs = 0, super.key});
 
   /// The selected video.
   final YtVideo video;
+
+  /// Playback position to resume from, in milliseconds (0: start).
+  final int resumeMs;
   @override
   ConsumerState<YouTubeDetailPage> createState() => _YouTubeDetailPageState();
 }
@@ -281,6 +316,9 @@ class _YouTubeDetailPageState extends ConsumerState<YouTubeDetailPage> {
   String? _playError;
   bool _markedCollect = false;
   bool _markedLater = false;
+  StreamSubscription<PlaybackState>? _states;
+  PlaybackState _playbackState = const PlaybackState();
+  bool _recorded = false;
   List<YtComment> _comments = const [];
   String? _commentsContinuation;
   bool _commentsLoading = false;
@@ -298,6 +336,29 @@ class _YouTubeDetailPageState extends ConsumerState<YouTubeDetailPage> {
 
   @override
   void dispose() {
+    // Unified history: keep the last position for resume. The database
+    // handle is read before teardown; a failed write loses only this.
+    if (_recorded) {
+      final video = _video;
+      try {
+        unawaited(
+          VodHistoryStore.recordOverseas(ref.read(storeProvider).database, 'youtube', video.id, {
+            'id': video.id,
+            'title': video.title,
+            'author': video.author,
+            'authorId': video.authorId,
+            'cover': video.cover,
+            'durationMs': _playbackState.duration.inMilliseconds > 0
+                ? _playbackState.duration.inMilliseconds
+                : video.duration.inMilliseconds,
+            'positionMs': _playbackState.position.inMilliseconds,
+          }).catchError((Object _) {}),
+        );
+      } on Object {
+        // The store is already gone; nothing to record into.
+      }
+    }
+    unawaited(_states?.cancel());
     unawaited(_session?.dispose());
     super.dispose();
   }
@@ -323,6 +384,9 @@ class _YouTubeDetailPageState extends ConsumerState<YouTubeDetailPage> {
       }
       if (!mounted || selected == null) return;
       final session = _session ??= ref.read(playbackSessionFactoryProvider)();
+      // Position only, for the history record; the page does not
+      // rebuild on playback ticks.
+      _states ??= session.states.listen((state) => _playbackState = state);
       await session.open(
         PlaybackRequest(
           site: 'youtube',
@@ -332,6 +396,22 @@ class _YouTubeDetailPageState extends ConsumerState<YouTubeDetailPage> {
           ),
         ),
       );
+      if (quality == null) {
+        if (widget.resumeMs > 0) await session.seek(Duration(milliseconds: widget.resumeMs));
+        _recorded = true;
+        final video = _video;
+        unawaited(
+          VodHistoryStore.recordOverseas(ref.read(storeProvider).database, 'youtube', video.id, {
+            'id': video.id,
+            'title': video.title,
+            'author': video.author,
+            'authorId': video.authorId,
+            'cover': video.cover,
+            'durationMs': video.duration.inMilliseconds,
+            'positionMs': widget.resumeMs,
+          }).catchError((Object _) {}),
+        );
+      }
       if (mounted) {
         setState(() {
           _qualityId = selected!.id;
@@ -401,145 +481,180 @@ class _YouTubeDetailPageState extends ConsumerState<YouTubeDetailPage> {
   Widget build(BuildContext context) {
     final video = _video;
     final detail = _detail;
+    final glass = vodGlassTopBarEnabled(ref);
     return Scaffold(
-      appBar: AppBar(title: Text(video.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
-      body: ListView(
-        children: [
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: ColoredBox(
-              color: OnVideoColors.ground,
-              child: _playError != null
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              _playError!,
-                              style: const TextStyle(color: OnVideoColors.foreground),
-                              textAlign: TextAlign.center,
+      extendBodyBehindAppBar: glass,
+      appBar: GlassAppBar(
+        glass: glass,
+        leading: adaptiveDetailLeading(context),
+        title: Text(video.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ),
+      body: GlassAppBarInset(
+        glass: glass,
+        child: ListView(
+          children: [
+            AspectRatio(
+              aspectRatio: 16 / 9,
+              child: ColoredBox(
+                color: OnVideoColors.ground,
+                child: _playError != null
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                _playError!,
+                                style: const TextStyle(color: OnVideoColors.foreground),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 8),
+                              FilledButton(onPressed: () => unawaited(_open()), child: Text(i18n('retry'))),
+                            ],
+                          ),
+                        ),
+                      )
+                    : _session != null
+                    ? LiveVideoView(session: _session!)
+                    : const Center(child: CircularProgressIndicator()),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(video.title, style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 4),
+                  Text(
+                    [
+                      if (video.viewText.isNotEmpty) video.viewText,
+                      if (video.publishedText.isNotEmpty) video.publishedText,
+                      if (detail != null && detail.likeText.isNotEmpty) '♥ ${detail.likeText}',
+                    ].join(' · '),
+                  ),
+                  if (_qualities.length > 1)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final quality in _qualities)
+                            ChoiceChip(
+                              label: Text(quality.label),
+                              selected: quality.id == _qualityId,
+                              onSelected: (_) => unawaited(_open(quality: quality)),
                             ),
-                            const SizedBox(height: 8),
-                            FilledButton(onPressed: () => unawaited(_open()), child: Text(i18n('retry'))),
-                          ],
+                        ],
+                      ),
+                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const CircleAvatar(child: Icon(AppIcons.account)),
+                          title: Text(video.author),
+                          onTap: video.authorId.isEmpty
+                              ? null
+                              : () => Navigator.of(context).push<void>(
+                                  MaterialPageRoute(
+                                    builder: (_) => YouTubeChannelPage(channelId: video.authorId, name: video.author),
+                                  ),
+                                ),
                         ),
                       ),
-                    )
-                  : _session != null
-                  ? LiveVideoView(session: _session!)
-                  : const Center(child: CircularProgressIndicator()),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(video.title, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 4),
-                Text(
-                  [
-                    if (video.viewText.isNotEmpty) video.viewText,
-                    if (video.publishedText.isNotEmpty) video.publishedText,
-                    if (detail != null && detail.likeText.isNotEmpty) '♥ ${detail.likeText}',
-                  ].join(' · '),
-                ),
-                if (_qualities.length > 1)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final quality in _qualities)
-                          ChoiceChip(
-                            label: Text(quality.label),
-                            selected: quality.id == _qualityId,
-                            onSelected: (_) => unawaited(_open(quality: quality)),
-                          ),
-                      ],
-                    ),
-                  ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: const CircleAvatar(child: Icon(AppIcons.account)),
-                        title: Text(video.author),
-                        onTap: video.authorId.isEmpty
-                            ? null
-                            : () => Navigator.of(context).push<void>(
-                                MaterialPageRoute(
-                                  builder: (_) => YouTubeChannelPage(channelId: video.authorId, name: video.author),
-                                ),
-                              ),
+                      IconButton(
+                        icon: Icon(_markedCollect ? AppIcons.homeFavoritesSelected : AppIcons.homeFavorites),
+                        tooltip: i18n('youtube_vod_collect'),
+                        onPressed: () => unawaited(_toggleMark('collect')),
                       ),
-                    ),
-                    IconButton(
-                      icon: Icon(_markedCollect ? AppIcons.homeFavoritesSelected : AppIcons.homeFavorites),
-                      tooltip: i18n('youtube_vod_collect'),
-                      onPressed: () => unawaited(_toggleMark('collect')),
-                    ),
-                    IconButton(
-                      icon: const Icon(AppIcons.watchHistory),
-                      tooltip: i18n('youtube_vod_later'),
-                      isSelected: _markedLater,
-                      onPressed: () => unawaited(_toggleMark('later')),
-                    ),
-                  ],
-                ),
-                if (detail != null && detail.description.isNotEmpty)
-                  ExpansionTile(
-                    tilePadding: EdgeInsets.zero,
-                    title: Text(i18n('youtube_vod_description')),
-                    children: [
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(detail.description)),
+                      if (offlineDownloadsSupported)
+                        IconButton(
+                          icon: const Icon(AppIcons.download),
+                          tooltip: i18n('downloads_download_episode'),
+                          onPressed: _qualities.isEmpty
+                              ? null
+                              : () {
+                                  final quality = _qualities.firstWhere(
+                                    (q) => q.id == _qualityId,
+                                    orElse: () => _qualities.first,
+                                  );
+                                  unawaited(
+                                    enqueueOfflineStream(
+                                      ref,
+                                      source: 'youtube',
+                                      itemKey: video.id,
+                                      title: video.title,
+                                      url: quality.url,
+                                      headers: quality.headers,
+                                    ),
+                                  );
+                                },
+                        ),
+                      IconButton(
+                        icon: const Icon(AppIcons.watchHistory),
+                        tooltip: i18n('youtube_vod_later'),
+                        isSelected: _markedLater,
+                        onPressed: () => unawaited(_toggleMark('later')),
                       ),
                     ],
                   ),
-                if (_error != null) Text(_error!),
-              ],
-            ),
-          ),
-          const Divider(),
-          ListTile(title: Text(i18n('youtube_vod_comments'))),
-          if (detail != null && detail.commentsContinuation == null)
-            ListTile(title: Text(i18n('youtube_vod_no_comments')))
-          else if (_commentsError != null && _comments.isEmpty)
-            ListTile(
-              title: Text(_commentsError!),
-              trailing: TextButton(onPressed: () => unawaited(_loadComments(reset: true)), child: Text(i18n('retry'))),
-            )
-          else ...[
-            for (final comment in _comments)
-              ListTile(
-                leading: CircleAvatar(backgroundImage: comment.avatar.isEmpty ? null : NetworkImage(comment.avatar)),
-                title: Text('${comment.author} · ${comment.publishedText}'),
-                subtitle: Text(comment.text),
-                trailing: Text(comment.likeText),
+                  if (detail != null && detail.description.isNotEmpty)
+                    ExpansionTile(
+                      tilePadding: EdgeInsets.zero,
+                      title: Text(i18n('youtube_vod_description')),
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(detail.description)),
+                        ),
+                      ],
+                    ),
+                  if (_error != null) Text(_error!),
+                ],
               ),
-            if (_commentsLoading)
+            ),
+            const Divider(),
+            ListTile(title: Text(i18n('youtube_vod_comments'))),
+            if (detail != null && detail.commentsContinuation == null)
+              ListTile(title: Text(i18n('youtube_vod_no_comments')))
+            else if (_commentsError != null && _comments.isEmpty)
+              ListTile(
+                title: Text(_commentsError!),
+                trailing: TextButton(
+                  onPressed: () => unawaited(_loadComments(reset: true)),
+                  child: Text(i18n('retry')),
+                ),
+              )
+            else ...[
+              for (final comment in _comments)
+                ListTile(
+                  leading: CircleAvatar(backgroundImage: comment.avatar.isEmpty ? null : NetworkImage(comment.avatar)),
+                  title: Text('${comment.author} · ${comment.publishedText}'),
+                  subtitle: Text(comment.text),
+                  trailing: Text(comment.likeText),
+                ),
+              if (_commentsLoading)
+                const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (_commentsContinuation != null)
+                TextButton(onPressed: () => unawaited(_loadComments()), child: Text(i18n('load_more'))),
+            ],
+            const Divider(),
+            ListTile(title: Text(i18n('youtube_vod_related'))),
+            if (detail == null)
               const Padding(
                 padding: EdgeInsets.all(16),
                 child: Center(child: CircularProgressIndicator()),
               )
-            else if (_commentsContinuation != null)
-              TextButton(onPressed: () => unawaited(_loadComments()), child: Text(i18n('load_more'))),
+            else
+              for (final related in detail.related) _YtVideoTile(video: related),
           ],
-          const Divider(),
-          ListTile(title: Text(i18n('youtube_vod_related'))),
-          if (detail == null)
-            const Padding(
-              padding: EdgeInsets.all(16),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else
-            for (final related in detail.related) _YtVideoTile(video: related),
-        ],
+        ),
       ),
     );
   }

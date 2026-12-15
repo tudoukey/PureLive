@@ -1267,14 +1267,14 @@ void main() {
     test('timing: a source without a picture ends at its first move', () {
       fakeAsync((async) {
         final timings = <PlaybackTiming>[];
-        start(PlaybackRequest(site: 'ximalaya', plan: _plan([_a]), onTiming: timings.add), async);
+        start(PlaybackRequest(site: 'audio', plan: _plan([_a]), onTiming: timings.add), async);
         engine.emit(const EnginePosition(Duration(seconds: 40)));
         async.elapse(const Duration(seconds: 2));
         expect(timings, isEmpty, reason: 'the first position is where it starts');
         engine.emit(const EnginePosition(Duration(seconds: 41)));
         expect(
           timings.single.line(),
-          'playback-timing site=ximalaya room=- route=direct engine=new result=playing '
+          'playback-timing site=audio room=- route=direct engine=new result=playing '
           'detail=- qualities=- urls=- engineReady=0 input=0 load=0 firstFrame=- playing=2000 total=2000',
         );
       });

@@ -9,16 +9,22 @@ import 'package:swipe_world/features/hongguo/hongguo_marks.dart';
 import 'package:swipe_world/features/hongguo/hongguo_page.dart';
 import 'package:swipe_world/features/hongguo/hongguo_player_page.dart';
 import 'package:swipe_world/i18n/i18n.dart';
+import 'package:swipe_world/shared/adaptive/adaptive_list_detail.dart';
+import 'package:swipe_world/shared/adaptive/glass_app_bar.dart';
 import 'package:vod_hongguo/vod_hongguo.dart';
 
 /// Series detail: synopsis, follow toggle, episode grid (resuming at the
 /// last-watched episode) and recommendations.
 class HongguoSeriesPage extends ConsumerStatefulWidget {
-  /// Creates the page for [seriesId].
-  const new({required this.seriesId, super.key});
+  /// Creates the page for [seriesId]; [autoResume] starts playback at
+  /// the last-watched episode once loaded (unified history).
+  const new({required this.seriesId, this.autoResume = false, super.key});
 
   /// Series id.
   final String seriesId;
+
+  /// Whether to play the resume episode as soon as the detail loads.
+  final bool autoResume;
 
   @override
   ConsumerState<HongguoSeriesPage> createState() => _HongguoSeriesPageState();
@@ -27,6 +33,7 @@ class HongguoSeriesPage extends ConsumerStatefulWidget {
 class _HongguoSeriesPageState extends ConsumerState<HongguoSeriesPage> {
   HgSeriesDetail? _detail;
   bool _followed = false;
+  bool _autoResumed = false;
   int? _progress;
   String? _error;
 
@@ -48,6 +55,13 @@ class _HongguoSeriesPageState extends ConsumerState<HongguoSeriesPage> {
         _progress = progress;
         _error = null;
       });
+      if (widget.autoResume && !_autoResumed && detail.episodes.isNotEmpty) {
+        _autoResumed = true;
+        final resume = progress == null
+            ? 0
+            : detail.episodes.indexWhere((ep) => ep.index == progress).clamp(0, detail.episodes.length - 1);
+        _play(resume);
+      }
     } on Object catch (e) {
       if (!mounted) return;
       setState(() => _error = e is HongguoGatewayException ? e.message : '$e');
@@ -71,22 +85,31 @@ class _HongguoSeriesPageState extends ConsumerState<HongguoSeriesPage> {
   @override
   Widget build(BuildContext context) {
     final detail = _detail;
+    final glass = vodGlassTopBarEnabled(ref);
     return Scaffold(
-      appBar: AppBar(title: Text(detail?.series.title ?? i18n('hongguo_title'))),
-      body: switch ((detail, _error)) {
-        (null, final String error) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(error, textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              FilledButton(onPressed: () => unawaited(_load()), child: Text(i18n('retry'))),
-            ],
+      extendBodyBehindAppBar: glass,
+      appBar: GlassAppBar(
+        glass: glass,
+        leading: adaptiveDetailLeading(context),
+        title: Text(detail?.series.title ?? i18n('hongguo_title')),
+      ),
+      body: GlassAppBarInset(
+        glass: glass,
+        child: switch ((detail, _error)) {
+          (null, final String error) => Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(error, textAlign: TextAlign.center),
+                const SizedBox(height: 12),
+                FilledButton(onPressed: () => unawaited(_load()), child: Text(i18n('retry'))),
+              ],
+            ),
           ),
-        ),
-        (null, null) => const Center(child: CircularProgressIndicator()),
-        (final HgSeriesDetail detail, _) => _content(detail),
-      },
+          (null, null) => const Center(child: CircularProgressIndicator()),
+          (final HgSeriesDetail detail, _) => _content(detail),
+        },
+      ),
     );
   }
 

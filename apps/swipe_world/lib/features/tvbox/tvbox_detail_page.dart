@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:swipe_world/app/film_gateway.dart';
 import 'package:swipe_world/features/tvbox/tvbox_widgets.dart';
 import 'package:swipe_world/i18n/i18n.dart';
+import 'package:swipe_world/shared/adaptive/adaptive_list_detail.dart';
+import 'package:swipe_world/shared/adaptive/glass_app_bar.dart';
 import 'package:swipe_world/shared/film_marks.dart';
 import 'package:swipe_world/shared/film_player_page.dart';
 import 'package:vod_tvbox/vod_tvbox.dart';
@@ -13,8 +15,13 @@ import 'package:vod_tvbox/vod_tvbox.dart';
 /// TVBox vod detail: synopsis, local follow toggle, playback routes
 /// （线路） and the episode grid, resuming at the last-watched episode.
 class TvBoxDetailPage extends ConsumerStatefulWidget {
-  /// Creates the page for [vod] on [site].
-  const new({required this.site, required this.vod, super.key});
+  /// Creates the page for [vod] on [site]; [autoResume] starts
+  /// playback at the last-watched episode once loaded (unified
+  /// history).
+  const new({required this.site, required this.vod, this.autoResume = false, super.key});
+
+  /// Whether to play the resume episode as soon as the detail loads.
+  final bool autoResume;
 
   /// Owning site.
   final TvBoxSite site;
@@ -30,6 +37,7 @@ class _TvBoxDetailPageState extends ConsumerState<TvBoxDetailPage> {
   TvBoxVodDetail? _detail;
   int _routeIndex = 0;
   bool _followed = false;
+  bool _autoResumed = false;
   int? _progressIndex;
   String? _error;
 
@@ -55,6 +63,13 @@ class _TvBoxDetailPageState extends ConsumerState<TvBoxDetailPage> {
         _progressIndex = (progress?['episodeIndex'] as num?)?.toInt();
         _error = null;
       });
+      if (widget.autoResume && !_autoResumed && detail.routes.isNotEmpty) {
+        final route = detail.routes[_routeIndex];
+        if (route.episodes.isNotEmpty) {
+          _autoResumed = true;
+          _play((_progressIndex ?? 0).clamp(0, route.episodes.length - 1));
+        }
+      }
     } on Object catch (e) {
       if (mounted) setState(() => _error = '$e');
     }
@@ -113,13 +128,22 @@ class _TvBoxDetailPageState extends ConsumerState<TvBoxDetailPage> {
   @override
   Widget build(BuildContext context) {
     final detail = _detail;
+    final glass = vodGlassTopBarEnabled(ref);
     return Scaffold(
-      appBar: AppBar(title: Text(detail?.vod.title ?? widget.vod.title)),
-      body: switch ((detail, _error)) {
-        (null, final String error) => FilmErrorView(message: error, onRetry: () => unawaited(_load())),
-        (null, null) => const Center(child: CircularProgressIndicator()),
-        (final TvBoxVodDetail detail, _) => _content(detail),
-      },
+      extendBodyBehindAppBar: glass,
+      appBar: GlassAppBar(
+        glass: glass,
+        leading: adaptiveDetailLeading(context),
+        title: Text(detail?.vod.title ?? widget.vod.title),
+      ),
+      body: GlassAppBarInset(
+        glass: glass,
+        child: switch ((detail, _error)) {
+          (null, final String error) => FilmErrorView(message: error, onRetry: () => unawaited(_load())),
+          (null, null) => const Center(child: CircularProgressIndicator()),
+          (final TvBoxVodDetail detail, _) => _content(detail),
+        },
+      ),
     );
   }
 

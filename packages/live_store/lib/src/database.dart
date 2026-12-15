@@ -77,6 +77,15 @@ abstract final class StoreTables {
   /// Fanqie bookshelf (book metadata plus reading progress, kept on
   /// device). Schema 9.
   static const fanqieShelf = 'fanqie_shelf';
+
+  /// Offline downloads (queue rows for downloaded video/text, kept on
+  /// device). Schema 10.
+  static const downloads = 'downloads';
+
+  /// Local Bilibili marks (watch history kept on device; the gateway
+  /// account lists carry favourites/watch-later but no history).
+  /// Schema 11.
+  static const bilibiliLocalMarks = 'bilibili_local_marks';
 }
 
 const List<String> _schema = [
@@ -99,6 +108,8 @@ const List<String> _schema = [
   ..._overseasLocalMarksSchema,
   ..._filmLocalMarksSchema,
   ..._fanqieShelfSchema,
+  ..._downloadsSchema,
+  ..._bilibiliLocalMarksSchema,
 ];
 
 /// Schema 2 (D08.1): the local interaction's history. `id` never comes back
@@ -159,6 +170,24 @@ const List<String> _fanqieShelfSchema = [
   'CREATE INDEX fanqie_shelf_updated ON fanqie_shelf (updated_at)',
 ];
 
+/// Schema 10: offline downloads. One row per queued/finished download;
+/// `payload` carries the source URL, headers and engine bookkeeping as
+/// JSON, `downloaded_bytes` is the progress so far and `total_bytes` the
+/// whole size (0 when unknown). `file_path` is the finished file (empty
+/// until done; the partial lives next to it with a `.part` suffix).
+const List<String> _downloadsSchema = [
+  "CREATE TABLE downloads (id TEXT NOT NULL PRIMARY KEY, source TEXT NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL, payload TEXT NOT NULL, status TEXT NOT NULL, downloaded_bytes INTEGER NOT NULL DEFAULT 0, total_bytes INTEGER NOT NULL DEFAULT 0, file_path TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)",
+  'CREATE INDEX downloads_updated ON downloads (updated_at)',
+];
+
+/// Schema 11: local Bilibili marks, mirroring the Douyin table's shape
+/// (kind + item id + display payload + time). Only `history` rows are
+/// written today; favourites and watch-later stay on the account.
+const List<String> _bilibiliLocalMarksSchema = [
+  'CREATE TABLE bilibili_local_marks (kind TEXT NOT NULL, bvid TEXT NOT NULL, payload TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (kind, bvid))',
+  'CREATE INDEX bilibili_local_marks_kind ON bilibili_local_marks (kind, at)',
+];
+
 /// The SQLite database behind `LiveStore`, written with drift's raw SQL API
 /// (no code generation): a handful of small tables, queries kept next to
 /// the store that owns them.
@@ -187,9 +216,10 @@ final class StoreDatabase extends GeneratedDatabase {
 
   /// 1: 4.0.0; 2: local events; 3: room annotations; 4: opt-in watch journal;
   /// 5: local Douyin marks; 6: local Hongguo marks; 7: local overseas marks;
-  /// 8: local film marks; 9: Fanqie bookshelf.
+  /// 8: local film marks; 9: Fanqie bookshelf; 10: offline downloads;
+  /// 11: local Bilibili marks.
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 11;
 
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => const [];
@@ -348,7 +378,11 @@ Future<List<_SchemaObject>> _referenceSchema() async {
       final match = RegExp('^CREATE (TABLE|INDEX) ([a-z_]+)').firstMatch(statement)!;
       final name = match[2]!;
       final row = (await read('SELECT name,type,tbl_name,sql FROM sqlite_schema WHERE name=${_literal(name)}')).single;
-      final version = _fanqieShelfSchema.contains(statement)
+      final version = _bilibiliLocalMarksSchema.contains(statement)
+          ? 11
+          : _downloadsSchema.contains(statement)
+          ? 10
+          : _fanqieShelfSchema.contains(statement)
           ? 9
           : _filmLocalMarksSchema.contains(statement)
           ? 8

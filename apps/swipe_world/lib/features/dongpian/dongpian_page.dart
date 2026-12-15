@@ -8,6 +8,8 @@ import 'package:swipe_world/app/services.dart';
 import 'package:swipe_world/features/dongpian/dongpian_detail_page.dart';
 import 'package:swipe_world/features/dongpian/dongpian_widgets.dart';
 import 'package:swipe_world/i18n/i18n.dart';
+import 'package:swipe_world/shared/adaptive/adaptive_list_detail.dart';
+import 'package:swipe_world/shared/adaptive/glass_app_bar.dart';
 import 'package:swipe_world/shared/film_marks.dart';
 import 'package:vod_dongpian/vod_dongpian.dart';
 
@@ -44,6 +46,7 @@ class _DongpianPageState extends ConsumerState<DongpianPage> {
   bool _shortHasMore = false;
 
   List<DongpianCard> _followed = const [];
+  String? _selectedId;
 
   DongpianClient get _client => ref.read(dongpianClientProvider);
 
@@ -161,6 +164,10 @@ class _DongpianPageState extends ConsumerState<DongpianPage> {
 
   void _openCard(DongpianCard card) {
     if (card.id.isEmpty) return;
+    if (adaptiveTwoPaneActive(context)) {
+      setState(() => _selectedId = card.id);
+      return;
+    }
     unawaited(
       Navigator.of(context)
           .push<void>(MaterialPageRoute(builder: (_) => DongpianDetailPage(variantId: card.id)))
@@ -179,10 +186,18 @@ class _DongpianPageState extends ConsumerState<DongpianPage> {
     _ => i18n('dongpian_kind_all'),
   };
 
+  void _closeDetail() {
+    setState(() => _selectedId = null);
+    if (_tab == _Tab.followed) unawaited(_loadFollowed());
+  }
+
   @override
   Widget build(BuildContext context) {
+    final glass = vodGlassTopBarEnabled(ref);
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: glass,
+      appBar: GlassAppBar(
+        glass: glass,
         title: Text(i18n('dongpian_title')),
         actions: [
           IconButton(
@@ -199,33 +214,40 @@ class _DongpianPageState extends ConsumerState<DongpianPage> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: SegmentedButton<_Tab>(
-              segments: [
-                ButtonSegment(value: _Tab.discover, label: Text(i18n('dongpian_tab_discover'))),
-                ButtonSegment(value: _Tab.catalog, label: Text(i18n('dongpian_tab_catalog'))),
-                ButtonSegment(value: _Tab.short, label: Text(i18n('dongpian_tab_short'))),
-                ButtonSegment(value: _Tab.followed, label: Text(i18n('film_tab_followed'))),
-              ],
-              selected: {_tab},
-              onSelectionChanged: (selection) => _selectTab(selection.single),
-            ),
+      body: GlassAppBarInset(
+        glass: glass,
+        child: AdaptiveListDetail(
+          list: Column(
+            children: [
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: SegmentedButton<_Tab>(
+                  segments: [
+                    ButtonSegment(value: _Tab.discover, label: Text(i18n('dongpian_tab_discover'))),
+                    ButtonSegment(value: _Tab.catalog, label: Text(i18n('dongpian_tab_catalog'))),
+                    ButtonSegment(value: _Tab.short, label: Text(i18n('dongpian_tab_short'))),
+                    ButtonSegment(value: _Tab.followed, label: Text(i18n('film_tab_followed'))),
+                  ],
+                  selected: {_tab},
+                  onSelectionChanged: (selection) => _selectTab(selection.single),
+                ),
+              ),
+              if (_tab == _Tab.catalog)
+                FilmChipRow(
+                  labels: [for (final kind in _kinds) _kindLabel(kind)],
+                  selected: _kindIndex,
+                  onSelected: (index) {
+                    setState(() => _kindIndex = index);
+                    unawaited(_loadCatalog(reset: true));
+                  },
+                ),
+              Expanded(child: _body()),
+            ],
           ),
-          if (_tab == _Tab.catalog)
-            FilmChipRow(
-              labels: [for (final kind in _kinds) _kindLabel(kind)],
-              selected: _kindIndex,
-              onSelected: (index) {
-                setState(() => _kindIndex = index);
-                unawaited(_loadCatalog(reset: true));
-              },
-            ),
-          Expanded(child: _body()),
-        ],
+          detail: _selectedId == null ? null : DongpianDetailPage(key: ValueKey(_selectedId), variantId: _selectedId!),
+          onCloseDetail: _closeDetail,
+        ),
       ),
     );
   }

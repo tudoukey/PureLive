@@ -8,6 +8,8 @@ import 'package:swipe_world/features/hongguo/hongguo_cover.dart';
 import 'package:swipe_world/features/hongguo/hongguo_marks.dart';
 import 'package:swipe_world/features/hongguo/hongguo_series_page.dart';
 import 'package:swipe_world/i18n/i18n.dart';
+import 'package:swipe_world/shared/adaptive/adaptive_list_detail.dart';
+import 'package:swipe_world/shared/adaptive/glass_app_bar.dart';
 import 'package:vod_hongguo/vod_hongguo.dart';
 
 /// Hongguo short dramas (stage 2, Android only): discover channels, rank
@@ -40,6 +42,7 @@ class _HongguoPageState extends ConsumerState<HongguoPage> {
   bool _rankHasMore = false;
 
   List<HgSeries> _followed = const [];
+  String? _selectedId;
 
   HongguoGatewayClient get _client => ref.read(hongguoGatewayProvider);
 
@@ -124,6 +127,10 @@ class _HongguoPageState extends ConsumerState<HongguoPage> {
   }
 
   void _openSeries(String id) {
+    if (adaptiveTwoPaneActive(context)) {
+      setState(() => _selectedId = id);
+      return;
+    }
     unawaited(
       Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => HongguoSeriesPage(seriesId: id))).then((_) {
         if (_tab == _Tab.followed) unawaited(_loadFollowed());
@@ -131,10 +138,18 @@ class _HongguoPageState extends ConsumerState<HongguoPage> {
     );
   }
 
+  void _closeDetail() {
+    setState(() => _selectedId = null);
+    if (_tab == _Tab.followed) unawaited(_loadFollowed());
+  }
+
   @override
   Widget build(BuildContext context) {
+    final glass = vodGlassTopBarEnabled(ref);
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: glass,
+      appBar: GlassAppBar(
+        glass: glass,
         title: Text(i18n('hongguo_title')),
         actions: [
           IconButton(
@@ -145,42 +160,49 @@ class _HongguoPageState extends ConsumerState<HongguoPage> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          SegmentedButton<_Tab>(
-            segments: [
-              ButtonSegment(value: _Tab.discover, label: Text(i18n('hongguo_tab_discover'))),
-              ButtonSegment(value: _Tab.rank, label: Text(i18n('hongguo_tab_rank'))),
-              ButtonSegment(value: _Tab.followed, label: Text(i18n('hongguo_tab_followed'))),
-            ],
-            selected: {_tab},
-            onSelectionChanged: (selection) => _selectTab(selection.single),
-          ),
-          if (_tab == _Tab.discover)
-            SizedBox(
-              height: 44,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                children: [
-                  for (final channel in HongguoChannels.all)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: ChoiceChip(
-                        label: Text(channel),
-                        selected: channel == _channel,
-                        onSelected: (_) {
-                          setState(() => _channel = channel);
-                          unawaited(_loadDiscover(reset: true));
-                        },
-                      ),
-                    ),
+      body: GlassAppBarInset(
+        glass: glass,
+        child: AdaptiveListDetail(
+          list: Column(
+            children: [
+              SegmentedButton<_Tab>(
+                segments: [
+                  ButtonSegment(value: _Tab.discover, label: Text(i18n('hongguo_tab_discover'))),
+                  ButtonSegment(value: _Tab.rank, label: Text(i18n('hongguo_tab_rank'))),
+                  ButtonSegment(value: _Tab.followed, label: Text(i18n('hongguo_tab_followed'))),
                 ],
+                selected: {_tab},
+                onSelectionChanged: (selection) => _selectTab(selection.single),
               ),
-            ),
-          if (_tab == _Tab.rank && _rankContents.isNotEmpty) _rankBoards(),
-          Expanded(child: _body()),
-        ],
+              if (_tab == _Tab.discover)
+                SizedBox(
+                  height: 44,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    children: [
+                      for (final channel in HongguoChannels.all)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: ChoiceChip(
+                            label: Text(channel),
+                            selected: channel == _channel,
+                            onSelected: (_) {
+                              setState(() => _channel = channel);
+                              unawaited(_loadDiscover(reset: true));
+                            },
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              if (_tab == _Tab.rank && _rankContents.isNotEmpty) _rankBoards(),
+              Expanded(child: _body()),
+            ],
+          ),
+          detail: _selectedId == null ? null : HongguoSeriesPage(key: ValueKey(_selectedId), seriesId: _selectedId!),
+          onCloseDetail: _closeDetail,
+        ),
       ),
     );
   }

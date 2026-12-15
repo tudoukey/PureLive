@@ -6,15 +6,19 @@ import 'package:live_store/live_store.dart';
 import 'package:live_ui/live_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swipe_world/app/services.dart';
+import 'package:swipe_world/features/downloads/downloads_page.dart';
 import 'package:swipe_world/features/toolbox/toolbox_actions.dart';
 import 'package:swipe_world/i18n/i18n.dart';
 import 'package:swipe_world/routes/app_navigator.dart';
 import 'package:swipe_world/routes/route_args.dart';
 import 'package:swipe_world/routes/route_path.dart';
+import 'package:swipe_world/shared/downloads/offline_downloads.dart';
 import 'package:swipe_world/shared/links/supported_platforms.dart';
 import 'package:swipe_world/shared/rooms/archive_navigation.dart';
 import 'package:swipe_world/shared/rooms/playback_lines.dart';
 import 'package:swipe_world/shared/rooms/room_automation_manager.dart';
+import 'package:swipe_world/shared/vod_history/vod_history.dart';
+import 'package:swipe_world/shared/vod_history/vod_history_page.dart';
 
 /// Reads the clipboard text (tests replace it).
 final Provider<Future<String?> Function()> toolboxClipboardProvider = Provider<Future<String?> Function()>(
@@ -181,6 +185,28 @@ class _ToolboxPageState extends ConsumerState<ToolboxPage> {
                 onTap: () => unawaited(AppNavigator.toNamed<void>(RoutePath.kVideoCatalog)),
               ),
             ),
+            if (vodHistorySupported)
+              Card(
+                child: ListTile(
+                  key: const ValueKey('toolbox-vod-history'),
+                  leading: const Icon(AppIcons.watchHistory),
+                  title: Text(i18n('vod_history_title')),
+                  subtitle: Text(i18n('vod_history_entry_hint')),
+                  onTap: () =>
+                      Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const VodHistoryPage())),
+                ),
+              ),
+            if (offlineDownloadsSupported)
+              Card(
+                child: ListTile(
+                  key: const ValueKey('toolbox-downloads'),
+                  leading: const Icon(AppIcons.download),
+                  title: Text(i18n('downloads_title')),
+                  subtitle: Text(i18n('downloads_entry_hint')),
+                  onTap: () =>
+                      Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const DownloadsPage())),
+                ),
+              ),
             Card(
               child: ListTile(
                 key: const ValueKey('toolbox-automation'),

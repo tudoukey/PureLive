@@ -9,17 +9,23 @@ import 'package:swipe_world/features/fanqie/fanqie_reader_page.dart';
 import 'package:swipe_world/features/fanqie/fanqie_shelf_store.dart';
 import 'package:swipe_world/features/fanqie/fanqie_widgets.dart';
 import 'package:swipe_world/i18n/i18n.dart';
+import 'package:swipe_world/shared/adaptive/adaptive_list_detail.dart';
+import 'package:swipe_world/shared/adaptive/glass_app_bar.dart';
 
 /// Book detail: cover and meta, intro, shelf toggle, start/resume
 /// reading, and the full chapter directory (volume headers, VIP marks,
 /// the chapter last read highlighted).
 class FanqieDetailPage extends ConsumerStatefulWidget {
   /// Creates the page for [bookId]; [initialBook] renders at once while
-  /// the full detail loads.
-  const new({required this.bookId, this.initialBook, super.key});
+  /// the full detail loads. [autoResume] opens the reader at the last
+  /// chapter once the directory loads (unified history).
+  const new({required this.bookId, this.initialBook, this.autoResume = false, super.key});
 
   /// Book id.
   final String bookId;
+
+  /// Whether to open the reader at the resume chapter once loaded.
+  final bool autoResume;
 
   /// The book as listed where the reader tapped, when known.
   final FanqieBook? initialBook;
@@ -33,6 +39,7 @@ class _FanqieDetailPageState extends ConsumerState<FanqieDetailPage> {
   List<FanqieChapter> _chapters = const [];
   FanqieShelfEntry? _entry;
   bool _directoryLoading = true;
+  bool _autoResumed = false;
   String? _error;
   String? _directoryError;
 
@@ -68,6 +75,10 @@ class _FanqieDetailPageState extends ConsumerState<FanqieDetailPage> {
         _entry = entry;
         _directoryLoading = false;
       });
+      if (widget.autoResume && !_autoResumed && (entry?.hasProgress ?? false)) {
+        _autoResumed = true;
+        _read(entry!.chapterIndex, offset: entry.scrollOffset);
+      }
     } on Object catch (e) {
       if (!mounted) return;
       setState(() {
@@ -119,13 +130,22 @@ class _FanqieDetailPageState extends ConsumerState<FanqieDetailPage> {
   @override
   Widget build(BuildContext context) {
     final book = _book;
+    final glass = vodGlassTopBarEnabled(ref);
     return Scaffold(
-      appBar: AppBar(title: Text(book == null ? i18n('fanqie_title') : fanqieText(book.title))),
-      body: switch ((book, _error)) {
-        (null, final String error) => FanqieErrorView(message: error, onRetry: () => unawaited(_load())),
-        (null, null) => const Center(child: CircularProgressIndicator()),
-        (final FanqieBook book, _) => _content(book),
-      },
+      extendBodyBehindAppBar: glass,
+      appBar: GlassAppBar(
+        glass: glass,
+        leading: adaptiveDetailLeading(context),
+        title: Text(book == null ? i18n('fanqie_title') : fanqieText(book.title)),
+      ),
+      body: GlassAppBarInset(
+        glass: glass,
+        child: switch ((book, _error)) {
+          (null, final String error) => FanqieErrorView(message: error, onRetry: () => unawaited(_load())),
+          (null, null) => const Center(child: CircularProgressIndicator()),
+          (final FanqieBook book, _) => _content(book),
+        },
+      ),
     );
   }
 

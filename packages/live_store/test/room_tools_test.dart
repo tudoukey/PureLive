@@ -215,7 +215,7 @@ void main() {
     final original = await File(path).copy(p.join(directory.path, 'retained-v2.db'));
     final originalBytes = await original.readAsBytes();
     store = await LiveStore.open(directory, cipher: const FakeCipher());
-    expect(store.database.schemaVersion, 9);
+    expect(store.database.schemaVersion, 11);
     expect((await store.follows.all()).single.roomId, '6');
     expect(await store.tags.tagsOf(_room('6')), [tag.id]);
     expect(store.secrets.read('fixture'), 'fixture-encrypted-value');

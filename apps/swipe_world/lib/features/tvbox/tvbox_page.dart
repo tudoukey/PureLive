@@ -7,6 +7,8 @@ import 'package:swipe_world/app/film_gateway.dart';
 import 'package:swipe_world/features/tvbox/tvbox_detail_page.dart';
 import 'package:swipe_world/features/tvbox/tvbox_widgets.dart';
 import 'package:swipe_world/i18n/i18n.dart';
+import 'package:swipe_world/shared/adaptive/adaptive_list_detail.dart';
+import 'package:swipe_world/shared/adaptive/glass_app_bar.dart';
 import 'package:swipe_world/shared/film_marks.dart';
 import 'package:vod_tvbox/vod_tvbox.dart';
 
@@ -40,6 +42,7 @@ class _TvBoxPageState extends ConsumerState<TvBoxPage> {
   bool _hasMore = false;
 
   List<({TvBoxSite site, TvBoxVod vod})> _followed = const [];
+  ({TvBoxSite site, TvBoxVod vod})? _selected;
 
   TvBoxClient get _client => ref.read(tvboxClientProvider);
 
@@ -165,6 +168,10 @@ class _TvBoxPageState extends ConsumerState<TvBoxPage> {
       );
       return;
     }
+    if (adaptiveTwoPaneActive(context)) {
+      setState(() => _selected = (site: site, vod: vod));
+      return;
+    }
     unawaited(
       Navigator.of(context)
           .push<void>(
@@ -234,11 +241,20 @@ class _TvBoxPageState extends ConsumerState<TvBoxPage> {
     await _applySource(source);
   }
 
+  void _closeDetail() {
+    setState(() => _selected = null);
+    if (_tab == _Tab.followed) unawaited(_loadFollowed());
+  }
+
   @override
   Widget build(BuildContext context) {
     final site = _site;
+    final glass = vodGlassTopBarEnabled(ref);
+    final selected = _selected;
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: glass,
+      appBar: GlassAppBar(
+        glass: glass,
         title: Text(i18n('tvbox_title')),
         actions: [
           IconButton(
@@ -259,61 +275,74 @@ class _TvBoxPageState extends ConsumerState<TvBoxPage> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
-              children: [
-                SegmentedButton<_Tab>(
-                  segments: [
-                    ButtonSegment(value: _Tab.browse, label: Text(i18n('tvbox_tab_browse'))),
-                    ButtonSegment(value: _Tab.followed, label: Text(i18n('film_tab_followed'))),
+      body: GlassAppBarInset(
+        glass: glass,
+        child: AdaptiveListDetail(
+          list: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: Row(
+                  children: [
+                    SegmentedButton<_Tab>(
+                      segments: [
+                        ButtonSegment(value: _Tab.browse, label: Text(i18n('tvbox_tab_browse'))),
+                        ButtonSegment(value: _Tab.followed, label: Text(i18n('film_tab_followed'))),
+                      ],
+                      selected: {_tab},
+                      onSelectionChanged: (selection) {
+                        setState(() => _tab = selection.single);
+                        if (_tab == _Tab.followed) unawaited(_loadFollowed());
+                      },
+                    ),
+                    const Spacer(),
+                    if (site != null)
+                      TextButton.icon(
+                        onPressed: () => unawaited(_pickSite()),
+                        icon: const Icon(AppIcons.platformSettings),
+                        label: Text(site.name, overflow: TextOverflow.ellipsis),
+                      ),
                   ],
-                  selected: {_tab},
-                  onSelectionChanged: (selection) {
-                    setState(() => _tab = selection.single);
-                    if (_tab == _Tab.followed) unawaited(_loadFollowed());
+                ),
+              ),
+              if (_tab == _Tab.browse && _categories.isNotEmpty)
+                FilmChipRow(
+                  labels: [i18n('tvbox_tab_recommend'), for (final category in _categories) category.name],
+                  selected: _categoryIndex + 1,
+                  onSelected: (index) {
+                    if (index == 0) {
+                      unawaited(_loadHome());
+                    } else {
+                      setState(() {
+                        _categoryIndex = index - 1;
+                        _filters.clear();
+                      });
+                      unawaited(_loadCategory(reset: true));
+                    }
                   },
                 ),
-                const Spacer(),
-                if (site != null)
-                  TextButton.icon(
-                    onPressed: () => unawaited(_pickSite()),
-                    icon: const Icon(AppIcons.platformSettings),
-                    label: Text(site.name, overflow: TextOverflow.ellipsis),
+              if (_tab == _Tab.browse && _categoryIndex >= 0 && _categoryIndex < _categories.length)
+                for (final filter in _categories[_categoryIndex].filters)
+                  FilmChipRow(
+                    labels: [for (final option in filter.options) option.name],
+                    selected: filter.options.indexWhere((option) => option.value == (_filters[filter.key] ?? '')),
+                    onSelected: (index) {
+                      setState(() => _filters[filter.key] = filter.options[index].value);
+                      unawaited(_loadCategory(reset: true));
+                    },
                   ),
-              ],
-            ),
+              Expanded(child: _body()),
+            ],
           ),
-          if (_tab == _Tab.browse && _categories.isNotEmpty)
-            FilmChipRow(
-              labels: [i18n('tvbox_tab_recommend'), for (final category in _categories) category.name],
-              selected: _categoryIndex + 1,
-              onSelected: (index) {
-                if (index == 0) {
-                  unawaited(_loadHome());
-                } else {
-                  setState(() {
-                    _categoryIndex = index - 1;
-                    _filters.clear();
-                  });
-                  unawaited(_loadCategory(reset: true));
-                }
-              },
-            ),
-          if (_tab == _Tab.browse && _categoryIndex >= 0 && _categoryIndex < _categories.length)
-            for (final filter in _categories[_categoryIndex].filters)
-              FilmChipRow(
-                labels: [for (final option in filter.options) option.name],
-                selected: filter.options.indexWhere((option) => option.value == (_filters[filter.key] ?? '')),
-                onSelected: (index) {
-                  setState(() => _filters[filter.key] = filter.options[index].value);
-                  unawaited(_loadCategory(reset: true));
-                },
-              ),
-          Expanded(child: _body()),
-        ],
+          detail: selected == null
+              ? null
+              : TvBoxDetailPage(
+                  key: ValueKey('${selected.site.key}/${selected.vod.id}'),
+                  site: selected.site,
+                  vod: selected.vod,
+                ),
+          onCloseDetail: _closeDetail,
+        ),
       ),
     );
   }

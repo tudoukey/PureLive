@@ -10,6 +10,7 @@ environment:
 workspace:
   - apps/swipe_world
   - packages/live_cast
+  - packages/live_download
   - packages/live_core
   - packages/live_danmaku
   - packages/live_iptv

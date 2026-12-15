@@ -48,6 +48,12 @@ abstract final class _AppearanceSettings {
     max: 1,
   );
 
+  /// Frosted-glass top bars on the Android on-demand and reading pages
+  /// (stage 7): the app bar turns translucent and blurs the page
+  /// scrolling under it. On by default, like [liquidGlass]; Android
+  /// only, other platforms keep plain app bars.
+  static const vodGlassTopBar = BoolSetting('vodGlassTopBar', section: 'theme', defaultValue: true);
+
   /// Seed colour, `AARRGGBB` hex. The default is the brand blue (U.6b C-3);
   /// 3.x's default [legacyThemeColor] is moved to it once
   /// ([themeColorMigration], `LegacyRules.themeColor`).
@@ -370,6 +376,7 @@ abstract final class _AppearanceSettings {
     mobileNavigationLabels,
     desktopNavigationLabels,
     liquidGlassFrost,
+    vodGlassTopBar,
     themeColorSwitch,
     pureBlackTheme,
     themeColorMigration,

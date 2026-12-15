@@ -183,6 +183,9 @@ abstract final class Settings {
   /// How frosted the liquid glass is, 0 clear to 1 heavy frost (A01.8, iOS 27's "Liquid Glass" slider).
   static const DoubleSetting liquidGlassFrost = _AppearanceSettings.liquidGlassFrost;
 
+  /// Frosted-glass top bars on the Android on-demand and reading pages (stage 7).
+  static const BoolSetting vodGlassTopBar = _AppearanceSettings.vodGlassTopBar;
+
   /// Seed colour, `AARRGGBB` hex.
   static const StringSetting themeColorSwitch = _AppearanceSettings.themeColorSwitch;
 

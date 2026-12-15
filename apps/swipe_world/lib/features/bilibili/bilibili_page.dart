@@ -9,6 +9,8 @@ import 'package:swipe_world/features/bilibili/bilibili_mine_page.dart';
 import 'package:swipe_world/features/bilibili/bilibili_search_page.dart';
 import 'package:swipe_world/features/bilibili/bilibili_widgets.dart';
 import 'package:swipe_world/i18n/i18n.dart';
+import 'package:swipe_world/shared/adaptive/adaptive_list_detail.dart';
+import 'package:swipe_world/shared/adaptive/glass_app_bar.dart';
 import 'package:vod_bilibili/vod_bilibili.dart';
 
 /// Bilibili on-demand home (stage 3, Android only): recommended feed,
@@ -38,6 +40,7 @@ class _BilibiliPageState extends ConsumerState<BilibiliPage> {
   int _tid = 0;
   int _rid = 0;
   BiliAuthStatus? _auth;
+  BiliVideo? _selected;
 
   BilibiliGatewayClient get _client => ref.read(bilibiliGatewayProvider);
 
@@ -123,6 +126,10 @@ class _BilibiliPageState extends ConsumerState<BilibiliPage> {
   }
 
   void _openVideo(BiliVideo video) {
+    if (adaptiveTwoPaneActive(context)) {
+      setState(() => _selected = video);
+      return;
+    }
     Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => BilibiliDetailPage(bvid: video.bvid, cid: video.cid),
@@ -133,8 +140,12 @@ class _BilibiliPageState extends ConsumerState<BilibiliPage> {
   @override
   Widget build(BuildContext context) {
     final auth = _auth;
+    final glass = vodGlassTopBarEnabled(ref);
+    final selected = _selected;
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: glass,
+      appBar: GlassAppBar(
+        glass: glass,
         title: Text(i18n('bilibili_vod_title')),
         actions: [
           IconButton(
@@ -158,30 +169,39 @@ class _BilibiliPageState extends ConsumerState<BilibiliPage> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          SegmentedButton<_Tab>(
-            segments: [
-              ButtonSegment(value: _Tab.recommend, label: Text(i18n('bilibili_vod_tab_recommend'))),
-              ButtonSegment(value: _Tab.popular, label: Text(i18n('bilibili_vod_tab_popular'))),
-              ButtonSegment(value: _Tab.partitions, label: Text(i18n('bilibili_vod_tab_partitions'))),
-              ButtonSegment(value: _Tab.ranking, label: Text(i18n('bilibili_vod_tab_ranking'))),
+      body: GlassAppBarInset(
+        glass: glass,
+        child: AdaptiveListDetail(
+          list: Column(
+            children: [
+              SegmentedButton<_Tab>(
+                segments: [
+                  ButtonSegment(value: _Tab.recommend, label: Text(i18n('bilibili_vod_tab_recommend'))),
+                  ButtonSegment(value: _Tab.popular, label: Text(i18n('bilibili_vod_tab_popular'))),
+                  ButtonSegment(value: _Tab.partitions, label: Text(i18n('bilibili_vod_tab_partitions'))),
+                  ButtonSegment(value: _Tab.ranking, label: Text(i18n('bilibili_vod_tab_ranking'))),
+                ],
+                selected: {_tab},
+                onSelectionChanged: (selection) => _selectTab(selection.single),
+              ),
+              if (_tab == _Tab.partitions && _homePartitions.isNotEmpty)
+                _chips(_homePartitions, _tid, (id) {
+                  setState(() => _tid = id);
+                  unawaited(_load(reset: true));
+                }),
+              if (_tab == _Tab.ranking && _rankCategories.isNotEmpty)
+                _chips(_rankCategories, _rid, (id) {
+                  setState(() => _rid = id);
+                  unawaited(_load(reset: true));
+                }),
+              Expanded(child: _body()),
             ],
-            selected: {_tab},
-            onSelectionChanged: (selection) => _selectTab(selection.single),
           ),
-          if (_tab == _Tab.partitions && _homePartitions.isNotEmpty)
-            _chips(_homePartitions, _tid, (id) {
-              setState(() => _tid = id);
-              unawaited(_load(reset: true));
-            }),
-          if (_tab == _Tab.ranking && _rankCategories.isNotEmpty)
-            _chips(_rankCategories, _rid, (id) {
-              setState(() => _rid = id);
-              unawaited(_load(reset: true));
-            }),
-          Expanded(child: _body()),
-        ],
+          detail: selected == null
+              ? null
+              : BilibiliDetailPage(key: ValueKey(selected.bvid), bvid: selected.bvid, cid: selected.cid),
+          onCloseDetail: () => setState(() => _selected = null),
+        ),
       ),
     );
   }

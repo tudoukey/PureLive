@@ -12,6 +12,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:swipe_world/app/douyin_gateway.dart';
 import 'package:swipe_world/app/services.dart';
 import 'package:swipe_world/i18n/i18n.dart';
+import 'package:swipe_world/shared/adaptive/adaptive_list_detail.dart';
+import 'package:swipe_world/shared/vod_history/vod_history.dart';
 import 'package:vod_douyin/vod_douyin.dart';
 
 /// Douyin short-video feed (stage 1): recommend/picks/following/friends
@@ -171,16 +173,18 @@ class _DouyinFeedPageState extends ConsumerState<DouyinFeedPage> {
                     ),
             )
           else
-            PageView.builder(
-              controller: _pages,
-              scrollDirection: Axis.vertical,
-              itemCount: _items.length,
-              onPageChanged: (index) {
-                setState(() => _index = index);
-                if (index >= _items.length - 3) unawaited(_load());
-              },
-              itemBuilder: (context, index) =>
-                  _FeedItem(key: ValueKey(_items[index].id), video: _items[index], active: index == _index),
+            AdaptiveFeedFrame(
+              child: PageView.builder(
+                controller: _pages,
+                scrollDirection: Axis.vertical,
+                itemCount: _items.length,
+                onPageChanged: (index) {
+                  setState(() => _index = index);
+                  if (index >= _items.length - 3) unawaited(_load());
+                },
+                itemBuilder: (context, index) =>
+                    _FeedItem(key: ValueKey(_items[index].id), video: _items[index], active: index == _index),
+              ),
             ),
           SafeArea(
             child: Column(
@@ -260,6 +264,79 @@ class _DouyinFeedPageState extends ConsumerState<DouyinFeedPage> {
   }
 }
 
+/// One Douyin video by id, for resuming from the unified history: the
+/// gateway refetches fresh play URLs, then the feed item plays it.
+class DouyinVideoPage extends ConsumerStatefulWidget {
+  /// Creates the page for video [videoId].
+  const new({required this.videoId, super.key});
+
+  /// Aweme id.
+  final String videoId;
+
+  @override
+  ConsumerState<DouyinVideoPage> createState() => _DouyinVideoPageState();
+}
+
+class _DouyinVideoPageState extends ConsumerState<DouyinVideoPage> {
+  DyVideo? _video;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    setState(() => _error = null);
+    try {
+      final video = await ref.read(douyinGatewayProvider).video(widget.videoId);
+      if (mounted) setState(() => _video = video);
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = e is DouyinGatewayException ? e.message : '$e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final video = _video;
+    return Scaffold(
+      backgroundColor: OnVideoColors.ground,
+      body: Stack(
+        children: [
+          if (video != null)
+            AdaptiveFeedFrame(
+              child: _FeedItem(key: ValueKey(video.id), video: video, active: true),
+            )
+          else
+            Center(
+              child: _error == null
+                  ? const CircularProgressIndicator()
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _error!,
+                          style: const TextStyle(color: OnVideoColors.foreground),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 12),
+                        FilledButton(onPressed: () => unawaited(_load()), child: Text(i18n('retry'))),
+                      ],
+                    ),
+            ),
+          SafeArea(
+            child: IconButton(
+              icon: const Icon(AppIcons.back, color: OnVideoColors.foreground),
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _FeedItem extends ConsumerStatefulWidget {
   const new({required this.video, required this.active, super.key});
 
@@ -302,6 +379,17 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
           site: 'douyin',
           plan: PlaybackPlan.of(LivePlayUrlResolution.lines([LivePlayLine(proxy)]), onDemand: true),
         ),
+      );
+      // Unified history: the account history list is gateway-side, so
+      // the on-device record is written here (display data only).
+      unawaited(
+        VodHistoryStore.recordDouyin(ref.read(storeProvider).database, widget.video.id, {
+          'desc': widget.video.desc,
+          'author': widget.video.author,
+          'authorId': widget.video.authorId,
+          'cover': widget.video.cover,
+          'durationMs': widget.video.durationMs,
+        }).catchError((Object _) {}),
       );
     } on Object {
       // The cover stays up; swiping on retries with the next item.

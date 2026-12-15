@@ -10,7 +10,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:swipe_world/app/overseas_gateway.dart';
 import 'package:swipe_world/app/services.dart';
 import 'package:swipe_world/i18n/i18n.dart';
+import 'package:swipe_world/shared/adaptive/adaptive_list_detail.dart';
 import 'package:swipe_world/shared/overseas_marks.dart';
+import 'package:swipe_world/shared/vod_history/vod_history.dart';
 
 /// TikTok on-demand (stage 4, Android only): visitor recommendation feed
 /// with vertical swipe playback, search, author pages and comments.
@@ -127,16 +129,18 @@ class _TikTokPageState extends ConsumerState<TikTokPage> {
                     ),
             )
           else
-            PageView.builder(
-              controller: _pages,
-              scrollDirection: Axis.vertical,
-              itemCount: _items.length,
-              onPageChanged: (index) {
-                setState(() => _index = index);
-                if (!_seeded && _nextOffset != null && index >= _items.length - 3) unawaited(_load());
-              },
-              itemBuilder: (context, index) =>
-                  _FeedItem(key: ValueKey(_items[index].id), video: _items[index], active: index == _index),
+            AdaptiveFeedFrame(
+              child: PageView.builder(
+                controller: _pages,
+                scrollDirection: Axis.vertical,
+                itemCount: _items.length,
+                onPageChanged: (index) {
+                  setState(() => _index = index);
+                  if (!_seeded && _nextOffset != null && index >= _items.length - 3) unawaited(_load());
+                },
+                itemBuilder: (context, index) =>
+                    _FeedItem(key: ValueKey(_items[index].id), video: _items[index], active: index == _index),
+              ),
             ),
           SafeArea(
             child: Row(
@@ -227,6 +231,15 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
         ),
       );
       if (mounted) setState(() => _playError = null);
+      // Unified history: anonymous client, so the record stays local.
+      unawaited(
+        VodHistoryStore.recordOverseas(
+          ref.read(storeProvider).database,
+          'tiktok',
+          widget.video.id,
+          widget.video.toJson(),
+        ).catchError((Object _) {}),
+      );
     } on Object catch (e) {
       if (mounted) setState(() => _playError = overseasErrorText(e));
     }

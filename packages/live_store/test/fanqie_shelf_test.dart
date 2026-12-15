@@ -11,7 +11,7 @@ void main() {
   test('a fresh store has the fanqie shelf table at schema 9', () async {
     final store = await memoryStore();
     addTearDown(store.close);
-    expect(store.database.schemaVersion, 9);
+    expect(store.database.schemaVersion, 11);
     expect(StoreTables.fanqieShelf, 'fanqie_shelf');
     await store.database.run('INSERT INTO fanqie_shelf (book_id, payload, added_at, updated_at) VALUES (?, ?, ?, ?)', [
       'b1',
@@ -49,8 +49,8 @@ void main() {
     final before = await retained.readAsBytes();
     store = await LiveStore.open(dir, cipher: const FakeCipher());
     addTearDown(store.close);
-    expect(store.database.schemaVersion, 9);
-    expect((await store.database.rows('PRAGMA user_version')).single.read<int>('user_version'), 9);
+    expect(store.database.schemaVersion, 11);
+    expect((await store.database.rows('PRAGMA user_version')).single.read<int>('user_version'), 11);
     final kept = await store.database.rows('SELECT payload FROM film_local_marks');
     expect(kept.single.read<String>('payload'), '{"title":"Kept"}');
     expect(await store.database.rows('SELECT * FROM fanqie_shelf'), isEmpty);

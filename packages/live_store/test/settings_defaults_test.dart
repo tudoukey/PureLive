@@ -331,6 +331,7 @@ const Map<String, Object> newInV4 = {
   'homeBottomBarOnWide': false, // V02.6 (issue #4): tablets keep the rail unless asked
   'homeBottomBarCompact': false, // V02.11 (issue #9): the bars' own heights unless asked
   'liquidGlassFrost': 0.5, // A01.8: iOS 27's middle
+  'vodGlassTopBar': true, // stage 7: frosted top bars on Android on-demand pages
   'iptvPopularPlaylist': '', // V02.9 (issue #6): the built-in hot list, as 3.x
   'iptvHotRemoved': false, // V02.9: the built-in hot list is there until deleted
   'themeColorMigration': 0, // A11.2

@@ -74,6 +74,7 @@ dependencies:
   live_cast: any
   live_core: any
   live_danmaku: any
+  live_download: any
   live_iptv: any
   live_media: any
   live_net: any
@@ -82,7 +83,6 @@ dependencies:
   live_store: any
   live_ui: any
   live_vod: any
-  read_fanqie: any
   material_ui: ^1.11.1
   # QR codes of device sync and TV sync.
   mobile_scanner: ^7.5.0
@@ -94,6 +94,7 @@ dependencies:
   path: ^1.9.1
   # The data folder and 3.x's folders.
   path_provider: ^2.1.6
+  read_fanqie: any
   # Whether the remembered window place is still on a display.
   screen_retriever: ^0.4.1
   # The system share sheet of the room menu.

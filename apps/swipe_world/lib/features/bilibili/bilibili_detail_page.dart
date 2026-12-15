@@ -12,6 +12,9 @@ import 'package:swipe_world/features/bilibili/bilibili_mine_page.dart';
 import 'package:swipe_world/features/bilibili/bilibili_up_page.dart';
 import 'package:swipe_world/features/bilibili/bilibili_widgets.dart';
 import 'package:swipe_world/i18n/i18n.dart';
+import 'package:swipe_world/shared/adaptive/adaptive_list_detail.dart';
+import 'package:swipe_world/shared/adaptive/glass_app_bar.dart';
+import 'package:swipe_world/shared/vod_history/vod_history.dart';
 import 'package:vod_bilibili/vod_bilibili.dart';
 
 /// Bilibili video detail and playback (stage 3, Android only): the core
@@ -21,14 +24,18 @@ import 'package:vod_bilibili/vod_bilibili.dart';
 /// with replies and danmaku (list and overlay) all go through the
 /// gateway.
 class BilibiliDetailPage extends ConsumerStatefulWidget {
-  /// Creates the page for [bvid], starting at part [cid] when given.
-  const new({required this.bvid, this.cid = 0, super.key});
+  /// Creates the page for [bvid], starting at part [cid] when given
+  /// and resuming at [resumeMs] inside it (unified history).
+  const new({required this.bvid, this.cid = 0, this.resumeMs = 0, super.key});
 
   /// BV id.
   final String bvid;
 
   /// Part cid to start from; 0 is the first part.
   final int cid;
+
+  /// Playback position to resume from, in milliseconds (0: start).
+  final int resumeMs;
 
   @override
   ConsumerState<BilibiliDetailPage> createState() => _BilibiliDetailPageState();
@@ -71,6 +78,10 @@ class _BilibiliDetailPageState extends ConsumerState<BilibiliDetailPage> {
 
   @override
   void dispose() {
+    // Keep the last position so the unified history can resume here.
+    if (_cid > 0 && _playbackState.position > Duration.zero) {
+      _recordHistory(_cid, _playbackState.position.inMilliseconds, _playbackState.duration.inMilliseconds);
+    }
     unawaited(_states?.cancel());
     final play = _play;
     if (play != null) {
@@ -94,7 +105,9 @@ class _BilibiliDetailPageState extends ConsumerState<BilibiliDetailPage> {
         _loading = false;
       });
       final cid = widget.cid > 0 ? widget.cid : detail.parts.firstOrNull?.cid ?? detail.video.cid;
-      if (cid > 0) unawaited(_openPart(cid));
+      if (cid > 0) {
+        unawaited(_openPart(cid, resumeAt: widget.resumeMs > 0 ? Duration(milliseconds: widget.resumeMs) : null));
+      }
       unawaited(_loadComments(reset: true));
     } on Object catch (e) {
       if (!mounted) return;
@@ -136,10 +149,36 @@ class _BilibiliDetailPageState extends ConsumerState<BilibiliDetailPage> {
         _playError = null;
       });
       unawaited(_loadDanmaku(cid, play.durationMs));
+      _recordHistory(cid, resumeAt?.inMilliseconds ?? 0, play.durationMs);
     } on Object catch (e) {
       if (mounted) setState(() => _playError = biliErrorText(e));
     } finally {
       _opening = false;
+    }
+  }
+
+  /// Unified history: the gateway account lists have no history, so
+  /// the on-device record is written here (display data + resume
+  /// point only, never stream URLs).
+  void _recordHistory(int cid, int positionMs, int durationMs) {
+    final detail = _detail;
+    if (detail == null) return;
+    final part = detail.parts.where((each) => each.cid == cid).firstOrNull;
+    try {
+      unawaited(
+        VodHistoryStore.recordBilibili(ref.read(storeProvider).database, widget.bvid, {
+          'title': detail.video.title,
+          'cover': detail.video.cover,
+          'author': detail.video.author,
+          'cid': cid,
+          'partIndex': part?.index,
+          'partTitle': part?.part ?? '',
+          'positionMs': positionMs,
+          'durationMs': durationMs > 0 ? durationMs : (part?.durationMs ?? detail.video.durationMs),
+        }).catchError((Object _) {}),
+      );
+    } on Object {
+      // The store is already gone; nothing to record into.
     }
   }
 
@@ -239,37 +278,46 @@ class _BilibiliDetailPageState extends ConsumerState<BilibiliDetailPage> {
   @override
   Widget build(BuildContext context) {
     final detail = _detail;
+    final glass = vodGlassTopBarEnabled(ref);
     return Scaffold(
-      appBar: AppBar(title: Text(detail?.video.title ?? i18n('bilibili_vod_title'))),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-          ? BilibiliErrorView(message: _error!, onRetry: () => unawaited(_load()))
-          : detail == null
-          ? Center(child: Text(i18n('bilibili_vod_empty')))
-          : Column(
-              children: [
-                _player(detail),
-                _interactRow(detail),
-                Expanded(
-                  child: DefaultTabController(
-                    length: 3,
-                    child: Column(
-                      children: [
-                        TabBar(
-                          tabs: [
-                            Tab(text: i18n('bilibili_vod_intro')),
-                            Tab(text: i18n('bilibili_vod_comments')),
-                            Tab(text: i18n('bilibili_vod_danmaku')),
-                          ],
-                        ),
-                        Expanded(child: TabBarView(children: [_introTab(detail), _commentsTab(), _danmakuTab()])),
-                      ],
+      extendBodyBehindAppBar: glass,
+      appBar: GlassAppBar(
+        glass: glass,
+        leading: adaptiveDetailLeading(context),
+        title: Text(detail?.video.title ?? i18n('bilibili_vod_title')),
+      ),
+      body: GlassAppBarInset(
+        glass: glass,
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _error != null
+            ? BilibiliErrorView(message: _error!, onRetry: () => unawaited(_load()))
+            : detail == null
+            ? Center(child: Text(i18n('bilibili_vod_empty')))
+            : Column(
+                children: [
+                  _player(detail),
+                  _interactRow(detail),
+                  Expanded(
+                    child: DefaultTabController(
+                      length: 3,
+                      child: Column(
+                        children: [
+                          TabBar(
+                            tabs: [
+                              Tab(text: i18n('bilibili_vod_intro')),
+                              Tab(text: i18n('bilibili_vod_comments')),
+                              Tab(text: i18n('bilibili_vod_danmaku')),
+                            ],
+                          ),
+                          Expanded(child: TabBarView(children: [_introTab(detail), _commentsTab(), _danmakuTab()])),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+      ),
     );
   }
 
