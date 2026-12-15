@@ -154,7 +154,10 @@ enum HomeAction {
   tvbox(AppIcons.vodCatalog, 'tvbox_title'),
 
   /// Dongpian on-demand videos (Android only).
-  dongpian(AppIcons.vodCatalog, 'dongpian_title');
+  dongpian(AppIcons.vodCatalog, 'dongpian_title'),
+
+  /// Fanqie novels (Android only).
+  fanqie(AppIcons.vodCatalog, 'fanqie_title');
 
   new(this.icon, this.labelKey);
 
@@ -178,11 +181,12 @@ enum HomeAction {
     HomeAction.renren => AppNavigator.toNamed<void>(RoutePath.kRenren),
     HomeAction.tvbox => AppNavigator.toNamed<void>(RoutePath.kTvBox),
     HomeAction.dongpian => AppNavigator.toNamed<void>(RoutePath.kDongpian),
+    HomeAction.fanqie => AppNavigator.toNamed<void>(RoutePath.kFanqie),
   };
 }
 
 /// The home actions shown with [multiView] on or off. The Douyin, Hongguo,
-/// Bilibili, TikTok, YouTube, Renren, TVBox and Dongpian on-demand pages
+/// Bilibili, TikTok, YouTube, Renren, TVBox, Dongpian and Fanqie pages
 /// ship on Android only, so their entries hide elsewhere; [android]
 /// overrides the platform check in tests.
 List<HomeAction> homeActions({required bool multiView, bool? android}) => [
@@ -196,7 +200,8 @@ List<HomeAction> homeActions({required bool multiView, bool? android}) => [
                 action != HomeAction.youtube &&
                 action != HomeAction.renren &&
                 action != HomeAction.tvbox &&
-                action != HomeAction.dongpian)))
+                action != HomeAction.dongpian &&
+                action != HomeAction.fanqie)))
       action,
 ];
 

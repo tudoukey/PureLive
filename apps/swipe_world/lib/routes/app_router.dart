@@ -12,6 +12,7 @@ import 'package:swipe_world/features/bilibili/bilibili_page.dart';
 import 'package:swipe_world/features/dongpian/dongpian_page.dart';
 import 'package:swipe_world/features/douyin_feed/douyin_feed_page.dart';
 import 'package:swipe_world/features/douyu_vod/vod_page.dart';
+import 'package:swipe_world/features/fanqie/fanqie_page.dart';
 import 'package:swipe_world/features/favorite/favorite_page.dart';
 import 'package:swipe_world/features/history/history_page.dart';
 import 'package:swipe_world/features/home/home_page.dart';
@@ -85,6 +86,7 @@ final Map<String, PageBuilder> pageRoutes = {
   RoutePath.kRenren: (_) => const RenrenPage(),
   RoutePath.kTvBox: (_) => const TvBoxPage(),
   RoutePath.kDongpian: (_) => const DongpianPage(),
+  RoutePath.kFanqie: (_) => const FanqiePage(),
   RoutePath.kReplayArchives: (route) {
     final args = route.arguments;
     return args is HuyaArchiveArguments

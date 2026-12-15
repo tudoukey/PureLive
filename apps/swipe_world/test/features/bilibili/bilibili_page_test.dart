@@ -133,6 +133,7 @@ void main() {
       HomeAction.renren,
       HomeAction.tvbox,
       HomeAction.dongpian,
+      HomeAction.fanqie,
     ]);
     expect(homeActions(multiView: true, android: false), [
       HomeAction.search,

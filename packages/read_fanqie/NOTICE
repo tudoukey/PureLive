@@ -1,0 +1,19 @@
+SwipeWorld read_fanqie
+
+The protocol implementation in this package is derived from
+margbug01/MyDouyin (https://github.com/margbug01/MyDouyin),
+licensed under the Apache License, Version 2.0. Copyright 2026
+margbug01 and contributors. A copy of the license is in
+LICENSE-APACHE-2.0. Thanks to the upstream authors and contributors
+for this work.
+
+The upstream app-channel protocol itself was ported there from
+openfanqie (https://github.com/J3n5en/openfanqie, MIT license);
+the signing routines and test vectors originate from that project.
+
+Changes made for SwipeWorld: reimplemented in pure Dart as a
+standalone package with an injectable HTTP transport; device and
+session state are kept in memory for the host app to persist.
+
+Fanqie Novel （番茄小说） trademarks and content belong to their
+respective owners; this is an unofficial client.

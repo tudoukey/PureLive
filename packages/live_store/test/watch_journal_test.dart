@@ -188,7 +188,7 @@ void main() {
     final before = await retained.readAsBytes();
     store = await LiveStore.open(dir, cipher: const FakeCipher());
     addTearDown(store.close);
-    expect(store.database.schemaVersion, 8);
+    expect(store.database.schemaVersion, 9);
     expect((await store.follows.all()).single.roomId, '943152');
     expect((await store.history.all()).single.lastWatchedAt, _at.millisecondsSinceEpoch);
     expect(await store.watchJournal.list(), isEmpty);

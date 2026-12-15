@@ -26,6 +26,7 @@ workspace:
   - packages/vod_renren
   - packages/vod_tvbox
   - packages/vod_dongpian
+  - packages/read_fanqie
   - tools/check_latest
   - tools/live_cli
 

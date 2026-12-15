@@ -73,6 +73,10 @@ abstract final class StoreTables {
   /// Local film marks (Renren/TVBox/Dongpian follow / collect / progress
   /// and the TVBox subscription source, kept on device). Schema 8.
   static const filmLocalMarks = 'film_local_marks';
+
+  /// Fanqie bookshelf (book metadata plus reading progress, kept on
+  /// device). Schema 9.
+  static const fanqieShelf = 'fanqie_shelf';
 }
 
 const List<String> _schema = [
@@ -94,6 +98,7 @@ const List<String> _schema = [
   ..._hongguoLocalMarksSchema,
   ..._overseasLocalMarksSchema,
   ..._filmLocalMarksSchema,
+  ..._fanqieShelfSchema,
 ];
 
 /// Schema 2 (D08.1): the local interaction's history. `id` never comes back
@@ -143,6 +148,17 @@ const List<String> _filmLocalMarksSchema = [
   'CREATE INDEX film_local_marks_kind ON film_local_marks (kind, platform, at)',
 ];
 
+/// Schema 9: the Fanqie bookshelf. `payload` carries the book's display
+/// metadata as JSON; the progress columns keep the last chapter read and
+/// the scroll offset inside it, so reopening a book resumes in place.
+/// `chapter_index` is -1 before the first chapter is opened. A row with
+/// `on_shelf` 0 carries reading progress only (read but not shelved, or
+/// removed from the shelf), so progress survives either way.
+const List<String> _fanqieShelfSchema = [
+  "CREATE TABLE fanqie_shelf (book_id TEXT NOT NULL PRIMARY KEY, payload TEXT NOT NULL, chapter_id TEXT NOT NULL DEFAULT '', chapter_index INTEGER NOT NULL DEFAULT -1, chapter_title TEXT NOT NULL DEFAULT '', scroll_offset REAL NOT NULL DEFAULT 0, on_shelf INTEGER NOT NULL DEFAULT 1, added_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)",
+  'CREATE INDEX fanqie_shelf_updated ON fanqie_shelf (updated_at)',
+];
+
 /// The SQLite database behind `LiveStore`, written with drift's raw SQL API
 /// (no code generation): a handful of small tables, queries kept next to
 /// the store that owns them.
@@ -171,9 +187,9 @@ final class StoreDatabase extends GeneratedDatabase {
 
   /// 1: 4.0.0; 2: local events; 3: room annotations; 4: opt-in watch journal;
   /// 5: local Douyin marks; 6: local Hongguo marks; 7: local overseas marks;
-  /// 8: local film marks.
+  /// 8: local film marks; 9: Fanqie bookshelf.
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => const [];
@@ -332,7 +348,9 @@ Future<List<_SchemaObject>> _referenceSchema() async {
       final match = RegExp('^CREATE (TABLE|INDEX) ([a-z_]+)').firstMatch(statement)!;
       final name = match[2]!;
       final row = (await read('SELECT name,type,tbl_name,sql FROM sqlite_schema WHERE name=${_literal(name)}')).single;
-      final version = _filmLocalMarksSchema.contains(statement)
+      final version = _fanqieShelfSchema.contains(statement)
+          ? 9
+          : _filmLocalMarksSchema.contains(statement)
           ? 8
           : _overseasLocalMarksSchema.contains(statement)
           ? 7

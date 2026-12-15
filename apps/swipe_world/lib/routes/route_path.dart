@@ -122,6 +122,9 @@ abstract final class RoutePath {
   /// Dongpian on-demand videos (Android only).
   static const kDongpian = '/dongpian_vod';
 
+  /// Fanqie novels (Android only).
+  static const kFanqie = '/fanqie_read';
+
   /// Official Douyu videos and replay sessions.
   static const kDouyuVod = '/douyu_vod';
 

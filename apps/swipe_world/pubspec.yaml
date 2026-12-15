@@ -82,6 +82,7 @@ dependencies:
   live_store: any
   live_ui: any
   live_vod: any
+  read_fanqie: any
   material_ui: ^1.11.1
   # QR codes of device sync and TV sync.
   mobile_scanner: ^7.5.0
