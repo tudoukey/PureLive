@@ -70,9 +70,9 @@ void main() {
     final rooms = <LiveRoom>[];
     final input = handler(open: (room) async => rooms.add(room));
     addTearDown(input.dispose);
-    expect(await input.submit('purelive-share://share?text=https%3A%2F%2Fbilibili.test%2F88'), isTrue);
+    expect(await input.submit('swipeworld-share://share?text=https%3A%2F%2Fbilibili.test%2F88'), isTrue);
     expect(rooms.single.roomId, '88');
-    expect(input.classify('purelive-share://share?text=%FF').kind, TextInputKind.unsupported);
+    expect(input.classify('swipeworld-share://share?text=%FF').kind, TextInputKind.unsupported);
   });
 
   test('direct media opens a raw IPTV room without importing persistent channels', () async {

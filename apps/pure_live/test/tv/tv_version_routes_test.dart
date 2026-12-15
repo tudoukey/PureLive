@@ -43,10 +43,10 @@ final class _Feed extends UpdateFeed {
 }
 
 const _file = ReleaseFile(
-  name: 'PureLive-9.0.0-5123-android-arm64-v8a-release.apk',
+  name: 'SwipeWorld-9.0.0-5123-android-arm64-v8a-release.apk',
   size: '4 MB',
   downloads: 0,
-  url: 'https://example.com/PureLive-9.0.0-5123-android-arm64-v8a-release.apk',
+  url: 'https://example.com/SwipeWorld-9.0.0-5123-android-arm64-v8a-release.apk',
 );
 
 UpdateSnapshot _newer() => UpdateSnapshot(

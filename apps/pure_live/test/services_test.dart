@@ -492,7 +492,7 @@ void main() {
     });
     peers.found!((
       id: 'android-1',
-      name: 'PureLive Android',
+      name: 'SwipeWorld Android',
       platform: 'android',
       version: '1.0.0',
       ip: '192.168.1.8',

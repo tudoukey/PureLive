@@ -16,10 +16,10 @@ constexpr wchar_t kPrimaryInstanceMutex[] =
 
 // Native title shown by the taskbar, Alt+Tab and Task Manager (the Chinese app name);
 // the in-app title bar is drawn by Flutter. Escaped to keep the source ASCII.
-// The app renames the window while a room is open ("<streamer> - 纯粹直播",
+// The app renames the window while a room is open ("<streamer> - 刷界",
 // docs/ui/compare/U.13 c11), so the main window is found by a property
 // instead of its title.
-constexpr wchar_t kWindowTitle[] = L"纯粹直播";
+constexpr wchar_t kWindowTitle[] = L"刷界";
 
 constexpr wchar_t kWindowClass[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
 
@@ -125,7 +125,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     flutter::DartProject project(L"data");
 
     project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
-    SetCurrentProcessExplicitAppUserModelID(L"com.mystyle.purelive");
+    SetCurrentProcessExplicitAppUserModelID(L"com.tudoukey.swipeworld");
     FlutterWindow window(project);
     Win32Window::Point origin(10, 10);
     Win32Window::Size size(1280, 720);

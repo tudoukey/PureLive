@@ -44,12 +44,12 @@ void main() {
     final http = _OriginOnlyHttp();
     final build = appBuild + 1;
     final tag = 'v9.0.0+$build';
-    final name = 'PureLive-9.0.0-$build-android-arm64-v8a-release.apk';
+    final name = 'SwipeWorld-9.0.0-$build-android-arm64-v8a-release.apk';
     final file = ReleaseFile.fromJson({
       'name': name,
       'size': '3 bytes',
       'downloads': 0,
-      'url': 'https://github.com/wzgrx/PureLive/releases/download/$tag/$name',
+      'url': 'https://github.com/tudoukey/SwipeWorld/releases/download/$tag/$name',
       'size_bytes': 3,
       'sha256': '039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81',
     });

@@ -82,13 +82,13 @@ List<ReleaseInfo> _historyWith9() => [
     files: [
       for (final abi in ['arm64-v8a', 'armeabi-v7a', 'x86_64'])
         ReleaseFile(
-          name: 'PureLive-9.0.0-$_offeredBuild-android-$abi-release.apk',
+          name: 'SwipeWorld-9.0.0-$_offeredBuild-android-$abi-release.apk',
           size: '100mb',
           sizeBytes: 3000,
           sha256: '0f378acebd51c8b1fca222ee057b87b8de674e9aaaad845d7ff4a1e177117b36',
           downloads: 1,
           url:
-              'https://github.com/wzgrx/pure_live/releases/download/v9.0.0/PureLive-9.0.0-$_offeredBuild-android-$abi-release.apk',
+              'https://github.com/tudoukey/SwipeWorld/releases/download/v9.0.0/SwipeWorld-9.0.0-$_offeredBuild-android-$abi-release.apk',
         ),
     ],
   ),
@@ -214,13 +214,13 @@ void main() {
     // X02.1: Linux gets 3.x's tarball name.
     final linux = platformPackages('linux', windowsInfo, const [
       ReleaseFile(
-        name: 'PureLive-5.0.0-5100-linux-x64.tar.gz',
+        name: 'SwipeWorld-5.0.0-5100-linux-x64.tar.gz',
         size: '',
         downloads: 0,
         url: 'https://example.com/a.tar.gz',
       ),
       ReleaseFile(
-        name: 'PureLive-5.0.0-5100-windows-x64-portable.zip',
+        name: 'SwipeWorld-5.0.0-5100-windows-x64-portable.zip',
         size: '',
         downloads: 0,
         url: 'https://example.com/a.zip',
@@ -228,7 +228,7 @@ void main() {
     ]);
     expect(
       [for (final (title, file) in linux) '$title ${file.name}'],
-      ['linux_package PureLive-5.0.0-5100-linux-x64.tar.gz'],
+      ['linux_package SwipeWorld-5.0.0-5100-linux-x64.tar.gz'],
     );
 
     expect(isNewerVersion('3.2.12', '3.2.11'), isTrue);
@@ -269,9 +269,13 @@ void main() {
     expect(find.byType(KeyboardScrollArea), findsNothing);
 
     // The canonical source remains folded under "选择下载源" (U.12b c7).
-    final first = find.byKey(ValueKey('version-source-PureLive-9.0.0-$_offeredBuild-android-arm64-v8a-release.apk-0'));
+    final first = find.byKey(
+      ValueKey('version-source-SwipeWorld-9.0.0-$_offeredBuild-android-arm64-v8a-release.apk-0'),
+    );
     expect(first, findsNothing);
-    final sources = find.byKey(ValueKey('version-sources-PureLive-9.0.0-$_offeredBuild-android-arm64-v8a-release.apk'));
+    final sources = find.byKey(
+      ValueKey('version-sources-SwipeWorld-9.0.0-$_offeredBuild-android-arm64-v8a-release.apk'),
+    );
     await tester.ensureVisible(sources);
     await tester.tap(sources);
     await tester.pumpAndSettle();
@@ -280,7 +284,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('version-source-copy')));
     await tester.pumpAndSettle();
-    expect(copied.single, startsWith('https://github.com/wzgrx/pure_live/releases/download/'));
+    expect(copied.single, startsWith('https://github.com/tudoukey/SwipeWorld/releases/download/'));
     expect(toasts.last, '已复制到剪贴板');
   });
 
@@ -307,7 +311,7 @@ void main() {
       ],
     );
     final download = find.byKey(
-      ValueKey('version-download-PureLive-9.0.0-$_offeredBuild-android-arm64-v8a-release.apk'),
+      ValueKey('version-download-SwipeWorld-9.0.0-$_offeredBuild-android-arm64-v8a-release.apk'),
     );
     await tester.ensureVisible(download);
     await tester.tap(download);
@@ -318,7 +322,7 @@ void main() {
       await tester.pump();
     }
     expect(install, findsOneWidget);
-    final file = File('${temp.path}/PureLive-9.0.0-$_offeredBuild-android-arm64-v8a-release.apk');
+    final file = File('${temp.path}/SwipeWorld-9.0.0-$_offeredBuild-android-arm64-v8a-release.apk');
     expect(file.lengthSync(), 3000);
     expect(http.urls.single, startsWith('https://github.com/'));
     await tester.tap(find.byKey(const ValueKey('update-download-install')));
@@ -540,8 +544,8 @@ void main() {
         overrides: [nativePackageTitleProvider.overrideWithValue('arch_arm32')],
       );
       expect(find.text('下载文件 · Android'), findsOneWidget);
-      final arm64 = 'PureLive-9.0.0-$_offeredBuild-android-arm64-v8a-release.apk';
-      final arm32 = 'PureLive-9.0.0-$_offeredBuild-android-armeabi-v7a-release.apk';
+      final arm64 = 'SwipeWorld-9.0.0-$_offeredBuild-android-arm64-v8a-release.apk';
+      final arm32 = 'SwipeWorld-9.0.0-$_offeredBuild-android-armeabi-v7a-release.apk';
       // Three packages in 3.x's order, each with its own button.
       final names = ['ARM64 (64位)', 'ARM32 (通用)', 'x86_64 (Arch)'];
       final tops = [for (final name in names) tester.getTopLeft(find.text(name)).dy];
@@ -687,7 +691,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('下载安装包'), findsOneWidget);
       expect(
-        find.text('是否下载“PureLive-9.0.0-$_offeredBuild-android-arm64-v8a-release.apk”（100mb）？下载完成后会打开安装。'),
+        find.text('是否下载“SwipeWorld-9.0.0-$_offeredBuild-android-arm64-v8a-release.apk”（100mb）？下载完成后会打开安装。'),
         findsOneWidget,
       );
       final cancel = tester.getRect(find.byKey(const ValueKey('release-download-cancel')));
@@ -725,7 +729,7 @@ void main() {
     expect(size(find.text('版本历史')), 20);
     expect(size(version), 17);
     await _pump(tester, const AboutPage(route: RouteArgs(RoutePath.kAbout)), _FakeFeed());
-    expect(size(find.text('纯粹直播')), 20);
+    expect(size(find.text('刷界')), 20);
 
     // Every size at its largest (Settings.fontSize*).
     const largest = LiveFontSizes(bodySmall: 15, bodyMedium: 17, bodyLarge: 18, titleMedium: 20, titleLarge: 26);
@@ -734,7 +738,7 @@ void main() {
     expect(size(version), closeTo(20 * 17 / 15, 1e-9));
     expect(tester.takeException(), isNull);
     await _pump(tester, const AboutPage(route: RouteArgs(RoutePath.kAbout)), _FakeFeed(), fontSizes: largest);
-    expect(size(find.text('纯粹直播')), 26);
+    expect(size(find.text('刷界')), 26);
   });
 
   testWidgets('the release history shows both panes on a wide window', (tester) async {

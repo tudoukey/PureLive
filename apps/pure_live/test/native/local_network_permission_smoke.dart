@@ -32,7 +32,7 @@ class _ProbeState extends State<_Probe> {
   }
 
   Future<void> _run() async {
-    const package = String.fromEnvironment('PURELIVE_PROBE_PACKAGE', defaultValue: 'com.mystyle.purelive.v4dev');
+    const package = String.fromEnvironment('PURELIVE_PROBE_PACKAGE', defaultValue: 'com.tudoukey.swipeworld.dev');
     final root = Directory('/data/user/0/$package/code_cache/purelive-local-network-probe');
     await root.create(recursive: true);
     final before = await SystemAccess.localNetworkGranted();

@@ -64,7 +64,7 @@ Future<void> main() async {
         final shared = File('${temp.path}/share_plus/purelive-generated-file-probe.wav');
         await shared.parent.create(recursive: true);
         await shared.writeAsBytes(bytes, flush: true);
-        const package = String.fromEnvironment('PURELIVE_PROBE_PACKAGE', defaultValue: 'com.mystyle.purelive.v4dev');
+        const package = String.fromEnvironment('PURELIVE_PROBE_PACKAGE', defaultValue: 'com.tudoukey.swipeworld.dev');
         scopedUri = 'content://$package.flutter.share_provider/cache/purelive-generated-file-probe.wav';
       } else {
         scopedUri = output.uri.toString();

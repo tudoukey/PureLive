@@ -20,7 +20,7 @@ void main() {
       () => launchOrExplain<String>(
         () async => throw const FileSystemException(
           'Cannot open file',
-          '/data/user/0/com.mystyle.purelive/files/pure_live.db',
+          '/data/user/0/com.tudoukey.swipeworld/files/pure_live.db',
           OSError('No space left on device', 28),
         ),
         show: (app) => shown = app,
@@ -38,8 +38,8 @@ void main() {
 
     await tester.pumpWidget(shown!);
     await tester.pumpAndSettle();
-    expect(find.text('纯粹直播没能启动'), findsOneWidget);
-    expect(find.textContaining('/data/user/0/com.mystyle.purelive/files/pure_live.db'), findsOneWidget);
+    expect(find.text('刷界没能启动'), findsOneWidget);
+    expect(find.textContaining('/data/user/0/com.tudoukey.swipeworld/files/pure_live.db'), findsOneWidget);
     expect(find.textContaining('No space left on device'), findsOneWidget);
 
     await tester.tap(find.text('重试'));

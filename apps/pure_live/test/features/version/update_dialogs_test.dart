@@ -63,11 +63,11 @@ ReleaseFile _apk(String version, {int? build, List<int>? bytes}) {
   return ReleaseFile(
     sizeBytes: content.length,
     sha256: bytes == null ? _downloadDigest : crypto.sha256.convert(content).toString(),
-    name: 'PureLive-$version-$number-android-arm64-v8a-release.apk',
+    name: 'SwipeWorld-$version-$number-android-arm64-v8a-release.apk',
     size: '3mb',
     downloads: 1,
     url:
-        'https://github.com/wzgrx/pure_live/releases/download/v$version/PureLive-$version-$number-android-arm64-v8a-release.apk',
+        'https://github.com/tudoukey/SwipeWorld/releases/download/v$version/SwipeWorld-$version-$number-android-arm64-v8a-release.apk',
   );
 }
 
@@ -616,7 +616,7 @@ void main() {
     unawaited(checkForUpdateOnStartup(context, settings: h.services.store.settings, feed: feed, prompts: prompts));
     await tester.pumpAndSettle();
     expect(prompts.waiting, 1);
-    feed.info = const UpdateInfo(version: '10.0.0', buildNumber: 6000);
+    feed.info = const UpdateInfo(version: '10.0.0', buildNumber: 9000);
     noteCheckedUpdate((await feed.check())!.info);
     h.router.pop();
     await tester.pumpAndSettle();

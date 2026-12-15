@@ -204,7 +204,7 @@ void main() {
 
     guide.opens = (_) => -1;
     await tapSettings(tester, _step('xiaomi_autostart'));
-    expect(h.toasts.last, '没能打开系统设置，请在系统设置 → 应用 → 纯粹直播里手动修改');
+    expect(h.toasts.last, '没能打开系统设置，请在系统设置 → 应用 → 刷界里手动修改');
   });
 
   testWidgets('the battery step asks the system first; refused where the vendor removed it, the list opens', (
@@ -238,7 +238,7 @@ void main() {
     expect(find.textContaining('“媒体播放”这一类通知被关掉了'), findsOneWidget);
     await tapSettings(tester, _step('notifications'));
     expect(guide.opened.single.first.action, 'android.settings.CHANNEL_NOTIFICATION_SETTINGS');
-    expect(guide.opened.single.first.extras['android.provider.extra.CHANNEL_ID'], 'com.mystyle.purelive.audio');
+    expect(guide.opened.single.first.extras['android.provider.extra.CHANNEL_ID'], 'com.tudoukey.swipeworld.audio');
   });
 
   testWidgets("a phone without vendor steps (a Pixel) shows Android's checks only", (tester) async {

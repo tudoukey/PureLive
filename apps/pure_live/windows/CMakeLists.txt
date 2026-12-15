@@ -113,7 +113,7 @@ if(MSVC)
   list(LENGTH PURELIVE_MSVC_RUNTIME_LIBS PURELIVE_MSVC_RUNTIME_COUNT)
   if(NOT PURELIVE_MSVC_RUNTIME_COUNT EQUAL 3)
     message(FATAL_ERROR
-      "Pure Live requires msvcp140.dll, vcruntime140.dll and "
+      "SwipeWorld requires msvcp140.dll, vcruntime140.dll and "
       "vcruntime140_1.dll for app-local Windows deployment; found: "
       "${PURELIVE_MSVC_RUNTIME_LIBS}")
   endif()

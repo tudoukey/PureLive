@@ -174,7 +174,7 @@ final class _LegacyPeer {
       if (request.uri.path == RemoteSyncProtocol.apiStatus) {
         final status = {
           'id': 'android-3',
-          'name': 'PureLive Android',
+          'name': 'SwipeWorld Android',
           'platform': 'android',
           'version': '1.0.0',
           if (parts != null) RemoteSyncProtocol.partsKey: parts,
@@ -424,7 +424,7 @@ final RemoteSyncDevice _windows = RemoteSyncDevice(
 
 final RemoteSyncDevice _legacy = RemoteSyncDevice(
   id: 'android-1',
-  name: 'PureLive Android',
+  name: 'SwipeWorld Android',
   platform: 'android',
   version: '1.0.0',
   ip: '192.168.1.102',

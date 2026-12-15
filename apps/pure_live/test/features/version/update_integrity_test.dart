@@ -6,16 +6,16 @@ const _version = '5.4.18';
 const _build = 5122;
 const _info = UpdateInfo(version: _version, buildNumber: _build);
 const _names = [
-  'PureLive-5.4.18-5122-debug-signed-android-arm64-v8a-release.apk',
-  'PureLive-5.4.18-5122-debug-signed-android-armeabi-v7a-release.apk',
-  'PureLive-5.4.18-5122-debug-signed-android-x86_64-release.apk',
-  'PureLive-5.4.18-5122-ios-trollstore.ipa',
-  'PureLive-5.4.18-5122-ios-unsigned.ipa',
-  'PureLive-5.4.18-5122-linux-x64.tar.gz',
-  'PureLive-5.4.18-5122-macos-universal.dmg',
-  'PureLive-5.4.18-5122-macos-universal.zip',
-  'PureLive-5.4.18-5122-windows-x64-portable.zip',
-  'PureLive-5.4.18-5122-windows-x64-setup.exe',
+  'SwipeWorld-5.4.18-5122-debug-signed-android-arm64-v8a-release.apk',
+  'SwipeWorld-5.4.18-5122-debug-signed-android-armeabi-v7a-release.apk',
+  'SwipeWorld-5.4.18-5122-debug-signed-android-x86_64-release.apk',
+  'SwipeWorld-5.4.18-5122-ios-trollstore.ipa',
+  'SwipeWorld-5.4.18-5122-ios-unsigned.ipa',
+  'SwipeWorld-5.4.18-5122-linux-x64.tar.gz',
+  'SwipeWorld-5.4.18-5122-macos-universal.dmg',
+  'SwipeWorld-5.4.18-5122-macos-universal.zip',
+  'SwipeWorld-5.4.18-5122-windows-x64-portable.zip',
+  'SwipeWorld-5.4.18-5122-windows-x64-setup.exe',
 ];
 
 Map<String, Object?> _file({String? name, Map<String, Object?> metadata = const {}}) {
@@ -24,7 +24,7 @@ Map<String, Object?> _file({String? name, Map<String, Object?> metadata = const 
     'name': filename,
     'size': '123.45mb',
     'downloads': 7,
-    'url': 'https://github.com/wzgrx/PureLive/releases/download/v$_version/$filename',
+    'url': 'https://github.com/tudoukey/SwipeWorld/releases/download/v$_version/$filename',
     ...metadata,
   };
 }
