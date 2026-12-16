@@ -585,60 +585,56 @@ void main() {
       },
     );
 
-    testWidgets('waits while another page is on top and opens when home is back (U.3c c7, K2)', (tester) async {
-      final observer = LiveRouteObserver();
-      final h = await _pump(tester, observer: observer);
-      final prompts = AppPrompts(listenRoutes: observer.addListener);
+    testWidgets('opens over whatever page is current, without waiting for home', (tester) async {
+      // Regression: the prompt used to wait until home was on top again;
+      // the fetch takes seconds and the user is already in a feed or a
+      // room by then, so it sat queued and never showed.
+      final h = await _pump(tester);
+      final prompts = AppPrompts();
       final context = tester.element(find.text('home'));
       unawaited(h.router.push<void>('/room'));
       await tester.pumpAndSettle();
       final feed = _FakeFeed(info: _info('9.0.0'));
       unawaited(checkForUpdateOnStartup(context, settings: h.services.store.settings, feed: feed, prompts: prompts));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('new-version-dialog')), findsNothing);
-      expect(prompts.waiting, 1);
-
-      h.router.pop();
-      await tester.pumpAndSettle();
-      expect(find.text('home'), findsOneWidget);
       expect(find.byKey(const ValueKey('new-version-dialog')), findsOneWidget);
+      expect(prompts.waiting, 0);
     });
   });
 
   testWidgets('Y02.2: a queued startup prompt cannot recommend an already superseded snapshot', (tester) async {
-    final observer = LiveRouteObserver();
-    final h = await _pump(tester, observer: observer);
+    final h = await _pump(tester);
     final context = tester.element(find.text('home'));
-    final prompts = AppPrompts(listenRoutes: observer.addListener);
+    final prompts = AppPrompts();
     final feed = _FakeFeed(info: _info('9.0.0'), history: _history('9.0.0'));
-    unawaited(h.router.push<void>('/room'));
-    await tester.pumpAndSettle();
+    // Queue the update prompt behind a share prompt that is still open.
+    final gate = Completer<void>();
+    unawaited(prompts.show<void>(AppPromptKind.share, () => gate.future));
     unawaited(checkForUpdateOnStartup(context, settings: h.services.store.settings, feed: feed, prompts: prompts));
     await tester.pumpAndSettle();
     expect(prompts.waiting, 1);
     feed.info = const UpdateInfo(version: '10.0.0', buildNumber: 9000);
     noteCheckedUpdate((await feed.check())!.info);
-    h.router.pop();
+    gate.complete();
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('new-version-dialog')), findsNothing);
     expect(foundUpdate.value?.version, '10.0.0');
   });
 
   testWidgets('Y02.2: a queued startup prompt is discarded after its source policy changes', (tester) async {
-    final observer = LiveRouteObserver();
-    final h = await _pump(tester, observer: observer);
+    final h = await _pump(tester);
     final context = tester.element(find.text('home'));
-    final prompts = AppPrompts(listenRoutes: observer.addListener);
+    final prompts = AppPrompts();
     final feed = _FakeFeed(info: _info('9.0.0'), history: _history('9.0.0'));
-    unawaited(h.router.push<void>('/room'));
-    await tester.pumpAndSettle();
+    final gate = Completer<void>();
+    unawaited(prompts.show<void>(AppPromptKind.share, () => gate.future));
     unawaited(checkForUpdateOnStartup(context, settings: h.services.store.settings, feed: feed, prompts: prompts));
     await tester.pumpAndSettle();
     expect(prompts.waiting, 1);
     await tester.runAsync(() => h.services.store.settings.set(Settings.useGitHubOriginForUpdates, true));
     feed.deactivate();
     foundUpdate.value = null;
-    h.router.pop();
+    gate.complete();
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('new-version-dialog')), findsNothing);
     expect(foundUpdate.value, isNull);

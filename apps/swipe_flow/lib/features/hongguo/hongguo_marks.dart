@@ -66,5 +66,18 @@ abstract final class HongguoMarks {
     });
   }
 
+  /// The most recently watched series and episode, for opening straight
+  /// into playback (resume first, like a feed).
+  static Future<({HgSeries series, int episodeIndex})?> recentProgress(WidgetRef ref) async {
+    final rows = await _db(ref)
+        .rows("SELECT payload FROM hongguo_local_marks WHERE kind = 'progress' ORDER BY at DESC LIMIT 1");
+    if (rows.isEmpty) return null;
+    final json = jsonDecode(rows.single.read<String>('payload'));
+    if (json is! Map<String, Object?>) return null;
+    final episode = (json['episodeIndex'] as num?)?.toInt();
+    if (episode == null) return null;
+    return (series: HgSeries.fromJson(json), episodeIndex: episode);
+  }
+
   static StoreDatabase _db(WidgetRef ref) => ref.read(storeProvider).database;
 }

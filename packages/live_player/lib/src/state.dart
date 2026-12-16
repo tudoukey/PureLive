@@ -51,6 +51,7 @@ final class PlaybackState {
     this.onDemand = false,
     this.position = Duration.zero,
     this.duration = Duration.zero,
+    this.buffered = Duration.zero,
     this.appliedQualityData,
     this.recovery = 0,
     this.recoveryCause,
@@ -104,6 +105,9 @@ final class PlaybackState {
 
   /// Duration of an on-demand source.
   final Duration duration;
+
+  /// How far an on-demand source is buffered.
+  final Duration buffered;
 
   /// The quality the platform applied (11-1: after a refresh that
   /// lost the old tier, the interface shows what actually plays).
@@ -191,6 +195,7 @@ final class PlaybackState {
     bool? onDemand,
     Duration? position,
     Duration? duration,
+    Duration? buffered,
     Object? appliedQualityData,
     int? recovery,
     String? recoveryCause,
@@ -216,6 +221,7 @@ final class PlaybackState {
       onDemand: onDemand ?? this.onDemand,
       position: position ?? this.position,
       duration: duration ?? this.duration,
+      buffered: buffered ?? this.buffered,
       appliedQualityData: appliedQualityData ?? this.appliedQualityData,
       recovery: attempt,
       recoveryCause: attempt > 0 ? recoveryCause ?? this.recoveryCause : null,

@@ -40,13 +40,15 @@ void main() {
       expect(http.requests.map((request) => request.url.path).toSet(), {
         '/tudoukey/SwipeFlow/master/assets/version.json',
         '/tudoukey/SwipeFlow/master/assets/releases.json',
+        '/repos/tudoukey/SwipeFlow/contents/assets/version.json',
+        '/repos/tudoukey/SwipeFlow/contents/assets/releases.json',
       });
-      expect(http.requests, hasLength(2));
+      expect(http.requests, hasLength(4));
       expect(
         http.requests.every(
           (request) =>
               request.url.scheme == 'https' &&
-              request.url.host == 'raw.githubusercontent.com' &&
+              {'raw.githubusercontent.com', 'api.github.com'}.contains(request.url.host) &&
               request.url.userInfo.isEmpty,
         ),
         isTrue,
@@ -108,11 +110,14 @@ void main() {
     expect((await UpdateFeed(http, githubOrigin: false, sourceUrls: _raceSources).latest())?.version, '9.0.0');
   });
 
-  test('origin-only checks never ask mirrors and reject malformed version numbers', () async {
+  test('official-only checks never ask third-party mirrors and reject malformed version numbers', () async {
     final http = _Http((_) async => _version('not-a-version'));
     expect(await UpdateFeed(http, githubOrigin: true).latest(), isNull);
-    expect(http.requests, hasLength(1));
-    expect(http.requests.single.url.host, 'raw.githubusercontent.com');
+    expect(http.requests, hasLength(2));
+    expect(http.requests.map((request) => request.url.host).toSet(), {
+      'raw.githubusercontent.com',
+      'api.github.com',
+    });
   });
 
   testWidgets('the selection deadline returns the best answer and cancels a hanging source', (tester) async {

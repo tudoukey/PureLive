@@ -45,6 +45,8 @@ extension _SessionWatchdogs on PlaybackSession {
         }
       case EngineDuration(:final duration):
         if (_accepting && _state.onDemand) _emit(_state.copyWith(duration: duration));
+      case EngineBuffered(:final buffered):
+        if (_accepting && _state.onDemand) _emit(_state.copyWith(buffered: buffered));
       case EngineFrame():
         if (_accepting) _onFrame(session);
       case EngineError(:final error):

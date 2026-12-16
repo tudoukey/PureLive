@@ -233,6 +233,15 @@ final class EngineDuration extends EngineEvent {
   final Duration duration;
 }
 
+/// How far an on-demand source is buffered (mpv's demuxer cache end).
+final class EngineBuffered extends EngineEvent {
+  /// Creates the event.
+  const new(this.buffered);
+
+  /// The buffered position.
+  final Duration buffered;
+}
+
 /// A presented video frame (Windows: the fork's `frameRevision`). Only a
 /// heartbeat: it says nothing about the frame rate.
 final class EngineFrame extends EngineEvent {

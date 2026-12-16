@@ -13,6 +13,7 @@ import 'package:swipe_flow/app/douyin_gateway.dart';
 import 'package:swipe_flow/app/services.dart';
 import 'package:swipe_flow/i18n/i18n.dart';
 import 'package:swipe_flow/platform/feed_fullscreen.dart';
+import 'package:swipe_flow/platform/feed_seek_bar.dart';
 import 'package:swipe_flow/features/account/platform_web_login.dart' show desktopFitScript;
 import 'package:swipe_flow/shared/adaptive/adaptive_list_detail.dart';
 import 'package:swipe_flow/shared/in_app_web.dart';
@@ -604,7 +605,7 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
         Positioned(
           left: 12,
           right: 76,
-          bottom: 24,
+          bottom: 42,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -633,7 +634,7 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
         if (!widget.fullscreen.active && !widget.fullscreen.locked)
         Positioned(
           right: 8,
-          bottom: 24,
+          bottom: 42,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -667,6 +668,19 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
             ],
           ),
         ),
+        if (widget.active && !widget.fullscreen.locked && _session != null &&
+            (!widget.fullscreen.active || widget.fullscreen.controlsVisible))
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: FeedSeekBar(
+              session: _session!,
+              fallbackDuration: Duration(milliseconds: video.durationMs),
+              showTimes: widget.fullscreen.active,
+              onInteract: widget.fullscreen.pokeControls,
+            ),
+          ),
         if (widget.fullscreen.controlsVisible && widget.active) ...[
           Center(
             child: IconButton(
@@ -681,7 +695,7 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
           ),
           Positioned(
             right: 8,
-            bottom: 24,
+            bottom: 42,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [

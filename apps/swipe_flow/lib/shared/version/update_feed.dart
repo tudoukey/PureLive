@@ -545,11 +545,28 @@ class UpdateFeed {
 
   List<Uri> _sources(String path) {
     final stamp = '${_now().millisecondsSinceEpoch}';
-    final urls = _sourceUrls?.call(path) ?? updateRepository.mirrors(path);
+    final urls = _sourceUrls?.call(path) ??
+        [
+          ...updateRepository.mirrors(path),
+          // The same file through GitHub's API (raw media type): the
+          // raw host is unreachable from some networks where
+          // api.github.com still answers, and a single silent source
+          // meant no update prompt at all there. Both are official
+          // GitHub origins; the newest valid answer wins, so a stale
+          // one cannot mask a newer release.
+          Uri.parse(
+            'https://api.github.com/repos/${updateRepository.owner}/${updateRepository.repo}'
+            '/contents/$path?ref=${updateRepository.branch}',
+          ),
+        ];
     return [
       for (final url in urls) url.replace(queryParameters: {...url.queryParameters, 'ts': stamp}),
     ];
   }
+
+  Map<String, String> _headersFor(Uri url) => url.host == 'api.github.com'
+      ? {..._headers, 'accept': 'application/vnd.github.raw+json'}
+      : _headers;
 
   /// Best valid version observed before all sources finish or [timeout].
   /// Validation is inside each request: a fast malformed object cannot cancel
@@ -568,7 +585,13 @@ class UpdateFeed {
       unawaited(() async {
         try {
           final response = await http.send(
-            LiveRequest(site: 'update', url: source, headers: _headers, timeout: timeout, cancel: tokens[index]),
+            LiveRequest(
+              site: 'update',
+              url: source,
+              headers: _headersFor(source),
+              timeout: timeout,
+              cancel: tokens[index],
+            ),
           );
           if (!isActive || !accepting || response.status != 200) return;
           final json = response.json;
@@ -607,7 +630,7 @@ class UpdateFeed {
       _requests.add(cancel);
       try {
         final response = await http.send(
-          LiveRequest(site: 'update', url: url, headers: _headers, timeout: timeout, cancel: cancel),
+          LiveRequest(site: 'update', url: url, headers: _headersFor(url), timeout: timeout, cancel: cancel),
         );
         if (!isActive || response.status != 200) return null;
         final releases = parseReleases(response.json);

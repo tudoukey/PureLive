@@ -11,6 +11,7 @@ import 'package:swipe_flow/app/services.dart';
 import 'package:swipe_flow/features/hongguo/hongguo_marks.dart';
 import 'package:swipe_flow/i18n/i18n.dart';
 import 'package:swipe_flow/platform/feed_fullscreen.dart';
+import 'package:swipe_flow/platform/feed_seek_bar.dart';
 import 'package:vod_hongguo/vod_hongguo.dart';
 
 /// Vertical short-drama playback. The bridge resolves each episode to a
@@ -20,13 +21,21 @@ import 'package:vod_hongguo/vod_hongguo.dart';
 class HongguoPlayerPage extends ConsumerStatefulWidget {
   /// Creates the player for [detail] starting at [startPosition] in its
   /// episode list.
-  const new({required this.detail, required this.startPosition, super.key});
+  const new({required this.detail, required this.startPosition, this.onBrowse, this.onEpisodes, super.key});
 
   /// Series and episodes.
   final HgSeriesDetail detail;
 
   /// Index into `detail.episodes` to start from.
   final int startPosition;
+
+  /// Embedded feed mode (Hongguo opens straight into playback): back
+  /// returns to the browse grid instead of popping a route. Unmounting
+  /// stops playback at once, like returning to the episode list.
+  final VoidCallback? onBrowse;
+
+  /// Opens the episode list (series page) from the overlay.
+  final VoidCallback? onEpisodes;
 
   @override
   ConsumerState<HongguoPlayerPage> createState() => _HongguoPlayerPageState();
@@ -86,13 +95,16 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
     final fullscreen = _fullscreen.active;
     final locked = _fullscreen.locked;
     return PopScope(
-      canPop: !fullscreen,
+      canPop: !fullscreen && widget.onBrowse == null,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) {
           // Returning to the episode list stops playback at once.
           _fullscreen.stopAll();
         } else if (fullscreen) {
           unawaited(_fullscreen.exit());
+        } else if (widget.onBrowse case final onBrowse?) {
+          _fullscreen.stopAll();
+          onBrowse();
         }
       },
       child: Scaffold(
@@ -151,6 +163,24 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
                   tooltip: i18n('live_play_lock'),
                   onPressed: _fullscreen.lock,
                 ),
+                if (widget.onEpisodes != null)
+                  IconButton(
+                    icon: const Icon(AppIcons.localPhrases, color: OnVideoColors.foreground),
+                    tooltip: i18n('hongguo_episode_list'),
+                    onPressed: () {
+                      _fullscreen.stopAll();
+                      widget.onEpisodes!();
+                    },
+                  ),
+                if (widget.onBrowse != null)
+                  IconButton(
+                    icon: const Icon(AppIcons.multiview, color: OnVideoColors.foreground),
+                    tooltip: i18n('hongguo_browse'),
+                    onPressed: () {
+                      _fullscreen.stopAll();
+                      widget.onBrowse!();
+                    },
+                  ),
               ],
             ),
           ),
@@ -162,7 +192,11 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
                   icon: const Icon(AppIcons.back, color: OnVideoColors.foreground),
                   onPressed: () {
                     _fullscreen.stopAll();
-                    Navigator.of(context).maybePop();
+                    if (widget.onBrowse case final onBrowse?) {
+                      onBrowse();
+                    } else {
+                      Navigator.of(context).maybePop();
+                    }
                   },
                 ),
                 Expanded(
@@ -423,7 +457,7 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
         Positioned(
           left: 12,
           right: 76,
-          bottom: 24,
+          bottom: 42,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -445,7 +479,7 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
         if (_playback case final playback? when playback.qualities.length > 1 && !widget.fullscreen.active && !widget.fullscreen.locked)
           Positioned(
             right: 8,
-            bottom: 24,
+            bottom: 42,
             child: PopupMenuButton<String>(
               initialValue: _quality,
               onSelected: (quality) => unawaited(_open(quality: quality)),
@@ -453,6 +487,19 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
                 for (final quality in playback.qualities) PopupMenuItem(value: quality, child: Text(quality)),
               ],
               child: Chip(label: Text(_quality.isEmpty ? i18n('hongguo_quality') : _quality)),
+            ),
+          ),
+        if (widget.active && !widget.fullscreen.locked && _session != null &&
+            (!widget.fullscreen.active || widget.fullscreen.controlsVisible))
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: FeedSeekBar(
+              session: _session!,
+              fallbackDuration: Duration(milliseconds: _episode.durationMs),
+              showTimes: widget.fullscreen.active,
+              onInteract: widget.fullscreen.pokeControls,
             ),
           ),
       ],

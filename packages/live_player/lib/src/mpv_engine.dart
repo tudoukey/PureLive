@@ -288,6 +288,7 @@ final class MpvEngine
       )
       ..add(stream.position.listen((position) => _add(EnginePosition(position))))
       ..add(stream.duration.listen((duration) => _add(EngineDuration(duration))))
+      ..add(stream.buffer.listen((buffered) => _add(EngineBuffered(buffered))))
       ..add(stream.log.listen((log) => _gate.log(log.prefix, log.level, log.text)));
     if (reportsFrames) {
       var last = controller.frameRevision.value;

@@ -47,8 +47,8 @@ enum AutoUpdateCheckOutcome {
   /// The switch is off or the foreground budget has not elapsed.
   skipped,
 
-  /// The feed could not be read fresh; the next foreground return after
-  /// [autoUpdateCheckInterval] (or the next launch) retries.
+  /// The feed could not be read fresh; the next foreground return (or
+  /// the next launch) retries — failure never consumes the budget.
   failed,
 
   /// No installable update the user wants (none newer, or skipped).
@@ -59,12 +59,15 @@ enum AutoUpdateCheckOutcome {
   updateShown,
 }
 
+bool _autoCheckRunning = false;
+
 /// The automatic update check: [checkForUpdateOnStartup] behind the
 /// switch and the foreground budget. Home calls it after start-up
 /// ([startup] true, always due) and whenever the app returns to the
 /// foreground; the manual check on the version page is not rate-limited.
 /// The budget timestamp is recorded when the check finishes, whatever
 /// the outcome, so a failed or empty check never locks out a launch.
+
 Future<AutoUpdateCheckOutcome> checkForUpdateAutomatically(
   BuildContext context, {
   required SettingsStore settings,
@@ -74,6 +77,9 @@ Future<AutoUpdateCheckOutcome> checkForUpdateAutomatically(
   bool startup = false,
 }) async {
   final clock = now ?? DateTime.now;
+  // One automatic check at a time: a foreground return during the
+  // start-up fetch must not queue a second dialog behind the first.
+  if (_autoCheckRunning) return AutoUpdateCheckOutcome.skipped;
   if (!autoUpdateCheckDue(
     enabled: settings.get(Settings.enableAutoCheckUpdate),
     lastCheckAt: settings.get(Settings.lastAutoUpdateCheckAt),
@@ -83,10 +89,18 @@ Future<AutoUpdateCheckOutcome> checkForUpdateAutomatically(
     return AutoUpdateCheckOutcome.skipped;
   }
   if (!context.mounted) return AutoUpdateCheckOutcome.failed;
+  _autoCheckRunning = true;
   try {
-    return await checkForUpdateOnStartup(context, settings: settings, feed: feed, prompts: prompts);
+    final outcome = await checkForUpdateOnStartup(context, settings: settings, feed: feed, prompts: prompts);
+    // A failed fetch does not consume the foreground budget: the next
+    // return to the foreground retries instead of staying silent for
+    // half an hour (start-up always checks regardless).
+    if (outcome != AutoUpdateCheckOutcome.failed) {
+      await settings.set(Settings.lastAutoUpdateCheckAt, clock().millisecondsSinceEpoch);
+    }
+    return outcome;
   } finally {
-    await settings.set(Settings.lastAutoUpdateCheckAt, clock().millisecondsSinceEpoch);
+    _autoCheckRunning = false;
   }
 }
 
@@ -96,9 +110,11 @@ Future<AutoUpdateCheckOutcome> checkForUpdateAutomatically(
 /// [NewVersionDialog] over [context]. Failures are quiet.
 ///
 /// The dialog waits its turn among the app's prompts ([AppPrompts]: after a
-/// share prompt) and opens only while the page of [context] is on top, so
-/// it never covers a live room; it waits for home to come back (U.3c c7,
-/// K2; 3.x opened it over whatever was there).
+/// share prompt) and then opens on the root navigator over whatever page
+/// is current. It used to wait until home was on top again, which in
+/// practice meant never: the fetch takes seconds, the user is already in
+/// a feed or a room by then, and the prompt sat queued until the app was
+/// killed — three releases in a row showed no dialog at all.
 ///
 /// Home calls it once after its first frame (after
 /// [startupUpdateCheckDelay]); 3.x fetched the files even with the setting
@@ -130,24 +146,23 @@ Future<AutoUpdateCheckOutcome> checkForUpdateOnStartup(
     // Missing this device's ABI is not permission to install another one.
     final package = packages.where((entry) => entry.$1 == native).firstOrNull?.$2;
     if (!context.mounted) return AutoUpdateCheckOutcome.failed;
-    final route = ModalRoute.of(context);
     var shown = false;
     await (prompts ?? AppPrompts.instance).show<void>(
       AppPromptKind.update,
-      ready: () => context.mounted && (route?.isCurrent ?? true),
       () async {
         // The setting or the skip may have changed while it waited.
-        if (!context.mounted ||
-            !_sourceCurrent(settings, feed) ||
-            !info.isInstallableUpdate ||
-            !_wanted(settings, info)) {
+        if (!_sourceCurrent(settings, feed) || !info.isInstallableUpdate || !_wanted(settings, info)) {
           return;
         }
         final newer = foundUpdate.value;
         if (newer != null && newer.newerThan(info.version, info.buildNumber)) return;
+        // Root navigator context: the dialog belongs to the app, not to
+        // whichever page happened to start the check.
+        final host = AppNavigator.navigatorContext ?? (context.mounted ? context : null);
+        if (host == null || !host.mounted) return;
         shown = true;
         await showAppDialog<void>(
-          context: context,
+          context: host,
           builder: (_) => NewVersionDialog(
             info: info,
             package: package,
