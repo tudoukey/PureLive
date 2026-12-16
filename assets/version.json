@@ -1,10 +1,10 @@
 {
-  "version": "6.0.0",
-  "build_number": 6002,
-  "version_num": 600006002,
-  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6002。\n- 修复自动更新弹窗：启动必查，不再被限流锁住。\n- 更新下载切后台不断联：通知栏进度，断网自动续传。\n- 上下刷视频。\n- debug 签名，仅供测试。",
+  "version": "6.0.1",
+  "build_number": 6004,
+  "version_num": 600016004,
+  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6004。\n- 红果上下刷集，直播上下刷。\n- 抖音登录改桌面站，不再提示下载 APP。\n- debug 签名，仅供测试。",
   "prerelease": true,
-  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.0+6002",
+  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.1+6004",
   "android_abis": [
     "arm64-v8a",
     "armeabi-v7a",
@@ -12,12 +12,12 @@
   ],
   "platforms": {
     "android": {
-      "version": "6.0.0",
-      "build_number": 6002,
-      "version_num": 600006002,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6002。\n- 修复自动更新弹窗：启动必查，不再被限流锁住。\n- 更新下载切后台不断联：通知栏进度，断网自动续传。\n- 上下刷视频。\n- debug 签名，仅供测试。",
+      "version": "6.0.1",
+      "build_number": 6004,
+      "version_num": 600016004,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6004。\n- 红果上下刷集，直播上下刷。\n- 抖音登录改桌面站，不再提示下载 APP。\n- debug 签名，仅供测试。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.0+6002",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.1+6004",
       "android_abis": [
         "arm64-v8a",
         "armeabi-v7a",
@@ -25,12 +25,12 @@
       ]
     },
     "windows": {
-      "version": "6.0.0",
-      "build_number": 6002,
-      "version_num": 600006002,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6002。\n- 修复自动更新弹窗：启动必查，不再被限流锁住。\n- 更新下载切后台不断联：通知栏进度，断网自动续传。\n- 上下刷视频。\n- debug 签名，仅供测试。",
+      "version": "6.0.1",
+      "build_number": 6004,
+      "version_num": 600016004,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6004。\n- 红果上下刷集，直播上下刷。\n- 抖音登录改桌面站，不再提示下载 APP。\n- debug 签名，仅供测试。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.0+6002",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.1+6004",
       "windows_msix_available": false
     }
   },
