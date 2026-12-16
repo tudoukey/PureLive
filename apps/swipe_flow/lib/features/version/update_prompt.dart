@@ -119,7 +119,9 @@ Future<AutoUpdateCheckOutcome> checkForUpdateOnStartup(
     // The about page shows "新版本 v…" from this (U.12b c3), also when the
     // version was skipped.
     noteCheckedUpdate(info);
-    if (snapshot.lastKnown) return AutoUpdateCheckOutcome.failed;
+    // A last-known snapshot still prompts when it is newer: the feed
+    // could not refresh this launch, but a known update must not be
+    // swallowed (the user saw no dialog at all).
     if (!info.isInstallableUpdate || !_wanted(settings, info)) return AutoUpdateCheckOutcome.noUpdate;
     // Only this device's package (U.12b "本机") can be offered directly.
     // Missing native assets open the version page instead of another ABI.

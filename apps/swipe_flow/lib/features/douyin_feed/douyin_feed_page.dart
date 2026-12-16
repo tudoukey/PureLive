@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:swipe_flow/app/douyin_gateway.dart';
 import 'package:swipe_flow/app/services.dart';
 import 'package:swipe_flow/i18n/i18n.dart';
+import 'package:swipe_flow/platform/screen_orientation.dart';
 import 'package:swipe_flow/features/account/platform_web_login.dart' show desktopFitScript;
 import 'package:swipe_flow/shared/adaptive/adaptive_list_detail.dart';
 import 'package:swipe_flow/shared/in_app_web.dart';
@@ -351,6 +352,11 @@ class _FeedItem extends ConsumerStatefulWidget {
 
 class _FeedItemState extends ConsumerState<_FeedItem> {
   PlaybackSession? _session;
+  StreamSubscription<PlaybackState>? _states;
+  bool _paused = false;
+  bool _liked = false;
+  bool _landscape = false;
+  bool _rotated = false;
   bool _markedCollect = false;
   bool _markedLater = false;
 
@@ -374,6 +380,17 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
   Future<void> _open() async {
     try {
       final session = _session ??= ref.read(playbackSessionFactoryProvider)();
+      _states ??= session.states.listen((state) {
+        if (!mounted) return;
+        final paused = state.status == PlaybackStatus.paused;
+        final landscape = (state.aspectRatio ?? 0) > 1;
+        if (paused != _paused || landscape != _landscape) {
+          setState(() {
+            _paused = paused;
+            _landscape = landscape;
+          });
+        }
+      });
       final proxy = await ref.read(douyinGatewayProvider).playProxyUrl(widget.video.playUrl);
       if (!mounted) return;
       await session.open(
@@ -437,21 +454,46 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
 
   @override
   void dispose() {
+    unawaited(_states?.cancel());
+    if (_rotated) unawaited(ScreenOrientation.restore(upright: true));
     unawaited(_session?.dispose());
     super.dispose();
+  }
+
+  Future<void> _toggleFullscreen() async {
+    _rotated = !_rotated;
+    if (_rotated) {
+      // Original ratio, never stretched or cropped: landscape video
+      // turns the screen sideways and fills the width; portrait video
+      // stays upright and fills the height.
+      await (_landscape ? ScreenOrientation.landscape() : ScreenOrientation.portrait());
+    } else {
+      await ScreenOrientation.restore(upright: true);
+    }
+    if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
     final video = widget.video;
-    final cover = watchSetting(ref, Settings.feedVideoCover);
     return Stack(
       fit: StackFit.expand,
       children: [
         if (_session case final session?)
-          LiveVideoView(session: session, fit: cover ? BoxFit.cover : BoxFit.contain)
+          LiveVideoView(session: session, fit: BoxFit.contain)
         else if (video.cover.isNotEmpty)
           Image.network(video.cover, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+        Positioned.fill(
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: () => unawaited(_session?.togglePlayPause() ?? Future<void>.value()),
+            onDoubleTap: () => setState(() => _liked = !_liked),
+          ),
+        ),
+        if (_paused)
+          const Center(
+            child: Icon(Icons.play_arrow_rounded, size: 72, color: OnVideoColors.foreground),
+          ),
         Positioned(
           left: 12,
           right: 76,
@@ -487,7 +529,7 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _Action(icon: AppIcons.followHeart, label: '${video.likes}', onTap: () {}),
+              _Action(icon: _liked ? AppIcons.followedHeart : AppIcons.followHeart, label: '${video.likes}', active: _liked, onTap: () => setState(() => _liked = !_liked)),
               _Action(
                 icon: AppIcons.comment,
                 label: '${video.comments}',
@@ -499,12 +541,10 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
                 onTap: () => unawaited(_toggleMark('collect')),
               ),
               _Action(
-                icon: cover ? AppIcons.exitFullscreen : AppIcons.fullscreen,
+                icon: _rotated ? AppIcons.exitFullscreen : AppIcons.fullscreen,
                 label: i18n('fullscreen'),
-                active: cover,
-                onTap: () => unawaited(
-                  ref.read(storeProvider).settings.set(Settings.feedVideoCover, !cover),
-                ),
+                active: _rotated,
+                onTap: () => unawaited(_toggleFullscreen()),
               ),
               _Action(
                 icon: AppIcons.watchHistory,

@@ -4,13 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:live_core/live_core.dart';
 import 'package:live_media/live_media.dart';
 import 'package:live_player/live_player.dart';
-import 'package:live_store/live_store.dart';
 import 'package:live_ui/live_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swipe_flow/app/hongguo_gateway.dart';
 import 'package:swipe_flow/app/services.dart';
 import 'package:swipe_flow/features/hongguo/hongguo_marks.dart';
 import 'package:swipe_flow/i18n/i18n.dart';
+import 'package:swipe_flow/platform/screen_orientation.dart';
 import 'package:vod_hongguo/vod_hongguo.dart';
 
 /// Vertical short-drama playback. The bridge resolves each episode to a
@@ -49,6 +49,18 @@ int hongguoSwipeTarget({required double page, required double velocity, required
 class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
   late final PageController _pages = PageController(initialPage: widget.startPosition);
   late int _position = widget.startPosition;
+  bool _landscape = false;
+  bool _rotated = false;
+
+  Future<void> _toggleFullscreen() async {
+    _rotated = !_rotated;
+    if (_rotated) {
+      await (_landscape ? ScreenOrientation.landscape() : ScreenOrientation.portrait());
+    } else {
+      await ScreenOrientation.restore(upright: true);
+    }
+    if (mounted) setState(() {});
+  }
 
   void _go(int target) {
     final count = widget.detail.episodes.length;
@@ -62,6 +74,7 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
 
   @override
   void dispose() {
+    if (_rotated) unawaited(ScreenOrientation.restore(upright: true));
     _pages.dispose();
     super.dispose();
   }
@@ -89,6 +102,11 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
               detail: widget.detail,
               position: index,
               active: index == _position,
+              onAspect: (landscape) {
+                if (index == _position && landscape != _landscape && mounted) {
+                  setState(() => _landscape = landscape);
+                }
+              },
             ),
           ),
           Positioned(
@@ -108,21 +126,11 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
                 ),
                 IconButton(
                   icon: Icon(
-                    watchSetting(ref, Settings.feedVideoCover)
-                        ? AppIcons.exitFullscreen
-                        : AppIcons.fullscreen,
+                    _rotated ? AppIcons.exitFullscreen : AppIcons.fullscreen,
                     color: OnVideoColors.foreground,
                   ),
                   tooltip: i18n('fullscreen'),
-                  onPressed: () => unawaited(
-                    ref
-                        .read(storeProvider)
-                        .settings
-                        .set(
-                          Settings.feedVideoCover,
-                          !ref.read(storeProvider).settings.get(Settings.feedVideoCover),
-                        ),
-                  ),
+                  onPressed: () => unawaited(_toggleFullscreen()),
                 ),
               ],
             ),
@@ -160,11 +168,12 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
 }
 
 class _EpisodeView extends ConsumerStatefulWidget {
-  const new({required this.detail, required this.position, required this.active, super.key});
+  const new({required this.detail, required this.position, required this.active, this.onAspect, super.key});
 
   final HgSeriesDetail detail;
   final int position;
   final bool active;
+  final void Function(bool landscape)? onAspect;
 
   @override
   ConsumerState<_EpisodeView> createState() => _EpisodeViewState();
@@ -172,6 +181,8 @@ class _EpisodeView extends ConsumerStatefulWidget {
 
 class _EpisodeViewState extends ConsumerState<_EpisodeView> {
   PlaybackSession? _session;
+  StreamSubscription<PlaybackState>? _states;
+  bool _paused = false;
   HgPlayback? _playback;
   String _quality = '';
   String? _error;
@@ -207,6 +218,11 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
         return;
       }
       final session = _session ??= ref.read(playbackSessionFactoryProvider)();
+      _states ??= session.states.listen((state) {
+        widget.onAspect?.call((state.aspectRatio ?? 0) > 1);
+        final paused = state.status == PlaybackStatus.paused;
+        if (mounted && paused != _paused) setState(() => _paused = paused);
+      });
       await session.open(
         PlaybackRequest(
           site: 'hongguo',
@@ -238,6 +254,7 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
     if (playback != null) {
       unawaited(ref.read(hongguoGatewayProvider).releaseStream(playback.routeId).catchError((Object _) {}));
     }
+    unawaited(_states?.cancel());
     unawaited(_session?.dispose());
     super.dispose();
   }
@@ -248,12 +265,19 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
       fit: StackFit.expand,
       children: [
         if (_session case final session?)
-          LiveVideoView(
-            session: session,
-            fit: watchSetting(ref, Settings.feedVideoCover) ? BoxFit.cover : BoxFit.contain,
-          )
+          LiveVideoView(session: session, fit: BoxFit.contain)
         else
           const Center(child: CircularProgressIndicator()),
+        Positioned.fill(
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: () => unawaited(_session?.togglePlayPause() ?? Future<void>.value()),
+          ),
+        ),
+        if (_paused)
+          const Center(
+            child: Icon(Icons.play_arrow_rounded, size: 72, color: OnVideoColors.foreground),
+          ),
         if (_error case final error?)
           Center(
             child: Column(

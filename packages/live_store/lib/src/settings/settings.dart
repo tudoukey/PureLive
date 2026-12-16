@@ -251,9 +251,6 @@ abstract final class Settings {
   /// Horizontal reflection of playback video, independent of source decoding.
   static const BoolSetting videoMirror = _PlayerSettings.videoMirror;
 
-  /// Vertical feeds fill the screen (cover) instead of letterboxing.
-  static const BoolSetting feedVideoCover = _PlayerSettings.feedVideoCover;
-
   /// Explicit room quality/line choices override the existing global defaults.
   static const BoolSetting rememberRoomPlaybackSelection = _PlayerSettings.rememberRoomPlaybackSelection;
 
