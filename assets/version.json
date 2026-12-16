@@ -1,10 +1,10 @@
 {
   "version": "6.0.1",
-  "build_number": 6004,
-  "version_num": 600016004,
-  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6004。\n- 红果上下刷集，直播上下刷。\n- 抖音登录改桌面站，不再提示下载 APP。\n- debug 签名，仅供测试。",
+  "build_number": 6005,
+  "version_num": 600016005,
+  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6005。\n- 红果上下刷集，直播上下刷。\n- 抖音登录改桌面站，不再提示下载 APP。\n- 固定测试签名，仅供测试；本次需先卸载旧版再装，以后可直接覆盖升级。",
   "prerelease": true,
-  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.1+6004",
+  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.1+6005",
   "android_abis": [
     "arm64-v8a",
     "armeabi-v7a",
@@ -13,11 +13,11 @@
   "platforms": {
     "android": {
       "version": "6.0.1",
-      "build_number": 6004,
-      "version_num": 600016004,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6004。\n- 红果上下刷集，直播上下刷。\n- 抖音登录改桌面站，不再提示下载 APP。\n- debug 签名，仅供测试。",
+      "build_number": 6005,
+      "version_num": 600016005,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6005。\n- 红果上下刷集，直播上下刷。\n- 抖音登录改桌面站，不再提示下载 APP。\n- 固定测试签名，仅供测试；本次需先卸载旧版再装，以后可直接覆盖升级。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.1+6004",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.1+6005",
       "android_abis": [
         "arm64-v8a",
         "armeabi-v7a",
@@ -26,11 +26,11 @@
     },
     "windows": {
       "version": "6.0.1",
-      "build_number": 6004,
-      "version_num": 600016004,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6004。\n- 红果上下刷集，直播上下刷。\n- 抖音登录改桌面站，不再提示下载 APP。\n- debug 签名，仅供测试。",
+      "build_number": 6005,
+      "version_num": 600016005,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6005。\n- 红果上下刷集，直播上下刷。\n- 抖音登录改桌面站，不再提示下载 APP。\n- 固定测试签名，仅供测试；本次需先卸载旧版再装，以后可直接覆盖升级。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.1+6004",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.1+6005",
       "windows_msix_available": false
     }
   },
