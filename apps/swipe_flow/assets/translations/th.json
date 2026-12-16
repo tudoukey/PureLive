@@ -781,6 +781,7 @@
     "enable_app_proxy": "เปิดพร็อกซีของแอป",
     "enable_app_proxy_desc": "เมื่อปิด แอปจะเชื่อมต่อโดยตรงเพื่อป้องกันการเปิดช้าจากการสแกนเครือข่ายของ Windows",
     "enable_auto_check_update": "ตรวจสอบอัปเดตอัตโนมัติ",
+    "enable_auto_check_update_desc": "When on, checks for a new version on start-up and on returning to the foreground (at most every 6 hours) and prompts before downloading; when off, check manually on the version page.",
     "enable_background_play": "เล่นเบื้องหลัง",
     "enable_background_play_subtitle": "เล่นต่อหลังออกจากแอป โหมดเสียงอย่างเดียวที่เปิดเองเป็นไปตามสวิตช์นี้ ส่วนเซสชันพักที่ตั้งเวลาจะเล่นต่อจนหมดเวลา",
     "enable_backoff": "เปิดการถอยเวลาแบบทวีคูณ",

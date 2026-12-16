@@ -49,6 +49,17 @@ abstract final class _AppSettings {
   /// Check for updates on start.
   static const enableAutoCheckUpdate = BoolSetting('enableAutoCheckUpdate', section: 'app', defaultValue: true);
 
+  /// When the automatic update check last ran (epoch milliseconds, 0 =
+  /// never); the check is rate-limited to once per interval. A choice of
+  /// this device, so backups do not carry it.
+  static const lastAutoUpdateCheckAt = IntSetting(
+    'lastAutoUpdateCheckAt',
+    section: 'app',
+    defaultValue: 0,
+    min: 0,
+    scope: SettingScope.internal,
+  );
+
   /// Legacy preference retained for backup compatibility; updates now always use GitHub.
   static const useGitHubOriginForUpdates = BoolSetting(
     'useGitHubOriginForUpdates',
@@ -282,6 +293,7 @@ abstract final class _AppSettings {
     enableRotateScreen,
     enableScreenKeepOn,
     enableAutoCheckUpdate,
+    lastAutoUpdateCheckAt,
     useGitHubOriginForUpdates,
     skippedUpdateVersion,
     enableFullScreenDefault,

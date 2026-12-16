@@ -781,6 +781,7 @@
     "enable_app_proxy": "アプリのプロキシを有効にする",
     "enable_app_proxy_desc": "無効にすると直接接続を使い、Windows のネットワークスキャンによる起動の遅れを防ぎます",
     "enable_auto_check_update": "アップデートを自動確認",
+    "enable_auto_check_update_desc": "When on, checks for a new version on start-up and on returning to the foreground (at most every 6 hours) and prompts before downloading; when off, check manually on the version page.",
     "enable_background_play": "バックグラウンド再生",
     "enable_background_play_subtitle": "アプリを離れても再生を続けます。手動の音声のみはこのスイッチに従い、時間指定のスリープはタイマーが終わるまで続きます",
     "enable_backoff": "指数バックオフを有効にする",

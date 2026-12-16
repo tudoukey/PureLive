@@ -781,6 +781,7 @@
     "enable_app_proxy": "Включить прокси приложения",
     "enable_app_proxy_desc": "Если выключено, приложение использует прямое подключение, чтобы избежать медленного запуска из-за сканирования сети Windows",
     "enable_auto_check_update": "Автопроверка обновлений",
+    "enable_auto_check_update_desc": "When on, checks for a new version on start-up and on returning to the foreground (at most every 6 hours) and prompts before downloading; when off, check manually on the version page.",
     "enable_background_play": "Фоновое воспроизведение",
     "enable_background_play_subtitle": "Продолжать после выхода из приложения; ручной режим «только звук» следует этому переключателю, а сеанс сна с таймером продолжается до его окончания",
     "enable_backoff": "Включить экспоненциальную задержку",

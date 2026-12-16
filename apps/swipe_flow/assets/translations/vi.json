@@ -781,6 +781,7 @@
     "enable_app_proxy": "Bật proxy ứng dụng",
     "enable_app_proxy_desc": "Khi tắt, ứng dụng dùng kết nối TRỰC TIẾP để tránh khởi động chậm do Windows quét mạng",
     "enable_auto_check_update": "Tự kiểm tra cập nhật",
+    "enable_auto_check_update_desc": "When on, checks for a new version on start-up and on returning to the foreground (at most every 6 hours) and prompts before downloading; when off, check manually on the version page.",
     "enable_background_play": "Phát nền",
     "enable_background_play_subtitle": "Tiếp tục khi rời ứng dụng; chỉ âm thanh thủ công làm theo công tắc này, còn phiên ngủ hẹn giờ tiếp tục đến khi hết giờ",
     "enable_backoff": "Bật lùi thời gian theo cấp số",

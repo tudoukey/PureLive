@@ -781,6 +781,7 @@
     "enable_app_proxy": "Uygulama Proxy’sini Etkinleştir",
     "enable_app_proxy_desc": "Devre dışıyken uygulama, Windows ağ taramasından kaynaklanan yavaş başlatmayı önlemek için DOĞRUDAN bağlantı kullanır",
     "enable_auto_check_update": "Güncellemeleri Otomatik Denetle",
+    "enable_auto_check_update_desc": "When on, checks for a new version on start-up and on returning to the foreground (at most every 6 hours) and prompts before downloading; when off, check manually on the version page.",
     "enable_background_play": "Arka Planda Oynat",
     "enable_background_play_subtitle": "Uygulamadan çıktıktan sonra devam eder; elle açılan yalnızca ses bu anahtarı izler, zamanlı uyku oturumu ise zamanlayıcı bitene kadar sürer",
     "enable_backoff": "Üstel Geri Çekilmeyi Etkinleştir",

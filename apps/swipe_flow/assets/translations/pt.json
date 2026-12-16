@@ -781,6 +781,7 @@
     "enable_app_proxy": "Ativar o proxy do app",
     "enable_app_proxy_desc": "Desativado, o app usa conexão DIRETA para evitar a inicialização lenta causada pela varredura de rede do Windows",
     "enable_auto_check_update": "Verificar atualizações automaticamente",
+    "enable_auto_check_update_desc": "When on, checks for a new version on start-up and on returning to the foreground (at most every 6 hours) and prompts before downloading; when off, check manually on the version page.",
     "enable_background_play": "Reprodução em segundo plano",
     "enable_background_play_subtitle": "Continua depois de sair do app; o só áudio manual segue este interruptor, e uma sessão de sono com timer continua até o fim do timer",
     "enable_backoff": "Ativar espera exponencial",

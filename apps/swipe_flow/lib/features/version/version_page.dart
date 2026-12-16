@@ -17,7 +17,13 @@ import 'package:swipe_flow/routes/route_path.dart';
 import 'package:swipe_flow/shared/version/app_version.dart';
 import 'package:swipe_flow/shared/version/update_feed.dart';
 
-export 'package:swipe_flow/features/version/update_prompt.dart' show checkForUpdateOnStartup, startupUpdateCheckDelay;
+export 'package:swipe_flow/features/version/update_prompt.dart'
+    show
+        autoUpdateCheckDue,
+        autoUpdateCheckInterval,
+        checkForUpdateAutomatically,
+        checkForUpdateOnStartup,
+        startupUpdateCheckDelay;
 export 'package:swipe_flow/shared/version/update_feed.dart'
     show nativePackageTitle, nativePackageTitleProvider, platformPackages;
 

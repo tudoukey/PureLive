@@ -54,6 +54,9 @@ abstract final class Settings {
   /// Check for updates on start.
   static const BoolSetting enableAutoCheckUpdate = _AppSettings.enableAutoCheckUpdate;
 
+  /// When the automatic update check last ran (epoch milliseconds).
+  static const IntSetting lastAutoUpdateCheckAt = _AppSettings.lastAutoUpdateCheckAt;
+
   /// Legacy preference retained for backup compatibility; updates now always use GitHub.
   static const BoolSetting useGitHubOriginForUpdates = _AppSettings.useGitHubOriginForUpdates;
 

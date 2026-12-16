@@ -335,7 +335,7 @@ class _TvHomePageState extends ConsumerState<TvHomePage> with WidgetsBindingObse
   void _checkForUpdate() {
     if (!mounted) return;
     unawaited(
-      checkForUpdateOnStartup(
+      checkForUpdateAutomatically(
         context,
         settings: ref.read(appServicesProvider).store.settings,
         feed: ref.read(updateFeedProvider),

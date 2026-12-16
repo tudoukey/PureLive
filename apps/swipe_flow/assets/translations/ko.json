@@ -781,6 +781,7 @@
     "enable_app_proxy": "앱 프록시 사용",
     "enable_app_proxy_desc": "끄면 앱이 직접 연결을 사용해 Windows 네트워크 검색으로 인한 느린 시작을 막습니다",
     "enable_auto_check_update": "업데이트 자동 확인",
+    "enable_auto_check_update_desc": "When on, checks for a new version on start-up and on returning to the foreground (at most every 6 hours) and prompts before downloading; when off, check manually on the version page.",
     "enable_background_play": "백그라운드 재생",
     "enable_background_play_subtitle": "앱을 떠나도 계속 재생합니다. 수동 오디오 전용은 이 스위치를 따르고, 시간 지정 수면은 타이머가 끝날 때까지 계속됩니다",
     "enable_backoff": "지수 백오프 사용",

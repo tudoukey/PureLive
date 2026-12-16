@@ -20,6 +20,44 @@ import 'package:swipe_flow/shared/version/update_feed.dart';
 /// `HomePage.updateCheckDelay`).
 const Duration startupUpdateCheckDelay = Duration(seconds: 2);
 
+/// The automatic check runs at most this often (start-up and returning to
+/// the foreground share the budget, [Settings.lastAutoUpdateCheckAt]).
+const Duration autoUpdateCheckInterval = Duration(hours: 6);
+
+/// Whether the automatic update check may run now: the switch is on and
+/// the last automatic check is at least [autoUpdateCheckInterval] ago
+/// (never, or a clock that moved backwards, counts as due).
+bool autoUpdateCheckDue({required bool enabled, required int lastCheckAt, required DateTime now}) {
+  if (!enabled) return false;
+  if (lastCheckAt <= 0) return true;
+  final elapsed = now.millisecondsSinceEpoch - lastCheckAt;
+  return elapsed < 0 || elapsed >= autoUpdateCheckInterval.inMilliseconds;
+}
+
+/// The automatic update check: [checkForUpdateOnStartup] behind the
+/// switch and the rate limit. Home calls it after start-up and whenever
+/// the app returns to the foreground; the manual check on the version
+/// page is not rate-limited.
+Future<void> checkForUpdateAutomatically(
+  BuildContext context, {
+  required SettingsStore settings,
+  required UpdateFeed feed,
+  AppPrompts? prompts,
+  DateTime Function()? now,
+}) async {
+  final at = (now ?? DateTime.now)();
+  if (!autoUpdateCheckDue(
+    enabled: settings.get(Settings.enableAutoCheckUpdate),
+    lastCheckAt: settings.get(Settings.lastAutoUpdateCheckAt),
+    now: at,
+  )) {
+    return;
+  }
+  await settings.set(Settings.lastAutoUpdateCheckAt, at.millisecondsSinceEpoch);
+  if (!context.mounted) return;
+  await checkForUpdateOnStartup(context, settings: settings, feed: feed, prompts: prompts);
+}
+
 /// The start-up update check (3.x `HomePage._checkForStartupUpdate`): when
 /// the setting `enableAutoCheckUpdate` is on and the repository has a newer
 /// version the user did not skip ([Settings.skippedUpdateVersion]), shows

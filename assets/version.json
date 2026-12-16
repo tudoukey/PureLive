@@ -2,7 +2,7 @@
   "version": "6.0.0",
   "build_number": 6000,
   "version_num": 600006000,
-  "version_desc": "- 刷界（SwipeWorld）自有版首版，基于上游 v6.0.0+6000。\n- 应用名改为刷界 / SwipeWorld，包名改为 com.tudoukey.swipeworld，应用内更新源指向 tudoukey/SwipeFlow。\n- 图标暂时保留上游图标。",
+  "version_desc": "- 刷流（SwipeFlow）测试版，基于上游 v6.0.0+6000。\n- 应用名刷流 / SwipeFlow，包名 com.tudoukey.swipeflow，应用内更新源指向 tudoukey/SwipeFlow。\n- debug 签名，仅供测试。",
   "prerelease": true,
   "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.0+6000",
   "android_abis": [
@@ -15,7 +15,7 @@
       "version": "6.0.0",
       "build_number": 6000,
       "version_num": 600006000,
-      "version_desc": "- 刷界（SwipeWorld）自有版首版，基于上游 v6.0.0+6000。\n- 应用名改为刷界 / SwipeWorld，包名改为 com.tudoukey.swipeworld，应用内更新源指向 tudoukey/SwipeFlow。\n- 图标暂时保留上游图标。",
+      "version_desc": "- 刷流（SwipeFlow）测试版，基于上游 v6.0.0+6000。\n- 应用名刷流 / SwipeFlow，包名 com.tudoukey.swipeflow，应用内更新源指向 tudoukey/SwipeFlow。\n- debug 签名，仅供测试。",
       "prerelease": true,
       "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.0+6000",
       "android_abis": [
@@ -28,7 +28,7 @@
       "version": "6.0.0",
       "build_number": 6000,
       "version_num": 600006000,
-      "version_desc": "- 刷界（SwipeWorld）自有版首版，基于上游 v6.0.0+6000。\n- 应用名改为刷界 / SwipeWorld，包名改为 com.tudoukey.swipeworld，应用内更新源指向 tudoukey/SwipeFlow。\n- 图标暂时保留上游图标。",
+      "version_desc": "- 刷流（SwipeFlow）测试版，基于上游 v6.0.0+6000。\n- 应用名刷流 / SwipeFlow，包名 com.tudoukey.swipeflow，应用内更新源指向 tudoukey/SwipeFlow。\n- debug 签名，仅供测试。",
       "prerelease": true,
       "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.0+6000",
       "windows_msix_available": false

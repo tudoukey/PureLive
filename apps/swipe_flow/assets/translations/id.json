@@ -781,6 +781,7 @@
     "enable_app_proxy": "Aktifkan Proksi Aplikasi",
     "enable_app_proxy_desc": "Jika nonaktif, aplikasi memakai koneksi LANGSUNG untuk mencegah startup lambat akibat pemindaian jaringan Windows",
     "enable_auto_check_update": "Periksa Pembaruan Otomatis",
+    "enable_auto_check_update_desc": "When on, checks for a new version on start-up and on returning to the foreground (at most every 6 hours) and prompts before downloading; when off, check manually on the version page.",
     "enable_background_play": "Putar di Latar Belakang",
     "enable_background_play_subtitle": "Tetap diputar setelah meninggalkan aplikasi; mode hanya audio manual mengikuti sakelar ini, sedangkan sesi tidur berwaktu berlanjut sampai timernya selesai",
     "enable_backoff": "Aktifkan Backoff Eksponensial",

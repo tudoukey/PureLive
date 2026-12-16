@@ -268,6 +268,7 @@ const Map<String, Object> newInV4 = {
   'desktopNavigationLabels': true,
   'desktopPauseWhenMinimized': false, // A16.3: desktop occlusion never applies the phone background pause.
   'skippedUpdateVersion': '', // A06.3
+  'lastAutoUpdateCheckAt': 0, // automatic update check rate limit
   'matchVideoFrameRate': true, // R02.1
   'showUnplayableInDiscover': false, // UPGRADES unified rule, J02.1
   'detectClipboardRooms': true, // O03.2 (3.x always looked)
@@ -381,6 +382,7 @@ const Map<String, (num?, num?)> ranges = {
   'danmakuConnectionCountdownSeconds': (10, 86400),
   'danmakuConnectionDailyMinute': (0, 1439),
   'autoRefreshTime': (null, null), // 3.x never read it
+  'lastAutoUpdateCheckAt': (0, null), // epoch milliseconds, 0 = never
   'asmrSleepMinutes': (1, 525600),
   'autoSwitchCandidateLimit': (0, 10000),
   'roomRotationSeconds': (5, 86400),

@@ -139,7 +139,7 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
   void _checkForUpdate() {
     if (!mounted) return;
     unawaited(
-      checkForUpdateOnStartup(
+      checkForUpdateAutomatically(
         context,
         settings: ref.read(appServicesProvider).store.settings,
         feed: ref.read(updateFeedProvider),
@@ -170,6 +170,9 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
       return;
     }
     if (state != AppLifecycleState.resumed) return;
+    // Back in the foreground: the automatic update check, rate-limited
+    // inside (the switch off means nothing is fetched).
+    _checkForUpdate();
     final away = _backgroundedAt;
     _backgroundedAt = null;
     final menu = _selected;

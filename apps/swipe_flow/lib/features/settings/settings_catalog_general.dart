@@ -77,6 +77,7 @@ void _addGeneralNetworkAndData(_Catalog c) {
       'enable_auto_check_update',
       Settings.enableAutoCheckUpdate,
       AppIcons.settingsAutoUpdate,
+      desc: 'enable_auto_check_update_desc',
       keywords: ['更新', 'update'],
     )
     ..add(

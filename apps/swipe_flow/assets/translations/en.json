@@ -781,6 +781,7 @@
     "enable_app_proxy": "Enable App Proxy",
     "enable_app_proxy_desc": "When disabled, the app uses DIRECT connection to prevent slow startup caused by Windows network scanning",
     "enable_auto_check_update": "Auto Check Update",
+    "enable_auto_check_update_desc": "When on, checks for a new version on start-up and on returning to the foreground (at most every 6 hours) and prompts before downloading; when off, check manually on the version page.",
     "enable_background_play": "Play Background",
     "enable_background_play_subtitle": "Continue after leaving the app; manual audio-only follows this switch, while a timed sleep session continues until its timer ends",
     "enable_backoff": "Enable Exponential Backoff",
