@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<!-- README 头图。生成：python3 tools/ui/mock/render.py "docs/Y-发布和运营/Y03-发布说明和README/readme/src/banner-en.html" --out /tmp/banner && ffmpeg -i /tmp/banner/banner-en.jpg -vf scale=1080:-2:flags=lanczos -q:v 3 "docs/Y-发布和运营/Y03-发布说明和README/readme/banner-en.jpg"（先跑一次 tools/ui/mock/fetch.sh 取字体）。路径相对 tools/ui/mock/（渲染时的 base）；三张手机图是 readme/ 里的真机截图。 -->
+<!-- README banner (pure graphic, no app screenshots). Render: python3 tools/ui/mock/render.py "docs/Y-发布和运营/Y03-发布说明和README/readme/src/banner-en.html" --out /tmp/banner && ffmpeg -i /tmp/banner/banner-en.jpg -vf scale=1080:-2:flags=lanczos -q:v 3 "docs/Y-发布和运营/Y03-发布说明和README/readme/banner-en.jpg" (run tools/ui/mock/fetch.sh once for fonts). Paths are relative to tools/ui/mock/. -->
 <meta name="mock-size" content="1200x520@2">
 <style>
 @font-face{font-family:'Geist';src:url(.cache/fonts/Geist.woff2) format('woff2');font-weight:100 900}
@@ -15,7 +15,7 @@ body{font-family:'Geist','Noto Sans CJK SC','Noto Sans SC',sans-serif;color:#fff
   linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
   linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
   background-size:40px 40px}
-.left{position:absolute;left:68px;top:0;bottom:0;width:520px;display:flex;flex-direction:column;justify-content:center}
+.left{position:absolute;left:68px;top:0;bottom:0;width:560px;display:flex;flex-direction:column;justify-content:center;z-index:2}
 .brand{display:flex;align-items:center;gap:18px}
 .brand img{width:84px;height:84px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
 .name{font-size:58px;font-weight:700;letter-spacing:2px;line-height:1.1}
@@ -26,14 +26,29 @@ body{font-family:'Geist','Noto Sans CJK SC','Noto Sans SC',sans-serif;color:#fff
 .chips span{font-size:15px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.11);
   border:1px solid rgba(255,255,255,.18)}
 .chips span.on{background:#fff;color:#13285c;font-weight:700;border-color:#fff}
-.ph{position:absolute;width:214px;height:464px;border-radius:30px;padding:7px;background:#0a0f1e;
-  box-shadow:0 26px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.14) inset}
-.ph img{width:100%;height:100%;border-radius:24px;object-fit:cover;object-position:top;display:block}
-.p1{left:612px;top:70px;transform:rotate(-7deg);opacity:.96}
-.p2{left:786px;top:34px;z-index:3}
-.p3{left:958px;top:70px;transform:rotate(7deg);opacity:.96}
+.art{position:absolute;right:24px;top:0;width:560px;height:520px}
 </style></head><body>
 <div class="grid"></div>
+<svg class="art" viewBox="0 0 560 520" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#62beff"/><stop offset="1" stop-color="#2e6fe0"/></linearGradient>
+<linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd84d"/><stop offset="1" stop-color="#ff9f43"/></linearGradient>
+</defs>
+<circle cx="330" cy="250" r="178" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1.5"/>
+<circle cx="330" cy="250" r="138" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="1.5" stroke-dasharray="4 10"/>
+<path d="M-20 390 C120 300,210 450,340 360 S520 250,590 300" fill="none" stroke="url(#g1)" stroke-width="26" stroke-linecap="round" opacity=".55"/>
+<path d="M-20 440 C130 360,230 490,360 410 S520 320,590 360" fill="none" stroke="url(#g2)" stroke-width="14" stroke-linecap="round" opacity=".8"/>
+<g fill="rgba(255,255,255,.85)">
+<rect x="118" y="218" width="10" height="64" rx="5" opacity=".45"/><rect x="140" y="196" width="10" height="108" rx="5" opacity=".65"/>
+<rect x="162" y="226" width="10" height="48" rx="5" opacity=".4"/><rect x="474" y="210" width="10" height="80" rx="5" opacity=".5"/>
+<rect x="496" y="188" width="10" height="124" rx="5" opacity=".7"/><rect x="518" y="228" width="10" height="44" rx="5" opacity=".4"/>
+</g>
+<circle cx="330" cy="250" r="104" fill="rgba(255,255,255,.10)" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/>
+<circle cx="330" cy="250" r="82" fill="#ffffff"/>
+<path d="M308 206 L382 250 L308 294 Z" fill="#1d4fae"/>
+<circle cx="150" cy="110" r="7" fill="#ffd84d"/><circle cx="500" cy="120" r="5" fill="#62beff"/>
+<circle cx="462" cy="420" r="7" fill="#ffd84d" opacity=".85"/><circle cx="120" cy="410" r="5" fill="#ffffff" opacity=".7"/>
+</svg>
 <div class="left">
   <div class="brand">
     <img src="../../../apps/swipe_flow/assets/icons/icon.png" alt="">
@@ -43,7 +58,4 @@ body{font-family:'Geist','Noto Sans CJK SC','Noto Sans SC',sans-serif;color:#fff
   <div class="sub">Danmaku, recording, multiview, PiP and background playback.<br>No account, no ads; your data stays on your device.</div>
   <div class="chips"><span class="on">6.0.0</span><span>Android · TV · Windows</span><span>AGPL-3.0</span></div>
 </div>
-<div class="ph p1"><img src="../../../docs/Y-发布和运营/Y03-发布说明和README/readme/v6/phone-popular.jpg"></div>
-<div class="ph p2"><img src="../../../docs/Y-发布和运营/Y03-发布说明和README/readme/v6/phone-room.jpg"></div>
-<div class="ph p3"><img src="../../../docs/Y-发布和运营/Y03-发布说明和README/readme/v6/phone-douyin-fs.jpg"></div>
 </body></html>
