@@ -1,10 +1,10 @@
 {
-  "version": "6.0.5",
-  "build_number": 6009,
-  "version_num": 600056009,
-  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6009。\n- 抖音/红果新增可拖动进度条：底部显示播放与缓冲进度，拖动/点按跳转，拖动时显示当前/总时长；全屏控制层可用，锁屏隐藏。\n- 红果打开即刷：直接整屏上下刷播放（优先续播上次的剧），选集与发现入口在覆盖层。\n- 自动更新弹窗修复：查到新版直接在当前页面弹窗，不再等回到首页；更新源增加官方备用来源，失败下次仍查。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+  "version": "6.0.6",
+  "build_number": 6010,
+  "version_num": 600066010,
+  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6010。\n- 红果改片段流：打开即刷，每屏一部剧的精彩片段预览，上下滑换下一部剧；点「看正剧」或剧名进正剧选集播放，返回回片段流原位置继续刷。\n- 片段播完自动滑下一部；停留、跳过、点正剧会影响本地排序。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
   "prerelease": true,
-  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.5+6009",
+  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.6+6010",
   "android_abis": [
     "arm64-v8a",
     "armeabi-v7a",
@@ -12,12 +12,12 @@
   ],
   "platforms": {
     "android": {
-      "version": "6.0.5",
-      "build_number": 6009,
-      "version_num": 600056009,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6009。\n- 抖音/红果新增可拖动进度条：底部显示播放与缓冲进度，拖动/点按跳转，拖动时显示当前/总时长；全屏控制层可用，锁屏隐藏。\n- 红果打开即刷：直接整屏上下刷播放（优先续播上次的剧），选集与发现入口在覆盖层。\n- 自动更新弹窗修复：查到新版直接在当前页面弹窗，不再等回到首页；更新源增加官方备用来源，失败下次仍查。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+      "version": "6.0.6",
+      "build_number": 6010,
+      "version_num": 600066010,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6010。\n- 红果改片段流：打开即刷，每屏一部剧的精彩片段预览，上下滑换下一部剧；点「看正剧」或剧名进正剧选集播放，返回回片段流原位置继续刷。\n- 片段播完自动滑下一部；停留、跳过、点正剧会影响本地排序。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.5+6009",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.6+6010",
       "android_abis": [
         "arm64-v8a",
         "armeabi-v7a",
@@ -25,12 +25,12 @@
       ]
     },
     "windows": {
-      "version": "6.0.5",
-      "build_number": 6009,
-      "version_num": 600056009,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6009。\n- 抖音/红果新增可拖动进度条：底部显示播放与缓冲进度，拖动/点按跳转，拖动时显示当前/总时长；全屏控制层可用，锁屏隐藏。\n- 红果打开即刷：直接整屏上下刷播放（优先续播上次的剧），选集与发现入口在覆盖层。\n- 自动更新弹窗修复：查到新版直接在当前页面弹窗，不再等回到首页；更新源增加官方备用来源，失败下次仍查。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+      "version": "6.0.6",
+      "build_number": 6010,
+      "version_num": 600066010,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6010。\n- 红果改片段流：打开即刷，每屏一部剧的精彩片段预览，上下滑换下一部剧；点「看正剧」或剧名进正剧选集播放，返回回片段流原位置继续刷。\n- 片段播完自动滑下一部；停留、跳过、点正剧会影响本地排序。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.5+6009",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.6+6010",
       "windows_msix_available": false
     }
   },
