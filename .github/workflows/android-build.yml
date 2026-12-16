@@ -1,7 +1,8 @@
 # Android APK build on GitHub's Ubuntu runners.
 # Toolchain versions come from toolchain.env at the repository root.
-# Release APKs are signed with the debug key when no key.properties exists
-# (the owner's release keystore is never uploaded to GitHub).
+# Release APKs use the fixed public test key (android/test-signing) when no
+# key.properties exists, so test builds keep one signature and can upgrade
+# over each other. The owner's release keystore is never uploaded to GitHub.
 # This workflow only uploads a build artifact; it never publishes a release.
 name: Android
 

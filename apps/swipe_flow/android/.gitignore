@@ -11,3 +11,5 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+# Fixed public test keystore, public by design (test-signing/README.md).
+!test-signing/swipeflow-test.jks

@@ -6,8 +6,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Release signing (docs/Y-发布和运营/Y01-版本签名和发布). key.properties and the keystore never
-// enter Git; without them a release build is signed with the debug key.
+// Release signing (docs/Y-发布和运营/Y01-版本签名和发布). The owner's
+// key.properties and keystore never enter Git. Without them a release build
+// uses the fixed public test key in android/test-signing (see its README),
+// so CI test builds keep one signature and can upgrade over each other; the
+// per-runner debug key changed every build and broke upgrades.
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties().apply {
     if (keystorePropertiesFile.exists()) {
@@ -62,6 +65,14 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
                 storePassword = keystoreProperties.getProperty("storePassword")
             }
         }
+        // Fixed public test signing (android/test-signing/README.md). The
+        // passwords are public by design; this key proves nothing.
+        create("test") {
+            keyAlias = "swipeflow-test"
+            keyPassword = "swipeflow-test"
+            storeFile = rootProject.file("test-signing/swipeflow-test.jks")
+            storePassword = "swipeflow-test"
+        }
     }
 
     buildTypes {
@@ -69,8 +80,8 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
             signingConfig = if (hasReleaseSigning) {
                 signingConfigs.getByName("release")
             } else {
-                logger.warn("Release key not configured; signing the release build with the debug key.")
-                signingConfigs.getByName("debug")
+                logger.warn("Release key not configured; signing with the fixed public test key.")
+                signingConfigs.getByName("test")
             }
             isMinifyEnabled = true
             isShrinkResources = true

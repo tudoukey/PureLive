@@ -36,9 +36,11 @@ app.*.map.json
 **/android/app/release
 **/windows/flutter/ephemeral/
 
-# Signing material never enters Git (AGENTS.md)
+# Signing material never enters Git (AGENTS.md), except the fixed public
+# test keystore (android/test-signing/README.md), which is public by design.
 **/key.properties
 **/*.jks
+!**/android/test-signing/swipeflow-test.jks
 **/*.keystore
 **/*.pfx
 **/*.key
