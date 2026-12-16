@@ -1,0 +1,47 @@
+name: Publish test release
+
+on:
+  push:
+    paths:
+      - .github/workflows/publish-test-release.yml
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Android #73 artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 49738893024 --repo tudoukey/SwipeFlow --name SwipeFlow-6.0.0-6000-android-apk --dir artifact
+          ls -lh artifact
+          cp artifact/app-arm64-v8a-release.apk SwipeFlow-6.0.0-arm64.apk
+          ls -lh SwipeFlow-6.0.0-arm64.apk
+          sha256sum SwipeFlow-6.0.0-arm64.apk
+
+      - name: Create or update test release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          notes=$(cat <<'EOF'
+          刷流 SwipeFlow 测试版，仅供测试。
+
+          - 版本：v6.0.0（构建 6000）
+          - 架构：arm64-v8a
+          - 签名：debug 签名，非正式签名，不能覆盖正式版
+          - 对应构建：Android #73，提交 679655d
+          EOF
+          )
+          if gh release view 'v6.0.0+6000' --repo tudoukey/SwipeFlow >/dev/null 2>&1; then
+            gh release upload 'v6.0.0+6000' SwipeFlow-6.0.0-arm64.apk --repo tudoukey/SwipeFlow --clobber
+            gh release edit 'v6.0.0+6000' --repo tudoukey/SwipeFlow --title '刷流 v6.0.0（构建 6000 · 测试版）' --notes "$notes"
+          else
+            gh release create 'v6.0.0+6000' SwipeFlow-6.0.0-arm64.apk --repo tudoukey/SwipeFlow --target master --title '刷流 v6.0.0（构建 6000 · 测试版）' --notes "$notes" --prerelease
+          fi
+          gh release view 'v6.0.0+6000' --repo tudoukey/SwipeFlow
