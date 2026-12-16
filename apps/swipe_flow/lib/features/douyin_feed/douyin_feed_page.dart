@@ -160,10 +160,16 @@ class _DouyinFeedPageState extends ConsumerState<DouyinFeedPage> {
   @override
   Widget build(BuildContext context) {
     final fullscreen = _fullscreen.active;
+    final locked = _fullscreen.locked;
     return PopScope(
       canPop: !fullscreen,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && fullscreen) unawaited(_fullscreen.exit());
+        if (didPop) {
+          // Leaving the feed stops playback at once.
+          _fullscreen.stopAll();
+        } else if (fullscreen) {
+          unawaited(_fullscreen.exit());
+        }
       },
       child: Scaffold(
       backgroundColor: OnVideoColors.ground,
@@ -193,6 +199,7 @@ class _DouyinFeedPageState extends ConsumerState<DouyinFeedPage> {
             AdaptiveFeedFrame(
               child: PageView.builder(
                 controller: _pages,
+                physics: locked ? const NeverScrollableScrollPhysics() : null,
                 scrollDirection: Axis.vertical,
                 itemCount: _items.length,
                 onPageChanged: (index) {
@@ -203,7 +210,7 @@ class _DouyinFeedPageState extends ConsumerState<DouyinFeedPage> {
                     _FeedItem(key: ValueKey(_items[index].id), video: _items[index], active: index == _index, fullscreen: _fullscreen),
               ),
             ),
-          if (!fullscreen)
+          if (!fullscreen && !locked)
           SafeArea(
             child: Column(
               children: [
@@ -211,7 +218,10 @@ class _DouyinFeedPageState extends ConsumerState<DouyinFeedPage> {
                   children: [
                     IconButton(
                       icon: const Icon(AppIcons.back, color: OnVideoColors.foreground),
-                      onPressed: () => Navigator.of(context).maybePop(),
+                      onPressed: () {
+                        _fullscreen.stopAll();
+                        Navigator.of(context).maybePop();
+                      },
                     ),
                     Expanded(
                       child: SingleChildScrollView(
@@ -276,6 +286,21 @@ class _DouyinFeedPageState extends ConsumerState<DouyinFeedPage> {
               ],
             ),
           ),
+          if (locked) ...[
+            Positioned.fill(
+              child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () {}, onVerticalDragStart: (_) {}),
+            ),
+            Positioned(
+              left: 8,
+              top: MediaQuery.sizeOf(context).height * 0.45,
+              child: IconButton(
+                icon: const Icon(AppIcons.locked, color: OnVideoColors.foreground),
+                tooltip: i18n('live_play_unlock'),
+                style: IconButton.styleFrom(backgroundColor: OnVideoColors.lockBacking, shape: const CircleBorder()),
+                onPressed: _fullscreen.unlock,
+              ),
+            ),
+          ],
         ],
       ),
       ),
@@ -333,10 +358,16 @@ class _DouyinVideoPageState extends ConsumerState<DouyinVideoPage> {
   Widget build(BuildContext context) {
     final video = _video;
     final fullscreen = _fullscreen.active;
+    final locked = _fullscreen.locked;
     return PopScope(
       canPop: !fullscreen,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && fullscreen) unawaited(_fullscreen.exit());
+        if (didPop) {
+          // Leaving the feed stops playback at once.
+          _fullscreen.stopAll();
+        } else if (fullscreen) {
+          unawaited(_fullscreen.exit());
+        }
       },
       child: Scaffold(
       backgroundColor: OnVideoColors.ground,
@@ -363,13 +394,31 @@ class _DouyinVideoPageState extends ConsumerState<DouyinVideoPage> {
                       ],
                     ),
             ),
-          if (!fullscreen)
+          if (!fullscreen && !locked)
           SafeArea(
             child: IconButton(
               icon: const Icon(AppIcons.back, color: OnVideoColors.foreground),
-              onPressed: () => Navigator.of(context).maybePop(),
+              onPressed: () {
+                _fullscreen.stopAll();
+                Navigator.of(context).maybePop();
+              },
             ),
           ),
+          if (locked) ...[
+            Positioned.fill(
+              child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () {}, onVerticalDragStart: (_) {}),
+            ),
+            Positioned(
+              left: 8,
+              top: MediaQuery.sizeOf(context).height * 0.45,
+              child: IconButton(
+                icon: const Icon(AppIcons.locked, color: OnVideoColors.foreground),
+                tooltip: i18n('live_play_unlock'),
+                style: IconButton.styleFrom(backgroundColor: OnVideoColors.lockBacking, shape: const CircleBorder()),
+                onPressed: _fullscreen.unlock,
+              ),
+            ),
+          ],
         ],
       ),
       ),
@@ -394,14 +443,34 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
   bool _paused = false;
   bool _liked = false;
   bool _landscape = false;
+  bool _stopped = false;
   bool _markedCollect = false;
   bool _markedLater = false;
 
   @override
   void initState() {
     super.initState();
+    widget.fullscreen.addListener(_onFullscreenSignal);
     if (widget.active) unawaited(_open());
     unawaited(_loadMarks());
+  }
+
+  void _onFullscreenSignal() {
+    if (widget.fullscreen.stopRequested) _stopNow();
+  }
+
+  /// Stops and releases the player immediately: leaving the feed must
+  /// never leave audio or video playing behind the previous page.
+  void _stopNow() {
+    if (_stopped) return;
+    _stopped = true;
+    final session = _session;
+    _session = null;
+    if (session != null) {
+      unawaited(session.pause());
+      unawaited(session.stop());
+      unawaited(session.dispose());
+    }
   }
 
   @override
@@ -415,6 +484,7 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
   }
 
   Future<void> _open() async {
+    if (_stopped) return;
     try {
       final session = _session ??= ref.read(playbackSessionFactoryProvider)();
       _states ??= session.states.listen((state) {
@@ -430,7 +500,7 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
         }
       });
       final proxy = await ref.read(douyinGatewayProvider).playProxyUrl(widget.video.playUrl);
-      if (!mounted) return;
+      if (!mounted || _stopped) return;
       await session.open(
         PlaybackRequest(
           site: 'douyin',
@@ -492,8 +562,9 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
 
   @override
   void dispose() {
+    widget.fullscreen.removeListener(_onFullscreenSignal);
+    _stopNow();
     unawaited(_states?.cancel());
-    unawaited(_session?.dispose());
     super.dispose();
   }
 
@@ -511,6 +582,7 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
           child: GestureDetector(
             behavior: HitTestBehavior.translucent,
             onTap: () {
+              if (widget.fullscreen.locked) return;
               // Fullscreen: tap shows/hides the control layer (pause is
               // in it). Otherwise tap pauses/plays directly.
               if (widget.fullscreen.active) {
@@ -519,14 +591,16 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
                 unawaited(_session?.togglePlayPause() ?? Future<void>.value());
               }
             },
-            onDoubleTap: () => setState(() => _liked = !_liked),
+            onDoubleTap: () {
+              if (!widget.fullscreen.locked) setState(() => _liked = !_liked);
+            },
           ),
         ),
-        if (_paused && !widget.fullscreen.controlsVisible)
+        if (_paused && !widget.fullscreen.controlsVisible && !widget.fullscreen.locked)
           const Center(
             child: Icon(Icons.play_arrow_rounded, size: 72, color: OnVideoColors.foreground),
           ),
-        if (!widget.fullscreen.active)
+        if (!widget.fullscreen.active && !widget.fullscreen.locked)
         Positioned(
           left: 12,
           right: 76,
@@ -556,7 +630,7 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
             ],
           ),
         ),
-        if (!widget.fullscreen.active)
+        if (!widget.fullscreen.active && !widget.fullscreen.locked)
         Positioned(
           right: 8,
           bottom: 24,
@@ -578,6 +652,11 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
                 icon: AppIcons.fullscreen,
                 label: i18n('fullscreen'),
                 onTap: () => unawaited(widget.fullscreen.enter(landscape: _landscape)),
+              ),
+              _Action(
+                icon: AppIcons.unlocked,
+                label: i18n('live_play_lock'),
+                onTap: widget.fullscreen.lock,
               ),
               _Action(
                 icon: AppIcons.watchHistory,
@@ -603,11 +682,17 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
           Positioned(
             right: 8,
             bottom: 24,
-            child: _Action(
-              icon: AppIcons.exitFullscreen,
-              label: i18n('fullscreen'),
-              active: true,
-              onTap: () => unawaited(widget.fullscreen.exit()),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _Action(
+                  icon: AppIcons.exitFullscreen,
+                  label: i18n('fullscreen'),
+                  active: true,
+                  onTap: () => unawaited(widget.fullscreen.exit()),
+                ),
+                _Action(icon: AppIcons.unlocked, label: i18n('live_play_lock'), onTap: widget.fullscreen.lock),
+              ],
             ),
           ),
         ],

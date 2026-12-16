@@ -84,10 +84,16 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
   Widget build(BuildContext context) {
     final episodes = widget.detail.episodes;
     final fullscreen = _fullscreen.active;
+    final locked = _fullscreen.locked;
     return PopScope(
       canPop: !fullscreen,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && fullscreen) unawaited(_fullscreen.exit());
+        if (didPop) {
+          // Returning to the episode list stops playback at once.
+          _fullscreen.stopAll();
+        } else if (fullscreen) {
+          unawaited(_fullscreen.exit());
+        }
       },
       child: Scaffold(
       backgroundColor: OnVideoColors.ground,
@@ -99,6 +105,7 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
           // over a NeverScrollable page never felt like a feed swipe.
           PageView.builder(
             controller: _pages,
+            physics: locked ? const NeverScrollableScrollPhysics() : null,
             scrollDirection: Axis.vertical,
             pageSnapping: true,
             allowImplicitScrolling: true,
@@ -118,7 +125,7 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
               },
             ),
           ),
-          if (!fullscreen)
+          if (!fullscreen && !locked)
           Positioned(
             right: 8,
             top: MediaQuery.sizeOf(context).height * 0.38,
@@ -139,16 +146,24 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
                   tooltip: i18n('fullscreen'),
                   onPressed: () => unawaited(_fullscreen.enter(landscape: _landscape)),
                 ),
+                IconButton(
+                  icon: const Icon(AppIcons.unlocked, color: OnVideoColors.foreground),
+                  tooltip: i18n('live_play_lock'),
+                  onPressed: _fullscreen.lock,
+                ),
               ],
             ),
           ),
-          if (!fullscreen)
+          if (!fullscreen && !locked)
           SafeArea(
             child: Row(
               children: [
                 IconButton(
                   icon: const Icon(AppIcons.back, color: OnVideoColors.foreground),
-                  onPressed: () => Navigator.of(context).maybePop(),
+                  onPressed: () {
+                    _fullscreen.stopAll();
+                    Navigator.of(context).maybePop();
+                  },
                 ),
                 Expanded(
                   child: Text(
@@ -200,9 +215,30 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
                     tooltip: i18n('fullscreen'),
                     onPressed: () => unawaited(_fullscreen.exit()),
                   ),
+                  IconButton(
+                    icon: const Icon(AppIcons.unlocked, color: OnVideoColors.foreground),
+                    tooltip: i18n('live_play_lock'),
+                    onPressed: _fullscreen.lock,
+                  ),
                 ],
               ),
             ),
+          if (locked) ...[
+            // Swallow every tap and swipe; only the unlock button works.
+            Positioned.fill(
+              child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () {}, onVerticalDragStart: (_) {}),
+            ),
+            Positioned(
+              left: 8,
+              top: MediaQuery.sizeOf(context).height * 0.45,
+              child: IconButton(
+                icon: const Icon(AppIcons.locked, color: OnVideoColors.foreground),
+                tooltip: i18n('live_play_unlock'),
+                style: IconButton.styleFrom(backgroundColor: OnVideoColors.lockBacking, shape: const CircleBorder()),
+                onPressed: _fullscreen.unlock,
+              ),
+            ),
+          ],
         ],
       ),
       ),
@@ -227,6 +263,7 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
   PlaybackSession? _session;
   StreamSubscription<PlaybackState>? _states;
   bool _paused = false;
+  bool _stopped = false;
   HgPlayback? _playback;
   String _quality = '';
   String? _error;
@@ -237,7 +274,31 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
   @override
   void initState() {
     super.initState();
+    widget.fullscreen.addListener(_onFullscreenSignal);
     if (widget.active) unawaited(_open());
+  }
+
+  void _onFullscreenSignal() {
+    if (widget.fullscreen.stopRequested) _stopNow();
+  }
+
+  /// Stops and releases the player immediately: returning to the episode
+  /// list must never leave audio or video playing behind it.
+  void _stopNow() {
+    if (_stopped) return;
+    _stopped = true;
+    final session = _session;
+    _session = null;
+    if (session != null) {
+      unawaited(session.pause());
+      unawaited(session.stop());
+      unawaited(session.dispose());
+    }
+    final playback = _playback;
+    _playback = null;
+    if (playback != null) {
+      unawaited(ref.read(hongguoGatewayProvider).releaseStream(playback.routeId).catchError((Object _) {}));
+    }
   }
 
   @override
@@ -251,13 +312,13 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
   }
 
   Future<void> _open({String quality = ''}) async {
-    if (_opening) return;
+    if (_opening || _stopped) return;
     _opening = true;
     try {
       final client = ref.read(hongguoGatewayProvider);
       final previous = _playback;
       final playback = await client.play(_episode.id, quality: quality);
-      if (!mounted) {
+      if (!mounted || _stopped) {
         unawaited(client.releaseStream(playback.routeId).catchError((Object _) {}));
         return;
       }
@@ -294,12 +355,9 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
 
   @override
   void dispose() {
-    final playback = _playback;
-    if (playback != null) {
-      unawaited(ref.read(hongguoGatewayProvider).releaseStream(playback.routeId).catchError((Object _) {}));
-    }
+    widget.fullscreen.removeListener(_onFullscreenSignal);
+    _stopNow();
     unawaited(_states?.cancel());
-    unawaited(_session?.dispose());
     super.dispose();
   }
 
@@ -316,6 +374,7 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
           child: GestureDetector(
             behavior: HitTestBehavior.translucent,
             onTap: () {
+              if (widget.fullscreen.locked) return;
               // Fullscreen: tap shows/hides the control layer (pause is
               // in it). Otherwise tap pauses/plays directly.
               if (widget.fullscreen.active) {
@@ -341,7 +400,7 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
               },
             ),
           ),
-        if (_paused && !widget.fullscreen.controlsVisible)
+        if (_paused && !widget.fullscreen.controlsVisible && !widget.fullscreen.locked)
           const Center(
             child: Icon(Icons.play_arrow_rounded, size: 72, color: OnVideoColors.foreground),
           ),
@@ -360,7 +419,7 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
               ],
             ),
           ),
-        if (!widget.fullscreen.active)
+        if (!widget.fullscreen.active && !widget.fullscreen.locked)
         Positioned(
           left: 12,
           right: 76,
@@ -383,7 +442,7 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
             ],
           ),
         ),
-        if (_playback case final playback? when playback.qualities.length > 1 && !widget.fullscreen.active)
+        if (_playback case final playback? when playback.qualities.length > 1 && !widget.fullscreen.active && !widget.fullscreen.locked)
           Positioned(
             right: 8,
             bottom: 24,

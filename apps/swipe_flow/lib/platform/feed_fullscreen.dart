@@ -21,13 +21,49 @@ class FeedFullscreen extends ChangeNotifier {
   bool _active = false;
   bool _controlsVisible = false;
   bool _landscape = false;
+  bool _locked = false;
+  bool _stopRequested = false;
   Timer? _hideTimer;
 
   /// Whether immersive fullscreen is on.
   bool get active => _active;
 
   /// Whether the tap-to-show control layer is up.
-  bool get controlsVisible => _active && _controlsVisible;
+  bool get controlsVisible => _active && _controlsVisible && !_locked;
+
+  /// Whether the controls are locked: every control layer is hidden and
+  /// taps and swipes are swallowed, leaving only the small unlock button.
+  /// Works the same in immersive fullscreen and in the plain feed.
+  bool get locked => _locked;
+
+  /// Whether the page is leaving: every item must stop and release its
+  /// player at once, never keep playing behind the page returned to.
+  bool get stopRequested => _stopRequested;
+
+  /// Locks the controls.
+  void lock() {
+    if (_locked) return;
+    _locked = true;
+    _controlsVisible = false;
+    _hideTimer?.cancel();
+    notifyListeners();
+  }
+
+  /// Unlocks the controls.
+  void unlock() {
+    if (!_locked) return;
+    _locked = false;
+    notifyListeners();
+  }
+
+  /// The page is leaving (back button, system back, dispose): tell every
+  /// item to stop now instead of relying on asynchronous disposal, which
+  /// let audio keep playing behind the episode list / previous page.
+  void stopAll() {
+    if (_stopRequested) return;
+    _stopRequested = true;
+    notifyListeners();
+  }
 
   /// Enters immersive fullscreen turned for a [landscape] (or portrait)
   /// video.
@@ -63,7 +99,7 @@ class FeedFullscreen extends ChangeNotifier {
 
   /// A tap on the picture while fullscreen: show or hide the controls.
   void toggleControls() {
-    if (!_active) return;
+    if (!_active || _locked) return;
     _controlsVisible = !_controlsVisible;
     _armHideTimer();
     notifyListeners();
