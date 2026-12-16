@@ -10,7 +10,7 @@ import 'package:swipe_flow/app/hongguo_gateway.dart';
 import 'package:swipe_flow/app/services.dart';
 import 'package:swipe_flow/features/hongguo/hongguo_marks.dart';
 import 'package:swipe_flow/i18n/i18n.dart';
-import 'package:swipe_flow/platform/screen_orientation.dart';
+import 'package:swipe_flow/platform/feed_fullscreen.dart';
 import 'package:vod_hongguo/vod_hongguo.dart';
 
 /// Vertical short-drama playback. The bridge resolves each episode to a
@@ -50,15 +50,15 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
   late final PageController _pages = PageController(initialPage: widget.startPosition);
   late int _position = widget.startPosition;
   bool _landscape = false;
-  bool _rotated = false;
+  final FeedFullscreen _fullscreen = FeedFullscreen();
 
-  Future<void> _toggleFullscreen() async {
-    _rotated = !_rotated;
-    if (_rotated) {
-      await (_landscape ? ScreenOrientation.landscape() : ScreenOrientation.portrait());
-    } else {
-      await ScreenOrientation.restore(upright: true);
-    }
+  @override
+  void initState() {
+    super.initState();
+    _fullscreen.addListener(_onFullscreen);
+  }
+
+  void _onFullscreen() {
     if (mounted) setState(() {});
   }
 
@@ -74,7 +74,8 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
 
   @override
   void dispose() {
-    if (_rotated) unawaited(ScreenOrientation.restore(upright: true));
+    _fullscreen.removeListener(_onFullscreen);
+    _fullscreen.dispose();
     _pages.dispose();
     super.dispose();
   }
@@ -82,7 +83,13 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
   @override
   Widget build(BuildContext context) {
     final episodes = widget.detail.episodes;
-    return Scaffold(
+    final fullscreen = _fullscreen.active;
+    return PopScope(
+      canPop: !fullscreen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && fullscreen) unawaited(_fullscreen.exit());
+      },
+      child: Scaffold(
       backgroundColor: OnVideoColors.ground,
       body: Stack(
         children: [
@@ -102,13 +109,16 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
               detail: widget.detail,
               position: index,
               active: index == _position,
+              fullscreen: _fullscreen,
               onAspect: (landscape) {
                 if (index == _position && landscape != _landscape && mounted) {
                   setState(() => _landscape = landscape);
+                  unawaited(_fullscreen.retarget(landscape: landscape));
                 }
               },
             ),
           ),
+          if (!fullscreen)
           Positioned(
             right: 8,
             top: MediaQuery.sizeOf(context).height * 0.38,
@@ -125,16 +135,14 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
                   onPressed: _position < episodes.length - 1 ? () => _go(_position + 1) : null,
                 ),
                 IconButton(
-                  icon: Icon(
-                    _rotated ? AppIcons.exitFullscreen : AppIcons.fullscreen,
-                    color: OnVideoColors.foreground,
-                  ),
+                  icon: const Icon(AppIcons.fullscreen, color: OnVideoColors.foreground),
                   tooltip: i18n('fullscreen'),
-                  onPressed: () => unawaited(_toggleFullscreen()),
+                  onPressed: () => unawaited(_fullscreen.enter(landscape: _landscape)),
                 ),
               ],
             ),
           ),
+          if (!fullscreen)
           SafeArea(
             child: Row(
               children: [
@@ -161,18 +169,54 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
               ],
             ),
           ),
+          if (_fullscreen.controlsVisible)
+            Positioned(
+              right: 8,
+              top: MediaQuery.sizeOf(context).height * 0.38,
+              child: Column(
+                children: [
+                  IconButton(
+                    icon: const Icon(AppIcons.foldUp, color: OnVideoColors.foreground),
+                    tooltip: i18n('hongguo_prev_episode'),
+                    onPressed: _position > 0
+                        ? () {
+                            _fullscreen.pokeControls();
+                            _go(_position - 1);
+                          }
+                        : null,
+                  ),
+                  IconButton(
+                    icon: const Icon(AppIcons.dropDown, color: OnVideoColors.foreground),
+                    tooltip: i18n('hongguo_next_episode'),
+                    onPressed: _position < episodes.length - 1
+                        ? () {
+                            _fullscreen.pokeControls();
+                            _go(_position + 1);
+                          }
+                        : null,
+                  ),
+                  IconButton(
+                    icon: const Icon(AppIcons.exitFullscreen, color: OnVideoColors.foreground),
+                    tooltip: i18n('fullscreen'),
+                    onPressed: () => unawaited(_fullscreen.exit()),
+                  ),
+                ],
+              ),
+            ),
         ],
+      ),
       ),
     );
   }
 }
 
 class _EpisodeView extends ConsumerStatefulWidget {
-  const new({required this.detail, required this.position, required this.active, this.onAspect, super.key});
+  const new({required this.detail, required this.position, required this.active, required this.fullscreen, this.onAspect, super.key});
 
   final HgSeriesDetail detail;
   final int position;
   final bool active;
+  final FeedFullscreen fullscreen;
   final void Function(bool landscape)? onAspect;
 
   @override
@@ -271,10 +315,33 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
         Positioned.fill(
           child: GestureDetector(
             behavior: HitTestBehavior.translucent,
-            onTap: () => unawaited(_session?.togglePlayPause() ?? Future<void>.value()),
+            onTap: () {
+              // Fullscreen: tap shows/hides the control layer (pause is
+              // in it). Otherwise tap pauses/plays directly.
+              if (widget.fullscreen.active) {
+                widget.fullscreen.toggleControls();
+              } else {
+                unawaited(_session?.togglePlayPause() ?? Future<void>.value());
+              }
+            },
           ),
         ),
-        if (_paused)
+        if (widget.fullscreen.controlsVisible && widget.active)
+          Center(
+            child: IconButton(
+              iconSize: 72,
+              icon: Icon(
+                _paused ? AppIcons.play : AppIcons.pause,
+                color: OnVideoColors.foreground,
+              ),
+              tooltip: i18n('pause'),
+              onPressed: () {
+                widget.fullscreen.pokeControls();
+                unawaited(_session?.togglePlayPause() ?? Future<void>.value());
+              },
+            ),
+          ),
+        if (_paused && !widget.fullscreen.controlsVisible)
           const Center(
             child: Icon(Icons.play_arrow_rounded, size: 72, color: OnVideoColors.foreground),
           ),
@@ -293,6 +360,7 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
               ],
             ),
           ),
+        if (!widget.fullscreen.active)
         Positioned(
           left: 12,
           right: 76,
@@ -315,7 +383,7 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
             ],
           ),
         ),
-        if (_playback case final playback? when playback.qualities.length > 1)
+        if (_playback case final playback? when playback.qualities.length > 1 && !widget.fullscreen.active)
           Positioned(
             right: 8,
             bottom: 24,

@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:swipe_flow/app/douyin_gateway.dart';
 import 'package:swipe_flow/app/services.dart';
 import 'package:swipe_flow/i18n/i18n.dart';
-import 'package:swipe_flow/platform/screen_orientation.dart';
+import 'package:swipe_flow/platform/feed_fullscreen.dart';
 import 'package:swipe_flow/features/account/platform_web_login.dart' show desktopFitScript;
 import 'package:swipe_flow/shared/adaptive/adaptive_list_detail.dart';
 import 'package:swipe_flow/shared/in_app_web.dart';
@@ -48,18 +48,26 @@ class _DouyinFeedPageState extends ConsumerState<DouyinFeedPage> {
   final Set<String> _seen = {};
   final PageController _pages = PageController();
   int _index = 0;
+  final FeedFullscreen _fullscreen = FeedFullscreen();
 
   DouyinGatewayClient get _client => ref.read(douyinGatewayProvider);
 
   @override
   void initState() {
     super.initState();
+    _fullscreen.addListener(_onFullscreen);
     unawaited(_load(reset: true));
     unawaited(_refreshSelf());
   }
 
+  void _onFullscreen() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    _fullscreen.removeListener(_onFullscreen);
+    _fullscreen.dispose();
     _pages.dispose();
     super.dispose();
   }
@@ -151,7 +159,13 @@ class _DouyinFeedPageState extends ConsumerState<DouyinFeedPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final fullscreen = _fullscreen.active;
+    return PopScope(
+      canPop: !fullscreen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && fullscreen) unawaited(_fullscreen.exit());
+      },
+      child: Scaffold(
       backgroundColor: OnVideoColors.ground,
       body: Stack(
         children: [
@@ -186,9 +200,10 @@ class _DouyinFeedPageState extends ConsumerState<DouyinFeedPage> {
                   if (index >= _items.length - 3) unawaited(_load());
                 },
                 itemBuilder: (context, index) =>
-                    _FeedItem(key: ValueKey(_items[index].id), video: _items[index], active: index == _index),
+                    _FeedItem(key: ValueKey(_items[index].id), video: _items[index], active: index == _index, fullscreen: _fullscreen),
               ),
             ),
+          if (!fullscreen)
           SafeArea(
             child: Column(
               children: [
@@ -263,6 +278,7 @@ class _DouyinFeedPageState extends ConsumerState<DouyinFeedPage> {
           ),
         ],
       ),
+      ),
     );
   }
 }
@@ -283,11 +299,24 @@ class DouyinVideoPage extends ConsumerStatefulWidget {
 class _DouyinVideoPageState extends ConsumerState<DouyinVideoPage> {
   DyVideo? _video;
   String? _error;
+  final FeedFullscreen _fullscreen = FeedFullscreen();
 
   @override
   void initState() {
     super.initState();
+    _fullscreen.addListener(_onFullscreen);
     unawaited(_load());
+  }
+
+  void _onFullscreen() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _fullscreen.removeListener(_onFullscreen);
+    _fullscreen.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -303,13 +332,19 @@ class _DouyinVideoPageState extends ConsumerState<DouyinVideoPage> {
   @override
   Widget build(BuildContext context) {
     final video = _video;
-    return Scaffold(
+    final fullscreen = _fullscreen.active;
+    return PopScope(
+      canPop: !fullscreen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && fullscreen) unawaited(_fullscreen.exit());
+      },
+      child: Scaffold(
       backgroundColor: OnVideoColors.ground,
       body: Stack(
         children: [
           if (video != null)
             AdaptiveFeedFrame(
-              child: _FeedItem(key: ValueKey(video.id), video: video, active: true),
+              child: _FeedItem(key: ValueKey(video.id), video: video, active: true, fullscreen: _fullscreen),
             )
           else
             Center(
@@ -328,6 +363,7 @@ class _DouyinVideoPageState extends ConsumerState<DouyinVideoPage> {
                       ],
                     ),
             ),
+          if (!fullscreen)
           SafeArea(
             child: IconButton(
               icon: const Icon(AppIcons.back, color: OnVideoColors.foreground),
@@ -336,15 +372,17 @@ class _DouyinVideoPageState extends ConsumerState<DouyinVideoPage> {
           ),
         ],
       ),
+      ),
     );
   }
 }
 
 class _FeedItem extends ConsumerStatefulWidget {
-  const new({required this.video, required this.active, super.key});
+  const new({required this.video, required this.active, required this.fullscreen, super.key});
 
   final DyVideo video;
   final bool active;
+  final FeedFullscreen fullscreen;
 
   @override
   ConsumerState<_FeedItem> createState() => _FeedItemState();
@@ -356,7 +394,6 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
   bool _paused = false;
   bool _liked = false;
   bool _landscape = false;
-  bool _rotated = false;
   bool _markedCollect = false;
   bool _markedLater = false;
 
@@ -389,6 +426,7 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
             _paused = paused;
             _landscape = landscape;
           });
+          if (widget.active) unawaited(widget.fullscreen.retarget(landscape: landscape));
         }
       });
       final proxy = await ref.read(douyinGatewayProvider).playProxyUrl(widget.video.playUrl);
@@ -455,22 +493,8 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
   @override
   void dispose() {
     unawaited(_states?.cancel());
-    if (_rotated) unawaited(ScreenOrientation.restore(upright: true));
     unawaited(_session?.dispose());
     super.dispose();
-  }
-
-  Future<void> _toggleFullscreen() async {
-    _rotated = !_rotated;
-    if (_rotated) {
-      // Original ratio, never stretched or cropped: landscape video
-      // turns the screen sideways and fills the width; portrait video
-      // stays upright and fills the height.
-      await (_landscape ? ScreenOrientation.landscape() : ScreenOrientation.portrait());
-    } else {
-      await ScreenOrientation.restore(upright: true);
-    }
-    if (mounted) setState(() {});
   }
 
   @override
@@ -486,14 +510,23 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
         Positioned.fill(
           child: GestureDetector(
             behavior: HitTestBehavior.translucent,
-            onTap: () => unawaited(_session?.togglePlayPause() ?? Future<void>.value()),
+            onTap: () {
+              // Fullscreen: tap shows/hides the control layer (pause is
+              // in it). Otherwise tap pauses/plays directly.
+              if (widget.fullscreen.active) {
+                widget.fullscreen.toggleControls();
+              } else {
+                unawaited(_session?.togglePlayPause() ?? Future<void>.value());
+              }
+            },
             onDoubleTap: () => setState(() => _liked = !_liked),
           ),
         ),
-        if (_paused)
+        if (_paused && !widget.fullscreen.controlsVisible)
           const Center(
             child: Icon(Icons.play_arrow_rounded, size: 72, color: OnVideoColors.foreground),
           ),
+        if (!widget.fullscreen.active)
         Positioned(
           left: 12,
           right: 76,
@@ -523,6 +556,7 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
             ],
           ),
         ),
+        if (!widget.fullscreen.active)
         Positioned(
           right: 8,
           bottom: 24,
@@ -541,10 +575,9 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
                 onTap: () => unawaited(_toggleMark('collect')),
               ),
               _Action(
-                icon: _rotated ? AppIcons.exitFullscreen : AppIcons.fullscreen,
+                icon: AppIcons.fullscreen,
                 label: i18n('fullscreen'),
-                active: _rotated,
-                onTap: () => unawaited(_toggleFullscreen()),
+                onTap: () => unawaited(widget.fullscreen.enter(landscape: _landscape)),
               ),
               _Action(
                 icon: AppIcons.watchHistory,
@@ -555,6 +588,29 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
             ],
           ),
         ),
+        if (widget.fullscreen.controlsVisible && widget.active) ...[
+          Center(
+            child: IconButton(
+              iconSize: 72,
+              icon: Icon(_paused ? AppIcons.play : AppIcons.pause, color: OnVideoColors.foreground),
+              tooltip: i18n('pause'),
+              onPressed: () {
+                widget.fullscreen.pokeControls();
+                unawaited(_session?.togglePlayPause() ?? Future<void>.value());
+              },
+            ),
+          ),
+          Positioned(
+            right: 8,
+            bottom: 24,
+            child: _Action(
+              icon: AppIcons.exitFullscreen,
+              label: i18n('fullscreen'),
+              active: true,
+              onTap: () => unawaited(widget.fullscreen.exit()),
+            ),
+          ),
+        ],
       ],
     );
   }
