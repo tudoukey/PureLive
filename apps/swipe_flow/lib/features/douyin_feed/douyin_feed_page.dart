@@ -12,7 +12,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:swipe_flow/app/douyin_gateway.dart';
 import 'package:swipe_flow/app/services.dart';
 import 'package:swipe_flow/i18n/i18n.dart';
+import 'package:swipe_flow/features/account/platform_web_login.dart' show desktopFitScript;
 import 'package:swipe_flow/shared/adaptive/adaptive_list_detail.dart';
+import 'package:swipe_flow/shared/in_app_web.dart';
 import 'package:swipe_flow/shared/vod_history/vod_history.dart';
 import 'package:vod_douyin/vod_douyin.dart';
 
@@ -687,6 +689,7 @@ class _DouyinLoginPage extends ConsumerStatefulWidget {
 class _DouyinLoginPageState extends ConsumerState<_DouyinLoginPage> {
   Timer? _poll;
   bool _saving = false;
+  InAppWebViewController? _web;
 
   @override
   void initState() {
@@ -702,10 +705,16 @@ class _DouyinLoginPageState extends ConsumerState<_DouyinLoginPage> {
 
   Future<void> _check() async {
     if (_saving) return;
-    final cookies = await CookieManager.instance().getCookies(url: WebUri('https://www.douyin.com'));
-    if (!cookies.any((c) => c.name == 'sessionid' && '${c.value}'.isNotEmpty)) return;
+    final byName = <String, String>{};
+    for (final domain in ['https://live.douyin.com', 'https://www.douyin.com']) {
+      for (final cookie in await CookieManager.instance().getCookies(url: WebUri(domain))) {
+        final value = '${cookie.value}';
+        if (value.isNotEmpty) byName.putIfAbsent(cookie.name, () => value);
+      }
+    }
+    if (!(byName['sessionid']?.isNotEmpty ?? false) && !(byName['sessionid_ss']?.isNotEmpty ?? false)) return;
     _saving = true;
-    final header = cookies.map((c) => '${c.name}=${c.value}').join('; ');
+    final header = byName.entries.map((e) => '${e.key}=${e.value}').join('; ');
     try {
       final user = await ref.read(douyinGatewayProvider).saveCookies(header);
       if (mounted) Navigator.of(context).pop(user != null);
@@ -717,9 +726,15 @@ class _DouyinLoginPageState extends ConsumerState<_DouyinLoginPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(i18n('douyin_feed_login'))),
-    body: InAppWebView(
-      initialUrlRequest: URLRequest(url: WebUri('https://www.douyin.com')),
-      initialSettings: InAppWebViewSettings(),
+    // Desktop site with a desktop UA (like the account web login): the
+    // mobile page only pushes the Douyin app download. Non-http(s)
+    // navigations (app schemes) are cancelled inside InAppWebPage, so
+    // sign-in stays in the page; tap 登录 at the top right.
+    body: InAppWebPage(
+      initial: Uri.https('live.douyin.com', '/'),
+      desktopSite: true,
+      onCreated: (controller) => _web = controller,
+      onPage: (_) => unawaited(_web?.evaluateJavascript(source: desktopFitScript) ?? Future<void>.value()),
     ),
   );
 }
