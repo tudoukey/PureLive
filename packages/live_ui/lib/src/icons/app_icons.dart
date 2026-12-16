@@ -46,6 +46,9 @@ abstract final class AppIcons {
 
   /// The home destination "关注", selected.
   static const IconData homeFavoritesSelected = Remix.heart_3_fill;
+  /// Feed collect (bookmark, never a second heart next to like).
+  static const IconData feedCollect = Remix.bookmark_line;
+  static const IconData feedCollectSelected = Remix.bookmark_fill;
 
   /// The home destination "热门".
   static const IconData homePopular = Remix.fire_line;

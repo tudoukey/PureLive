@@ -247,6 +247,7 @@ const Map<String, Object> newInV4 = {
   'roomPlaybackPreferences': <String, Object?>{},
   'roomPlaybackPreferenceEpochs': <String, Object?>{}, // Internal reset fences are not backed up.
   'videoMirror': false, // V02.96: opt-in horizontal reflection
+  'feedVideoCover': true, // Vertical feeds fill the screen by default.
   'portraitFullscreenDanmakuLayout': 'rolling', // A08.17: preserve existing layout
   'customBackground': <String, Object?>{}, // A11.11: no custom page background by default.
   'screenCaptureHint': 'full', // N02.4: keep the existing visible capture banner.

@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.1%2B6005"><b>Download v6.0.1 (Build 6005 · Pre-release)</b></a>
+  <a href="https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.2%2B6006"><b>Download v6.0.2 (Build 6006 · Pre-release)</b></a>
   &nbsp;·&nbsp; <a href="https://github.com/tudoukey/SwipeFlow/releases">All Releases</a>
   &nbsp;·&nbsp; <a href="https://github.com/tudoukey/SwipeFlow/issues">Issues</a>
   &nbsp;·&nbsp; <a href="#features">Features</a>
@@ -40,7 +40,7 @@ Release signing is bring-your-own: place `key.properties` and your keystore in `
 
 SwipeFlow aggregates 5 domestic and international live-streaming platforms (Bilibili, Douyin and Missevan; Twitch and YouTube) into one native client powered by `mpv` and SQLite.
 
-**v6.0.1 (Pre-release)** preserves 100% of 5.x playback, danmaku, recording, backup and upgrade compatibility while delivering a 4-wave progressive UI redesign across **Phone, Tablet, Desktop, and Android TV**:
+**v6.0.2 (Pre-release)** preserves 100% of 5.x playback, danmaku, recording, backup and upgrade compatibility while delivering a 4-wave progressive UI redesign across **Phone, Tablet, Desktop, and Android TV**:
 
 - **Unified Design System**: Light Paper, Dark Theater, and OLED Pure Black surface tiers, single Remix linear icon family, and 3 canonical containers (`AppAnchoredMenu`, `AppDrawerPanel`, `AppModalDialog`).
 - **100% Forced-Dark Fullscreen & 5 Room Layouts**: Every fullscreen drawer, picker, and dialog stays Forced-Dark over video even in Light mode; integrated 42px desktop titlebar & zero-sliver 360px wide theater; merged single Quality/Line pill by default (with an optional Desktop split toggle in Settings); Douyin Portrait-FS restores top-right PiP and pins Display Mode (`完整画面 / 沉浸背景`) beside Exit Fullscreen with zero horizontal scroll.
@@ -255,7 +255,7 @@ The platform without danmaku has no public chat API or requires sign-in or signa
 
 ## Download and install
 
-Download packages from [Releases](https://github.com/tudoukey/SwipeFlow/releases) (latest pre-release: **[v6.0.1+6005](https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.1%2B6005)** with `SHA256SUMS.txt`):
+Download packages from [Releases](https://github.com/tudoukey/SwipeFlow/releases) (latest pre-release: **[v6.0.2+6006](https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.2%2B6006)** with `SHA256SUMS.txt`):
 
 | Platform | Requirement | Package |
 |---|---|---|
@@ -329,9 +329,9 @@ docs/                   Plans, module records, UI design and feature inventory (
 
 Plans and progress: [docs/PLAN.md](docs/PLAN.md); UI design: [docs/specs/UI.md](docs/specs/UI.md); feature inventory: [docs/inventory/FEATURES.md](docs/inventory/FEATURES.md) (all in Chinese).
 
-## Platform status (v6.0.1+6005 Pre-release)
+## Platform status (v6.0.2+6006 Pre-release)
 
-| Client | v6.0.1+6005 Status | Notes |
+| Client | v6.0.2+6006 Status | Notes |
 |---|---|---|
 | **Android Phone / Tablet** | Pre-release (verified on Android 17 hardware) | Full v6.0 UI, 4×12 settings, Douyin Portrait-FS & in-place upgrade verified |
 | **Android TV** | Pre-release (720p / 1080p regression verified) | 5% overscan, 380dp dark remote drawers, 6 native TV settings categories |

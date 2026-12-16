@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.1%2B6005"><b>下载 v6.0.1（构建 6005 · 测试版）</b></a>
+  <a href="https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.2%2B6006"><b>下载 v6.0.2（构建 6006 · 测试版）</b></a>
   &nbsp;·&nbsp; <a href="https://github.com/tudoukey/SwipeFlow/releases">全部版本</a>
   &nbsp;·&nbsp; <a href="https://github.com/tudoukey/SwipeFlow/issues">反馈</a>
   &nbsp;·&nbsp; <a href="#功能详解">功能</a>
@@ -42,7 +42,7 @@ Release 签名需自备：把 `key.properties` 与 keystore 放在 `apps/swipe_f
 
 刷流是一款开源跨平台第三方直播聚合播放器，将哔哩哔哩、抖音、猫耳 FM 等国内平台，以及 Twitch、YouTube 等海外平台整合在同一个客户端内，统一提供关注、弹幕、录制、多画面、小窗与后台播放。
 
-**v6.0.1（测试版）** 在保留 5.x 全部稳定核心能力与数据无缝升级的基础上，完成了覆盖 **手机、平板、桌面端与 Android TV** 的四波渐进式全量 UI 重构：
+**v6.0.2（测试版）** 在保留 5.x 全部稳定核心能力与数据无缝升级的基础上，完成了覆盖 **手机、平板、桌面端与 Android TV** 的四波渐进式全量 UI 重构：
 
 - **统一视觉与三态表面色阶**：建立浅色纸白、深色剧场、OLED 纯黑三套表面色阶与单套 Remix 线性图标，统一弹窗、锚定菜单与抽屉三大容器基元，彻底告别杂乱厚黑边框与风格割裂。
 - **全屏 100% 强制暗色与直播间 5 形态瘦身**：无论浅色或深色主题，全屏黑底上全部 17 类抽屉与弹窗一律强制暗色零反白；桌面端合并为 42px 融合顶栏、废除 48px 空白底条、360px 侧栏零露缝；画质与线路默认合并为单颗磨砂胶囊（桌面端可在设置中切换拆分为双胶囊）；抖音竖屏全屏保留右上角小窗快捷与右下角常显「完整画面/沉浸背景」切换。
@@ -281,7 +281,7 @@ Release 签名需自备：把 `key.properties` 与 keystore 放在 `apps/swipe_f
 
 ## 下载和安装
 
-前往 [Releases](https://github.com/tudoukey/SwipeFlow/releases) 下载对应平台安装包（当前最新测试版为 **[v6.0.1+6005](https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.1%2B6005)**，均附 `SHA256SUMS.txt` 校验）：
+前往 [Releases](https://github.com/tudoukey/SwipeFlow/releases) 下载对应平台安装包（当前最新测试版为 **[v6.0.2+6006](https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.2%2B6006)**，均附 `SHA256SUMS.txt` 校验）：
 
 | 平台 | 系统要求 | 安装包 |
 |---|---|---|
@@ -359,11 +359,11 @@ docs/                   开发计划、模块记录、界面设计和功能清�
 
 开发计划和进度见 [docs/PLAN.md](docs/PLAN.md)，界面设计见 [docs/specs/UI.md](docs/specs/UI.md)，功能清点见 [docs/inventory/FEATURES.md](docs/inventory/FEATURES.md)。
 
-## 各平台当前状态（v6.0.1+6005 测试版）
+## 各平台当前状态（v6.0.2+6006 测试版）
 
 > 维护重点已收缩为**稳定性与 Bug 修复**，功能与 UI 改动一般一个月以上才评估；详见 [MAINTENANCE.md](MAINTENANCE.md)。
 
-| 客户端 | v6.0.1+6005 状态 | 当前说明 |
+| 客户端 | v6.0.2+6006 状态 | 当前说明 |
 |---|---|---|
 | **Android 手机 / 平板** | 测试版（Android 17 真机实测通过） | 全量 v6.0 UI、4×12 设置、抖音竖屏全屏与小窗已真机验证，3.x/5.x 原地升级无数据丢失 |
 | **Android TV** | 测试版（720p / 1080p 回归通过） | 5% 安全区、380dp 暗色遥控抽屉、6 大类原生 TV 设置、视频/音乐/壁纸模式 |

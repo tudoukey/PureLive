@@ -17,6 +17,10 @@ abstract final class _PlayerSettings {
   /// Horizontal reflection of playback video, independent of source decoding.
   static const videoMirror = BoolSetting('videoMirror', section: 'player', defaultValue: false);
 
+  /// Vertical feeds (Douyin / Hongguo) fill the screen by default
+  /// (cover crop); turning it off keeps the whole frame (contain).
+  static const feedVideoCover = BoolSetting('feedVideoCover', section: 'player', defaultValue: true);
+
   /// Explicit room quality/line choices override the existing global defaults.
   static const rememberRoomPlaybackSelection = BoolSetting(
     'rememberRoomPlaybackSelection',
@@ -402,6 +406,7 @@ abstract final class _PlayerSettings {
   static const List<Setting<Object>> player = [
     videoFitIndex,
     videoMirror,
+    feedVideoCover,
     rememberRoomPlaybackSelection,
     roomPlaybackPreferences,
     roomPlaybackPreferenceEpochs,

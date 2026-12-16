@@ -444,11 +444,12 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
   @override
   Widget build(BuildContext context) {
     final video = widget.video;
+    final cover = watchSetting(ref, Settings.feedVideoCover);
     return Stack(
       fit: StackFit.expand,
       children: [
         if (_session case final session?)
-          LiveVideoView(session: session)
+          LiveVideoView(session: session, fit: cover ? BoxFit.cover : BoxFit.contain)
         else if (video.cover.isNotEmpty)
           Image.network(video.cover, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink()),
         Positioned(
@@ -493,9 +494,17 @@ class _FeedItemState extends ConsumerState<_FeedItem> {
                 onTap: () => unawaited(_showComments(context)),
               ),
               _Action(
-                icon: _markedCollect ? AppIcons.homeFavoritesSelected : AppIcons.homeFavorites,
+                icon: _markedCollect ? AppIcons.feedCollectSelected : AppIcons.feedCollect,
                 label: '${video.collects}',
                 onTap: () => unawaited(_toggleMark('collect')),
+              ),
+              _Action(
+                icon: cover ? AppIcons.exitFullscreen : AppIcons.fullscreen,
+                label: i18n('fullscreen'),
+                active: cover,
+                onTap: () => unawaited(
+                  ref.read(storeProvider).settings.set(Settings.feedVideoCover, !cover),
+                ),
               ),
               _Action(
                 icon: AppIcons.watchHistory,

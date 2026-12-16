@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:live_core/live_core.dart';
 import 'package:live_media/live_media.dart';
 import 'package:live_player/live_player.dart';
+import 'package:live_store/live_store.dart';
 import 'package:live_ui/live_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swipe_flow/app/hongguo_gateway.dart';
@@ -72,32 +73,15 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
       backgroundColor: OnVideoColors.ground,
       body: Stack(
         children: [
-          // Explicit vertical-drag layer driving the PageController: the
-          // video texture and overlay text must never swallow the swipe,
-          // so the drag is recognised here and the page follows the finger.
-          GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onVerticalDragUpdate: (details) {
-              if (!_pages.hasClients) return;
-              final position = _pages.position;
-              position.jumpTo(
-                (position.pixels - details.delta.dy).clamp(position.minScrollExtent, position.maxScrollExtent),
-              );
-            },
-            onVerticalDragEnd: (details) {
-              if (!_pages.hasClients) return;
-              _go(
-                hongguoSwipeTarget(
-                  page: _pages.page ?? _position.toDouble(),
-                  velocity: details.primaryVelocity ?? 0,
-                  count: episodes.length,
-                ),
-              );
-            },
-            child: PageView.builder(
-              controller: _pages,
-              physics: const NeverScrollableScrollPhysics(),
-              scrollDirection: Axis.vertical,
+          // Native vertical paging, exactly like the Douyin feed: one
+          // full-screen episode per page, finger-follow drag and snap
+          // settling from PageScrollPhysics. The old custom drag layer
+          // over a NeverScrollable page never felt like a feed swipe.
+          PageView.builder(
+            controller: _pages,
+            scrollDirection: Axis.vertical,
+            pageSnapping: true,
+            allowImplicitScrolling: true,
             itemCount: episodes.length,
             onPageChanged: (index) => setState(() => _position = index),
             itemBuilder: (context, index) => _EpisodeView(
@@ -105,7 +89,6 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
               detail: widget.detail,
               position: index,
               active: index == _position,
-            ),
             ),
           ),
           Positioned(
@@ -122,6 +105,24 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
                   icon: const Icon(AppIcons.dropDown, color: OnVideoColors.foreground),
                   tooltip: i18n('hongguo_next_episode'),
                   onPressed: _position < episodes.length - 1 ? () => _go(_position + 1) : null,
+                ),
+                IconButton(
+                  icon: Icon(
+                    watchSetting(ref, Settings.feedVideoCover)
+                        ? AppIcons.exitFullscreen
+                        : AppIcons.fullscreen,
+                    color: OnVideoColors.foreground,
+                  ),
+                  tooltip: i18n('fullscreen'),
+                  onPressed: () => unawaited(
+                    ref
+                        .read(storeProvider)
+                        .settings
+                        .set(
+                          Settings.feedVideoCover,
+                          !ref.read(storeProvider).settings.get(Settings.feedVideoCover),
+                        ),
+                  ),
                 ),
               ],
             ),
@@ -247,7 +248,10 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
       fit: StackFit.expand,
       children: [
         if (_session case final session?)
-          LiveVideoView(session: session)
+          LiveVideoView(
+            session: session,
+            fit: watchSetting(ref, Settings.feedVideoCover) ? BoxFit.cover : BoxFit.contain,
+          )
         else
           const Center(child: CircularProgressIndicator()),
         if (_error case final error?)
