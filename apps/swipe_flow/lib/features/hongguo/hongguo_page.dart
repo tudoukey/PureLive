@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:live_ui/live_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swipe_flow/app/hongguo_gateway.dart';
+import 'package:swipe_flow/features/hongguo/hongguo_account_page.dart';
 import 'package:swipe_flow/features/hongguo/hongguo_cover.dart';
 import 'package:swipe_flow/features/hongguo/hongguo_feed.dart';
 import 'package:swipe_flow/features/hongguo/hongguo_marks.dart';
@@ -81,6 +82,19 @@ class _HongguoPageState extends ConsumerState<HongguoPage> {
     try {
       _affinity = await HongguoMarks.clipAffinity(ref);
       _seen = await HongguoMarks.clipSeen(ref);
+      // Signed in: favorites/cloud-history categories and tags add
+      // account affinity on top of the on-device signals. Upstream
+      // has no algorithmic feed even for accounts, so this weighting
+      // is how the account shapes the local clip feed.
+      try {
+        final signals = await _client.accountSignals();
+        final account = hongguoAccountAffinity(favorites: signals.favorites, history: signals.history);
+        for (final entry in account.entries) {
+          _affinity[entry.key] = (_affinity[entry.key] ?? 0) + entry.value;
+        }
+      } on Object {
+        // Signed out or account API unavailable: local signals only.
+      }
       final page = await _client.discover(channel: HongguoChannels.recommend);
       if (page.items.isEmpty) throw StateError('no recommendations');
       _clipCursor = page.cursor;
@@ -231,6 +245,25 @@ class _HongguoPageState extends ConsumerState<HongguoPage> {
     }
   }
 
+  /// Opens the account page; when the sign-in state changed, rebuilds
+  /// the clip feed so account affinity applies at once.
+  Future<void> _openAccount() async {
+    final changed = await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute(builder: (_) => const HongguoAccountPage()));
+    if (changed != true || !mounted) return;
+    setState(() {
+      _clips = const [];
+      _clipQueue = const [];
+      _clipIds.clear();
+      _clipCursor = null;
+      _clipHasMore = false;
+      _feedLoading = true;
+      _browsing = false;
+    });
+    await _loadFeed();
+  }
+
   void _openSeries(String id) {
     if (adaptiveTwoPaneActive(context)) {
       setState(() => _selectedId = id);
@@ -281,6 +314,11 @@ class _HongguoPageState extends ConsumerState<HongguoPage> {
               tooltip: i18n('hongguo_back_to_feed'),
               onPressed: () => setState(() => _browsing = false),
             ),
+          IconButton(
+            icon: const Icon(AppIcons.account),
+            tooltip: i18n('hongguo_account'),
+            onPressed: () => unawaited(_openAccount()),
+          ),
           IconButton(
             icon: const Icon(AppIcons.search),
             tooltip: i18n('hongguo_search'),

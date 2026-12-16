@@ -25,9 +25,10 @@ type Server struct {
 	ln       net.Listener
 	httpSrv  *http.Server
 
-	hgMu    sync.Mutex
-	hgCli   *hg.Client
-	streams *streamRegistry
+	hgMu      sync.Mutex
+	hgCli     *hg.Client
+	hgAccount *hg.AccountService
+	streams   *streamRegistry
 }
 
 var (
@@ -94,6 +95,12 @@ func Start(filesDir, cacheDir string) (int, string, error) {
 	mux.HandleFunc("/api/hg/play", s.handleHgPlay)
 	mux.HandleFunc("/api/hg/comments", s.handleHgComments)
 	mux.HandleFunc("/api/hg/danmaku", s.handleHgDanmaku)
+	mux.HandleFunc("/api/hg/account/status", s.handleHgAccountStatus)
+	mux.HandleFunc("/api/hg/account/qr", s.handleHgAccountQR)
+	mux.HandleFunc("/api/hg/account/qr/poll", s.handleHgAccountQRPoll)
+	mux.HandleFunc("/api/hg/account/qr/complete", s.handleHgAccountQRComplete)
+	mux.HandleFunc("/api/hg/account/logout", s.handleHgAccountLogout)
+	mux.HandleFunc("/api/hg/account/signals", s.handleHgAccountSignals)
 
 	s.httpSrv = &http.Server{
 		Handler:           s.authMiddleware(mux),

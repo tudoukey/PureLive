@@ -6,10 +6,13 @@ import 'package:vod_hongguo/vod_hongguo.dart';
 ///
 /// The bridge and its upstream SDK expose no highlight-clip or
 /// algorithmic feed endpoint — only the discover channels (bookmall
-/// tabs, 推荐 first) and per-series recommendations. The feed is
-/// therefore assembled locally from the recommended series list: each
-/// series contributes one mid-series episode as its preview, ordered
-/// by [hongguoRankClips] with on-device affinity signals.
+/// tabs, 推荐 first) and per-series recommendations, and signing in to
+/// a Hongguo account adds favorites/cloud history but still no
+/// algorithmic feed. The feed is therefore assembled locally from the
+/// recommended series list: each series contributes one mid-series
+/// episode as its preview, ordered by [hongguoRankClips] with
+/// on-device affinity signals plus, when signed in, account affinity
+/// from [hongguoAccountAffinity].
 final class HongguoClip {
   /// Creates a clip for [detail] previewing episode [position].
   const new({required this.detail, required this.position});
@@ -79,4 +82,31 @@ double hongguoClipSignalWeight({required Duration dwell, required bool entered})
   if (dwell >= const Duration(seconds: 8)) return 1;
   if (dwell < const Duration(seconds: 3)) return -1.5;
   return 0.3;
+}
+
+/// Affinity weights derived from the signed-in account's favorites and
+/// cloud watch history: categories and tags of favorited series weigh
+/// most, watched series less. Merged over the on-device affinity when
+/// ranking the clip feed; empty when signed out.
+Map<String, double> hongguoAccountAffinity({
+  required List<HgSeries> favorites,
+  required List<HgSeries> history,
+}) {
+  final affinity = <String, double>{};
+  void add(HgSeries series, double weight) {
+    if (series.category.isNotEmpty) {
+      affinity[series.category] = (affinity[series.category] ?? 0) + weight;
+    }
+    for (final tag in series.tags) {
+      affinity[tag] = (affinity[tag] ?? 0) + weight * 0.7;
+    }
+  }
+
+  for (final series in favorites) {
+    add(series, 3);
+  }
+  for (final series in history) {
+    add(series, 2);
+  }
+  return affinity;
 }

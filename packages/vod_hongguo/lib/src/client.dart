@@ -51,12 +51,32 @@ abstract final class HongguoChannels {
   static const List<String> all = [recommend, motion, live, find];
 }
 
+/// Signed-in Hongguo account profile (public fields only; credentials
+/// never leave the bridge).
+final class HgAccount {
+  /// Creates an account profile.
+  const new({this.name = '', this.avatarUrl = ''});
+
+  /// Display name.
+  final String name;
+
+  /// Avatar image URL.
+  final String avatarUrl;
+
+  /// Parses the gateway DTO.
+  factory fromJson(Map<String, Object?> json) =>
+      HgAccount(name: json['name']?.toString() ?? '', avatarUrl: json['avatarUrl']?.toString() ?? '');
+}
+
 /// Dart client for the hg-bridge Hongguo gateway (`/api/hg/*`).
 ///
-/// Everything here is anonymous: the bridge registers its own device
+/// Catalog and playback are anonymous: the bridge registers its own device
 /// identity, so discover/rank/search/series/playback/comments/danmaku need
 /// no Hongguo login. Playback returns a loopback proxy URL; CENC
 /// decryption and DASH audio/video muxing happen inside the bridge.
+/// Optional account login (official QR scan) unlocks favorites and cloud
+/// history for local feed weighting; there is no algorithmic feed
+/// endpoint upstream even when signed in.
 final class HongguoGatewayClient {
   /// Creates a client; transport defaults to dart:io.
   new({required this._endpoint, HongguoTransport? transport}) : _transport = transport ?? _ioTransport;
@@ -233,6 +253,54 @@ final class HongguoGatewayClient {
       uri: endpoint.base.replace(path: '/api/image', queryParameters: {'url': url}),
       headers: {'X-Core-Token': endpoint.token},
     );
+  }
+
+  /// Whether a Hongguo account is signed in, and its public profile.
+  Future<({bool loggedIn, HgAccount account})> accountStatus() async {
+    final json = await _get('/api/hg/account/status');
+    final raw = json['account'];
+    return (
+      loggedIn: json['loggedIn'] == true,
+      account: raw is Map<String, Object?> ? HgAccount.fromJson(raw) : const HgAccount(),
+    );
+  }
+
+  /// Starts an official QR login attempt. Scan [imageBase64] with the
+  /// Hongguo app, then poll [accountQrPoll] with [attemptId].
+  Future<({String attemptId, String imageBase64})> accountQrStart() async {
+    final json = await _post('/api/hg/account/qr', const {});
+    return (attemptId: json['attemptId']?.toString() ?? '', imageBase64: json['imageBase64']?.toString() ?? '');
+  }
+
+  /// Polls a QR login attempt: waiting/scanned/refreshed/expired/
+  /// cancelled/confirmed. A refreshed attempt carries a new image.
+  Future<({String status, String imageBase64})> accountQrPoll(String attemptId) async {
+    final json = await _get('/api/hg/account/qr/poll', {'attemptId': attemptId});
+    return (status: json['status']?.toString() ?? '', imageBase64: json['imageBase64']?.toString() ?? '');
+  }
+
+  /// Completes a confirmed QR login; the bridge verifies and saves the
+  /// session on-device.
+  Future<HgAccount> accountQrComplete(String attemptId) async {
+    final json = await _post('/api/hg/account/qr/complete', {'attemptId': attemptId});
+    final raw = json['account'];
+    return raw is Map<String, Object?> ? HgAccount.fromJson(raw) : const HgAccount();
+  }
+
+  /// Signs out and deletes the saved session.
+  Future<void> accountLogout() async {
+    await _post('/api/hg/account/logout', const {});
+  }
+
+  /// The signed-in account's favorites and cloud watch history, for
+  /// local clip-feed weighting. Empty when signed out.
+  Future<({List<HgSeries> favorites, List<HgSeries> history})> accountSignals() async {
+    final json = await _get('/api/hg/account/signals');
+    List<HgSeries> parse(Object? value) => [
+      for (final s in _items(value))
+        if (s is Map<String, Object?> && (s['id']?.toString().isNotEmpty ?? false)) HgSeries.fromJson(s),
+    ];
+    return (favorites: parse(json['favorites']), history: parse(json['history']));
   }
 
   List<HgSeries> _series(Map<String, Object?> json) => [

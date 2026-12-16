@@ -44,4 +44,14 @@ void main() {
     expect(hongguoClipSignalWeight(dwell: const Duration(seconds: 30), entered: false), 2);
     expect(hongguoClipSignalWeight(dwell: const Duration(seconds: 1), entered: false), -1.5);
   });
+
+  test('account affinity weights favorites over history', () {
+    final affinity = hongguoAccountAffinity(
+      favorites: [_series('fav', category: '逆袭', tags: ['爽剧'])],
+      history: [_series('watched', category: '逆袭')],
+    );
+    expect(affinity['逆袭'], 5);
+    expect(affinity['爽剧'], closeTo(2.1, 0.001));
+    expect(hongguoAccountAffinity(favorites: const [], history: const []), isEmpty);
+  });
 }
