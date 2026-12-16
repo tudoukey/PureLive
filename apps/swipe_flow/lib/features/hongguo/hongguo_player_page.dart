@@ -8,6 +8,7 @@ import 'package:live_ui/live_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swipe_flow/app/hongguo_gateway.dart';
 import 'package:swipe_flow/app/services.dart';
+import 'package:swipe_flow/features/hongguo/hongguo_feed.dart';
 import 'package:swipe_flow/features/hongguo/hongguo_marks.dart';
 import 'package:swipe_flow/i18n/i18n.dart';
 import 'package:swipe_flow/platform/feed_fullscreen.dart';
@@ -21,13 +22,47 @@ import 'package:vod_hongguo/vod_hongguo.dart';
 class HongguoPlayerPage extends ConsumerStatefulWidget {
   /// Creates the player for [detail] starting at [startPosition] in its
   /// episode list.
-  const new({required this.detail, required this.startPosition, this.onBrowse, this.onEpisodes, super.key});
+  const new({required HgSeriesDetail this.detail, required this.startPosition, this.onBrowse, this.onEpisodes, super.key})
+    : clips = null,
+      onWatchSeries = null,
+      onClipSignal = null,
+      onNeedMoreClips = null;
 
-  /// Series and episodes.
-  final HgSeriesDetail detail;
+  /// Creates the clip feed: one highlight preview per series, swiping
+  /// moves to another series' clip, and tapping through opens the full
+  /// series. A finished clip auto-advances to the next series.
+  const new.clips({
+    required List<HongguoClip> this.clips,
+    this.onBrowse,
+    this.onWatchSeries,
+    this.onClipSignal,
+    this.onNeedMoreClips,
+    super.key,
+  }) : detail = null,
+       startPosition = 0,
+       onEpisodes = null;
+
+  /// Series and episodes (single-series mode).
+  final HgSeriesDetail? detail;
 
   /// Index into `detail.episodes` to start from.
   final int startPosition;
+
+  /// Clip feed entries (clip mode); grows as more pages load.
+  final List<HongguoClip>? clips;
+
+  /// Opens the full series for a clip; the feed pauses meanwhile and
+  /// resumes at the same clip on return.
+  final Future<void> Function(HgSeriesDetail detail)? onWatchSeries;
+
+  /// Reports one clip viewing for the local ranking signals.
+  final void Function(HgSeries series, Duration dwell, bool entered)? onClipSignal;
+
+  /// The feed is nearing its end: load more clips.
+  final VoidCallback? onNeedMoreClips;
+
+  /// Whether this is the clip feed rather than one series' episodes.
+  bool get clipMode => clips != null;
 
   /// Embedded feed mode (Hongguo opens straight into playback): back
   /// returns to the browse grid instead of popping a route. Unmounting
@@ -60,6 +95,40 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
   late int _position = widget.startPosition;
   bool _landscape = false;
   final FeedFullscreen _fullscreen = FeedFullscreen();
+  DateTime _shownAt = DateTime.now();
+  bool _enteredSeries = false;
+
+  /// Pages to show: every episode of the one series, or one clip per
+  /// series in the feed.
+  List<({HgSeriesDetail detail, int position})> get _items => switch (widget.clips) {
+    final clips? => [for (final clip in clips) (detail: clip.detail, position: clip.position)],
+    null => [
+      for (var i = 0; i < widget.detail!.episodes.length; i++) (detail: widget.detail!, position: i),
+    ],
+  };
+
+  void _signalClip(int index, {bool entered = false}) {
+    if (!widget.clipMode || index < 0 || index >= _items.length) return;
+    widget.onClipSignal?.call(
+      _items[index].detail.series,
+      DateTime.now().difference(_shownAt),
+      entered,
+    );
+  }
+
+  Future<void> _watchSeries() async {
+    final onWatchSeries = widget.onWatchSeries;
+    if (onWatchSeries == null || _position >= _items.length) return;
+    _enteredSeries = true;
+    _signalClip(_position, entered: true);
+    _fullscreen.pauseAll();
+    try {
+      await onWatchSeries(_items[_position].detail);
+    } finally {
+      _shownAt = DateTime.now();
+      if (mounted) _fullscreen.resumeAll();
+    }
+  }
 
   @override
   void initState() {
@@ -72,7 +141,7 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
   }
 
   void _go(int target) {
-    final count = widget.detail.episodes.length;
+    final count = _items.length;
     if (count == 0) return;
     _pages.animateToPage(
       target.clamp(0, count - 1),
@@ -83,6 +152,7 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
 
   @override
   void dispose() {
+    if (!_enteredSeries) _signalClip(_position);
     _fullscreen.removeListener(_onFullscreen);
     _fullscreen.dispose();
     _pages.dispose();
@@ -91,7 +161,8 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final episodes = widget.detail.episodes;
+    final items = _items;
+    final current = items[_position.clamp(0, items.length - 1)];
     final fullscreen = _fullscreen.active;
     final locked = _fullscreen.locked;
     return PopScope(
@@ -121,12 +192,32 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
             scrollDirection: Axis.vertical,
             pageSnapping: true,
             allowImplicitScrolling: true,
-            itemCount: episodes.length,
-            onPageChanged: (index) => setState(() => _position = index),
+            itemCount: items.length,
+            onPageChanged: (index) {
+              if (index != _position) {
+                _signalClip(_position);
+                _enteredSeries = false;
+                _shownAt = DateTime.now();
+              }
+              setState(() => _position = index);
+              if (widget.clipMode && index >= items.length - 3) widget.onNeedMoreClips?.call();
+            },
             itemBuilder: (context, index) => _EpisodeView(
-              key: ValueKey(episodes[index].id),
-              detail: widget.detail,
-              position: index,
+              key: ValueKey('${items[index].detail.series.id}-${items[index].detail.episodes[items[index].position].id}'),
+              detail: items[index].detail,
+              position: items[index].position,
+              clipMode: widget.clipMode,
+              onCompleted: widget.clipMode
+                  ? () {
+                      if (index != _position) return;
+                      if (_position < items.length - 1) {
+                        _go(_position + 1);
+                      } else {
+                        widget.onNeedMoreClips?.call();
+                      }
+                    }
+                  : null,
+              onTitleTap: widget.clipMode ? () => unawaited(_watchSeries()) : null,
               active: index == _position,
               fullscreen: _fullscreen,
               onAspect: (landscape) {
@@ -143,16 +234,18 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
             top: MediaQuery.sizeOf(context).height * 0.38,
             child: Column(
               children: [
-                IconButton(
-                  icon: const Icon(AppIcons.foldUp, color: OnVideoColors.foreground),
-                  tooltip: i18n('hongguo_prev_episode'),
-                  onPressed: _position > 0 ? () => _go(_position - 1) : null,
-                ),
-                IconButton(
-                  icon: const Icon(AppIcons.dropDown, color: OnVideoColors.foreground),
-                  tooltip: i18n('hongguo_next_episode'),
-                  onPressed: _position < episodes.length - 1 ? () => _go(_position + 1) : null,
-                ),
+                if (!widget.clipMode) ...[
+                  IconButton(
+                    icon: const Icon(AppIcons.foldUp, color: OnVideoColors.foreground),
+                    tooltip: i18n('hongguo_prev_episode'),
+                    onPressed: _position > 0 ? () => _go(_position - 1) : null,
+                  ),
+                  IconButton(
+                    icon: const Icon(AppIcons.dropDown, color: OnVideoColors.foreground),
+                    tooltip: i18n('hongguo_next_episode'),
+                    onPressed: _position < items.length - 1 ? () => _go(_position + 1) : null,
+                  ),
+                ],
                 IconButton(
                   icon: const Icon(AppIcons.fullscreen, color: OnVideoColors.foreground),
                   tooltip: i18n('fullscreen'),
@@ -201,7 +294,9 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
                 ),
                 Expanded(
                   child: Text(
-                    '${widget.detail.series.title} · ${episodes[_position].index}',
+                    widget.clipMode
+                        ? current.detail.series.title
+                        : '${current.detail.series.title} · ${current.detail.episodes[current.position].index}',
                     style: const TextStyle(color: OnVideoColors.foreground),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -212,7 +307,7 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
                   onPressed: () => showModalBottomSheet<void>(
                     context: context,
                     builder: (_) =>
-                        _CommentsSheet(seriesId: widget.detail.series.id, episodeId: episodes[_position].id),
+                        _CommentsSheet(seriesId: current.detail.series.id, episodeId: current.detail.episodes[current.position].id),
                   ),
                 ),
               ],
@@ -237,7 +332,7 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
                   IconButton(
                     icon: const Icon(AppIcons.dropDown, color: OnVideoColors.foreground),
                     tooltip: i18n('hongguo_next_episode'),
-                    onPressed: _position < episodes.length - 1
+                    onPressed: _position < items.length - 1
                         ? () {
                             _fullscreen.pokeControls();
                             _go(_position + 1);
@@ -255,6 +350,16 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
                     onPressed: _fullscreen.lock,
                   ),
                 ],
+              ),
+            ),
+          if (widget.clipMode && !fullscreen && !locked)
+            Positioned(
+              left: 12,
+              bottom: 104,
+              child: FilledButton.icon(
+                onPressed: () => unawaited(_watchSeries()),
+                icon: const Icon(AppIcons.play),
+                label: Text(i18n('hongguo_watch_series')),
               ),
             ),
           if (locked) ...[
@@ -281,13 +386,28 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
 }
 
 class _EpisodeView extends ConsumerStatefulWidget {
-  const new({required this.detail, required this.position, required this.active, required this.fullscreen, this.onAspect, super.key});
+  const new({
+    required this.detail,
+    required this.position,
+    required this.active,
+    required this.fullscreen,
+    this.onAspect,
+    this.clipMode = false,
+    this.onCompleted,
+    this.onTitleTap,
+    super.key,
+  });
 
   final HgSeriesDetail detail;
   final int position;
   final bool active;
   final FeedFullscreen fullscreen;
   final void Function(bool landscape)? onAspect;
+
+  /// Clip feed preview: no progress saving, completion auto-advances.
+  final bool clipMode;
+  final VoidCallback? onCompleted;
+  final VoidCallback? onTitleTap;
 
   @override
   ConsumerState<_EpisodeView> createState() => _EpisodeViewState();
@@ -312,8 +432,16 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
     if (widget.active) unawaited(_open());
   }
 
+  bool _completedFired = false;
+
   void _onFullscreenSignal() {
-    if (widget.fullscreen.stopRequested) _stopNow();
+    if (widget.fullscreen.stopRequested) {
+      _stopNow();
+    } else if (widget.fullscreen.pauseRequested) {
+      unawaited(_session?.pause() ?? Future<void>.value());
+    } else if (widget.active && !_stopped) {
+      unawaited(_session?.resume() ?? Future<void>.value());
+    }
   }
 
   /// Stops and releases the player immediately: returning to the episode
@@ -361,6 +489,10 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
         widget.onAspect?.call((state.aspectRatio ?? 0) > 1);
         final paused = state.status == PlaybackStatus.paused;
         if (mounted && paused != _paused) setState(() => _paused = paused);
+        if (state.status == PlaybackStatus.completed && widget.active && !_completedFired) {
+          _completedFired = true;
+          widget.onCompleted?.call();
+        }
       });
       await session.open(
         PlaybackRequest(
@@ -377,7 +509,9 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
         _quality = playback.quality;
         _error = null;
       });
-      unawaited(HongguoMarks.saveProgress(ref, widget.detail.series, _episode.index));
+      if (!widget.clipMode) {
+        unawaited(HongguoMarks.saveProgress(ref, widget.detail.series, _episode.index));
+      }
     } on Object catch (e) {
       if (mounted) {
         setState(() => _error = e is HongguoGatewayException ? e.message : '$e');
@@ -462,16 +596,27 @@ class _EpisodeViewState extends ConsumerState<_EpisodeView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                widget.detail.series.title,
-                style: const TextStyle(color: OnVideoColors.foreground, fontWeight: FontWeight.w600),
+              GestureDetector(
+                onTap: widget.onTitleTap,
+                child: Text(
+                  widget.detail.series.title,
+                  style: const TextStyle(color: OnVideoColors.foreground, fontWeight: FontWeight.w600),
+                ),
               ),
               const SizedBox(height: 4),
               Text(
-                _episode.title.isEmpty
+                widget.clipMode
+                    ? [
+                        if (widget.detail.series.score.isNotEmpty) widget.detail.series.score,
+                        if (widget.detail.series.category.isNotEmpty) widget.detail.series.category,
+                        ...widget.detail.series.tags.take(3),
+                      ].join(' · ')
+                    : _episode.title.isEmpty
                     ? i18n('hongguo_episode_n', args: {'episode': '${_episode.index}'})
                     : _episode.title,
                 style: const TextStyle(color: OnVideoColors.foreground),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),

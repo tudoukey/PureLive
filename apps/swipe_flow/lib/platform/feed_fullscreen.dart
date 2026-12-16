@@ -23,6 +23,7 @@ class FeedFullscreen extends ChangeNotifier {
   bool _landscape = false;
   bool _locked = false;
   bool _stopRequested = false;
+  bool _pauseRequested = false;
   Timer? _hideTimer;
 
   /// Whether immersive fullscreen is on.
@@ -39,6 +40,11 @@ class FeedFullscreen extends ChangeNotifier {
   /// Whether the page is leaving: every item must stop and release its
   /// player at once, never keep playing behind the page returned to.
   bool get stopRequested => _stopRequested;
+
+  /// Whether items must hold paused (a page was pushed over the feed,
+  /// e.g. the full series from a clip): pause now, resume on return to
+  /// the same feed position instead of stopping for good.
+  bool get pauseRequested => _pauseRequested;
 
   /// Locks the controls.
   void lock() {
@@ -62,6 +68,20 @@ class FeedFullscreen extends ChangeNotifier {
   void stopAll() {
     if (_stopRequested) return;
     _stopRequested = true;
+    notifyListeners();
+  }
+
+  /// Holds every item paused while another page covers the feed.
+  void pauseAll() {
+    if (_pauseRequested) return;
+    _pauseRequested = true;
+    notifyListeners();
+  }
+
+  /// Resumes the feed where it left off.
+  void resumeAll() {
+    if (!_pauseRequested) return;
+    _pauseRequested = false;
     notifyListeners();
   }
 

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:live_store/live_store.dart';
 import 'package:swipe_flow/app/services.dart';
+import 'package:swipe_flow/features/hongguo/hongguo_feed.dart';
 import 'package:vod_hongguo/vod_hongguo.dart';
 
 /// On-device Hongguo marks: followed series (追剧) and last-watched
@@ -77,6 +78,61 @@ abstract final class HongguoMarks {
     final episode = (json['episodeIndex'] as num?)?.toInt();
     if (episode == null) return null;
     return (series: HgSeries.fromJson(json), episodeIndex: episode);
+  }
+
+  /// On-device clip-feed affinity weights per category/tag.
+  static Future<Map<String, double>> clipAffinity(WidgetRef ref) async {
+    final rows = await _db(ref)
+        .rows("SELECT payload FROM hongguo_local_marks WHERE kind = 'clip_affinity' AND series_id = '__all__'");
+    if (rows.isEmpty) return {};
+    final json = jsonDecode(rows.single.read<String>('payload'));
+    if (json is! Map<String, Object?>) return {};
+    return {
+      for (final entry in json.entries)
+        if (entry.value is num) entry.key: (entry.value! as num).toDouble(),
+    };
+  }
+
+  /// Series already shown in the clip feed.
+  static Future<Set<String>> clipSeen(WidgetRef ref) async {
+    final rows = await _db(ref).rows("SELECT series_id FROM hongguo_local_marks WHERE kind = 'clip_seen'");
+    return {for (final row in rows) row.read<String>('series_id')};
+  }
+
+  /// Learns from one clip viewing and marks the series seen. Returns
+  /// the updated affinity map so the caller can re-rank its queue.
+  static Future<Map<String, double>> recordClipSignal(
+    WidgetRef ref,
+    HgSeries series, {
+    required Duration dwell,
+    required bool entered,
+  }) async {
+    final affinity = await clipAffinity(ref);
+    final weight = hongguoClipSignalWeight(dwell: dwell, entered: entered);
+    for (final key in affinity.keys.toList()) {
+      affinity[key] = affinity[key]! * 0.98;
+    }
+    for (final key in [series.category, ...series.tags]) {
+      if (key.isEmpty) continue;
+      affinity[key] = ((affinity[key] ?? 0) + weight).clamp(-5, 8);
+    }
+    final db = _db(ref);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db.write({StoreTables.hongguoLocalMarks}, () async {
+      await db.run('INSERT OR REPLACE INTO hongguo_local_marks (kind, series_id, payload, at) VALUES (?, ?, ?, ?)', [
+        'clip_affinity',
+        '__all__',
+        jsonEncode(affinity),
+        now,
+      ]);
+      await db.run('INSERT OR REPLACE INTO hongguo_local_marks (kind, series_id, payload, at) VALUES (?, ?, ?, ?)', [
+        'clip_seen',
+        series.id,
+        '{}',
+        now,
+      ]);
+    });
+    return affinity;
   }
 
   static StoreDatabase _db(WidgetRef ref) => ref.read(storeProvider).database;

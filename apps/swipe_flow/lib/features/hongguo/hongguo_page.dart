@@ -5,6 +5,7 @@ import 'package:live_ui/live_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swipe_flow/app/hongguo_gateway.dart';
 import 'package:swipe_flow/features/hongguo/hongguo_cover.dart';
+import 'package:swipe_flow/features/hongguo/hongguo_feed.dart';
 import 'package:swipe_flow/features/hongguo/hongguo_marks.dart';
 import 'package:swipe_flow/features/hongguo/hongguo_player_page.dart';
 import 'package:swipe_flow/features/hongguo/hongguo_series_page.dart';
@@ -14,11 +15,14 @@ import 'package:swipe_flow/shared/adaptive/glass_app_bar.dart';
 import 'package:vod_hongguo/vod_hongguo.dart';
 
 /// Hongguo short dramas (stage 2, Android only). Opens straight into
-/// full-screen vertical playback like the Douyin feed — resuming the
-/// last-watched series, otherwise the first recommendation — with the
-/// episode list and the browse grid (discover channels, rank boards,
-/// search, follows) one overlay tap away. All anonymous through the
-/// local hg-bridge gateway.
+/// the clip feed like the Douyin feed: one highlight preview per
+/// series, swiping moves to another series' clip, and tapping through
+/// opens the full series. There is no upstream clip/algorithm feed
+/// endpoint, so the feed is assembled locally from the recommended
+/// series list with on-device affinity ranking (see hongguo_feed.dart).
+/// The browse grid (discover channels, rank boards, search, follows)
+/// is one overlay tap away. All anonymous through the local hg-bridge
+/// gateway.
 class HongguoPage extends ConsumerStatefulWidget {
   /// Creates the page.
   const new({super.key});
@@ -48,13 +52,18 @@ class _HongguoPageState extends ConsumerState<HongguoPage> {
   List<HgSeries> _followed = const [];
   String? _selectedId;
 
-  /// Feed-first mode: the series playing full-screen on open, and where
-  /// it started. Null while loading or when the user went browsing.
-  HgSeriesDetail? _feedDetail;
-  int _feedStart = 0;
+  /// Clip feed: previews built so far, the ranked series still queued
+  /// to become clips, and the discover cursor for more candidates.
+  List<HongguoClip> _clips = const [];
+  List<HgSeries> _clipQueue = const [];
+  String? _clipCursor;
+  bool _clipHasMore = false;
+  bool _clipLoadingMore = false;
   bool _feedLoading = true;
   bool _browsing = false;
-  String? _episodesId;
+  Map<String, double> _affinity = {};
+  Set<String> _seen = {};
+  final Set<String> _clipIds = {};
 
   HongguoGatewayClient get _client => ref.read(hongguoGatewayProvider);
 
@@ -65,31 +74,21 @@ class _HongguoPageState extends ConsumerState<HongguoPage> {
     unawaited(_loadDiscover(reset: true));
   }
 
-  /// Opening Hongguo plays at once: resume the last-watched series at
-  /// its episode, else the first recommendation from episode one.
+  /// Opening Hongguo plays at once: the clip feed, assembled from the
+  /// recommended series list and ranked by on-device affinity.
   /// Failure falls back to the browse grid with its retry.
   Future<void> _loadFeed() async {
     try {
-      final recent = await HongguoMarks.recentProgress(ref);
-      HgSeriesDetail? detail;
-      var start = 0;
-      if (recent != null) {
-        detail = await _client.series(recent.series.id);
-        final at = detail.episodes.indexWhere((ep) => ep.index == recent.episodeIndex);
-        start = at < 0 ? 0 : at;
-      }
-      if (detail == null || detail.episodes.isEmpty) {
-        final page = await _client.discover(channel: HongguoChannels.recommend);
-        if (page.items.isEmpty) throw StateError('no recommendations');
-        detail = await _client.series(page.items.first.id);
-        start = 0;
-      }
-      if (!mounted) return;
-      setState(() {
-        _feedDetail = detail;
-        _feedStart = start;
-        _feedLoading = false;
-      });
+      _affinity = await HongguoMarks.clipAffinity(ref);
+      _seen = await HongguoMarks.clipSeen(ref);
+      final page = await _client.discover(channel: HongguoChannels.recommend);
+      if (page.items.isEmpty) throw StateError('no recommendations');
+      _clipCursor = page.cursor;
+      _clipHasMore = page.hasMore;
+      _clipQueue = hongguoRankClips(page.items, affinity: _affinity, seen: _seen);
+      await _buildClips(5);
+      if (_clips.isEmpty) throw StateError('no clips');
+      if (mounted) setState(() => _feedLoading = false);
     } on Object {
       if (mounted) {
         setState(() {
@@ -98,6 +97,64 @@ class _HongguoPageState extends ConsumerState<HongguoPage> {
         });
       }
     }
+  }
+
+  /// Turns the next [count] queued series into playable clips.
+  Future<void> _buildClips(int count) async {
+    final batch = <HgSeries>[];
+    while (batch.length < count && _clipQueue.isNotEmpty) {
+      final series = _clipQueue.first;
+      _clipQueue = _clipQueue.sublist(1);
+      if (_clipIds.add(series.id)) batch.add(series);
+    }
+    if (batch.isEmpty) return;
+    final details = await Future.wait([
+      for (final series in batch)
+        _client.series(series.id).then<HgSeriesDetail?>((detail) => detail, onError: (Object _) => null),
+    ]);
+    final built = [
+      for (final detail in details)
+        if (detail != null && detail.episodes.isNotEmpty)
+          HongguoClip(detail: detail, position: hongguoClipPosition(detail)),
+    ];
+    if (!mounted) return;
+    setState(() => _clips = [..._clips, ...built]);
+  }
+
+  /// Nearing the feed's end: build more clips, fetching the next
+  /// recommended page when the queue runs dry.
+  Future<void> _loadMoreClips() async {
+    if (_clipLoadingMore) return;
+    _clipLoadingMore = true;
+    try {
+      if (_clipQueue.isEmpty && _clipHasMore) {
+        final page = await _client.discover(channel: HongguoChannels.recommend, cursor: _clipCursor);
+        _clipCursor = page.cursor;
+        _clipHasMore = page.hasMore;
+        _clipQueue = hongguoRankClips(page.items, affinity: _affinity, seen: _seen);
+      }
+      await _buildClips(5);
+    } on Object {
+      // The feed simply ends; browsing still works.
+    } finally {
+      _clipLoadingMore = false;
+    }
+  }
+
+  void _onClipSignal(HgSeries series, Duration dwell, bool entered) {
+    _seen = {..._seen, series.id};
+    unawaited(
+      HongguoMarks.recordClipSignal(ref, series, dwell: dwell, entered: entered).then((affinity) {
+        _affinity = affinity;
+        _clipQueue = hongguoRankClips(_clipQueue, affinity: _affinity, seen: _seen);
+      }).catchError((Object _) {}),
+    );
+  }
+
+  Future<void> _watchSeries(HgSeriesDetail detail) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => HongguoSeriesPage(seriesId: detail.series.id)),
+    );
   }
 
   Future<void> _loadDiscover({bool reset = false}) async {
@@ -193,15 +250,15 @@ class _HongguoPageState extends ConsumerState<HongguoPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_browsing && _episodesId == null) {
-      final detail = _feedDetail;
-      if (detail != null && detail.episodes.isNotEmpty) {
-        return HongguoPlayerPage(
-          key: ValueKey('hongguo-feed-${detail.series.id}'),
-          detail: detail,
-          startPosition: _feedStart,
+    if (!_browsing) {
+      if (_clips.isNotEmpty) {
+        return HongguoPlayerPage.clips(
+          key: const ValueKey('hongguo-clip-feed'),
+          clips: _clips,
           onBrowse: () => setState(() => _browsing = true),
-          onEpisodes: () => setState(() => _episodesId = detail.series.id),
+          onWatchSeries: _watchSeries,
+          onClipSignal: _onClipSignal,
+          onNeedMoreClips: () => unawaited(_loadMoreClips()),
         );
       }
       if (_feedLoading) {
@@ -211,16 +268,6 @@ class _HongguoPageState extends ConsumerState<HongguoPage> {
         );
       }
     }
-    if (_episodesId case final episodesId?) {
-      // The episode list, embedded: its back returns to the feed, and
-      // picking an episode plays over it (returning stops playback).
-      return AdaptiveDetailScope(
-        onClose: () => unawaited(_loadFeed().then((_) {
-          if (mounted) setState(() => _episodesId = null);
-        })),
-        child: HongguoSeriesPage(key: ValueKey('hongguo-episodes-$episodesId'), seriesId: episodesId),
-      );
-    }
     final glass = vodGlassTopBarEnabled(ref);
     return Scaffold(
       extendBodyBehindAppBar: glass,
@@ -228,7 +275,7 @@ class _HongguoPageState extends ConsumerState<HongguoPage> {
         glass: glass,
         title: Text(i18n('hongguo_title')),
         actions: [
-          if (_feedDetail != null)
+          if (_clips.isNotEmpty)
             IconButton(
               icon: const Icon(AppIcons.vodCatalog),
               tooltip: i18n('hongguo_back_to_feed'),
