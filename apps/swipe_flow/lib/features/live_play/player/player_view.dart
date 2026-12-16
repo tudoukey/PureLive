@@ -1130,7 +1130,7 @@ class _RoomPlayerState extends ConsumerState<RoomPlayer> {
               controller: _room,
               enabled: !_locked,
               onSwipeUp: portraitRows ? widget.onSwipeUp : null,
-              swipe: portraitRows ? widget.swipe : null,
+              swipe: widget.swipe,
               child: ReplaySeekGestureLayer(
                 scrub: _replayScrub,
                 enabled: !_locked && _panels?.value == null,

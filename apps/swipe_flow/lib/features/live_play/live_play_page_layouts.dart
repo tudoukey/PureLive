@@ -105,9 +105,11 @@ extension _LivePlayPageLayouts on _LivePlayPageState {
   /// the middle third switches in the room page and in fullscreen either
   /// way up.
   RoomSwipeController? _roomSwipe(_LayoutSettings settings) {
+    if (!settings.swipe || !_platform.mobile || (_controller?.isArchive ?? false)) return null;
     final playlist = _playlist;
-    if (!settings.swipe || !_platform.mobile || playlist == null || !playlist.swipeable) return null;
-    return _swipe..neighbours(previous: playlist.neighbour(-1), next: playlist.neighbour(1));
+    // A lone room (or no list) still gets the stage with no neighbours:
+    // the picture rubber-bands and springs back instead of doing nothing.
+    return _swipe..neighbours(previous: playlist?.neighbour(-1), next: playlist?.neighbour(1));
   }
 
   /// [player] on the swipe stage when the swipe is on.

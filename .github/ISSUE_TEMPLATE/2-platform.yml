@@ -110,7 +110,7 @@ body:
     attributes:
       label: 应用版本
       description: 在「设置 → 关于与更新」里查看完整版本号与构建号（仅受理 6.0+ 最新版）。
-      placeholder: 6.0.0（6002）
+      placeholder: 6.0.1（6003）
     validations:
       required: true
   - type: dropdown

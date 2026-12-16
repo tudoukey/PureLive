@@ -231,12 +231,13 @@ enum PictureDrag {
 
 /// What a vertical drag starting [x] across a picture [width] wide changes:
 /// the left half the brightness and the right half the volume (3.x); with
-/// [switchRooms] (the portrait fullscreen's swipe, U.2b2) the picture is in
-/// thirds and the middle one switches rooms.
+/// [switchRooms] the middle 70 % switches rooms and only the outer 15 %
+/// on each side keeps brightness (left) and volume (right), so a natural
+/// up/down swipe anywhere near the centre switches.
 PictureDrag pictureDragAt({required double x, required double width, bool switchRooms = false}) {
   if (!switchRooms) return x < width / 2 ? PictureDrag.brightness : PictureDrag.volume;
-  if (x < width / 3) return PictureDrag.brightness;
-  return x > width * 2 / 3 ? PictureDrag.volume : PictureDrag.switchRoom;
+  if (x < width * 0.15) return PictureDrag.brightness;
+  return x > width * 0.85 ? PictureDrag.volume : PictureDrag.switchRoom;
 }
 
 /// Whether a drag starting [globalY] down a screen [screenHeight] high is in
@@ -272,7 +273,8 @@ int swipeSwitchStep({required double offset, required double extent, required do
   if (extent <= 0 || offset == 0) return 0;
   final fling = velocity.abs() >= AppMotion.roomSwipeFlingVelocity;
   if (fling && velocity.sign != offset.sign) return 0;
-  final far = offset.abs() >= extent / 3 || (fling && offset.abs() >= AppMotion.roomSwipeFlingDistance);
+  final threshold = (extent * 0.18).clamp(56.0, 140.0);
+  final far = offset.abs() >= threshold || (fling && offset.abs() >= AppMotion.roomSwipeFlingDistance);
   if (!far) return 0;
   return offset < 0 ? 1 : -1;
 }

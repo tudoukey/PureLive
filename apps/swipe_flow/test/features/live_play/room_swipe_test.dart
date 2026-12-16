@@ -233,12 +233,14 @@ void main() {
       expect(lone.neighbour(1), isNull);
     });
 
-    test('c3: thirds with the swipe (brightness, room, volume), halves without', () {
+    test('c3: middle 70% switches, outer 15% edges keep brightness/volume', () {
       expect(pictureDragAt(x: 100, width: 393), PictureDrag.brightness);
       expect(pictureDragAt(x: 200, width: 393), PictureDrag.volume);
-      expect(pictureDragAt(x: 100, width: 393, switchRooms: true), PictureDrag.brightness);
+      expect(pictureDragAt(x: 30, width: 393, switchRooms: true), PictureDrag.brightness);
+      expect(pictureDragAt(x: 100, width: 393, switchRooms: true), PictureDrag.switchRoom);
       expect(pictureDragAt(x: 196, width: 393, switchRooms: true), PictureDrag.switchRoom);
-      expect(pictureDragAt(x: 300, width: 393, switchRooms: true), PictureDrag.volume);
+      expect(pictureDragAt(x: 300, width: 393, switchRooms: true), PictureDrag.switchRoom);
+      expect(pictureDragAt(x: 380, width: 393, switchRooms: true), PictureDrag.volume);
     });
 
     test("A07.15: the system's gesture area at the bottom and top edges; none when it reports 0", () {
@@ -271,7 +273,8 @@ void main() {
     test('c4: a third of the screen or a fling switches; a fling back keeps the room', () {
       expect(swipeSwitchStep(offset: -290, extent: 852, velocity: 0), 1, reason: 'up: the next room');
       expect(swipeSwitchStep(offset: 290, extent: 852, velocity: 0), -1, reason: 'down: the previous room');
-      expect(swipeSwitchStep(offset: -200, extent: 852, velocity: 0), 0);
+      expect(swipeSwitchStep(offset: -160, extent: 852, velocity: 0), 1, reason: 'a short swipe switches');
+      expect(swipeSwitchStep(offset: -100, extent: 852, velocity: 0), 0);
       expect(swipeSwitchStep(offset: -60, extent: 852, velocity: -900), 1, reason: 'a fling');
       expect(swipeSwitchStep(offset: -30, extent: 852, velocity: -900), 0, reason: 'too short even for a fling');
       expect(swipeSwitchStep(offset: -400, extent: 852, velocity: 900), 0, reason: 'flung back');
@@ -407,7 +410,7 @@ void main() {
       );
       expect(_key('live-play-swipe-stage'), findsOneWidget, reason: 'on by default in the room page');
       final center = tester.getCenter(find.byType(RoomPlayer));
-      await tester.timedDragFrom(center, const Offset(0, -320), const Duration(milliseconds: 400));
+      await tester.timedDragFrom(center, const Offset(0, -180), const Duration(milliseconds: 400));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       await _settle(tester);
@@ -429,10 +432,11 @@ void main() {
       expect(_shown(tester), '6');
       await _close(tester, room);
 
-      // A lone room (a link, the history).
+      // A lone room (a link, the history): stage present for rubber-band
+      // feedback, but no room to switch to.
       room = await _pump(tester, arguments: _rooms['6']!);
       await _portraitFullscreen(tester);
-      expect(_key('live-play-swipe-stage'), findsNothing);
+      expect(_key('live-play-swipe-stage'), findsOneWidget);
       await _swipe(tester, -400);
       expect(_shown(tester), '6');
       await _close(tester, room);
@@ -444,7 +448,7 @@ void main() {
       );
       await _portraitFullscreen(tester);
       expect(_key('live-play-swipe-stage'), findsOneWidget);
-      await _swipe(tester, -400, x: 60);
+      await _swipe(tester, -400, x: 30);
       await _swipe(tester, -400, x: 385);
       expect(_shown(tester), '6');
       expect(room.site.asked, ['6']);
