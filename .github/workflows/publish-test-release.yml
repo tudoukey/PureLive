@@ -1,0 +1,55 @@
+name: Publish test release
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - .github/workflows/publish-test-release.yml
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish Android 81 packages as v6.0.1+6005 test prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 49832132705 --repo tudoukey/SwipeFlow --name SwipeFlow-6.0.1-6005-android-apk --dir pkg
+          ls -l pkg
+          mv pkg/app-arm64-v8a-release.apk SwipeFlow-6.0.1-6005-android-arm64-v8a-release.apk
+          mv pkg/app-armeabi-v7a-release.apk SwipeFlow-6.0.1-6005-android-armeabi-v7a-release.apk
+          mv pkg/app-x86_64-release.apk SwipeFlow-6.0.1-6005-android-x86_64-release.apk
+          sha256sum SwipeFlow-6.0.1-6005-android-*-release.apk
+          stat -c '%n %s' SwipeFlow-6.0.1-6005-android-*-release.apk
+          cat > notes.md <<'NOTES'
+          刷流 SwipeFlow v6.0.1（构建 6005 · 测试版）
+
+          - 对应 Android #81 构建，提交 24b100f。
+          - 固定测试签名：以后每次测试构建签名一致，可直接覆盖升级。本次需先卸载旧版再装（旧包签名各不相同）。
+          - 红果上下刷集：显式竖滑层驱动，上滑下一集、下滑上一集，另有上下集按钮。
+          - 直播上下刷：普通页与横屏全屏也能刷，中间大半屏滑动，短滑即切换。
+          - 抖音登录改桌面站，不再提示下载 APP，网页内完成登录。
+          - 提供 arm64-v8a、armeabi-v7a、x86_64 三个 Android 包。
+          - 固定测试签名，仅供测试；正式版仍用维护者自有签名。
+          NOTES
+          if gh release view 'v6.0.1+6005' --repo tudoukey/SwipeFlow >/dev/null 2>&1; then
+            gh release upload 'v6.0.1+6005' --repo tudoukey/SwipeFlow --clobber \
+              SwipeFlow-6.0.1-6005-android-arm64-v8a-release.apk \
+              SwipeFlow-6.0.1-6005-android-armeabi-v7a-release.apk \
+              SwipeFlow-6.0.1-6005-android-x86_64-release.apk
+            gh release edit 'v6.0.1+6005' --repo tudoukey/SwipeFlow --prerelease \
+              --title '刷流 v6.0.1（构建 6005 · 测试版）' --notes-file notes.md
+          else
+            gh release create 'v6.0.1+6005' --repo tudoukey/SwipeFlow --prerelease \
+              --title '刷流 v6.0.1（构建 6005 · 测试版）' --notes-file notes.md \
+              SwipeFlow-6.0.1-6005-android-arm64-v8a-release.apk \
+              SwipeFlow-6.0.1-6005-android-armeabi-v7a-release.apk \
+              SwipeFlow-6.0.1-6005-android-x86_64-release.apk
+          fi
+          gh release view 'v6.0.1+6005' --repo tudoukey/SwipeFlow --json assets,url --jq '.url, (.assets[] | "\(.name) \(.size) \(.digest)")'
