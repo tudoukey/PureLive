@@ -31,7 +31,7 @@ class HongguoPlayerPage extends ConsumerStatefulWidget {
   /// Creates the clip feed: one highlight preview per series, swiping
   /// moves to another series' clip, and tapping through opens the full
   /// series. A finished clip auto-advances to the next series.
-  const new.clips({
+  const HongguoPlayerPage.clips({
     required List<HongguoClip> this.clips,
     this.onBrowse,
     this.onWatchSeries,
