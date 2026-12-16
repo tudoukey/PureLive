@@ -1,0 +1,53 @@
+name: Publish test release
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - .github/workflows/publish-test-release.yml
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish Android 76 packages as v6.0.0+6001 test prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 49796416246 --repo tudoukey/SwipeFlow --name SwipeFlow-6.0.0-6001-android-apk --dir pkg
+          ls -l pkg
+          mv pkg/app-arm64-v8a-release.apk SwipeFlow-6.0.0-6001-android-arm64-v8a-release.apk
+          mv pkg/app-armeabi-v7a-release.apk SwipeFlow-6.0.0-6001-android-armeabi-v7a-release.apk
+          mv pkg/app-x86_64-release.apk SwipeFlow-6.0.0-6001-android-x86_64-release.apk
+          sha256sum SwipeFlow-6.0.0-6001-android-*-release.apk
+          stat -c '%n %s' SwipeFlow-6.0.0-6001-android-*-release.apk
+          cat > notes.md <<'NOTES'
+          刷流 SwipeFlow v6.0.0（构建 6001 · 测试版）
+
+          - 对应 Android #76 构建，提交 5bec0be。
+          - 应用内可选自动更新检查；已装 6000 的打开应用即可收到更新弹窗。
+          - 上下刷视频：播放页上滑下一个、下滑上一个切换直播间。
+          - 提供 arm64-v8a、armeabi-v7a、x86_64 三个 Android 包。
+          - debug 签名，仅供测试；与旧版应用并存，数据不迁移。
+          NOTES
+          if gh release view 'v6.0.0+6001' --repo tudoukey/SwipeFlow >/dev/null 2>&1; then
+            gh release upload 'v6.0.0+6001' --repo tudoukey/SwipeFlow --clobber \
+              SwipeFlow-6.0.0-6001-android-arm64-v8a-release.apk \
+              SwipeFlow-6.0.0-6001-android-armeabi-v7a-release.apk \
+              SwipeFlow-6.0.0-6001-android-x86_64-release.apk
+            gh release edit 'v6.0.0+6001' --repo tudoukey/SwipeFlow --prerelease \
+              --title '刷流 v6.0.0（构建 6001 · 测试版）' --notes-file notes.md
+          else
+            gh release create 'v6.0.0+6001' --repo tudoukey/SwipeFlow --prerelease \
+              --title '刷流 v6.0.0（构建 6001 · 测试版）' --notes-file notes.md \
+              SwipeFlow-6.0.0-6001-android-arm64-v8a-release.apk \
+              SwipeFlow-6.0.0-6001-android-armeabi-v7a-release.apk \
+              SwipeFlow-6.0.0-6001-android-x86_64-release.apk
+          fi
+          gh release view 'v6.0.0+6001' --repo tudoukey/SwipeFlow --json assets,url --jq '.url, (.assets[] | "\(.name) \(.size) \(.digest)")'
