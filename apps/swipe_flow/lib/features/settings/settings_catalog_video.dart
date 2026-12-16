@@ -606,7 +606,7 @@ void _addVideoSettings(_Catalog c) {
       valueBelow: true,
       keywords: ['竖屏', 'portrait', '全屏'],
     )
-    // U.2b2 (U.2b c14, X1 A): new, off by default; phones only.
+    // U.2b2 (U.2b c14, X1 A): new, on by default; phones only.
     ..toggle(
       'portrait_swipe',
       'portrait_fullscreen_swipe_switch',

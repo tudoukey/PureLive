@@ -400,8 +400,23 @@ void main() {
       await _close(tester, room);
     });
 
+    testWidgets('c6: the room page itself swipes too, no fullscreen needed', (tester) async {
+      final room = await _pump(
+        tester,
+        arguments: LiveRoomArgs(room: _rooms['6']!, playlist: _rooms.values.toList()),
+      );
+      expect(_key('live-play-swipe-stage'), findsOneWidget, reason: 'on by default in the room page');
+      final center = tester.getCenter(find.byType(RoomPlayer));
+      await tester.timedDragFrom(center, const Offset(0, -320), const Duration(milliseconds: 400));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await _settle(tester);
+      expect(_shown(tester), '7', reason: 'up: the next room');
+      await _close(tester, room);
+    });
+
     testWidgets('c3: off, without a list, or on the sides: no switch and no preview', (tester) async {
-      // The setting off (default).
+      // The setting off.
       var room = await _pump(
         tester,
         arguments: LiveRoomArgs(room: _rooms['6']!, playlist: _rooms.values.toList()),

@@ -253,14 +253,15 @@ abstract final class _PlayerSettings {
     defaultValue: true,
   );
 
-  /// New (docs/A-界面设计/A07-直播间界面/A07.2-竖屏流和竖屏全屏 c14, U.2b2; 3.x has no such setting): in the
-  /// portrait fullscreen an upward swipe in the middle of the picture opens
-  /// the next room of the list the room was opened from, a downward one the
-  /// previous. Off by default.
+  /// New (docs/A-界面设计/A07-直播间界面/A07.2-竖屏流和竖屏全屏 c14, U.2b2; 3.x has no such setting): an
+  /// upward swipe in the middle of the picture opens the next room of the
+  /// list the room was opened from, a downward one the previous, in the
+  /// room page and in fullscreen either way up. On by default; the sides
+  /// keep brightness and volume.
   static const portraitFullscreenSwipeSwitch = BoolSetting(
     'portraitFullscreenSwipeSwitch',
     section: 'player',
-    defaultValue: false,
+    defaultValue: true,
   );
 
   /// Portrait diagnostics overlay.

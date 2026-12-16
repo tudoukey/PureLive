@@ -289,7 +289,7 @@ const Map<String, Object> newInV4 = {
   'floatWindowLandscapeScale': 1.0, // A07.22: 1 = not resized
   'floatWindowPortraitScale': 1.0, // A07.22
   'floatWindowPosition': '', // A07.25 c6
-  'portraitFullscreenSwipeSwitch': false, // A07.2, A07.3
+  'portraitFullscreenSwipeSwitch': true, // A07.2, A07.3
   'livePlayChatCollapsed': false, // A07.5
   'livePlayWideFooter': true, // A07.44: 5.6.3's bar under the picture stays the default
   'livePlayPickersInVideo': false, // A07.46: the pickers stay above the chat by default

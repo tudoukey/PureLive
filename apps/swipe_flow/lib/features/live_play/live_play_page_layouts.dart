@@ -99,6 +99,22 @@ extension _LivePlayPageLayouts on _LivePlayPageState {
     alignment: alignment,
   );
 
+  /// The up/down swipe between the rooms of the list the room came from:
+  /// on by default, phones only, and only with another room to go to. The
+  /// gesture layer keeps the picture's sides for brightness and volume, so
+  /// the middle third switches in the room page and in fullscreen either
+  /// way up.
+  RoomSwipeController? _roomSwipe(_LayoutSettings settings) {
+    final playlist = _playlist;
+    if (!settings.swipe || !_platform.mobile || playlist == null || !playlist.swipeable) return null;
+    return _swipe..neighbours(previous: playlist.neighbour(-1), next: playlist.neighbour(1));
+  }
+
+  /// [player] on the swipe stage when the swipe is on.
+  Widget _withSwipe(Widget player, RoomSwipeController? swipe) => swipe == null
+      ? player
+      : RoomSwipeStage(key: const ValueKey('live-play-swipe-stage'), controller: swipe, child: player);
+
   Widget _buildFullscreen(LiveRoomController controller, _LayoutSettings settings) =>
       _toastsAboveBars(_fullscreen(controller, settings));
 
@@ -122,18 +138,9 @@ extension _LivePlayPageLayouts on _LivePlayPageState {
             );
             final portrait = _portraitStream(settings);
             final upright = arrangement == ControlsArrangement.portraitFullscreen;
-            // U.2b2: the portrait fullscreen swipes through the list the room
-            // came from, with its setting on.
-            final playlist = _playlist;
-            final swipe =
-                upright &&
-                    _display == RoomDisplay.portraitFullscreen &&
-                    settings.swipe &&
-                    _platform.mobile &&
-                    playlist != null &&
-                    playlist.swipeable
-                ? (_swipe..neighbours(previous: playlist.neighbour(-1), next: playlist.neighbour(1)))
-                : null;
+            // U.2b2: fullscreen either way up swipes through the list the
+            // room came from, with its setting on.
+            final swipe = _roomSwipe(settings);
             final player = _player(
               controller,
               settings,
@@ -148,9 +155,7 @@ extension _LivePlayPageLayouts on _LivePlayPageState {
                   : PicturePresentation.plain,
               swipe: swipe,
             );
-            final picture = swipe == null
-                ? player
-                : RoomSwipeStage(key: const ValueKey('live-play-swipe-stage'), controller: swipe, child: player);
+            final picture = _withSwipe(player, swipe);
             // Panels in the portrait fullscreen rise from the bottom (U.2b →
             // U.2f), elsewhere they come in from the right.
             return upright
@@ -317,11 +322,15 @@ extension _LivePlayPageLayouts on _LivePlayPageState {
             SizedBox(
               key: const ValueKey('live-play-video-box'),
               height: height,
-              child: _player(
-                controller,
-                settings,
-                arrangement: ControlsArrangement.inline,
-                pickersInBar: settings.pickersInVideo,
+              child: _withSwipe(
+                _player(
+                  controller,
+                  settings,
+                  arrangement: ControlsArrangement.inline,
+                  pickersInBar: settings.pickersInVideo,
+                  swipe: _roomSwipe(settings),
+                ),
+                _roomSwipe(settings),
               ),
             ),
             Expanded(
@@ -351,13 +360,17 @@ extension _LivePlayPageLayouts on _LivePlayPageState {
         mobile: _platform.mobile,
         onPortraitFullscreen: _platform.mobile ? () => unawaited(_enterPortraitFullscreen()) : null,
         onFullscreen: () => unawaited(_enterFullscreen(landscape: _platform.mobile)),
-        player: (covered) => _player(
-          controller,
-          settings,
-          arrangement: ControlsArrangement.inline,
-          covered: covered,
-          pickersInBar: settings.pickersInVideo,
-          alignment: Alignment.topCenter,
+        player: (covered) => _withSwipe(
+          _player(
+            controller,
+            settings,
+            arrangement: ControlsArrangement.inline,
+            covered: covered,
+            pickersInBar: settings.pickersInVideo,
+            alignment: Alignment.topCenter,
+            swipe: _roomSwipe(settings),
+          ),
+          _roomSwipe(settings),
         ),
         stop: _memory.panelStop,
         onStop: (stop) => _memory.panelStop = stop,
@@ -375,14 +388,18 @@ extension _LivePlayPageLayouts on _LivePlayPageState {
   /// bar. Panels come in from the right as in the wide room.
   Widget _phoneLandscape(LiveRoomController controller, _LayoutSettings settings, {required bool portrait}) {
     final scheme = Theme.of(context).colorScheme;
-    final player = _player(
-      controller,
-      settings,
-      arrangement: ControlsArrangement.inline,
-      presentation: portrait ? PicturePresentation.ambient : PicturePresentation.plain,
-      onTitle: _toggleDetails,
-      pickersInBar: true,
-      replayActionsInBar: true,
+    final player = _withSwipe(
+      _player(
+        controller,
+        settings,
+        arrangement: ControlsArrangement.inline,
+        presentation: portrait ? PicturePresentation.ambient : PicturePresentation.plain,
+        onTitle: _toggleDetails,
+        pickersInBar: true,
+        replayActionsInBar: true,
+        swipe: _roomSwipe(settings),
+      ),
+      _roomSwipe(settings),
     );
     return _withSidePanel(
       controller,
