@@ -1,10 +1,10 @@
 {
-  "version": "6.0.3",
-  "build_number": 6007,
-  "version_num": 600036007,
-  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6007。\n- 抖音/红果沉浸式全屏：隐藏状态栏、导航栏与信息流 UI，只留视频原比例铺满。\n- 全屏单击唤出控制层（退出全屏、暂停），3 秒自动隐藏。\n- 退出全屏或返回键强制竖屏，恢复状态栏。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+  "version": "6.0.4",
+  "build_number": 6008,
+  "version_num": 600046008,
+  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6008。\n- 抖音/红果新增锁屏：锁定后隐藏全部控制层、屏蔽误触，只留小锁解锁。\n- 红果返回选集页、抖音返回退出立即停止播放，绝不后台续播。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
   "prerelease": true,
-  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.3+6007",
+  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.4+6008",
   "android_abis": [
     "arm64-v8a",
     "armeabi-v7a",
@@ -12,12 +12,12 @@
   ],
   "platforms": {
     "android": {
-      "version": "6.0.3",
-      "build_number": 6007,
-      "version_num": 600036007,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6007。\n- 抖音/红果沉浸式全屏：隐藏状态栏、导航栏与信息流 UI，只留视频原比例铺满。\n- 全屏单击唤出控制层（退出全屏、暂停），3 秒自动隐藏。\n- 退出全屏或返回键强制竖屏，恢复状态栏。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+      "version": "6.0.4",
+      "build_number": 6008,
+      "version_num": 600046008,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6008。\n- 抖音/红果新增锁屏：锁定后隐藏全部控制层、屏蔽误触，只留小锁解锁。\n- 红果返回选集页、抖音返回退出立即停止播放，绝不后台续播。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.3+6007",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.4+6008",
       "android_abis": [
         "arm64-v8a",
         "armeabi-v7a",
@@ -25,12 +25,12 @@
       ]
     },
     "windows": {
-      "version": "6.0.3",
-      "build_number": 6007,
-      "version_num": 600036007,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6007。\n- 抖音/红果沉浸式全屏：隐藏状态栏、导航栏与信息流 UI，只留视频原比例铺满。\n- 全屏单击唤出控制层（退出全屏、暂停），3 秒自动隐藏。\n- 退出全屏或返回键强制竖屏，恢复状态栏。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+      "version": "6.0.4",
+      "build_number": 6008,
+      "version_num": 600046008,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6008。\n- 抖音/红果新增锁屏：锁定后隐藏全部控制层、屏蔽误触，只留小锁解锁。\n- 红果返回选集页、抖音返回退出立即停止播放，绝不后台续播。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.3+6007",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.4+6008",
       "windows_msix_available": false
     }
   },
