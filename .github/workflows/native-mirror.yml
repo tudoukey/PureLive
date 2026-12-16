@@ -1,0 +1,56 @@
+# Temporary one-shot mirror of native bundles into this repository's
+# releases, so build-time downloads no longer point at the upstream repo.
+# Deleted in the follow-up commit once the assets exist here.
+name: Native mirror
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - .github/workflows/native-mirror.yml
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    name: Mirror native assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download, verify and re-upload native assets
+        run: |
+          set -euo pipefail
+          mkdir -p mirror && cd mirror
+          cat > manifest.tsv <<'EOF'
+          native-libmpv-0.42.0-ff9.1-rtp-b2	libmpv-android-0.42.0-ffmpeg-9.1-rtp-arm64-v8a.jar	40062022daed98a9c4dc0aa0d78e467f2e659391a235120076fd4be130d83a4f
+          native-libmpv-0.42.0-ff9.1-rtp-b2	libmpv-android-0.42.0-ffmpeg-9.1-rtp-armeabi-v7a.jar	565f3e25d85f7e29c60ab158bc98598080f598053d9ba042da6b414565cdb7cf
+          native-libmpv-0.42.0-ff9.1-rtp-b2	libmpv-android-0.42.0-ffmpeg-9.1-rtp-x86_64.jar	03606ca28bceba1e7563c9fe5f49c578d28f517bc7adb50402a7b92cb1fde72f
+          native-libmpv-0.42.0-ff9.1-linux-b3	libmpv_x86_64.zip	9b5516ca355e3a0f158e38f1c556c15dd2b00ad9e9b7cf7164314635a7257664
+          native-ffmpeg-9.1-b1	bundle-base-shared-lgpl-release.aar	52f144a85542190336ba51484e96bb5f10b16bcc0d31faa6db780f328e95b176
+          native-ffmpeg-9.1-b1	bundle-base-windows-x86_64-shared-lgpl.zip	6c3798970d5af037b92ac51bb1d43ff899074bffe88818090a8bcdd5ff5a5d10
+          native-ffmpeg-9.0.2-b2	bundle-base-shared-lgpl-release.aar	b4809b1b6d5cca73f13c7fe1640642a0dd6507a64e82264d83eeba8992b848b6
+          EOF
+          while IFS=$'\t' read -r tag file sha; do
+            mkdir -p "$tag"
+            curl --fail --location --retry 3 \
+              "https://github.com/wzgrx/PureLive/releases/download/$tag/$file" \
+              -o "$tag/$file"
+            echo "$sha  $tag/$file" | sha256sum --check
+          done < manifest.tsv
+          for tag in $(cut -f1 manifest.tsv | sort -u); do
+            if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release create "$tag" --repo "$GITHUB_REPOSITORY" \
+                --title "$tag" \
+                --notes "Native build bundle mirrored for SwipeFlow builds." \
+                --target "$GITHUB_SHA"
+            fi
+            gh release upload "$tag" "$tag"/* --repo "$GITHUB_REPOSITORY" --clobber
+          done
+          echo "mirrored:"
+          while IFS=$'\t' read -r tag file sha; do
+            echo "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$file"
+          done < manifest.tsv
