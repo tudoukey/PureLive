@@ -115,6 +115,12 @@
       android:exported="false"
       android:foregroundServiceType="dataSync"
       android:stopWithTask="false" />
+    <!-- Update download foreground service: keeps the in-app download
+         alive in the background with a progress notification. -->
+    <service android:name=".UpdateDownloadService"
+      android:exported="false"
+      android:foregroundServiceType="dataSync"
+      android:stopWithTask="false" />
   </application>
   <!-- Televisions (M14.1): the same app installs on Android TV and shows its TV
        interface there. Nothing here is required, so phones are unaffected. The

@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.0%2B6001"><b>下载 v6.0.0（构建 6001 · 测试版）</b></a>
+  <a href="https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.0%2B6002"><b>下载 v6.0.0（构建 6002 · 测试版）</b></a>
   &nbsp;·&nbsp; <a href="https://github.com/tudoukey/SwipeFlow/releases">全部版本</a>
   &nbsp;·&nbsp; <a href="https://github.com/tudoukey/SwipeFlow/issues">反馈</a>
   &nbsp;·&nbsp; <a href="#功能详解">功能</a>
@@ -281,7 +281,7 @@ Release 签名需自备：把 `key.properties` 与 keystore 放在 `apps/swipe_f
 
 ## 下载和安装
 
-前往 [Releases](https://github.com/tudoukey/SwipeFlow/releases) 下载对应平台安装包（当前最新测试版为 **[v6.0.0+6001](https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.0%2B6001)**，均附 `SHA256SUMS.txt` 校验）：
+前往 [Releases](https://github.com/tudoukey/SwipeFlow/releases) 下载对应平台安装包（当前最新测试版为 **[v6.0.0+6002](https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.0%2B6002)**，均附 `SHA256SUMS.txt` 校验）：
 
 | 平台 | 系统要求 | 安装包 |
 |---|---|---|
@@ -359,11 +359,11 @@ docs/                   开发计划、模块记录、界面设计和功能清�
 
 开发计划和进度见 [docs/PLAN.md](docs/PLAN.md)，界面设计见 [docs/specs/UI.md](docs/specs/UI.md)，功能清点见 [docs/inventory/FEATURES.md](docs/inventory/FEATURES.md)。
 
-## 各平台当前状态（v6.0.0+6001 测试版）
+## 各平台当前状态（v6.0.0+6002 测试版）
 
 > 维护重点已收缩为**稳定性与 Bug 修复**，功能与 UI 改动一般一个月以上才评估；详见 [MAINTENANCE.md](MAINTENANCE.md)。
 
-| 客户端 | v6.0.0+6001 状态 | 当前说明 |
+| 客户端 | v6.0.0+6002 状态 | 当前说明 |
 |---|---|---|
 | **Android 手机 / 平板** | 测试版（Android 17 真机实测通过） | 全量 v6.0 UI、4×12 设置、抖音竖屏全屏与小窗已真机验证，3.x/5.x 原地升级无数据丢失 |
 | **Android TV** | 测试版（720p / 1080p 回归通过） | 5% 安全区、380dp 暗色遥控抽屉、6 大类原生 TV 设置、视频/音乐/壁纸模式 |

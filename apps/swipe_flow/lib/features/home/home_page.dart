@@ -132,17 +132,18 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
       if (Platform.isAndroid) unawaited(SystemUiVisibility.restore());
       final launch = ref.read(appServicesProvider).launch;
       if (launch.room case final room?) unawaited(AppNavigator.toLiveRoomDetail(liveRoom: room));
-      if (launch.isPrimary) _updateTimer = Timer(startupUpdateCheckDelay, _checkForUpdate);
+      if (launch.isPrimary) _updateTimer = Timer(startupUpdateCheckDelay, () => _checkForUpdate(startup: true));
     });
   }
 
-  void _checkForUpdate() {
+  void _checkForUpdate({bool startup = false}) {
     if (!mounted) return;
     unawaited(
       checkForUpdateAutomatically(
         context,
         settings: ref.read(appServicesProvider).store.settings,
         feed: ref.read(updateFeedProvider),
+        startup: startup,
       ),
     );
   }

@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.0%2B6001"><b>Download v6.0.0 (Build 6001 · Pre-release)</b></a>
+  <a href="https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.0%2B6002"><b>Download v6.0.0 (Build 6002 · Pre-release)</b></a>
   &nbsp;·&nbsp; <a href="https://github.com/tudoukey/SwipeFlow/releases">All Releases</a>
   &nbsp;·&nbsp; <a href="https://github.com/tudoukey/SwipeFlow/issues">Issues</a>
   &nbsp;·&nbsp; <a href="#features">Features</a>
@@ -255,7 +255,7 @@ The platform without danmaku has no public chat API or requires sign-in or signa
 
 ## Download and install
 
-Download packages from [Releases](https://github.com/tudoukey/SwipeFlow/releases) (latest pre-release: **[v6.0.0+6001](https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.0%2B6001)** with `SHA256SUMS.txt`):
+Download packages from [Releases](https://github.com/tudoukey/SwipeFlow/releases) (latest pre-release: **[v6.0.0+6002](https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.0%2B6002)** with `SHA256SUMS.txt`):
 
 | Platform | Requirement | Package |
 |---|---|---|
@@ -329,9 +329,9 @@ docs/                   Plans, module records, UI design and feature inventory (
 
 Plans and progress: [docs/PLAN.md](docs/PLAN.md); UI design: [docs/specs/UI.md](docs/specs/UI.md); feature inventory: [docs/inventory/FEATURES.md](docs/inventory/FEATURES.md) (all in Chinese).
 
-## Platform status (v6.0.0+6001 Pre-release)
+## Platform status (v6.0.0+6002 Pre-release)
 
-| Client | v6.0.0+6001 Status | Notes |
+| Client | v6.0.0+6002 Status | Notes |
 |---|---|---|
 | **Android Phone / Tablet** | Pre-release (verified on Android 17 hardware) | Full v6.0 UI, 4×12 settings, Douyin Portrait-FS & in-place upgrade verified |
 | **Android TV** | Pre-release (720p / 1080p regression verified) | 5% overscan, 380dp dark remote drawers, 6 native TV settings categories |

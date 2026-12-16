@@ -29,6 +29,19 @@ void main() {
       expect(autoUpdateCheckDue(enabled: true, lastCheckAt: exactly.millisecondsSinceEpoch, now: now), isTrue);
     });
 
+    test('start-up is always due, even right after a check', () {
+      // Regression: a check that found no update used to lock out the
+      // launch after a release published minutes later.
+      final justChecked = now.subtract(const Duration(minutes: 1)).millisecondsSinceEpoch;
+      expect(autoUpdateCheckDue(enabled: true, lastCheckAt: justChecked, now: now), isFalse);
+      expect(autoUpdateCheckDue(enabled: true, lastCheckAt: justChecked, now: now, startup: true), isTrue);
+      expect(autoUpdateCheckDue(enabled: false, lastCheckAt: 0, now: now, startup: true), isFalse);
+    });
+
+    test('the foreground budget is 30 minutes, not hours', () {
+      expect(autoUpdateCheckInterval, const Duration(minutes: 30));
+    });
+
     test('a clock that moved backwards counts as due', () {
       final future = now.add(const Duration(hours: 1));
       expect(autoUpdateCheckDue(enabled: true, lastCheckAt: future.millisecondsSinceEpoch, now: now), isTrue);

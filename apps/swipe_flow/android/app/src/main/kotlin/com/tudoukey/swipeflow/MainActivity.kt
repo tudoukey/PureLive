@@ -261,6 +261,10 @@ class MainActivity : AudioServiceActivity() {
         if (!flutterEngine.plugins.has(RecorderPlugin::class.java)) {
             flutterEngine.plugins.add(RecorderPlugin())
         }
+        // Update download foreground service (progress notification).
+        if (!flutterEngine.plugins.has(UpdateDownloadPlugin::class.java)) {
+            flutterEngine.plugins.add(UpdateDownloadPlugin())
+        }
         // Installing update packages and the local-network permission (M12.4).
         if (!flutterEngine.plugins.has(SystemAccessPlugin::class.java)) {
             flutterEngine.plugins.add(SystemAccessPlugin())

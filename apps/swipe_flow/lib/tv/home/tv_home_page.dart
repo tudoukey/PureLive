@@ -302,7 +302,7 @@ class _TvHomePageState extends ConsumerState<TvHomePage> with WidgetsBindingObse
     }
     final launch = services.launch;
     if (launch.room case final room?) unawaited(openTvRoom(room));
-    if (launch.isPrimary) _updateTimer = Timer(startupUpdateCheckDelay, _checkForUpdate);
+    if (launch.isPrimary) _updateTimer = Timer(startupUpdateCheckDelay, () => _checkForUpdate(startup: true));
   }
 
   /// Android's Back (key or gesture) on the TV (K90, 2026-10-15): the root
@@ -332,13 +332,14 @@ class _TvHomePageState extends ConsumerState<TvHomePage> with WidgetsBindingObse
     super.dispose();
   }
 
-  void _checkForUpdate() {
+  void _checkForUpdate({bool startup = false}) {
     if (!mounted) return;
     unawaited(
       checkForUpdateAutomatically(
         context,
         settings: ref.read(appServicesProvider).store.settings,
         feed: ref.read(updateFeedProvider),
+        startup: startup,
       ),
     );
   }
@@ -350,6 +351,9 @@ class _TvHomePageState extends ConsumerState<TvHomePage> with WidgetsBindingObse
       return;
     }
     if (state != AppLifecycleState.resumed) return;
+    // Back in the foreground: the automatic update check, rate-limited
+    // inside (the switch off means nothing is fetched).
+    _checkForUpdate();
     final away = _backgroundedAt;
     _backgroundedAt = null;
     if (away == null || DateTime.now().difference(away) < HomeSignals.resumeRefreshAfter) return;

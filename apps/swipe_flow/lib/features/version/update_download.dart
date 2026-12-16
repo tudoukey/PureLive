@@ -269,7 +269,23 @@ class UpdateDownloadDialog extends ConsumerStatefulWidget {
 
 typedef _Progress = ({int received, int? total});
 
-class _UpdateDownloadDialogState extends ConsumerState<UpdateDownloadDialog> {
+const MethodChannel _downloadChannel = MethodChannel('swipe_flow/update_download');
+
+/// Android foreground service for the update download: keeps the process
+/// (and the connection) alive in the background and shows progress in the
+/// notification shade. Best effort: failures never break the download,
+/// which stays resumable from its .part file either way.
+Future<void> _downloadKeepAlive(String method, {String? title, int? percent}) async {
+  if (!Platform.isAndroid) return;
+  try {
+    await _downloadChannel.invokeMethod<void>(method, {'title': ?title, 'percent': ?percent});
+  } on Object {
+    // No service (tests, restrictions): the download itself continues.
+  }
+}
+
+
+class _UpdateDownloadDialogState extends ConsumerState<UpdateDownloadDialog> with WidgetsBindingObserver {
   UpdateDownloadPhase _phase = UpdateDownloadPhase.downloading;
   CancelToken _cancel = CancelToken();
   final ValueNotifier<_Progress> _progress = ValueNotifier((received: 0, total: null));
@@ -278,20 +294,41 @@ class _UpdateDownloadDialogState extends ConsumerState<UpdateDownloadDialog> {
   bool _messageIsError = false;
   bool _opening = false;
   bool _openFailed = false;
+  int _autoRetries = 0;
+  int _notifiedPercent = -1;
+  Timer? _retryTimer;
+
+  /// Automatic retries after a network failure (the .part file resumes,
+  /// so a retry never restarts from zero).
+  static const int _maxAutoRetries = 5;
 
   late final String _name = safeDownloadFileName(widget.file.url, suggested: widget.file.name);
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     unawaited(_start());
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _retryTimer?.cancel();
+    unawaited(_downloadKeepAlive('stop'));
     _cancel.cancel();
     _progress.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Back in the foreground after a failure: resume automatically
+    // instead of waiting for a manual retry tap.
+    if (state == AppLifecycleState.resumed && _phase == UpdateDownloadPhase.failed && _canVerify) {
+      _autoRetries = 0;
+      unawaited(_start());
+    }
   }
 
   bool get _canVerify =>
@@ -327,6 +364,8 @@ class _UpdateDownloadDialogState extends ConsumerState<UpdateDownloadDialog> {
       _file = null;
     });
     final cancel = _cancel;
+    _notifiedPercent = -1;
+    unawaited(_downloadKeepAlive('start', title: _title(), percent: -1));
     try {
       final folder = await tools.folder();
       if (!await canWriteDirectory(folder)) {
@@ -359,9 +398,17 @@ class _UpdateDownloadDialogState extends ConsumerState<UpdateDownloadDialog> {
         cancel: cancel,
         onProgress: (received, total) {
           if (mounted) _progress.value = (received: received, total: total);
+          if (total != null && total > 0) {
+            final percent = (received * 100 ~/ total).clamp(0, 100);
+            if (percent != _notifiedPercent) {
+              _notifiedPercent = percent;
+              unawaited(_downloadKeepAlive('progress', title: _title(), percent: percent));
+            }
+          }
         },
       );
       if (!mounted || cancel.isCancelled) return;
+      unawaited(_downloadKeepAlive('stop'));
       setState(() {
         _phase = UpdateDownloadPhase.done;
         _file = done;
@@ -370,14 +417,37 @@ class _UpdateDownloadDialogState extends ConsumerState<UpdateDownloadDialog> {
       });
     } on DownloadException catch (error) {
       if (error.reason == DownloadFailure.cancelled) return;
+      if (error.reason == DownloadFailure.network && _scheduleAutoRetry()) return;
+      unawaited(_downloadKeepAlive('stop'));
       _fail(switch (error.reason) {
         DownloadFailure.disk => i18n('download_directory_permission_hint'),
         DownloadFailure.integrity => i18n('update_download_integrity_failed'),
         _ => i18n('update_download_failed_resume'),
       });
     } on Object {
+      if (_scheduleAutoRetry()) return;
+      unawaited(_downloadKeepAlive('stop'));
       _fail(i18n('update_download_failed_resume'));
     }
+  }
+
+  /// Retries a network failure with backoff, resuming from the .part
+  /// file; the foreground service stays up between attempts. False when
+  /// the automatic retries are used up (manual retry remains).
+  bool _scheduleAutoRetry() {
+    if (!mounted || _cancel.isCancelled || _autoRetries >= _maxAutoRetries) return false;
+    _autoRetries++;
+    final delay = Duration(seconds: 2 << (_autoRetries - 1).clamp(0, 4));
+    setState(() {
+      _phase = UpdateDownloadPhase.downloading;
+      _message = i18n('update_download_failed_resume');
+      _messageIsError = false;
+    });
+    _retryTimer?.cancel();
+    _retryTimer = Timer(delay, () {
+      if (mounted && !_cancel.isCancelled) unawaited(_start());
+    });
+    return true;
   }
 
   void _fail(String message) {
@@ -471,6 +541,8 @@ class _UpdateDownloadDialogState extends ConsumerState<UpdateDownloadDialog> {
 
   /// Stops the download (what arrived stays for a later resume) and closes.
   void _cancelDownload() {
+    _retryTimer?.cancel();
+    unawaited(_downloadKeepAlive('stop'));
     _cancel.cancel();
     Navigator.of(context).pop();
     AppNavigator.toast(i18n('update_download_paused'));
@@ -647,7 +719,10 @@ class _UpdateDownloadDialogState extends ConsumerState<UpdateDownloadDialog> {
             FilledButton.icon(
               key: const ValueKey('update-download-retry'),
               autofocus: directional,
-              onPressed: () => unawaited(_start()),
+              onPressed: () {
+                _autoRetries = 0;
+                unawaited(_start());
+              },
               icon: const Icon(AppIcons.retry, size: 18),
               label: Text(i18n('retry')),
             ),

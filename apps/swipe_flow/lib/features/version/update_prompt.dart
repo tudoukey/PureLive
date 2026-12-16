@@ -20,42 +20,74 @@ import 'package:swipe_flow/shared/version/update_feed.dart';
 /// `HomePage.updateCheckDelay`).
 const Duration startupUpdateCheckDelay = Duration(seconds: 2);
 
-/// The automatic check runs at most this often (start-up and returning to
-/// the foreground share the budget, [Settings.lastAutoUpdateCheckAt]).
-const Duration autoUpdateCheckInterval = Duration(hours: 6);
+/// Returning to the foreground re-checks at most this often
+/// ([Settings.lastAutoUpdateCheckAt]). Start-up always checks: a release
+/// published minutes after the previous launch must still prompt, so the
+/// budget only throttles foreground returns, never a fresh launch.
+const Duration autoUpdateCheckInterval = Duration(minutes: 30);
 
 /// Whether the automatic update check may run now: the switch is on and
-/// the last automatic check is at least [autoUpdateCheckInterval] ago
-/// (never, or a clock that moved backwards, counts as due).
-bool autoUpdateCheckDue({required bool enabled, required int lastCheckAt, required DateTime now}) {
+/// either this is start-up ([startup], always due) or the last automatic
+/// check is at least [autoUpdateCheckInterval] ago (never, or a clock
+/// that moved backwards, counts as due).
+bool autoUpdateCheckDue({
+  required bool enabled,
+  required int lastCheckAt,
+  required DateTime now,
+  bool startup = false,
+}) {
   if (!enabled) return false;
-  if (lastCheckAt <= 0) return true;
+  if (startup || lastCheckAt <= 0) return true;
   final elapsed = now.millisecondsSinceEpoch - lastCheckAt;
   return elapsed < 0 || elapsed >= autoUpdateCheckInterval.inMilliseconds;
 }
 
+/// How one automatic update check ended.
+enum AutoUpdateCheckOutcome {
+  /// The switch is off or the foreground budget has not elapsed.
+  skipped,
+
+  /// The feed could not be read fresh; the next foreground return after
+  /// [autoUpdateCheckInterval] (or the next launch) retries.
+  failed,
+
+  /// No installable update the user wants (none newer, or skipped).
+  noUpdate,
+
+  /// A newer version was offered in [NewVersionDialog]. Dismissing it
+  /// without "不再提醒这个版本" prompts again on the next launch.
+  updateShown,
+}
+
 /// The automatic update check: [checkForUpdateOnStartup] behind the
-/// switch and the rate limit. Home calls it after start-up and whenever
-/// the app returns to the foreground; the manual check on the version
-/// page is not rate-limited.
-Future<void> checkForUpdateAutomatically(
+/// switch and the foreground budget. Home calls it after start-up
+/// ([startup] true, always due) and whenever the app returns to the
+/// foreground; the manual check on the version page is not rate-limited.
+/// The budget timestamp is recorded when the check finishes, whatever
+/// the outcome, so a failed or empty check never locks out a launch.
+Future<AutoUpdateCheckOutcome> checkForUpdateAutomatically(
   BuildContext context, {
   required SettingsStore settings,
   required UpdateFeed feed,
   AppPrompts? prompts,
   DateTime Function()? now,
+  bool startup = false,
 }) async {
-  final at = (now ?? DateTime.now)();
+  final clock = now ?? DateTime.now;
   if (!autoUpdateCheckDue(
     enabled: settings.get(Settings.enableAutoCheckUpdate),
     lastCheckAt: settings.get(Settings.lastAutoUpdateCheckAt),
-    now: at,
+    now: clock(),
+    startup: startup,
   )) {
-    return;
+    return AutoUpdateCheckOutcome.skipped;
   }
-  await settings.set(Settings.lastAutoUpdateCheckAt, at.millisecondsSinceEpoch);
-  if (!context.mounted) return;
-  await checkForUpdateOnStartup(context, settings: settings, feed: feed, prompts: prompts);
+  if (!context.mounted) return AutoUpdateCheckOutcome.failed;
+  try {
+    return await checkForUpdateOnStartup(context, settings: settings, feed: feed, prompts: prompts);
+  } finally {
+    await settings.set(Settings.lastAutoUpdateCheckAt, clock().millisecondsSinceEpoch);
+  }
 }
 
 /// The start-up update check (3.x `HomePage._checkForStartupUpdate`): when
@@ -71,29 +103,33 @@ Future<void> checkForUpdateAutomatically(
 /// Home calls it once after its first frame (after
 /// [startupUpdateCheckDelay]); 3.x fetched the files even with the setting
 /// off, here nothing is fetched then.
-Future<void> checkForUpdateOnStartup(
+Future<AutoUpdateCheckOutcome> checkForUpdateOnStartup(
   BuildContext context, {
   required SettingsStore settings,
   required UpdateFeed feed,
   AppPrompts? prompts,
 }) async {
-  if (!settings.get(Settings.enableAutoCheckUpdate)) return;
+  if (!settings.get(Settings.enableAutoCheckUpdate)) return AutoUpdateCheckOutcome.skipped;
   try {
     final snapshot = await feed.check();
-    if (snapshot == null || !context.mounted || !_sourceCurrent(settings, feed)) return;
+    if (snapshot == null || !context.mounted || !_sourceCurrent(settings, feed)) {
+      return AutoUpdateCheckOutcome.failed;
+    }
     final info = snapshot.info;
     // The about page shows "新版本 v…" from this (U.12b c3), also when the
     // version was skipped.
     noteCheckedUpdate(info);
-    if (snapshot.lastKnown || !info.isInstallableUpdate || !_wanted(settings, info)) return;
+    if (snapshot.lastKnown) return AutoUpdateCheckOutcome.failed;
+    if (!info.isInstallableUpdate || !_wanted(settings, info)) return AutoUpdateCheckOutcome.noUpdate;
     // Only this device's package (U.12b "本机") can be offered directly.
     // Missing native assets open the version page instead of another ABI.
     final packages = platformPackages(feed.platform, info, snapshot.files);
     final native = ProviderScope.containerOf(context, listen: false).read(nativePackageTitleProvider);
     // Missing this device's ABI is not permission to install another one.
     final package = packages.where((entry) => entry.$1 == native).firstOrNull?.$2;
-    if (!context.mounted) return;
+    if (!context.mounted) return AutoUpdateCheckOutcome.failed;
     final route = ModalRoute.of(context);
+    var shown = false;
     await (prompts ?? AppPrompts.instance).show<void>(
       AppPromptKind.update,
       ready: () => context.mounted && (route?.isCurrent ?? true),
@@ -107,6 +143,7 @@ Future<void> checkForUpdateOnStartup(
         }
         final newer = foundUpdate.value;
         if (newer != null && newer.newerThan(info.version, info.buildNumber)) return;
+        shown = true;
         await showAppDialog<void>(
           context: context,
           builder: (_) => NewVersionDialog(
@@ -120,8 +157,10 @@ Future<void> checkForUpdateOnStartup(
         );
       },
     );
+    return shown ? AutoUpdateCheckOutcome.updateShown : AutoUpdateCheckOutcome.noUpdate;
   } on Object catch (error, stack) {
     log('Start-up update check skipped', name: 'Update', error: error, stackTrace: stack);
+    return AutoUpdateCheckOutcome.failed;
   }
 }
 
