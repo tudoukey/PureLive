@@ -31,9 +31,33 @@ class HongguoPlayerPage extends ConsumerStatefulWidget {
   ConsumerState<HongguoPlayerPage> createState() => _HongguoPlayerPageState();
 }
 
+/// Where a vertical swipe ending on fractional [page] at [velocity]
+/// (upwards negative) lands among [count] episodes: a fling or passing
+/// halfway moves one episode, otherwise it settles back.
+int hongguoSwipeTarget({required double page, required double velocity, required int count}) {
+  if (count <= 0) return 0;
+  final base = page.round();
+  final target = velocity <= -400
+      ? base + (page > base - 0.5 ? 1 : 0)
+      : velocity >= 400
+      ? base - (page < base + 0.5 ? 1 : 0)
+      : base;
+  return target.clamp(0, count - 1);
+}
+
 class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
   late final PageController _pages = PageController(initialPage: widget.startPosition);
   late int _position = widget.startPosition;
+
+  void _go(int target) {
+    final count = widget.detail.episodes.length;
+    if (count == 0) return;
+    _pages.animateToPage(
+      target.clamp(0, count - 1),
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+    );
+  }
 
   @override
   void dispose() {
@@ -48,9 +72,32 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
       backgroundColor: OnVideoColors.ground,
       body: Stack(
         children: [
-          PageView.builder(
-            controller: _pages,
-            scrollDirection: Axis.vertical,
+          // Explicit vertical-drag layer driving the PageController: the
+          // video texture and overlay text must never swallow the swipe,
+          // so the drag is recognised here and the page follows the finger.
+          GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onVerticalDragUpdate: (details) {
+              if (!_pages.hasClients) return;
+              final position = _pages.position;
+              position.jumpTo(
+                (position.pixels - details.delta.dy).clamp(position.minScrollExtent, position.maxScrollExtent),
+              );
+            },
+            onVerticalDragEnd: (details) {
+              if (!_pages.hasClients) return;
+              _go(
+                hongguoSwipeTarget(
+                  page: _pages.page ?? _position.toDouble(),
+                  velocity: details.primaryVelocity ?? 0,
+                  count: episodes.length,
+                ),
+              );
+            },
+            child: PageView.builder(
+              controller: _pages,
+              physics: const NeverScrollableScrollPhysics(),
+              scrollDirection: Axis.vertical,
             itemCount: episodes.length,
             onPageChanged: (index) => setState(() => _position = index),
             itemBuilder: (context, index) => _EpisodeView(
@@ -58,6 +105,25 @@ class _HongguoPlayerPageState extends ConsumerState<HongguoPlayerPage> {
               detail: widget.detail,
               position: index,
               active: index == _position,
+            ),
+            ),
+          ),
+          Positioned(
+            right: 8,
+            top: MediaQuery.sizeOf(context).height * 0.38,
+            child: Column(
+              children: [
+                IconButton(
+                  icon: const Icon(AppIcons.foldUp, color: OnVideoColors.foreground),
+                  tooltip: i18n('hongguo_prev_episode'),
+                  onPressed: _position > 0 ? () => _go(_position - 1) : null,
+                ),
+                IconButton(
+                  icon: const Icon(AppIcons.dropDown, color: OnVideoColors.foreground),
+                  tooltip: i18n('hongguo_next_episode'),
+                  onPressed: _position < episodes.length - 1 ? () => _go(_position + 1) : null,
+                ),
+              ],
             ),
           ),
           SafeArea(
