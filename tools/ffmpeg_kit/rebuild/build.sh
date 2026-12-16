@@ -65,7 +65,7 @@ fi
 baseline="$work/ffmpeg-kit-api-0.11.2.aar"
 if [[ " ${targets[*]} " == *" android "* ]]; then
   [[ -f "$baseline" ]] || curl --fail --location --retry 3 \
-    https://github.com/wzgrx/PureLive/releases/download/native-ffmpeg-9.0.2-b2/bundle-base-shared-lgpl-release.aar -o "$baseline"
+    https://github.com/tudoukey/SwipeFlow/releases/download/native-ffmpeg-9.0.2-b2/bundle-base-shared-lgpl-release.aar -o "$baseline"
   echo "b4809b1b6d5cca73f13c7fe1640642a0dd6507a64e82264d83eeba8992b848b6  $baseline" | sha256sum --check
 else
   # The unused read-only mount still needs an existing file.
