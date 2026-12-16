@@ -29,8 +29,8 @@ body:
     id: version
     attributes:
       label: 应用完整版本（必填，仅受理 6.0+ 最新版）
-      description: 在「设置 → 关于与更新」里查看完整版本号与构建号，例如 `6.0.0（6000）`。
-      placeholder: 6.0.0（6000）
+      description: 在「设置 → 关于与更新」里查看完整版本号与构建号，例如 `6.0.0（6001）`。
+      placeholder: 6.0.0（6001）
     validations:
       required: true
   - type: dropdown
@@ -53,7 +53,7 @@ body:
     attributes:
       label: 安装包文件名
       description: 下载的是发布页上哪个文件；自行构建请写明 commit。
-      placeholder: SwipeFlow-6.0.0-6000-debug-signed-android-arm64-v8a-release.apk
+      placeholder: SwipeFlow-6.0.0-6001-debug-signed-android-arm64-v8a-release.apk
     validations:
       required: true
   - type: input
