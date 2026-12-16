@@ -12,12 +12,28 @@
     "changelog": "# 刷流 SwipeFlow 6.0.0（构建 6000 · 测试版）\n\n- 刷流（SwipeFlow）测试版，基于上游 v6.0.0+6000。\n- 应用名刷流 / SwipeFlow，包名 com.tudoukey.swipeflow，应用内更新源指向 tudoukey/SwipeFlow。\n- debug 签名，仅供测试。\n",
     "files": [
       {
-        "name": "SwipeFlow-6.0.0-arm64.apk",
+        "name": "SwipeFlow-6.0.0-6000-android-arm64-v8a-release.apk",
         "size": "127.31mb",
         "downloads": 0,
-        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.0.0+6000/SwipeFlow-6.0.0-arm64.apk",
-        "size_bytes": 133494872,
-        "sha256": "f1e86c57d506469082782e4c77ceb9659b3dbbb6732f0823b736125b7dbf0043"
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.0.0+6000/SwipeFlow-6.0.0-6000-android-arm64-v8a-release.apk",
+        "size_bytes": 133496448,
+        "sha256": "dccb9a81cd47a22366cebb4431f991e3d5409ec55da459c156c12dde0b3ac915"
+      },
+      {
+        "name": "SwipeFlow-6.0.0-6000-android-armeabi-v7a-release.apk",
+        "size": "96.82mb",
+        "downloads": 0,
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.0.0+6000/SwipeFlow-6.0.0-6000-android-armeabi-v7a-release.apk",
+        "size_bytes": 101524828,
+        "sha256": "98ca42e00840a511d6225129341b288fc7462ff2f9a3a424fe786289d9300ca5"
+      },
+      {
+        "name": "SwipeFlow-6.0.0-6000-android-x86_64-release.apk",
+        "size": "128.12mb",
+        "downloads": 0,
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.0.0+6000/SwipeFlow-6.0.0-6000-android-x86_64-release.apk",
+        "size_bytes": 134343352,
+        "sha256": "610b7ccae6c4c34003536002b1f3a54d2c01ae34096e19de37b0918cfef0ea26"
       }
     ]
   }
