@@ -1,0 +1,55 @@
+name: Publish test release
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - .github/workflows/publish-test-release.yml
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish Android 86 packages as v6.0.5+6009 test prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 49863810490 --repo tudoukey/SwipeFlow --name SwipeFlow-6.0.5-6009-android-apk --dir pkg
+          ls -l pkg
+          mv pkg/app-arm64-v8a-release.apk SwipeFlow-6.0.5-6009-android-arm64-v8a-release.apk
+          mv pkg/app-armeabi-v7a-release.apk SwipeFlow-6.0.5-6009-android-armeabi-v7a-release.apk
+          mv pkg/app-x86_64-release.apk SwipeFlow-6.0.5-6009-android-x86_64-release.apk
+          sha256sum SwipeFlow-6.0.5-6009-android-*-release.apk
+          stat -c '%n %s' SwipeFlow-6.0.5-6009-android-*-release.apk
+          cat > notes.md <<'NOTES'
+          刷流 SwipeFlow v6.0.5（构建 6009 · 测试版）
+
+          - 对应 Android #85 构建，提交 70b27b6。
+          - 抖音/红果新增可拖动进度条：底部显示播放与缓冲进度，拖动/点按跳转，拖动时显示当前/总时长；全屏控制层可用，锁屏隐藏。
+          - 红果打开即刷：直接整屏上下刷播放（优先续播上次的剧），选集与发现入口在覆盖层。
+          - 自动更新弹窗修复：不再等回到首页，查到新版直接在当前页面弹窗；更新源增加 api.github.com 官方备用来源，失败不锁死下次仍查。
+          - 提供 arm64-v8a、armeabi-v7a、x86_64 三个 Android 包。
+          - 固定测试签名，仅供测试，可直接覆盖升级。
+          NOTES
+          if gh release view 'v6.0.5+6009' --repo tudoukey/SwipeFlow >/dev/null 2>&1; then
+            gh release upload 'v6.0.5+6009' --repo tudoukey/SwipeFlow --clobber \
+              SwipeFlow-6.0.5-6009-android-arm64-v8a-release.apk \
+              SwipeFlow-6.0.5-6009-android-armeabi-v7a-release.apk \
+              SwipeFlow-6.0.5-6009-android-x86_64-release.apk
+            gh release edit 'v6.0.5+6009' --repo tudoukey/SwipeFlow --prerelease \
+              --title '刷流 v6.0.5（构建 6009 · 测试版）' --notes-file notes.md
+          else
+            gh release create 'v6.0.5+6009' --repo tudoukey/SwipeFlow --prerelease \
+              --title '刷流 v6.0.5（构建 6009 · 测试版）' --notes-file notes.md \
+              SwipeFlow-6.0.5-6009-android-arm64-v8a-release.apk \
+              SwipeFlow-6.0.5-6009-android-armeabi-v7a-release.apk \
+              SwipeFlow-6.0.5-6009-android-x86_64-release.apk
+          fi
+          gh release delete 'v6.0.4+6008' --repo tudoukey/SwipeFlow --yes --cleanup-tag || true
+          gh release view 'v6.0.5+6009' --repo tudoukey/SwipeFlow --json assets,url --jq '.url, (.assets[] | "\(.name) \(.size) \(.digest)")'
