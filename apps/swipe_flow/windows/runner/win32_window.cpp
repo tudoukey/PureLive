@@ -200,7 +200,7 @@ Win32Window::MessageHandler(HWND hwnd,
     case WM_DESTROY:
       // The main window's mark for a second launch (main.cpp); a window
       // removes its properties before it goes.
-      ::RemovePropW(hwnd, L"PureLive.PrimaryWindow");
+      ::RemovePropW(hwnd, L"SwipeFlow.PrimaryWindow");
       window_handle_ = nullptr;
       Destroy();
       if (quit_on_close_) {

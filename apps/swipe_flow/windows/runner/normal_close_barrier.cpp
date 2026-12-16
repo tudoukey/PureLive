@@ -8,7 +8,7 @@ NormalCloseBarrier::NormalCloseBarrier(HWND window, Requested requested, Destroy
       destroy_(std::move(destroy)) {}
 NormalCloseBarrier::~NormalCloseBarrier() { Invalidate(); }
 UINT NormalCloseBarrier::ApprovedMessage() {
-  static const UINT value = RegisterWindowMessageW(L"PureLive.NormalClose.Approved.v1");
+  static const UINT value = RegisterWindowMessageW(L"SwipeFlow.NormalClose.Approved.v1");
   return value;
 }
 bool NormalCloseBarrier::OnThread() const { return thread_ == GetCurrentThreadId(); }

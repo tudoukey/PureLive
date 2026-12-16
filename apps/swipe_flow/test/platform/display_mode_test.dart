@@ -135,7 +135,7 @@ void main() {
         expect(text, isNot(contains('setRequestedFrameRate')), reason: file.path);
         expect(text, isNot(contains('setFrameRateCategory')), reason: file.path);
       }
-      final activity = File('android/app/src/main/kotlin/com/mystyle/swipeflow/MainActivity.kt').readAsStringSync();
+      final activity = File('android/app/src/main/kotlin/com/tudoukey/swipeflow/MainActivity.kt').readAsStringSync();
       expect(activity, contains('Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE'));
       expect(activity, contains('Surface.FRAME_RATE_COMPATIBILITY_AT_LEAST'));
     });

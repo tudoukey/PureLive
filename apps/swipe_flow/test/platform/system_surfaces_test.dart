@@ -365,7 +365,7 @@ void main() {
 
     test('the native side opens the room like a shortcut, one notification per room, on its own channel', () {
       // LiveAlerts.kt is not compiled by the tests; these pin what O01.1 relies on.
-      final kotlin = File('android/app/src/main/kotlin/com/mystyle/swipeflow/LiveAlerts.kt').readAsStringSync();
+      final kotlin = File('android/app/src/main/kotlin/com/tudoukey/swipeflow/LiveAlerts.kt').readAsStringSync();
       expect(kotlin, contains('.setAction(ShareIntakePlugin.ACTION_OPEN)'));
       for (final extra in ['"platform"', '"roomId"', '"title"', '"nick"']) {
         expect(kotlin, contains('.putExtra($extra'), reason: extra);
@@ -373,7 +373,7 @@ void main() {
       expect(kotlin, contains(r'"live_alert:$key"'));
       expect(kotlin, contains('NotificationManager.IMPORTANCE_DEFAULT'));
       expect(kotlin, contains('0x20000000 + (key.hashCode() and 0x0FFFFFFF)'));
-      final plugins = File('android/app/src/main/kotlin/com/mystyle/swipeflow/AppChannelsPlugin.kt')
+      final plugins = File('android/app/src/main/kotlin/com/tudoukey/swipeflow/AppChannelsPlugin.kt')
           .readAsStringSync();
       expect(plugins, contains('channel(messenger, "swipe_flow/live_alerts")'));
       expect(plugins, contains('LiveAlerts.post(context, call.arguments)'));

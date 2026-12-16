@@ -39,7 +39,7 @@ BOOL CALLBACK AskWindowToExit(HWND window, LPARAM parameter) {
 
 UINT UninstallShutdownMessage() {
   static const UINT message =
-      ::RegisterWindowMessageW(L"PureLive.UninstallShutdown.v1");
+      ::RegisterWindowMessageW(L"SwipeFlow.UninstallShutdown.v1");
   return message;
 }
 

@@ -544,7 +544,7 @@ class RemoteSyncService extends ChangeNotifier {
     await _startMdns();
   }
 
-  /// 3.x's mDNS announce and discovery (its service name `PureLive-<last 6
+  /// mDNS announce and discovery (service name `SwipeFlow-<last 6
   /// of the id>` and TXT record).
   Future<void> _startMdns() async {
     if (_disposed || !running || _mdnsRunning) return;
@@ -553,8 +553,7 @@ class RemoteSyncService extends ChangeNotifier {
     final id = deviceId;
     try {
       await _mdns.start(
-        // 3.x's announce name shape, kept so 3.x devices list us as before.
-        name: 'PureLive-${id.length > 6 ? id.substring(id.length - 6) : id}',
+        name: 'SwipeFlow-${id.length > 6 ? id.substring(id.length - 6) : id}',
         port: port,
         attributes: {
           'id': id,

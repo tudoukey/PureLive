@@ -11,10 +11,9 @@
 
 namespace {
 
-// Pre-rename mutex/property/message names are kept verbatim so an old
-// and a new build still see each other as the same single instance.
+// Single-instance mutex/property/message names.
 constexpr wchar_t kPrimaryInstanceMutex[] =
-    L"Local\\PureLive_Primary_Instance_v1";
+    L"Local\\SwipeFlow_Primary_Instance_v1";
 
 // Native title shown by the taskbar, Alt+Tab and Task Manager (the Chinese app name);
 // the in-app title bar is drawn by Flutter. Escaped to keep the source ASCII.
@@ -26,7 +25,7 @@ constexpr wchar_t kWindowTitle[] = L"刷流";
 constexpr wchar_t kWindowClass[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
 
 // Set on the main window only; extra windows share the class and title.
-constexpr wchar_t kPrimaryWindowProperty[] = L"PureLive.PrimaryWindow";
+constexpr wchar_t kPrimaryWindowProperty[] = L"SwipeFlow.PrimaryWindow";
 
 BOOL CALLBACK FindPrimaryWindow(HWND window, LPARAM found) {
   wchar_t class_name[64] = {};
@@ -103,7 +102,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
       InstanceIdFromArguments(command_line_arguments);
   const std::wstring mutex_name =
       instance_id.empty() ? std::wstring(kPrimaryInstanceMutex)
-                          : L"Local\\PureLive_Instance_" + instance_id;
+                          : L"Local\\SwipeFlow_Instance_" + instance_id;
   HANDLE instance_mutex = ::CreateMutexW(nullptr, TRUE, mutex_name.c_str());
   if (instance_mutex != nullptr && ::GetLastError() == ERROR_ALREADY_EXISTS) {
     if (instance_id.empty()) {
