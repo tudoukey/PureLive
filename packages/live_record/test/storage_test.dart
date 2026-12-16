@@ -27,8 +27,8 @@ void main() {
       expect(File(p.join(directory.path, RecordStorage.ownershipMarkerName)).existsSync(), isTrue);
     });
 
-    test('a pre-rename PureLiveRecords folder is migrated, recordings kept', () async {
-      // Legacy name/marker literals: existing users' folders on disk.
+    test('a pre-rename PureLiveRecords folder is left alone, not migrated', () async {
+      // Legacy name/marker literals: the old folder is no longer recognised.
       final legacy = Directory(p.join(parent.path, 'PureLiveRecords'));
       await legacy.create(recursive: true);
       await File(p.join(legacy.path, '.pure_live_recording_root')).writeAsString('legacy\n');
@@ -36,42 +36,28 @@ void main() {
 
       final directory = await storage(parent.path).recordDirectory();
       expect(p.basename(directory.path), 'SwipeFlowRecords');
-      expect(File(p.join(directory.path, 'room.mp4')).readAsStringSync(), 'video');
-      expect(legacy.existsSync(), isFalse);
+      expect(File(p.join(directory.path, 'room.mp4')).existsSync(), isFalse);
+      expect(File(p.join(legacy.path, 'room.mp4')).readAsStringSync(), 'video');
       expect(File(p.join(directory.path, RecordStorage.ownershipMarkerName)).existsSync(), isTrue);
     });
 
-    test('pointing at the legacy folder itself migrates it too', () async {
+    test('pointing at the legacy folder itself treats it as a plain parent', () async {
       final legacy = Directory(p.join(parent.path, 'PureLiveRecords'));
       await legacy.create(recursive: true);
       await File(p.join(legacy.path, '.pure_live_recording_root')).writeAsString('legacy\n');
 
       final directory = await storage(legacy.path).recordDirectory();
-      expect(p.basename(directory.path), 'SwipeFlowRecords');
-      expect(legacy.existsSync(), isFalse);
+      expect(directory.path, p.join(legacy.path, 'SwipeFlowRecords'));
+      expect(legacy.existsSync(), isTrue);
     });
 
-    test('when both folders exist the new one wins and legacy is left alone', () async {
-      final legacy = Directory(p.join(parent.path, 'PureLiveRecords'));
-      await legacy.create(recursive: true);
-      await File(p.join(legacy.path, '.pure_live_recording_root')).writeAsString('legacy\n');
-      await File(p.join(legacy.path, 'old.mp4')).writeAsString('old');
+    test('the legacy marker alone does not prove ownership of SwipeFlowRecords', () async {
       final current = Directory(p.join(parent.path, 'SwipeFlowRecords'));
       await current.create(recursive: true);
+      await File(p.join(current.path, '.pure_live_recording_root')).writeAsString('legacy\n');
 
-      final directory = await storage(parent.path).recordDirectory();
-      expect(directory.path, current.path);
-      expect(File(p.join(legacy.path, 'old.mp4')).existsSync(), isTrue);
-    });
-
-    test('an unmarked legacy-named folder is not adopted or moved', () async {
-      final legacy = Directory(p.join(parent.path, 'PureLiveRecords'));
-      await legacy.create(recursive: true);
-      await File(p.join(legacy.path, 'someone-elses.mp4')).writeAsString('keep');
-
-      final directory = await storage(parent.path).recordDirectory();
-      expect(p.basename(directory.path), 'SwipeFlowRecords');
-      expect(File(p.join(legacy.path, 'someone-elses.mp4')).existsSync(), isTrue);
+      final directory = await storage(current.path).recordDirectory();
+      expect(directory.path, p.join(current.path, 'SwipeFlowRecords'));
     });
   });
 }

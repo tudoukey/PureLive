@@ -3,12 +3,12 @@ import 'dart:developer';
 
 import 'package:bonsoir/bonsoir.dart';
 
-/// A device found over mDNS: 3.x's TXT record (`id`, `name`, `platform`,
+/// A device found over mDNS: the TXT record (`id`, `name`, `platform`,
 /// `version`, `ip`) and the service's address and port.
 typedef MdnsPeer = ({String id, String name, String platform, String version, String ip, int port});
 
-/// mDNS announce and discovery of the sync service, the way 3.x devices find
-/// each other (`_purelive-sync._tcp`, bonsoir).
+/// mDNS announce and discovery of the sync service
+/// (`_swipeflow-sync._tcp`, bonsoir).
 abstract interface class MdnsPeers {
   /// Announces this device as [name] on [port] with [attributes] and reports
   /// other devices to [found] (several times as they resolve) and [lost].
@@ -24,8 +24,7 @@ abstract interface class MdnsPeers {
   Future<void> stop();
 }
 
-/// [MdnsPeers] with bonsoir (3.x's `RemoteSyncService` discovery and
-/// broadcast).
+/// [MdnsPeers] with bonsoir (discovery and broadcast).
 final class BonsoirPeers implements MdnsPeers {
   /// Creates a service-specific transport; settings sync remains the default.
   new({this.type = serviceType});
@@ -33,9 +32,8 @@ final class BonsoirPeers implements MdnsPeers {
   /// The selected Bonjour service type.
   final String type;
 
-  /// 3.x's service type, kept verbatim so 3.x and SwipeFlow devices
-  /// still discover each other.
-  static const String serviceType = '_purelive-sync._tcp';
+  /// The sync service type, announced and discovered alike.
+  static const String serviceType = '_swipeflow-sync._tcp';
 
   BonsoirBroadcast? _broadcast;
   BonsoirDiscovery? _discovery;

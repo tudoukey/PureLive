@@ -10,7 +10,6 @@ import 'package:path/path.dart' as p;
 import 'package:swipe_flow/app/app_log.dart';
 import 'package:swipe_flow/app/downloads.dart';
 import 'package:swipe_flow/app/fonts.dart';
-import 'package:swipe_flow/app/startup.dart';
 import 'package:swipe_flow/features/remote_receiver/mdns_peers.dart';
 import 'package:swipe_flow/features/remote_receiver/remote_sync_protocol.dart';
 import 'package:swipe_flow/features/remote_receiver/remote_sync_service.dart';
@@ -300,7 +299,7 @@ void main() {
       );
     });
 
-    test('downloads, registers, locks a weight, adopts 3.x files and deletes', () async {
+    test('downloads, registers, locks a weight and deletes', () async {
       const manifest = [
         {
           'id': 'demo',
@@ -308,23 +307,14 @@ void main() {
           'files': ['demo/Demo-Regular.ttf', 'demo/Demo-Bold.ttf'],
           'license': {'name': 'OFL'},
         },
-        {
-          'id': 'old',
-          'name': 'Old',
-          'files': ['old/Old.ttf'],
-        },
       ];
       final raw = fontRepository.raw('demo/Demo-Regular.ttf').toString();
       final bold = fontRepository.raw('demo/Demo-Bold.ttf').toString();
       final http = FileServerHttp({raw: fakeFont(3000), bold: fakeFont(2000, 9)});
-      final legacy = Directory(p.join(temp.path, '3x', 'DOWNLOADS', 'fonts'));
-      Directory(p.join(legacy.path, 'old')).createSync(recursive: true);
-      File(p.join(legacy.path, 'old', 'Old.ttf')).writeAsBytesSync(fakeFont(500));
       final registered = <String, int>{};
       final library = FontLibrary(
         root: Directory(p.join(temp.path, 'fonts')),
         http: http,
-        legacyRoots: legacyFontRoots([p.join(temp.path, '3x', 'HIVE_DB', 'app_settings.hive')]),
         manifest: () async => jsonEncode(manifest),
         register: (family, fonts) async => registered[family] = (await Future.wait(fonts)).length,
       );
@@ -343,13 +333,9 @@ void main() {
       // A chosen weight registers that file only; restore at start.
       await settings.set(Settings.fontFamilyName, 'demo');
       await settings.set(Settings.fontFamilyFileName, 'Demo-Bold.ttf');
-      // 3.x chose a danmaku font that is only in its own folder.
-      await settings.set(Settings.danmakuFontFamilyName, 'old');
       await library.restore(settings);
-      expect(registered, {'demo': 1, 'old': 1});
-      expect(library.registered, {'demo', 'old'});
-      expect(File(p.join(library.root.path, 'old', 'Old.ttf')).existsSync(), isTrue);
-      expect(File(p.join(legacy.path, 'old', 'Old.ttf')).existsSync(), isTrue, reason: '3.x files are only read');
+      expect(registered, {'demo': 1});
+      expect(library.registered, {'demo'});
 
       // A missing weight falls back to the family and forgets the weight.
       final second = FontLibrary(
@@ -367,7 +353,7 @@ void main() {
       expect(await library.delete('demo', settings), isTrue);
       expect(library.isDownloaded('demo'), isFalse);
       expect(settings.get(Settings.fontFamilyName), 'Default');
-      expect(settings.get(Settings.danmakuFontFamilyName), 'old');
+      expect(settings.get(Settings.danmakuFontFamilyName), 'Default');
     });
   });
 
@@ -463,20 +449,7 @@ void main() {
     });
   });
 
-  test('3.x sign-ins this device could not encrypt: "sign in again" once (release fixes, item 2)', () async {
-    await loadStrings();
-    final store = await LiveStore.memory(cipher: FakeCipher());
-    addTearDown(store.close);
-    final toasts = <String>[];
-    await LegacyReloginNotice.record(store.meta, LegacyImportReport());
-    expect(await LegacyReloginNotice.showOnce(store.meta, toast: toasts.add), isFalse, reason: 'all were kept');
-    await LegacyReloginNotice.record(store.meta, LegacyImportReport()..skippedSecrets.add('cookie/bilibili'));
-    expect(await LegacyReloginNotice.showOnce(store.meta, toast: toasts.add), isTrue);
-    expect(await LegacyReloginNotice.showOnce(store.meta, toast: toasts.add), isFalse);
-    expect(toasts.single, startsWith('部分平台需要重新登录'));
-  });
-
-  test('device sync finds 3.x devices over mDNS with their TXT record', () async {
+  test('device sync finds devices over mDNS with their TXT record', () async {
     final store = await LiveStore.memory(cipher: FakeCipher());
     addTearDown(store.close);
     final peers = FakePeers();

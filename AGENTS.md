@@ -27,6 +27,6 @@
 - 用户看得到的文字一律中文（`apps/swipe_flow/assets/translations/zh.json` 和 `en.json` 都加，按键名排序，4 空格缩进）；代码、注释、提交信息用英文。
 - 推送前 `bash tools/gate/gate.sh --all` 必须通过（日志里有 `gate: passed`）；不强推；版本号只在发布时改。
 - 只在本机构建；签名文件和密钥不进 git；不把真实 Cookie、账号、客户端地址写进仓库。
-- 不碰用户的 3.x 安装和数据（手机上的 `com.mystyle.purelive`、Windows 上 `D:\Soft` 下的安装）；测试包是 `com.mystyle.purelive.v4dev`。
+- 不碰用户的旧版（3.x）安装和数据（手机上的旧版应用、Windows 上 `D:\Soft` 下的安装）；测试包是 `com.tudoukey.swipeflow.dev`，与旧版和正式包互不覆盖。
 - 测试里的定时器至少 1 秒；测试不访问真实平台。
 - 改了任务状态就改 [docs/tasks.toml](docs/tasks.toml) 并运行 `python3 tools/docs/docs.py`。

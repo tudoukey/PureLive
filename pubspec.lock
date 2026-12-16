@@ -620,14 +620,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "18.1.4"
-  hive_ce:
-    dependency: transitive
-    description:
-      name: hive_ce
-      sha256: "03ac73b673f98f48d7a3c364bb0b646a88f931240453e0f389ffcc0e18c5379f"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.24.0"
   hooks:
     dependency: transitive
     description:
@@ -697,14 +689,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.0"
-  isolate_channel:
-    dependency: transitive
-    description:
-      name: isolate_channel
-      sha256: c79d7ac344e6f7cd2e42b006b920be990136a59aa763f15c3c490350907710a4
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.6.3"
   jni:
     dependency: transitive
     description:
@@ -737,14 +721,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.7.2"
-  json_annotation:
-    dependency: transitive
-    description:
-      name: json_annotation
-      sha256: "2a743920d81b7910627f68ee2c9ac1fc0bfee32b9fc3403587d7c6791ca12f80"
-      url: "https://pub.dev"
-    source: hosted
-    version: "4.12.0"
   leak_tracker:
     dependency: transitive
     description:

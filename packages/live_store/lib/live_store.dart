@@ -1,7 +1,6 @@
 /// Storage of SwipeFlow (docs/J-设置和数据/J02-存储和加密/J02.1-存储和迁移/record.md): follows, history,
 /// followed areas, groups, danmaku block lists, typed settings, sealed
-/// secrets, WebDAV servers, backups in 3.x's file layout and the import of
-/// 3.x's data. Pure Dart.
+/// secrets, WebDAV servers and backups in 3.x's file layout. Pure Dart.
 library;
 
 export 'src/accounts.dart' show AccountRoster, SavedAccount;
@@ -18,9 +17,7 @@ export 'src/follow_refresh.dart'
         FollowRefreshStore,
         FollowRefreshStoreException,
         FollowRefreshView;
-export 'src/legacy/hive_reader.dart' show HiveBoxReader;
-export 'src/legacy/legacy_import.dart'
-    show IdentityMigration, LegacyImportReport, LegacyLocations, LegacyMigration, RoomIdentityResolver;
+export 'src/legacy/legacy_import.dart' show IdentityMigration, LegacyMigration, RoomIdentityResolver;
 export 'src/legacy/legacy_rules.dart' show LegacyRules;
 export 'src/legacy/legacy_snapshot.dart' show LegacySnapshot;
 export 'src/live_store.dart' show LiveStore, MetaStore;

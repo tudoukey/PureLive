@@ -15,7 +15,7 @@
 3. 两个包的签名证书 SHA-256 一样（`apksigner verify --print-certs`）。
 4. 第一次启动：不崩溃、不卡在启动页；`adb logcat` 有 `3.x import: LegacyImportReport(imported: 1, before: 0, failed: 0, …)` 和 `3.x IPTV import: …`，`skippedSecrets: 0`；没有“部分平台需要重新登录”的提示（模拟器的 Keystore 正常时）。
 5. 第二次启动：日志是 `imported: 0, before: 1`（不再导入）；第一次启动后在 4.x 里改的东西（例如删掉一个关注）没被 3.x 的数据盖回来。
-6. （模拟器能 `adb root` 时）3.x 的 `app_settings.hive` 和 `pure_live_tv.db` 覆盖前后 SHA-256 一样；4.x 的 `files/swipe_flow.db` 出现。
+6. （模拟器能 `adb root` 时）3.x 的 `app_settings.hive` 和 `swipe_flow_tv.db` 覆盖前后 SHA-256 一样；4.x 的 `files/swipe_flow.db` 出现。
 7. 3.x 时授予的权限（通知、所有文件访问、画中画）和通知类别（`com.tudoukey.swipeflow.audio`）还在。
 8. 装完冒烟：首页关注能看到造的关注、进一个直播间能播、录制中心有造的任务、网络电视有造的播放列表、版本页显示 4.0.0 且“已是最新”。
 9. 回退：试着用 `adb install -r` 装回 3.2.11，记下系统的报错（预期 `INSTALL_FAILED_VERSION_DOWNGRADE`）；不要用 `-d` 强行降级。
@@ -28,7 +28,7 @@
   - `legacyHiveFiles()`（`app/data_root.dart:51-58`）在 Android 上找 `<应用文档目录>/SWIPE_FLOW/HIVE_DB/app_settings.hive`（`packages/live_store/lib/src/legacy/legacy_import.dart:29-31`），即 `/data/data/com.tudoukey.swipeflow/app_flutter/SWIPE_FLOW/HIVE_DB/app_settings.hive`。
   - `LegacyMigration.importHiveFiles`（`legacy_import.dart` 的 `LegacyMigration`）：每个源按 `绝对路径|大小|修改时间毫秒` 记账（meta 键 `legacy.importedSources`；3.x 自己的 `settingsUpgradeImportedSources` 也算），只读字节（`HiveBoxReader`），读失败不记账、下次再试；合并时 4.x 已有的数据优先，关注、历史、分区、屏蔽按身份合并；Cookie 和 WebDAV 密码最后一起加密写入，Keystore 失败只跳过这一步（`skippedSecrets`）。
   - `LegacyReloginNotice.record`（`app/startup.dart:35-37`）：有跳过的凭据时记一笔，启动 1 秒后 `showOnce` 提示“部分平台需要重新登录：从 3.x 导入的登录信息和 WebDAV 密码无法在本机加密保存。”（`legacy_import_relogin`）。
-  - `LegacyIptvMigration.importDatabases`（`app/iptv_legacy.dart:104`）：3.x 网络电视库 `<SWIPE_FLOW>/IPTV_CACHE/pure_live_tv/pure_live_tv.db`（`:16-25`）先复制到临时目录再用 sqlite 打开（`:152-164`），本地播放列表文件复制到 4.x 的播放列表目录（`:414`）。
+  - `LegacyIptvMigration.importDatabases`（`app/iptv_legacy.dart:104`）：3.x 网络电视库 `<SWIPE_FLOW>/IPTV_CACHE/swipe_flow_tv/swipe_flow_tv.db`（`:16-25`）先复制到临时目录再用 sqlite 打开（`:152-164`），本地播放列表文件复制到 4.x 的播放列表目录（`:414`）。
   - 两次导入的结果都 `log('3.x import: $report', name: 'AppBootstrap')`，在 `adb logcat` 里能看到。
 - 录制设置里 3.x 的值：导入时停在 `legacy_values`，录制服务启动时 `LegacyMigration.adoptLegacyValues`（`app/recording.dart:254`）接管。
 - 丢掉的 3.x 键：`audioOnly`、`taobaoCookie` 等（`legacy_snapshot.dart:419`，3.x 自己启动时也删）。
@@ -52,7 +52,7 @@
 
 - 可以改：本文件夹（`verify.md`、`verify/`、README 的结果）；CHECKLIST 第 4 节第 10 条、第 5 节第 9 条的“结果”；`docs/inventory/FEATURES.md` 的 F-APP-01、F-APP-02（和 J06.1 一起改）。
 - 不能改：任何代码；签名文件和密钥（不进 git、不出现在记录里）；版本号、`assets/version.json`、`assets/releases.json`；K90 和它上面的 3.x、正式包；Windows 上 `D:\Soft\SwipeFlow`、`D:\Soft\swipe_flow`。
-- 不能做：在 K90 上装正式包；把模拟器里取出的 `app_settings.hive`、`pure_live_tv.db` 放进仓库（里面有造的 Cookie 和地址；要做测试样本先交给 J06.1 脱敏）；用 `adb install -d` 强行降级。
+- 不能做：在 K90 上装正式包；把模拟器里取出的 `app_settings.hive`、`swipe_flow_tv.db` 放进仓库（里面有造的 Cookie 和地址；要做测试样本先交给 J06.1 脱敏）；用 `adb install -d` 强行降级。
 
 ## 方案和阶段
 
@@ -105,7 +105,7 @@ adb -s emulator-5554 install SwipeFlow-3.2.11-4134-debug-signed-android-x86_64-r
 ```bash
 adb -s emulator-5554 root
 adb -s emulator-5554 shell sha256sum /data/data/com.tudoukey.swipeflow/app_flutter/SWIPE_FLOW/HIVE_DB/app_settings.hive \
-  /data/data/com.tudoukey.swipeflow/app_flutter/PURE_LIVE/IPTV_CACHE/pure_live_tv/pure_live_tv.db
+  /data/data/com.tudoukey.swipeflow/app_flutter/SWIPE_FLOW/IPTV_CACHE/swipe_flow_tv/swipe_flow_tv.db
 adb -s emulator-5554 shell dumpsys package com.tudoukey.swipeflow | grep -E "versionCode|versionName|firstInstallTime|lastUpdateTime|granted=true"
 adb -s emulator-5554 shell cmd notification list_channels com.tudoukey.swipeflow 0   # 记下通知类别
 # 把两个文件复制到 scratchpad 留底（不进仓库）：adb pull …

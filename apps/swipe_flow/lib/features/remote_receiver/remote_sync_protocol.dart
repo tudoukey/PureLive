@@ -1,9 +1,8 @@
 import 'dart:math';
 
-/// The LAN sync wire format, unchanged from 3.x
-/// (`remote_sync_protocol.dart`), so 3.x and v4 devices sync both ways:
-/// `GET /api/remote-sync/status`, `GET`/`POST /api/remote-sync/settings`
-/// with the pairing code header, settings in 3.x's backup layout.
+/// The LAN sync wire format: `GET /api/remote-sync/status`,
+/// `GET`/`POST /api/remote-sync/settings` with the pairing code header,
+/// settings in the backup layout.
 abstract final class RemoteSyncProtocol {
   /// First port tried by the server.
   static const int defaultHttpPort = 39888;
@@ -11,12 +10,11 @@ abstract final class RemoteSyncProtocol {
   /// UDP port of the discovery announcements.
   static const int discoveryPort = 39889;
 
-  /// `type` of a discovery announcement. The pre-rename wire value is
-  /// kept verbatim so 3.x devices still hear us.
-  static const String discoveryType = 'pure_live_discovery';
+  /// `type` of a discovery announcement.
+  static const String discoveryType = 'swipe_flow_discovery';
 
-  /// `type` of a settings packet (pre-rename wire value, as above).
-  static const String syncType = 'pure_live_sync';
+  /// `type` of a settings packet.
+  static const String syncType = 'swipe_flow_sync';
 
   /// Device information.
   static const String apiStatus = '/api/remote-sync/status';
@@ -25,9 +23,8 @@ abstract final class RemoteSyncProtocol {
   static const String apiSettings = '/api/remote-sync/settings';
 
   /// The header with the pairing code shown on the target device; settings
-  /// hold login cookies, so being on the same network is not enough. The
-  /// pre-rename header name is kept verbatim for 3.x device pairing.
-  static const String pairingHeader = 'x-purelive-pairing';
+  /// hold login cookies, so being on the same network is not enough.
+  static const String pairingHeader = 'x-swipeflow-pairing';
 
   /// Digits of a pairing code.
   static const int pairingCodeLength = 6;
@@ -53,10 +50,9 @@ abstract final class RemoteSyncProtocol {
     return diff == 0;
   }
 
-  /// The QR code content: `purelive://<ip>:<port>/sync?code=<code>`; the
-  /// pre-rename scheme is kept so a 3.x device can scan our code.
+  /// The QR code content: `swipeflow://<ip>:<port>/sync?code=<code>`.
   static Uri createQrUri({required String ip, required int port, required String code}) =>
-      Uri(scheme: 'purelive', host: ip, port: port, path: '/sync', queryParameters: {'code': code});
+      Uri(scheme: 'swipeflow', host: ip, port: port, path: '/sync', queryParameters: {'code': code});
 
   /// A discovery announcement.
   static Map<String, Object?> discoveryPacket({
@@ -77,16 +73,15 @@ abstract final class RemoteSyncProtocol {
   };
 
   /// The key of the status answer that lists the parts a device takes on
-  /// their own (new in v4, docs/J-设置和数据/J05-设备同步/J05.1-同步前勾选内容):
-  /// only such a device gets a packet with some parts left out. 3.x (and
-  /// upstream swipe_flow, and v4 before it) resets every section a packet
-  /// lacks to its defaults, or may, so they always get everything.
+  /// their own (docs/J-设置和数据/J05-设备同步/J05.1-同步前勾选内容):
+  /// only such a device gets a packet with some parts left out. A device
+  /// without it resets every section a packet lacks to its defaults, or
+  /// may, so it always gets everything.
   static const String partsKey = 'syncParts';
 
   /// The body of a settings POST; [sections] lists the sections [settings]
-  /// keeps when some were left out (upstream swipe_flow `9483ccf03`'s optional
-  /// field, same name and meaning); without it the packet is the whole
-  /// backup, as 3.x sends it.
+  /// keeps when some were left out; without it the packet is the whole
+  /// backup.
   static Map<String, Object?> settingsPacket({required Map<String, Object?> settings, List<String>? sections}) => {
     'type': syncType,
     'version': 1,
@@ -126,12 +121,14 @@ abstract final class RemoteSyncProtocol {
   static ({String ip, int port, String? code})? parseQr(String value) {
     final text = value.trim();
     if (text.isEmpty) return null;
-    if (text.startsWith('purelive:') || text.startsWith('swipeflow:')) {
+    if (text.startsWith('swipeflow:')) {
       final uri = Uri.tryParse(text);
       if (uri == null || uri.host.isEmpty || !uri.hasPort) return null;
       final code = normalizePairingCode(uri.queryParameters['code']);
       return (ip: uri.host, port: uri.port, code: code.length == pairingCodeLength ? code : null);
     }
+    // Any other scheme (`foo://…`) is not an address typed by the user.
+    if (text.contains('://') && !text.startsWith('http://') && !text.startsWith('https://')) return null;
     final address = parseHttpAddress(text);
     return address == null ? null : (ip: address.ip, port: address.port, code: null);
   }

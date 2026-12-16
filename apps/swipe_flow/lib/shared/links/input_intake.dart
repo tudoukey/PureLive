@@ -208,9 +208,7 @@ TextInputIntent _classifyTextInput(LinkParser links, String text, int depth) {
   final room = decodeRoomShareCode(text);
   if (room != null) return TextInputIntent(TextInputKind.roomCode, text, room: room);
   final own = Uri.tryParse(text);
-  if (own != null &&
-      // Own schemes, plus the pre-rename ones so old share links still open.
-      {'swipeflow', 'swipeflow-share', 'purelive', 'purelive-share', 'mystyle'}.contains(own.scheme.toLowerCase())) {
+  if (own != null && {'swipeflow', 'swipeflow-share', 'mystyle'}.contains(own.scheme.toLowerCase())) {
     final nested = own.queryParameters['text'];
     if (depth < 2 && nested != null) return _classifyTextInput(links, nested.trim(), depth + 1);
     return TextInputIntent(TextInputKind.unsupported, text);

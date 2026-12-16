@@ -23,15 +23,13 @@ Rect? shareOrigin(BuildContext context) {
   return box.localToGlobal(Offset.zero) & box.size;
 }
 
-/// 3.x's room share code (`ShareCommandCodec.encodeShort`): a MessagePack map
-/// `{m: pure_live, p, r, ti, n, l, c, a}` in URL-safe Base64 without
-/// padding, which 3.x and the link page read back. Empty when the room has
-/// no platform or room id (3.x `share_failed`).
+/// The room share code: a MessagePack map
+/// `{m: swipe_flow, p, r, ti, n, l, c, a}` in URL-safe Base64 without
+/// padding. Empty when the room has no platform or room id.
 String encodeRoomShareCode(LiveRoom room) {
   if (room.platform.trim().isEmpty || room.roomId.trim().isEmpty) return '';
   final fields = <String, String>{
-    // Pre-rename marker, kept so 3.x and the link page read our codes.
-    'm': 'pure_live',
+    'm': 'swipe_flow',
     'p': room.platform,
     'r': room.roomId,
     'ti': room.title,
@@ -69,15 +67,14 @@ String encodeRoomShareCode(LiveRoom room) {
   return base64Url.encode(bytes.takeBytes()).replaceAll('=', '');
 }
 
-/// The room of a share code (3.x `ShareCommandCodec.decodeShort` and
-/// `ShareCommandHandler.isUsableCommand`), or null.
+/// The room of a share code, or null.
 ///
-/// Reads codes of 3.x and of this app (the same format; 3.x's decoder also
-/// took the standard Base64 alphabet and padding). Besides a text that is
-/// only the code (all 3.x read), a code inside other words is found too,
-/// so a chat message with a line of text around it still works. The room
-/// needs a platform and a usable room id (`0`, `null`, `undefined`, `nan`
-/// and `none` are not).
+/// Only codes with this app's `swipe_flow` marker are read (the standard
+/// Base64 alphabet and padding are taken too). Besides a text that is
+/// only the code, a code inside other words is found too, so a chat
+/// message with a line of text around it still works. The room needs a
+/// platform and a usable room id (`0`, `null`, `undefined`, `nan` and
+/// `none` are not).
 LiveRoom? decodeRoomShareCode(String text) {
   final trimmed = text.trim();
   if (trimmed.isEmpty || trimmed.length > _maxShareCodeText) return null;
@@ -99,7 +96,7 @@ LiveRoom? _decodeShareCode(String code) {
     final bytes = base64Url.decode(base64Url.normalize(code));
     final reader = _MessagePackReader(bytes);
     final map = reader.read();
-    if (map is! Map<String, Object?> || !reader.done || (map['m'] != 'pure_live' && map['m'] != 'swipe_flow')) {
+    if (map is! Map<String, Object?> || !reader.done || map['m'] != 'swipe_flow') {
       return null;
     }
     String field(String key) => '${map[key] ?? ''}'.trim();

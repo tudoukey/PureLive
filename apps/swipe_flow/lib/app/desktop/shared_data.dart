@@ -63,6 +63,5 @@ final class SharedDataWatch {
   }
 }
 
-/// Whether [path] is the store's database or its journal (either name era).
-bool isDatabaseFile(String path) =>
-    p.basename(path).startsWith(LiveStore.fileName) || p.basename(path).startsWith(LiveStore.legacyFileName);
+/// Whether [path] is the store's database or its journal.
+bool isDatabaseFile(String path) => p.basename(path).startsWith(LiveStore.fileName);

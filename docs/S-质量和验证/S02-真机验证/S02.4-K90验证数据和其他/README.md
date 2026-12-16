@@ -18,7 +18,7 @@
 | E06.1 网络电视和多画面进备份 | 3.x 的备份不含网络电视列表 | `shared/backup/backup_data.dart`（多画面会话 `:33`）、`shared/backup/backup_iptv.dart`（E06.1 第 5 条） | 只有单元测试 | 5.13 |
 | A12.3 云账号停用说明 | 3.x 有云账号登录（`v3.2.11:lib/modules/auth/`） | `features/auth/auth_page.dart`：从备份与恢复进的“云端账号（已停用）”说明页 | 静态页，没在真机点过 | 5.12 |
 | F-BAK-04 WebDAV | `modules/web_dav/web_dav_page.dart:12`、`web_dav_controller.dart:50` | `features/web_dav/`（J04.1 加了 Digest 认证 `web_dav_auth.dart:18`、`:127`） | 没连过真实服务器 | 5.2 |
-| F-BAK-05、F-BAK-06 设备同步、扫码 | `modules/remote_receiver/remote_sync_service.dart:14`、`:45`；`modules/backup/scan_page.dart:50` | `features/remote_receiver/remote_sync_service.dart`（端口从 39888 起、6 位配对码 `:205`、错 10 次换码 `maxWrongCodes` `:100`、`:317-321`、mDNS `_purelive-sync._tcp`）、`shared/qr_scan.dart` | 要第二台设备 | 5.3 |
+| F-BAK-05、F-BAK-06 设备同步、扫码 | `modules/remote_receiver/remote_sync_service.dart:14`、`:45`；`modules/backup/scan_page.dart:50` | `features/remote_receiver/remote_sync_service.dart`（端口从 39888 起、6 位配对码 `:205`、错 10 次换码 `maxWrongCodes` `:100`、`:317-321`、mDNS `_swipeflow-sync._tcp`）、`shared/qr_scan.dart` | 要第二台设备 | 5.3 |
 | F-APP-05 应用内更新 | `common/widgets/download_apk_dialog.dart:32`、`:148` | `features/version/update_feed.dart:353`（读 `assets/version.json`）、`features/version/update_download.dart:65-73`（先要“安装未知应用”，再选目录、下载、交给系统安装器） | 权限页跳转、系统安装器没在真机走过；**下载的是正式包**，装了会覆盖用户的 3.x | 5.4 |
 | A15.2 关于和版本 | `modules/about/`、`modules/version/` | `features/about/`、`features/version/`（下载对话框在 `features/version/update_download.dart`） | 页面没在真机看过 | 5.11 |
 | F-APP-09 字体 | `plugins/font_download_manager.dart:12` | `app/fonts.dart:156` 的 `FontLibrary`，字体仓库 `liuchuancong/fonts`（`:73-74`） | 下载和注册后的界面没在真机看 | 5.5 |

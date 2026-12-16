@@ -17,7 +17,7 @@
 | 包名 | `com.tudoukey.swipeflow`（`android/app/build.gradle.kts:49`） | 同（`apps/swipe_flow/android/app/build.gradle.kts:44`） | 覆盖而不是并存 |
 | 签名 | 没有正式密钥时用调试密钥（`:74-78`）；发布页的包写“debug-signed” | 同样的写法（`:63-75`），用维护者调试密钥（D-006） | `apksigner verify --print-certs` 两个包的证书 SHA-256 一样 |
 | versionCode | `3.2.11+4134`：arm64 6134、x86_64 8134 | `4.0.0+5001`：arm64 7001、x86_64 9001（`aapt2 dump badging` 已核对 `~/ref/release/v4.0.0-5001/` 的两个包） | 系统不报 `VERSION_DOWNGRADE` |
-| 3.x 数据位置 | `app_flutter/SWIPE_FLOW/HIVE_DB/app_settings.hive`（`lib/common/global/initialized.dart:65`）；网络电视库在同一个根下的 `IPTV_CACHE/pure_live_tv/pure_live_tv.db` | 只读：`packages/live_store/lib/src/legacy/legacy_import.dart:29-31`、`apps/swipe_flow/lib/app/iptv_legacy.dart:16` | 覆盖前后这两个文件的 SHA-256 不变 |
+| 3.x 数据位置 | `app_flutter/SWIPE_FLOW/HIVE_DB/app_settings.hive`（`lib/common/global/initialized.dart:65`）；网络电视库在同一个根下的 `IPTV_CACHE/swipe_flow_tv/swipe_flow_tv.db` | 只读：`packages/live_store/lib/src/legacy/legacy_import.dart:29-31`、`apps/swipe_flow/lib/app/iptv_legacy.dart:16` | 覆盖前后这两个文件的 SHA-256 不变 |
 | 首次启动导入 | 3.x 自己从更老版本升级时 `SettingsUpgradeMigration.migrate`（`lib/common/services/utils/settings_upgrade_migration.dart:29`），账本 `settingsUpgradeImportedSources` | `apps/swipe_flow/lib/app/bootstrap.dart:114-135`：`LegacyMigration.importHiveFiles`、`LegacyIptvMigration.importDatabases`，账本 `legacy.importedSources`（也认 3.x 的） | 日志里第一次 `imported: 1`，第二次 `before: 1`；没有 `failed` |
 | 加密失败 | 3.x 存的是明文 | Cookie、WebDAV 密码要用 Keystore 加密；失败时其余照导，`LegacyReloginNotice` 提示一次（`apps/swipe_flow/lib/app/startup.dart:30-47`） | 正常设备上不出现这条提示；出现时只出现一次 |
 | 回退 | — | 装回 3.2.11 时系统拒绝（版本号更小） | 记下实际现象，给发布说明用 |

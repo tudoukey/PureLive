@@ -87,9 +87,8 @@ player disposal from racing an asynchronous renderer teardown.
 
 ## Platform boundary
 
-Android arm/arm64/x64, Windows x64/arm64, Linux x64/arm64, and Apple device/simulator
-targets have catalog entries. Android ia32 is retained for tooling that supports
-it. Apple requires Xcode (including `lipo`, `otool`, `install_name_tool`, `codesign`).
+Android arm/arm64/x64, Windows x64/arm64, and Linux x64/arm64 targets have
+catalog entries. Android ia32 is retained for tooling that supports it.
 Windows 7z extraction uses the system `tar.exe`; other archives use ZIP or tar.
 All native targets require a C compiler for the small lifecycle bridge.
 

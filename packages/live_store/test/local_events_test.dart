@@ -135,7 +135,7 @@ void main() {
     await File(p.join('test', 'fixtures', 'store_v1.db')).copy(p.join(temp.path, LiveStore.fileName));
     final store = await LiveStore.open(temp, cipher: const FakeCipher());
     final lines = store.settings.get(Settings.localInteractionHistory);
-    expect(lines, ['增加本地体验币 +500', '🌶️ 📺 舰队等级 · 听众 · Pure Live 送出 辣条 ×1', '增加本地体验币 +2000']);
+    expect(lines, ['增加本地体验币 +500', '🌶️ 📺 舰队等级 · 听众 · SwipeFlow 送出 辣条 ×1', '增加本地体验币 +2000']);
     expect(store.settings.get(Settings.localInteractionCoins), 2490);
     expect([for (final room in await store.follows.all()) room.identityKey], ['bilibili:6']);
     expect(await store.localEvents.all(), isEmpty, reason: 'the new table is there');

@@ -26,7 +26,7 @@
 
 ### bonsoir（加了依赖，接线没做）
 
-`bonsoir: ^7.1.5` 已在依赖里（Android 构建通过），但和 3.x 设备互相发现（`_purelive-sync._tcp`，TXT 里 id/name/platform/version/ip）的接线**没来得及做**，设备同步仍只有 v4 之间的 UDP 广播。要做的：在 `remote_sync_service.dart` 里开始/停止服务时同时 `BonsoirBroadcast`（同 3.x 的 TXT）和 `BonsoirDiscovery`，发现结果并进 `_discovered()`；Android 持有组播锁（`MulticastLock.hold` 已有）。
+`bonsoir: ^7.1.5` 已在依赖里（Android 构建通过），但和 3.x 设备互相发现（`_swipeflow-sync._tcp`，TXT 里 id/name/platform/version/ip）的接线**没来得及做**，设备同步仍只有 v4 之间的 UDP 广播。要做的：在 `remote_sync_service.dart` 里开始/停止服务时同时 `BonsoirBroadcast`（同 3.x 的 TXT）和 `BonsoirDiscovery`，发现结果并进 `_discovered()`；Android 持有组播锁（`MulticastLock.hold` 已有）。
 
 ## Windows 桌面外壳（`lib/app/desktop/`）
 

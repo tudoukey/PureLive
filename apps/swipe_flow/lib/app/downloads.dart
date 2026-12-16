@@ -28,17 +28,7 @@ Future<Directory> defaultDownloadDirectory({required Directory dataRoot}) async 
     try {
       final downloads = await getDownloadsDirectory();
       if (downloads != null) {
-        final folder = Directory(p.join(downloads.path, 'swipe_flow'));
-        // Pre-rename default subfolder: move it so old downloads stay put.
-        final legacy = Directory(p.join(downloads.path, 'pure_live'));
-        if (!folder.existsSync() && legacy.existsSync()) {
-          try {
-            await legacy.rename(folder.path);
-          } on FileSystemException {
-            // Locked: a fresh folder is used and the old one left as-is.
-          }
-        }
-        return folder;
+        return Directory(p.join(downloads.path, 'swipe_flow'));
       }
     } on Object {
       // Falls back to the data folder.

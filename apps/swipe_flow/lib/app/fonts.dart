@@ -158,28 +158,17 @@ Future<void> _registerWithFontLoader(String family, List<Future<ByteData>> fonts
 /// layer the danmaku font. A file name ([Settings.fontFamilyFileName])
 /// registers one weight only (3.x's "lock weight").
 ///
-/// 3.x's choice is kept: when the chosen family is not here but in 3.x's
-/// font folder ([legacyRoots]), it is copied over (3.x's files are only
-/// read); otherwise the settings row says it needs downloading.
 final class FontLibrary extends ChangeNotifier {
   /// Creates the library in [root] (`<data folder>/fonts`).
-  new({
-    required this.root,
-    required this.http,
-    this.legacyRoots = const [],
-    FontRegistrar? register,
-    Future<String> Function()? manifest,
-  }) : _register = register ?? _registerWithFontLoader,
-       _manifest = manifest ?? (() => rootBundle.loadString(fontManifestAsset));
+  new({required this.root, required this.http, FontRegistrar? register, Future<String> Function()? manifest})
+    : _register = register ?? _registerWithFontLoader,
+      _manifest = manifest ?? (() => rootBundle.loadString(fontManifestAsset));
 
   /// The fonts folder.
   final Directory root;
 
   /// Transport of the downloads (the app proxy applies).
   final LiveHttp http;
-
-  /// 3.x's font folders (`<3.x data>/DOWNLOADS/fonts`).
-  final List<Directory> legacyRoots;
 
   final FontRegistrar _register;
   final Future<String> Function() _manifest;
@@ -293,38 +282,9 @@ final class FontLibrary extends ChangeNotifier {
     return true;
   }
 
-  /// Copies [id] from 3.x's font folders when it is there and not here;
-  /// whether it is here afterwards.
-  Future<bool> adoptLegacy(String id) async {
-    if (!isSafeFontId(id)) return false;
-    if (isDownloaded(id)) return true;
-    for (final legacy in legacyRoots) {
-      final source = Directory(p.join(legacy.path, id));
-      if (!source.existsSync()) continue;
-      final fonts = [
-        for (final entity in source.listSync())
-          if (entity is File && _isFontName(entity.path) && isFontFile(entity)) entity,
-      ];
-      if (fonts.isEmpty) continue;
-      try {
-        final staged = Directory(p.join(root.path, '.$id.pending'));
-        if (staged.existsSync()) staged.deleteSync(recursive: true);
-        staged.createSync(recursive: true);
-        for (final font in fonts) {
-          await font.copy(p.join(staged.path, p.basename(font.path)));
-        }
-        await staged.rename(folderOf(id).path);
-        return true;
-      } on FileSystemException catch (error) {
-        log('3.x font $id not copied', name: 'Fonts', error: error);
-      }
-    }
-    return false;
-  }
-
   /// At start (before the first frame, 3.x `initUserFontLifecycle`):
-  /// registers the chosen app and danmaku fonts, taking 3.x's files when
-  /// needed. A chosen weight that is gone falls back to the whole family.
+  /// registers the chosen app and danmaku fonts. A chosen weight that is
+  /// gone falls back to the whole family.
   Future<void> restore(SettingsStore settings) async {
     for (final (name, file) in [
       (Settings.fontFamilyName, Settings.fontFamilyFileName),
@@ -332,7 +292,6 @@ final class FontLibrary extends ChangeNotifier {
     ]) {
       final id = settings.get(name);
       if (id.isEmpty || id == name.defaultValue) continue;
-      if (!isDownloaded(id)) await adoptLegacy(id);
       final weight = settings.get(file);
       if (await load(id, fileName: weight)) continue;
       if (weight.isNotEmpty && await load(id)) await settings.reset(file);
@@ -445,18 +404,6 @@ final class FontLibrary extends ChangeNotifier {
     notifyListeners();
     return true;
   }
-}
-
-/// 3.x's font folders next to its settings boxes: `<3.x data>/DOWNLOADS/fonts`
-/// for each box in `HIVE_DB` (or the data folder itself).
-List<Directory> legacyFontRoots(Iterable<String> hiveFiles) {
-  final roots = <String>{};
-  for (final box in hiveFiles) {
-    final folder = p.dirname(box);
-    final data = p.basename(folder).toUpperCase() == 'HIVE_DB' ? p.dirname(folder) : folder;
-    roots.add(p.join(data, 'DOWNLOADS', 'fonts'));
-  }
-  return [for (final root in roots) Directory(root)];
 }
 
 /// The font library; `main` overrides it with the restored one.

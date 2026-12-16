@@ -40,9 +40,9 @@ final class _RealHttp extends HttpOverrides;
 Future<void> _withRealHttp(Future<void> Function() body) => HttpOverrides.runWithHttpOverrides(body, _RealHttp());
 
 void main() {
-  test('reads 3.x QR codes and addresses', () {
+  test('reads SwipeFlow QR codes and addresses', () {
     final uri = RemoteSyncProtocol.createQrUri(ip: '192.168.1.5', port: 39888, code: '012345');
-    expect(uri.toString(), 'purelive://192.168.1.5:39888/sync?code=012345');
+    expect(uri.toString(), 'swipeflow://192.168.1.5:39888/sync?code=012345');
     expect(RemoteSyncProtocol.parseQr(uri.toString()), (ip: '192.168.1.5', port: 39888, code: '012345'));
     expect(RemoteSyncProtocol.parseQr('192.168.1.5'), (ip: '192.168.1.5', port: 39888, code: null));
     expect(RemoteSyncProtocol.parseQr('http://10.0.0.2:40000'), (ip: '10.0.0.2', port: 40000, code: null));

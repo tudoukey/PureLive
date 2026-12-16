@@ -191,7 +191,7 @@ void main() {
       for (final MapEntry(:key, value: (raw, clamped)) in out.entries) {
         expect(store.settings.get(key), clamped, reason: key.key);
         expect(reopened.get(key), clamped, reason: key.key);
-        expect(LegacySnapshot.fromHive({key.key: raw}).settings[key], clamped, reason: '3.x data: ${key.key}');
+        expect(LegacySnapshot.fromBackup({key.key: raw}).settings[key], clamped, reason: 'backup: ${key.key}');
       }
     });
 
@@ -231,7 +231,6 @@ void main() {
           final reopened = await SettingsStore.load(store.database);
           expect(store.settings.get(key), read, reason: '${key.key} $raw');
           expect(reopened.get(key), read, reason: 'reopened ${key.key} $raw');
-          expect(LegacySnapshot.fromHive({key.key: raw}).settings[key], read, reason: '3.x data: ${key.key} $raw');
           expect(
             LegacySnapshot.fromBackup({
               'backupVersion': 4,

@@ -39,7 +39,7 @@
 | 首页 2 秒后检查更新、有新版本弹框（开关 `enableAutoCheckUpdate`） | 有函数，未接 | `checkForUpdateOnStartup` 由首页调用，见“需要协调者接上” |
 | 设备同步：本机地址、二维码、配对码、同步账号开关、服务状态、开始/停止 | 有 | |
 | 设备同步：来访请求确认框、发送、接收、手动地址 | 有 | 手动框也认二维码文字（带配对码） |
-| 设备同步：自动发现（mDNS `_purelive-sync._tcp`，bonsoir） | 部分 | v4 之间用 UDP 广播发现；和 3.x 设备互相发现要 mDNS，见留给后续（3.x 设备仍可用地址或二维码文字同步） |
+| 设备同步：自动发现（mDNS `_swipeflow-sync._tcp`，bonsoir） | 部分 | v4 之间用 UDP 广播发现；和 3.x 设备互相发现要 mDNS，见留给后续（3.x 设备仍可用地址或二维码文字同步） |
 | 设备同步：扫码（mobile_scanner） | 无 | 缺依赖，见留给后续；可把二维码里的文字粘贴到手动框代替 |
 | 启动页：渐变、标志、欢迎、进度条、1 秒后进首页 | 有 | 起始路由由 `splashInitialLocation` 决定，需要协调者接上 |
 | 启动页：等待关注刷新最多 350 毫秒再进首页 | 无 | 关注刷新属于关注页（M13），关注页做好后再看是否需要 |
@@ -83,7 +83,7 @@
 
 - **应用内下载和安装**：v3 有下载对话框（进度、断点续传、选下载目录、Android 安装权限、下载完自动安装/打开文件夹，`download_apk_dialog.dart` 等约 950 行）；v4 现在交给系统浏览器下载。需要：下载目录设置的页面（M13 设置）、Android 安装 APK 的原生入口（FileProvider + 安装权限）、Windows 打开文件。
 - **扫码**：需要扫码依赖（v3 用 mobile_scanner）和相机权限。
-- **和 3.x 设备互相发现**：3.x 用 bonsoir 的 mDNS（`_purelive-sync._tcp`，TXT 里有 id、name、platform、version、ip）。要么加 bonsoir 依赖，要么在 Dart 里实现 mDNS 的查询和应答；Android 要持有组播锁（`MulticastLock`，已有）。v4 之间的 UDP 广播发现在 Android 上也应持有组播锁，实机未验证。
+- **和 3.x 设备互相发现**：3.x 用 bonsoir 的 mDNS（`_swipeflow-sync._tcp`，TXT 里有 id、name、platform、version、ip）。要么加 bonsoir 依赖，要么在 Dart 里实现 mDNS 的查询和应答；Android 要持有组播锁（`MulticastLock`，已有）。v4 之间的 UDP 广播发现在 Android 上也应持有组播锁，实机未验证。
 - **实机检查**：Android、Windows 上的同步（防火墙、端口、广播）、启动页、版本页的下载源，本次只在 WSL 上跑了测试。
 - 旧键 `toolbox_support_content`、`toolbox_room_jump`、`toolbox_get_parse`、`toolbox_detect_link`、`app_legalese` 不再使用，留在翻译文件里没有删。
 

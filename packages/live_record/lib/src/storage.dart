@@ -16,16 +16,8 @@ final class RecordStorage {
   /// Folder created under a user-chosen parent.
   static const managedFolderName = 'SwipeFlowRecords';
 
-  /// Pre-rename managed folder name, kept only to migrate existing
-  /// recordings: a legacy folder under the chosen parent is renamed to
-  /// [managedFolderName] when that name is still free.
-  static const legacyManagedFolderName = 'PureLiveRecords';
-
   /// Marker file of a managed root.
   static const ownershipMarkerName = '.swipe_flow_recording_root';
-
-  /// Pre-rename ownership marker, still accepted as proof of ownership.
-  static const legacyOwnershipMarkerName = '.pure_live_recording_root';
 
   /// The app's default records folder.
   final Future<String> Function() defaultDirectory;
@@ -70,10 +62,10 @@ final class RecordStorage {
     if (configured.isEmpty || _same(configured, fallback) || _isAndroidPrivate(configured)) {
       directory = Directory(fallback);
     } else if (_isManagedRoot(configured)) {
-      // The user pointed at the managed folder itself (either name).
-      directory = await _migrateLegacyFolder(Directory(configured));
+      // The user pointed at the managed folder itself.
+      directory = Directory(configured);
     } else {
-      directory = await _migrateLegacyFolder(Directory(p.join(configured, managedFolderName)));
+      directory = Directory(p.join(configured, managedFolderName));
     }
     await directory.create(recursive: true);
     final marker = File(p.join(directory.path, ownershipMarkerName));
@@ -83,26 +75,8 @@ final class RecordStorage {
 
   bool _isManagedRoot(String path) {
     final base = p.basename(p.normalize(path)).toLowerCase();
-    if (base != managedFolderName.toLowerCase() && base != legacyManagedFolderName.toLowerCase()) return false;
-    return File(p.join(path, ownershipMarkerName)).existsSync() ||
-        File(p.join(path, legacyOwnershipMarkerName)).existsSync();
-  }
-
-  /// Renames a pre-rename managed folder to [managedFolderName] when the
-  /// new name is free, so existing recordings stay in the managed root.
-  /// When both exist the new folder wins and the legacy one is left as-is.
-  Future<Directory> _migrateLegacyFolder(Directory directory) async {
-    final parent = p.dirname(p.normalize(directory.path));
-    final legacy = Directory(p.join(parent, legacyManagedFolderName));
-    final target = Directory(p.join(parent, managedFolderName));
-    if (!target.existsSync() && legacy.existsSync() && _isManagedRoot(legacy.path)) {
-      try {
-        return await legacy.rename(target.path);
-      } on FileSystemException {
-        // Cross-device or locked: fall through and use the new folder.
-      }
-    }
-    return directory;
+    if (base != managedFolderName.toLowerCase()) return false;
+    return File(p.join(path, ownershipMarkerName)).existsSync();
   }
 
   bool _isAndroidPrivate(String path) {
@@ -147,10 +121,7 @@ final class RecordStorage {
     final root = await recordDirectory();
     return [
       await for (final entity in root.list(recursive: true, followLinks: false))
-        if (entity is File &&
-            p.basename(entity.path) != ownershipMarkerName &&
-            p.basename(entity.path) != legacyOwnershipMarkerName)
-          entity,
+        if (entity is File && p.basename(entity.path) != ownershipMarkerName) entity,
     ];
   }
 
@@ -200,9 +171,7 @@ final class RecordStorage {
     final root = await recordDirectory();
     final entities = await root.list(recursive: true, followLinks: false).toList();
     for (final file in entities.whereType<File>()) {
-      if (p.basename(file.path) == ownershipMarkerName ||
-          p.basename(file.path) == legacyOwnershipMarkerName ||
-          isProtected(file.path)) {
+      if (p.basename(file.path) == ownershipMarkerName || isProtected(file.path)) {
         continue;
       }
       try {

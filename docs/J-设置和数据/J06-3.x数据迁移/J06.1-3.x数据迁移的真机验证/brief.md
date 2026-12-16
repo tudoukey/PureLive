@@ -20,7 +20,7 @@
 
 ## 现状（读代码得出，写文件:行）
 
-- 找文件：`apps/swipe_flow/lib/app/data_root.dart:51` 的 `legacyHiveFiles`：Android 是 `getApplicationDocumentsDirectory()/SWIPE_FLOW/HIVE_DB/app_settings.hive`，即 `/data/user/0/<包名>/app_flutter/SWIPE_FLOW/HIVE_DB/app_settings.hive`（`packages/live_store/lib/src/legacy/legacy_import.dart:29-31`）。所以测试包读的是**它自己的** `app_flutter/SWIPE_FLOW/`——路 B 就是利用这一点。网络电视库在同一个根下 `IPTV_CACHE/pure_live_tv/pure_live_tv.db`（`app/iptv_legacy.dart:16-25`），3.x 下载的字体在 `DOWNLOADS/fonts`（`app/fonts.dart:411`）。
+- 找文件：`apps/swipe_flow/lib/app/data_root.dart:51` 的 `legacyHiveFiles`：Android 是 `getApplicationDocumentsDirectory()/SWIPE_FLOW/HIVE_DB/app_settings.hive`，即 `/data/user/0/<包名>/app_flutter/SWIPE_FLOW/HIVE_DB/app_settings.hive`（`packages/live_store/lib/src/legacy/legacy_import.dart:29-31`）。所以测试包读的是**它自己的** `app_flutter/SWIPE_FLOW/`——路 B 就是利用这一点。网络电视库在同一个根下 `IPTV_CACHE/swipe_flow_tv/swipe_flow_tv.db`（`app/iptv_legacy.dart:16-25`），3.x 下载的字体在 `DOWNLOADS/fonts`（`app/fonts.dart:411`）。
 - 4.x 自己的库在 `getApplicationSupportDirectory()` 即 `/data/user/0/<包名>/files/swipe_flow.db`（`data_root.dart:21-27`），和 3.x 的文件不在一个目录。
 - 启动顺序（`app/bootstrap.dart:98-137`，只在主窗口）：打开库 → `LegacyMigration.importHiveFiles`（`:117-120`）→ `LegacyReloginNotice.record` → `LegacyIptvMigration.importDatabases`（`:125-130`）→ `wire` → 后台 `IdentityMigration.run`（`:242`）。每一步失败只记日志（`dart:developer` 的 `log`，release 里看不到），不影响启动——**所以核对只能看界面和查库**。
 - 账本：`meta` 表的 `legacy.importedSources`（`legacy_import.dart:131`）、`legacy.iptvImportedSources`（`iptv_legacy.dart:106`），值是 JSON 数组，每项 `绝对路径|大小|修改时间毫秒`。

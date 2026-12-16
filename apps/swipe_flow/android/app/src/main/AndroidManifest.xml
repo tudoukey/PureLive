@@ -84,8 +84,6 @@
         <category android:name="android.intent.category.BROWSABLE" />
         <data android:scheme="mystyle" />
         <data android:scheme="swipeflow" />
-        <!-- Pre-rename scheme, kept so old share links still open the app. -->
-        <data android:scheme="purelive" />
       </intent-filter>
       <!-- Shared links and share codes (ShareIntakePlugin, F.0a). -->
       <intent-filter>

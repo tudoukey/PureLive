@@ -9,7 +9,7 @@
 - 包括：
   - `apps/swipe_flow/lib/features/remote_receiver/remote_sync_protocol.dart`：端口、接口路径、配对码、二维码内容、发现包、设置包、地址解析。
   - `remote_sync_service.dart`：本机的 HTTP 服务（收别人的请求）、客户端（发送、取回、应用）、UDP 广播发现、配对码的轮换、带不带账号。
-  - `mdns_peers.dart`：mDNS（bonsoir，服务类型 `_purelive-sync._tcp`，用 3.x 的 TXT 记录）发现，和 3.x 设备互相看见。
+  - `mdns_peers.dart`：mDNS（bonsoir，服务类型 `_swipeflow-sync._tcp`，用 3.x 的 TXT 记录）发现，和 3.x 设备互相看见。
   - 设备 id：设置 `remote_sync_device_id`（`SettingScope.internal`，3.x 生成的照旧用）。
 - 不包括（归哪里）：
   - 设备同步页、对方请求的确认框、配对码输入、接收前预览、扫码后选方向的样子 → [A12.6](../../A-界面设计/A12-账号和数据界面/A12.6-设备同步/README.md)（`remote_receiver_page.dart`，772 行）；扫码组件 `shared/qr_scan.dart` → O03.1。
@@ -39,7 +39,7 @@ RemoteSyncService.start()（remote_sync_service.dart:175）
   _busy（:427）同时只做一件、2 分钟超时；_request（:441）用 dart:io HttpClient 直连（不走应用代理），连接 5 秒超时
 ```
 
-- 线上格式（`remote_sync_protocol.dart`，和 3.x `lib/modules/remote_receiver/remote_sync_protocol.dart` 相同）：HTTP 端口 39888、UDP 39889、配对码头 `x-purelive-pairing`、6 位数字、二维码 `swipeflow://<ip>:<端口>/sync?code=<码>`、发现包 `type: swipe_flow_discovery`、设置包 `{type: swipe_flow_sync, version: 1, settings: <备份>}`。J05.1 起：只勾了一部分时设置包多一个可选的 `sections`（留下的顶层分区名，和上游 swipe_flow `9483ccf03` 同名同义），全勾时和 3.x 一字不差；`/status` 的回答多一个 `syncParts`（能收部分内容的设备才有，发送方只给这样的设备发部分包，3.x 收到缺分区的包会把缺的重置成默认）。
+- 线上格式（`remote_sync_protocol.dart`，和 3.x `lib/modules/remote_receiver/remote_sync_protocol.dart` 相同）：HTTP 端口 39888、UDP 39889、配对码头 `x-swipeflow-pairing`、6 位数字、二维码 `swipeflow://<ip>:<端口>/sync?code=<码>`、发现包 `type: swipe_flow_discovery`、设置包 `{type: swipe_flow_sync, version: 1, settings: <备份>}`。J05.1 起：只勾了一部分时设置包多一个可选的 `sections`（留下的顶层分区名，和上游 swipe_flow `9483ccf03` 同名同义），全勾时和 3.x 一字不差；`/status` 的回答多一个 `syncParts`（能收部分内容的设备才有，发送方只给这样的设备发部分包，3.x 收到缺分区的包会把缺的重置成默认）。
 - 完成度：I08.1 做了服务和页面，I01.3 接上 mDNS（和 3.x 互相发现），A12.6（`965d41956`）按设计重做页面并把“接收”拆成 `fetch` + 预览 + `apply`。[J05.1](J05.1-同步前勾选内容/README.md)（2026-10-08，V01.6）：发送、接收、对方发来时都能按 9 类勾选，默认全勾，3.x 设备整份发（勾选框锁住）。功能点 F-BAK-05（设备同步）、F-BAK-06（扫码）“没验证”：**两台真设备之间从没同步过**，归 S02.4 第 3 条。
 - 和 3.x 比：协议、端口、配对码、带不带账号的规则不变；多了接收前预览、错 10 次换码、POST 正文先校验、不加 CORS 头；3.x 的 `receiveFromAddress`（`remote_sync_service.dart:1041`）只请求 `/status` 就算成功，4.x 的“接收”是真的取回并应用。
 
@@ -50,7 +50,7 @@ RemoteSyncService.start()（remote_sync_service.dart:175）
 | `apps/swipe_flow/lib/features/remote_receiver/remote_sync_protocol.dart`（135 行） | 常量（`:9-31`）、`newPairingCode`（`:34`，`Random.secure`）、`pairingCodesMatch`（`:43`，常数时间）、`createQrUri`（`:55`）、`discoveryPacket`（`:59`）、`partsKey`（`:81`）、`settingsPacket`（`:87`，可选 `sections`）、`sectionsOf`（`:96`）、`takesParts`（`:105`）、`parseHttpAddress`（`:109`，只认 IPv4 和主机名，默认端口 39888）、`parseQr`（`:123`） |
 | `apps/swipe_flow/lib/features/remote_receiver/remote_sync_service.dart`（658 行） | `RemoteSyncDevice`（`:18`）、`RemoteSyncConfirm`（`:62`）、`RemoteSyncChooseImport`（`:66`）、`RemoteSyncService`（`:84`）：`maxWrongCodes = 10`（`:108`）、`chooseImport`（`:116`）、`includeAccounts`（`:135`）、`devices`（`:144`）、`qrData`（`:153`）、`deviceId`（`:158`，存 `remote_sync_device_id`）、`deviceName`（`:174`）、`start`（`:188`）、`stop`（`:229`）、`_pickLocalIp`（`:256`）、`handleRequest`（`:298`）、`_settings`（`:330`，按 `sections` 过滤、先解析、`chooseImport` 问勾哪些）、`outgoing`（`:412`）、`takesParts`（`:418`）、`send`（`:434`）、`receive`（`:448`）、`fetch`（`:456`）、`apply`（`:469`）、`_busy`（`:489`）、`_request`（`:503`）、`_startDiscovery`（`:532`）、`_startMdns`（`:557`）、`_announce`（`:605`）、`_heard`（`:635`） |
 | `apps/swipe_flow/lib/shared/backup/sync_parts.dart`（178 行） | J05.1 的拆包：`SyncPart`（9 类）、`syncPartsIn`、`pickSyncParts`（`favorite`、`history` 按键拆）、`onlySyncParts`、`syncSectionsOf`、`withinSyncSections`、`syncPartCounts`；放在 shared，备份恢复以后要“只恢复勾选的”时可以直接用 |
-| `apps/swipe_flow/lib/features/remote_receiver/mdns_peers.dart`（122 行） | `MdnsPeer`、`MdnsPeers` 接口（`:12`，测试替换）、`BonsoirPeers`（`:29`，`_purelive-sync._tcp`，TXT 里带 id、name、platform、version、ip、port） |
+| `apps/swipe_flow/lib/features/remote_receiver/mdns_peers.dart`（122 行） | `MdnsPeer`、`MdnsPeers` 接口（`:12`，测试替换）、`BonsoirPeers`（`:29`，`_swipeflow-sync._tcp`，TXT 里带 id、name、platform、version、ip、port） |
 | `apps/swipe_flow/lib/features/remote_receiver/remote_receiver_page.dart`（1032 行） | 界面（A12.6）；逻辑相关：页面创建和销毁服务、`confirm` 回调接对方读取的确认框、`chooseImport` 回调接对方发来的确认框（勾选，J05.1）、发送时 `takesParts` → 勾选 → 配对码 → `send`、接收时 `fetch` → `previewRestore` → 勾选 → `apply`；勾选对话框 `_SyncPartsDialog` |
 | `apps/swipe_flow/lib/platform/system_access.dart` | `SystemAccess.requestLocalNetwork`（O04） |
 | `apps/swipe_flow/lib/platform/platform_services.dart` | `MulticastLock`（`:70`，Android 收组播） |
@@ -65,7 +65,7 @@ RemoteSyncService.start()（remote_sync_service.dart:175）
 ## 3.x 基线
 
 - `git show v3.2.11:lib/modules/remote_receiver/`：`remote_sync_service.dart`（1138 行）、`remote_sync_protocol.dart`（96 行）、`remote_sync_page.dart`（447 行）、`remote_sync_device.dart`、`local_address.dart`。
-- `start`（`remote_sync_service.dart:145-172`）：先 `LocalNetworkAccess.ensure()`（`:154`，被拒就返回，提示和代理那句共用），拿不到本机地址时**不启动服务**（`:158-160`）；`confirmRequest`（`:39`）问用户；mDNS 服务类型 `_purelive-sync._tcp`（`:45`）；`syncToAddress`（`:985`）、`getRemoteSettings`（`:1079`）、`receiveFromAddress`（`:1041`，只查 `/status`）。
+- `start`（`remote_sync_service.dart:145-172`）：先 `LocalNetworkAccess.ensure()`（`:154`，被拒就返回，提示和代理那句共用），拿不到本机地址时**不启动服务**（`:158-160`）；`confirmRequest`（`:39`）问用户；mDNS 服务类型 `_swipeflow-sync._tcp`（`:45`）；`syncToAddress`（`:985`）、`getRemoteSettings`（`:1079`）、`receiveFromAddress`（`:1041`，只查 `/status`）。
 - 必须保留：线上格式和端口（3.x 设备要能互通）；配对码必填；对方必须在自己设备上同意；默认不带账号；设备 id 的设置键 `remote_sync_device_id`。
 
 ## 已知问题和限制

@@ -83,21 +83,4 @@ void main() {
       }
     }
   });
-
-  test('Hive repair drops damaged new fields while preserving older and valid preferences', () {
-    final snapshot = LegacySnapshot.fromHive({
-      Settings.roomCardMobileConfig.key: {
-        'showAvatar': false,
-        'showLiveDuration': 'false',
-        'textScrollTarget': 'both',
-        'futureField': 'retained',
-      },
-      Settings.roomCardDesktopConfig.key: {'showLiveDuration': false, 'textScrollTarget': 'anchorName'},
-    });
-    expect(snapshot.settings[Settings.roomCardMobileConfig], {'showAvatar': false, 'futureField': 'retained'});
-    expect(snapshot.settings[Settings.roomCardDesktopConfig], {
-      'showLiveDuration': false,
-      'textScrollTarget': 'anchorName',
-    });
-  });
 }

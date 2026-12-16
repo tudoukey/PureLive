@@ -16,36 +16,11 @@ import 'package:live_store/src/settings/settings.dart';
 import 'package:live_store/src/tags.dart';
 import 'package:live_store/src/webdav.dart';
 
-/// 3.x data read from its Hive box or a backup file, converted to v4 types
-/// and repaired, ready to be written. A null collection means "not in the
-/// source" (a restore leaves that part of the store alone).
+/// 3.x data read from a backup file, converted to v4 types and repaired,
+/// ready to be written. A null collection means "not in the source" (a
+/// restore leaves that part of the store alone).
 final class LegacySnapshot {
   new _();
-
-  /// Reads the raw entries of 3.x's `app_settings` box (`HiveBoxReader`).
-  /// Damaged values are skipped (listed in [skipped]); never throws.
-  factory fromHive(Map<String, Object?> raw) {
-    final snapshot = LegacySnapshot._()
-      .._source = raw
-      .._readSettings((setting) => raw.containsKey(setting.key) ? raw[setting.key] : _absent)
-      .._readCollections(
-        follows: raw['favoriteRooms'],
-        areas: raw['favoriteAreas'],
-        history: raw['historyRooms'],
-        tags: raw['user_custom_tags_v5'],
-        roomTags: raw['room_to_tags_mapping_v1'],
-        keywords: raw['shieldList'],
-        users: raw['blockedDanmakuUsers'],
-        webdav: raw['webDavConfigs'],
-        currentWebDav: raw['currentWebDavConfig'],
-        strict: false,
-      )
-      .._readSecrets(raw)
-      .._upgradeThemeColor()
-      .._applyHiveCounters(raw)
-      .._keepOtherValues(raw);
-    return snapshot;
-  }
 
   /// Reads a 3.x (or v4) backup: the flat format without `backupVersion`,
   /// or the sectioned versions 2..4. Throws [FormatException] for a file
@@ -200,11 +175,7 @@ final class LegacySnapshot {
   /// The suffix of the remembered sign-ins' key in the `cookie` section.
   static const String accountsSuffix = 'Accounts';
 
-  /// 3.x values other modules own (recorder settings and tasks with quality
-  /// ids converted, local interaction), kept verbatim (Hive only).
-  final Map<String, Object?> otherValues = {};
-
-  /// What could not be read, for the import report.
+  /// What could not be read, for the restore preview.
   final List<String> skipped = [];
 
   void _readSettings(Object? Function(Setting<Object>) valueOf, {bool strict = false}) {
@@ -420,74 +391,6 @@ final class LegacySnapshot {
   void _upgradeThemeColor() {
     if (settings[Settings.themeColorSwitch] case final String hex) {
       settings[Settings.themeColorSwitch] = LegacyRules.themeColor(hex);
-    }
-  }
-
-  /// The migration counters only the Hive box has: platform list version,
-  /// audience-metric version, danmaku interaction version, and the retired
-  /// high-refresh switch.
-  void _applyHiveCounters(Map<String, Object?> raw) {
-    final catalog = _int(raw['siteCatalogMigration']) ?? 0;
-    final home = settings[Settings.hotAreasList] as List<String>? ?? Settings.hotAreasList.defaultValue;
-    final repairedHome = raw.containsKey('hotAreasList')
-        ? LegacyRules.homePlatforms(
-            Settings.hotAreasList.decode(raw['hotAreasList']) ?? Settings.hotAreasList.defaultValue,
-            catalog,
-          )
-        : home;
-    settings[Settings.hotAreasList] = repairedHome;
-    settings[Settings.preferPlatform] = LegacyRules.preferredPlatform(
-      settings[Settings.preferPlatform] as String? ?? Settings.preferPlatform.defaultValue,
-      repairedHome,
-    );
-    final audience = _int(raw['audienceMetricMigration']) ?? 0;
-    if (raw.containsKey('realOnlinePlatforms') || audience > 0) {
-      settings[Settings.realOnlinePlatforms] = LegacyRules.realOnlinePlatforms(
-        settings[Settings.realOnlinePlatforms] as List<String>? ?? Settings.realOnlinePlatforms.defaultValue,
-        audience,
-      );
-    }
-    if ((_int(raw['danmakuInteractionMigration']) ?? 0) < 1) {
-      settings
-        ..[Settings.enableDanmakuTapInteraction] = true
-        ..[Settings.enableDanmakuLongPressInteraction] = true;
-    }
-    if (!raw.containsKey('refreshRateMode') && raw.containsKey('enableHighRefreshRate')) {
-      settings[Settings.refreshRateMode] = raw['enableHighRefreshRate'] == true ? 'balanced' : 'powerSaving';
-    }
-  }
-
-  static const Set<String> _consumed = {
-    'favoriteRooms', 'favoriteAreas', 'historyRooms', 'user_custom_tags_v5', 'room_to_tags_mapping_v1', //
-    'shieldList', 'blockedDanmakuUsers', 'webDavConfigs', 'currentWebDavConfig',
-    'siteCatalogMigration', 'audienceMetricMigration', 'danmakuInteractionMigration', 'enableHighRefreshRate',
-    'settingsUpgradeSchema', 'settingsUpgradeImportedSources', 'legacy_settings_migrated_to_v2',
-    'migration.room_scoped_audio_only.v231', 'audioOnly', 'cached_area_pics', 'taobaoCookie',
-  };
-
-  void _keepOtherValues(Map<String, Object?> raw) {
-    for (final entry in raw.entries) {
-      if (_consumed.contains(entry.key) || Settings.byKey(entry.key) != null || entry.key.endsWith('Cookie')) continue;
-      otherValues[entry.key] = entry.key == 'recorder_tasks' ? _recorderTasks(entry.value) : entry.value;
-    }
-  }
-
-  /// 3.x's recorder tasks with `selectedQualityId` converted
-  /// ([LegacyRules.qualityId]); the rest is M8's to read.
-  Object? _recorderTasks(Object? raw) {
-    if (raw is! String) return raw;
-    try {
-      final tasks = jsonDecode(raw);
-      if (tasks is! List) return raw;
-      return jsonEncode([
-        for (final task in tasks)
-          if (task is Map && task['selectedQualityId'] is String && task['platform'] is String)
-            {...task, 'selectedQualityId': LegacyRules.qualityId('${task['platform']}', '${task['selectedQualityId']}')}
-          else
-            task,
-      ]);
-    } on FormatException {
-      return raw;
     }
   }
 

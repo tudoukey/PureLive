@@ -136,13 +136,8 @@ Future<({AppServices services, AppStrings strings, FontLibrary fonts})> _finish(
   final strings = await AppStrings.load(language, rootBundle);
   currentStrings = strings;
   timing?.step('strings');
-  // The chosen app and danmaku fonts before the first frame (3.x), taken
-  // from 3.x's font folder when they are only there.
-  final fonts = FontLibrary(
-    root: Directory(p.join(services.dataRoot.path, 'fonts')),
-    http: services.http,
-    legacyRoots: launch.isPrimary ? legacyFontRoots(await legacyHiveFiles()) : const [],
-  );
+  // The chosen app and danmaku fonts before the first frame (3.x).
+  final fonts = FontLibrary(root: Directory(p.join(services.dataRoot.path, 'fonts')), http: services.http);
   await fonts.restore(settings);
   timing?.step('fonts');
   // The desktop window (title bar, size and place, tray, close, new windows

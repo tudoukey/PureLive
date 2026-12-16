@@ -132,27 +132,7 @@ final class LiveStore {
     DateTime Function()? now,
   }) async {
     await directory.create(recursive: true);
-    await _migrateLegacyDatabaseFile(directory);
     return await _load(StoreDatabase.file(File(p.join(directory.path, fileName)), shared: shared), cipher, now: now);
-  }
-
-  /// Renames a pre-rename database (`pure_live.db`, with its WAL/journal
-  /// sidecars) to [fileName], so existing installs keep their data. Only
-  /// when the new name is absent; a failure leaves the old file in place
-  /// and the store opens fresh rather than not at all.
-  static Future<void> _migrateLegacyDatabaseFile(Directory directory) async {
-    final current = File(p.join(directory.path, fileName));
-    final legacy = File(p.join(directory.path, legacyFileName));
-    if (current.existsSync() || !legacy.existsSync()) return;
-    try {
-      await legacy.rename(current.path);
-      for (final suffix in const ['-wal', '-shm', '-journal']) {
-        final sidecar = File('${legacy.path}$suffix');
-        if (sidecar.existsSync()) await sidecar.rename('${current.path}$suffix');
-      }
-    } on FileSystemException {
-      // Locked by another process sharing the folder: it migrates there.
-    }
   }
 
   int? _dataVersion;
@@ -219,8 +199,7 @@ final class LiveStore {
   }
 
   /// Moves a stored 3.x default blue to the brand blue once (U.6b C-3):
-  /// installs that imported 3.x data before the default changed. 3.x data
-  /// imported later is converted on import (`LegacyRules.themeColor`).
+  /// installs that imported 3.x data before the default changed.
   static Future<void> _upgradeThemeColor(SettingsStore settings) async {
     if (settings.get(Settings.themeColorMigration) >= 1) return;
     final stored = settings.get(Settings.themeColorSwitch);
@@ -233,9 +212,6 @@ final class LiveStore {
 
   /// The database file name.
   static const fileName = 'swipe_flow.db';
-
-  /// The pre-rename database file name, migrated to [fileName] on open.
-  static const legacyFileName = 'pure_live.db';
 
   /// The database.
   final StoreDatabase database;

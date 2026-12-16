@@ -135,9 +135,9 @@ void main() {
     expect(isAutoBackupFile('swipeflow_2026-10-24T12_34_56.json.gz'), isFalse);
     expect(isAutoBackupFile('swipeflow_favorites_2026-10-24T12_34_56.json.gz'), isFalse);
     expect(isAutoBackupFile('notes.txt'), isFalse);
-    // Pre-rename scheduled backups are still recognised for retention.
-    expect(isAutoBackupFile('purelive_auto_2026-10-24T12_34_56.json.gz'), isTrue);
-    expect(isAutoBackupFile('purelive_favorites_auto_2026-10-24T12_34_56.txt'), isTrue);
+    // Pre-rename names are not recognised any more.
+    expect(isAutoBackupFile('purelive_auto_2026-10-24T12_34_56.json.gz'), isFalse);
+    expect(isAutoBackupFile('purelive_favorites_auto_2026-10-24T12_34_56.txt'), isFalse);
     expect(isAutoBackupFile('purelive_2026-10-24T12_34_56.json.gz'), isFalse);
   });
 

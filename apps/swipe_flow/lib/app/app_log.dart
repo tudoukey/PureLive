@@ -80,7 +80,7 @@ const List<String> _secretNames = [
   'odin_tt',
   'userid',
   'pairing',
-  'x-purelive-pairing',
+  'x-swipeflow-pairing',
   'sign',
   'signature',
   'wts',
@@ -91,7 +91,7 @@ const List<String> _secretNames = [
 ];
 
 final RegExp _headerLine = RegExp(
-  r'^(\s*(?:cookie|set-cookie|authorization|proxy-authorization|x-purelive-pairing)\s*:\s*)(.+)$',
+  r'^(\s*(?:cookie|set-cookie|authorization|proxy-authorization|x-swipeflow-pairing)\s*:\s*)(.+)$',
   caseSensitive: false,
   multiLine: true,
 );
@@ -153,11 +153,6 @@ final class AppLog extends ChangeNotifier {
   IOSink? _sink;
   File? _file;
   LogLevel _level = LogLevel.info;
-
-  /// The first line of an [export], or null for none (the app gives the
-  /// last 3.x import's summary, J06.2; the log itself does not read the
-  /// store).
-  Future<String?> Function()? header;
 
   /// The entries in memory, oldest first.
   List<LogEntry> get entries => List.unmodifiable(_entries);
@@ -293,22 +288,13 @@ final class AppLog extends ChangeNotifier {
     return files;
   }
 
-  /// Writes the entries in memory to a file in [into] for sharing, after
-  /// the [header] line when there is one; returns it.
+  /// Writes the entries in memory to a file in [into] for sharing;
+  /// returns it.
   Future<File> export(Directory into) async {
     await into.create(recursive: true);
     final stamp = _now().toIso8601String().replaceAll(':', '-').split('.').first.replaceFirst('T', '_');
     final file = File(p.join(into.path, 'swipe_flow_log_$stamp.txt'));
-    String? first;
-    try {
-      first = await header?.call();
-    } on Object catch (error) {
-      debugPrint('Log header failed: $error');
-    }
-    final lines = [
-      if (first != null && first.isNotEmpty) redactSecrets(first),
-      for (final entry in _entries) entry.format(),
-    ];
+    final lines = [for (final entry in _entries) entry.format()];
     await file.writeAsString(lines.join('\n'), flush: true);
     return file;
   }

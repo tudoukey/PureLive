@@ -126,7 +126,7 @@
 | 新窗口交接文件改用 `restoreAll`（v3 问题 12），不带 Cookie 明文 | I01.1 |
 | 录制设置和 `recorder_tasks`（已换算画质 id）从 `store.meta.legacyValue` 读取；录制设置加进注册表 | H01.1 |
 | `localInteraction.*`、`record_history` 等其他 3.x 值 | M13 |
-| IPTV 库（`IPTV_CACHE/pure_live_tv/pure_live_tv.db`）、`db_service` | L01.1 |
+| IPTV 库（`IPTV_CACHE/swipe_flow_tv/swipe_flow_tv.db`）、`db_service` | L01.1 |
 | 3.x 的 `roomVolumes`、`portraitRoomOverrides` 照旧是 JSON 设置；改成按房间的表留到用到它们的页面 | M13 |
 | SharedPreferences 里 easy_localization 的 `locale` | I01.1（多语言） |
 | 备份口令加密（归档 v4 的设想） | 不做：3.x 的做法是“可选明文”，改变要先问用户 |

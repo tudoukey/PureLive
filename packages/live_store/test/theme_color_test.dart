@@ -23,9 +23,8 @@ void main() {
     expect(LegacyRules.themeColor('802196F3'), '802196F3');
   });
 
-  test('3.x data and 3.x backups move; v4 backups keep the pick', () {
-    expect(LegacySnapshot.fromHive({'themeColorSwitch': 'FF2196F3'}).settings[Settings.themeColorSwitch], 'FF2E6FE0');
-    expect(LegacySnapshot.fromHive({'themeColorSwitch': 'FFDC143C'}).settings[Settings.themeColorSwitch], 'FFDC143C');
+  test('3.x backups move; v4 backups keep the pick', () {
+    expect(LegacySnapshot.fromBackup({'themeColorSwitch': 'FFDC143C'}).settings[Settings.themeColorSwitch], 'FFDC143C');
     expect(
       LegacySnapshot.fromBackup({
         'backupVersion': 3,

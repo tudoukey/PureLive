@@ -338,10 +338,7 @@ class _WebDavPageState extends ConsumerState<WebDavPage> {
   void _open(WebDavEntry entry) {
     if (!_idle) return;
     if (entry.isDir) return _openDir(entry.path);
-    // Either prefix era: pre-rename backups are still follows-only.
-    final follows =
-        entry.name.toLowerCase().startsWith('swipeflow_favorites') ||
-        entry.name.toLowerCase().startsWith('purelive_favorites');
+    final follows = entry.name.toLowerCase().startsWith('swipeflow_favorites');
     unawaited(_restore(entry, follows ? BackupScope.follows : BackupScope.all));
   }
 
@@ -707,9 +704,7 @@ class _EntryRowState extends State<_EntryRow> {
   Widget build(BuildContext context) {
     final entry = widget.entry;
     final colors = Theme.of(context).colorScheme;
-    final isBackup =
-        !entry.isDir &&
-        (entry.name.toLowerCase().startsWith('swipeflow') || entry.name.toLowerCase().startsWith('purelive'));
+    final isBackup = !entry.isDir && entry.name.toLowerCase().startsWith('swipeflow');
     final info = [
       if (entry.modified case final time?) formatFileTime(time) else i18n('webdav_unknown_time'),
       if (!entry.isDir)

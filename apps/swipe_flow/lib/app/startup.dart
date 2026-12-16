@@ -31,35 +31,12 @@ const Duration splashFollowWait = Duration(milliseconds: 350);
 /// `BiliBiliAccountService.initialLoadDelay`).
 const Duration bilibiliCheckDelay = Duration(seconds: 1);
 
-/// The sign-ins the 3.x import could not keep: the platform cipher failed
-/// on this device ([LegacyImportReport.skippedSecrets]), so the user is told
-/// once to sign in again.
-abstract final class LegacyReloginNotice {
-  /// The meta record of a notice still owed.
-  static const String key = 'app.legacyReloginNotice';
-
-  /// Records after the import that [report] owes the notice.
-  static Future<void> record(MetaStore meta, LegacyImportReport report) async {
-    if (report.skippedSecrets.isNotEmpty) await meta.set(key, '${report.skippedSecrets.length}');
-  }
-
-  /// Shows the owed notice once ([toast] by default the app's); whether it
-  /// was shown.
-  static Future<bool> showOnce(MetaStore meta, {void Function(String message)? toast}) async {
-    if (await meta.get(key) == null) return false;
-    await meta.set(key, null);
-    (toast ?? AppNavigator.toast)(i18n('legacy_import_relogin'));
-    return true;
-  }
-}
-
 /// What the app starts once its first frame is up (3.x started these with
 /// its services, in every window): the first check of every follow, the
 /// exit timer, the timed cover refresh, Android 17's local-network
 /// permission for a LAN proxy, the display mode, the one-time removal of
 /// masked blocked names ([MaskedNameBlocks], B01), the WebDAV auto backup in
-/// the main window (J04.2), and one second later the Bilibili login check and
-/// the 3.x import's [LegacyReloginNotice].
+/// the main window (J04.2), and one second later the Bilibili login check.
 final class AppStartup {
   /// Creates the start-up over [_ref]'s providers.
   new(this._ref);
@@ -107,7 +84,6 @@ final class AppStartup {
     );
     followCheck = _ref.read(favoriteControllerProvider).firstCheck;
     _bilibili = Timer(bilibiliCheckDelay, () {
-      unawaited(LegacyReloginNotice.showOnce(store.meta).catchError((Object _) => false));
       unawaited(
         verifyBilibiliLogin(actions: _ref.read(accountActionsProvider), verify: _ref.read(accountVerifierProvider)),
       );
@@ -165,8 +141,6 @@ Future<void> verifyBilibiliLogin({required AccountActions actions, required Acco
 /// * `tvDetect`: `TvDevice.detect` (one native call);
 /// * `dataRoot`: the command line, the data folder and the cipher;
 /// * `store`: `LiveStore.open`;
-/// * `legacy`: the 3.x settings import (main window; a `stat` once
-///   imported);
 /// * `wire`: `AppBootstrap.wire`;
 /// * `log`: the plugin hooks and the log file;
 /// * `strings`: the language and its words;
@@ -178,7 +152,6 @@ const List<String> startupSteps = [
   'tvDetect',
   'dataRoot',
   'store',
-  'legacy',
   'wire',
   'log',
   'strings',

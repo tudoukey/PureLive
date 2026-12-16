@@ -4,10 +4,6 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:swipe_flow/shared/backup/backup_data.dart';
 
-/// Pre-rename backup file prefixes, kept only so existing backups are
-/// still listed, classified and pruned by retention.
-const List<String> legacyBackupPrefixes = ['purelive_favorites', 'purelive_data', 'purelive'];
-
 /// The name of a new backup file: the `swipeflow_` /
 /// `swipeflow_favorites_` prefixes and date, the JSON gzipped (`<date>.json.gz`,
 /// J03.1 — a full backup is megabytes of JSON and a few hundred KB
@@ -33,13 +29,12 @@ String autoBackupFileName(BackupScope scope, DateTime now) {
   return manual.replaceFirst('${prefix}_', '${prefix}_auto_');
 }
 
-/// Matches the files [autoBackupFileName] writes (and the pre-rename
-/// `purelive…_auto_` names, so retention still prunes them); manual
+/// Matches the files [autoBackupFileName] writes; manual
 /// `swipeflow_<date>` files and renamed files do not match. A `.txt` or
 /// `.json` tail is a scheduled backup written before the files were
 /// gzipped: retention still counts it.
 final RegExp _autoBackupName = RegExp(
-  r'^(?:swipeflow|purelive)(?:_favorites)?_auto_(\d{4}-\d{2}-\d{2}T\d{2}_\d{2}_\d{2})\.(?:json\.gz|txt|json)$',
+  r'^swipeflow(?:_favorites)?_auto_(\d{4}-\d{2}-\d{2}T\d{2}_\d{2}_\d{2})\.(?:json\.gz|txt|json)$',
   caseSensitive: false,
 );
 
@@ -82,13 +77,11 @@ final class LocalBackupFile {
   /// The file name.
   String get name => p.basename(file.path);
 
-  /// Whether the name says it is a follows-only backup (either prefix era).
-  bool get followsOnly =>
-      name.toLowerCase().startsWith('swipeflow_favorites') || name.toLowerCase().startsWith('purelive_favorites');
+  /// Whether the name says it is a follows-only backup.
+  bool get followsOnly => name.toLowerCase().startsWith('swipeflow_favorites');
 
   /// Whether the name says it is a data-only backup (no settings).
-  bool get dataOnly =>
-      name.toLowerCase().startsWith('swipeflow_data') || name.toLowerCase().startsWith('purelive_data');
+  bool get dataOnly => name.toLowerCase().startsWith('swipeflow_data');
 
   /// Translation key of the kind shown under the name. The sensitive flag
   /// is not in the name: only the file's `sensitiveDataIncluded` has it.
@@ -99,9 +92,8 @@ final class LocalBackupFile {
       : 'backup_kind_full';
 }
 
-/// The backups in [folder] (`swipeflow*.json.gz`, the pre-rename
-/// `purelive*` names, and the plain `.txt` / `.json` files 3.x wrote),
-/// newest first.
+/// The backups in [folder] (`swipeflow*.json.gz` and the plain `.txt` /
+/// `.json` files written before the files were gzipped), newest first.
 /// Throws [FileSystemException] when the folder cannot be read.
 Future<List<LocalBackupFile>> listBackupFiles(Directory folder) async {
   if (!folder.existsSync()) return const [];
@@ -110,7 +102,7 @@ Future<List<LocalBackupFile>> listBackupFiles(Directory folder) async {
     if (entity is! File) continue;
     final name = p.basename(entity.path).toLowerCase();
     final backup = name.endsWith('.json.gz') || name.endsWith('.txt') || name.endsWith('.json');
-    if ((!name.startsWith('swipeflow') && !name.startsWith('purelive')) || !backup) continue;
+    if (!name.startsWith('swipeflow') || !backup) continue;
     try {
       final stat = entity.statSync();
       found.add(LocalBackupFile(file: entity, modified: stat.modified, size: stat.size));
@@ -142,18 +134,6 @@ Future<Directory> defaultBackupFolder() async {
     candidates.add(Directory(p.join(dir.path, 'backup')));
   }
   for (final candidate in candidates) {
-    // Pre-rename default folder (`…/PureLive`): move it to the new name so
-    // existing backups stay visible; only when the new folder is absent.
-    if (p.basename(candidate.path) == 'SwipeFlow' && !candidate.existsSync()) {
-      final legacy = Directory(p.join(p.dirname(candidate.path), 'PureLive'));
-      if (legacy.existsSync()) {
-        try {
-          await legacy.rename(candidate.path);
-        } on FileSystemException {
-          // Locked or cross-device: a fresh folder is created below.
-        }
-      }
-    }
     if (await isWritableFolder(candidate)) return candidate;
   }
   return candidates.isNotEmpty ? candidates.last : Directory(p.join(Directory.systemTemp.path, 'SwipeFlow'));

@@ -16,7 +16,7 @@
 | 功能点 | 3.x（`v3.2.11`） | 4.x 现在 | 要做到 |
 |---|---|---|---|
 | F-APP-01 首次启动导入 3.x 数据 | `lib/common/global/initialized.dart:69` 调 `SettingsUpgradeMigration.migrate`（`settings_upgrade_migration.dart:29`） | `LegacyMigration.importHiveFiles`（`packages/live_store/lib/src/legacy/legacy_import.dart:137`），`app/bootstrap.dart:114-123` 调用；单元测试 `migration_test.dart` 用造的 Hive 文件 | 设置、关注、历史、分组、屏蔽、Cookie、斗鱼续期凭据、WebDAV、录制设置和任务、本地互动都在且正确 |
-| F-APP-02 导入 3.x 网络电视库 | `lib/core/iptv/local/database.dart:42`（`IPTV_CACHE/pure_live_tv/pure_live_tv.db`） | `LegacyIptvMigration.importDatabases`（`app/iptv_legacy.dart:111`），`bootstrap.dart:124-134`；单元测试 `iptv_store_test.dart:232` 用造的库 | 播放列表、频道（id 不变，关注的频道能播）、映射、节目单源、选中的节目单都在 |
+| F-APP-02 导入 3.x 网络电视库 | `lib/core/iptv/local/database.dart:42`（`IPTV_CACHE/swipe_flow_tv/swipe_flow_tv.db`） | `LegacyIptvMigration.importDatabases`（`app/iptv_legacy.dart:111`），`bootstrap.dart:124-134`；单元测试 `iptv_store_test.dart:232` 用造的库 | 播放列表、频道（id 不变，关注的频道能播）、映射、节目单源、选中的节目单都在 |
 | 字体 | `DOWNLOADS/fonts` 下载的字体 | `legacyFontRoots`（`app/fonts.dart:411`），`main.dart:101` | 3.x 选的字体仍显示为已安装、生效 |
 | 身份迁移 | 3.x 按场次存抖音 room_id 等 | `IdentityMigration.run`（`legacy_import.dart:316`），联网后后台跑 | 抖音按场次的关注换成按主播，分组跟着走 |
 | 3.x 文件 | — | 只读（`HiveBoxReader`；网络电视库复制到临时目录再开） | 前后 SHA-256 一样，没有多出 `.lock` 等文件 |

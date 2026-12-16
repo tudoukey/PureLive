@@ -16,7 +16,7 @@
 |---|---|---|---|
 | 字体下载 | `lib/plugins/font_download_manager.dart`、`font_settings_controller.dart`；文件在 `<数据目录>/DOWNLOADS/fonts` | `apps/swipe_flow/lib/app/fonts.dart`：`FontLibrary`（`:156`），清单 `assets/fonts/fonts-manifest.json`（57 个），镜像竞速、`.pending` 原子替换、3.x 选过的字体从 3.x 目录复制 | 一致，文件放 `<数据目录>/fonts` |
 | 应用内更新 | `common/widgets/download_apk_dialog.dart`、`plugins/update.dart`：每次从头下 | `lib/app/downloads.dart`：`FileDownloader`（`:98`，`.part` 续传、换源接着下）；界面 `features/version/update_download.dart` | 断点续传；之后界面由 A15.2、A06.3 重做 |
-| 设备发现（mDNS） | `modules/remote_receiver/remote_sync_service.dart` 的 bonsoir | `features/remote_receiver/mdns_peers.dart`（`_purelive-sync._tcp`，TXT 同 3.x） | 能发现 3.x 设备，标“3.x 版本的设备” |
+| 设备发现（mDNS） | `modules/remote_receiver/remote_sync_service.dart` 的 bonsoir | `features/remote_receiver/mdns_peers.dart`（`_swipeflow-sync._tcp`，TXT 同 3.x） | 能发现 3.x 设备，标“3.x 版本的设备” |
 | 显示模式 | `common/services/display_mode_service.dart`，只显示 | `lib/platform/display_mode.dart`、设置的“界面刷新率”“Windows 动态刷新率”两行 | 一致，多显示“可用”的刷新率 |
 | 日志 | `core/common/log.dart`、`log_controller.dart`：本机 HTTP 服务在浏览器里看 | `lib/app/app_log.dart`：`AppLog`（`:144`，2000 条）、`redactSecrets`（`:127`）；设置 → 数据与备份 → 日志管理（`features/backup/log_page.dart`，A12.4 从 `features/settings/` 搬过去） | 应用内看、导出 / 分享，写入前脱敏 |
 | 本地网络权限（Android 17） | `common/services/local_network_access.dart` | `android/.../SystemAccessPlugin.kt`、`lib/platform/system_access.dart` 的 `LocalNetworkGuard`（`:67`） | 有代理指向局域网时申请一次 |

@@ -29,8 +29,7 @@ final class RemoteSyncDevice {
     this.viaMdns = false,
   });
 
-  /// Found over mDNS only (a 3.x device; v4 devices also answer the UDP
-  /// announcement).
+  /// Found over mDNS only (not also heard over the UDP announcement).
   final bool viaMdns;
 
   /// Device id.
@@ -79,9 +78,8 @@ typedef RemoteSyncChooseImport = Future<Set<SyncPart>?> Function(String remoteAd
 ///   packet lacks), and a receive or an incoming import applies only the
 ///   parts picked here.
 /// - Announces itself and lists other devices over UDP broadcast (port
-///   39889, v4 devices) and over mDNS (`_purelive-sync._tcp` with 3.x's TXT
-///   record, so 3.x and v4 devices find each other); Android holds the Wi-Fi
-///   multicast lock meanwhile.
+///   39889) and over mDNS (`_swipeflow-sync._tcp` with a TXT record);
+///   Android holds the Wi-Fi multicast lock meanwhile.
 class RemoteSyncService extends ChangeNotifier {
   /// Creates the service over [store]; [mdns] and [_bindDiscoverySocket]
   /// replace native discovery transports in tests.
@@ -579,7 +577,8 @@ class RemoteSyncService extends ChangeNotifier {
   void _foundOverMdns(MdnsPeer peer) {
     if (_disposed || peer.id == deviceId || !isIpv4(peer.ip)) return;
     final known = _devices[peer.id];
-    // 3.x answers on its fixed port; a service not resolved yet has port 0.
+    // A service not resolved yet has port 0; the server starts at the
+    // default port.
     final port = peer.port > 0 && peer.port <= 65535 ? peer.port : RemoteSyncProtocol.defaultHttpPort;
     _devices[peer.id] = RemoteSyncDevice(
       id: peer.id,

@@ -301,8 +301,7 @@ class _UpdateDownloadDialogState extends ConsumerState<UpdateDownloadDialog> {
     if (widget.buildNumber case final build?) return build;
     final version = widget.version?.trim().replaceFirst(RegExp('^[vV]'), '');
     if (version == null) return null;
-    // Pre-rename release assets (`PureLive-…`) are accepted too.
-    final match = RegExp('^(?:SwipeFlow|PureLive)-${RegExp.escape(version)}-(\\d+)-').firstMatch(widget.file.name);
+    final match = RegExp('^SwipeFlow-${RegExp.escape(version)}-(\\d+)-').firstMatch(widget.file.name);
     return match == null ? null : int.tryParse(match.group(1)!);
   }
 

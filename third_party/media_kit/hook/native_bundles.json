@@ -53,34 +53,6 @@
       "format": "zip",
       "library": "libmpv.so.2"
     },
-    "ios_arm64": {
-      "url": "https://github.com/wzgrx/PureLive/releases/download/native-libmpv-0.42.0-ff9.1-b1/libmpv-ios-0.42.0-ffmpeg-9.1.tar.gz",
-      "sha256": "e1d508e0f28f69e3f14b96657e6f4723a3a656c2051bda3f9abbbfb07434c033",
-      "format": "tar.gz",
-      "library": "Mpv",
-      "xcframework": true
-    },
-    "ios_x64": {
-      "url": "https://github.com/wzgrx/PureLive/releases/download/native-libmpv-0.42.0-ff9.1-b1/libmpv-ios-0.42.0-ffmpeg-9.1.tar.gz",
-      "sha256": "e1d508e0f28f69e3f14b96657e6f4723a3a656c2051bda3f9abbbfb07434c033",
-      "format": "tar.gz",
-      "library": "Mpv",
-      "xcframework": true
-    },
-    "macos_arm64": {
-      "url": "https://github.com/wzgrx/PureLive/releases/download/native-libmpv-0.42.0-ff9.1-b1/libmpv-macos-0.42.0-ffmpeg-9.1.tar.gz",
-      "sha256": "a318624ae70ade7527997c913ade98b6b031c5978c21ad1bec2312c23f111b7b",
-      "format": "tar.gz",
-      "library": "Mpv",
-      "xcframework": true
-    },
-    "macos_x64": {
-      "url": "https://github.com/wzgrx/PureLive/releases/download/native-libmpv-0.42.0-ff9.1-b1/libmpv-macos-0.42.0-ffmpeg-9.1.tar.gz",
-      "sha256": "a318624ae70ade7527997c913ade98b6b031c5978c21ad1bec2312c23f111b7b",
-      "format": "tar.gz",
-      "library": "Mpv",
-      "xcframework": true
-    },
     "ohos_arm64": {
       "url": "https://github.com/ErBWs/libmpv-ohos-build/releases/download/20260811/libmpv_aarch64.zip",
       "sha256": "2bfb9844a7552c450694581b315b26cdf6202eaa57724e9f70f3facfad75163b",
