@@ -327,11 +327,13 @@ final class HongguoGatewayClient {
     try {
       decoded = jsonDecode(result.body);
     } on FormatException {
-      throw HongguoGatewayException(result.status, 'gateway returned non-JSON');
+      // A non-JSON body means the bundled bridge predates this route
+      // (plain-text 404); say so readably instead of leaking the raw error.
+      throw HongguoGatewayException(result.status, '红果服务版本过旧，请更新应用后重试');
     }
     final json = decoded is Map<String, Object?> ? decoded : const <String, Object?>{};
     if (result.status < 200 || result.status >= 300) {
-      throw HongguoGatewayException(result.status, json['error']?.toString() ?? 'gateway error');
+      throw HongguoGatewayException(result.status, json['error']?.toString() ?? '红果服务暂时不可用，请稍后重试');
     }
     return json;
   }

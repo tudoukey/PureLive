@@ -81,6 +81,28 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: packages/vod_hongguo/hg-bridge/go.mod
+          cache-dependency-path: packages/vod_hongguo/hg-bridge/go.sum
+
+      # The Hongguo bridge is Go; build it from source for every ABI so the
+      # APK never ships a stale prebuilt .so missing newer routes (the
+      # committed arm64 .so once lacked the account routes entirely).
+      - name: Build Hongguo bridge
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$sdk"
+          ANDROID_NDK_HOME="$sdk/ndk/${ANDROID_NDK_VERSION}"
+          test -d "$ANDROID_NDK_HOME" || ANDROID_NDK_HOME="$(ls -d "$sdk"/ndk/* | sort -V | tail -1)"
+          export ANDROID_NDK_HOME
+          echo "NDK: $ANDROID_NDK_HOME"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            bash packages/vod_hongguo/hg-bridge/build-android.sh "$abi"
+          done
+          ls -lh apps/swipe_flow/android/app/src/main/jniLibs/*/libhongguo_bridge.so
+
       - name: Prepare Flutter SDK and packages
         run: |
           set -euo pipefail

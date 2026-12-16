@@ -101,6 +101,12 @@ func Start(filesDir, cacheDir string) (int, string, error) {
 	mux.HandleFunc("/api/hg/account/qr/complete", s.handleHgAccountQRComplete)
 	mux.HandleFunc("/api/hg/account/logout", s.handleHgAccountLogout)
 	mux.HandleFunc("/api/hg/account/signals", s.handleHgAccountSignals)
+	// Unknown routes answer JSON too: a plain-text 404 once reached the app
+	// as an unreadable "gateway returned non-JSON" when a stale prebuilt
+	// bridge lacked the account routes.
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		writeError(w, http.StatusNotFound, errors.New("红果服务版本过旧，请更新应用后重试"))
+	})
 
 	s.httpSrv = &http.Server{
 		Handler:           s.authMiddleware(mux),
