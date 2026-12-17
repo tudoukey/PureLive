@@ -48,6 +48,7 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         }, "tvbox-spider").apply { isDaemon = true }
     }
     private val spiders = mutableMapOf<String, Spider>()
+    private val jsSpiders = mutableMapOf<String, TvBoxJsSpider>()
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
@@ -66,6 +67,8 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         synchronized(spiders) {
             spiders.values.forEach { runCatching { it.destroy() } }
             spiders.clear()
+            jsSpiders.values.forEach { runCatching { it.destroy() } }
+            jsSpiders.clear()
         }
     }
 
@@ -87,6 +90,10 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             }
         }
         val args = call.arguments as? Map<*, *> ?: emptyMap<Any, Any>()
+        val isJs = (args["api"] as? String)?.let {
+            Regex("""\.js(\?|;|#|$)""", RegexOption.IGNORE_CASE).containsMatchIn(it)
+        } == true
+        val kindLabel = if (isJs) "JS 爬虫" else "JAR 爬虫"
         val future: Future<String> = executor.submit<String> { runSpider(args) }
         // Wait off the main thread so a hung spider times out into a
         // readable error instead of spinning (or crashing) forever.
@@ -101,7 +108,7 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 future.cancel(true)
                 logCrash("spider 调用超时", e)
                 postResult {
-                    result.error("spider", "JAR 爬虫运行失败：调用超时（120 秒无返回），请换一个站点重试", null)
+                    result.error("spider", "$kindLabel 运行失败：调用超时（120 秒无返回），请换一个站点重试", null)
                 }
             } catch (e: Throwable) {
                 val cause = generateSequence(e) { it.cause }.last()
@@ -118,7 +125,7 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                         "spider 原生库加载失败（${cause.message}），请换一个站点"
                     else -> "${cause.javaClass.simpleName}：$raw"
                 }
-                postResult { result.error("spider", "JAR 爬虫运行失败：$message", null) }
+                postResult { result.error("spider", "$kindLabel 运行失败：$message", null) }
             }
         }, "tvbox-spider-wait").apply { isDaemon = true }.start()
     }
@@ -182,6 +189,14 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         val action = args["action"] as? String ?: ""
         val params = (args["args"] as? Map<*, *>)?.entries
             ?.associate { it.key.toString() to it.value.toString() } ?: emptyMap()
+        if (Regex("""\.js(\?|;|#|$)""", RegexOption.IGNORE_CASE).containsMatchIn(api)) {
+            val jsSpider = synchronized(jsSpiders) {
+                jsSpiders.getOrPut("$siteKey|$api|$ext") {
+                    TvBoxJsSpider(ctx, siteKey, api, ext) { what, error -> logCrash(what, error) }
+                }
+            }
+            return jsSpider.call(action, params)
+        }
         val spider = synchronized(spiders) {
             spiders.getOrPut("$siteKey|$jarRef|$api") { loadSpider(ctx, api, jarRef, ext, siteKey) }
         }

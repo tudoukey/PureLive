@@ -106,13 +106,14 @@ final class TvBoxSite {
   final int timeout;
 
   /// Whether keyword search can run against this site.
-  bool get canSearch => (type.supported || isJarSpider) && api.isNotEmpty && searchable != 0;
+  bool get canSearch => (type.supported || isJarSpider || isJsSpider) && api.isNotEmpty && searchable != 0;
 
   /// Type 3 site backed by a spider JAR class (`csp_Xxx`); runnable
   /// through the Android spider host when one is injected.
   bool get isJarSpider => type == TvBoxSiteType.spider && api.startsWith('csp_');
 
-  /// Type 3 site backed by a JS (drpy/catvod) script; not runnable yet.
+  /// Type 3 site backed by a JS (drpy/catvod) script; runnable
+  /// through the Android QuickJS host when one is injected.
   bool get isJsSpider =>
       type == TvBoxSiteType.spider && RegExp(r'\.js(\?|;|#|$)', caseSensitive: false).hasMatch(api);
 
@@ -237,7 +238,7 @@ final class TvBoxLoadDiagnostics {
   /// Type 3 JAR (`csp_`) sites; runnable via the Android spider host.
   final int jarSites;
 
-  /// Type 3 JS script sites; not runnable yet.
+  /// Type 3 JS script sites; runnable via the Android QuickJS host.
   final int jsSites;
 
   /// Type 3 Python script sites; not runnable yet.

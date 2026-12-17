@@ -20,3 +20,7 @@
 -dontwarn okhttp3.**
 -dontwarn okio.**
 -dontwarn org.jsoup.**
+
+# QuickJS JS spider host (dokar3/quickjs-kt): JNI entry points.
+-keep class com.dokar.quickjs.** { *; }
+-dontwarn com.dokar.quickjs.**

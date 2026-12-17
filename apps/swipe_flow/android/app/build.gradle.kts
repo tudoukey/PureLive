@@ -125,6 +125,10 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.google.code.gson:gson:2.11.0")
     implementation("org.jsoup:jsoup:1.18.1")
+    // TVBox type-3 JS spider host: drpy/catvod scripts run in QuickJS
+    // (dokar3/quickjs-kt, Apache-2.0; QuickJS itself MIT).
+    implementation("io.github.dokar3:quickjs-kt:1.1.3")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 }
 
 // Flutter's build tasks use Project at execution time; keep them out of the

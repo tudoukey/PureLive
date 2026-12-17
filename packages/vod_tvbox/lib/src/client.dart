@@ -123,6 +123,9 @@ final class TvBoxClient {
   /// Whether type 3 JAR (`csp_`) sites can run on this platform.
   bool get jarSpiderSupported => _spiderHost != null;
 
+  /// Whether type 3 JS (drpy/catvod) sites can run on this platform.
+  bool get jsSpiderSupported => _spiderHost != null;
+
   /// Built-in CMS JSON fallback sites, appended when a config has no
   /// supported site so the browse page is never a dead end. Public
   /// MacCMS collection APIs, verified live 2026-12-17.
@@ -431,7 +434,8 @@ final class TvBoxClient {
     }
 
     final jarRunnable = jarSpiderSupported ? jarCount : 0;
-    var supported = sites.where((s) => s.type.supported).length + jarRunnable;
+    final jsRunnable = jsSpiderSupported ? jsCount : 0;
+    var supported = sites.where((s) => s.type.supported).length + jarRunnable + jsRunnable;
     var builtinCount = 0;
     if (supported == 0) {
       sites.addAll(builtinSites);
@@ -439,7 +443,7 @@ final class TvBoxClient {
       supported = builtinCount;
     }
     final unsupportedKinds = [
-      if (jsCount > 0) 'JS 脚本 $jsCount 个',
+      if (jsCount > 0 && !jsSpiderSupported) 'JS 脚本 $jsCount 个（此平台不支持）',
       if (pyCount > 0) 'PY 脚本 $pyCount 个',
       if (jarCount > 0 && !jarSpiderSupported) 'JAR 爬虫 $jarCount 个（此平台不支持）',
       if (otherCount > 0) '未知类型 $otherCount 个',
@@ -466,7 +470,7 @@ final class TvBoxClient {
         skippedNames: skippedNames,
         hint: [
           '共 ${rawSites.length} 个站点，本机支持 $supported 个'
-              '${jarRunnable > 0 ? '（含 JAR 爬虫 $jarRunnable 个）' : ''}。',
+              '${jarRunnable > 0 || jsRunnable > 0 ? '（含 JAR 爬虫 $jarRunnable 个、JS 脚本 $jsRunnable 个）' : ''}。',
           if (unsupportedKinds.isNotEmpty) '暂不支持：${unsupportedKinds.join('、')}。',
           if (builtinCount > 0) '已自动补上 $builtinCount 个内置 CMS 站点，可直接浏览。',
         ].join(),
@@ -715,7 +719,7 @@ final class TvBoxClient {
         result = cms;
       case TvBoxSiteType.spider:
         result = await _spiderResult(site, 'home', const {});
-        if (result.items.isEmpty && _spiderHost != null && site.isJarSpider) {
+        if (result.items.isEmpty && _spiderHost != null && (site.isJarSpider || site.isJsSpider)) {
           final video = await _spiderResult(site, 'homeVideo', const {});
           result = _withItems(result, video.items);
         }
@@ -932,7 +936,7 @@ final class TvBoxClient {
 
   Future<TvBoxPlayResult> _spiderPlay(TvBoxSite site, String flag, String episodeUrl) async {
     final host = _spiderHost;
-    if (host == null || !site.isJarSpider) throw _unsupported(site);
+    if (host == null || !(site.isJarSpider || site.isJsSpider)) throw _unsupported(site);
     return _parsePlay(site, await host(site, 'play', {'flag': flag, 'id': episodeUrl}));
   }
 
@@ -1128,7 +1132,7 @@ final class TvBoxClient {
       ? TvBoxException(
           TvBoxErrorKind.unsupportedType3,
           site.isJsSpider
-              ? 'JS 脚本站点暂不支持（drpy/catvod 脚本需要 JS 运行时）'
+              ? 'JS 脚本站点需要安卓端运行，此平台不支持'
               : site.isPySpider
               ? 'PY 脚本站点暂不支持（需要 Python 运行时）'
               : 'JAR 爬虫站点需要安卓端运行，此平台不支持',
@@ -1137,7 +1141,7 @@ final class TvBoxClient {
 
   Future<_SiteResult> _spiderResult(TvBoxSite site, String action, Map<String, String> args) async {
     final host = _spiderHost;
-    if (host == null || !site.isJarSpider) throw _unsupported(site);
+    if (host == null || !(site.isJarSpider || site.isJsSpider)) throw _unsupported(site);
     return _parseJsonResult(site, await host(site, action, args));
   }
 

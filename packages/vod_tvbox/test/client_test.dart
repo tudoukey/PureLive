@@ -194,6 +194,46 @@ void main() {
     expect(home.items.single.title, '片名');
   });
 
+  test('js spider routes through the injected host and counts as supported', () async {
+    final calls = <String>[];
+    final client = TvBoxClient(
+      spiderHost: (site, action, args) async {
+        calls.add(action);
+        return jsonEncode({
+          'class': [
+            {'type_id': '1', 'type_name': '电影'},
+          ],
+          'list': [
+            {'vod_id': '9', 'vod_name': '片名', 'vod_pic': 'https://x.example.com/p.jpg'},
+          ],
+        });
+      },
+    );
+    final config = await client.parseTextConfig(
+      jsonEncode({
+        'sites': [
+          {
+            'key': 'js',
+            'name': 'JS站',
+            'type': 3,
+            'api': 'https://x.example.com/lib/drpy2.min.js',
+            'ext': 'https://x.example.com/js/rule.js',
+          },
+          {'key': 'py', 'name': 'PY站', 'type': 3, 'api': 'https://x.example.com/spider.py'},
+        ],
+      }),
+    );
+    expect(config.diag.supportedSites, 1);
+    expect(config.diag.jsSites, 1);
+    expect(config.diag.builtinSites, 0);
+    expect(config.diag.hint, contains('JS 脚本 1 个'));
+    expect(config.diag.hint, contains('暂不支持：PY 脚本 1 个'));
+    expect(config.sites.first.canSearch, isTrue);
+    final home = await client.home(config.sites.first);
+    expect(calls, ['home']);
+    expect(home.items.single.title, '片名');
+  });
+
   test('multi-repo depot resolves the selected child', () async {
     final client = clientWith((method, uri, headers, body) async {
       if (uri.path == '/repos.json') {

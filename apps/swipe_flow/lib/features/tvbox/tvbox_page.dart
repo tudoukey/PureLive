@@ -78,7 +78,10 @@ class _TvBoxPageState extends ConsumerState<TvBoxPage> {
           : await _client.loadConfig(value, depotUrl: '${source['depotUrl'] ?? ''}');
       if (!mounted) return;
       final wantedKey = '${source['siteKey'] ?? ''}';
-      bool runnable(TvBoxSite s) => s.type.supported || (s.isJarSpider && _client.jarSpiderSupported);
+      bool runnable(TvBoxSite s) =>
+          s.type.supported ||
+          (s.isJarSpider && _client.jarSpiderSupported) ||
+          (s.isJsSpider && _client.jsSpiderSupported);
       final site =
           config.sites.where((s) => s.key == wantedKey && runnable(s)).firstOrNull ??
           config.sites.where(runnable).firstOrNull;
@@ -205,7 +208,9 @@ class _TvBoxPageState extends ConsumerState<TvBoxPage> {
               Builder(
                 builder: (context) {
                   final runnable =
-                      site.type.supported || (site.isJarSpider && _client.jarSpiderSupported);
+                      site.type.supported ||
+                      (site.isJarSpider && _client.jarSpiderSupported) ||
+                      (site.isJsSpider && _client.jsSpiderSupported);
                   return ListTile(
                     title: Text(site.name),
                     subtitle: Text(
