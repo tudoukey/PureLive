@@ -116,7 +116,21 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         // Optimized-dex dir: app-private code cache (writable dir is
         // fine; the runtime writes oat files there itself).
         val optimized = File(ctx.codeCacheDir, "tvbox_spider").apply { mkdirs() }
-        val loader = DexClassLoader(jarFile.absolutePath, optimized.absolutePath, null, ctx.classLoader)
+        val loader = DexClassLoader(
+            jarFile.absolutePath, optimized.absolutePath,
+            jarFile.parentFile?.absolutePath, ctx.classLoader,
+        )
+        // Many spider JARs expect their Init entry point called once
+        // with the app context before any spider runs (FongMi/TV
+        // JarLoader does the same); absent Init is fine.
+        try {
+            val init = loader.loadClass("com.github.catvod.spider.Init")
+            init.getMethod("init", Context::class.java).invoke(null, ctx)
+        } catch (e: ClassNotFoundException) {
+            // No Init class in this JAR.
+        } catch (e: NoSuchMethodException) {
+            // Init without the standard entry point.
+        }
         val className = "com.github.catvod.spider." + api.removePrefix("csp_")
         val clazz = loader.loadClass(className)
         val spider = clazz.getDeclaredConstructor().newInstance() as Spider
@@ -179,7 +193,9 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
 
     /** Dex files must be read-only on Android 14+ to be loadable. */
     private fun makeReadOnly(file: File) {
-        if (file.canWrite()) file.setReadOnly()
+        if (file.canWrite() && !file.setReadOnly()) {
+            throw IllegalStateException("spider JAR 加载失败（文件权限问题），请重试")
+        }
     }
 
     /** A read-only cached JAR must be made writable before replacing. */
