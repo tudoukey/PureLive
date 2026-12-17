@@ -127,7 +127,13 @@ class _FilmCoverState extends State<FilmCover> {
     final headers = <String, String>{...?networkImageHeaders(url), ...widget.headers};
     if (!headers.keys.any((k) => k.toLowerCase() == 'referer')) {
       final uri = Uri.tryParse(url);
-      if (uri != null && uri.host.isNotEmpty) headers['Referer'] = '${uri.scheme}://${uri.host}/';
+      if (uri != null && uri.host.isNotEmpty) {
+        // Douban's image CDN 403s unless the referer is Douban itself;
+        // spider home lists commonly carry doubanio posters.
+        headers['Referer'] = uri.host.contains('doubanio.com')
+            ? 'https://movie.douban.com/'
+            : '${uri.scheme}://${uri.host}/';
+      }
     }
     return Image.network(
       url,

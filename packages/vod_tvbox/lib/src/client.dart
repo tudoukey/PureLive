@@ -734,6 +734,7 @@ final class TvBoxClient {
           if (byName[name] case final TvBoxCategory category) category,
       ];
     }
+    result = _withItems(result, await _enrichPosters(result.items));
     return TvBoxHomeResult(
       categories: [
         for (final category in categories)
@@ -777,7 +778,7 @@ final class TvBoxClient {
       case TvBoxSiteType.other:
         throw _unsupported(site);
     }
-    return result.page(pageNum);
+    return _withItems(result, await _enrichPosters(result.items)).page(pageNum);
   }
 
   /// Full detail with playback routes for [vodId].
@@ -818,6 +819,7 @@ final class TvBoxClient {
         folder: vod.folder,
       );
     }
+    vod = (await _enrichPosters([vod])).first;
     return TvBoxVodDetail(vod: vod, routes: result.routes.isEmpty ? const [] : result.routes.first);
   }
 
@@ -849,7 +851,7 @@ final class TvBoxClient {
         }
       case TvBoxSiteType.spider:
         final result = await _spiderResult(site, 'search', {'wd': keyword, 'pg': '$pageNum'});
-        return result.page(pageNum);
+        return _withItems(result, await _enrichPosters(result.items)).page(pageNum);
       case TvBoxSiteType.other:
         throw _unsupported(site);
     }
@@ -1167,6 +1169,93 @@ final class TvBoxClient {
   _SiteResult _parseResult(TvBoxSite site, String data) =>
       site.type == TvBoxSiteType.cmsXml ? _parseXmlResult(site, data) : _parseJsonResult(site, data);
 
+  /// Douban poster cache by cleaned title; null = looked up, no match.
+  final _doubanCache = <String, ({String pic, String score})?>{};
+
+  /// Fills empty covers (and missing scores) from Douban's suggest
+  /// API by title, the way FongMi-class shells patch spider lists
+  /// whose home items carry no vod_pic. Cached per title, at most
+  /// 4 lookups at once and 30 items per page; failures keep the
+  /// placeholder. Items that already have a cover are untouched.
+  Future<List<TvBoxVod>> _enrichPosters(List<TvBoxVod> items) async {
+    final missing = [
+      for (var i = 0; i < items.length && i < 30; i++)
+        if (items[i].coverUrl.isEmpty && items[i].title.trim().isNotEmpty && items[i].action.isEmpty) i,
+    ];
+    if (missing.isEmpty) return items;
+    final out = [...items];
+    var next = 0;
+    Future<void> worker() async {
+      while (next < missing.length) {
+        final index = missing[next++];
+        final vod = out[index];
+        final hit = await _doubanLookup(vod.title);
+        if (hit == null || hit.pic.isEmpty) continue;
+        out[index] = TvBoxVod(
+          siteKey: vod.siteKey,
+          siteName: vod.siteName,
+          id: vod.id,
+          title: vod.title,
+          coverUrl: hit.pic,
+          coverHeaders: const {'Referer': 'https://movie.douban.com/'},
+          remarks: vod.remarks,
+          typeName: vod.typeName,
+          year: vod.year,
+          area: vod.area,
+          lang: vod.lang,
+          score: vod.score.isNotEmpty ? vod.score : hit.score,
+          actor: vod.actor,
+          director: vod.director,
+          content: vod.content,
+          action: vod.action,
+          folder: vod.folder,
+        );
+      }
+    }
+
+    await Future.wait([for (var i = 0; i < 4 && i < missing.length; i++) worker()]);
+    return out;
+  }
+
+  Future<({String pic, String score})?> _doubanLookup(String title) async {
+    final cleaned = title
+        .replaceAll(RegExp(r'[【\[（(].*?[】\]）)]'), '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    if (cleaned.isEmpty) return null;
+    if (_doubanCache.containsKey(cleaned)) return _doubanCache[cleaned];
+    ({String pic, String score})? hit;
+    try {
+      final uri = Uri.https('movie.douban.com', '/j/subject_suggest', {'q': cleaned});
+      final fetched = await _transport('GET', uri, const {
+        'User-Agent': tvBoxBrowserUserAgent,
+        'Referer': 'https://movie.douban.com/',
+      }, null).timeout(const Duration(seconds: 6));
+      final decoded = _tryDecodeJson(fetched.body);
+      final list = flexList(decoded);
+      Map<String, Object?>? best;
+      for (final raw in list) {
+        final entry = flexMap(raw);
+        if (entry == null || flexStr(entry['img']).isEmpty) continue;
+        best ??= entry;
+        if (flexStr(entry['title']) == cleaned) {
+          best = entry;
+          break;
+        }
+      }
+      if (best != null) {
+        hit = (
+          pic: flexStr(best['img']).replaceFirst('s_ratio_poster', 'm_ratio_poster'),
+          score: firstNonEmpty([flexStr(best['rating']), flexStr(best['score'])]),
+        );
+      }
+    } on Object {
+      hit = null;
+    }
+    _doubanCache[cleaned] = hit;
+    return hit;
+  }
+
   /// Hydrates list items that lack covers with one batched detail call.
   Future<List<TvBoxVod>> _fetchPic(TvBoxSite site, List<TvBoxVod> items) async {
     if (items.isEmpty || items.first.coverUrl.isNotEmpty) return items;
@@ -1395,6 +1484,11 @@ final class TvBoxClient {
       } else if (value.startsWith('/')) {
         return (url: '', headers: headers);
       }
+    }
+    final host = Uri.tryParse(value)?.host ?? '';
+    if (host.contains('doubanio.com') &&
+        !headers.keys.any((k) => k.toLowerCase() == 'referer')) {
+      return (url: value, headers: {...headers, 'Referer': 'https://movie.douban.com/'});
     }
     return (url: value, headers: headers);
   }
