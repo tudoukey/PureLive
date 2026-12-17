@@ -25,6 +25,8 @@ import okhttp3.Dns;
  */
 public abstract class Spider implements AutoCloseable {
 
+    public static final JSONObject empty = new JSONObject();
+
     public String siteKey;
     public Net net = new Net();
     public Local local = new Local();

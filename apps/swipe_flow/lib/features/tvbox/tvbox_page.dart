@@ -170,7 +170,7 @@ class _TvBoxPageState extends ConsumerState<TvBoxPage> {
     if (vod.folder) {
       Navigator.of(context).push<void>(
         MaterialPageRoute(
-          builder: (_) => TvBoxCategoryPage(site: site, categoryId: vod.id, title: vod.title),
+          builder: (_) => TvBoxCategoryPage(site: site, categoryId: vod.id, title: vod.title, fallbackSites: _config?.sites ?? const []),
         ),
       );
       return;
@@ -183,7 +183,7 @@ class _TvBoxPageState extends ConsumerState<TvBoxPage> {
       Navigator.of(context)
           .push<void>(
             MaterialPageRoute(
-              builder: (_) => TvBoxDetailPage(site: site, vod: vod),
+              builder: (_) => TvBoxDetailPage(site: site, vod: vod, fallbackSites: _config?.sites ?? const []),
             ),
           )
           .then((_) {
@@ -398,6 +398,7 @@ class _TvBoxPageState extends ConsumerState<TvBoxPage> {
                   key: ValueKey('${selected.site.key}/${selected.vod.id}'),
                   site: selected.site,
                   vod: selected.vod,
+                  fallbackSites: _config?.sites ?? const [],
                 ),
           onCloseDetail: _closeDetail,
         ),
@@ -605,7 +606,7 @@ class _TvBoxConfigPageState extends ConsumerState<TvBoxConfigPage> {
 /// One folder/category listing (folder vods open here).
 class TvBoxCategoryPage extends ConsumerStatefulWidget {
   /// Creates the page for [categoryId] on [site].
-  const new({required this.site, required this.categoryId, required this.title, super.key});
+  const new({required this.site, required this.categoryId, required this.title, this.fallbackSites = const [], super.key});
 
   /// Owning site.
   final TvBoxSite site;
@@ -615,6 +616,9 @@ class TvBoxCategoryPage extends ConsumerStatefulWidget {
 
   /// Page title.
   final String title;
+
+  /// All config sites for cross-site detail fallback.
+  final List<TvBoxSite> fallbackSites;
 
   @override
   ConsumerState<TvBoxCategoryPage> createState() => _TvBoxCategoryPageState();
@@ -680,13 +684,13 @@ class _TvBoxCategoryPageState extends ConsumerState<TvBoxCategoryPage> {
                       if (vod.folder) {
                         Navigator.of(context).push<void>(
                           MaterialPageRoute(
-                            builder: (_) => TvBoxCategoryPage(site: widget.site, categoryId: vod.id, title: vod.title),
+                            builder: (_) => TvBoxCategoryPage(site: widget.site, categoryId: vod.id, title: vod.title, fallbackSites: widget.fallbackSites),
                           ),
                         );
                       } else {
                         Navigator.of(context).push<void>(
                           MaterialPageRoute(
-                            builder: (_) => TvBoxDetailPage(site: widget.site, vod: vod),
+                            builder: (_) => TvBoxDetailPage(site: widget.site, vod: vod, fallbackSites: widget.fallbackSites),
                           ),
                         );
                       }
@@ -779,13 +783,13 @@ class _TvBoxSearchPageState extends ConsumerState<TvBoxSearchPage> {
     if (vod.folder) {
       Navigator.of(context).push<void>(
         MaterialPageRoute(
-          builder: (_) => TvBoxCategoryPage(site: site, categoryId: vod.id, title: vod.title),
+          builder: (_) => TvBoxCategoryPage(site: site, categoryId: vod.id, title: vod.title, fallbackSites: widget.config.sites),
         ),
       );
     } else {
       Navigator.of(context).push<void>(
         MaterialPageRoute(
-          builder: (_) => TvBoxDetailPage(site: site, vod: vod),
+          builder: (_) => TvBoxDetailPage(site: site, vod: vod, fallbackSites: widget.config.sites),
         ),
       );
     }

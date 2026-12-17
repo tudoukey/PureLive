@@ -502,10 +502,15 @@ final class TvBoxPlayRoute {
 @immutable
 final class TvBoxVodDetail {
   /// Creates a detail.
-  const new({required this.vod, required this.routes});
+  const new({required this.vod, required this.routes, this.sourceSite});
 
   /// The vod.
   final TvBoxVod vod;
+
+  /// Site the routes actually came from when detail fell back to a
+  /// cross-site search (榜单/豆瓣站本身没有选集); null = the site
+  /// the user opened. Playback must resolve against this site.
+  final TvBoxSite? sourceSite;
 
   /// Playback routes from `vod_play_from`/`vod_play_url`.
   final List<TvBoxPlayRoute> routes;

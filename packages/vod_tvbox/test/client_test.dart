@@ -287,6 +287,60 @@ void main() {
     expect(home.items[1].coverUrl, 'https://img9.doubanio.com/view/photo/m_ratio_poster/public/p1234567.jpg');
   });
 
+  test('douban-list detail falls back to cross-site search', () async {
+    final client = TvBoxClient(
+      spiderHost: (site, action, args) async => switch (action) {
+        'detail' => jsonEncode({
+          'list': [
+            {'vod_id': args['ids'], 'vod_name': '云初令', 'vod_pic': ''},
+          ],
+        }),
+        'search' => jsonEncode({'list': <Object?>[]}),
+        _ => '{}',
+      },
+      transport: (method, uri, headers, body) async {
+        if (uri.host == 'm.douban.com' || uri.host == 'm.maoyan.com') {
+          return (status: 403, headers: const {}, body: '', finalUri: uri);
+        }
+        final params = uri.queryParameters;
+        if (params['wd'] != null) {
+          return _ok(
+            jsonEncode({
+              'list': [
+                {'vod_id': '99', 'vod_name': '云初令', 'vod_pic': 'https://img.example.com/y.jpg'},
+              ],
+            }),
+            uri,
+          );
+        }
+        return _ok(
+          jsonEncode({
+            'list': [
+              {
+                'vod_id': '99',
+                'vod_name': '云初令',
+                'vod_pic': 'https://img.example.com/y.jpg',
+                'vod_play_from': 'm3u8',
+                'vod_play_url': '第1集\$https://cdn.example.com/1.m3u8',
+              },
+            ],
+          }),
+          uri,
+        );
+      },
+    );
+    const douban = TvBoxSite(key: 'db', name: '首页 | 熵侦', type: TvBoxSiteType.spider, api: 'csp_Douban');
+    const cms = TvBoxSite(
+      key: 'cms',
+      name: 'CMS站',
+      type: TvBoxSiteType.cmsJson,
+      api: 'https://cms.example.com/api.php/provide/vod/',
+    );
+    final detail = await client.detail(douban, '36528284', title: '云初令', fallbackSites: const [douban, cms]);
+    expect(detail.routes.single.episodes.single.name, '第1集');
+    expect(detail.sourceSite?.key, 'cms');
+  });
+
   test('multi-repo depot resolves the selected child', () async {
     final client = clientWith((method, uri, headers, body) async {
       if (uri.path == '/repos.json') {

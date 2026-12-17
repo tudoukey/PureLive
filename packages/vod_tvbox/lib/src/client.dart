@@ -787,11 +787,20 @@ final class TvBoxClient {
 
   /// Full detail with playback routes for [vodId] (passed through
   /// verbatim: spider ids are opaque, often bare numeric subject
-  /// ids). Spider detail that returns empty or throws (e.g. the
-  /// spider builds a malformed URL from a bare id) is retried once,
-  /// then falls back to searching the same site by [title] and
-  /// detailing the matching hit, so episodes still show.
-  Future<TvBoxVodDetail> detail(TvBoxSite site, String vodId, {String title = ''}) async {
+  /// ids). 榜单/豆瓣类站点 (csp_Douban and friends) list Douban
+  /// subject ids and their detail returns empty or metadata with no
+  /// episodes by design; FongMi-class shells answer a click there
+  /// with a cross-site quick search. Same here: spider detail that
+  /// is empty/routeless is retried, then same-site search by
+  /// [title], then cross-site search over [fallbackSites], until a
+  /// detail with episodes turns up. Metadata-only detail is kept
+  /// as the last resort instead of an error page.
+  Future<TvBoxVodDetail> detail(
+    TvBoxSite site,
+    String vodId, {
+    String title = '',
+    List<TvBoxSite> fallbackSites = const [],
+  }) async {
     _SiteResult result;
     try {
       result = await _detailOnce(site, vodId);
@@ -802,9 +811,19 @@ final class TvBoxClient {
       if (site.type != TvBoxSiteType.spider || title.trim().isEmpty) rethrow;
       result = _SiteResult();
     }
-    if (result.items.isEmpty && site.type == TvBoxSiteType.spider && title.trim().isNotEmpty) {
-      final found = await _detailBySearch(site, title.trim(), vodId);
-      if (found != null) result = found;
+    TvBoxSite? sourceSite;
+    if (!_hasEpisodes(result) && title.trim().isNotEmpty) {
+      if (site.type == TvBoxSiteType.spider) {
+        final found = await _detailBySearch(site, title.trim(), vodId);
+        if (found != null && _hasEpisodes(found)) result = found;
+      }
+      if (!_hasEpisodes(result) && fallbackSites.isNotEmpty) {
+        final cross = await _detailCrossSite(site, title.trim(), fallbackSites);
+        if (cross != null) {
+          result = cross.result;
+          sourceSite = cross.site;
+        }
+      }
     }
     if (result.items.isEmpty) {
       throw TvBoxException(
@@ -835,8 +854,15 @@ final class TvBoxClient {
       );
     }
     vod = (await _enrichPosters([vod])).first;
-    return TvBoxVodDetail(vod: vod, routes: result.routes.isEmpty ? const [] : result.routes.first);
+    return TvBoxVodDetail(
+      vod: vod,
+      routes: result.routes.isEmpty ? const [] : result.routes.first,
+      sourceSite: sourceSite,
+    );
   }
+
+  bool _hasEpisodes(_SiteResult result) =>
+      result.items.isNotEmpty && result.routes.any((routes) => routes.any((route) => route.episodes.isNotEmpty));
 
   Future<_SiteResult> _detailOnce(TvBoxSite site, String vodId) async {
     switch (site.type) {
@@ -852,30 +878,98 @@ final class TvBoxClient {
   }
 
   /// Search-then-detail fallback for spider sites whose detail
-  /// rejects the listed id (榜单/豆瓣类站点常见): search by title,
-  /// prefer an exact-title hit with a different id, detail that.
+  /// rejects the listed id (榜单/豆瓣类站点常见): search by title
+  /// and detail the candidates, exact-title hits first. A hit with
+  /// the same id is not filtered out up front — the earlier filter
+  /// dropped the only hit on sites whose search returns the listed
+  /// id — it is just tried after different-id hits.
   Future<_SiteResult?> _detailBySearch(TvBoxSite site, String title, String vodId) async {
     try {
-      final page = await search(site, title);
-      TvBoxVod? pick;
-      for (final item in page.items) {
-        if (item.id.isEmpty || item.id == vodId) continue;
-        pick ??= item;
-        if (item.title.trim() == title) {
-          pick = item;
-          break;
+      final page = await search(site, title, enrichPosters: false);
+      final candidates = _rankHits(page.items, title, vodId);
+      for (final pick in candidates.take(4)) {
+        try {
+          final result = await _detailOnce(site, pick.id);
+          if (_hasEpisodes(result)) return result;
+        } on Object {
+          continue;
         }
       }
-      if (pick == null) return null;
-      final result = await _detailOnce(site, pick.id);
-      return result.items.isEmpty ? null : result;
+      return null;
     } on Object {
       return null;
     }
   }
 
+  /// Cross-site quick search for 榜单/豆瓣站 clicks: search the
+  /// config's other searchable sites by title (CMS/T4 first, they
+  /// answer fastest; capped so 100+ site configs stay usable) and
+  /// detail exact-title hits until one carries episodes.
+  Future<({TvBoxSite site, _SiteResult result})?> _detailCrossSite(
+    TvBoxSite from,
+    String title,
+    List<TvBoxSite> sites,
+  ) async {
+    final candidates = [
+      for (final site in sites)
+        if (site.key != from.key && site.canSearch && site.quickSearch != 0 && !_isNoticeSite(site)) site,
+    ]..sort((a, b) => _siteRank(a).compareTo(_siteRank(b)));
+    if (candidates.isEmpty) return null;
+    final capped = candidates.take(30).toList();
+    final byKey = {for (final site in capped) site.key: site};
+    List<TvBoxSearchHit> hits;
+    try {
+      hits = await searchSites(capped, title, timeout: const Duration(seconds: 10));
+    } on Object {
+      return null;
+    }
+    final ranked = <({TvBoxSite site, TvBoxVod vod, int rank})>[];
+    for (final hit in hits) {
+      final site = byKey[hit.siteKey];
+      if (site == null) continue;
+      for (final vod in hit.items) {
+        if (vod.id.isEmpty || vod.folder || vod.action.isNotEmpty) continue;
+        final rank = vod.title.trim() == title
+            ? 0
+            : vod.title.contains(title) || title.contains(vod.title.trim())
+            ? 1
+            : 2;
+        if (rank < 2) ranked.add((site: site, vod: vod, rank: rank));
+      }
+    }
+    ranked.sort((a, b) => a.rank.compareTo(b.rank));
+    for (final entry in ranked.take(6)) {
+      try {
+        final result = await _detailOnce(entry.site, entry.vod.id);
+        if (_hasEpisodes(result)) return (site: entry.site, result: result);
+      } on Object {
+        continue;
+      }
+    }
+    return null;
+  }
+
+  int _siteRank(TvBoxSite site) => switch (site.type) {
+    TvBoxSiteType.cmsJson || TvBoxSiteType.cmsXml => 0,
+    TvBoxSiteType.t4 => 1,
+    TvBoxSiteType.spider => 2,
+    TvBoxSiteType.other => 3,
+  };
+
+  /// Exact-title hits first, then different-id, then the rest;
+  /// folder/action entries never detail into episodes.
+  List<TvBoxVod> _rankHits(List<TvBoxVod> items, String title, String vodId) {
+    final usable = [
+      for (final item in items)
+        if (item.id.isNotEmpty && !item.folder && item.action.isEmpty) item,
+    ];
+    int rank(TvBoxVod item) =>
+        (item.title.trim() == title ? 0 : 2) + (item.id == vodId ? 1 : 0);
+    return usable..sort((a, b) => rank(a).compareTo(rank(b)));
+  }
+
   /// Keyword search on one site, paged from 1.
-  Future<TvBoxPageResult> search(TvBoxSite site, String keyword, {int page = 1}) async {
+  Future<TvBoxPageResult> search(TvBoxSite site, String keyword, {int page = 1, bool enrichPosters = true}) async {
     final pageNum = page < 1 ? 1 : page;
     switch (site.type) {
       case TvBoxSiteType.t4:
@@ -902,6 +996,7 @@ final class TvBoxClient {
         }
       case TvBoxSiteType.spider:
         final result = await _spiderResult(site, 'search', {'wd': keyword, 'pg': '$pageNum'});
+        if (!enrichPosters) return result.page(pageNum);
         return _withItems(result, await _enrichPosters(result.items)).page(pageNum);
       case TvBoxSiteType.other:
         throw _unsupported(site);
@@ -915,6 +1010,7 @@ final class TvBoxClient {
     List<TvBoxSite> sites,
     String keyword, {
     void Function(TvBoxSearchHit hit)? onHit,
+    Duration? timeout,
   }) async {
     final searchable = [
       for (final site in sites)
@@ -926,10 +1022,10 @@ final class TvBoxClient {
       while (next < searchable.length) {
         final index = next++;
         final site = searchable[index];
-        final timeout = site.timeout > 0 ? Duration(seconds: site.timeout) : const Duration(seconds: 8);
+        final limit = timeout ?? (site.timeout > 0 ? Duration(seconds: site.timeout) : const Duration(seconds: 8));
         TvBoxSearchHit hit;
         try {
-          final result = await search(site, keyword).timeout(timeout);
+          final result = await search(site, keyword, enrichPosters: false).timeout(limit);
           hit = TvBoxSearchHit(siteKey: site.key, siteName: site.name, items: result.items);
         } on Object catch (error) {
           hit = TvBoxSearchHit(siteKey: site.key, siteName: site.name, error: '$error');
@@ -1242,11 +1338,13 @@ final class TvBoxClient {
   /// Fills empty or unloadable covers (and missing scores) from
   /// Douban by title, the way FongMi-class shells patch spider
   /// lists whose items carry no (or dead) vod_pic. Cached per
-  /// title, at most 4 lookups at once and 30 items per page;
-  /// failures keep the placeholder/original cover.
+  /// title, at most 8 lookups at once and 90 items per page
+  /// (榜单页一页常有 50+ 条，旧上限 30 把后面的全漏了);
+  /// failures keep the placeholder/original cover and the widget
+  /// level fill retries on scroll.
   Future<List<TvBoxVod>> _enrichPosters(List<TvBoxVod> items) async {
     final candidates = [
-      for (var i = 0; i < items.length && i < 30; i++)
+      for (var i = 0; i < items.length && i < 90; i++)
         if (items[i].title.trim().isNotEmpty) i,
     ];
     if (candidates.isEmpty) return items;
@@ -1281,7 +1379,7 @@ final class TvBoxClient {
       }
     }
 
-    await Future.wait([for (var i = 0; i < 4 && i < candidates.length; i++) worker()]);
+    await Future.wait([for (var i = 0; i < 8 && i < candidates.length; i++) worker()]);
     return out;
   }
 
@@ -1291,6 +1389,10 @@ final class TvBoxClient {
   Future<bool> _coverLoads(TvBoxVod vod) async {
     final cached = _coverProbeCache[vod.coverUrl];
     if (cached != null) return cached;
+    // Douban CDN covers are normalized + referer-pinned at parse
+    // time; probing them only burns the enrich budget (HEAD is
+    // refused there while GET works).
+    if (vod.coverUrl.contains('doubanio.com')) return true;
     var loads = true;
     try {
       final uri = Uri.parse(vod.coverUrl);
@@ -1300,7 +1402,7 @@ final class TvBoxClient {
         final fetched = await _transport('HEAD', uri, {
           'User-Agent': tvBoxBrowserUserAgent,
           ...vod.coverHeaders,
-        }, null).timeout(const Duration(seconds: 5));
+        }, null).timeout(const Duration(seconds: 3));
         loads = fetched.status < 400 || fetched.status == 405 || fetched.status == 501;
         if (!loads) _posterLog('cover probe ${fetched.status} ${vod.coverUrl}');
       }
@@ -1312,27 +1414,48 @@ final class TvBoxClient {
     return loads;
   }
 
-  Future<({String pic, String score})?> _doubanLookup(String title) async {
+  final _posterInflight = <String, Future<({String pic, String score})?>>{};
+
+  Future<({String pic, String score})?> _doubanLookup(String title) {
     final cleaned = title
         .replaceAll(RegExp(r'[【\[（(].*?[】\]）)]'), '')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
-    if (cleaned.isEmpty) return null;
+    if (cleaned.isEmpty) return Future.value(null);
     final cached = _doubanCache[cleaned];
     if (cached != null &&
         (cached.hit != null || DateTime.now().difference(cached.at) < const Duration(minutes: 2))) {
-      return cached.hit;
+      return Future.value(cached.hit);
     }
-    // Primary: the mobile rexxar search API. The desktop suggest
-    // API (movie.douban.com/j/subject_suggest) now answers 403 with
-    // a login wall for anonymous clients (verified 2026-12-17), so
-    // it is only a fallback.
-    var hit = await _doubanRexxar(cleaned);
-    hit ??= await _doubanSuggest(cleaned);
-    hit ??= await _maoyanLookup(cleaned);
-    _posterLog('douban "$cleaned" -> ${hit == null ? 'no match' : hit.pic}');
-    _doubanCache[cleaned] = (hit: hit, at: DateTime.now());
-    return hit;
+    // Same title asked by many cards at once (grid scroll): one
+    // lookup shared, not a burst that trips Douban rate limits.
+    return _posterInflight.putIfAbsent(cleaned, () async {
+      try {
+        var hit = await _posterRace(cleaned);
+        // One retry: a transient 403/timeout under burst load was
+        // pinning placeholders for the whole page.
+        hit ??= await _posterRace(cleaned);
+        _posterLog('douban "$cleaned" -> ${hit == null ? 'no match' : hit.pic}');
+        _doubanCache[cleaned] = (hit: hit, at: DateTime.now());
+        return hit;
+      } finally {
+        _posterInflight.remove(cleaned);
+      }
+    });
+  }
+
+  /// Douban rexxar and Maoyan in parallel; first real hit wins.
+  /// Sequential fallback stacked 6s timeouts per title and the
+  /// tail of a long list never got filled.
+  Future<({String pic, String score})?> _posterRace(String cleaned) async {
+    final results = await Future.wait([
+      _doubanRexxar(cleaned),
+      _maoyanLookup(cleaned),
+    ]);
+    for (final hit in results) {
+      if (hit != null && hit.pic.isNotEmpty) return hit;
+    }
+    return _doubanSuggest(cleaned);
   }
 
   Future<({String pic, String score})?> _doubanRexxar(String cleaned) async {

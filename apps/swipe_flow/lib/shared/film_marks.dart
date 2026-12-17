@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -118,32 +119,100 @@ class _FilmCoverState extends State<FilmCover> {
   String _fillNote = '';
   bool _fillStarted = false;
 
-  static final _fillCache = <String, String?>{};
+  /// title -> (url, at); failures expire after 2 minutes so a
+  /// transient rate-limit does not pin placeholders all session
+  /// (the old cache remembered null forever).
+  static final _fillCache = <String, ({String? url, DateTime at})>{};
+  static final _fillInflight = <String, Future<String?>>{};
+
+  // Bounded fill concurrency: a grid page mounting 30 covers at
+  // once used to fire 30 Douban searches simultaneously and trip
+  // rate limits, leaving most of the page blank.
+  static int _fillRunning = 0;
+  static final _fillQueue = <void Function()>[];
+
+  static Future<T> _fillSlot<T>(Future<T> Function() task) async {
+    if (_fillRunning >= 6) {
+      final gate = Completer<void>();
+      _fillQueue.add(gate.complete);
+      await gate.future;
+    }
+    _fillRunning++;
+    try {
+      return await task();
+    } finally {
+      _fillRunning--;
+      if (_fillQueue.isNotEmpty) _fillQueue.removeAt(0)();
+    }
+  }
+
+  @override
+  void didUpdateWidget(FilmCover oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Grid cells recycle: without this reset a reused state kept
+    // the previous vod's fill state and never filled the new one.
+    if (oldWidget.url != widget.url || oldWidget.title != widget.title) {
+      _httpsRetry = false;
+      _filledUrl = null;
+      _fillNote = '';
+      _fillStarted = false;
+    }
+  }
+
+  static String _cleanTitle(String title) => title
+      .replaceAll(RegExp(r'[【\[（(].*?[】\]）)]'), '')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
 
   Future<void> _fill() async {
-    final title = widget.title.trim();
+    final title = _cleanTitle(widget.title);
     if (title.isEmpty || _fillStarted) return;
     _fillStarted = true;
-    if (_fillCache.containsKey(title)) {
-      if (mounted) setState(() => _filledUrl = _fillCache[title]);
+    final cached = _fillCache[title];
+    if (cached != null &&
+        (cached.url != null || DateTime.now().difference(cached.at) < const Duration(minutes: 2))) {
+      if (mounted) {
+        setState(() {
+          _filledUrl = cached.url;
+          _fillNote = cached.url == null ? '补图失败（稍后重试）' : '';
+        });
+      }
       return;
     }
     final notes = <String>[];
-    String? pic;
-    for (final source in ['douban', 'maoyan']) {
-      try {
-        pic = source == 'douban' ? await _doubanPic(title) : await _maoyanPic(title);
-      } on Object catch (e) {
-        notes.add('$source:$e');
-      }
-      if (pic != null && pic.isNotEmpty) break;
-      notes.add('$source:无结果');
-    }
-    _fillCache[title] = (pic == null || pic.isEmpty) ? null : pic;
+    final pic = await _fillInflight.putIfAbsent(
+      title,
+      () => _fillSlot(() async {
+        try {
+          for (var attempt = 0; attempt < 2; attempt++) {
+            // Douban and Maoyan in parallel; first hit wins.
+            final results = await Future.wait([
+              _doubanPic(title).then<({String source, String? pic})>((v) => (source: 'douban', pic: v), onError: (Object e) {
+                notes.add('douban:$e');
+                return (source: 'douban', pic: null);
+              }),
+              _maoyanPic(title).then<({String source, String? pic})>((v) => (source: 'maoyan', pic: v), onError: (Object e) {
+                notes.add('maoyan:$e');
+                return (source: 'maoyan', pic: null);
+              }),
+            ]);
+            for (final result in results) {
+              if (result.pic != null && result.pic!.isNotEmpty) return result.pic;
+            }
+            if (attempt == 0) await Future<void>.delayed(const Duration(milliseconds: 600));
+          }
+          notes.add('无结果');
+          return null;
+        } finally {
+          _fillInflight.remove(title);
+        }
+      }),
+    );
+    _fillCache[title] = (url: pic, at: DateTime.now());
     if (mounted) {
       setState(() {
-        _filledUrl = _fillCache[title];
-        _fillNote = _filledUrl == null ? '补图失败 ${notes.join(' ')}' : '';
+        _filledUrl = pic;
+        _fillNote = pic == null ? '补图失败 ${notes.join(' ')}' : '';
       });
     }
   }
@@ -171,16 +240,25 @@ class _FilmCoverState extends State<FilmCover> {
       const {'User-Agent': _mobileUa, 'Referer': 'https://m.douban.com/movie/', 'Accept': 'application/json'},
     );
     final root = jsonDecode(body!) as Map<String, Object?>;
+    String? fallback;
     for (final raw in (root['items'] as List? ?? const [])) {
       final target = (raw as Map)['target'] as Map?;
       final cover = target?['cover_url']?.toString() ?? '';
       if (cover.isEmpty) continue;
+      if (target?['title']?.toString() != title) {
+        fallback ??= cover;
+        continue;
+      }
       final match = RegExp(r'/view/photo/[^/]+/public/(p\d+\.(?:jpg|png|webp))').firstMatch(cover);
       return match != null
           ? 'https://img9.doubanio.com/view/photo/m_ratio_poster/public/${match.group(1)}'
           : cover;
     }
-    return null;
+    if (fallback == null) return null;
+    final match = RegExp(r'/view/photo/[^/]+/public/(p\d+\.(?:jpg|png|webp))').firstMatch(fallback);
+    return match != null
+        ? 'https://img9.doubanio.com/view/photo/m_ratio_poster/public/${match.group(1)}'
+        : fallback;
   }
 
   static Future<String?> _maoyanPic(String title) async {
@@ -298,7 +376,7 @@ class FilmCard extends StatelessWidget {
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: FilmCover(url: coverUrl, headers: coverHeaders, title: title),
+              child: FilmCover(key: ValueKey('$title|$coverUrl'), url: coverUrl, headers: coverHeaders, title: title),
             ),
           ),
           const SizedBox(height: 6),

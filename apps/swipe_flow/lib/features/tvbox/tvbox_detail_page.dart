@@ -18,7 +18,7 @@ class TvBoxDetailPage extends ConsumerStatefulWidget {
   /// Creates the page for [vod] on [site]; [autoResume] starts
   /// playback at the last-watched episode once loaded (unified
   /// history).
-  const new({required this.site, required this.vod, this.autoResume = false, super.key});
+  const new({required this.site, required this.vod, this.autoResume = false, this.fallbackSites = const [], super.key});
 
   /// Whether to play the resume episode as soon as the detail loads.
   final bool autoResume;
@@ -28,6 +28,10 @@ class TvBoxDetailPage extends ConsumerStatefulWidget {
 
   /// The vod as listed (detail reloads the full record).
   final TvBoxVod vod;
+
+  /// All config sites, for cross-site detail fallback when this
+  /// site is a 榜单/豆瓣站 with no episodes of its own.
+  final List<TvBoxSite> fallbackSites;
 
   @override
   ConsumerState<TvBoxDetailPage> createState() => _TvBoxDetailPageState();
@@ -51,7 +55,7 @@ class _TvBoxDetailPageState extends ConsumerState<TvBoxDetailPage> {
 
   Future<void> _load() async {
     try {
-      final detail = await _client.detail(widget.site, widget.vod.id, title: widget.vod.title);
+      final detail = await _client.detail(widget.site, widget.vod.id, title: widget.vod.title, fallbackSites: widget.fallbackSites);
       final followed = await FilmMarks.isMarked(ref, 'follow', 'tvbox', tvboxItemId(widget.vod));
       final progress = await FilmMarks.get(ref, 'progress', 'tvbox', tvboxItemId(widget.vod));
       if (!mounted) return;
@@ -77,7 +81,7 @@ class _TvBoxDetailPageState extends ConsumerState<TvBoxDetailPage> {
 
   Future<FilmStream> _resolveEpisode(TvBoxPlayRoute route, int index, {String url = ''}) async {
     final episode = route.episodes[index];
-    final result = await _client.play(widget.site, route.flag, url.isEmpty ? episode.url : url);
+    final result = await _client.play(_detail?.sourceSite ?? widget.site, route.flag, url.isEmpty ? episode.url : url);
     if (result.url.isEmpty || (result.parse && !isTvBoxDirectMediaUrl(result.url))) {
       throw StateError(result.message.isEmpty ? i18n('tvbox_parse_needed') : result.message);
     }
@@ -113,7 +117,7 @@ class _TvBoxDetailPageState extends ConsumerState<TvBoxDetailPage> {
                 resolve: (i) => _resolveEpisode(route, i),
                 onOpened: (i) => unawaited(
                   FilmMarks.put(ref, 'progress', 'tvbox', tvboxItemId(detail.vod), {
-                    ...tvboxVodPayload(widget.site, detail.vod),
+                    ...tvboxVodPayload(detail.sourceSite ?? widget.site, detail.vod),
                     'episodeIndex': i,
                     'routeFlag': route.flag,
                   }),
