@@ -61,7 +61,11 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
         ndk {
             // CI sets SWIPE_ABI per build so each APK carries only its
             // own native libs (all three would nearly double size).
-            val onlyAbi = System.getenv("SWIPE_ABI")?.takeIf { it.isNotBlank() }
+            val onlyAbi = providers.environmentVariable("SWIPE_ABI").orNull
+                ?.takeIf { it.isNotBlank() }
+            // Clear first: the Flutter plugin pre-populates all ABIs,
+            // and appending would keep every ABI in every APK.
+            abiFilters.clear()
             abiFilters += if (onlyAbi != null) listOf(onlyAbi)
             else listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
