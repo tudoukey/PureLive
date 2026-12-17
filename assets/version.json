@@ -1,10 +1,10 @@
 {
-  "version": "6.1.5",
-  "build_number": 6019,
-  "version_num": 601506019,
-  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6019。\n- 修复 TVBox 海报空白：拆 @Referer 头后缀、相对路径拼全、海报带 UA/Referer、http 失败试 https、占位图、网格行高收紧。\n- TVBox 错误全中文带站点名，说明站点给中文说明，空/HTML/BOM 宽容解析。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+  "version": "6.1.6",
+  "build_number": 6020,
+  "version_num": 601606020,
+  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6020。\n- TVBox JS 脚本站点支持：QuickJS 运行 drpy/catvod 脚本，站点可选、计数明示，PY 仍暂不支持。\n- 豆瓣补海报：无海报列表按片名查豆瓣补图与评分，豆瓣图床补 Referer 防 403。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
   "prerelease": true,
-  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.5+6019",
+  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.6+6020",
   "android_abis": [
     "arm64-v8a",
     "armeabi-v7a",
@@ -12,12 +12,12 @@
   ],
   "platforms": {
     "android": {
-      "version": "6.1.5",
-      "build_number": 6019,
-      "version_num": 601506019,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6019。\n- 修复 TVBox 海报空白：拆 @Referer 头后缀、相对路径拼全、海报带 UA/Referer、http 失败试 https、占位图、网格行高收紧。\n- TVBox 错误全中文带站点名，说明站点给中文说明，空/HTML/BOM 宽容解析。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+      "version": "6.1.6",
+      "build_number": 6020,
+      "version_num": 601606020,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6020。\n- TVBox JS 脚本站点支持：QuickJS 运行 drpy/catvod 脚本，站点可选、计数明示，PY 仍暂不支持。\n- 豆瓣补海报：无海报列表按片名查豆瓣补图与评分，豆瓣图床补 Referer 防 403。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.5+6019",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.6+6020",
       "android_abis": [
         "arm64-v8a",
         "armeabi-v7a",
@@ -25,12 +25,12 @@
       ]
     },
     "windows": {
-      "version": "6.1.5",
-      "build_number": 6019,
-      "version_num": 601506019,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6019。\n- 修复 TVBox 海报空白：拆 @Referer 头后缀、相对路径拼全、海报带 UA/Referer、http 失败试 https、占位图、网格行高收紧。\n- TVBox 错误全中文带站点名，说明站点给中文说明，空/HTML/BOM 宽容解析。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+      "version": "6.1.6",
+      "build_number": 6020,
+      "version_num": 601606020,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6020。\n- TVBox JS 脚本站点支持：QuickJS 运行 drpy/catvod 脚本，站点可选、计数明示，PY 仍暂不支持。\n- 豆瓣补海报：无海报列表按片名查豆瓣补图与评分，豆瓣图床补 Referer 防 403。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.5+6019",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.6+6020",
       "windows_msix_available": false
     }
   },
