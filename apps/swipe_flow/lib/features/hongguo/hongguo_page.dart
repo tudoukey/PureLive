@@ -88,7 +88,7 @@ class _HongguoPageState extends ConsumerState<HongguoPage> {
       // is how the account shapes the local clip feed.
       try {
         final signals = await _client.accountSignals();
-        final account = hongguoAccountAffinity(favorites: signals.favorites, history: signals.history);
+        final account = hongguoAccountAffinity(favorites: signals.favorites, history: signals.history, reservations: signals.reservations);
         for (final entry in account.entries) {
           _affinity[entry.key] = (_affinity[entry.key] ?? 0) + entry.value;
         }

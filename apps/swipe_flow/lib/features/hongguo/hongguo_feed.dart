@@ -84,13 +84,14 @@ double hongguoClipSignalWeight({required Duration dwell, required bool entered})
   return 0.3;
 }
 
-/// Affinity weights derived from the signed-in account's favorites and
-/// cloud watch history: categories and tags of favorited series weigh
-/// most, watched series less. Merged over the on-device affinity when
+/// Affinity weights derived from the signed-in account's favorites,
+/// cloud watch history and reservations （追剧）: categories and tags of
+/// favorited/reserved series weigh most, watched series less. Merged over the on-device affinity when
 /// ranking the clip feed; empty when signed out.
 Map<String, double> hongguoAccountAffinity({
   required List<HgSeries> favorites,
   required List<HgSeries> history,
+  List<HgSeries> reservations = const [],
 }) {
   final affinity = <String, double>{};
   void add(HgSeries series, double weight) {
@@ -107,6 +108,9 @@ Map<String, double> hongguoAccountAffinity({
   }
   for (final series in history) {
     add(series, 2);
+  }
+  for (final series in reservations) {
+    add(series, 3);
   }
   return affinity;
 }

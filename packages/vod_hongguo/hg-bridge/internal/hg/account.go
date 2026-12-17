@@ -314,6 +314,17 @@ func (s *AccountService) CloudHistory(ctx context.Context, bookType, offset, lim
 			page.Items = append(page.Items, p)
 		}
 	}
+	var ids []string
+	for _, item := range page.Items {
+		ids = append(ids, item.Series.ID)
+	}
+	if meta := s.hydrateBestEffort(ctx, ids); len(meta) > 0 {
+		for i := range page.Items {
+			if m, ok := meta[page.Items[i].Series.ID]; ok {
+				page.Items[i].Series = fillSeries(page.Items[i].Series, m)
+			}
+		}
+	}
 	return page, nil
 }
 
@@ -476,13 +487,11 @@ func (s *AccountService) CloudFavorites(ctx context.Context) ([]CloudFavorite, e
 			return nil, err
 		}
 	}
-	var missing []string
+	var ids []string
 	for _, f := range favs {
-		if f.Series.Title == "" || f.Series.CoverURL == "" {
-			missing = append(missing, f.Series.ID)
-		}
+		ids = append(ids, f.Series.ID)
 	}
-	if meta := s.hydrateBestEffort(ctx, missing); len(meta) > 0 {
+	if meta := s.hydrateBestEffort(ctx, ids); len(meta) > 0 {
 		for i := range favs {
 			if m, ok := meta[favs[i].Series.ID]; ok {
 				favs[i].Series = fillSeries(favs[i].Series, m)
@@ -604,16 +613,16 @@ func (s *AccountService) CloudReservations(ctx context.Context, online bool) ([]
 		return nil, err
 	}
 	items, err := parseCloudReservations(obj, online)
-	if err != nil || !online {
+	if err != nil {
 		return items, err
 	}
-	var missing []string
+	var ids []string
 	for _, r := range items {
-		if r.Playable && r.Series.EpisodeCount == 0 {
-			missing = append(missing, r.Series.ID)
+		if r.Playable {
+			ids = append(ids, r.Series.ID)
 		}
 	}
-	if meta := s.hydrateBestEffort(ctx, missing); len(meta) > 0 {
+	if meta := s.hydrateBestEffort(ctx, ids); len(meta) > 0 {
 		for i := range items {
 			if m, ok := meta[items[i].Series.ID]; ok {
 				items[i].Series = fillSeries(items[i].Series, m)
@@ -743,6 +752,11 @@ func hydrateSeries(ctx context.Context, c *Client, ids []string) (map[string]Ser
 	return out, nil
 }
 
+// fillSeries completes an account-list row with catalog metadata. The
+// account endpoints return bare rows (id/title/cover at best, no
+// category or tags), so without this the clip feed's account affinity
+// has nothing to weight and favorites/history/reservations never shape
+// the feed.
 func fillSeries(base, meta Series) Series {
 	if base.Title == "" {
 		base.Title = meta.Title
@@ -753,8 +767,26 @@ func fillSeries(base, meta Series) Series {
 	if base.Abstract == "" {
 		base.Abstract = meta.Abstract
 	}
+	if base.Score == "" {
+		base.Score = meta.Score
+	}
+	if base.Category == "" {
+		base.Category = meta.Category
+	}
+	if len(base.Tags) == 0 {
+		base.Tags = meta.Tags
+	}
+	if len(base.Actors) == 0 {
+		base.Actors = meta.Actors
+	}
+	if base.StatusText == "" {
+		base.StatusText = meta.StatusText
+	}
 	if base.EpisodeCount == 0 {
 		base.EpisodeCount = meta.EpisodeCount
+	}
+	if base.ContentType == 0 {
+		base.ContentType = meta.ContentType
 	}
 	return base
 }

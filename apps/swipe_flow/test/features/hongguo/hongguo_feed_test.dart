@@ -49,8 +49,9 @@ void main() {
     final affinity = hongguoAccountAffinity(
       favorites: [_series('fav', category: '逆袭', tags: ['爽剧'])],
       history: [_series('watched', category: '逆袭')],
+      reservations: [_series('reserved', category: '逆袭')],
     );
-    expect(affinity['逆袭'], 5);
+    expect(affinity['逆袭'], 8);
     expect(affinity['爽剧'], closeTo(2.1, 0.001));
     expect(hongguoAccountAffinity(favorites: const [], history: const []), isEmpty);
   });

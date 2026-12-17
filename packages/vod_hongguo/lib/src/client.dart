@@ -292,15 +292,40 @@ final class HongguoGatewayClient {
     await _post('/api/hg/account/logout', const {});
   }
 
-  /// The signed-in account's favorites and cloud watch history, for
-  /// local clip-feed weighting. Empty when signed out.
-  Future<({List<HgSeries> favorites, List<HgSeries> history})> accountSignals() async {
+  /// The signed-in account's favorites, cloud watch history and
+  /// reservations （追剧）, for the account page lists and local
+  /// clip-feed weighting. Empty when signed out. A section that failed
+  /// to sync carries its Chinese reason in the matching error field
+  /// instead of silently looking empty.
+  Future<
+    ({
+      List<HgSeries> favorites,
+      List<HgSeries> history,
+      List<HgSeries> reservations,
+      String? favoritesError,
+      String? historyError,
+      String? reservationsError,
+    })
+  >
+  accountSignals() async {
     final json = await _get('/api/hg/account/signals');
     List<HgSeries> parse(Object? value) => [
       for (final s in _items(value))
         if (s is Map<String, Object?> && (s['id']?.toString().isNotEmpty ?? false)) HgSeries.fromJson(s),
     ];
-    return (favorites: parse(json['favorites']), history: parse(json['history']));
+    String? errorOf(String key) {
+      final value = json[key]?.toString() ?? '';
+      return value.isEmpty ? null : value;
+    }
+
+    return (
+      favorites: parse(json['favorites']),
+      history: parse(json['history']),
+      reservations: parse(json['reservations']),
+      favoritesError: errorOf('favoritesError'),
+      historyError: errorOf('historyError'),
+      reservationsError: errorOf('reservationsError'),
+    );
   }
 
   List<HgSeries> _series(Map<String, Object?> json) => [
