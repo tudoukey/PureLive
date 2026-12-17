@@ -1,10 +1,10 @@
 {
-  "version": "6.1.2",
-  "build_number": 6016,
-  "version_num": 601206016,
-  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6016。\n- 修复 TVBox JAR 爬虫 md5 校验不通过：配置 spider 字段 url;md5;哈希 解析错位已修。\n- 校验不一致清缓存重下，下载跟随重定向，下到真 JAR 即使哈希对不上也继续使用。\n- 错误提示只显示中文。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+  "version": "6.1.3",
+  "build_number": 6017,
+  "version_num": 601306017,
+  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6017。\n- 修复 TVBox JAR 爬虫加载失败（Writable dex file is not allowed）：JAR 加载前设为只读。\n- 参考 FongMi/TV（OK影视/蜂蜜影视）与默影视（Silent1566/webhtv）JarLoader，补 spider Init 入口调用。\n- 错误提示中文可读。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
   "prerelease": true,
-  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.2+6016",
+  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.3+6017",
   "android_abis": [
     "arm64-v8a",
     "armeabi-v7a",
@@ -12,12 +12,12 @@
   ],
   "platforms": {
     "android": {
-      "version": "6.1.2",
-      "build_number": 6016,
-      "version_num": 601206016,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6016。\n- 修复 TVBox JAR 爬虫 md5 校验不通过：配置 spider 字段 url;md5;哈希 解析错位已修。\n- 校验不一致清缓存重下，下载跟随重定向，下到真 JAR 即使哈希对不上也继续使用。\n- 错误提示只显示中文。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+      "version": "6.1.3",
+      "build_number": 6017,
+      "version_num": 601306017,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6017。\n- 修复 TVBox JAR 爬虫加载失败（Writable dex file is not allowed）：JAR 加载前设为只读。\n- 参考 FongMi/TV（OK影视/蜂蜜影视）与默影视（Silent1566/webhtv）JarLoader，补 spider Init 入口调用。\n- 错误提示中文可读。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.2+6016",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.3+6017",
       "android_abis": [
         "arm64-v8a",
         "armeabi-v7a",
@@ -25,12 +25,12 @@
       ]
     },
     "windows": {
-      "version": "6.1.2",
-      "build_number": 6016,
-      "version_num": 601206016,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6016。\n- 修复 TVBox JAR 爬虫 md5 校验不通过：配置 spider 字段 url;md5;哈希 解析错位已修。\n- 校验不一致清缓存重下，下载跟随重定向，下到真 JAR 即使哈希对不上也继续使用。\n- 错误提示只显示中文。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+      "version": "6.1.3",
+      "build_number": 6017,
+      "version_num": 601306017,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6017。\n- 修复 TVBox JAR 爬虫加载失败（Writable dex file is not allowed）：JAR 加载前设为只读。\n- 参考 FongMi/TV（OK影视/蜂蜜影视）与默影视（Silent1566/webhtv）JarLoader，补 spider Init 入口调用。\n- 错误提示中文可读。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.2+6016",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.3+6017",
       "windows_msix_available": false
     }
   },

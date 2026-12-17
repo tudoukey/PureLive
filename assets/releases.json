@@ -1,5 +1,43 @@
 [
   {
+    "version": "6.1.3",
+    "build_number": 6017,
+    "title": "刷流 SwipeFlow v6.1.3（构建 6017 · 测试版）",
+    "date": "2026-12-17",
+    "github": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.3+6017",
+    "author": {
+      "name": "tudoukey",
+      "avatar": "https://github.com/tudoukey.png"
+    },
+    "changelog": "# 刷流 SwipeFlow 6.1.3（构建 6017 · 测试版）\n\n- 对应 Android #98 构建。\n- 修复 TVBox JAR 爬虫加载失败（Writable dex file is not allowed）：Android 14+ 要求动态 dex 只读，JAR 下载/缓存后加载前设为只读，已有可写缓存一并处理，重下覆盖先恢复可写。\n- 参考 FongMi/TV（OK影视/蜂蜜影视）与默影视（Silent1566/webhtv）的 JarLoader：加载前 setReadOnly、调用 spider Init 入口、JAR 目录作 native 库路径。\n- 错误提示中文可读。\n- 固定测试签名，仅供测试。\n",
+    "files": [
+      {
+        "name": "SwipeFlow-6.1.3-6017-android-arm64-v8a-release.apk",
+        "size": "128.00mb",
+        "downloads": 0,
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.3+6017/SwipeFlow-6.1.3-6017-android-arm64-v8a-release.apk",
+        "size_bytes": 134216571,
+        "sha256": "6a71ab4bd7679ac11758752e775e358ed6690a2684cdd70ed4131d8350dfe82a"
+      },
+      {
+        "name": "SwipeFlow-6.1.3-6017-android-armeabi-v7a-release.apk",
+        "size": "107.20mb",
+        "downloads": 0,
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.3+6017/SwipeFlow-6.1.3-6017-android-armeabi-v7a-release.apk",
+        "size_bytes": 112403113,
+        "sha256": "89d654679db85f21a5807fd922a4eaa778e38cc020ca7771c5eacf16116df472"
+      },
+      {
+        "name": "SwipeFlow-6.1.3-6017-android-x86_64-release.apk",
+        "size": "139.26mb",
+        "downloads": 0,
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.3+6017/SwipeFlow-6.1.3-6017-android-x86_64-release.apk",
+        "size_bytes": 146024448,
+        "sha256": "089bc434c3a303d69eb207656fe1ba158208ef006efea15e25c7c2729b0bc5bd"
+      }
+    ]
+  },
+  {
     "version": "6.1.2",
     "build_number": 6016,
     "title": "刷流 SwipeFlow v6.1.2（构建 6016 · 测试版）",
@@ -34,44 +72,6 @@
         "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.2+6016/SwipeFlow-6.1.2-6016-android-x86_64-release.apk",
         "size_bytes": 146024448,
         "sha256": "7ef8f1940fc6a8e4cbbade7e8f295ded15ab2d1cc7780db922da2b26094fa2a9"
-      }
-    ]
-  },
-  {
-    "version": "6.1.1",
-    "build_number": 6015,
-    "title": "刷流 SwipeFlow v6.1.1（构建 6015 · 测试版）",
-    "date": "2026-12-17",
-    "github": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.1+6015",
-    "author": {
-      "name": "tudoukey",
-      "avatar": "https://github.com/tudoukey.png"
-    },
-    "changelog": "# 刷流 SwipeFlow 6.1.1（构建 6015 · 测试版）\n\n- 对应 Android #95 构建。\n- TVBox 新增 JAR 爬虫站点支持（type 3 csp_）：借鉴 TVBoxOSC/FongMi 的 DexClassLoader 宿主思路自研实现，浏览/分类/详情/搜索/播放可用。\n- 站点计数明示：共 X 个、本机支持 Y 个、不支持的 JS/PY 各几个，不再整页空白。\n- 配置无可用站点时自动补内置 CMS 站点（量子/非凡/百度/无尽，实测可用）；没配订阅可点「使用内置站点」。\n- JS（drpy）/PY 脚本站点暂不支持。\n- 固定测试签名，仅供测试。\n",
-    "files": [
-      {
-        "name": "SwipeFlow-6.1.1-6015-android-arm64-v8a-release.apk",
-        "size": "128.00mb",
-        "downloads": 0,
-        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.1+6015/SwipeFlow-6.1.1-6015-android-arm64-v8a-release.apk",
-        "size_bytes": 134216567,
-        "sha256": "64ca10ab90167780024a4674120736e9fdc27330234cb3b3be77f7a46b26aa81"
-      },
-      {
-        "name": "SwipeFlow-6.1.1-6015-android-armeabi-v7a-release.apk",
-        "size": "107.20mb",
-        "downloads": 0,
-        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.1+6015/SwipeFlow-6.1.1-6015-android-armeabi-v7a-release.apk",
-        "size_bytes": 112403109,
-        "sha256": "96da0924d9e20731666beeee42e1357af344e1133e201318b4d0527ba06ed476"
-      },
-      {
-        "name": "SwipeFlow-6.1.1-6015-android-x86_64-release.apk",
-        "size": "139.26mb",
-        "downloads": 0,
-        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.1+6015/SwipeFlow-6.1.1-6015-android-x86_64-release.apk",
-        "size_bytes": 146024444,
-        "sha256": "8eda1dfc35875b6a4a33d0ad42c5ae52c56eb607e6e1305e9cb8c8a0d2f39666"
       }
     ]
   }
