@@ -1,0 +1,56 @@
+name: Publish test release
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - .github/workflows/publish-test-release.yml
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish Android 95 packages as v6.1.1+6015 test prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 49962585248 --repo tudoukey/SwipeFlow --name SwipeFlow-6.1.1-6015-android-apk --dir pkg
+          ls -l pkg
+          mv pkg/app-arm64-v8a-release.apk SwipeFlow-6.1.1-6015-android-arm64-v8a-release.apk
+          mv pkg/app-armeabi-v7a-release.apk SwipeFlow-6.1.1-6015-android-armeabi-v7a-release.apk
+          mv pkg/app-x86_64-release.apk SwipeFlow-6.1.1-6015-android-x86_64-release.apk
+          sha256sum SwipeFlow-6.1.1-6015-android-*-release.apk
+          stat -c '%n %s' SwipeFlow-6.1.1-6015-android-*-release.apk
+          cat > notes.md <<'NOTES'
+          刷流 SwipeFlow v6.1.1（构建 6015 · 测试版）
+
+          - 对应 Android #95 构建，提交 2aa79a6。
+          - TVBox 不再整页空白：站点计数明示（共 X 个、本机支持 Y 个、不支持的 JS/PY/JAR 各几个）。
+          - TVBox 新增 JAR 爬虫站点支持（type 3 csp_）：借鉴 TVBoxOSC/FongMi 的 DexClassLoader 宿主思路自研实现，下载配置里的 spider JAR 在本机运行，浏览/分类/详情/搜索/播放走同一套页面。
+          - 配置里没有可用站点时自动补内置 CMS 站点（量子/非凡/百度/无尽，实测可用），没配订阅也能点「使用内置站点」直接浏览。
+          - JS（drpy）/PY 脚本站点暂不支持，页面会明示数量。
+          - 提供 arm64-v8a、armeabi-v7a、x86_64 三个 Android 包。
+          - 固定测试签名，仅供测试，可直接覆盖升级。
+          NOTES
+          if gh release view 'v6.1.1+6015' --repo tudoukey/SwipeFlow >/dev/null 2>&1; then
+            gh release upload 'v6.1.1+6015' --repo tudoukey/SwipeFlow --clobber \
+              SwipeFlow-6.1.1-6015-android-arm64-v8a-release.apk \
+              SwipeFlow-6.1.1-6015-android-armeabi-v7a-release.apk \
+              SwipeFlow-6.1.1-6015-android-x86_64-release.apk
+            gh release edit 'v6.1.1+6015' --repo tudoukey/SwipeFlow --prerelease \
+              --title '刷流 v6.1.1（构建 6015 · 测试版）' --notes-file notes.md
+          else
+            gh release create 'v6.1.1+6015' --repo tudoukey/SwipeFlow --prerelease \
+              --title '刷流 v6.1.1（构建 6015 · 测试版）' --notes-file notes.md \
+              SwipeFlow-6.1.1-6015-android-arm64-v8a-release.apk \
+              SwipeFlow-6.1.1-6015-android-armeabi-v7a-release.apk \
+              SwipeFlow-6.1.1-6015-android-x86_64-release.apk
+          fi
+          gh release delete 'v6.1.0+6014' --repo tudoukey/SwipeFlow --yes --cleanup-tag || true
+          gh release view 'v6.1.1+6015' --repo tudoukey/SwipeFlow --json assets,url --jq '.url, (.assets[] | "\(.name) \(.size) \(.digest)")'
