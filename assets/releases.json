@@ -1,5 +1,43 @@
 [
   {
+    "version": "6.1.7",
+    "build_number": 6021,
+    "title": "刷流 SwipeFlow v6.1.7（构建 6021 · 测试版）",
+    "date": "2026-12-17",
+    "github": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.7+6021",
+    "author": {
+      "name": "tudoukey",
+      "avatar": "https://github.com/tudoukey.png"
+    },
+    "changelog": "# 刷流 SwipeFlow 6.1.7（构建 6021 · 测试版）\n\n- 对应 Android #108 构建。\n- TVBox PY 脚本站点支持：Chaquopy 内嵌 Python 3.11 运行 .py spider（新映/贵宾兔/可可豆/自由通等），站点可选、计数明示，暂不支持清零（未知类型除外）。\n- 豆瓣补海报修复：suggest 接口已 403 登录墙，改移动端 rexxar 搜索接口；海报为空或加载失败都补图，失败缓存 10 分钟。\n- 固定测试签名，仅供测试。\n",
+    "files": [
+      {
+        "name": "SwipeFlow-6.1.7-6021-android-arm64-v8a-release.apk",
+        "size": "154.21mb",
+        "downloads": 0,
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.7+6021/SwipeFlow-6.1.7-6021-android-arm64-v8a-release.apk",
+        "size_bytes": 161697705,
+        "sha256": "ae8864dc73ccfd79784e4199fca29adeeb9f5961d61097fff11f2f9d8af3354d"
+      },
+      {
+        "name": "SwipeFlow-6.1.7-6021-android-armeabi-v7a-release.apk",
+        "size": "127.87mb",
+        "downloads": 0,
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.7+6021/SwipeFlow-6.1.7-6021-android-armeabi-v7a-release.apk",
+        "size_bytes": 134081791,
+        "sha256": "a611a4d2771d32aec4a146a50b018e13ee574af445db03387a2122549df20c63"
+      },
+      {
+        "name": "SwipeFlow-6.1.7-6021-android-x86_64-release.apk",
+        "size": "165.57mb",
+        "downloads": 0,
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.7+6021/SwipeFlow-6.1.7-6021-android-x86_64-release.apk",
+        "size_bytes": 173612622,
+        "sha256": "b84bff6d828dc4e8278756ca9d430c2567889b078fe90e21d003216d1ffb1c79"
+      }
+    ]
+  },
+  {
     "version": "6.1.6",
     "build_number": 6020,
     "title": "刷流 SwipeFlow v6.1.6（构建 6020 · 测试版）",
