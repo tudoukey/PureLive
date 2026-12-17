@@ -1,0 +1,54 @@
+name: Publish test release
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - .github/workflows/publish-test-release.yml
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish Android 100 packages as v6.1.5+6019 test prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 49988939616 --repo tudoukey/SwipeFlow --name SwipeFlow-6.1.5-6019-android-apk --dir pkg
+          ls -l pkg
+          mv pkg/app-arm64-v8a-release.apk SwipeFlow-6.1.5-6019-android-arm64-v8a-release.apk
+          mv pkg/app-armeabi-v7a-release.apk SwipeFlow-6.1.5-6019-android-armeabi-v7a-release.apk
+          mv pkg/app-x86_64-release.apk SwipeFlow-6.1.5-6019-android-x86_64-release.apk
+          sha256sum SwipeFlow-6.1.5-6019-android-*-release.apk
+          stat -c '%n %s' SwipeFlow-6.1.5-6019-android-*-release.apk
+          cat > notes.md <<'NOTES'
+          刷流 SwipeFlow v6.1.5（构建 6019 · 测试版）
+
+          - 对应 Android #100 构建，提交 3c40906。
+          - 修复 TVBox 海报空白：vod_pic 拆 @Referer 头后缀、相对/协议相对路径拼全，海报带浏览器 UA 与 Referer，http 失败自动试 https，加载/失败有占位图，网格行高收紧。
+          - TVBox 错误全中文并带站点名；spider 返回空/HTML/BOM/带噪声 JSON 宽容解析；配置中心类说明站点给中文说明不报错。
+          - 提供 arm64-v8a、armeabi-v7a、x86_64 三个 Android 包。
+          - 固定测试签名，仅供测试，可直接覆盖升级。
+          NOTES
+          if gh release view 'v6.1.5+6019' --repo tudoukey/SwipeFlow >/dev/null 2>&1; then
+            gh release upload 'v6.1.5+6019' --repo tudoukey/SwipeFlow --clobber \
+              SwipeFlow-6.1.5-6019-android-arm64-v8a-release.apk \
+              SwipeFlow-6.1.5-6019-android-armeabi-v7a-release.apk \
+              SwipeFlow-6.1.5-6019-android-x86_64-release.apk
+            gh release edit 'v6.1.5+6019' --repo tudoukey/SwipeFlow --prerelease \
+              --title '刷流 v6.1.5（构建 6019 · 测试版）' --notes-file notes.md
+          else
+            gh release create 'v6.1.5+6019' --repo tudoukey/SwipeFlow --prerelease \
+              --title '刷流 v6.1.5（构建 6019 · 测试版）' --notes-file notes.md \
+              SwipeFlow-6.1.5-6019-android-arm64-v8a-release.apk \
+              SwipeFlow-6.1.5-6019-android-armeabi-v7a-release.apk \
+              SwipeFlow-6.1.5-6019-android-x86_64-release.apk
+          fi
+          gh release delete 'v6.1.4+6018' --repo tudoukey/SwipeFlow --yes --cleanup-tag || true
+          gh release view 'v6.1.5+6019' --repo tudoukey/SwipeFlow --json assets,url --jq '.url, (.assets[] | "\(.name) \(.size) \(.digest)")'
