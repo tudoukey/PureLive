@@ -495,7 +495,14 @@ class TvBoxJsSpider(
                 if (args.ext) { try { extend = JSON.parse(args.ext); } catch (e) {} }
                 result = await __spiderFn('category')(args.tid || '', args.pg || '1', true, extend);
               } else if (action === 'detail') {
-                result = await __spiderFn('detail')(args.ids || '');
+                var detailFn = __spiderFn('detail');
+                if (detailFn) {
+                  result = await detailFn(args.ids || '');
+                } else {
+                  var detailContentFn = __spiderFn('detailContent');
+                  if (!detailContentFn) throw new Error('JS 脚本没有 detail 入口');
+                  result = await detailContentFn([args.ids || '']);
+                }
               } else if (action === 'search') {
                 result = await __spiderFn('search')(args.wd || '', false, args.pg || '1');
               } else if (action === 'play') {

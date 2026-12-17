@@ -71,6 +71,24 @@ public class OkHttp {
         }
     }
 
+    /** FongMi form: fetch [url] through a proxy; never throws, "" on failure (incl. malformed URLs from bare ids). */
+    public static String string(String proxy, String url, Map<String, String> headers) {
+        try {
+            Request.Builder builder = new Request.Builder().url(url);
+            if (headers != null) builder.headers(Headers.of(headers));
+            try (Response response = com.github.catvod.utils.OkHttp.proxied(proxy)
+                    .newCall(builder.build()).execute()) {
+                return response.body() == null ? "" : response.body().string();
+            }
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    public static String post(String proxy, String url, Map<String, String> params, Map<String, String> headers) {
+        return com.github.catvod.utils.OkHttp.post(url, params, headers);
+    }
+
     public static Call newCall(String url) {
         return CLIENT.newCall(new Request.Builder().url(url).build());
     }

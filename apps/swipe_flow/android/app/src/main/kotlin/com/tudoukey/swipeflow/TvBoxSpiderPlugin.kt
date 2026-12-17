@@ -120,6 +120,9 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 logCrash("spider 调用失败", cause)
                 val raw = cause.message ?: cause.javaClass.simpleName
                 val message = when {
+                    raw.contains("Invalid URL") || raw.contains("no protocol") ||
+                        raw.contains("unknown protocol") ->
+                        "spider 拼出的地址无效（$raw），已尝试换路获取，仍失败请换一个站点"
                     raw.contains("Writable dex file") ->
                         "spider JAR 加载失败（文件权限问题），请重试"
                     cause is ClassNotFoundException || cause is NoClassDefFoundError ->

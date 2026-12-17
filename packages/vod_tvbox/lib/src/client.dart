@@ -785,21 +785,32 @@ final class TvBoxClient {
     return _withItems(result, await _enrichPosters(result.items)).page(pageNum);
   }
 
-  /// Full detail with playback routes for [vodId].
-  Future<TvBoxVodDetail> detail(TvBoxSite site, String vodId) async {
-    final _SiteResult result;
-    switch (site.type) {
-      case TvBoxSiteType.t4:
-        result = await _t4Result(site, {'ac': 'detail', 'ids': vodId});
-      case TvBoxSiteType.cmsJson || TvBoxSiteType.cmsXml:
-        result = await _cmsResult(site, {'ac': _cmsListAction(site), 'ids': vodId});
-      case TvBoxSiteType.spider:
-        result = await _spiderResult(site, 'detail', {'ids': vodId});
-      case TvBoxSiteType.other:
-        throw _unsupported(site);
+  /// Full detail with playback routes for [vodId] (passed through
+  /// verbatim: spider ids are opaque, often bare numeric subject
+  /// ids). Spider detail that returns empty or throws (e.g. the
+  /// spider builds a malformed URL from a bare id) is retried once,
+  /// then falls back to searching the same site by [title] and
+  /// detailing the matching hit, so episodes still show.
+  Future<TvBoxVodDetail> detail(TvBoxSite site, String vodId, {String title = ''}) async {
+    _SiteResult result;
+    try {
+      result = await _detailOnce(site, vodId);
+      if (result.items.isEmpty && site.type == TvBoxSiteType.spider) {
+        result = await _detailOnce(site, vodId);
+      }
+    } on Object {
+      if (site.type != TvBoxSiteType.spider || title.trim().isEmpty) rethrow;
+      result = const _SiteResult();
+    }
+    if (result.items.isEmpty && site.type == TvBoxSiteType.spider && title.trim().isNotEmpty) {
+      final found = await _detailBySearch(site, title.trim(), vodId);
+      if (found != null) result = found;
     }
     if (result.items.isEmpty) {
-      throw TvBoxException(TvBoxErrorKind.invalidResponse, '「${site.name}」没有返回这部片的详情');
+      throw TvBoxException(
+        TvBoxErrorKind.invalidResponse,
+        '「${site.name}」没有返回这部片的详情，换个站点试试',
+      );
     }
     var vod = result.items.first;
     if (vod.id.isEmpty) {
@@ -825,6 +836,42 @@ final class TvBoxClient {
     }
     vod = (await _enrichPosters([vod])).first;
     return TvBoxVodDetail(vod: vod, routes: result.routes.isEmpty ? const [] : result.routes.first);
+  }
+
+  Future<_SiteResult> _detailOnce(TvBoxSite site, String vodId) async {
+    switch (site.type) {
+      case TvBoxSiteType.t4:
+        return _t4Result(site, {'ac': 'detail', 'ids': vodId});
+      case TvBoxSiteType.cmsJson || TvBoxSiteType.cmsXml:
+        return _cmsResult(site, {'ac': _cmsListAction(site), 'ids': vodId});
+      case TvBoxSiteType.spider:
+        return _spiderResult(site, 'detail', {'ids': vodId});
+      case TvBoxSiteType.other:
+        throw _unsupported(site);
+    }
+  }
+
+  /// Search-then-detail fallback for spider sites whose detail
+  /// rejects the listed id (榜单/豆瓣类站点常见): search by title,
+  /// prefer an exact-title hit with a different id, detail that.
+  Future<_SiteResult?> _detailBySearch(TvBoxSite site, String title, String vodId) async {
+    try {
+      final page = await search(site, title);
+      TvBoxVod? pick;
+      for (final item in page.items) {
+        if (item.id.isEmpty || item.id == vodId) continue;
+        pick ??= item;
+        if (item.title.trim() == title) {
+          pick = item;
+          break;
+        }
+      }
+      if (pick == null) return null;
+      final result = await _detailOnce(site, pick.id);
+      return result.items.isEmpty ? null : result;
+    } on Object {
+      return null;
+    }
   }
 
   /// Keyword search on one site, paged from 1.

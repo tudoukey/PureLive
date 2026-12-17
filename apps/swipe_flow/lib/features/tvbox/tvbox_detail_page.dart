@@ -51,7 +51,7 @@ class _TvBoxDetailPageState extends ConsumerState<TvBoxDetailPage> {
 
   Future<void> _load() async {
     try {
-      final detail = await _client.detail(widget.site, widget.vod.id);
+      final detail = await _client.detail(widget.site, widget.vod.id, title: widget.vod.title);
       final followed = await FilmMarks.isMarked(ref, 'follow', 'tvbox', tvboxItemId(widget.vod));
       final progress = await FilmMarks.get(ref, 'progress', 'tvbox', tvboxItemId(widget.vod));
       if (!mounted) return;
