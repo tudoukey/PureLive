@@ -35,7 +35,8 @@ jobs:
           - 对应 Android #110 构建，提交 7338d96。
           - 海报补图第三修：控件级兜底（海报为空或加载失败按片名补图）、豆瓣 rexxar + 猫眼双源、失败原因小字上屏、签名豆瓣图转稳定 img9、补图失败缓存缩短。
           - 提供 arm64-v8a、armeabi-v7a、x86_64 三个 Android 包。
-          - 固定测试签名，仅供测试，可直接覆盖升级。
+          - 固定测试签名，仅供测试，可直接覆盖升级。
+          NOTES
           if gh release view 'v6.1.9+6023' --repo tudoukey/SwipeFlow >/dev/null 2>&1; then
             gh release upload 'v6.1.9+6023' --repo tudoukey/SwipeFlow --clobber \
               SwipeFlow-6.1.9-6023-android-arm64-v8a-release.apk \
