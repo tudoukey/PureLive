@@ -51,5 +51,5 @@ jobs:
               SwipeFlow-6.2.0-6024-android-armeabi-v7a-release.apk \
               SwipeFlow-6.2.0-6024-android-x86_64-release.apk
           fi
-          gh release delete 'v6.2.0+6024' --repo tudoukey/SwipeFlow --yes --cleanup-tag || true
+          gh release delete 'v6.1.9+6023' --repo tudoukey/SwipeFlow --yes --cleanup-tag || true
           gh release view 'v6.2.0+6024' --repo tudoukey/SwipeFlow --json assets,url --jq '.url, (.assets[] | "\(.name) \(.size) \(.digest)")'
