@@ -120,6 +120,11 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     // Match the existing WebView plugin; isolate visitor storage with MULTI_PROFILE.
     implementation("androidx.webkit:webkit:1.18.0")
+    // TVBox type-3 JAR spider host: spiders link against okhttp/gson/jsoup
+    // (the catvod runtime surface), so the app provides them.
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.google.code.gson:gson:2.11.0")
+    implementation("org.jsoup:jsoup:1.18.1")
 }
 
 // Flutter's build tasks use Project at execution time; keep them out of the

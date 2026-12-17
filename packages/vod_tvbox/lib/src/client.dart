@@ -15,6 +15,12 @@ typedef TvBoxTransport = Future<({int status, Map<String, String> headers, Strin
   String? body,
 );
 
+/// Runs one type 3 JAR spider action on the platform host (Android
+/// DexClassLoader, the TVBoxOSC/FongMi approach) and returns the
+/// spider's JSON string. [action] is one of home/category/detail/
+/// search/play; [args] carries tid/pg/wd/ids/flag/id as strings.
+typedef TvBoxSpiderHost = Future<String> Function(TvBoxSite site, String action, Map<String, String> args);
+
 /// Why a TVBox operation failed.
 enum TvBoxErrorKind {
   /// No subscription configured.
@@ -106,11 +112,37 @@ final class _SiteResult {
 /// every operation on them throws [TvBoxErrorKind.unsupportedType3].
 final class TvBoxClient {
   /// Creates a client; transport defaults to dart:io.
-  new({TvBoxTransport? transport, String userAgent = tvBoxUserAgent})
+  new({TvBoxTransport? transport, String userAgent = tvBoxUserAgent, TvBoxSpiderHost? spiderHost})
     : _transport = transport ?? _ioTransport,
+      _spiderHost = spiderHost,
       _userAgent = userAgent.trim().isEmpty ? tvBoxUserAgent : userAgent.trim();
 
   final TvBoxTransport _transport;
+  final TvBoxSpiderHost? _spiderHost;
+
+  /// Whether type 3 JAR (`csp_`) sites can run on this platform.
+  bool get jarSpiderSupported => _spiderHost != null;
+
+  /// Built-in CMS JSON fallback sites, appended when a config has no
+  /// supported site so the browse page is never a dead end. Public
+  /// MacCMS collection APIs, verified live 2026-12-17.
+  static const builtinSites = <TvBoxSite>[
+    TvBoxSite(key: 'builtin_lzi', name: '内置 · 量子资源', type: TvBoxSiteType.cmsJson, api: 'https://cj.lziapi.com/api.php/provide/vod/'),
+    TvBoxSite(key: 'builtin_ff', name: '内置 · 非凡资源', type: TvBoxSiteType.cmsJson, api: 'https://api.ffzyapi.com/api.php/provide/vod/'),
+    TvBoxSite(key: 'builtin_bd', name: '内置 · 百度资源', type: TvBoxSiteType.cmsJson, api: 'https://api.apibdzy.com/api.php/provide/vod/'),
+    TvBoxSite(key: 'builtin_wj', name: '内置 · 无尽资源', type: TvBoxSiteType.cmsJson, api: 'https://api.wujinapi.me/api.php/provide/vod/'),
+  ];
+
+  /// A config holding only the built-in fallback sites.
+  TvBoxLoadedConfig builtinConfig() => TvBoxLoadedConfig(
+    sites: builtinSites,
+    diag: TvBoxLoadDiagnostics(
+      totalSites: builtinSites.length,
+      supportedSites: builtinSites.length,
+      builtinSites: builtinSites.length,
+      hint: '内置 CMS 站点，可直接浏览；也可在配置里填自己的订阅。',
+    ),
+  );
   final String _userAgent;
   List<TvBoxParseRule> _parses = const [];
 
@@ -314,14 +346,25 @@ final class TvBoxClient {
 
     final sites = <TvBoxSite>[];
     var type3Count = 0;
+    var jarCount = 0;
+    var jsCount = 0;
+    var pyCount = 0;
+    var otherCount = 0;
+    var hiddenCount = 0;
     final skippedNames = <String>[];
     for (final raw in rawSites) {
       final site = flexMap(raw);
       if (site == null) continue;
       final type = TvBoxSiteType.fromValue(_flexIntOr(site['type'], 0));
       final api = flexStr(site['api']);
-      if (api.isEmpty || _flexIntOr(site['hide'], 0) == 1) continue;
-      if (type == TvBoxSiteType.other) continue;
+      if (api.isEmpty || _flexIntOr(site['hide'], 0) == 1) {
+        hiddenCount++;
+        continue;
+      }
+      if (type == TvBoxSiteType.other) {
+        otherCount++;
+        continue;
+      }
       final resolvedApi = type == TvBoxSiteType.spider
           ? _resolveSpiderApi(finalUrl, api)
           : unwrapTvBoxLocalProxyUrl(resolveTvBoxRef(finalUrl, api));
@@ -331,7 +374,17 @@ final class TvBoxClient {
       if (name.isEmpty) name = key;
       if (type == TvBoxSiteType.spider) {
         type3Count++;
-        if (skippedNames.length < 12) skippedNames.add(name);
+        if (api.startsWith('csp_')) {
+          jarCount++;
+        } else if (RegExp(r'\.js(\?|;|#|$)', caseSensitive: false).hasMatch(api)) {
+          jsCount++;
+          if (skippedNames.length < 12) skippedNames.add(name);
+        } else if (RegExp(r'\.py(\?|;|#|$)', caseSensitive: false).hasMatch(api)) {
+          pyCount++;
+          if (skippedNames.length < 12) skippedNames.add(name);
+        } else if (skippedNames.length < 12) {
+          skippedNames.add(name);
+        }
       }
       sites.add(
         TvBoxSite(
@@ -377,7 +430,20 @@ final class TvBoxClient {
       );
     }
 
-    final supported = sites.where((s) => s.type.supported).length;
+    final jarRunnable = jarSpiderSupported ? jarCount : 0;
+    var supported = sites.where((s) => s.type.supported).length + jarRunnable;
+    var builtinCount = 0;
+    if (supported == 0) {
+      sites.addAll(builtinSites);
+      builtinCount = builtinSites.length;
+      supported = builtinCount;
+    }
+    final unsupportedKinds = [
+      if (jsCount > 0) 'JS 脚本 $jsCount 个',
+      if (pyCount > 0) 'PY 脚本 $pyCount 个',
+      if (jarCount > 0 && !jarSpiderSupported) 'JAR 爬虫 $jarCount 个（此平台不支持）',
+      if (otherCount > 0) '未知类型 $otherCount 个',
+    ];
     return TvBoxLoadedConfig(
       sourceUrl: finalUrl,
       sites: sites,
@@ -391,12 +457,19 @@ final class TvBoxClient {
         totalSites: rawSites.length,
         supportedSites: supported,
         type3Sites: type3Count,
+        jarSites: jarCount,
+        jsSites: jsCount,
+        pySites: pyCount,
+        otherSites: otherCount,
+        hiddenSites: hiddenCount,
+        builtinSites: builtinCount,
         skippedNames: skippedNames,
-        hint: type3Count == 0
-            ? ''
-            : supported == 0
-            ? '这个订阅的 $type3Count 个站点都是 type 3（安卓 JAR / 脚本爬虫），本客户端不支持，请换用 T4 / CMS 订阅。'
-            : '已跳过 $type3Count 个 type 3（安卓 JAR / 脚本爬虫）站点，本客户端不支持。',
+        hint: [
+          '共 ${rawSites.length} 个站点，本机支持 $supported 个'
+              '${jarRunnable > 0 ? '（含 JAR 爬虫 $jarRunnable 个）' : ''}。',
+          if (unsupportedKinds.isNotEmpty) '暂不支持：${unsupportedKinds.join('、')}。',
+          if (builtinCount > 0) '已自动补上 $builtinCount 个内置 CMS 站点，可直接浏览。',
+        ].join(),
       ),
     );
   }
@@ -637,7 +710,13 @@ final class TvBoxClient {
         var cms = _parseResult(site, await _siteGet(site, const {}));
         cms = _withItems(cms, await _fetchPic(site, cms.items));
         result = cms;
-      case TvBoxSiteType.spider || TvBoxSiteType.other:
+      case TvBoxSiteType.spider:
+        result = await _spiderResult(site, 'home', const {});
+        if (result.items.isEmpty && _spiderHost != null && site.isJarSpider) {
+          final video = await _spiderResult(site, 'homeVideo', const {});
+          result = _withItems(result, video.items);
+        }
+      case TvBoxSiteType.other:
         throw _unsupported(site);
     }
     var categories = result.classes;
@@ -682,7 +761,13 @@ final class TvBoxClient {
           for (final entry in filters.entries)
             if (entry.value.isNotEmpty) entry.key: entry.value,
         });
-      case TvBoxSiteType.spider || TvBoxSiteType.other:
+      case TvBoxSiteType.spider:
+        result = await _spiderResult(site, 'category', {
+          'tid': tid,
+          'pg': '$pageNum',
+          if (filters.isNotEmpty) 'ext': jsonEncode(filters),
+        });
+      case TvBoxSiteType.other:
         throw _unsupported(site);
     }
     return result.page(pageNum);
@@ -696,7 +781,9 @@ final class TvBoxClient {
         result = await _t4Result(site, {'ac': 'detail', 'ids': vodId});
       case TvBoxSiteType.cmsJson || TvBoxSiteType.cmsXml:
         result = await _cmsResult(site, {'ac': _cmsListAction(site), 'ids': vodId});
-      case TvBoxSiteType.spider || TvBoxSiteType.other:
+      case TvBoxSiteType.spider:
+        result = await _spiderResult(site, 'detail', {'ids': vodId});
+      case TvBoxSiteType.other:
         throw _unsupported(site);
     }
     if (result.items.isEmpty) {
@@ -752,7 +839,10 @@ final class TvBoxClient {
           if (firstError != null) Error.throwWithStackTrace(firstError, firstStack!);
           rethrow;
         }
-      case TvBoxSiteType.spider || TvBoxSiteType.other:
+      case TvBoxSiteType.spider:
+        final result = await _spiderResult(site, 'search', {'wd': keyword, 'pg': '$pageNum'});
+        return result.page(pageNum);
+      case TvBoxSiteType.other:
         throw _unsupported(site);
     }
   }
@@ -767,7 +857,7 @@ final class TvBoxClient {
   }) async {
     final searchable = [
       for (final site in sites)
-        if (site.canSearch) site,
+        if (site.canSearch && (site.type.supported || jarSpiderSupported)) site,
     ];
     final hits = List<TvBoxSearchHit?>.filled(searchable.length, null);
     var next = 0;
@@ -804,7 +894,8 @@ final class TvBoxClient {
         playUrl: site.playUrl,
         parse: !(isTvBoxDirectMediaUrl(episodeUrl) && site.playUrl.isEmpty),
       ),
-      TvBoxSiteType.spider || TvBoxSiteType.other => throw _unsupported(site),
+      TvBoxSiteType.spider => await _spiderPlay(site, flag, episodeUrl),
+      TvBoxSiteType.other => throw _unsupported(site),
     };
     if (result.parse && result.url.isNotEmpty) {
       result = await _jsonParse(flag, result);
@@ -833,6 +924,12 @@ final class TvBoxClient {
       result = _copyPlay(result, url: resolved.url, headers: mergeTvBoxHeaders(result.headers, resolved.headers));
     }
     return result;
+  }
+
+  Future<TvBoxPlayResult> _spiderPlay(TvBoxSite site, String flag, String episodeUrl) async {
+    final host = _spiderHost;
+    if (host == null || !site.isJarSpider) throw _unsupported(site);
+    return _parsePlay(site, await host(site, 'play', {'flag': flag, 'id': episodeUrl}));
   }
 
   TvBoxPlayResult _copyPlay(
@@ -1024,11 +1121,21 @@ final class TvBoxClient {
   // ------------------------------------------------------------- results
 
   TvBoxException _unsupported(TvBoxSite site) => site.type == TvBoxSiteType.spider
-      ? const TvBoxException(
+      ? TvBoxException(
           TvBoxErrorKind.unsupportedType3,
-          'type 3 Android JAR/script spiders are not supported locally',
+          site.isJsSpider
+              ? 'JS 脚本站点暂不支持（drpy/catvod 脚本需要 JS 运行时）'
+              : site.isPySpider
+              ? 'PY 脚本站点暂不支持（需要 Python 运行时）'
+              : 'JAR 爬虫站点需要安卓端运行，此平台不支持',
         )
       : TvBoxException(TvBoxErrorKind.unsupportedSite, 'unsupported site type ${site.type.value}');
+
+  Future<_SiteResult> _spiderResult(TvBoxSite site, String action, Map<String, String> args) async {
+    final host = _spiderHost;
+    if (host == null || !site.isJarSpider) throw _unsupported(site);
+    return _parseJsonResult(site, await host(site, action, args));
+  }
 
   String _cmsListAction(TvBoxSite site) => site.type == TvBoxSiteType.cmsXml ? 'videolist' : 'detail';
 

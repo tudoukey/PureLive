@@ -76,9 +76,10 @@ class _TvBoxPageState extends ConsumerState<TvBoxPage> {
           : await _client.loadConfig(value, depotUrl: '${source['depotUrl'] ?? ''}');
       if (!mounted) return;
       final wantedKey = '${source['siteKey'] ?? ''}';
+      bool runnable(TvBoxSite s) => s.type.supported || (s.isJarSpider && _client.jarSpiderSupported);
       final site =
-          config.sites.where((s) => s.key == wantedKey && s.type.supported).firstOrNull ??
-          config.sites.where((s) => s.type.supported).firstOrNull;
+          config.sites.where((s) => s.key == wantedKey && runnable(s)).firstOrNull ??
+          config.sites.where(runnable).firstOrNull;
       setState(() {
         _config = config;
         _site = site;
@@ -199,16 +200,22 @@ class _TvBoxPageState extends ConsumerState<TvBoxPage> {
               child: Text(i18n('tvbox_sites'), style: Theme.of(sheetContext).textTheme.titleMedium),
             ),
             for (final site in config.sites)
-              ListTile(
-                title: Text(site.name),
-                subtitle: Text(
-                  site.type.supported
-                      ? site.type.label
-                      : '${site.type.label} · ${site.type == TvBoxSiteType.spider ? i18n('tvbox_site_unsupported') : i18n('tvbox_site_other_unsupported')}',
-                ),
-                trailing: site.key == _site?.key ? const Icon(AppIcons.checkPassed) : null,
-                enabled: site.type.supported,
-                onTap: site.type.supported ? () => Navigator.of(sheetContext).pop(site) : null,
+              Builder(
+                builder: (context) {
+                  final runnable =
+                      site.type.supported || (site.isJarSpider && _client.jarSpiderSupported);
+                  return ListTile(
+                    title: Text(site.name),
+                    subtitle: Text(
+                      runnable
+                          ? site.kindLabel
+                          : '${site.kindLabel} · ${site.isJsSpider ? i18n('tvbox_site_js_unsupported') : site.isPySpider ? i18n('tvbox_site_py_unsupported') : i18n('tvbox_site_unsupported')}',
+                    ),
+                    trailing: site.key == _site?.key ? const Icon(AppIcons.checkPassed) : null,
+                    enabled: runnable,
+                    onTap: runnable ? () => Navigator.of(sheetContext).pop(site) : null,
+                  );
+                },
               ),
           ],
         ),
@@ -239,6 +246,16 @@ class _TvBoxPageState extends ConsumerState<TvBoxPage> {
       return;
     }
     await _applySource(source);
+  }
+
+  Future<void> _useBuiltin() async {
+    final config = _client.builtinConfig();
+    setState(() {
+      _config = config;
+      _site = config.sites.firstOrNull;
+      _error = null;
+    });
+    await _loadHome();
   }
 
   void _closeDetail() {
@@ -331,6 +348,14 @@ class _TvBoxPageState extends ConsumerState<TvBoxPage> {
                       unawaited(_loadCategory(reset: true));
                     },
                   ),
+              if (_tab == _Tab.browse && (_config?.diag.hint.isNotEmpty ?? false))
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                  child: Text(
+                    _config!.diag.hint,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
               Expanded(child: _body()),
             ],
           ),
@@ -368,14 +393,32 @@ class _TvBoxPageState extends ConsumerState<TvBoxPage> {
             children: [
               Text(_error ?? i18n('tvbox_no_config'), textAlign: TextAlign.center),
               const SizedBox(height: 12),
-              FilledButton(onPressed: () => unawaited(_openConfig()), child: Text(i18n('tvbox_config'))),
+              FilledButton(onPressed: () => unawaited(_useBuiltin()), child: Text(i18n('tvbox_use_builtin'))),
+              const SizedBox(height: 8),
+              OutlinedButton(onPressed: () => unawaited(_openConfig()), child: Text(i18n('tvbox_config'))),
             ],
           ),
         ),
       );
     }
     if (_site == null) {
-      return Center(child: Text(i18n('tvbox_no_supported_site')));
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(i18n('tvbox_no_supported_site'), textAlign: TextAlign.center),
+              if (_config!.diag.hint.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(_config!.diag.hint, textAlign: TextAlign.center),
+              ],
+              const SizedBox(height: 12),
+              FilledButton(onPressed: () => unawaited(_useBuiltin()), child: Text(i18n('tvbox_use_builtin'))),
+            ],
+          ),
+        ),
+      );
     }
     if (_loading && _items.isEmpty) return const Center(child: CircularProgressIndicator());
     if (_error case final error?) {

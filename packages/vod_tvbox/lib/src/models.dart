@@ -106,7 +106,27 @@ final class TvBoxSite {
   final int timeout;
 
   /// Whether keyword search can run against this site.
-  bool get canSearch => type.supported && api.isNotEmpty && searchable != 0;
+  bool get canSearch => (type.supported || isJarSpider) && api.isNotEmpty && searchable != 0;
+
+  /// Type 3 site backed by a spider JAR class (`csp_Xxx`); runnable
+  /// through the Android spider host when one is injected.
+  bool get isJarSpider => type == TvBoxSiteType.spider && api.startsWith('csp_');
+
+  /// Type 3 site backed by a JS (drpy/catvod) script; not runnable yet.
+  bool get isJsSpider =>
+      type == TvBoxSiteType.spider && RegExp(r'\.js(\?|;|#|$)', caseSensitive: false).hasMatch(api);
+
+  /// Type 3 site backed by a Python script; not runnable yet.
+  bool get isPySpider =>
+      type == TvBoxSiteType.spider && RegExp(r'\.py(\?|;|#|$)', caseSensitive: false).hasMatch(api);
+
+  /// Short kind label for the site picker / diagnostics.
+  String get kindLabel => switch (type) {
+    TvBoxSiteType.spider when isJarSpider => 'T3 JAR',
+    TvBoxSiteType.spider when isJsSpider => 'T3 JS',
+    TvBoxSiteType.spider when isPySpider => 'T3 PY',
+    _ => type.label,
+  };
 }
 
 /// One child repository inside a multi-repo (`urls`) config.
@@ -195,6 +215,12 @@ final class TvBoxLoadDiagnostics {
     this.totalSites = 0,
     this.supportedSites = 0,
     this.type3Sites = 0,
+    this.jarSites = 0,
+    this.jsSites = 0,
+    this.pySites = 0,
+    this.otherSites = 0,
+    this.hiddenSites = 0,
+    this.builtinSites = 0,
     this.skippedNames = const [],
     this.hint = '',
   });
@@ -205,8 +231,26 @@ final class TvBoxLoadDiagnostics {
   /// Sites this package can query.
   final int supportedSites;
 
-  /// Type 3 spider sites kept in the list but not runnable.
+  /// Type 3 spider sites kept in the list.
   final int type3Sites;
+
+  /// Type 3 JAR (`csp_`) sites; runnable via the Android spider host.
+  final int jarSites;
+
+  /// Type 3 JS script sites; not runnable yet.
+  final int jsSites;
+
+  /// Type 3 Python script sites; not runnable yet.
+  final int pySites;
+
+  /// Sites dropped for an unknown type value.
+  final int otherSites;
+
+  /// Sites dropped as hidden or api-less.
+  final int hiddenSites;
+
+  /// Built-in fallback sites appended because none were supported.
+  final int builtinSites;
 
   /// Names of the first few type 3 sites.
   final List<String> skippedNames;

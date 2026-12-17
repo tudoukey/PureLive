@@ -1,0 +1,26 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:vod_tvbox/vod_tvbox.dart';
+
+const _channel = MethodChannel('swipe_flow/tvbox_spider');
+
+/// Android JAR spider host (DexClassLoader, TVBoxOSC/FongMi approach);
+/// null off Android so type 3 JAR sites stay explicitly unsupported.
+TvBoxSpiderHost? get tvBoxSpiderHost => Platform.isAndroid ? _callSpider : null;
+
+Future<String> _callSpider(TvBoxSite site, String action, Map<String, String> args) async {
+  try {
+    final result = await _channel.invokeMethod<String>('call', {
+      'api': site.api,
+      'jar': site.jar,
+      'ext': site.ext,
+      'siteKey': site.key,
+      'action': action,
+      'args': args,
+    });
+    return result ?? '';
+  } on PlatformException catch (e) {
+    throw TvBoxException(TvBoxErrorKind.invalidResponse, e.message ?? 'JAR 爬虫运行失败');
+  }
+}

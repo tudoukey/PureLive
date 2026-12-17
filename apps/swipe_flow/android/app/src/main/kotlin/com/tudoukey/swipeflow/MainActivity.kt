@@ -269,6 +269,10 @@ class MainActivity : AudioServiceActivity() {
         if (!flutterEngine.plugins.has(OfflineDownloadPlugin::class.java)) {
             flutterEngine.plugins.add(OfflineDownloadPlugin())
         }
+        // TVBox type-3 JAR spider host (DexClassLoader).
+        if (!flutterEngine.plugins.has(TvBoxSpiderPlugin::class.java)) {
+            flutterEngine.plugins.add(TvBoxSpiderPlugin())
+        }
         // Installing update packages and the local-network permission (M12.4).
         if (!flutterEngine.plugins.has(SystemAccessPlugin::class.java)) {
             flutterEngine.plugins.add(SystemAccessPlugin())

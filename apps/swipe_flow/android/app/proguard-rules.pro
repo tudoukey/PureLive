@@ -9,3 +9,14 @@
 -dontwarn com.google.android.play.core.splitinstall.**
 -dontwarn com.google.android.play.core.tasks.**
 -dontwarn android.view.Choreographer$VsyncCallback
+
+# TVBox JAR spiders are loaded by DexClassLoader and link against these
+# catvod API stubs by name; keep them unobfuscated.
+-keep class com.github.catvod.** { *; }
+-keep class okhttp3.** { *; }
+-keep class okio.** { *; }
+-keep class com.google.gson.** { *; }
+-keep class org.jsoup.** { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-dontwarn org.jsoup.**

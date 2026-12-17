@@ -141,6 +141,59 @@ void main() {
     );
   });
 
+  test('spider-only config gets builtin fallback and kind diagnostics', () async {
+    final client = TvBoxClient();
+    final config = await client.parseTextConfig(
+      jsonEncode({
+        'sites': [
+          {'key': 'jar', 'name': 'JAR站', 'type': 3, 'api': 'csp_Wogg', 'jar': 'https://x.example.com/s.jar'},
+          {'key': 'js', 'name': 'JS站', 'type': 3, 'api': 'https://x.example.com/drpy.js'},
+          {'key': 'py', 'name': 'PY站', 'type': 3, 'api': 'https://x.example.com/spider.py'},
+          {'key': 'odd', 'name': '怪站', 'type': 9, 'api': 'https://x.example.com/api'},
+        ],
+      }),
+    );
+    expect(config.diag.totalSites, 4);
+    expect(config.diag.jarSites, 1);
+    expect(config.diag.jsSites, 1);
+    expect(config.diag.pySites, 1);
+    expect(config.diag.otherSites, 1);
+    expect(config.diag.builtinSites, TvBoxClient.builtinSites.length);
+    expect(config.sites.where((s) => s.type.supported).length, TvBoxClient.builtinSites.length);
+    expect(config.diag.hint, contains('共 4 个站点'));
+    expect(config.diag.hint, contains('JS 脚本 1 个'));
+  });
+
+  test('jar spider routes through the injected host', () async {
+    final calls = <String>[];
+    final client = TvBoxClient(
+      spiderHost: (site, action, args) async {
+        calls.add(action);
+        return jsonEncode({
+          'class': [
+            {'type_id': '1', 'type_name': '电影'},
+          ],
+          'list': [
+            {'vod_id': '9', 'vod_name': '片名', 'vod_pic': 'https://x.example.com/p.jpg'},
+          ],
+        });
+      },
+    );
+    final config = await client.parseTextConfig(
+      jsonEncode({
+        'sites': [
+          {'key': 'jar', 'name': 'JAR站', 'type': 3, 'api': 'csp_Wogg', 'jar': 'https://x.example.com/s.jar'},
+        ],
+      }),
+    );
+    expect(config.diag.supportedSites, 1);
+    expect(config.diag.builtinSites, 0);
+    final home = await client.home(config.sites.single);
+    expect(calls, ['home']);
+    expect(home.categories.single.name, '电影');
+    expect(home.items.single.title, '片名');
+  });
+
   test('multi-repo depot resolves the selected child', () async {
     final client = clientWith((method, uri, headers, body) async {
       if (uri.path == '/repos.json') {
