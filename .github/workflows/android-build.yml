@@ -127,9 +127,20 @@ jobs:
           flutter doctor -v || true
           ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" || true
 
+      # Chaquopy (PY spider host) requires ndk.abiFilters, which
+      # conflict with Flutter's split-per-abi splits, so each ABI is
+      # built separately and renamed to the split naming scheme.
       - name: Build APK
         working-directory: apps/swipe_flow
-        run: flutter build apk --release --split-per-abi -v
+        run: |
+          set -euo pipefail
+          out=build/app/outputs/flutter-apk
+          mkdir -p "$out"
+          for pair in "android-arm64 arm64-v8a" "android-arm armeabi-v7a" "android-x64 x86_64"; do
+            set -- $pair
+            flutter build apk --release --target-platform "$1" -v
+            mv "$out/app-release.apk" "$out/app-$2-release.apk"
+          done
 
       - name: List APKs
         run: |
