@@ -1,0 +1,56 @@
+name: Publish test release
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - .github/workflows/publish-test-release.yml
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish Android 91 packages as v6.0.9+6013 test prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 49940853985 --repo tudoukey/SwipeFlow --name SwipeFlow-6.0.9-6013-android-apk --dir pkg
+          ls -l pkg
+          mv pkg/app-arm64-v8a-release.apk SwipeFlow-6.0.9-6013-android-arm64-v8a-release.apk
+          mv pkg/app-armeabi-v7a-release.apk SwipeFlow-6.0.9-6013-android-armeabi-v7a-release.apk
+          mv pkg/app-x86_64-release.apk SwipeFlow-6.0.9-6013-android-x86_64-release.apk
+          sha256sum SwipeFlow-6.0.9-6013-android-*-release.apk
+          stat -c '%n %s' SwipeFlow-6.0.9-6013-android-*-release.apk
+          cat > notes.md <<'NOTES'
+          刷流 SwipeFlow v6.0.9（构建 6013 · 测试版）
+
+          - 对应 Android #91 构建，提交 59d45d7。
+          - 修复红果登录后收藏、观看历史、追剧没有同步：账号页新增我的收藏/观看历史/我的追剧三列表，点条目进正剧，下拉或点刷新重新同步，同步失败显示中文原因。
+          - 片段流加权真正生效：收藏、历史、追剧的分类与标签补全后参与排序（此前账号数据没有分类标签，加权一直为空）。
+          - 历史合并剧集与漫剧两类，追剧合并已上线与未上线。
+          - 片段流、进度条拖动、单击暂停、沉浸式全屏、锁屏、返回即停止沿用。
+          - 提供 arm64-v8a、armeabi-v7a、x86_64 三个 Android 包。
+          - 固定测试签名，仅供测试，可直接覆盖升级。
+          NOTES
+          if gh release view 'v6.0.9+6013' --repo tudoukey/SwipeFlow >/dev/null 2>&1; then
+            gh release upload 'v6.0.9+6013' --repo tudoukey/SwipeFlow --clobber \
+              SwipeFlow-6.0.9-6013-android-arm64-v8a-release.apk \
+              SwipeFlow-6.0.9-6013-android-armeabi-v7a-release.apk \
+              SwipeFlow-6.0.9-6013-android-x86_64-release.apk
+            gh release edit 'v6.0.9+6013' --repo tudoukey/SwipeFlow --prerelease \
+              --title '刷流 v6.0.9（构建 6013 · 测试版）' --notes-file notes.md
+          else
+            gh release create 'v6.0.9+6013' --repo tudoukey/SwipeFlow --prerelease \
+              --title '刷流 v6.0.9（构建 6013 · 测试版）' --notes-file notes.md \
+              SwipeFlow-6.0.9-6013-android-arm64-v8a-release.apk \
+              SwipeFlow-6.0.9-6013-android-armeabi-v7a-release.apk \
+              SwipeFlow-6.0.9-6013-android-x86_64-release.apk
+          fi
+          gh release delete 'v6.0.8+6012' --repo tudoukey/SwipeFlow --yes --cleanup-tag || true
+          gh release view 'v6.0.9+6013' --repo tudoukey/SwipeFlow --json assets,url --jq '.url, (.assets[] | "\(.name) \(.size) \(.digest)")'
