@@ -59,7 +59,11 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
         // Flutter's split-per-abi splits; CI builds each ABI with
         // --target-platform instead. Python 3.11 keeps armeabi-v7a.
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+            // CI sets SWIPE_ABI per build so each APK carries only its
+            // own native libs (all three would nearly double size).
+            val onlyAbi = System.getenv("SWIPE_ABI")?.takeIf { it.isNotBlank() }
+            abiFilters += if (onlyAbi != null) listOf(onlyAbi)
+            else listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
     }
 
