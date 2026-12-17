@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart' as crypto;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:live_download/live_download.dart';
 import 'package:live_store/live_store.dart';
@@ -82,7 +83,11 @@ final Provider<DownloadEngine> offlineDownloadsProvider = Provider((ref) {
     directory: Directory(p.join(services.dataRoot.path, 'offline_downloads')),
   );
   unawaited(engine.init());
-  ref.onDispose(() => unawaited(engine.dispose()));
+  final keepAlive = _OfflineDownloadKeepAlive(engine);
+  ref.onDispose(() {
+    keepAlive.dispose();
+    unawaited(engine.dispose());
+  });
   return engine;
 });
 
@@ -176,3 +181,86 @@ String downloadErrorText(String code) => switch (code) {
   _ when code.startsWith('http_') => i18n('downloads_error_http', args: {'code': code.substring(5)}),
   _ => i18n('downloads_error_network'),
 };
+
+const MethodChannel _offlineDownloadChannel = MethodChannel('swipe_flow/offline_download');
+
+/// Android foreground service for offline downloads: while any task is
+/// queued or running it keeps the process (and CPU) alive in the
+/// background or with the screen off and shows aggregate progress in
+/// the notification shade; when the last active task finishes it posts
+/// a completion notification and stops. Best effort: failures never
+/// break the downloads, which stay resumable from their .part files.
+final class _OfflineDownloadKeepAlive {
+  new(this._engine) {
+    if (!Platform.isAndroid) return;
+    _subscription = _engine.changes.listen(_onTasks);
+    _onTasks(_engine.tasks);
+  }
+
+  final DownloadEngine _engine;
+  StreamSubscription<List<DownloadTask>>? _subscription;
+  var _active = false;
+  var _notifiedPercent = -2;
+  final Set<String> _knownDone = {};
+  final List<String> _pendingDoneTitles = [];
+
+  void dispose() {
+    unawaited(_subscription?.cancel());
+    if (_active) unawaited(_call('stop'));
+  }
+
+  Future<void> _call(String method, {String? title, int? percent}) async {
+    try {
+      await _offlineDownloadChannel.invokeMethod<void>(method, {'title': ?title, 'percent': ?percent});
+    } on Object {
+      // No service (tests, restrictions): downloads continue regardless.
+    }
+  }
+
+  void _onTasks(List<DownloadTask> tasks) {
+    final active = tasks
+        .where((t) => t.status == DownloadStatus.queued || t.status == DownloadStatus.running)
+        .toList();
+    final newlyDone = tasks
+        .where((t) => t.status == DownloadStatus.done && !_knownDone.contains(t.id))
+        .toList();
+    if (_active) _pendingDoneTitles.addAll(newlyDone.map((t) => t.title));
+    for (final task in tasks) {
+      if (task.status == DownloadStatus.done) _knownDone.add(task.id);
+    }
+    if (active.isEmpty) {
+      if (_active) {
+        _active = false;
+        _notifiedPercent = -2;
+        if (_pendingDoneTitles.isNotEmpty) {
+          final title = _pendingDoneTitles.last;
+          _pendingDoneTitles.clear();
+          unawaited(_call('complete', title: i18n('downloads_complete_notification', args: {'title': title})));
+        } else {
+          unawaited(_call('stop'));
+        }
+      }
+      return;
+    }
+    _active = true;
+    var downloaded = 0;
+    var total = 0;
+    var known = true;
+    for (final task in active) {
+      final progress = task.progress;
+      if (progress == null) {
+        known = false;
+      } else {
+        downloaded += (progress * 1000).round();
+        total += 1000;
+      }
+    }
+    final percent = known && total > 0 ? (downloaded * 100 ~/ total).clamp(0, 100) : -1;
+    if (percent == _notifiedPercent) return;
+    _notifiedPercent = percent;
+    final title = active.length == 1
+        ? i18n('downloads_downloading_notification', args: {'title': active.first.title})
+        : i18n('downloads_downloading_many_notification', args: {'count': '${active.length}'});
+    unawaited(_call('progress', title: title, percent: percent));
+  }
+}

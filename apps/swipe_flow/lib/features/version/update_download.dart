@@ -304,6 +304,10 @@ class _UpdateDownloadDialogState extends ConsumerState<UpdateDownloadDialog> wit
 
   late final String _name = safeDownloadFileName(widget.file.url, suggested: widget.file.name);
 
+  /// Captured while mounted: a background retry after the dialog closes
+  /// must not touch `ref` of a disposed state.
+  late final UpdateDownloadTools _tools = ref.read(updateDownloadToolsProvider);
+
   @override
   void initState() {
     super.initState();
@@ -314,10 +318,13 @@ class _UpdateDownloadDialogState extends ConsumerState<UpdateDownloadDialog> wit
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _retryTimer?.cancel();
-    unawaited(_downloadKeepAlive('stop'));
-    _cancel.cancel();
-    _progress.dispose();
+    // A running download keeps going in the background under the
+    // foreground service (progress in the notification shade); only an
+    // explicit pause cancels it. The retry timer likewise stays armed.
+    if (_phase != UpdateDownloadPhase.downloading) {
+      _retryTimer?.cancel();
+      unawaited(_downloadKeepAlive('stop'));
+    }
     super.dispose();
   }
 
@@ -355,14 +362,23 @@ class _UpdateDownloadDialogState extends ConsumerState<UpdateDownloadDialog> wit
       );
       return;
     }
-    final tools = ref.read(updateDownloadToolsProvider);
-    setState(() {
+    final tools = _tools;
+    if (!mounted) {
+      // Background retry after the dialog closed: keep state without UI.
       _phase = UpdateDownloadPhase.downloading;
       _cancel = CancelToken();
       _message = null;
       _messageIsError = false;
       _file = null;
-    });
+    } else {
+      setState(() {
+        _phase = UpdateDownloadPhase.downloading;
+        _cancel = CancelToken();
+        _message = null;
+        _messageIsError = false;
+        _file = null;
+      });
+    }
     final cancel = _cancel;
     _notifiedPercent = -1;
     unawaited(_downloadKeepAlive('start', title: _title(), percent: -1));
@@ -407,8 +423,14 @@ class _UpdateDownloadDialogState extends ConsumerState<UpdateDownloadDialog> wit
           }
         },
       );
-      if (!mounted || cancel.isCancelled) return;
+      if (cancel.isCancelled) return;
       unawaited(_downloadKeepAlive('stop'));
+      if (!mounted) {
+        _phase = UpdateDownloadPhase.done;
+        _file = done;
+        AppNavigator.toast(i18n('download_complete'));
+        return;
+      }
       setState(() {
         _phase = UpdateDownloadPhase.done;
         _file = done;
@@ -435,23 +457,27 @@ class _UpdateDownloadDialogState extends ConsumerState<UpdateDownloadDialog> wit
   /// file; the foreground service stays up between attempts. False when
   /// the automatic retries are used up (manual retry remains).
   bool _scheduleAutoRetry() {
-    if (!mounted || _cancel.isCancelled || _autoRetries >= _maxAutoRetries) return false;
+    if (_cancel.isCancelled || _autoRetries >= _maxAutoRetries) return false;
     _autoRetries++;
     final delay = Duration(seconds: 2 << (_autoRetries - 1).clamp(0, 4));
-    setState(() {
-      _phase = UpdateDownloadPhase.downloading;
-      _message = i18n('update_download_failed_resume');
-      _messageIsError = false;
-    });
+    _phase = UpdateDownloadPhase.downloading;
+    _message = i18n('update_download_failed_resume');
+    _messageIsError = false;
+    if (mounted) setState(() {});
     _retryTimer?.cancel();
     _retryTimer = Timer(delay, () {
-      if (mounted && !_cancel.isCancelled) unawaited(_start());
+      if (!_cancel.isCancelled) unawaited(_start());
     });
     return true;
   }
 
   void _fail(String message) {
-    if (!mounted) return;
+    if (!mounted) {
+      _phase = UpdateDownloadPhase.failed;
+      _message = message;
+      _messageIsError = true;
+      return;
+    }
     setState(() {
       _phase = UpdateDownloadPhase.failed;
       _message = message;
@@ -568,7 +594,9 @@ class _UpdateDownloadDialogState extends ConsumerState<UpdateDownloadDialog> wit
   void _onBack() {
     if (_opening) return;
     if (_phase == UpdateDownloadPhase.downloading) {
-      _cancelDownload();
+      // Close the dialog, keep downloading in the background.
+      Navigator.of(context).pop();
+      AppNavigator.toast(i18n('update_download_background'));
     } else {
       _close();
     }

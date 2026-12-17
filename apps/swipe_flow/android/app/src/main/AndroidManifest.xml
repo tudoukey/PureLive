@@ -121,6 +121,12 @@
       android:exported="false"
       android:foregroundServiceType="dataSync"
       android:stopWithTask="false" />
+    <!-- Offline download foreground service: keeps video/episode
+         downloads alive in the background with a progress notification. -->
+    <service android:name=".OfflineDownloadService"
+      android:exported="false"
+      android:foregroundServiceType="dataSync"
+      android:stopWithTask="false" />
   </application>
   <!-- Televisions (M14.1): the same app installs on Android TV and shows its TV
        interface there. Nothing here is required, so phones are unaffected. The
