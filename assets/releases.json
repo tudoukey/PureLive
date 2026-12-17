@@ -1,39 +1,39 @@
 [
   {
-    "version": "6.0.9",
-    "build_number": 6013,
-    "title": "刷流 SwipeFlow v6.0.9（构建 6013 · 测试版）",
+    "version": "6.1.0",
+    "build_number": 6014,
+    "title": "刷流 SwipeFlow v6.1.0（构建 6014 · 测试版）",
     "date": "2026-12-17",
-    "github": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.9+6013",
+    "github": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.0+6014",
     "author": {
       "name": "tudoukey",
       "avatar": "https://github.com/tudoukey.png"
     },
-    "changelog": "# 刷流 SwipeFlow 6.0.9（构建 6013 · 测试版）\n\n- 对应 Android #91 构建。\n- 修复红果登录后收藏、观看历史、追剧没有同步：账号页新增我的收藏/观看历史/我的追剧三列表，点条目进正剧，下拉刷新重新同步，失败显示中文原因。\n- 片段流加权真正生效：收藏、历史、追剧补全分类与标签后参与排序。\n- 固定测试签名，仅供测试。\n",
+    "changelog": "# 刷流 SwipeFlow 6.1.0（构建 6014 · 测试版）\n\n- 对应 Android #93 构建。\n- 后台下载：离线下载新增前台服务保活，切后台、息屏继续下载，通知栏进度，完成通知，失败自动重试续传；更新包按返回转后台继续下载。\n- 抖音未登录搜主播/直播间：补主播搜索，未登录扫描推荐流匹配主播与标题，命中直接进直播间；没命中明确提示引导登录。\n- 固定测试签名，仅供测试。\n",
     "files": [
       {
-        "name": "SwipeFlow-6.0.9-6013-android-arm64-v8a-release.apk",
+        "name": "SwipeFlow-6.1.0-6014-android-arm64-v8a-release.apk",
         "size": "127.52mb",
         "downloads": 0,
-        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.0.9+6013/SwipeFlow-6.0.9-6013-android-arm64-v8a-release.apk",
-        "size_bytes": 133712084,
-        "sha256": "c69a00f4653f976709c38a01e208e213d4a43a1bd66d741a04171644da36e08b"
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.0+6014/SwipeFlow-6.1.0-6014-android-arm64-v8a-release.apk",
+        "size_bytes": 133713444,
+        "sha256": "557e1f6391a8f9c0dde1e6d5ccf2a01f6611e9d7b569706897358b44c05c3c72"
       },
       {
-        "name": "SwipeFlow-6.0.9-6013-android-armeabi-v7a-release.apk",
-        "size": "106.70mb",
+        "name": "SwipeFlow-6.1.0-6014-android-armeabi-v7a-release.apk",
+        "size": "106.72mb",
         "downloads": 0,
-        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.0.9+6013/SwipeFlow-6.0.9-6013-android-armeabi-v7a-release.apk",
-        "size_bytes": 111882238,
-        "sha256": "6c53b2b83b65ffb2dffb8dbbecee312ba18bcc3efcb59a8575a33b300fa510c7"
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.0+6014/SwipeFlow-6.1.0-6014-android-armeabi-v7a-release.apk",
+        "size_bytes": 111899986,
+        "sha256": "94aff54fbedb5e88f3bde4d4cb56d11b34d40292c500914681c766931dcb919d"
       },
       {
-        "name": "SwipeFlow-6.0.9-6013-android-x86_64-release.apk",
-        "size": "138.72mb",
+        "name": "SwipeFlow-6.1.0-6014-android-x86_64-release.apk",
+        "size": "138.78mb",
         "downloads": 0,
-        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.0.9+6013/SwipeFlow-6.0.9-6013-android-x86_64-release.apk",
-        "size_bytes": 145454421,
-        "sha256": "243212a2a12df2152d4536adf609dcbabdade7f9cb1aece034a92019df364a7a"
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.0+6014/SwipeFlow-6.1.0-6014-android-x86_64-release.apk",
+        "size_bytes": 145521321,
+        "sha256": "0291b595be3f53400ea178636e1f9b41f2b9eb77b04b881a903231dfd7290e63"
       }
     ]
   }
