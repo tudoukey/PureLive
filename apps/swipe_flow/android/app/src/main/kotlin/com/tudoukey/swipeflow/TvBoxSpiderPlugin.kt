@@ -59,7 +59,14 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 val json = runSpider(args)
                 android.os.Handler(android.os.Looper.getMainLooper()).post { result.success(json) }
             } catch (e: Throwable) {
-                val message = e.cause?.message ?: e.message ?: e.javaClass.simpleName
+                val raw = e.cause?.message ?: e.message ?: e.javaClass.simpleName
+                val message = when {
+                    raw.contains("Writable dex file") ->
+                        "spider JAR 加载失败（文件权限问题），请重试"
+                    e is ClassNotFoundException || e.cause is ClassNotFoundException ->
+                        "spider JAR 里没有这个站点类，可能与配置不匹配，请换一个站点或配置"
+                    else -> raw
+                }
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
                     result.error("spider", "JAR 爬虫运行失败：$message", null)
                 }
@@ -103,6 +110,11 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         if (!api.startsWith("csp_")) throw IllegalArgumentException("不是 JAR 爬虫站点：$api")
         if (jarRef.isBlank()) throw IllegalArgumentException("配置里没有 spider JAR 地址")
         val jarFile = fetchJar(ctx, jarRef)
+        // Android 14+ refuses to load a writable dex file; the JAR
+        // must be read-only before DexClassLoader sees it.
+        makeReadOnly(jarFile)
+        // Optimized-dex dir: app-private code cache (writable dir is
+        // fine; the runtime writes oat files there itself).
         val optimized = File(ctx.codeCacheDir, "tvbox_spider").apply { mkdirs() }
         val loader = DexClassLoader(jarFile.absolutePath, optimized.absolutePath, null, ctx.classLoader)
         val className = "com.github.catvod.spider." + api.removePrefix("csp_")
@@ -137,8 +149,12 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         val file = File(dir, name)
         if (file.isFile && file.length() > 0) {
             val cached = file.readBytes()
-            if (expectedMd5.isEmpty() || md5(cached) == expectedMd5) return file
-            file.delete()
+            if (expectedMd5.isEmpty() || md5(cached) == expectedMd5) {
+                // Cached by an older build: may still be writable.
+                makeReadOnly(file)
+                return file
+            }
+            deleteWritable(file)
         }
         var bytes = downloadJar(url)
         if (expectedMd5.isNotEmpty() && md5(bytes) != expectedMd5) {
@@ -150,9 +166,28 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             throw IllegalStateException("spider JAR 下载到的不是 JAR 文件（可能是跳转页或地址失效），请换一个配置或稍后重试")
         }
         val tmp = File(dir, "$name.tmp")
+        deleteWritable(tmp)
         tmp.writeBytes(bytes)
-        tmp.renameTo(file)
+        deleteWritable(file)
+        if (!tmp.renameTo(file)) {
+            file.writeBytes(bytes)
+            deleteWritable(tmp)
+        }
+        makeReadOnly(file)
         return file
+    }
+
+    /** Dex files must be read-only on Android 14+ to be loadable. */
+    private fun makeReadOnly(file: File) {
+        if (file.canWrite()) file.setReadOnly()
+    }
+
+    /** A read-only cached JAR must be made writable before replacing. */
+    private fun deleteWritable(file: File) {
+        if (file.exists()) {
+            file.setWritable(true)
+            file.delete()
+        }
     }
 
     private fun isJar(bytes: ByteArray): Boolean =
