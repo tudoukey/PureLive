@@ -1,5 +1,43 @@
 [
   {
+    "version": "6.1.2",
+    "build_number": 6016,
+    "title": "刷流 SwipeFlow v6.1.2（构建 6016 · 测试版）",
+    "date": "2026-12-17",
+    "github": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.2+6016",
+    "author": {
+      "name": "tudoukey",
+      "avatar": "https://github.com/tudoukey.png"
+    },
+    "changelog": "# 刷流 SwipeFlow 6.1.2（构建 6016 · 测试版）\n\n- 对应 Android #96 构建。\n- 修复 TVBox JAR 爬虫 md5 校验：spider 字段 url;md5;哈希 解析错位导致永远校验不通过。\n- 校验不一致清缓存重下一次；下载跟随重定向（含 http 转 https）；下到真 JAR 时即使哈希对不上也继续使用，下到非 JAR 内容才报错并给中文原因。\n- 错误提示去掉英文异常前缀，只显示中文。\n- 固定测试签名，仅供测试。\n",
+    "files": [
+      {
+        "name": "SwipeFlow-6.1.2-6016-android-arm64-v8a-release.apk",
+        "size": "128.00mb",
+        "downloads": 0,
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.2+6016/SwipeFlow-6.1.2-6016-android-arm64-v8a-release.apk",
+        "size_bytes": 134216571,
+        "sha256": "324efc67318e89fbdbf9efd66962e99e5807671401886539bb41460fb137c023"
+      },
+      {
+        "name": "SwipeFlow-6.1.2-6016-android-armeabi-v7a-release.apk",
+        "size": "107.20mb",
+        "downloads": 0,
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.2+6016/SwipeFlow-6.1.2-6016-android-armeabi-v7a-release.apk",
+        "size_bytes": 112403113,
+        "sha256": "9b62a6fab582c3714fbc3df4eac6d9eec0b9168e57e2cb977cb77eb4df904837"
+      },
+      {
+        "name": "SwipeFlow-6.1.2-6016-android-x86_64-release.apk",
+        "size": "139.26mb",
+        "downloads": 0,
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.2+6016/SwipeFlow-6.1.2-6016-android-x86_64-release.apk",
+        "size_bytes": 146024448,
+        "sha256": "7ef8f1940fc6a8e4cbbade7e8f295ded15ab2d1cc7780db922da2b26094fa2a9"
+      }
+    ]
+  },
+  {
     "version": "6.1.1",
     "build_number": 6015,
     "title": "刷流 SwipeFlow v6.1.1（构建 6015 · 测试版）",
