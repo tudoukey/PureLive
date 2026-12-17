@@ -106,7 +106,7 @@ final class TvBoxSite {
   final int timeout;
 
   /// Whether keyword search can run against this site.
-  bool get canSearch => (type.supported || isJarSpider || isJsSpider) && api.isNotEmpty && searchable != 0;
+  bool get canSearch => (type.supported || isJarSpider || isJsSpider || isPySpider) && api.isNotEmpty && searchable != 0;
 
   /// Type 3 site backed by a spider JAR class (`csp_Xxx`); runnable
   /// through the Android spider host when one is injected.
@@ -117,7 +117,8 @@ final class TvBoxSite {
   bool get isJsSpider =>
       type == TvBoxSiteType.spider && RegExp(r'\.js(\?|;|#|$)', caseSensitive: false).hasMatch(api);
 
-  /// Type 3 site backed by a Python script; not runnable yet.
+  /// Type 3 site backed by a Python script; runnable through the
+  /// Android Chaquopy host when one is injected.
   bool get isPySpider =>
       type == TvBoxSiteType.spider && RegExp(r'\.py(\?|;|#|$)', caseSensitive: false).hasMatch(api);
 
@@ -241,7 +242,7 @@ final class TvBoxLoadDiagnostics {
   /// Type 3 JS script sites; runnable via the Android QuickJS host.
   final int jsSites;
 
-  /// Type 3 Python script sites; not runnable yet.
+  /// Type 3 Python script sites; runnable via the Android Chaquopy host.
   final int pySites;
 
   /// Sites dropped for an unknown type value.

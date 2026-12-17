@@ -81,6 +81,12 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
+      # Chaquopy pip/bytecode steps need a build Python matching the
+      # app's embedded Python 3.11 (PY spider host).
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - uses: actions/setup-go@v5
         with:
           go-version-file: packages/vod_hongguo/hg-bridge/go.mod

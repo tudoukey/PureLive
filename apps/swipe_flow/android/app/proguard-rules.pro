@@ -24,3 +24,7 @@
 # QuickJS JS spider host (dokar3/quickjs-kt): JNI entry points.
 -keep class com.dokar.quickjs.** { *; }
 -dontwarn com.dokar.quickjs.**
+
+# Chaquopy PY spider host: JNI entry points and Python/Java bridge.
+-keep class com.chaquo.python.** { *; }
+-dontwarn com.chaquo.python.**

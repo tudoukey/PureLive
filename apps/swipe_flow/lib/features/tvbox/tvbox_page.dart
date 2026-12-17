@@ -81,7 +81,8 @@ class _TvBoxPageState extends ConsumerState<TvBoxPage> {
       bool runnable(TvBoxSite s) =>
           s.type.supported ||
           (s.isJarSpider && _client.jarSpiderSupported) ||
-          (s.isJsSpider && _client.jsSpiderSupported);
+          (s.isJsSpider && _client.jsSpiderSupported) ||
+          (s.isPySpider && _client.pySpiderSupported);
       final site =
           config.sites.where((s) => s.key == wantedKey && runnable(s)).firstOrNull ??
           config.sites.where(runnable).firstOrNull;
@@ -210,7 +211,8 @@ class _TvBoxPageState extends ConsumerState<TvBoxPage> {
                   final runnable =
                       site.type.supported ||
                       (site.isJarSpider && _client.jarSpiderSupported) ||
-                      (site.isJsSpider && _client.jsSpiderSupported);
+                      (site.isJsSpider && _client.jsSpiderSupported) ||
+                      (site.isPySpider && _client.pySpiderSupported);
                   return ListTile(
                     title: Text(site.name),
                     subtitle: Text(

@@ -3738,7 +3738,7 @@
     "tvbox_site_other_unsupported": "此站點類型本機不支援",
     "tvbox_site_unsupported": "type3 爬蟲站點，本機不支援",
     "tvbox_site_js_unsupported": "JS 脚本站点暂不支持",
-    "tvbox_site_py_unsupported": "PY 脚本站点暂不支持",
+    "tvbox_site_py_unsupported": "PY 腳本站點，此平台不支援",
     "tvbox_sites": "站點",
     "tvbox_subscription_hint": "https://…/config.json",
     "tvbox_subscription_url": "訂閱地址",

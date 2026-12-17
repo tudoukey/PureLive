@@ -3759,7 +3759,7 @@
     "tvbox_site_other_unsupported": "This site type is not supported on this device",
     "tvbox_site_unsupported": "Type-3 spider site, not supported on this device",
     "tvbox_site_js_unsupported": "JS script site, not supported on this platform",
-    "tvbox_site_py_unsupported": "Python script sites are not supported yet",
+    "tvbox_site_py_unsupported": "Python script site, not supported on this platform",
     "tvbox_sites": "Sites",
     "tvbox_subscription_hint": "https://…/config.json",
     "tvbox_subscription_url": "Subscription URL",

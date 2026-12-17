@@ -223,12 +223,15 @@ void main() {
         ],
       }),
     );
-    expect(config.diag.supportedSites, 1);
+    expect(config.diag.supportedSites, 2);
     expect(config.diag.jsSites, 1);
+    expect(config.diag.pySites, 1);
     expect(config.diag.builtinSites, 0);
     expect(config.diag.hint, contains('JS 脚本 1 个'));
-    expect(config.diag.hint, contains('暂不支持：PY 脚本 1 个'));
+    expect(config.diag.hint, contains('PY 脚本 1 个'));
+    expect(config.diag.hint, isNot(contains('暂不支持')));
     expect(config.sites.first.canSearch, isTrue);
+    expect(config.sites.last.canSearch, isTrue);
     final home = await client.home(config.sites.first);
     expect(calls, ['home']);
     expect(home.items.single.title, '片名');

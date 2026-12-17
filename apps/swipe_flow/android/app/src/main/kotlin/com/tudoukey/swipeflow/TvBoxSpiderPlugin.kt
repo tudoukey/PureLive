@@ -49,6 +49,7 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     }
     private val spiders = mutableMapOf<String, Spider>()
     private val jsSpiders = mutableMapOf<String, TvBoxJsSpider>()
+    private val pySpiders = mutableMapOf<String, TvBoxPySpider>()
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
@@ -69,6 +70,8 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             spiders.clear()
             jsSpiders.values.forEach { runCatching { it.destroy() } }
             jsSpiders.clear()
+            pySpiders.values.forEach { runCatching { it.destroy() } }
+            pySpiders.clear()
         }
     }
 
@@ -90,10 +93,12 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             }
         }
         val args = call.arguments as? Map<*, *> ?: emptyMap<Any, Any>()
-        val isJs = (args["api"] as? String)?.let {
-            Regex("""\.js(\?|;|#|$)""", RegexOption.IGNORE_CASE).containsMatchIn(it)
-        } == true
-        val kindLabel = if (isJs) "JS 爬虫" else "JAR 爬虫"
+        val apiArg = args["api"] as? String ?: ""
+        val kindLabel = when {
+            Regex("""\.js(\?|;|#|$)""", RegexOption.IGNORE_CASE).containsMatchIn(apiArg) -> "JS 爬虫"
+            Regex("""\.py(\?|;|#|$)""", RegexOption.IGNORE_CASE).containsMatchIn(apiArg) -> "PY 爬虫"
+            else -> "JAR 爬虫"
+        }
         val future: Future<String> = executor.submit<String> { runSpider(args) }
         // Wait off the main thread so a hung spider times out into a
         // readable error instead of spinning (or crashing) forever.
@@ -166,7 +171,7 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             val fromSpider = thread.name.contains("tvbox") ||
-                error.stackTrace.any { it.className.startsWith("com.github.catvod.spider") }
+                error.stackTrace.any { it.className.startsWith("com.github.catvod.spider") || it.className.startsWith("com.chaquo.python") }
             runCatching {
                 val file = File(ctx.filesDir, "tvbox_spider.log")
                 if (file.length() > 256 * 1024) file.delete()
@@ -196,6 +201,14 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 }
             }
             return jsSpider.call(action, params)
+        }
+        if (Regex("""\.py(\?|;|#|$)""", RegexOption.IGNORE_CASE).containsMatchIn(api)) {
+            val pySpider = synchronized(pySpiders) {
+                pySpiders.getOrPut("$siteKey|$api|$ext") {
+                    TvBoxPySpider(ctx, siteKey, api, ext) { what, error -> logCrash(what, error) }
+                }
+            }
+            return pySpider.call(action, params)
         }
         val spider = synchronized(spiders) {
             spiders.getOrPut("$siteKey|$jarRef|$api") { loadSpider(ctx, api, jarRef, ext, siteKey) }

@@ -4,6 +4,7 @@ plugins {
     id("com.android.application")
     // AGP 9 provides Built-in Kotlin; the standalone Kotlin Gradle Plugin is not applied.
     id("dev.flutter.flutter-gradle-plugin")
+    id("com.chaquo.python")
 }
 
 // Release signing (docs/Y-发布和运营/Y01-版本签名和发布). The owner's
@@ -54,6 +55,10 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         manifestPlaceholders["appLabel"] = "刷流"
+        // Chaquopy needs explicit ABIs; Python 3.11 keeps armeabi-v7a.
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+        }
     }
 
     signingConfigs {
@@ -139,4 +144,21 @@ tasks.matching {
     notCompatibleWithConfigurationCache(
         "Flutter Gradle tasks are not yet compatible with AGP Built-in Kotlin state",
     )
+}
+
+// TVBox type-3 PY spider host (Chaquopy 17.2.0, MIT). Python 3.11 is
+// the newest line that still ships armeabi-v7a, so all three split
+// APKs carry a working interpreter. pip packages are the ones PY
+// spiders commonly import; the build machine needs Python 3.11
+// (CI sets it up; see .github/workflows/android-build.yml).
+chaquopy {
+    defaultConfig {
+        version = "3.11"
+        pip {
+            install("requests")
+            install("beautifulsoup4")
+            install("lxml")
+            install("pycryptodome")
+        }
+    }
 }
