@@ -52,7 +52,27 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
         // 3.x's floor (its FFmpeg bundle needs API 26; M8 keeps that engine).
         minSdk = 26
         targetSdk = 37
-        versionCode = flutter.versionCode
+        // versionCode scheme (monotonic, do not change): build number
+        // plus a fixed per-ABI offset, mirroring what Flutter's
+        // --split-per-abi used to add (armeabi-v7a +1000, arm64-v8a
+        // +2000, x86_64 +4000). CI now builds each ABI separately
+        // (Chaquopy abiFilters conflict with splits), which dropped
+        // the offset: 6.1.6 arm64 shipped as 8020 but 6.1.7 as 6021,
+        // so Android refused the "downgrade". Re-adding the offset
+        // here keeps every ABI strictly increasing with build number.
+        // If --split-per-abi ever returns, Flutter adds its own
+        // offset, so ours must stay off to avoid double-counting.
+        val abiVersionOffsets = mapOf(
+            "armeabi-v7a" to 1000,
+            "arm64-v8a" to 2000,
+            "x86_64" to 4000,
+        )
+        val splitPerAbi = providers.gradleProperty("split-per-abi")
+            .orNull.toBoolean()
+        val abiOffset = if (splitPerAbi) 0 else abiVersionOffsets[
+            providers.environmentVariable("SWIPE_ABI").orNull
+        ] ?: 0
+        versionCode = flutter.versionCode + abiOffset
         versionName = flutter.versionName
         manifestPlaceholders["appLabel"] = "刷流"
         // Chaquopy requires explicit abiFilters, which conflict with
