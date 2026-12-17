@@ -237,6 +237,56 @@ void main() {
     expect(home.items.single.title, '片名');
   });
 
+  test('douban poster fill via rexxar for empty and dead covers', () async {
+    final client = TvBoxClient(
+      transport: (method, uri, headers, body) async {
+        if (uri.host == 'm.douban.com') {
+          return _ok(
+            jsonEncode({
+              'items': [
+                {
+                  'target': {
+                    'title': '测试片',
+                    'cover_url':
+                        'https://qnmob3-sign.doubanio.com/view/photo/large/public/p1234567.jpg?sa_cv=x',
+                    'rating': {'value': 8.5},
+                  },
+                },
+              ],
+            }),
+            uri,
+          );
+        }
+        if (method == 'HEAD') {
+          return (status: 403, headers: const {}, body: '', finalUri: uri);
+        }
+        return _ok(
+          jsonEncode({
+            'class': [
+              {'type_id': '1', 'type_name': '电影'},
+            ],
+            'list': [
+              {'vod_id': '1', 'vod_name': '测试片', 'vod_pic': ''},
+              {'vod_id': '2', 'vod_name': '测试片', 'vod_pic': 'https://dead.example.com/p.jpg'},
+            ],
+          }),
+          uri,
+        );
+      },
+    );
+    final config = await client.parseTextConfig(
+      jsonEncode({
+        'sites': [
+          {'key': 'cms', 'name': 'CMS站', 'type': 1, 'api': 'https://cms.example.com/api.php/provide/vod/'},
+        ],
+      }),
+    );
+    final home = await client.home(config.sites.single);
+    expect(home.items[0].coverUrl, 'https://img9.doubanio.com/view/photo/m_ratio_poster/public/p1234567.jpg');
+    expect(home.items[0].score, '8.5');
+    expect(home.items[1].coverUrl, 'https://img9.doubanio.com/view/photo/m_ratio_poster/public/p1234567.jpg');
+  });
+
   test('multi-repo depot resolves the selected child', () async {
     final client = clientWith((method, uri, headers, body) async {
       if (uri.path == '/repos.json') {

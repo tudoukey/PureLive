@@ -1173,26 +1173,38 @@ final class TvBoxClient {
   _SiteResult _parseResult(TvBoxSite site, String data) =>
       site.type == TvBoxSiteType.cmsXml ? _parseXmlResult(site, data) : _parseJsonResult(site, data);
 
-  /// Douban poster cache by cleaned title; null = looked up, no match.
-  final _doubanCache = <String, ({String pic, String score})?>{};
+  /// Douban poster cache by cleaned title; null hit = looked up, no
+  /// match. Failures expire after 10 minutes so a transient block
+  /// does not pin placeholders for the whole session.
+  final _doubanCache = <String, ({({String pic, String score})? hit, DateTime at})>{};
 
-  /// Fills empty covers (and missing scores) from Douban's suggest
-  /// API by title, the way FongMi-class shells patch spider lists
-  /// whose home items carry no vod_pic. Cached per title, at most
-  /// 4 lookups at once and 30 items per page; failures keep the
-  /// placeholder. Items that already have a cover are untouched.
+  /// Cover URL probe results (true = loads), cached per URL.
+  final _coverProbeCache = <String, bool>{};
+
+  void _posterLog(String message) {
+    // Visible in logcat / flutter logs for on-device diagnosis.
+    // ignore: avoid_print
+    print('[tvbox-poster] $message');
+  }
+
+  /// Fills empty or unloadable covers (and missing scores) from
+  /// Douban by title, the way FongMi-class shells patch spider
+  /// lists whose items carry no (or dead) vod_pic. Cached per
+  /// title, at most 4 lookups at once and 30 items per page;
+  /// failures keep the placeholder/original cover.
   Future<List<TvBoxVod>> _enrichPosters(List<TvBoxVod> items) async {
-    final missing = [
+    final candidates = [
       for (var i = 0; i < items.length && i < 30; i++)
-        if (items[i].coverUrl.isEmpty && items[i].title.trim().isNotEmpty && items[i].action.isEmpty) i,
+        if (items[i].title.trim().isNotEmpty && items[i].action.isEmpty) i,
     ];
-    if (missing.isEmpty) return items;
+    if (candidates.isEmpty) return items;
     final out = [...items];
     var next = 0;
     Future<void> worker() async {
-      while (next < missing.length) {
-        final index = missing[next++];
+      while (next < candidates.length) {
+        final index = candidates[next++];
         final vod = out[index];
+        if (vod.coverUrl.isNotEmpty && await _coverLoads(vod)) continue;
         final hit = await _doubanLookup(vod.title);
         if (hit == null || hit.pic.isEmpty) continue;
         out[index] = TvBoxVod(
@@ -1217,8 +1229,35 @@ final class TvBoxClient {
       }
     }
 
-    await Future.wait([for (var i = 0; i < 4 && i < missing.length; i++) worker()]);
+    await Future.wait([for (var i = 0; i < 4 && i < candidates.length; i++) worker()]);
     return out;
+  }
+
+  /// HEAD-probes a cover URL with the headers the image widget will
+  /// send; definite failures (4xx/5xx, transport error) trigger the
+  /// Douban fill. 405/501 mean the CDN refuses HEAD, not the image.
+  Future<bool> _coverLoads(TvBoxVod vod) async {
+    final cached = _coverProbeCache[vod.coverUrl];
+    if (cached != null) return cached;
+    var loads = true;
+    try {
+      final uri = Uri.parse(vod.coverUrl);
+      if (!uri.hasScheme) {
+        loads = false;
+      } else {
+        final fetched = await _transport('HEAD', uri, {
+          'User-Agent': tvBoxBrowserUserAgent,
+          ...vod.coverHeaders,
+        }, null).timeout(const Duration(seconds: 5));
+        loads = fetched.status < 400 || fetched.status == 405 || fetched.status == 501;
+        if (!loads) _posterLog('cover probe ${fetched.status} ${vod.coverUrl}');
+      }
+    } on Object catch (e) {
+      loads = false;
+      _posterLog('cover probe failed ${vod.coverUrl}: $e');
+    }
+    _coverProbeCache[vod.coverUrl] = loads;
+    return loads;
   }
 
   Future<({String pic, String score})?> _doubanLookup(String title) async {
@@ -1227,16 +1266,74 @@ final class TvBoxClient {
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
     if (cleaned.isEmpty) return null;
-    if (_doubanCache.containsKey(cleaned)) return _doubanCache[cleaned];
-    ({String pic, String score})? hit;
+    final cached = _doubanCache[cleaned];
+    if (cached != null &&
+        (cached.hit != null || DateTime.now().difference(cached.at) < const Duration(minutes: 10))) {
+      return cached.hit;
+    }
+    // Primary: the mobile rexxar search API. The desktop suggest
+    // API (movie.douban.com/j/subject_suggest) now answers 403 with
+    // a login wall for anonymous clients (verified 2026-12-17), so
+    // it is only a fallback.
+    var hit = await _doubanRexxar(cleaned);
+    hit ??= await _doubanSuggest(cleaned);
+    _posterLog('douban "$cleaned" -> ${hit == null ? 'no match' : hit.pic}');
+    _doubanCache[cleaned] = (hit: hit, at: DateTime.now());
+    return hit;
+  }
+
+  Future<({String pic, String score})?> _doubanRexxar(String cleaned) async {
+    try {
+      final uri = Uri.https('m.douban.com', '/rexxar/api/v2/search/movie', {
+        'q': cleaned,
+        'start': '0',
+        'count': '5',
+      });
+      final fetched = await _transport('GET', uri, const {
+        'User-Agent': tvBoxBrowserUserAgent,
+        'Referer': 'https://m.douban.com/movie/',
+        'Accept': 'application/json, text/plain, */*',
+      }, null).timeout(const Duration(seconds: 6));
+      if (fetched.status >= 400) {
+        _posterLog('douban rexxar HTTP ${fetched.status} for "$cleaned"');
+        return null;
+      }
+      final root = flexMap(_tryDecodeJson(fetched.body));
+      Map<String, Object?>? best;
+      for (final raw in flexList(root?['items'])) {
+        final target = flexMap(flexMap(raw)?['target']);
+        if (target == null || flexStr(target['cover_url']).isEmpty) continue;
+        best ??= target;
+        if (flexStr(target['title']) == cleaned) {
+          best = target;
+          break;
+        }
+      }
+      if (best == null) return null;
+      final rating = flexMap(best['rating']);
+      final value = rating?['value'];
+      return (
+        pic: _doubanCoverUrl(flexStr(best['cover_url'])),
+        score: value is num && value > 0 ? value.toStringAsFixed(1) : '',
+      );
+    } on Object catch (e) {
+      _posterLog('douban rexxar failed for "$cleaned": $e');
+      return null;
+    }
+  }
+
+  Future<({String pic, String score})?> _doubanSuggest(String cleaned) async {
     try {
       final uri = Uri.https('movie.douban.com', '/j/subject_suggest', {'q': cleaned});
       final fetched = await _transport('GET', uri, const {
         'User-Agent': tvBoxBrowserUserAgent,
         'Referer': 'https://movie.douban.com/',
       }, null).timeout(const Duration(seconds: 6));
-      final decoded = _tryDecodeJson(fetched.body);
-      final list = flexList(decoded);
+      if (fetched.status >= 400) {
+        _posterLog('douban suggest HTTP ${fetched.status} for "$cleaned"');
+        return null;
+      }
+      final list = flexList(_tryDecodeJson(fetched.body));
       Map<String, Object?>? best;
       for (final raw in list) {
         final entry = flexMap(raw);
@@ -1247,17 +1344,26 @@ final class TvBoxClient {
           break;
         }
       }
-      if (best != null) {
-        hit = (
-          pic: flexStr(best['img']).replaceFirst('s_ratio_poster', 'm_ratio_poster'),
-          score: firstNonEmpty([flexStr(best['rating']), flexStr(best['score'])]),
-        );
-      }
-    } on Object {
-      hit = null;
+      if (best == null) return null;
+      return (
+        pic: _doubanCoverUrl(flexStr(best['img'])),
+        score: firstNonEmpty([flexStr(best['rating']), flexStr(best['score'])]),
+      );
+    } on Object catch (e) {
+      _posterLog('douban suggest failed for "$cleaned": $e');
+      return null;
     }
-    _doubanCache[cleaned] = hit;
-    return hit;
+  }
+
+  /// Normalizes a Douban cover to the stable img9 m_ratio_poster
+  /// form (rexxar returns signed qnmob3 URLs that expire); the
+  /// Referer header added by the caller avoids the image CDN 418.
+  String _doubanCoverUrl(String url) {
+    final match = RegExp(r'/view/photo/[^/]+/public/(p\d+\.(?:jpg|png|webp))').firstMatch(url);
+    if (match != null) {
+      return 'https://img9.doubanio.com/view/photo/m_ratio_poster/public/${match.group(1)}';
+    }
+    return url.replaceFirst('s_ratio_poster', 'm_ratio_poster');
   }
 
   /// Hydrates list items that lack covers with one batched detail call.
