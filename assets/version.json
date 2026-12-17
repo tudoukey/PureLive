@@ -1,10 +1,10 @@
 {
-  "version": "6.1.0",
-  "build_number": 6014,
-  "version_num": 601006014,
-  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6014。\n- 后台下载：离线下载切后台、息屏继续下，通知栏看进度，完成发通知，失败自动重试续传；更新包按返回转后台继续下载。\n- 抖音未登录搜主播/直播间：补主播搜索与推荐流扫描匹配，没命中明确提示引导登录。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+  "version": "6.1.1",
+  "build_number": 6015,
+  "version_num": 601106015,
+  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6015。\n- TVBox 新增 JAR 爬虫站点支持（type 3 csp_，DexClassLoader 宿主），站点计数明示，不再整页空白。\n- 配置无可用站点时自动补内置 CMS 站点，没配订阅也能用内置站点浏览。\n- JS/PY 脚本站点暂不支持，页面明示数量。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
   "prerelease": true,
-  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.0+6014",
+  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.1+6015",
   "android_abis": [
     "arm64-v8a",
     "armeabi-v7a",
@@ -12,12 +12,12 @@
   ],
   "platforms": {
     "android": {
-      "version": "6.1.0",
-      "build_number": 6014,
-      "version_num": 601006014,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6014。\n- 后台下载：离线下载切后台、息屏继续下，通知栏看进度，完成发通知，失败自动重试续传；更新包按返回转后台继续下载。\n- 抖音未登录搜主播/直播间：补主播搜索与推荐流扫描匹配，没命中明确提示引导登录。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+      "version": "6.1.1",
+      "build_number": 6015,
+      "version_num": 601106015,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6015。\n- TVBox 新增 JAR 爬虫站点支持（type 3 csp_，DexClassLoader 宿主），站点计数明示，不再整页空白。\n- 配置无可用站点时自动补内置 CMS 站点，没配订阅也能用内置站点浏览。\n- JS/PY 脚本站点暂不支持，页面明示数量。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.0+6014",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.1+6015",
       "android_abis": [
         "arm64-v8a",
         "armeabi-v7a",
@@ -25,12 +25,12 @@
       ]
     },
     "windows": {
-      "version": "6.1.0",
-      "build_number": 6014,
-      "version_num": 601006014,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6014。\n- 后台下载：离线下载切后台、息屏继续下，通知栏看进度，完成发通知，失败自动重试续传；更新包按返回转后台继续下载。\n- 抖音未登录搜主播/直播间：补主播搜索与推荐流扫描匹配，没命中明确提示引导登录。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+      "version": "6.1.1",
+      "build_number": 6015,
+      "version_num": 601106015,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6015。\n- TVBox 新增 JAR 爬虫站点支持（type 3 csp_，DexClassLoader 宿主），站点计数明示，不再整页空白。\n- 配置无可用站点时自动补内置 CMS 站点，没配订阅也能用内置站点浏览。\n- JS/PY 脚本站点暂不支持，页面明示数量。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.0+6014",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.1+6015",
       "windows_msix_available": false
     }
   },
