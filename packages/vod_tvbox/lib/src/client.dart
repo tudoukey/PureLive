@@ -702,7 +702,7 @@ final class TvBoxClient {
 
   /// Categories, filters and recommended items for [site].
   Future<TvBoxHomeResult> home(TvBoxSite site) async {
-    final _SiteResult result;
+    _SiteResult result;
     switch (site.type) {
       case TvBoxSiteType.t4:
         result = await _t4Result(site, {'filter': 'true'});
