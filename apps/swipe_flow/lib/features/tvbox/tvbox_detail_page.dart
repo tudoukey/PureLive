@@ -164,7 +164,7 @@ class _TvBoxDetailPageState extends ConsumerState<TvBoxDetailPage> {
               height: 150,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: FilmCover(url: vod.coverUrl, headers: vod.coverHeaders),
+                child: FilmCover(url: vod.coverUrl, headers: vod.coverHeaders, title: vod.title),
               ),
             ),
             const SizedBox(width: 16),

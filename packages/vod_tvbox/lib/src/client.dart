@@ -1174,14 +1174,19 @@ final class TvBoxClient {
       site.type == TvBoxSiteType.cmsXml ? _parseXmlResult(site, data) : _parseJsonResult(site, data);
 
   /// Douban poster cache by cleaned title; null hit = looked up, no
-  /// match. Failures expire after 10 minutes so a transient block
+  /// match. Failures expire after 2 minutes so a transient block
   /// does not pin placeholders for the whole session.
   final _doubanCache = <String, ({({String pic, String score})? hit, DateTime at})>{};
 
   /// Cover URL probe results (true = loads), cached per URL.
   final _coverProbeCache = <String, bool>{};
 
+  /// Recent poster-fill diagnostics, newest last (for the log page).
+  final List<String> posterDiagnostics = [];
+
   void _posterLog(String message) {
+    posterDiagnostics.add(message);
+    if (posterDiagnostics.length > 80) posterDiagnostics.removeAt(0);
     // Visible in logcat / flutter logs for on-device diagnosis.
     // ignore: avoid_print
     print('[tvbox-poster] $message');
@@ -1195,7 +1200,7 @@ final class TvBoxClient {
   Future<List<TvBoxVod>> _enrichPosters(List<TvBoxVod> items) async {
     final candidates = [
       for (var i = 0; i < items.length && i < 30; i++)
-        if (items[i].title.trim().isNotEmpty && items[i].action.isEmpty) i,
+        if (items[i].title.trim().isNotEmpty) i,
     ];
     if (candidates.isEmpty) return items;
     final out = [...items];
@@ -1213,7 +1218,7 @@ final class TvBoxClient {
           id: vod.id,
           title: vod.title,
           coverUrl: hit.pic,
-          coverHeaders: const {'Referer': 'https://movie.douban.com/'},
+          coverHeaders: hit.pic.contains('doubanio.com') ? const {'Referer': 'https://movie.douban.com/'} : const {},
           remarks: vod.remarks,
           typeName: vod.typeName,
           year: vod.year,
@@ -1268,7 +1273,7 @@ final class TvBoxClient {
     if (cleaned.isEmpty) return null;
     final cached = _doubanCache[cleaned];
     if (cached != null &&
-        (cached.hit != null || DateTime.now().difference(cached.at) < const Duration(minutes: 10))) {
+        (cached.hit != null || DateTime.now().difference(cached.at) < const Duration(minutes: 2))) {
       return cached.hit;
     }
     // Primary: the mobile rexxar search API. The desktop suggest
@@ -1277,6 +1282,7 @@ final class TvBoxClient {
     // it is only a fallback.
     var hit = await _doubanRexxar(cleaned);
     hit ??= await _doubanSuggest(cleaned);
+    hit ??= await _maoyanLookup(cleaned);
     _posterLog('douban "$cleaned" -> ${hit == null ? 'no match' : hit.pic}');
     _doubanCache[cleaned] = (hit: hit, at: DateTime.now());
     return hit;
@@ -1290,7 +1296,8 @@ final class TvBoxClient {
         'count': '5',
       });
       final fetched = await _transport('GET', uri, const {
-        'User-Agent': tvBoxBrowserUserAgent,
+        'User-Agent':
+            'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
         'Referer': 'https://m.douban.com/movie/',
         'Accept': 'application/json, text/plain, */*',
       }, null).timeout(const Duration(seconds: 6));
@@ -1351,6 +1358,49 @@ final class TvBoxClient {
       );
     } on Object catch (e) {
       _posterLog('douban suggest failed for "$cleaned": $e');
+      return null;
+    }
+  }
+
+
+  /// Second poster source: Maoyan search (no key, verified
+  /// 2026-12-17). Exact title match preferred.
+  Future<({String pic, String score})?> _maoyanLookup(String cleaned) async {
+    try {
+      final uri = Uri.https('m.maoyan.com', '/ajax/search', {
+        'kw': cleaned,
+        'cityId': '1',
+        'stype': '-1',
+      });
+      final fetched = await _transport('GET', uri, const {
+        'User-Agent':
+            'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+        'Referer': 'https://m.maoyan.com/',
+        'Accept': 'application/json, text/plain, */*',
+      }, null).timeout(const Duration(seconds: 6));
+      if (fetched.status >= 400) {
+        _posterLog('maoyan HTTP ${fetched.status} for "$cleaned"');
+        return null;
+      }
+      final root = flexMap(_tryDecodeJson(fetched.body));
+      Map<String, Object?>? best;
+      for (final raw in flexList(flexMap(root?['movies'])?['list'])) {
+        final entry = flexMap(raw);
+        if (entry == null || flexStr(entry['img']).isEmpty) continue;
+        best ??= entry;
+        if (flexStr(entry['nm']) == cleaned) {
+          best = entry;
+          break;
+        }
+      }
+      if (best == null) return null;
+      final sc = best['sc'];
+      return (
+        pic: flexStr(best['img']),
+        score: sc is num && sc > 0 ? sc.toStringAsFixed(1) : '',
+      );
+    } on Object catch (e) {
+      _posterLog('maoyan failed for "$cleaned": $e');
       return null;
     }
   }
@@ -1596,6 +1646,7 @@ final class TvBoxClient {
       }
     }
     final host = Uri.tryParse(value)?.host ?? '';
+    if (host.contains('doubanio.com')) value = _doubanCoverUrl(value);
     if (host.contains('doubanio.com') &&
         !headers.keys.any((k) => k.toLowerCase() == 'referer')) {
       return (url: value, headers: {...headers, 'Referer': 'https://movie.douban.com/'});

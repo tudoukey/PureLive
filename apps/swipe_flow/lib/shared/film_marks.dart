@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:live_store/live_store.dart';
@@ -96,7 +97,7 @@ abstract final class FilmMarks {
 /// A film cover; [headers] for CDNs that want a referer.
 class FilmCover extends StatefulWidget {
   /// Creates a cover for [url].
-  const new({required this.url, this.headers = const {}, super.key});
+  const new({required this.url, this.headers = const {}, this.title = '', super.key});
 
   /// Cover URL, empty for the placeholder.
   final String url;
@@ -104,26 +105,130 @@ class FilmCover extends StatefulWidget {
   /// Headers the image CDN requires.
   final Map<String, String> headers;
 
+  /// Title for poster fill when [url] is empty or fails to load.
+  final String title;
+
   @override
   State<FilmCover> createState() => _FilmCoverState();
 }
 
 class _FilmCoverState extends State<FilmCover> {
   bool _httpsRetry = false;
+  String? _filledUrl;
+  String _fillNote = '';
+  bool _fillStarted = false;
+
+  static final _fillCache = <String, String?>{};
+
+  Future<void> _fill() async {
+    final title = widget.title.trim();
+    if (title.isEmpty || _fillStarted) return;
+    _fillStarted = true;
+    if (_fillCache.containsKey(title)) {
+      if (mounted) setState(() => _filledUrl = _fillCache[title]);
+      return;
+    }
+    final notes = <String>[];
+    String? pic;
+    for (final source in ['douban', 'maoyan']) {
+      try {
+        pic = source == 'douban' ? await _doubanPic(title) : await _maoyanPic(title);
+      } on Object catch (e) {
+        notes.add('$source:$e');
+      }
+      if (pic != null && pic.isNotEmpty) break;
+      notes.add('$source:无结果');
+    }
+    _fillCache[title] = (pic == null || pic.isEmpty) ? null : pic;
+    if (mounted) {
+      setState(() {
+        _filledUrl = _fillCache[title];
+        _fillNote = _filledUrl == null ? '补图失败 ${notes.join(' ')}' : '';
+      });
+    }
+  }
+
+  static Future<String?> _getJson(Uri uri, Map<String, String> headers) async {
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 6);
+    try {
+      final request = await client.getUrl(uri).timeout(const Duration(seconds: 8));
+      headers.forEach(request.headers.set);
+      final response = await request.close().timeout(const Duration(seconds: 8));
+      final body = await response.transform(const Utf8Decoder(allowMalformed: true)).join();
+      if (response.statusCode >= 400) throw 'HTTP ${response.statusCode}';
+      return body;
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  static const _mobileUa =
+      'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36';
+
+  static Future<String?> _doubanPic(String title) async {
+    final body = await _getJson(
+      Uri.https('m.douban.com', '/rexxar/api/v2/search/movie', {'q': title, 'start': '0', 'count': '5'}),
+      const {'User-Agent': _mobileUa, 'Referer': 'https://m.douban.com/movie/', 'Accept': 'application/json'},
+    );
+    final root = jsonDecode(body!) as Map<String, Object?>;
+    for (final raw in (root['items'] as List? ?? const [])) {
+      final target = (raw as Map)['target'] as Map?;
+      final cover = target?['cover_url']?.toString() ?? '';
+      if (cover.isEmpty) continue;
+      final match = RegExp(r'/view/photo/[^/]+/public/(p\d+\.(?:jpg|png|webp))').firstMatch(cover);
+      return match != null
+          ? 'https://img9.doubanio.com/view/photo/m_ratio_poster/public/${match.group(1)}'
+          : cover;
+    }
+    return null;
+  }
+
+  static Future<String?> _maoyanPic(String title) async {
+    final body = await _getJson(
+      Uri.https('m.maoyan.com', '/ajax/search', {'kw': title, 'cityId': '1', 'stype': '-1'}),
+      const {'User-Agent': _mobileUa, 'Referer': 'https://m.maoyan.com/', 'Accept': 'application/json'},
+    );
+    final root = jsonDecode(body!) as Map<String, Object?>;
+    final list = ((root['movies'] as Map?)?['list'] as List?) ?? const [];
+    for (final raw in list) {
+      final img = (raw as Map)['img']?.toString() ?? '';
+      if (img.isNotEmpty) return img;
+    }
+    return null;
+  }
 
   Widget _placeholder(BuildContext context) => ColoredBox(
     color: Theme.of(context).colorScheme.surfaceContainerHighest,
     child: Center(
-      child: Icon(Icons.movie_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.movie_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          if (_fillNote.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.all(4),
+              child: Text(
+                _fillNote,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
+            ),
+        ],
+      ),
     ),
   );
 
   @override
   Widget build(BuildContext context) {
-    var url = widget.url.trim();
+    var url = (_filledUrl ?? widget.url).trim();
     if (url.startsWith('//')) url = 'https:$url';
     if (_httpsRetry && url.startsWith('http://')) url = 'https://${url.substring(7)}';
-    if (url.isEmpty) return _placeholder(context);
+    if (url.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _fill());
+      return _placeholder(context);
+    }
     final headers = <String, String>{...?networkImageHeaders(url), ...widget.headers};
     if (!headers.keys.any((k) => k.toLowerCase() == 'referer')) {
       final uri = Uri.tryParse(url);
@@ -142,6 +247,9 @@ class _FilmCoverState extends State<FilmCover> {
       frameBuilder: (context, child, frame, wasSynchronouslyLoaded) =>
           frame == null && !wasSynchronouslyLoaded ? _placeholder(context) : child,
       errorBuilder: (context, error, stack) {
+        if (_filledUrl == null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _fill());
+        }
         if (!_httpsRetry && url.startsWith('http://')) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) setState(() => _httpsRetry = true);
@@ -190,7 +298,7 @@ class FilmCard extends StatelessWidget {
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: FilmCover(url: coverUrl, headers: coverHeaders),
+              child: FilmCover(url: coverUrl, headers: coverHeaders, title: title),
             ),
           ),
           const SizedBox(height: 6),

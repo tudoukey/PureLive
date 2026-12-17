@@ -852,7 +852,7 @@ class _TvBoxSearchPageState extends ConsumerState<TvBoxSearchPage> {
             ),
             for (final vod in hit.items)
               ListTile(
-                leading: SizedBox(width: 40, height: 56, child: FilmCover(url: vod.coverUrl, headers: vod.coverHeaders)),
+                leading: SizedBox(width: 40, height: 56, child: FilmCover(url: vod.coverUrl, headers: vod.coverHeaders, title: vod.title)),
                 title: Text(vod.title),
                 subtitle: Text(vod.remarks),
                 onTap: () {
