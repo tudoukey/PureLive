@@ -1,20 +1,73 @@
 package com.github.catvod.crawler;
 
+import android.app.Activity;
 import android.content.Context;
+
+import com.github.catvod.net.Net;
+import com.github.catvod.utils.Dialog;
+import com.github.catvod.utils.Js;
+import com.github.catvod.utils.Local;
+
+import org.json.JSONObject;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
+
+import okhttp3.Dns;
 
 /**
- * Minimal catvod Spider API surface that TVBox type-3 JAR spiders link
- * against (the TVBoxOSC/FongMi host approach, reimplemented here; only
- * the public method signatures spiders are compiled against are kept).
- * Spiders return the same JSON shape CMS/T4 sites return.
+ * catvod Spider API surface TVBox type-3 JAR spiders link against
+ * (TVBoxOSC/FongMi host approach, reimplemented; only the public
+ * signatures spiders are compiled against are kept). Spiders return
+ * the same JSON shape CMS/T4 sites return.
  */
-public abstract class Spider {
+public abstract class Spider implements AutoCloseable {
 
     public String siteKey;
+    public Net net = new Net();
+    public Local local = new Local();
+    public final Js js = new Js();
+
+    public JSONObject dialog(JSONObject options) throws Exception {
+        return new JSONObject();
+    }
+
+    public JSONObject dialog(JSONObject options, Dialog.Callback callback) throws Exception {
+        return new JSONObject();
+    }
+
+    public final void closeDialog() {
+    }
+
+    public static Dns safeDns() {
+        return Dns.SYSTEM;
+    }
+
+    public Activity getActivity() {
+        return null;
+    }
+
+    public String proxyUrl() {
+        return "";
+    }
+
+    public String proxyUrl(Map<String, String> params) {
+        return "";
+    }
+
+    public String proxyUrl(Map<String, String> params, boolean local) {
+        return "";
+    }
+
+    public String danmakuUrl(String id) {
+        return "";
+    }
+
+    public static String danmakuUrl(String siteKey, String id) {
+        return "";
+    }
 
     public void init(Context context) throws Exception {
     }
@@ -72,6 +125,15 @@ public abstract class Spider {
         return "";
     }
 
+    public AutoCloseable danmaku(String id, Consumer<JSONObject> emit) throws Exception {
+        return () -> { };
+    }
+
     public void destroy() {
+    }
+
+    @Override
+    public void close() {
+        destroy();
     }
 }

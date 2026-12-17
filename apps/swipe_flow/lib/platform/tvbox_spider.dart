@@ -24,3 +24,13 @@ Future<String> _callSpider(TvBoxSite site, String action, Map<String, String> ar
     throw TvBoxException(TvBoxErrorKind.invalidResponse, e.message ?? 'JAR 爬虫运行失败');
   }
 }
+
+/// Tail of the on-device spider crash/error log (Android only).
+Future<String> tvBoxSpiderLog() async {
+  if (!Platform.isAndroid) return '';
+  try {
+    return await _channel.invokeMethod<String>('log') ?? '';
+  } on PlatformException {
+    return '';
+  }
+}

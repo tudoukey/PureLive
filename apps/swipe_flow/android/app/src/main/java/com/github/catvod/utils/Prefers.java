@@ -16,6 +16,18 @@ public class Prefers {
         return appContext.getSharedPreferences("tvbox_spider", Context.MODE_PRIVATE);
     }
 
+    public static SharedPreferences getPrefers() {
+        return appContext == null ? null : prefs();
+    }
+
+    public static float getFloat(String key) {
+        return getFloat(key, 0f);
+    }
+
+    public static float getFloat(String key, float def) {
+        return appContext == null ? def : prefs().getFloat(key, def);
+    }
+
     public static String getString(String key) {
         return getString(key, "");
     }

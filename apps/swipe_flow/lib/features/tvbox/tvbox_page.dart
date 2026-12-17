@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:live_ui/live_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +8,7 @@ import 'package:swipe_flow/app/film_gateway.dart';
 import 'package:swipe_flow/features/tvbox/tvbox_detail_page.dart';
 import 'package:swipe_flow/features/tvbox/tvbox_widgets.dart';
 import 'package:swipe_flow/i18n/i18n.dart';
+import 'package:swipe_flow/platform/tvbox_spider.dart';
 import 'package:swipe_flow/shared/adaptive/adaptive_list_detail.dart';
 import 'package:swipe_flow/shared/adaptive/glass_app_bar.dart';
 import 'package:swipe_flow/shared/film_marks.dart';
@@ -263,6 +265,30 @@ class _TvBoxPageState extends ConsumerState<TvBoxPage> {
     if (_tab == _Tab.followed) unawaited(_loadFollowed());
   }
 
+  Future<void> _showSpiderLog() async {
+    final log = await tvBoxSpiderLog();
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(i18n('tvbox_log')),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
+            child: SelectableText(log.isEmpty ? i18n('tvbox_log_empty') : log),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => unawaited(Clipboard.setData(ClipboardData(text: log))),
+            child: Text(i18n('tvbox_log_copy')),
+          ),
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(i18n('close'))),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final site = _site;
@@ -422,9 +448,22 @@ class _TvBoxPageState extends ConsumerState<TvBoxPage> {
     }
     if (_loading && _items.isEmpty) return const Center(child: CircularProgressIndicator());
     if (_error case final error?) {
-      return FilmErrorView(
-        message: error,
-        onRetry: () => unawaited(_categoryIndex < 0 ? _loadHome() : _loadCategory(reset: true)),
+      return Column(
+        children: [
+          Expanded(
+            child: FilmErrorView(
+              message: error,
+              onRetry: () => unawaited(_categoryIndex < 0 ? _loadHome() : _loadCategory(reset: true)),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 24),
+            child: OutlinedButton(
+              onPressed: () => unawaited(_showSpiderLog()),
+              child: Text(i18n('tvbox_log')),
+            ),
+          ),
+        ],
       );
     }
     if (_items.isEmpty) return Center(child: Text(i18n('film_empty')));

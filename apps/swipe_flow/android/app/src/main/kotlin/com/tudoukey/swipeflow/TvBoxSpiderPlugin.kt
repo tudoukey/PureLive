@@ -2,6 +2,8 @@ package com.tudoukey.swipeflow
 
 import android.content.Context
 import com.github.catvod.crawler.Spider
+import com.github.catvod.utils.Asset
+import com.github.catvod.utils.Path
 import com.github.catvod.utils.Prefers
 import dalvik.system.DexClassLoader
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -12,7 +14,15 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import java.io.PrintWriter
+import java.io.StringWriter
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.concurrent.Executors
+import java.util.concurrent.Future
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 /**
  * TVBox type-3 JAR spider host, the TVBoxOSC/FongMi approach
@@ -28,12 +38,23 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
 
     private var channel: MethodChannel? = null
     private var context: Context? = null
-    private val executor = Executors.newCachedThreadPool()
+    // Spider code runs on one dedicated background thread with a
+    // Looper: spiders create Handlers/WebViews and must never run on
+    // (or crash) the main thread.
+    private val executor = Executors.newSingleThreadExecutor { runnable ->
+        Thread({
+            android.os.Looper.prepare()
+            runnable.run()
+        }, "tvbox-spider").apply { isDaemon = true }
+    }
     private val spiders = mutableMapOf<String, Spider>()
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
         Prefers.init(binding.applicationContext)
+        Path.init(binding.applicationContext)
+        Asset.init(binding.applicationContext)
+        installCrashGuard(binding.applicationContext)
         channel = MethodChannel(binding.binaryMessenger, CHANNEL).also {
             it.setMethodCallHandler(this)
         }
@@ -49,27 +70,105 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
-        if (call.method != "call") {
-            result.notImplemented()
-            return
+        when (call.method) {
+            "log" -> {
+                result.success(readLog())
+                return
+            }
+            "clearLog" -> {
+                runCatching { logFile()?.delete() }
+                result.success(null)
+                return
+            }
+            "call" -> Unit
+            else -> {
+                result.notImplemented()
+                return
+            }
         }
         val args = call.arguments as? Map<*, *> ?: emptyMap<Any, Any>()
-        executor.execute {
+        val future: Future<String> = executor.submit<String> { runSpider(args) }
+        // Wait off the main thread so a hung spider times out into a
+        // readable error instead of spinning (or crashing) forever.
+        Thread({
             try {
-                val json = runSpider(args)
-                android.os.Handler(android.os.Looper.getMainLooper()).post { result.success(json) }
+                val json = future.get(120, TimeUnit.SECONDS)
+                if (json.length > 16 * 1024 * 1024) {
+                    throw IllegalStateException("spider 返回数据过大（${json.length} 字符）")
+                }
+                postResult { result.success(json) }
+            } catch (e: TimeoutException) {
+                future.cancel(true)
+                logCrash("spider 调用超时", e)
+                postResult {
+                    result.error("spider", "JAR 爬虫运行失败：调用超时（120 秒无返回），请换一个站点重试", null)
+                }
             } catch (e: Throwable) {
-                val raw = e.cause?.message ?: e.message ?: e.javaClass.simpleName
+                val cause = generateSequence(e) { it.cause }.last()
+                logCrash("spider 调用失败", cause)
+                val raw = cause.message ?: cause.javaClass.simpleName
                 val message = when {
                     raw.contains("Writable dex file") ->
                         "spider JAR 加载失败（文件权限问题），请重试"
-                    e is ClassNotFoundException || e.cause is ClassNotFoundException ->
-                        "spider JAR 里没有这个站点类，可能与配置不匹配，请换一个站点或配置"
-                    else -> raw
+                    cause is ClassNotFoundException || cause is NoClassDefFoundError ->
+                        "spider 缺少运行类（${cause.message}），可能与本机不兼容，请换一个站点或配置"
+                    cause is NoSuchMethodError || cause is NoSuchFieldError ->
+                        "spider 调用了本机没有的方法（${cause.message}），可能与本机不兼容，请换一个站点或配置"
+                    cause is UnsatisfiedLinkError ->
+                        "spider 原生库加载失败（${cause.message}），请换一个站点"
+                    else -> "${cause.javaClass.simpleName}：$raw"
                 }
-                android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    result.error("spider", "JAR 爬虫运行失败：$message", null)
-                }
+                postResult { result.error("spider", "JAR 爬虫运行失败：$message", null) }
+            }
+        }, "tvbox-spider-wait").apply { isDaemon = true }.start()
+    }
+
+    private fun postResult(block: () -> Unit) {
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            runCatching { block() }
+        }
+    }
+
+    private fun logFile(): File? =
+        context?.let { File(it.filesDir, "tvbox_spider.log") }
+
+    private fun readLog(): String = runCatching {
+        val file = logFile() ?: return ""
+        if (!file.isFile) "" else file.readText().takeLast(32 * 1024)
+    }.getOrDefault("")
+
+    private fun logCrash(what: String, error: Throwable) {
+        runCatching {
+            val file = logFile() ?: return
+            if (file.length() > 256 * 1024) file.delete()
+            val trace = StringWriter().also { error.printStackTrace(PrintWriter(it)) }
+            val time = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA).format(Date())
+            file.appendText("[$time] $what\n$trace\n")
+        }
+    }
+
+    /**
+     * A spider that spawns its own thread and throws there would
+     * otherwise kill the whole app with no message. Log it and keep
+     * the app alive; main-thread crashes still go to the system
+     * handler (they cannot be recovered safely).
+     */
+    private fun installCrashGuard(ctx: Context) {
+        if (guardInstalled) return
+        guardInstalled = true
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            val fromSpider = thread.name.contains("tvbox") ||
+                error.stackTrace.any { it.className.startsWith("com.github.catvod.spider") }
+            runCatching {
+                val file = File(ctx.filesDir, "tvbox_spider.log")
+                if (file.length() > 256 * 1024) file.delete()
+                val trace = StringWriter().also { error.printStackTrace(PrintWriter(it)) }
+                val time = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA).format(Date())
+                file.appendText("[$time] 线程 ${thread.name} 未捕获异常\n$trace\n")
+            }
+            if (!fromSpider || thread == android.os.Looper.getMainLooper().thread) {
+                previous?.uncaughtException(thread, error)
             }
         }
     }
@@ -126,10 +225,11 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         try {
             val init = loader.loadClass("com.github.catvod.spider.Init")
             init.getMethod("init", Context::class.java).invoke(null, ctx)
-        } catch (e: ClassNotFoundException) {
-            // No Init class in this JAR.
-        } catch (e: NoSuchMethodException) {
-            // Init without the standard entry point.
+        } catch (e: Throwable) {
+            // No Init class, no standard entry point, or Init itself
+            // failed: log and continue; the spider call below reports
+            // a readable error if it truly cannot run.
+            logCrash("spider Init 失败（已跳过）", e)
         }
         val className = "com.github.catvod.spider." + api.removePrefix("csp_")
         val clazz = loader.loadClass(className)
@@ -241,5 +341,6 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
 
     companion object {
         private const val CHANNEL = "swipe_flow/tvbox_spider"
+        @Volatile private var guardInstalled = false
     }
 }
