@@ -1,10 +1,10 @@
 {
-  "version": "6.1.4",
-  "build_number": 6018,
-  "version_num": 601406018,
-  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6018。\n- 修复 TVBox 进浏览页闪退：spider 调用改专用后台线程+超时，自己线程抛异常不再带崩应用，崩溃日志可查看/复制。\n- 补齐 catvod 兼容层，缺类缺方法转中文错误并带异常类型。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+  "version": "6.1.5",
+  "build_number": 6019,
+  "version_num": 601506019,
+  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6019。\n- 修复 TVBox 海报空白：拆 @Referer 头后缀、相对路径拼全、海报带 UA/Referer、http 失败试 https、占位图、网格行高收紧。\n- TVBox 错误全中文带站点名，说明站点给中文说明，空/HTML/BOM 宽容解析。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
   "prerelease": true,
-  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.4+6018",
+  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.5+6019",
   "android_abis": [
     "arm64-v8a",
     "armeabi-v7a",
@@ -12,12 +12,12 @@
   ],
   "platforms": {
     "android": {
-      "version": "6.1.4",
-      "build_number": 6018,
-      "version_num": 601406018,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6018。\n- 修复 TVBox 进浏览页闪退：spider 调用改专用后台线程+超时，自己线程抛异常不再带崩应用，崩溃日志可查看/复制。\n- 补齐 catvod 兼容层，缺类缺方法转中文错误并带异常类型。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+      "version": "6.1.5",
+      "build_number": 6019,
+      "version_num": 601506019,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6019。\n- 修复 TVBox 海报空白：拆 @Referer 头后缀、相对路径拼全、海报带 UA/Referer、http 失败试 https、占位图、网格行高收紧。\n- TVBox 错误全中文带站点名，说明站点给中文说明，空/HTML/BOM 宽容解析。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.4+6018",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.5+6019",
       "android_abis": [
         "arm64-v8a",
         "armeabi-v7a",
@@ -25,12 +25,12 @@
       ]
     },
     "windows": {
-      "version": "6.1.4",
-      "build_number": 6018,
-      "version_num": 601406018,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6018。\n- 修复 TVBox 进浏览页闪退：spider 调用改专用后台线程+超时，自己线程抛异常不再带崩应用，崩溃日志可查看/复制。\n- 补齐 catvod 兼容层，缺类缺方法转中文错误并带异常类型。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+      "version": "6.1.5",
+      "build_number": 6019,
+      "version_num": 601506019,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6019。\n- 修复 TVBox 海报空白：拆 @Referer 头后缀、相对路径拼全、海报带 UA/Referer、http 失败试 https、占位图、网格行高收紧。\n- TVBox 错误全中文带站点名，说明站点给中文说明，空/HTML/BOM 宽容解析。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.4+6018",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.5+6019",
       "windows_msix_available": false
     }
   },
