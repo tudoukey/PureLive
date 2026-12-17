@@ -1,39 +1,39 @@
 [
   {
-    "version": "6.2.0",
-    "build_number": 6024,
-    "title": "刷流 SwipeFlow v6.2.0（构建 6024 · 测试版）",
+    "version": "6.2.1",
+    "build_number": 6025,
+    "title": "刷流 SwipeFlow v6.2.1（构建 6025 · 测试版）",
     "date": "2026-12-17",
-    "github": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.2.0+6024",
+    "github": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.2.1+6025",
     "author": {
       "name": "tudoukey",
       "avatar": "https://github.com/tudoukey.png"
     },
-    "changelog": "# 刷流 SwipeFlow 6.2.0（构建 6024 · 测试版）\n\n- 对应 Android #112 构建。\n- TVBox 详情修复：spider OkHttp 兼容层容错（坏 URL 不再抛 Invalid URL port、补 proxy 重载）、详情空返回重试并按片名搜索兜底出选集、JS detailContent 数组形态、错误中文。\n- 固定测试签名，仅供测试。\n",
+    "changelog": "# 刷流 SwipeFlow 6.2.1（构建 6025 · 测试版）\n\n- 对应 Android #113 构建。\n- TVBox 海报补全：数据层上限 30→90、并发 4→8、豆瓣/猫眼并行竞速加重试、同名去重；控件级限流 6 并发、失败缓存 2 分钟过期、网格复用重置。\n- TVBox 选集兜底：榜单/豆瓣站详情无选集时同站搜索多候选，再跨站快速搜索（CMS/T4 优先、上限 30 站）出选集，播放走实际来源站。\n- 固定测试签名，仅供测试。\n",
     "files": [
       {
-        "name": "SwipeFlow-6.2.0-6024-android-arm64-v8a-release.apk",
+        "name": "SwipeFlow-6.2.1-6025-android-arm64-v8a-release.apk",
         "size": "154.21mb",
         "downloads": 0,
-        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.2.0+6024/SwipeFlow-6.2.0-6024-android-arm64-v8a-release.apk",
-        "size_bytes": 161697613,
-        "sha256": "d4d593786d4fc9187146e28abaae91126784f50e5fc383e298028dc3f2fb64a0"
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.2.1+6025/SwipeFlow-6.2.1-6025-android-arm64-v8a-release.apk",
+        "size_bytes": 161697609,
+        "sha256": "03da62427bc3c4112cdcd572fc363e7c919bb67f18e5dc1ffbb9034d7bfec3e1"
       },
       {
-        "name": "SwipeFlow-6.2.0-6024-android-armeabi-v7a-release.apk",
+        "name": "SwipeFlow-6.2.1-6025-android-armeabi-v7a-release.apk",
         "size": "127.89mb",
         "downloads": 0,
-        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.2.0+6024/SwipeFlow-6.2.0-6024-android-armeabi-v7a-release.apk",
-        "size_bytes": 134098119,
-        "sha256": "12fdedbdfc53d0fdab9e0479df7161f77f35a2dbd9f93f9c172399a86539c789"
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.2.1+6025/SwipeFlow-6.2.1-6025-android-armeabi-v7a-release.apk",
+        "size_bytes": 134098187,
+        "sha256": "3d963f6cf2633956bb111ec5fb4f6ccb63bfe415ddab91a17aaa221422276bce"
       },
       {
-        "name": "SwipeFlow-6.2.0-6024-android-x86_64-release.apk",
+        "name": "SwipeFlow-6.2.1-6025-android-x86_64-release.apk",
         "size": "165.57mb",
         "downloads": 0,
-        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.2.0+6024/SwipeFlow-6.2.0-6024-android-x86_64-release.apk",
-        "size_bytes": 173612862,
-        "sha256": "1a274bfc0434082c67c11e5f6b2b79cbdd9cce52dc6f8ddae053b57d87e1e4f4"
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.2.1+6025/SwipeFlow-6.2.1-6025-android-x86_64-release.apk",
+        "size_bytes": 173612762,
+        "sha256": "35f90c1fc46058d5bcf2fc90a18ca9183693b5fd2926118a1e6296de60638056"
       }
     ]
   },
