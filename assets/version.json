@@ -1,10 +1,10 @@
 {
-  "version": "6.0.8",
-  "build_number": 6012,
-  "version_num": 600086012,
-  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6012。\n- 修复红果扫码登录二维码不生成：CI 现从源码编译三架构红果桥，不再打包旧预编译文件。\n- 红果官方扫码登录，登录后片段流按收藏与云观看历史加权。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+  "version": "6.0.9",
+  "build_number": 6013,
+  "version_num": 600096013,
+  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6013。\n- 修复红果登录后收藏、观看历史、追剧没有同步：账号页新增三列表可点进正剧，同步失败显示中文原因。\n- 片段流按收藏、历史、追剧的分类标签加权真正生效。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
   "prerelease": true,
-  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.8+6012",
+  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.9+6013",
   "android_abis": [
     "arm64-v8a",
     "armeabi-v7a",
@@ -12,12 +12,12 @@
   ],
   "platforms": {
     "android": {
-      "version": "6.0.8",
-      "build_number": 6012,
-      "version_num": 600086012,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6012。\n- 修复红果扫码登录二维码不生成：CI 现从源码编译三架构红果桥，不再打包旧预编译文件。\n- 红果官方扫码登录，登录后片段流按收藏与云观看历史加权。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+      "version": "6.0.9",
+      "build_number": 6013,
+      "version_num": 600096013,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6013。\n- 修复红果登录后收藏、观看历史、追剧没有同步：账号页新增三列表可点进正剧，同步失败显示中文原因。\n- 片段流按收藏、历史、追剧的分类标签加权真正生效。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.8+6012",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.9+6013",
       "android_abis": [
         "arm64-v8a",
         "armeabi-v7a",
@@ -25,12 +25,12 @@
       ]
     },
     "windows": {
-      "version": "6.0.8",
-      "build_number": 6012,
-      "version_num": 600086012,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6012。\n- 修复红果扫码登录二维码不生成：CI 现从源码编译三架构红果桥，不再打包旧预编译文件。\n- 红果官方扫码登录，登录后片段流按收藏与云观看历史加权。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+      "version": "6.0.9",
+      "build_number": 6013,
+      "version_num": 600096013,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6013。\n- 修复红果登录后收藏、观看历史、追剧没有同步：账号页新增三列表可点进正剧，同步失败显示中文原因。\n- 片段流按收藏、历史、追剧的分类标签加权真正生效。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.8+6012",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.0.9+6013",
       "windows_msix_available": false
     }
   },
