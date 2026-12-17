@@ -63,7 +63,7 @@ final class TvBoxException implements Exception {
   final int status;
 
   @override
-  String toString() => 'TvBoxException($kind): $message';
+  String toString() => message;
 }
 
 final class _DepotException implements Exception {

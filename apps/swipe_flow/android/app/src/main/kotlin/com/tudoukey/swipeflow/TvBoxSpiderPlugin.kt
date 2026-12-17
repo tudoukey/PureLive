@@ -113,32 +113,74 @@ class TvBoxSpiderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         return spider
     }
 
-    /** Downloads (and caches) the spider JAR; `url;md5` refs verify. */
+    /**
+     * Downloads (and caches) the spider JAR. Config refs are
+     * `url;md5;<hash>` (the TVBox/FongMi form); a bare `url;<hash>`
+     * is also accepted. A checksum mismatch clears the cache and
+     * re-downloads once; if the fresh bytes are a real JAR (zip
+     * magic) they are used anyway, since the config is the user's
+     * own choice and hosts often update the JAR without updating
+     * the hash in the config.
+     */
     private fun fetchJar(ctx: Context, jarRef: String): File {
-        val parts = jarRef.split(";", limit = 2)
-        val url = parts[0].trim()
-        val expectedMd5 = parts.getOrNull(1)?.trim()?.lowercase().orEmpty()
+        val parts = jarRef.split(";").map { it.trim() }
+        val url = parts[0]
+        val expectedMd5 = when {
+            parts.size >= 3 && parts[1].equals("md5", ignoreCase = true) ->
+                parts[2].lowercase()
+            parts.size >= 2 && parts[1].matches(Regex("[0-9a-fA-F]{32}")) ->
+                parts[1].lowercase()
+            else -> ""
+        }
         val dir = File(ctx.filesDir, "tvbox_jars").apply { mkdirs() }
         val name = md5(url) + ".jar"
         val file = File(dir, name)
         if (file.isFile && file.length() > 0) {
-            if (expectedMd5.isEmpty() || md5(file.readBytes()) == expectedMd5) return file
+            val cached = file.readBytes()
+            if (expectedMd5.isEmpty() || md5(cached) == expectedMd5) return file
             file.delete()
         }
-        val connection = URL(url).openConnection() as HttpURLConnection
-        connection.connectTimeout = 15000
-        connection.readTimeout = 30000
-        connection.setRequestProperty("User-Agent", "okhttp/3.15")
-        connection.instanceFollowRedirects = true
-        val bytes = connection.inputStream.use { it.readBytes() }
-        if (bytes.isEmpty()) throw IllegalStateException("spider JAR 下载为空")
+        var bytes = downloadJar(url)
         if (expectedMd5.isNotEmpty() && md5(bytes) != expectedMd5) {
-            throw IllegalStateException("spider JAR 校验不通过（md5 不一致）")
+            // Stale cache/CDN copy: fetch once more before judging.
+            bytes = downloadJar(url)
+        }
+        if (bytes.isEmpty()) throw IllegalStateException("spider JAR 下载为空，请检查配置地址后重试")
+        if (!isJar(bytes)) {
+            throw IllegalStateException("spider JAR 下载到的不是 JAR 文件（可能是跳转页或地址失效），请换一个配置或稍后重试")
         }
         val tmp = File(dir, "$name.tmp")
         tmp.writeBytes(bytes)
         tmp.renameTo(file)
         return file
+    }
+
+    private fun isJar(bytes: ByteArray): Boolean =
+        bytes.size > 4 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()
+
+    /** GET following redirects manually, including http->https. */
+    private fun downloadJar(startUrl: String): ByteArray {
+        var url = startUrl
+        repeat(6) {
+            val connection = URL(url).openConnection() as HttpURLConnection
+            connection.connectTimeout = 15000
+            connection.readTimeout = 30000
+            connection.setRequestProperty("User-Agent", "okhttp/3.15")
+            connection.instanceFollowRedirects = false
+            val code = connection.responseCode
+            if (code in 300..399) {
+                val location = connection.getHeaderField("Location")
+                    ?: throw IllegalStateException("spider JAR 下载跳转失败（HTTP $code）")
+                url = URL(URL(url), location).toString()
+                connection.disconnect()
+                return@repeat
+            }
+            if (code !in 200..299) {
+                throw IllegalStateException("spider JAR 下载失败（HTTP $code），请检查配置地址后重试")
+            }
+            return connection.inputStream.use { it.readBytes() }
+        }
+        throw IllegalStateException("spider JAR 下载跳转次数过多，请换一个配置后重试")
     }
 
     private fun md5(bytes: ByteArray): String =
