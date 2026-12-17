@@ -1,0 +1,55 @@
+name: Publish test release
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - .github/workflows/publish-test-release.yml
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish Android 93 packages as v6.1.0+6014 test prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 49954032054 --repo tudoukey/SwipeFlow --name SwipeFlow-6.1.0-6014-android-apk --dir pkg
+          ls -l pkg
+          mv pkg/app-arm64-v8a-release.apk SwipeFlow-6.1.0-6014-android-arm64-v8a-release.apk
+          mv pkg/app-armeabi-v7a-release.apk SwipeFlow-6.1.0-6014-android-armeabi-v7a-release.apk
+          mv pkg/app-x86_64-release.apk SwipeFlow-6.1.0-6014-android-x86_64-release.apk
+          sha256sum SwipeFlow-6.1.0-6014-android-*-release.apk
+          stat -c '%n %s' SwipeFlow-6.1.0-6014-android-*-release.apk
+          cat > notes.md <<'NOTES'
+          刷流 SwipeFlow v6.1.0（构建 6014 · 测试版）
+
+          - 对应 Android #93 构建，提交 cc2c15d。
+          - 后台下载：离线下载（剧集/视频）新增前台服务保活，切后台、息屏继续下载，通知栏显示进度，下载完成发通知；失败自动重试并从断点续传。
+          - 更新包下载按返回关闭弹窗后转后台继续下载，通知栏看进度（此前按返回会取消）。
+          - 抖音未登录搜主播/直播间：补主播搜索，未登录时扫描推荐流匹配主播与标题，命中可直接进直播间；接口强制登录且没命中时明确提示并引导登录，不再静默无结果。
+          - 提供 arm64-v8a、armeabi-v7a、x86_64 三个 Android 包。
+          - 固定测试签名，仅供测试，可直接覆盖升级。
+          NOTES
+          if gh release view 'v6.1.0+6014' --repo tudoukey/SwipeFlow >/dev/null 2>&1; then
+            gh release upload 'v6.1.0+6014' --repo tudoukey/SwipeFlow --clobber \
+              SwipeFlow-6.1.0-6014-android-arm64-v8a-release.apk \
+              SwipeFlow-6.1.0-6014-android-armeabi-v7a-release.apk \
+              SwipeFlow-6.1.0-6014-android-x86_64-release.apk
+            gh release edit 'v6.1.0+6014' --repo tudoukey/SwipeFlow --prerelease \
+              --title '刷流 v6.1.0（构建 6014 · 测试版）' --notes-file notes.md
+          else
+            gh release create 'v6.1.0+6014' --repo tudoukey/SwipeFlow --prerelease \
+              --title '刷流 v6.1.0（构建 6014 · 测试版）' --notes-file notes.md \
+              SwipeFlow-6.1.0-6014-android-arm64-v8a-release.apk \
+              SwipeFlow-6.1.0-6014-android-armeabi-v7a-release.apk \
+              SwipeFlow-6.1.0-6014-android-x86_64-release.apk
+          fi
+          gh release delete 'v6.0.9+6013' --repo tudoukey/SwipeFlow --yes --cleanup-tag || true
+          gh release view 'v6.1.0+6014' --repo tudoukey/SwipeFlow --json assets,url --jq '.url, (.assets[] | "\(.name) \(.size) \(.digest)")'
