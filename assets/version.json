@@ -1,10 +1,10 @@
 {
-  "version": "6.1.9",
-  "build_number": 6023,
-  "version_num": 601906023,
-  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6023。\n- 海报补图第三修：控件级兜底按片名补图、豆瓣+猫眼双源、失败原因小字上屏。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+  "version": "6.2.0",
+  "build_number": 6024,
+  "version_num": 602006024,
+  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6024。\n- TVBox 详情修复：spider OkHttp 容错、详情空返回重试并按片名搜索兜底、错误中文。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
   "prerelease": true,
-  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.9+6023",
+  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.2.0+6024",
   "android_abis": [
     "arm64-v8a",
     "armeabi-v7a",
@@ -12,12 +12,12 @@
   ],
   "platforms": {
     "android": {
-      "version": "6.1.9",
-      "build_number": 6023,
-      "version_num": 601906023,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6023。\n- 海报补图第三修：控件级兜底按片名补图、豆瓣+猫眼双源、失败原因小字上屏。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+      "version": "6.2.0",
+      "build_number": 6024,
+      "version_num": 602006024,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6024。\n- TVBox 详情修复：spider OkHttp 容错、详情空返回重试并按片名搜索兜底、错误中文。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.9+6023",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.2.0+6024",
       "android_abis": [
         "arm64-v8a",
         "armeabi-v7a",
@@ -25,12 +25,12 @@
       ]
     },
     "windows": {
-      "version": "6.1.9",
-      "build_number": 6023,
-      "version_num": 601906023,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6023。\n- 海报补图第三修：控件级兜底按片名补图、豆瓣+猫眼双源、失败原因小字上屏。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+      "version": "6.2.0",
+      "build_number": 6024,
+      "version_num": 602006024,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6024。\n- TVBox 详情修复：spider OkHttp 容错、详情空返回重试并按片名搜索兜底、错误中文。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.9+6023",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.2.0+6024",
       "windows_msix_available": false
     }
   },
