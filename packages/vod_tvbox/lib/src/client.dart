@@ -800,7 +800,7 @@ final class TvBoxClient {
       }
     } on Object {
       if (site.type != TvBoxSiteType.spider || title.trim().isEmpty) rethrow;
-      result = const _SiteResult();
+      result = _SiteResult();
     }
     if (result.items.isEmpty && site.type == TvBoxSiteType.spider && title.trim().isNotEmpty) {
       final found = await _detailBySearch(site, title.trim(), vodId);
