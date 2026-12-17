@@ -1,10 +1,10 @@
 {
-  "version": "6.1.7",
-  "build_number": 6021,
-  "version_num": 601706021,
-  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6021。\n- TVBox PY 脚本站点支持：Chaquopy 内嵌 Python 3.11 运行 .py spider，站点可选、计数明示，暂不支持清零（未知类型除外）。\n- 豆瓣补海报修复：改移动端 rexxar 搜索接口，海报为空或加载失败都补图。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+  "version": "6.1.8",
+  "build_number": 6022,
+  "version_num": 601806022,
+  "version_desc": "- 刷流（SwipeFlow）测试版，构建 6022。\n- 修复覆盖升级：恢复每 ABI versionCode 偏移，6.1.8 可直接覆盖 6.1.6 升级不用卸载（6.1.7 包 versionCode 倒退装不上，跳过）。\n- 含 6.1.7 全部内容：TVBox PY 脚本站点支持、豆瓣补海报修复。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
   "prerelease": true,
-  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.7+6021",
+  "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.8+6022",
   "android_abis": [
     "arm64-v8a",
     "armeabi-v7a",
@@ -12,12 +12,12 @@
   ],
   "platforms": {
     "android": {
-      "version": "6.1.7",
-      "build_number": 6021,
-      "version_num": 601706021,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6021。\n- TVBox PY 脚本站点支持：Chaquopy 内嵌 Python 3.11 运行 .py spider，站点可选、计数明示，暂不支持清零（未知类型除外）。\n- 豆瓣补海报修复：改移动端 rexxar 搜索接口，海报为空或加载失败都补图。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+      "version": "6.1.8",
+      "build_number": 6022,
+      "version_num": 601806022,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6022。\n- 修复覆盖升级：恢复每 ABI versionCode 偏移，6.1.8 可直接覆盖 6.1.6 升级不用卸载（6.1.7 包 versionCode 倒退装不上，跳过）。\n- 含 6.1.7 全部内容：TVBox PY 脚本站点支持、豆瓣补海报修复。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.7+6021",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.8+6022",
       "android_abis": [
         "arm64-v8a",
         "armeabi-v7a",
@@ -25,12 +25,12 @@
       ]
     },
     "windows": {
-      "version": "6.1.7",
-      "build_number": 6021,
-      "version_num": 601706021,
-      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6021。\n- TVBox PY 脚本站点支持：Chaquopy 内嵌 Python 3.11 运行 .py spider，站点可选、计数明示，暂不支持清零（未知类型除外）。\n- 豆瓣补海报修复：改移动端 rexxar 搜索接口，海报为空或加载失败都补图。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
+      "version": "6.1.8",
+      "build_number": 6022,
+      "version_num": 601806022,
+      "version_desc": "- 刷流（SwipeFlow）测试版，构建 6022。\n- 修复覆盖升级：恢复每 ABI versionCode 偏移，6.1.8 可直接覆盖 6.1.6 升级不用卸载（6.1.7 包 versionCode 倒退装不上，跳过）。\n- 含 6.1.7 全部内容：TVBox PY 脚本站点支持、豆瓣补海报修复。\n- 固定测试签名，仅供测试，可直接覆盖升级。",
       "prerelease": true,
-      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.7+6021",
+      "download_url": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.8+6022",
       "windows_msix_available": false
     }
   },

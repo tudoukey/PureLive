@@ -1,39 +1,39 @@
 [
   {
-    "version": "6.1.7",
-    "build_number": 6021,
-    "title": "刷流 SwipeFlow v6.1.7（构建 6021 · 测试版）",
+    "version": "6.1.8",
+    "build_number": 6022,
+    "title": "刷流 SwipeFlow v6.1.8（构建 6022 · 测试版）",
     "date": "2026-12-17",
-    "github": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.7+6021",
+    "github": "https://github.com/tudoukey/SwipeFlow/releases/tag/v6.1.8+6022",
     "author": {
       "name": "tudoukey",
       "avatar": "https://github.com/tudoukey.png"
     },
-    "changelog": "# 刷流 SwipeFlow 6.1.7（构建 6021 · 测试版）\n\n- 对应 Android #108 构建。\n- TVBox PY 脚本站点支持：Chaquopy 内嵌 Python 3.11 运行 .py spider（新映/贵宾兔/可可豆/自由通等），站点可选、计数明示，暂不支持清零（未知类型除外）。\n- 豆瓣补海报修复：suggest 接口已 403 登录墙，改移动端 rexxar 搜索接口；海报为空或加载失败都补图，失败缓存 10 分钟。\n- 固定测试签名，仅供测试。\n",
+    "changelog": "# 刷流 SwipeFlow 6.1.8（构建 6022 · 测试版）\n\n- 对应 Android #109 构建。\n- 修复覆盖升级：逐 ABI 构建丢了 Flutter split-per-abi 的 versionCode 偏移，6.1.7 arm64 为 6021、低于 6.1.6 的 8020，系统拒装。现恢复固定偏移（armeabi-v7a +1000、arm64-v8a +2000、x86_64 +4000），6.1.8 三包为 7022/8022/10022，可直接覆盖升级不用卸载。\n- 含 6.1.7 全部内容：TVBox PY 脚本站点支持、豆瓣补海报修复。\n- 固定测试签名，仅供测试。\n",
     "files": [
       {
-        "name": "SwipeFlow-6.1.7-6021-android-arm64-v8a-release.apk",
+        "name": "SwipeFlow-6.1.8-6022-android-arm64-v8a-release.apk",
         "size": "154.21mb",
         "downloads": 0,
-        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.7+6021/SwipeFlow-6.1.7-6021-android-arm64-v8a-release.apk",
-        "size_bytes": 161697705,
-        "sha256": "ae8864dc73ccfd79784e4199fca29adeeb9f5961d61097fff11f2f9d8af3354d"
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.8+6022/SwipeFlow-6.1.8-6022-android-arm64-v8a-release.apk",
+        "size_bytes": 161697509,
+        "sha256": "ea09a1ed9f019fcb9282a442280b699d92f7dd664d2547d3188627393316f87a"
       },
       {
-        "name": "SwipeFlow-6.1.7-6021-android-armeabi-v7a-release.apk",
+        "name": "SwipeFlow-6.1.8-6022-android-armeabi-v7a-release.apk",
         "size": "127.87mb",
         "downloads": 0,
-        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.7+6021/SwipeFlow-6.1.7-6021-android-armeabi-v7a-release.apk",
-        "size_bytes": 134081791,
-        "sha256": "a611a4d2771d32aec4a146a50b018e13ee574af445db03387a2122549df20c63"
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.8+6022/SwipeFlow-6.1.8-6022-android-armeabi-v7a-release.apk",
+        "size_bytes": 134082071,
+        "sha256": "741533ee8d604cacd95bad39424b49abb680ed35e40201c1852a326ab879f99c"
       },
       {
-        "name": "SwipeFlow-6.1.7-6021-android-x86_64-release.apk",
+        "name": "SwipeFlow-6.1.8-6022-android-x86_64-release.apk",
         "size": "165.57mb",
         "downloads": 0,
-        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.7+6021/SwipeFlow-6.1.7-6021-android-x86_64-release.apk",
-        "size_bytes": 173612622,
-        "sha256": "b84bff6d828dc4e8278756ca9d430c2567889b078fe90e21d003216d1ffb1c79"
+        "url": "https://github.com/tudoukey/SwipeFlow/releases/download/v6.1.8+6022/SwipeFlow-6.1.8-6022-android-x86_64-release.apk",
+        "size_bytes": 173612346,
+        "sha256": "8a2957c6e19a8df9b75a9917d0067b7d0455bffe7eba80fa1238380c3954bbea"
       }
     ]
   },
