@@ -6,6 +6,7 @@ import 'package:live_ui/live_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swipe_flow/app/services.dart';
 import 'package:swipe_flow/i18n/i18n.dart';
+import 'package:swipe_flow/shared/images.dart';
 
 /// On-device TVBox marks (follow / collect / progress and
 /// the TVBox subscription source). They live in `film_local_marks`
@@ -93,7 +94,7 @@ abstract final class FilmMarks {
 }
 
 /// A film cover; [headers] for CDNs that want a referer.
-class FilmCover extends StatelessWidget {
+class FilmCover extends StatefulWidget {
   /// Creates a cover for [url].
   const new({required this.url, this.headers = const {}, super.key});
 
@@ -104,13 +105,44 @@ class FilmCover extends StatelessWidget {
   final Map<String, String> headers;
 
   @override
+  State<FilmCover> createState() => _FilmCoverState();
+}
+
+class _FilmCoverState extends State<FilmCover> {
+  bool _httpsRetry = false;
+
+  Widget _placeholder(BuildContext context) => ColoredBox(
+    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+    child: Center(
+      child: Icon(Icons.movie_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
+    ),
+  );
+
+  @override
   Widget build(BuildContext context) {
-    if (url.isEmpty) return const ColoredBox(color: OnVideoColors.scrim);
+    var url = widget.url.trim();
+    if (url.startsWith('//')) url = 'https:$url';
+    if (_httpsRetry && url.startsWith('http://')) url = 'https://${url.substring(7)}';
+    if (url.isEmpty) return _placeholder(context);
+    final headers = <String, String>{...?networkImageHeaders(url), ...widget.headers};
+    if (!headers.keys.any((k) => k.toLowerCase() == 'referer')) {
+      final uri = Uri.tryParse(url);
+      if (uri != null && uri.host.isNotEmpty) headers['Referer'] = '${uri.scheme}://${uri.host}/';
+    }
     return Image.network(
       url,
-      headers: headers.isEmpty ? null : headers,
+      headers: headers,
       fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => const ColoredBox(color: OnVideoColors.scrim),
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) =>
+          frame == null && !wasSynchronouslyLoaded ? _placeholder(context) : child,
+      errorBuilder: (context, error, stack) {
+        if (!_httpsRetry && url.startsWith('http://')) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) setState(() => _httpsRetry = true);
+          });
+        }
+        return _placeholder(context);
+      },
     );
   }
 }
@@ -187,9 +219,9 @@ class FilmGrid extends StatelessWidget {
         SliverPadding(
           padding: const EdgeInsets.all(12),
           sliver: SliverGrid.builder(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              childAspectRatio: 0.52,
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 150,
+              childAspectRatio: 0.56,
               crossAxisSpacing: 10,
               mainAxisSpacing: 12,
             ),

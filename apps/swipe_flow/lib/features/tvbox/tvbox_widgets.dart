@@ -65,6 +65,7 @@ class TvBoxVodCard extends StatelessWidget {
         if (vod.year.isNotEmpty) vod.year,
       ].join(' · '),
       coverUrl: vod.coverUrl,
+      coverHeaders: vod.coverHeaders,
       onTap: onTap,
     );
   }

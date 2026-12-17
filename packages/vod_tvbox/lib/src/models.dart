@@ -366,6 +366,7 @@ final class TvBoxVod {
     required this.id,
     required this.title,
     this.coverUrl = '',
+    this.coverHeaders = const {},
     this.remarks = '',
     this.typeName = '',
     this.year = '',
@@ -393,6 +394,9 @@ final class TvBoxVod {
 
   /// Cover image URL.
   final String coverUrl;
+
+  /// Headers the cover CDN requires (from `@Referer=` suffixes).
+  final Map<String, String> coverHeaders;
 
   /// Remarks (更新至12集, HD中字, ...).
   final String remarks;

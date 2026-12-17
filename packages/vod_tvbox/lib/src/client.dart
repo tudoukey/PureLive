@@ -157,7 +157,7 @@ final class TvBoxClient {
   Future<TvBoxLoadedConfig> loadConfig(String subscriptionUrl, {String depotUrl = '', String userAgent = ''}) async {
     final url = subscriptionUrl.trim();
     if (url.isEmpty) {
-      throw const TvBoxException(TvBoxErrorKind.emptySubscription, 'no subscription configured');
+      throw const TvBoxException(TvBoxErrorKind.emptySubscription, '还没有配置订阅地址');
     }
     final config = await _loadConfig(url, depotUrl.trim(), userAgent.trim(), 0, allowLocal: !isTvBoxHttpUrl(url));
     _parses = config.parses;
@@ -169,7 +169,7 @@ final class TvBoxClient {
   Future<TvBoxLoadedConfig> parseTextConfig(String rawText) async {
     final text = decodeTvBoxConfigText(rawText).trim();
     if (text.isEmpty) {
-      throw const TvBoxException(TvBoxErrorKind.emptySubscription, 'no subscription configured');
+      throw const TvBoxException(TvBoxErrorKind.emptySubscription, '还没有配置订阅地址');
     }
     final config = await _parseConfig(text, '', '', '', '', 0, allowLocal: false);
     _parses = config.parses;
@@ -223,7 +223,7 @@ final class TvBoxClient {
     final fetched = await _fetchSource(url, headers, allowLocal: allowLocal);
     var text = decodeTvBoxConfigText(fetched.body).trim();
     if (text.isEmpty) {
-      throw TvBoxException(TvBoxErrorKind.invalidConfig, 'subscription $url is empty');
+      throw TvBoxException(TvBoxErrorKind.invalidConfig, '订阅地址返回为空：$url');
     }
     if (isTvBoxHttpUrl(fetched.finalUrl) && text.startsWith('{')) {
       text = fixTvBoxRelativeRefs(fetched.finalUrl, text);
@@ -266,11 +266,11 @@ final class TvBoxClient {
     var root = const <String, Object?>{};
     var rawSites = <Object?>[];
     if (text.startsWith('{')) {
-      final decoded = _decodeJson(stripTvBoxJsonComments(text), 'subscription is not valid TVBox JSON');
+      final decoded = _decodeJson(stripTvBoxJsonComments(text), '订阅内容不是有效的 TVBox 配置');
       root = flexMap(decoded) ?? const {};
       rawSites = flexList(root['sites']);
     } else if (text.startsWith('[')) {
-      final decoded = _decodeJson(stripTvBoxJsonComments(text), 'site array is not valid JSON');
+      final decoded = _decodeJson(stripTvBoxJsonComments(text), '站点列表数据无法识别');
       rawSites = flexList(decoded);
       rawSites = [for (final site in rawSites) _inferSiteType(site)];
     } else {
@@ -279,7 +279,7 @@ final class TvBoxClient {
     if (rawSites.isEmpty && !text.startsWith('{')) {
       throw const TvBoxException(
         TvBoxErrorKind.notSubscription,
-        'no sites found; expected TVBox JSON, a JSON site array, an M3U/TXT playlist, or 名称|接口地址 lines',
+        '没有找到站点：需要 TVBox JSON 配置、站点数组、M3U/TXT 播放列表或「名称|接口地址」文本',
       );
     }
 
@@ -299,11 +299,11 @@ final class TvBoxClient {
       }
       if (depots.isEmpty) {
         throw const _DepotException(
-          TvBoxException(TvBoxErrorKind.invalidConfig, 'multi-repo subscription has no depot urls'),
+          TvBoxException(TvBoxErrorKind.invalidConfig, '多仓订阅里没有可用的仓库地址'),
         );
       }
       if (depth >= 3) {
-        throw const _DepotException(TvBoxException(TvBoxErrorKind.invalidConfig, 'multi-repo nesting deeper than 3'));
+        throw const _DepotException(TvBoxException(TvBoxErrorKind.invalidConfig, '多仓订阅嵌套太深'));
       }
       var active = depots.first.url;
       if (depotUrl.isNotEmpty && depots.any((d) => d.url == depotUrl)) active = depotUrl;
@@ -311,7 +311,7 @@ final class TvBoxClient {
       try {
         child = await _loadConfig(active, '', customUa, depth + 1, allowLocal: childAllowLocal);
       } on Object catch (error) {
-        throw _DepotException(TvBoxException(TvBoxErrorKind.invalidConfig, 'load depot $active: $error'));
+        throw _DepotException(TvBoxException(TvBoxErrorKind.invalidConfig, '加载仓库失败（$active）：$error'));
       }
       return TvBoxLoadedConfig(
         sourceUrl: child.sourceUrl,
@@ -478,7 +478,7 @@ final class TvBoxClient {
     try {
       return jsonDecode(text);
     } on FormatException catch (e) {
-      throw TvBoxException(TvBoxErrorKind.invalidConfig, '$errorMessage: ${e.message}');
+      throw TvBoxException(TvBoxErrorKind.invalidConfig, '$errorMessage（${e.message}）');
     }
   }
 
@@ -702,6 +702,9 @@ final class TvBoxClient {
 
   /// Categories, filters and recommended items for [site].
   Future<TvBoxHomeResult> home(TvBoxSite site) async {
+    if (_isNoticeSite(site)) {
+      throw TvBoxException(TvBoxErrorKind.invalidResponse, _invalidDataMessage(site, ''));
+    }
     _SiteResult result;
     switch (site.type) {
       case TvBoxSiteType.t4:
@@ -787,7 +790,7 @@ final class TvBoxClient {
         throw _unsupported(site);
     }
     if (result.items.isEmpty) {
-      throw TvBoxException(TvBoxErrorKind.invalidResponse, '${site.name} returned no detail for $vodId');
+      throw TvBoxException(TvBoxErrorKind.invalidResponse, '「${site.name}」没有返回这部片的详情');
     }
     var vod = result.items.first;
     if (vod.id.isEmpty) {
@@ -797,6 +800,7 @@ final class TvBoxClient {
         id: vodId,
         title: vod.title,
         coverUrl: vod.coverUrl,
+        coverHeaders: vod.coverHeaders,
         remarks: vod.remarks,
         typeName: vod.typeName,
         year: vod.year,
@@ -904,8 +908,8 @@ final class TvBoxClient {
       throw TvBoxException(
         TvBoxErrorKind.noPlayableUrl,
         result.message.isEmpty
-            ? 'no playable stream url returned'
-            : 'no playable stream url returned: ${result.message}',
+            ? '没有拿到可播放的地址'
+            : '没有拿到可播放的地址：${result.message}',
       );
     }
     if (result.streams.isNotEmpty) {
@@ -1007,7 +1011,7 @@ final class TvBoxClient {
     final decoded = _tryDecodeJson(data.replaceFirst('\ufeff', '').trim());
     final payload = flexMap(decoded);
     if (payload == null) {
-      throw TvBoxException(TvBoxErrorKind.invalidResponse, '${site.name} play response is not JSON');
+      throw TvBoxException(TvBoxErrorKind.invalidResponse, '「${site.name}」播放接口返回的不是有效数据');
     }
     final urlField = _parsePlayUrlField(payload['url']);
     return TvBoxPlayResult(
@@ -1084,7 +1088,7 @@ final class TvBoxClient {
     if (channels.isEmpty) {
       final url = source.url.trim();
       if (url.isEmpty) {
-        throw TvBoxException(TvBoxErrorKind.invalidConfig, 'live source "${source.name}" has no url');
+        throw TvBoxException(TvBoxErrorKind.invalidConfig, '直播源「${source.name}」没有地址');
       }
       final allowLocal = !source.remote && !isTvBoxHttpUrl(url);
       final fetched = await _fetchSource(url, source.headers, allowLocal: allowLocal);
@@ -1113,7 +1117,7 @@ final class TvBoxClient {
     }
     final groups = groupTvBoxChannels(channels);
     if (groups.isEmpty) {
-      throw TvBoxException(TvBoxErrorKind.invalidResponse, 'live source "${source.name}" has no channels');
+      throw TvBoxException(TvBoxErrorKind.invalidResponse, '直播源「${source.name}」没有频道');
     }
     return groups;
   }
@@ -1129,7 +1133,7 @@ final class TvBoxClient {
               ? 'PY 脚本站点暂不支持（需要 Python 运行时）'
               : 'JAR 爬虫站点需要安卓端运行，此平台不支持',
         )
-      : TvBoxException(TvBoxErrorKind.unsupportedSite, 'unsupported site type ${site.type.value}');
+      : TvBoxException(TvBoxErrorKind.unsupportedSite, '「${site.name}」站点类型 ${site.type.value} 暂不支持');
 
   Future<_SiteResult> _spiderResult(TvBoxSite site, String action, Map<String, String> args) async {
     final host = _spiderHost;
@@ -1189,6 +1193,7 @@ final class TvBoxClient {
       id: vod.id,
       title: vod.title,
       coverUrl: vod.coverUrl,
+      coverHeaders: vod.coverHeaders,
       remarks: remarks,
       typeName: vod.typeName,
       year: vod.year,
@@ -1207,7 +1212,7 @@ final class TvBoxClient {
     final decoded = _tryDecodeJson(data.replaceFirst('\ufeff', '').trim());
     final root = flexMap(decoded);
     if (root == null) {
-      throw TvBoxException(TvBoxErrorKind.invalidResponse, '${site.name} returned invalid JSON');
+      throw TvBoxException(TvBoxErrorKind.invalidResponse, _invalidDataMessage(site, data));
     }
     final classes = <TvBoxCategory>[
       for (final raw in flexList(root['class']))
@@ -1251,7 +1256,8 @@ final class TvBoxClient {
           siteName: site.name,
           id: id,
           title: flexStr(vod['vod_name']),
-          coverUrl: flexStr(vod['vod_pic']),
+          coverUrl: _cover(site, flexStr(vod['vod_pic'])).url,
+          coverHeaders: _cover(site, flexStr(vod['vod_pic'])).headers,
           remarks: flexStr(vod['vod_remarks']),
           typeName: flexStr(vod['type_name']),
           year: flexStr(vod['vod_year']),
@@ -1282,7 +1288,7 @@ final class TvBoxClient {
   _SiteResult _parseXmlResult(TvBoxSite site, String data) {
     final clean = data.replaceAll(RegExp(r'[\x00-\x08\x0b\x0c\x0e-\x1f]'), '');
     if (!clean.contains('<rss') && !clean.contains('<list') && !clean.contains('<class')) {
-      throw TvBoxException(TvBoxErrorKind.invalidResponse, '${site.name} returned invalid XML');
+      throw TvBoxException(TvBoxErrorKind.invalidResponse, '「${site.name}」返回的数据无法识别，换个站点试试');
     }
     final classes = <TvBoxCategory>[];
     final classBlock = _xmlBlock(clean, 'class');
@@ -1305,7 +1311,8 @@ final class TvBoxClient {
           siteName: site.name,
           id: field('id'),
           title: field('name'),
-          coverUrl: field('pic'),
+          coverUrl: _cover(site, field('pic')).url,
+          coverHeaders: _cover(site, field('pic')).headers,
           remarks: field('note'),
           typeName: field('type'),
           year: field('year'),
@@ -1365,13 +1372,65 @@ final class TvBoxClient {
     return text.replaceAll(RegExp(r'\n{3,}'), '\n\n').trim();
   }
 
-  Object? _tryDecodeJson(String text) {
-    if (text.isEmpty) return null;
-    try {
-      return jsonDecode(text);
-    } on FormatException {
-      return null;
+
+  /// Cover URL cleanup: split `@Referer=`/`|Referer=` header suffixes,
+  /// protocol-relative and site-relative paths made absolute.
+  ({String url, Map<String, String> headers}) _cover(TvBoxSite site, String raw) {
+    var value = raw.trim();
+    if (value.isEmpty) return (url: '', headers: const {});
+    final pipe = splitTvBoxPipeHeaders(value);
+    value = pipe.url;
+    final inline = splitTvBoxInlineHeaders(value);
+    value = inline.url.trim();
+    final headers = mergeTvBoxHeaders(pipe.headers, inline.headers);
+    if (value.startsWith('//')) value = 'https:$value';
+    if (!value.contains('://')) {
+      final base = Uri.tryParse(site.api);
+      if (base != null && (base.scheme == 'http' || base.scheme == 'https')) {
+        value = base.resolve(value).toString();
+      } else if (value.startsWith('/')) {
+        return (url: '', headers: headers);
+      }
     }
+    return (url: value, headers: headers);
+  }
+
+  bool _isNoticeSite(TvBoxSite site) {
+    const marks = ['配置中心', '接口说明', '使用说明', '本接口', '免费接口', '公告', '说明站', '配置说明'];
+    return marks.any(site.name.contains);
+  }
+
+  String _invalidDataMessage(TvBoxSite site, String data) {
+    if (_isNoticeSite(site)) {
+      return '「${site.name}」是配置说明站点，不是内容站，换个站点看片';
+    }
+    final text = data.trim();
+    if (text.isEmpty) return '「${site.name}」没有返回数据，可能已失效，换个站点试试';
+    if (text.startsWith('<')) return '「${site.name}」返回的是网页不是数据，可能已失效，换个站点试试';
+    return '「${site.name}」返回的数据无法识别，换个站点试试';
+  }
+
+  Object? _tryDecodeJson(String text) {
+    var value = text.replaceFirst('\ufeff', '').trim();
+    if (value.isEmpty) return null;
+    for (final candidate in [value, _jsonSlice(value)]) {
+      if (candidate == null || candidate.isEmpty) continue;
+      try {
+        return jsonDecode(candidate);
+      } on FormatException {
+        continue;
+      }
+    }
+    return null;
+  }
+
+  /// The outermost {...} or [...] slice, for bodies wrapped in noise.
+  String? _jsonSlice(String text) {
+    final start = text.indexOf(RegExp(r'[{[]'));
+    if (start < 0) return null;
+    final end = text.lastIndexOf(text[start] == '{' ? '}' : ']');
+    if (end <= start) return null;
+    return text.substring(start, end + 1);
   }
 
   int _flexIntOr(Object? value, int fallback) {
@@ -1440,19 +1499,19 @@ final class TvBoxClient {
       return (body: fetched.body, finalUrl: fetched.finalUri.toString());
     }
     if (!allowLocal) {
-      throw TvBoxException(TvBoxErrorKind.invalidConfig, 'refusing to read non-http source "$value"');
+      throw TvBoxException(TvBoxErrorKind.invalidConfig, '拒绝读取非 http 来源：$value');
     }
     if (isTvBoxUncPath(value)) {
-      throw TvBoxException(TvBoxErrorKind.invalidConfig, 'refusing to open UNC/network path "$value"');
+      throw TvBoxException(TvBoxErrorKind.invalidConfig, '拒绝打开网络路径：$value');
     }
     final path = _localPath(value);
     if (isTvBoxUncPath(path)) {
-      throw TvBoxException(TvBoxErrorKind.invalidConfig, 'refusing to open UNC/network path "$value"');
+      throw TvBoxException(TvBoxErrorKind.invalidConfig, '拒绝打开网络路径：$value');
     }
     try {
       return (body: await File(path).readAsString(), finalUrl: path);
     } on FileSystemException catch (e) {
-      throw TvBoxException(TvBoxErrorKind.invalidConfig, 'open $path: ${e.message}');
+      throw TvBoxException(TvBoxErrorKind.invalidConfig, '打开本地文件失败（$path）：${e.message}');
     }
   }
 
@@ -1481,7 +1540,7 @@ final class TvBoxClient {
   }) async {
     final result = await _transport(method, uri, headers, body);
     if (result.status >= 400) {
-      throw TvBoxException(TvBoxErrorKind.http, 'HTTP ${result.status} from ${uri.host}', status: result.status);
+      throw TvBoxException(TvBoxErrorKind.http, '请求失败（HTTP ${result.status}，${uri.host}）', status: result.status);
     }
     return result;
   }
