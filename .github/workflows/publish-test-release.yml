@@ -1,0 +1,55 @@
+name: Publish test release
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - .github/workflows/publish-test-release.yml
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish Android 112 packages as v6.2.0+6024 test prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 50023400687 --repo tudoukey/SwipeFlow --name SwipeFlow-6.2.0-6024-android-apk --dir pkg
+          ls -l pkg
+          mv pkg/app-arm64-v8a-release.apk SwipeFlow-6.2.0-6024-android-arm64-v8a-release.apk
+          mv pkg/app-armeabi-v7a-release.apk SwipeFlow-6.2.0-6024-android-armeabi-v7a-release.apk
+          mv pkg/app-x86_64-release.apk SwipeFlow-6.2.0-6024-android-x86_64-release.apk
+          sha256sum SwipeFlow-6.2.0-6024-android-*-release.apk
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
+          for apk in SwipeFlow-6.2.0-6024-android-*-release.apk; do echo "== $apk"; "$AAPT" dump badging "$apk" | head -1; done
+          stat -c '%n %s' SwipeFlow-6.2.0-6024-android-*-release.apk
+          cat > notes.md <<'NOTES'
+          刷流 SwipeFlow v6.2.0（构建 6024 · 测试版）
+
+          - 对应 Android #112 构建，提交 b53f180。
+          - TVBox 详情修复：spider OkHttp 兼容层容错（坏 URL 不再抛 Invalid URL port、补 proxy 重载）、详情空返回重试并按片名搜索兜底出选集、JS detailContent 数组形态、错误中文。
+          - 提供 arm64-v8a、armeabi-v7a、x86_64 三个 Android 包。
+          - 固定测试签名，仅供测试，可直接覆盖升级。
+          NOTES
+          if gh release view 'v6.2.0+6024' --repo tudoukey/SwipeFlow >/dev/null 2>&1; then
+            gh release upload 'v6.2.0+6024' --repo tudoukey/SwipeFlow --clobber \
+              SwipeFlow-6.2.0-6024-android-arm64-v8a-release.apk \
+              SwipeFlow-6.2.0-6024-android-armeabi-v7a-release.apk \
+              SwipeFlow-6.2.0-6024-android-x86_64-release.apk
+            gh release edit 'v6.2.0+6024' --repo tudoukey/SwipeFlow --prerelease \
+              --title '刷流 v6.2.0（构建 6024 · 测试版）' --notes-file notes.md
+          else
+            gh release create 'v6.2.0+6024' --repo tudoukey/SwipeFlow --prerelease \
+              --title '刷流 v6.2.0（构建 6024 · 测试版）' --notes-file notes.md \
+              SwipeFlow-6.2.0-6024-android-arm64-v8a-release.apk \
+              SwipeFlow-6.2.0-6024-android-armeabi-v7a-release.apk \
+              SwipeFlow-6.2.0-6024-android-x86_64-release.apk
+          fi
+          gh release delete 'v6.2.0+6024' --repo tudoukey/SwipeFlow --yes --cleanup-tag || true
+          gh release view 'v6.2.0+6024' --repo tudoukey/SwipeFlow --json assets,url --jq '.url, (.assets[] | "\(.name) \(.size) \(.digest)")'
