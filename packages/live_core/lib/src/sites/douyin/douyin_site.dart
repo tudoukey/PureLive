@@ -433,10 +433,78 @@ final class DouyinSite extends LiveSite
       }
     }
     final fallback = await _searchByPartition(text, count: count, offset: offset, cookie: cookie);
+    bool matches(LiveRoom room) =>
+        room.nick.toLowerCase().contains(text.toLowerCase()) ||
+        room.title.toLowerCase().contains(text.toLowerCase());
+    final matched = fallback.where(matches).toList();
+    if (matched.isNotEmpty) return matched;
+    // Guest direct search is refused (2483), so an anchor-name keyword
+    // matches no partition either. Scan the anonymous recommend feed
+    // for the streamer/title before giving up: a hit is a real room
+    // the user can enter without signing in.
+    if (!directAnswered) {
+      final scanned = await _searchFeedScan(text, count: count, cookie: cookie);
+      if (scanned.isNotEmpty) return scanned;
+    }
     // A matched category is useful even when guest direct search is refused.
-    // An empty category lookup does not prove that the keyword has no rooms.
+    // An empty category lookup does not prove that the keyword has no rooms:
+    // surface the login/risk refusal so the UI can guide signing in
+    // instead of silently showing no results.
     if (fallback.isEmpty && !directAnswered && accessFailure != null) throw accessFailure;
     return fallback;
+  }
+
+  /// Streamer search over [searchRooms]: live rooms whose nick matches
+  /// (direct search signed in, feed scan as guest).
+  @override
+  Future<List<LiveAnchorItem>> searchAnchors(String keyword, {int page = 1, int pageSize = 30}) async {
+    final rooms = await searchRooms(keyword, page: page, pageSize: pageSize);
+    final seen = <String>{};
+    return [
+      for (final room in rooms)
+        if (room.nick.isNotEmpty && seen.add(room.nick))
+          LiveAnchorItem(roomId: room.roomId, avatar: room.avatar, userName: room.nick, liveStatus: true),
+    ];
+  }
+
+  /// Anonymous recommend-feed draws filtered by streamer/title. Bounded
+  /// draws; failures just end the scan (the caller then reports the
+  /// direct-search refusal).
+  Future<List<LiveRoom>> _searchFeedScan(String keyword, {required int count, required String cookie}) async {
+    final needle = keyword.toLowerCase();
+    final found = <LiveRoom>[];
+    final seen = <String>{};
+    for (var draw = 0; draw < 6 && found.length < count; draw++) {
+      final List<LiveRoom> rooms;
+      try {
+        final response = await _get(
+          Uri.https(_live, '/webcast/feed/', {
+            'aid': DouyinApi.aid,
+            'app_name': 'douyin_web',
+            'need_map': '1',
+            'is_draw': '1',
+            'inner_from_drawer': '0',
+            'enter_source': 'web_homepage_hot_web_live_card',
+            'source_key': 'web_homepage_hot_web_live_card',
+          }),
+          DouyinApi.apiHeaders(cookie),
+        );
+        rooms = DouyinApi.feed(response.text, status: response.status, headers: response.headers);
+      } on SiteError {
+        break;
+      }
+      var fresh = 0;
+      for (final room in rooms) {
+        if (!seen.add(room.roomId)) continue;
+        fresh++;
+        if (room.nick.toLowerCase().contains(needle) || room.title.toLowerCase().contains(needle)) {
+          found.add(room);
+          if (found.length >= count) break;
+        }
+      }
+      if (fresh == 0) break;
+    }
+    return found;
   }
 
   /// The partitions whose name matches [keyword] (anonymous), as areas for
