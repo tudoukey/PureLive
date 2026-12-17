@@ -55,10 +55,8 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         manifestPlaceholders["appLabel"] = "刷流"
-        // Chaquopy needs explicit ABIs; Python 3.11 keeps armeabi-v7a.
-        ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
-        }
+        // ABIs come from Flutter's split-per-abi config; Chaquopy
+        // reads them from there. Python 3.11 keeps armeabi-v7a.
     }
 
     signingConfigs {
